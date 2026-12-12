@@ -1,2 +1,34 @@
 /.DS_Store
+**/.DS_Store
 /.claude
+
+# Secrets: keep keys in the environment or a local .env, never in git
+.env
+.env.*
+!.env.example
+
+# Data: downloaded and generated data is rebuilt by scripts (see README)
+/data/
+
+# Raw evidence (logs, traces, run dumps). Only sanitised summaries in evidence/ are committed
+/evidence/raw/
+*.log
+*.jsonl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Build output and submission archives
+dist/
+build/
+*.zip
+
+# Course material: the assignment PDF stays local and is not part of the submission
+/AI-Powered_Motor_Insurance_Claims_Copilot.pdf
