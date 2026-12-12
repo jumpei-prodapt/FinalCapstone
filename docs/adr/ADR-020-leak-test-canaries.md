@@ -3,8 +3,9 @@ id: ADR-020
 title: Leak-test canaries cover every sensitive data class; PAN is synthetic, Aadhaar is a UIDAI test UID
 importance: high
 criteria: [red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: Owner in chat on 2026-12-12 (approved together with ADR-015, ADR-016, ADR-017 and ADR-020)
 date: 2026-12-12
 sources:
   - https://uidai.gov.in/916-developer-section/data-and-downloads-section/11350-testing-data-and-license-keys.html (public test UIDs beginning 9999; checked 2026-12-12)

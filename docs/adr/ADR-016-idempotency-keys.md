@@ -3,8 +3,9 @@ id: ADR-016
 title: Idempotency keys belong to one caller and one operation and are stored as keyed MACs
 importance: high
 criteria: [red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: Owner in chat on 2026-12-12 (approved together with ADR-015, ADR-016, ADR-017 and ADR-020)
 date: 2026-12-12
 sources:
   - app/idempotency.py
@@ -17,7 +18,7 @@ revisit_when: Keys must be shared across services, or replay windows need expiry
 A resent request must not create a second claim or a second payout, and keys or bodies must
 not become a store of sensitive data (red lines 1 and 3).
 
-Implemented in slice 0 by the agent. It is a red-line control, so the decision is the human's: proposed until the owner approves it.
+Implemented in slice 0 by the agent. It is a red-line control, so the decision is the human's; the owner approved it on 2026-12-12.
 
 ## Options
 
