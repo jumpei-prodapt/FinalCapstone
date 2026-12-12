@@ -47,7 +47,7 @@ Rule = Callable[[str], Iterable[Span]]
 _EDGE_JUNK = " \t\r\n.,;:()[]{}<>\"'"
 # Words and signs between a cue and its value: "Engine No.K12", "number: X", "policy is X".
 # A word must end at a word boundary; a sign may touch the value.
-_FILLER = r"(?:[ \t]*(?:(?:no|number|num|is|was)\b\.?|[#:\-]))*\s*"
+_FILLER = r"(?:[ \t]{0,3}(?:(?:no|number|num|is|was)\b\.?|[#:\-])){0,4}\s{0,3}"
 _NOT_ALNUM_BEFORE = r"(?<![A-Za-z0-9])"
 _NOT_ALNUM_AFTER = r"(?![A-Za-z0-9])"
 
@@ -394,9 +394,15 @@ _NAME_CUE_LOWER = re.compile(
     r"(?i:\bmy\s+name\s+is|\bname\s*:)\s{1,3}"
     r"(?P<v>[a-z][a-z'\-]{0,30}(?:[ \t][a-z][a-z'\-]{0,30}){0,2})"
 )
-# "Display Name <someone@host>" anywhere (e-mail headers, a sender field on its own).
+# "Display Name <someone@host>" or '"Display Name" <someone@host>' anywhere (e-mail
+# headers, a sender field on its own). Without quotes, at most four words back, stopping at
+# a function word, so "forward it to <someone@host>" keeps its sentence.
 _ANGLE_ADDRESS = re.compile(r"<[^<>\s@]{1,64}@")
-_DISPLAY_NAME_STOP = "\n<>,;:\"'"
+_QUOTED_DISPLAY_NAME = re.compile(r'"([^"\n]{1,80})"[ \t]{0,3}$')
+_DISPLAY_WORD = re.compile(r"[A-Za-z][A-Za-z.'\-]{0,30}$")
+_HYPHEN_NAME = re.compile(
+    r"(?<![A-Za-z'\-])[A-Z][a-z]{1,30}(?:-[A-Z][a-z]{1,30}){1,3}(?![A-Za-z'\-])"
+)
 
 
 def _not_all_common(value: str) -> bool:
@@ -406,20 +412,31 @@ def _not_all_common(value: str) -> bool:
 
 def _display_names(text: str) -> Iterator[Span]:
     for angle in _ANGLE_ADDRESS.finditer(text):
-        end = angle.start()
-        start = end
-        while start > max(0, end - 80) and text[start - 1] not in _DISPLAY_NAME_STOP:
-            start -= 1
-        if any(c.isalpha() for c in text[start:end]):
+        before = text[max(0, angle.start() - 90) : angle.start()]
+        quoted = _QUOTED_DISPLAY_NAME.search(before)
+        if quoted:
+            offset = angle.start() - len(before)
+            yield Span(offset + quoted.start(1), offset + quoted.end(1), "personal.name")
+            continue
+        end = start = angle.start()
+        for _ in range(4):
+            while start > 0 and text[start - 1] in " \t":
+                start -= 1
+            word = _DISPLAY_WORD.search(text, max(0, start - 31), start)
+            if word is None or word.group().lower() in FUNCTION_WORDS:
+                break
+            start = word.start()
+        if start < end and any(c.isalpha() for c in text[start:end]):
             yield Span(start, end, "personal.name")
 
 
 def names(text: str) -> Iterator[Span]:
     """One to four capitalised words after a cue (Mr, I am, Regards, ...); elsewhere two
     to four capitalised words, or initials and a capitalised word, unless every word is a
-    common word; lower-case words after "my name is"; and the display name before an
-    e-mail address in angle brackets. Over-masks place and garage names; misses lower-case
-    and ALL-CAPS names without a cue (W24)."""
+    common word; hyphen-joined capitalised words ("Ravi-Kumar"); lower-case words after
+    "my name is"; and the display name before an e-mail address in angle brackets.
+    Over-masks place and garage names; misses lower-case and ALL-CAPS names without a
+    cue (W24)."""
     yield from _display_names(text)
     for match in _NAME_CUE_LOWER.finditer(text):
         end = match.start("v")
@@ -429,7 +446,7 @@ def names(text: str) -> Iterator[Span]:
             end = word.end()
         if end > match.start("v"):
             yield Span(match.start("v"), end, "personal.name")
-    for rule in (_NAME_CUE, _NAME_RUN, _INITIALS):
+    for rule in (_NAME_CUE, _NAME_RUN, _INITIALS, _HYPHEN_NAME):
         group: str | int = "v" if rule is _NAME_CUE else 0
         for match in rule.finditer(text):
             if _not_all_common(match.group(group)):

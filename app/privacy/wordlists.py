@@ -117,11 +117,11 @@ FUNCTION_WORDS = _words(
 )
 
 # Street words that make a numbered phrase an address.
-STREET_WORDS = (
+STREET_WORDS = tuple(
     "Road Rd Street St Lane Ln Nagar Marg Avenue Ave Salai Colony Layout Cross Main Block "
     "Sector Phase Apartment Apartments Residency Enclave Extension Bazaar Chowk Gali Veedhi "
-    "Puram Pet Halli Flat Plot Floor House Villa Tower"
-).split()
+    "Puram Pet Halli Flat Plot Floor House Villa Tower".split()
+)
 
 # A six-digit number after one of these words is an amount, not a PIN code.
 MONEY_WORDS = _words(

@@ -3,7 +3,7 @@ returned or sent anywhere (red line 1, ADR-028, ADR-031).
 
     tokenise_free_text(session, tokenizer, text, known) -> text with tokens
     tokenise_free_text_result(...) -> TokenisedText (text, and the tokens issued, by class)
-    tokenise_file_name(session, tokenizer, name, known) -> a file name with tokens
+    tokenise_file_name(session, tokenizer, name, known) -> TokenisedText for a file name
 
 1. Refuse input the rules were not written for (not text, too long before or after NFKC
    normalisation, invisible characters that can split a value so no pattern sees it).
@@ -24,7 +24,9 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Literal
 
 from sqlalchemy.orm import Session
 
@@ -40,21 +42,23 @@ _ALLOWED_CONTROLS = frozenset("\t\n\r\f")
 # No boundary is required in front, so two adjacent tokens are both found.
 TOKEN = re.compile(r"tok_[a-z]+_[a-z2-7]{20}")
 _TOKEN_LOOKALIKE = re.compile(r"tok_([A-Za-z]{1,20})_", re.IGNORECASE)
-_FILE_NAME_SEPARATORS = re.compile(r"[_+\-]")
+_FILE_NAME_SEPARATORS = re.compile(r"[_+]")
 _EXTENSION = re.compile(r"\.[A-Za-z0-9]{1,5}$")
 
 # The self-check: shapes that must never survive outside an issued token. Written apart
 # from the recognisers (looser, and over the whole text), so a gap between rules is caught
-# instead of stored. It can refuse a harmless text such as "about 1234 a"; that is the
+# instead of stored. It can refuse a harmless text with such a shape; that is the
 # fail-closed side of the trade.
 _RESIDUE = (
     ("long_digits", re.compile(r"\d(?:[ \-.]?\d){11,}|\d{9,}")),
     ("handle", re.compile(r"[^\s@]@[^\s@]")),
+    # In one piece any case; in pieces upper case only ("since 2024 I" is ordinary text).
+    ("pan_shape", re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{5}\d{4}[A-Za-z](?![A-Za-z0-9])")),
     (
         "pan_shape",
         re.compile(
-            r"(?<![A-Za-z0-9])[A-Za-z](?:[ \-.]?[A-Za-z]){4}[ \-.]?\d(?:[ \-.]?\d){3}[ \-.]?"
-            r"[A-Za-z](?![A-Za-z0-9])"
+            r"(?<![A-Za-z0-9])[A-Z](?:[ \-.]?[A-Z]){4}[ \-.]?\d(?:[ \-.]?\d){3}[ \-.]?"
+            r"[A-Z](?![A-Za-z0-9])"
         ),
     ),
     (
@@ -66,8 +70,11 @@ _RESIDUE = (
     ),
 )
 
+Reason = Literal[
+    "not_text", "too_long", "too_long_after_tokens", "invisible_characters", "residue", "error"
+]
 # Codes the API returns: the input can be changed by the sender (422), or we failed (500).
-_CODES = {
+_CODES: dict[Reason, tuple[int, str]] = {
     "not_text": (422, "free_text_not_text"),
     "too_long": (422, "free_text_too_long"),
     "too_long_after_tokens": (422, "free_text_too_long"),
@@ -79,19 +86,27 @@ _CODES = {
 
 class RecognitionFailed(DomainError):
     """The text could not be tokenised with confidence; store and return none of it.
-    `reason` is a constant from this module, safe to log."""
+    `reason` and `stage` are constants, safe to log; `status_code` is 422 when the sender
+    can change the text, 500 for an internal error."""
 
-    def __init__(self, reason: str) -> None:
+    status_code = 422
+
+    def __init__(self, reason: Reason, stage: str = "free_text") -> None:
         status_code, code = _CODES[reason]
         super().__init__(code)
         self.status_code = status_code
-        self.reason = reason
+        self.reason: Reason = reason
+        self.stage = stage
 
 
 @dataclass(frozen=True)
 class TokenisedText:
     text: str
-    tokens: dict[str, frozenset[str]]  # data class -> the tokens issued in this text
+    tokens: Mapping[str, frozenset[str]]  # data class -> the tokens issued in this text
+
+    def of(self, data_class: str) -> frozenset[str]:
+        """The tokens of one class in this text ("policy.number", "vehicle.plate")."""
+        return self.tokens.get(data_class, frozenset())
 
 
 def _check_input(text: object) -> str:
@@ -183,7 +198,7 @@ def _plan(tokenizer: Tokenizer, text: str, known: dict[str, str], max_length: in
     return _Plan(TokenisedText(result, by_class), new_values)
 
 
-def tokenise_without_vault(
+def tokenise_for_measurement_only(
     tokenizer: Tokenizer, text: str, known: dict[str, str] | None = None
 ) -> TokenisedText:
     """The same steps without writing the vault, for measurement and dry runs only: the
@@ -221,6 +236,7 @@ def tokenise_free_text_result(
     try:
         return _tokenise(session, tokenizer, text, known or {}, max_length)
     except RecognitionFailed as failure:
+        failure.stage = stage
         log_event("privacy.recognition_failed", reason=failure.reason, stage=stage)
         raise
     except Exception as error:  # fail closed: any error inside means nothing is returned
@@ -230,7 +246,7 @@ def tokenise_free_text_result(
             stage=stage,
             error_type=type(error).__name__,
         )
-        raise RecognitionFailed("error") from None
+        raise RecognitionFailed("error", stage) from None
 
 
 def tokenise_free_text(
@@ -256,17 +272,22 @@ def tokenise_file_name(
     known: dict[str, str] | None = None,
     *,
     max_length: int | None = None,
-) -> str:
-    """A file name as free text: underscores, plus signs and hyphens become spaces (so
-    "First_Last" reads as two words), the extension is kept as it is."""
+    stage: str = "file_name",
+) -> TokenisedText:
+    """A file name as free text, with its extension kept as it is. Underscores and plus
+    signs become spaces, and so do dots in a name without an @ ("First_Last",
+    "First.Last" read as two words); hyphens stay, so hyphenated codes keep their shape
+    (hyphen-joined names are found by the name rule)."""
     if not isinstance(name, str):
-        raise RecognitionFailed("not_text")
+        return tokenise_free_text_result(session, tokenizer, name, known, stage=stage)
     extension = _EXTENSION.search(name)
     stem = name[: extension.start()] if extension else name
     suffix = extension.group() if extension else ""
     words = _FILE_NAME_SEPARATORS.sub(" ", stem)
+    if "@" not in words:
+        words = words.replace(".", " ")
     limit = None if max_length is None else max_length - len(suffix)
-    tokenised = tokenise_free_text(
-        session, tokenizer, words, known, max_length=limit, stage="file_name"
+    result = tokenise_free_text_result(
+        session, tokenizer, words, known, max_length=limit, stage=stage
     )
-    return tokenised + suffix
+    return TokenisedText(result.text + suffix, result.tokens)

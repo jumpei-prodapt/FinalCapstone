@@ -14,6 +14,7 @@ import unicodedata
 from dataclasses import dataclass
 
 from app.privacy.recognisers import Span, SpanSet
+from app.privacy.tokens import class_of_token
 
 _MIN_ANYWHERE = 4  # shorter values only match as whole words
 _MIN_LENGTH = 2
@@ -40,7 +41,7 @@ def _patterns(value: str, token: str) -> list[re.Pattern[str]]:
         return [re.compile(rf"(?<![A-Za-z0-9]){re.escape(value)}(?![A-Za-z0-9])", re.IGNORECASE)]
     patterns = [re.compile(re.escape(value), re.IGNORECASE), _flexible_pattern(chars)]
     digits = re.sub(r"\D", "", value)
-    if token.startswith("tok_phone_") and len(digits) >= 10:
+    if class_of_token(token) == "personal.phone" and len(digits) >= 10:
         # A phone written without its country code.
         patterns.append(_flexible_pattern(digits[-10:]))
     return patterns
