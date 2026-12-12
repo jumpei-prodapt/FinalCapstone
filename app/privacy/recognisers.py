@@ -120,7 +120,7 @@ _PHONE_CUE = re.compile(
 _PAN_CUE = re.compile(
     r"(?:\bpan\b|permanent\s+account\s+number)(?:\s+card)?"
     + _FILLER
-    + r"(?P<v>[A-Za-z]{5}[ \-./]{0,3}\d{4}[ \-./]{0,3}[A-Za-z])(?![A-Za-z0-9])",
+    + r"(?P<v>[A-Za-z]{5}[ \t\r\n\-./]{0,3}\d{4}[ \t\r\n\-./]{0,3}[A-Za-z])(?![A-Za-z0-9])",
     re.IGNORECASE,
 )
 _AADHAAR_CUE = re.compile(
@@ -272,9 +272,16 @@ def split_values(text: str) -> Iterator[Span]:
             if len(joined) > 20:
                 break
             data_class = _joined_class(joined)
-            # A VIN is the loosest shape: it never replaces a shorter, specific match, or
-            # "<PAN pieces> CLAIMED" would become one 17-character VIN.
-            if data_class is not None and not (data_class == "vehicle.vin" and best):
+            # A VIN is the loosest shape: it replaces a shorter, specific match only when
+            # the pieces it adds hold a digit, so "<PAN pieces> CLAIMED" stays a PAN and
+            # the word stays readable, while "<PAN pieces> 6100001" is masked whole.
+            if data_class is None:
+                continue
+            if (
+                data_class != "vehicle.vin"
+                or best is None
+                or any(c.isdigit() for c in text[best.end : pieces[j].end()])
+            ):
                 best = Span(first.start(), pieces[j].end(), data_class)
         if best is not None:
             yield best
@@ -391,13 +398,13 @@ def diagnoses(text: str) -> Iterator[Span]:
 
 
 _CAP_WORD = r"[A-Z][a-z][A-Za-z'\-]{0,30}"
-_NAME_RUN = re.compile(rf"(?<![A-Za-z'\-]){_CAP_WORD}(?:[ \t]{_CAP_WORD}){{1,3}}")
+_NAME_RUN = re.compile(rf"(?<![A-Za-z'\-]){_CAP_WORD}(?:[ \t]{{1,3}}{_CAP_WORD}){{1,3}}")
 _INITIALS = re.compile(rf"(?<![A-Za-z])(?:[A-Z]\.[ \t]?){{1,3}}{_CAP_WORD}(?:[ \t]{_CAP_WORD})?")
 _NAME_CUE = re.compile(
     r"(?:\b(?i:" + "|".join(NAME_TITLES) + r")\.?|\b(?i:i\s+am|i'm|my\s+name\s+is|name\s*(?:is|:)"
     r"|this\s+is|speaking\s+with|regards|sincerely|yours\s+(?:faithfully|sincerely|truly)"
     r"|thanks|thank\s+you|signed|witness|driver|owner|claimant|insured|caller\s+name))"
-    r"[,:]?\s{1,3}(?P<v>[A-Z][A-Za-z'\-]{0,30}(?:[ \t][A-Z][A-Za-z'\-]{0,30}){0,3})"
+    r"[,:]?\s{1,3}(?P<v>[A-Z][A-Za-z'\-]{0,30}(?:[ \t]{1,3}[A-Z][A-Za-z'\-]{0,30}){0,3})"
 )
 # Transcripts and OCR lose capitals: after "my name is" or "name:" take up to three
 # lower-case words, stopping at a function word.
@@ -416,9 +423,23 @@ _HYPHEN_NAME = re.compile(
 )
 
 
-def _not_all_common(value: str) -> bool:
-    words = [w.lower().removesuffix("'s") for w in re.findall(r"[A-Za-z'\-]+", value)]
-    return any(w not in COMMON_CAPITALISED for w in words)
+_NAME_WORD = re.compile(r"[A-Za-z][A-Za-z'\-]*\.?")
+
+
+def _without_common_edges(text: str, start: int, end: int) -> tuple[int, int]:
+    """The span without leading or trailing greetings, titles and roles: "Dear Mr <name>"
+    and "Claimant <name>" keep their first words readable."""
+    words = list(_NAME_WORD.finditer(text, start, end))
+
+    def common(word: re.Match[str]) -> bool:
+        w = word.group().rstrip(".").lower().removesuffix("'s")
+        return w in COMMON_CAPITALISED or w in NAME_TITLES
+
+    while words and common(words[0]):
+        words.pop(0)
+    while words and common(words[-1]):
+        words.pop()
+    return (words[0].start(), words[-1].end()) if words else (start, start)
 
 
 def name_part_left(value: str) -> bool:
@@ -467,8 +488,9 @@ def names(text: str) -> Iterator[Span]:
     for rule in (_NAME_CUE, _NAME_RUN, _INITIALS, _HYPHEN_NAME):
         group: str | int = "v" if rule is _NAME_CUE else 0
         for match in rule.finditer(text):
-            if _not_all_common(match.group(group)):
-                yield Span(match.start(group), match.end(group), "personal.name")
+            start, end = _without_common_edges(text, match.start(group), match.end(group))
+            if start < end:
+                yield Span(start, end, "personal.name")
 
 
 # --- catch-all ---
