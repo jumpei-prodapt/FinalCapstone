@@ -18,7 +18,6 @@ A held run (ADR-003) stores nothing and makes up nothing: no assessment, no resu
 
 from __future__ import annotations
 
-import re
 import uuid
 from dataclasses import dataclass
 
@@ -52,6 +51,7 @@ from app.models import (
     User,
 )
 from app.observability import log_event
+from app.privacy.scan import visible_text, without_tokens
 from app.schemas import (
     CoverageResultOut,
     CoverageRunOut,
@@ -59,15 +59,16 @@ from app.schemas import (
     PolicyCitationOut,
     WordingRefOut,
 )
+from app.vectors import truncate_at_whitespace
 
 PRODUCT_CODE = "MOTOR-PKG"  # the one product of the prototype (synthetic wording)
 PROMPT_VERSION = "coverage-v1"
 MAX_PROMPT_TEXT_CHARS = 60_000  # documents' text in one coverage prompt
 MAX_RATIONALE_CHARS = 1_000
-# The same words as tests/architecture/test_no_reject.py. Token bodies are random base32
-# and can spell a word by chance, so tokens are blanked before looking.
-REJECT_WORDS = ("reject", "deny", "denied", "declin", "repudiat", "refus")
-_TOKEN = re.compile(r"\btok_[a-z]+_[a-z0-9]+")
+# The words of tests/architecture/test_no_reject.py and their other forms. Token bodies are
+# random base32 and can spell a word by chance, so tokens are blanked before looking.
+# "deni" also covers denies, denial and denied.
+REJECT_WORDS = ("reject", "deny", "deni", "declin", "repudiat", "refus")
 
 
 @dataclass(frozen=True)
@@ -125,13 +126,21 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Coverag
         claim = claims.get_claim(session, claim_id)
         wording = wordings.in_force(session, PRODUCT_CODE, claim.incident_date)
         if wording is None:
-            raise Conflict("wording_not_found")
+            raise Conflict("no_wording_in_force")
         catalogue = CATALOGUE.get(claim.incident_type)
         clauses = wordings.clauses_by_code(session, wording.id)
         conditions = catalogue or GENERAL_CONDITIONS
         if any(condition.clause_code not in clauses for condition in conditions):
             raise Conflict("wording_lacks_catalogue_clause")
-        prompt = _prompt(session, claim, conditions, clauses) if catalogue else None
+        try:
+            # Building the prompt can hold too (a delimiter look-alike in the text).
+            prompt = _prompt(session, claim, conditions, clauses) if catalogue else None
+        except LLMHeld as held:
+            prompt_held: str | None = held.reason
+        else:
+            prompt_held = None
+    if prompt_held is not None:
+        return _held(db, claim_id, user, prompt_held)
     replies: dict[str, ConditionReply] = {}
     if prompt is not None:
         try:
@@ -145,7 +154,9 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Coverag
             replies.setdefault(item.condition_code, item)  # the first answer per condition
     with db.session() as session:
         claims.get_claim(session, claim_id)
-        assessment = _store(session, claim_id, wording, conditions, clauses, replies)
+        assessment = _store(
+            session, claim_id, wording, conditions, clauses, replies, asked=prompt is not None
+        )
         audit.record(
             session,
             actor=user.username,
@@ -205,7 +216,7 @@ def _prompt(
         data.append(ThirdPartyText("extracted facts", facts))
     budget = MAX_PROMPT_TEXT_CHARS
     for page in text_pages(session, claim.claim_id):
-        text = page.text[:budget]
+        text = truncate_at_whitespace(page.text, budget)
         if not text:
             break
         budget -= len(text)
@@ -234,13 +245,16 @@ def _store(
     conditions: tuple[Condition, ...],
     clauses: dict[str, PolicyClause],
     replies: dict[str, ConditionReply],
+    *,
+    asked: bool,
 ) -> CoverageAssessment:
     assessment = CoverageAssessment(
         id=str(uuid.uuid4()),
         claim_id=claim_id,
         wording_id=wording.id,
-        model_version=MODEL,
-        prompt_version=PROMPT_VERSION,
+        # No model call (no catalogue for the incident type): no model made these results.
+        model_version=MODEL if asked else "none",
+        prompt_version=PROMPT_VERSION if asked else "none",
         policy_index_version=f"{wording.product_code}:{wording.version}",
     )
     session.add(assessment)
@@ -265,7 +279,7 @@ def _store(
             clause_id=clauses[condition.clause_code].id,
             evidence_document_id=None if evidence is None else evidence[0],
             evidence_page=None if evidence is None else evidence[1],
-            rationale=None if reply is None else passable_rationale(reply.rationale),
+            rationale=_shown_rationale(reply, result),
         )
         session.add(row)
         session.flush()
@@ -316,8 +330,18 @@ def _valid_evidence(
     return None if found is None else (document_id, page)
 
 
+def _shown_rationale(reply: ConditionReply | None, result: CoverageOutcome) -> str | None:
+    """The model's rationale, unless the system changed its answer: a met or not_met
+    downgraded to unclear keeps no text that argues for the answer it no longer has."""
+    if reply is None or reply.result != result.value:
+        return None
+    return passable_rationale(reply.rationale)
+
+
 def says_rejected(text: str) -> bool:
-    wording = _TOKEN.sub(" ", text).lower()
+    """True when the text, as a reader sees it and with tokens blanked, says reject, deny
+    or the like in any form (denies, denial, declined, repudiation, refused)."""
+    wording = without_tokens(visible_text(text)).casefold()
     return any(word in wording for word in REJECT_WORDS)
 
 

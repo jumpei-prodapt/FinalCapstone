@@ -27,7 +27,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, StrictInt, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    StrictBool,
+    StrictFloat,
+    StrictInt,
+    StrictStr,
+    ValidationError,
+)
 
 from app.llm.gateway import PURPOSES, LLMHeld, strict_json
 from app.observability import log_event
@@ -135,7 +143,8 @@ class ExtractedFactReply(StageReply):
     parsing: a confidence that is missing, not a number or outside 0..1 goes to review."""
 
     field: str
-    value: str | int | float | None = None
+    # Strict, so a JSON true stays a boolean instead of becoming 1.
+    value: StrictStr | StrictBool | StrictInt | StrictFloat | None = None
     confidence: Any = None
     page: StrictInt | None = None
 

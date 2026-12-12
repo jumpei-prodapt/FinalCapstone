@@ -16,7 +16,9 @@ from sqlalchemy import LargeBinary
 from sqlalchemy.engine import Dialect
 from sqlalchemy.types import TypeDecorator, TypeEngine, UserDefinedType
 
-EMBEDDING_DIMENSIONS = 384  # ADR-004, app.llm.embeddings.DIMENSIONS
+from app.llm import embeddings
+
+EMBEDDING_DIMENSIONS: int = embeddings.DIMENSIONS  # ADR-004: 384
 CHUNK_CHARS = 800
 CHUNK_OVERLAP_WORDS = 12
 
@@ -88,6 +90,16 @@ def chunks(text: str, max_chars: int = CHUNK_CHARS) -> list[str]:
             break
         start = max(end - CHUNK_OVERLAP_WORDS, start + 1)
     return pieces
+
+
+def truncate_at_whitespace(text: str, limit: int) -> str:
+    """At most `limit` characters of text, cut at the last whitespace before the limit, so
+    a token is never cut in two (a single word longer than the limit is left out)."""
+    if len(text) <= limit:
+        return text
+    cut = text[: limit + 1]
+    end = max(cut.rfind(" "), cut.rfind("\n"), cut.rfind("\t"))
+    return text[:end].rstrip() if end > 0 else ""
 
 
 def cosine(first: Sequence[float], second: Sequence[float]) -> float:

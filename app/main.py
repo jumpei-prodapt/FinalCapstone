@@ -30,7 +30,7 @@ from app import (
 )
 from app.config import Settings
 from app.db import Database
-from app.domain import ANALYSIS_ROLES, STAFF_ROLES, IntakeKind, Role
+from app.domain import ANALYSIS_ROLES, STAFF_ROLES, WORDING_LOAD_ROLES, IntakeKind, Role
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.idempotency import require_key
 from app.intake import documents, forms, multipart
@@ -310,10 +310,14 @@ def _install_routes(app: FastAPI) -> None:
 
     @app.post("/policy-wordings", response_model=WordingOut, status_code=201)
     def load_wording(body: WordingIn, db: DbDep, user: UserDep) -> WordingOut:
-        _require_role(db, user, frozenset({Role.CLAIMS_MANAGER}), "policy_wording.load")
+        _require_role(db, user, WORDING_LOAD_ROLES, "policy_wording.load")
         return wordings.load(db, body, user)
 
-    @app.post("/claims/{claim_id}/extraction", response_model=ExtractionRunOut)
+    @app.post(
+        "/claims/{claim_id}/extraction",
+        response_model=ExtractionRunOut,
+        responses={202: {"model": ExtractionRunOut, "description": "Held (ADR-003)"}},
+    )
     def run_extraction(
         claim_id: ClaimId, response: Response, db: DbDep, gateway: GatewayDep, user: UserDep
     ) -> ExtractionRunOut:
@@ -328,7 +332,11 @@ def _install_routes(app: FastAPI) -> None:
         _require_role(db, user, STAFF_ROLES, "fact.view", claim_id)
         return extraction.facts(db, claim_id)
 
-    @app.post("/claims/{claim_id}/coverage", response_model=CoverageRunOut)
+    @app.post(
+        "/claims/{claim_id}/coverage",
+        response_model=CoverageRunOut,
+        responses={202: {"model": CoverageRunOut, "description": "Held (ADR-003)"}},
+    )
     def run_coverage(
         claim_id: ClaimId, response: Response, db: DbDep, gateway: GatewayDep, user: UserDep
     ) -> CoverageRunOut:
@@ -343,7 +351,11 @@ def _install_routes(app: FastAPI) -> None:
         _require_role(db, user, STAFF_ROLES, "coverage.view", claim_id)
         return coverage.latest(db, claim_id)
 
-    @app.post("/claims/{claim_id}/search", response_model=SearchOut)
+    @app.post(
+        "/claims/{claim_id}/search",
+        response_model=SearchOut,
+        responses={202: {"model": SearchOut, "description": "Held (ADR-003)"}},
+    )
     def search_claim(
         claim_id: ClaimId,
         body: SearchIn,
@@ -353,7 +365,7 @@ def _install_routes(app: FastAPI) -> None:
         gateway: GatewayDep,
         user: UserDep,
     ) -> SearchOut:
-        _require_role(db, user, ANALYSIS_ROLES, "claim.search", claim_id)
+        _require_role(db, user, ANALYSIS_ROLES, "search.run", claim_id)
         found = search.search(db, tokenizer, gateway, claim_id, body.query, user)
         if found.status == "held":
             response.status_code = 202

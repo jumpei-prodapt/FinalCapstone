@@ -215,6 +215,8 @@ PAYEE_CHANGE_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS
 APPROVER_ROLES = frozenset(role for role, _limit in AUTHORITY_LADDER)
 # Who may run extraction, the coverage check and search on a claim (ADR-034).
 ANALYSIS_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})
+# Who may load a policy wording version (ADR-034).
+WORDING_LOAD_ROLES = frozenset({Role.CLAIMS_MANAGER})
 
 
 def required_approver_role(amount: Decimal) -> Role:

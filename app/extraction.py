@@ -45,7 +45,7 @@ from app.llm.prompts import (
 from app.models import Document, DocumentChunk, DocumentPage, ExtractedFact, User
 from app.observability import log_event
 from app.schemas import ExtractionRunOut, FactOut
-from app.vectors import chunks
+from app.vectors import chunks, truncate_at_whitespace
 
 # ADR-041: a fact the model is less sure of than this waits for a person.
 REVIEW_THRESHOLD = 0.8
@@ -149,7 +149,8 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Extract
     except LLMHeld as held:
         return _held(db, claim_id, user, held.reason)
     with db.session() as session:
-        claims.get_claim(session, claim_id)
+        # Runs on one claim are written one at a time: no doubled facts, no chunk clash.
+        claims.lock_claim(session, claim_id)
         stored = _store(session, claim_id, found, pieces, vectors)
         audit.record(session, actor=user.username, action="extraction.completed", claim_id=claim_id)
         out = [_fact_out(fact) for fact in stored]
@@ -173,7 +174,10 @@ def _extract(gateway: LLMGateway, pages: list[TextPage]) -> list[_Fact]:
             instructions=EXTRACTION_INSTRUCTIONS,
             task=EXTRACTION_TASK,
             data=[
-                ThirdPartyText(f"{page.kind.value} page {page.page_no}", page.text[:MAX_PAGE_CHARS])
+                ThirdPartyText(
+                    f"{page.kind.value} page {page.page_no}",
+                    truncate_at_whitespace(page.text, MAX_PAGE_CHARS),
+                )
                 for page in document_pages
             ],
         )
@@ -196,9 +200,12 @@ def _checked(
     field = item.field.strip() if isinstance(item.field, str) else ""
     if not FIELD_CODE.fullmatch(field):
         return None
-    if item.value is None or isinstance(item.value, bool):
+    if item.value is None:
         return None
-    value = str(item.value).strip()
+    if isinstance(item.value, bool):
+        value = "true" if item.value else "false"
+    else:
+        value = str(item.value).strip()
     if not value or len(value) > MAX_VALUE_CHARS:
         return None
     page = on_page.get(item.page) if item.page is not None else None

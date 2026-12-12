@@ -38,8 +38,13 @@ def search(
     try:
         [vector] = gateway.embed([tokenised])
     except LLMHeld as held:
-        log_event("search.held", claim_id=claim_id, actor=user.username, reason=held.reason)
-        return SearchOut(status="held", reason=held.reason, results=[])
+        reason = held.reason
+        with db.session() as session:
+            audit.record(
+                session, actor=user.username, action="search.held", claim_id=claim_id, reason=reason
+            )
+        log_event("search.held", claim_id=claim_id, actor=user.username, reason=reason)
+        return SearchOut(status="held", reason=reason, results=[])
     with db.session() as session:
         statement = (
             select(
@@ -64,12 +69,14 @@ def search(
             distance = DocumentChunk.embedding.op("<=>")(
                 literal(vector, type_=Embedding(EMBEDDING_DIMENSIONS))
             )
-            ranked = list(session.execute(statement.order_by(distance).limit(TOP_K)).all())
+            ranked = list(
+                session.execute(statement.order_by(distance, DocumentChunk.id).limit(TOP_K)).all()
+            )
         else:
             # SQLite: brute force over the claim's chunks (ADR-004).
-            rows = session.execute(statement).all()
+            rows = session.execute(statement.order_by(DocumentChunk.id)).all()
             ranked = sorted(rows, key=lambda row: cosine(vector, row.embedding), reverse=True)
-        audit.record(session, actor=user.username, action="claim.searched", claim_id=claim_id)
+        audit.record(session, actor=user.username, action="search.completed", claim_id=claim_id)
     log_event("search.completed", claim_id=claim_id, actor=user.username, outcome="completed")
     return SearchOut(
         status="completed",

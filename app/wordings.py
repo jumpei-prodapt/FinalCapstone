@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import date
 
 from sqlalchemy import or_, select
+from sqlalchemy import text as sql_text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -26,23 +27,27 @@ def load(db: Database, wording: WordingIn, user: User) -> WordingOut:
         with db.session() as session:
             out = _store(session, wording, user)
     except IntegrityError:
-        # A load of the same version that committed first (uq_wording_product_version).
-        raise Conflict("wording_exists") from None
+        # Another load committed first: say which rule it broke, or let the error stand.
+        with db.session() as session:
+            code = _clash(session, wording)
+        if code is None:
+            raise
+        raise Conflict(code) from None
     log_event("policy_wording.loaded", actor=user.username, outcome="created")
     return out
 
 
 def _store(session: Session, wording: WordingIn, user: User) -> WordingOut:
-    same_version = session.scalars(
-        select(PolicyWording.id).where(
-            PolicyWording.product_code == wording.product_code,
-            PolicyWording.version == wording.version,
+    if session.get_bind().dialect.name == "postgresql":
+        # Loads of one product are checked and written one at a time, so two overlapping
+        # versions cannot both pass the overlap check (on SQLite writes are serial anyway).
+        session.execute(
+            sql_text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
+            {"key": f"policy_wording:{wording.product_code}"},
         )
-    ).first()
-    if same_version is not None:
-        raise Conflict("wording_exists")
-    if _overlapping(session, wording):
-        raise Conflict("wording_period_overlaps")
+    code = _clash(session, wording)
+    if code is not None:
+        raise Conflict(code)
     row = PolicyWording(
         product_code=wording.product_code,
         version=wording.version,
@@ -69,6 +74,20 @@ def _store(session: Session, wording: WordingIn, user: User) -> WordingOut:
         session, actor=user.username, action="policy_wording.loaded", target_id=str(row.id)
     )
     return WordingOut(wording_id=row.id, product_code=row.product_code, version=row.version)
+
+
+def _clash(session: Session, wording: WordingIn) -> str | None:
+    same_version = session.scalars(
+        select(PolicyWording.id).where(
+            PolicyWording.product_code == wording.product_code,
+            PolicyWording.version == wording.version,
+        )
+    ).first()
+    if same_version is not None:
+        return "wording_exists"
+    if _overlapping(session, wording):
+        return "wording_period_overlaps"
+    return None
 
 
 def _overlapping(session: Session, wording: WordingIn) -> bool:

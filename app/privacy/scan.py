@@ -144,14 +144,20 @@ def without_tokens(text: str) -> str:
 # (ADR-042, owner-approved). Intake still tokenises UUID-like text inside documents, so a
 # clear one reaches a prompt only from our own code or the model's reply (W40).
 SYSTEM_ID = re.compile(
-    r"(?<![0-9A-Za-z\-])[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
-    r"(?![0-9A-Za-z\-])"
+    r"(?<![\w\-])[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\w\-])"
 )
 
 
-def without_system_ids(text: str) -> str:
-    """The text with every system id replaced by spaces (positions kept)."""
-    return SYSTEM_ID.sub(lambda match: " " * len(match.group()), text)
+def without_system_ids(view: str, original: str) -> str:
+    """The checked view with every system id replaced by spaces (positions kept). An id
+    counts only when the original text holds it exactly so, beside no letter or digit of
+    any script: an id that appears only once the text is normalised (full-width digits,
+    say) stays in view and is checked like any other text."""
+    written = {match.group() for match in SYSTEM_ID.finditer(original)}
+    return SYSTEM_ID.sub(
+        lambda match: " " * len(match.group()) if match.group() in written else match.group(),
+        view,
+    )
 
 
 _WORD = re.compile(r"[A-Za-z]+")
@@ -165,7 +171,7 @@ def _checked_view(text: str) -> str | None:
     view = visible_text(text)
     if len(view) > MAX_TEXT_CHARS:
         return None
-    return without_system_ids(without_tokens(view))
+    return without_system_ids(without_tokens(view), text)
 
 
 def _findings_in(blanked: str, text: str) -> list[str]:
