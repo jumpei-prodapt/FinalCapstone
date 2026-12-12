@@ -2,7 +2,7 @@
 id: ADR-NNN
 title: One line that states the decision
 importance: low        # high if any criterion in harness/adr.py applies, or if unsure
-criteria: []           # red_line_loosened, external_commitment, hard_to_reverse,
+criteria: []           # red_line_control, external_commitment, hard_to_reverse,
                        # spec_change, presented_claim, narrows_high_decision
 decided_by: ai         # human for every accepted high decision
 status: proposed       # proposed | accepted | superseded

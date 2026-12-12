@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from harness.adr import (
+    CRITERIA,
     INDEX_END,
     INDEX_START,
     Change,
@@ -114,6 +115,19 @@ def test_unsure_agent_may_choose_high_without_a_criterion() -> None:
 def test_each_rule_rejects_its_violation(header: dict[str, object], expected: str) -> None:
     found = problems(LOW_NAME if header["importance"] != "high" else HIGH_NAME, header)
     assert any(expected in p for p in found), found
+
+
+@pytest.mark.parametrize("criterion", sorted(CRITERIA))
+def test_every_criterion_makes_a_decision_high(criterion: str) -> None:
+    assert any("must be high" in p for p in problems(LOW_NAME, _low(criteria=[criterion])))
+    header = _high(criteria=[criterion])
+    assert problems(HIGH_NAME, header) == []
+
+
+def test_red_line_controls_are_high_even_when_they_tighten() -> None:
+    """Choosing which identifiers to mask is a coverage decision: a gap is a leak."""
+    assert "red_line_control" in CRITERIA
+    assert "Tightening counts too" in CRITERIA["red_line_control"]
 
 
 def test_missing_fields_are_named() -> None:

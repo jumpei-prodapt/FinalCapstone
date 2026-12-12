@@ -1,12 +1,11 @@
 ---
 id: ADR-017
 title: Untrusted identifiers and codes are validated before use
-importance: low
-criteria: []
+importance: high
+criteria: [red_line_control]
 decided_by: ai
-status: accepted
+status: proposed
 date: 2026-12-12
-reviewed: false
 sources:
   - app/schemas.py
   - app/main.py
@@ -16,8 +15,10 @@ revisit_when: New input formats (email, OCR) add identifiers that need the same 
 
 ## Context
 
-Identifiers in paths and codes in bodies can carry sensitive data into logs and errors.
-This tightens red line 1.
+Identifiers in paths and codes in bodies can carry sensitive data into logs and errors (red
+line 1).
+
+Implemented in slice 0 by the agent. It is a red-line control, so the decision is the human's: proposed until the owner approves it.
 
 ## Options
 

@@ -1,5 +1,5 @@
 {
-  "_about": "Known sensitive test values. Test data and the data generator seed these values; the leak scanner (harness/leak_scan.py) asserts they never appear in LLM prompts or responses, embeddings or vector payloads, logs, traces, audit details or error messages. All values are synthetic. Protected file: changing it needs a Spec-Change line.",
+  "_about": "Known sensitive test values. Test data and the data generator seed these values; the leak scanner (harness/leak_scan.py) asserts they never appear in LLM prompts or responses, embeddings or vector payloads, logs, traces, audit details or error messages. All values are synthetic. The PAN is format-valid (holder type P, fifth letter the canary surname's initial) and matches no known person. The Aadhaar number is a public test UID that UIDAI publishes for developers (https://uidai.gov.in/916-developer-section/data-and-downloads-section/11350-testing-data-and-license-keys.html), so it is no resident's number; it passes the Verhoeff check, as recognisers require. Every class in required_data_classes needs at least one canary (checked on load). Protected file: changing it needs a Spec-Change line.",
   "canaries": [
     {"data_class": "personal.name", "value": "Ravikumar Canaryswamy"},
     {"data_class": "personal.phone", "value": "+91 98450 13579"},
@@ -15,6 +15,25 @@
     {"data_class": "financial.upi", "value": "canary.pay@okhdfc"},
     {"data_class": "financial.account", "value": "60200555566667777"},
     {"data_class": "financial.ifsc", "value": "ICIC0CANARY"},
-    {"data_class": "health.diagnosis", "value": "Canary-grade cervical whiplash"}
+    {"data_class": "health.diagnosis", "value": "Canary-grade cervical whiplash"},
+    {"data_class": "personal.pan", "value": "CNYPC4321K"},
+    {"data_class": "personal.aadhaar", "value": "9999 4105 7058"}
+  ],
+  "required_data_classes": [
+    "personal.name",
+    "personal.phone",
+    "personal.email",
+    "personal.address",
+    "personal.licence",
+    "personal.pan",
+    "personal.aadhaar",
+    "policy.number",
+    "vehicle.plate",
+    "vehicle.vin",
+    "vehicle.engine",
+    "financial.account",
+    "financial.ifsc",
+    "financial.upi",
+    "health.diagnosis"
   ]
 }

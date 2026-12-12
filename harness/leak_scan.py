@@ -53,6 +53,13 @@ def load_canaries(path: Path = CANARY_FILE) -> list[Canary]:
     canaries = [Canary(item["data_class"], item["value"]) for item in raw["canaries"]]
     if not canaries:
         raise ValueError(f"{path} has no canaries; an empty list would make every scan pass")
+    required = raw.get("required_data_classes")
+    if not isinstance(required, list) or not required:
+        raise ValueError(f"{path} lists no required_data_classes, so coverage cannot be checked")
+    missing = sorted(set(required) - {canary.data_class for canary in canaries})
+    if missing:
+        # A class without a canary is a class no leak test can catch (names only, no values).
+        raise ValueError(f"{path} has no canary for: {', '.join(missing)}")
     return canaries
 
 

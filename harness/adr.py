@@ -37,9 +37,10 @@ FILE_NAME = re.compile(r"^(ADR-\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 APPROVAL = re.compile(r"^Decision-Approved:[ \t]*(ADR-\d{3})\b", re.MULTILINE)
 
 CRITERIA: Mapping[str, str] = {
-    "red_line_loosened": (
-        "loosens a mechanism behind a red line: a new destination for sensitive data or a "
-        "weaker payout control (tightening one is not loosening)"
+    "red_line_control": (
+        "decides what a red-line control covers or how it behaves when it fails: which "
+        "sensitive data is detected, masked or blocked, which checks run before a payout, "
+        "failing open or closed. Tightening counts too: a gap in coverage is how leaks happen"
     ),
     "external_commitment": (
         "commits to a vendor, provider, region, licence, legal or regulatory reading, "

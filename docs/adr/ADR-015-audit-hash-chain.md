@@ -1,12 +1,11 @@
 ---
 id: ADR-015
 title: Append-only audit log as a hash chain with a chain-head row
-importance: low
-criteria: []
+importance: high
+criteria: [red_line_control]
 decided_by: ai
-status: accepted
+status: proposed
 date: 2026-12-12
-reviewed: false
 sources:
   - app/audit.py
   - docs/weaknesses.md (W12)
@@ -16,8 +15,10 @@ revisit_when: Production, where the chain head should be anchored outside the da
 
 ## Context
 
-Every payout step must be audited, and tampering with the log should be detectable. This
-tightens red line 3; it loosens nothing.
+Every payout step must be audited, and tampering with the log should be detectable (red
+line 3).
+
+Implemented in slice 0 by the agent. It is a red-line control, so the decision is the human's: proposed until the owner approves it.
 
 ## Options
 

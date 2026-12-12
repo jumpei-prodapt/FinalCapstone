@@ -26,6 +26,7 @@ security:
   LEAK-LLM-RESPONSE: No canary value in LLM responses passed on
   LEAK-VECTOR: No canary value in texts sent to embeddings or stored in the vector store
   LEAK-TRACES: No canary value in traces
+  LEAK-UNDECLARED-FREE-TEXT: Sensitive values typed into free text without a declaring field (emails, transcripts, OCR, descriptions, payment reasons) are tokenised before storage, API responses, prompts and vectors; every required canary class is fed through it
   LEAK-IMAGE-BLUR: Plates and faces are blurred before any model call
   NEG-GARAGE-MEDICAL: A garage partner cannot get a claimant's medical report or personal details
   NEG-IDOR: A claimant or garage cannot open another claim by changing the claim id
