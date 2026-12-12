@@ -14,9 +14,13 @@ from enum import StrEnum
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
+    Float,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     Integer,
     LargeBinary,
     String,
@@ -26,7 +30,16 @@ from sqlalchemy import (
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from app.domain import ClaimStatus, PaymentStatus
+from app.domain import (
+    ClaimStatus,
+    ClauseKind,
+    CoverageOutcome,
+    DocumentKind,
+    OcrStatus,
+    PaymentStatus,
+    ReviewStatus,
+    SourceFormat,
+)
 
 
 def utcnow() -> datetime:
@@ -233,3 +246,263 @@ class AuditHead(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     seq: Mapped[int] = mapped_column(Integer)
     hash: Mapped[str] = mapped_column(String(64))
+
+
+# --- M1: documents, extraction, policy wording, coverage (PLAN.md 2.5, ADR-023 to ADR-026) ---
+#
+# Content rules (ADR-026): no column holds clear document text. Page text and fact values
+# are tokenised (app/privacy); the original is kept encrypted and referenced only by an
+# opaque storage_ref; the content fingerprint is a keyed MAC (Tokenizer.mac), never an
+# unkeyed hash, because an unkeyed hash of personal data can be guessed.
+
+
+class Document(Base):
+    """One received document, attached to a claim. Two copies of the same content on one
+    claim are refused (duplicate kind 2); the same content on another claim is allowed, so
+    the same photo on a different incident stays two claims and raises a warning."""
+
+    __tablename__ = "documents"
+    __table_args__ = (
+        UniqueConstraint("claim_id", "content_fingerprint", name="uq_document_claim_fingerprint"),
+        # Target of the composite foreign keys that keep citations inside one claim.
+        UniqueConstraint("document_id", "claim_id", name="uq_document_id_claim"),
+        Index("ix_documents_fingerprint", "content_fingerprint"),
+        CheckConstraint("page_count >= 1", name="ck_document_page_count"),
+        CheckConstraint(
+            "(source_format = 'scan') = (ocr_status <> 'not_required')",
+            name="ck_document_ocr_only_for_scans",
+        ),
+    )
+
+    document_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    kind: Mapped[DocumentKind] = mapped_column(_db_enum(DocumentKind, "document_kind"))
+    source_format: Mapped[SourceFormat] = mapped_column(_db_enum(SourceFormat, "source_format"))
+    content_fingerprint: Mapped[str] = mapped_column(String(64))  # keyed MAC, hex
+    page_count: Mapped[int] = mapped_column(Integer)
+    ocr_status: Mapped[OcrStatus] = mapped_column(_db_enum(OcrStatus, "ocr_status"))
+    storage_ref: Mapped[str] = mapped_column(String(128))  # opaque; never content or a name
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class DocumentPage(Base):
+    """One page of a document (a photo, an email or a form is one page). Citations point
+    at these rows, so a cited page must exist."""
+
+    __tablename__ = "document_pages"
+    __table_args__ = (
+        CheckConstraint("page_no >= 1", name="ck_page_no"),
+        CheckConstraint("ocr_status <> 'partial'", name="ck_page_not_partial"),
+        CheckConstraint(
+            "ocr_confidence IS NULL OR (ocr_confidence >= 0 AND ocr_confidence <= 1)",
+            name="ck_page_ocr_confidence",
+        ),
+        CheckConstraint(
+            "text_tokenised IS NULL OR ocr_status IN ('done', 'not_required')",
+            name="ck_page_text_only_when_read",
+        ),
+    )
+
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"), primary_key=True)
+    page_no: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ocr_status: Mapped[OcrStatus] = mapped_column(_db_enum(OcrStatus, "ocr_status"))
+    ocr_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    text_tokenised: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class ExtractedFact(Base):
+    """A fact read from one page of one document of the same claim, with its confidence.
+    A low-confidence fact waits for a human (needs_review, review_status pending)."""
+
+    __tablename__ = "extracted_facts"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["document_id", "claim_id"],
+            ["documents.document_id", "documents.claim_id"],
+            name="fk_fact_document_same_claim",
+        ),
+        ForeignKeyConstraint(
+            ["document_id", "page_no"],
+            ["document_pages.document_id", "document_pages.page_no"],
+            name="fk_fact_page",
+        ),
+        Index("ix_facts_claim_field", "claim_id", "field_name"),
+        CheckConstraint("confidence >= 0 AND confidence <= 1", name="ck_fact_confidence"),
+        CheckConstraint(
+            "needs_review = (review_status <> 'not_required')", name="ck_fact_review_flag"
+        ),
+        CheckConstraint(
+            "(review_status = 'corrected') = (corrected_value_tokenised IS NOT NULL)",
+            name="ck_fact_correction",
+        ),
+        CheckConstraint(
+            "(model_version IS NULL) = (prompt_version IS NULL)", name="ck_fact_versions"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    document_id: Mapped[str] = mapped_column(String(36))
+    page_no: Mapped[int] = mapped_column(Integer)
+    field_name: Mapped[str] = mapped_column(String(64))  # a code, e.g. incident_date
+    value_tokenised: Mapped[str] = mapped_column(Text)
+    confidence: Mapped[float] = mapped_column(Float)
+    needs_review: Mapped[bool] = mapped_column(Boolean)
+    review_status: Mapped[ReviewStatus] = mapped_column(_db_enum(ReviewStatus, "review_status"))
+    corrected_value_tokenised: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Null for deterministic mapping (the JSON form); both set for an LLM extraction.
+    model_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    prompt_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PolicyWording(Base):
+    """A version of the policy wording, in force from effective_from (inclusive) until
+    effective_to (exclusive; null while current). The version for a claim is the one in
+    force on the incident date (ADR-025). The insurer's standard text: not personal data."""
+
+    __tablename__ = "policy_wordings"
+    __table_args__ = (
+        UniqueConstraint("product_code", "version", name="uq_wording_product_version"),
+        UniqueConstraint("product_code", "effective_from", name="uq_wording_product_from"),
+        CheckConstraint(
+            "effective_to IS NULL OR effective_to > effective_from", name="ck_wording_period"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    product_code: Mapped[str] = mapped_column(String(32))
+    version: Mapped[str] = mapped_column(String(32))
+    effective_from: Mapped[date] = mapped_column(Date)
+    effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
+    title: Mapped[str] = mapped_column(String(200))
+
+
+class PolicyClause(Base):
+    """A clause of one wording version (cover, add-on, exclusion, condition, definition).
+    A new wording version adds clause rows; a clause row is never edited."""
+
+    __tablename__ = "policy_clauses"
+    __table_args__ = (
+        UniqueConstraint("wording_id", "clause_code", name="uq_clause_wording_code"),
+        UniqueConstraint("id", "wording_id", name="uq_clause_id_wording"),
+        CheckConstraint("page_start >= 1 AND page_end >= page_start", name="ck_clause_pages"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    wording_id: Mapped[int] = mapped_column(ForeignKey("policy_wordings.id"))
+    clause_code: Mapped[str] = mapped_column(String(50))  # e.g. OD-2.1 (POLICY_CLAUSE_PATTERN)
+    kind: Mapped[ClauseKind] = mapped_column(_db_enum(ClauseKind, "clause_kind"))
+    title: Mapped[str] = mapped_column(String(200))
+    text: Mapped[str] = mapped_column(Text)
+    page_start: Mapped[int] = mapped_column(Integer)
+    page_end: Mapped[int] = mapped_column(Integer)
+
+
+class CoverageAssessment(Base):
+    """One coverage check run on a claim against one wording version, with the versions
+    that produced it, so a bad release can be traced to the results it made."""
+
+    __tablename__ = "coverage_assessments"
+    __table_args__ = (
+        UniqueConstraint("id", "claim_id", "wording_id", name="uq_assessment_claim_wording"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    wording_id: Mapped[int] = mapped_column(ForeignKey("policy_wordings.id"))
+    model_version: Mapped[str] = mapped_column(String(64))
+    prompt_version: Mapped[str] = mapped_column(String(64))
+    policy_index_version: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class CoverageResult(Base):
+    """One condition: met | not_met | unclear, with two citations (ADR-023). The clause
+    citation must be a clause of the assessed wording version; the evidence citation must
+    be an existing page of a document of the same claim. Without evidence the only allowed
+    result is unclear (PLAN.md 2.5)."""
+
+    __tablename__ = "coverage_results"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["assessment_id", "claim_id", "wording_id"],
+            [
+                "coverage_assessments.id",
+                "coverage_assessments.claim_id",
+                "coverage_assessments.wording_id",
+            ],
+            name="fk_result_assessment",
+        ),
+        ForeignKeyConstraint(
+            ["clause_id", "wording_id"],
+            ["policy_clauses.id", "policy_clauses.wording_id"],
+            name="fk_result_clause_same_wording",
+        ),
+        ForeignKeyConstraint(
+            ["evidence_document_id", "claim_id"],
+            ["documents.document_id", "documents.claim_id"],
+            name="fk_result_evidence_same_claim",
+        ),
+        ForeignKeyConstraint(
+            ["evidence_document_id", "evidence_page"],
+            ["document_pages.document_id", "document_pages.page_no"],
+            name="fk_result_evidence_page",
+        ),
+        UniqueConstraint("assessment_id", "condition_code", name="uq_result_condition"),
+        CheckConstraint(
+            "(evidence_document_id IS NULL) = (evidence_page IS NULL)",
+            name="ck_result_evidence_pair",
+        ),
+        CheckConstraint(
+            "result = 'unclear' OR evidence_document_id IS NOT NULL",
+            name="ck_result_needs_evidence",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    assessment_id: Mapped[str] = mapped_column(String(36))
+    claim_id: Mapped[str] = mapped_column(String(32))
+    wording_id: Mapped[int] = mapped_column(Integer)
+    condition_code: Mapped[str] = mapped_column(String(64))
+    condition: Mapped[str] = mapped_column(String(300))  # as written in the wording
+    result: Mapped[CoverageOutcome] = mapped_column(_db_enum(CoverageOutcome, "coverage_outcome"))
+    clause_id: Mapped[int] = mapped_column(Integer)
+    evidence_document_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    evidence_page: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class CoverageMissingDocument(Base):
+    """A document whose absence left a condition unclear."""
+
+    __tablename__ = "coverage_missing_documents"
+
+    result_id: Mapped[int] = mapped_column(ForeignKey("coverage_results.id"), primary_key=True)
+    document_kind: Mapped[DocumentKind] = mapped_column(
+        _db_enum(DocumentKind, "document_kind"), primary_key=True
+    )
+
+
+# --- Evaluation only (ADR-024) ---
+
+
+class EvalBase(DeclarativeBase):
+    """Ground-truth labels live in their own metadata: the app never creates these tables,
+    no business table can reference them, and no app module other than this one names
+    them (tests/unit/test_m1_schema.py). Only the evaluation tooling creates and reads
+    them, with EvalBase.metadata.create_all."""
+
+
+class EvalClaimLabel(EvalBase):
+    """The PDF's gt_fraud and gt_coverage, moved off the claims table. claim_id is a plain
+    value, not a foreign key, in either direction."""
+
+    __tablename__ = "eval_claim_labels"
+
+    claim_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    gt_fraud: Mapped[bool] = mapped_column(Boolean)
+    gt_coverage: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    fraud_scenario: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    label_source: Mapped[str] = mapped_column(String(32))  # source dataset or injected
