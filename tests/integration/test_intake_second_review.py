@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from pypdf import _configuration
 from sqlalchemy.exc import IntegrityError
 
+from app import claims
 from app.intake import documents as intake_documents
 from app.intake import free_text, readers
 from app.schemas import ClaimForm
@@ -76,8 +77,10 @@ def test_a_jbig2_scan_is_never_written_to_a_temporary_directory(
 
     assert temp_dirs == []
     assert response.status_code == 201, response.status_code
-    # The image could not be read; the text layer is still the page's text (R09).
-    assert response.json()["ocr_status"] == "done"
+    # The image could not be read, so the page did not read: a short text layer is not
+    # passed off as the page (second review of R09).
+    assert response.json()["ocr_status"] == "failed"
+    assert api.document(response.json()["document_id"])["text"] is None
 
 
 # --- R02, R11, R12, R03: the multipart body ---
@@ -117,6 +120,36 @@ def test_a_body_cut_off_before_the_closing_boundary_is_refused(api: Api) -> None
     assert api.documents_of(claim_id) == []
 
 
+def test_a_closing_boundary_followed_by_more_body_is_refused(api: Api) -> None:
+    claim_id = api.submitted_claim_id()
+    b = "xYz"
+    body = (
+        _part(b, "kind", b"transcript")
+        + _part(b, "claim_id", claim_id.encode())
+        + _part(b, "file", b"first", "a.txt")[:-2]
+        + f"\r\n--{b}--junk\r\nsecond\r\n--{b}--\r\n".encode()
+    )
+    response = _post_raw(api, body, b)
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "malformed_multipart"
+    assert api.documents_of(claim_id) == []
+
+
+def test_a_repeated_part_header_is_refused(api: Api) -> None:
+    b = "xYz"
+    body = (
+        f"--{b}\r\n"
+        'Content-Disposition: form-data; name="kind"; filename="k.txt"\r\n'
+        'Content-Disposition: form-data; name="kind"\r\n\r\ntranscript\r\n'.encode()
+        + _part(b, "file", b"Caller: hello", "a.txt")
+        + f"--{b}--\r\n".encode()
+    )
+    response = _post_raw(api, body, b)
+    assert response.status_code == 422
+    assert response.json()["detail"] == "malformed_multipart"
+
+
 def test_a_boundary_too_long_for_the_parser_is_422_not_500(api: Api) -> None:
     b = "b" * 257
     body = (
@@ -143,16 +176,22 @@ def test_many_parts_are_refused(api: Api) -> None:
         + b"".join(_part(b, f"extra{i}", b"x") for i in range(20))
         + f"--{b}--\r\n".encode()
     )
-    assert _post_raw(api, body, b).status_code == 422
+    response = _post_raw(api, body, b)
+    assert response.status_code == 422
+    assert response.json()["detail"] == "too_many_parts"
 
 
 # --- R04: identifiers are counted as tokens count them ---
 
 
+@pytest.mark.parametrize("value", ["X-١٢٣٤", "ABCD١٢٣٤"])
 @pytest.mark.parametrize("field", ["policy_number", "vehicle_reg"])
-def test_digits_of_other_scripts_do_not_count_towards_an_identifier(field: str) -> None:
+def test_letters_and_digits_of_other_scripts_are_refused_in_an_identifier(
+    field: str, value: str
+) -> None:
+    # Normalisation would drop them: "ABCD" plus any other-script digits would all match.
     with pytest.raises(ValidationError):
-        ClaimForm.model_validate(cl_30418_form(**{field: "X-١٢٣٤"}))
+        ClaimForm.model_validate(cl_30418_form(**{field: value}))
 
 
 # --- R05: a resend fills in text only when every page tokenises ---
@@ -204,6 +243,35 @@ def test_a_racing_duplicate_form_under_another_key_answers_200_not_500(
     assert response.status_code == 200, response.status_code
     assert response.json()["claim_id"] == "CL-30418"
     assert [d["kind"] for d in api.documents_of("CL-30418")] == ["form"]
+
+
+def test_a_form_that_loses_both_races_answers_200_not_500(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The incident's claim is filed by a rival between our check and our insert, and then
+    # the same form under a third key stores its document before ours (review R06, second
+    # path: the re-link after uq_claim_incident).
+    real_submit, real_store = claims.submit, intake_documents.store
+    lost: list[str] = []
+
+    def submit_that_loses(db: Any, tokenizer: Any, form: Any, key: str, user: Any) -> Any:
+        real_submit(db, tokenizer, ClaimForm.model_validate(cl_30418_form()), new_key("r"), user)
+        lost.append("claim")
+        raise IntegrityError("insert", {}, Exception("uq_claim_incident"))
+
+    def store_that_loses(*args: Any, **kwargs: Any) -> Any:
+        if lost == ["claim"]:
+            lost.append("document")
+            raise IntegrityError("insert", {}, Exception("uq_document_claim_fingerprint"))
+        return real_store(*args, **kwargs)
+
+    monkeypatch.setattr(claims, "submit", submit_that_loses)
+    monkeypatch.setattr(intake_documents, "store", store_that_loses)
+    response = api.submit_claim(cl_30418_form(claim_id="CL-30500"))
+
+    assert lost == ["claim", "document"]
+    assert response.status_code == 200, response.status_code
+    assert response.json()["claim_id"] == "CL-30418"
 
 
 # --- R18: a 409 for the same bytes under another kind tokenises nothing ---
