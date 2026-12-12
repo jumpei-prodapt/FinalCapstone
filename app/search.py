@@ -3,14 +3,14 @@
 The query is tokenised with the claim's declared values first, then embedded through the
 gateway, which refuses a text holding a clear value. Only chunks of documents attached to
 this claim are compared, so a search never returns another claim's text. The role is
-checked by the route and the claim's existence here, on every request. On SQLite and on
-PostgreSQL the comparison is brute force over the claim's chunks (a claim holds tens of
-chunks, not millions); the pgvector column is there for an index when that changes (W41).
+checked by the route and the claim's existence here, on every request. PostgreSQL ranks
+by pgvector's cosine distance; SQLite (the fast loop) by brute force in Python. There is
+no vector index: one claim holds tens of chunks, filtered by claim first (W41).
 """
 
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import literal, select
 
 from app import audit, claims
 from app.db import Database
@@ -22,7 +22,7 @@ from app.observability import log_event
 from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
 from app.schemas import SearchHitOut, SearchOut
-from app.vectors import cosine
+from app.vectors import EMBEDDING_DIMENSIONS, Embedding, cosine
 
 TOP_K = 5
 
@@ -41,7 +41,7 @@ def search(
         log_event("search.held", claim_id=claim_id, actor=user.username, reason=held.reason)
         return SearchOut(status="held", reason=held.reason, results=[])
     with db.session() as session:
-        rows = session.execute(
+        statement = (
             select(
                 DocumentChunk.document_id,
                 DocumentChunk.page_no,
@@ -58,8 +58,17 @@ def search(
                 Document.link == DocumentLink.ATTACHED,
                 DocumentChunk.model_version == EMBEDDING_MODEL_VERSION,
             )
-        ).all()
-        ranked = sorted(rows, key=lambda row: cosine(vector, row.embedding), reverse=True)
+        )
+        if db.is_postgres:
+            # pgvector's cosine distance, in the database (ADR-004).
+            distance = DocumentChunk.embedding.op("<=>")(
+                literal(vector, type_=Embedding(EMBEDDING_DIMENSIONS))
+            )
+            ranked = list(session.execute(statement.order_by(distance).limit(TOP_K)).all())
+        else:
+            # SQLite: brute force over the claim's chunks (ADR-004).
+            rows = session.execute(statement).all()
+            ranked = sorted(rows, key=lambda row: cosine(vector, row.embedding), reverse=True)
         audit.record(session, actor=user.username, action="claim.searched", claim_id=claim_id)
     log_event("search.completed", claim_id=claim_id, actor=user.username, outcome="completed")
     return SearchOut(

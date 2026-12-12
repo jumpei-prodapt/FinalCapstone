@@ -25,6 +25,9 @@ class PgVector(UserDefinedType[list[float]]):
     """pgvector's `vector(n)`; values cross the driver as its text form `[x,y,...]`."""
 
     cache_ok = True
+    # psycopg sends a str parameter as "unknown", which PostgreSQL would cast anyway;
+    # the explicit ::vector(n) cast makes the type plain in the SQL.
+    render_bind_cast = True
 
     def __init__(self, dimensions: int) -> None:
         self.dimensions = dimensions
