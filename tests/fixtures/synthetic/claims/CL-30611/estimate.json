@@ -1,0 +1,25 @@
+{
+  "claim_id": "CL-30611",
+  "garage_id": "GAR-007",
+  "garage_name": "Example Body Shop, Guindy",
+  "items": [
+    {
+      "item": "rear bumper assembly",
+      "amount": 96000
+    },
+    {
+      "item": "boot lid repair and paint",
+      "amount": 150000
+    },
+    {
+      "item": "tail lamp unit",
+      "amount": 52000
+    },
+    {
+      "item": "labour and consumables",
+      "amount": 82000
+    }
+  ],
+  "total": 380000,
+  "currency": "INR"
+}

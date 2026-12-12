@@ -1,0 +1,92 @@
+{
+  "CL-30418": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-30431": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-30502": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-30611": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-30612": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-30613": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-30701": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-30702": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-30704": {
+    "clause_code": "EX-2",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "flood_is_covered_peril": "met",
+      "within_policy_period": "met",
+      "engine_water_damage_covered": "not_met"
+    }
+  },
+  "CL-30877": {
+    "clause_code": "OD-2.1",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "accidental_external_damage": "met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  }
+}

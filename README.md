@@ -2,7 +2,8 @@
 
 ## Data
 
-The datasets are not in git (`/data/` is ignored) and must not go into the submission zip.
+The datasets are not in git (`/data/` is ignored) and must not go into the submission zip (the few
+modified, attributed photos in `tests/fixtures/synthetic/` are the exception, ADR-030).
 Download them as below. Licences were checked on the source pages on 2026-12-12.
 
 | Dataset | Source and attribution | Licence | Put it at |
@@ -40,4 +41,7 @@ ea0befc1359c4a471a4628e3c528ed8346ee08ade6a9e3ae720901cae9b3fb0d  data/Car Damag
 - The photos have no Exif data. They have not been reviewed for number plates or faces:
   blur them before any model sees them.
 
-Synthetic data (policies, payees, documents, fraud scenarios) has no generator yet.
+Synthetic data (policy wording, claims, documents, photos with plates, fraud cases and labels) comes
+from `uv run python -m scripts.datagen` ([scripts/datagen](scripts/datagen/README.md)). The committed
+copy in `tests/fixtures/synthetic/` includes photos derived from the Roboflow dataset (CC BY 4.0, see
+its `ATTRIBUTION.md`).
