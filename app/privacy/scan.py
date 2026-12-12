@@ -33,33 +33,91 @@ _KEPT_CONTROLS = frozenset("\t\n\r\f")
 # value spelled with them is seen as the Latin value it imitates.
 _CONFUSABLES = str.maketrans(
     {
-        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y",
-        "\u0445": "x", "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u0501": "d", "\u04bb": "h",
-        "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K", "\u041c": "M", "\u041d": "H",
-        "\u041e": "O", "\u0420": "P", "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0406": "I",
-        "\u0408": "J", "\u0405": "S", "\u03bf": "o", "\u03b1": "a", "\u03bd": "v", "\u03c1": "r",
-        "\u03c4": "t", "\u03b9": "i", "\u039f": "O", "\u0391": "A", "\u0392": "B", "\u0395": "E",
-        "\u0396": "Z", "\u0397": "H", "\u0399": "I", "\u039a": "K", "\u039c": "M", "\u039d": "N",
-        "\u03a1": "P", "\u03a4": "T", "\u03a5": "Y", "\u03a7": "X",
+        "\u0430": "a",
+        "\u0435": "e",
+        "\u043e": "o",
+        "\u0440": "p",
+        "\u0441": "c",
+        "\u0443": "y",
+        "\u0445": "x",
+        "\u0456": "i",
+        "\u0458": "j",
+        "\u0455": "s",
+        "\u0501": "d",
+        "\u04bb": "h",
+        "\u0410": "A",
+        "\u0412": "B",
+        "\u0415": "E",
+        "\u041a": "K",
+        "\u041c": "M",
+        "\u041d": "H",
+        "\u041e": "O",
+        "\u0420": "P",
+        "\u0421": "C",
+        "\u0422": "T",
+        "\u0425": "X",
+        "\u0406": "I",
+        "\u0408": "J",
+        "\u0405": "S",
+        "\u03bf": "o",
+        "\u03b1": "a",
+        "\u03bd": "v",
+        "\u03c1": "p",
+        "\u03c4": "t",
+        "\u03b9": "i",
+        "\u039f": "O",
+        "\u0391": "A",
+        "\u0392": "B",
+        "\u0395": "E",
+        "\u0396": "Z",
+        "\u0397": "H",
+        "\u0399": "I",
+        "\u039a": "K",
+        "\u039c": "M",
+        "\u039d": "N",
+        "\u03a1": "P",
+        "\u03a4": "T",
+        "\u03a5": "Y",
+        "\u03a7": "X",
     }
 )
 
 
-def visible_text(text: str) -> str:
-    """The text as a reader sees it, for checking only: decomposed so that every
-    combining mark can be dropped (an accent or a stray mark can split a value),
-    without invisible format, control and private-use characters, with Cyrillic and
-    Greek look-alikes folded to Latin, then NFKC."""
-    text = unicodedata.normalize("NFKD", text)
+def _without_marks(text: str) -> str:
+    """NFKD without invisible format, control and private-use characters and without any
+    combining mark (an accent, a vowel sign or an enclosing circle can split a value)."""
     kept: list[str] = []
-    for char in text:
+    for char in unicodedata.normalize("NFKD", text):
         category = unicodedata.category(char)
         if category == "Cc" and char not in _KEPT_CONTROLS:
             continue
-        if category in {"Cf", "Co", "Cs", "Mn"}:
+        if category in {"Cf", "Co", "Cs", "Mn", "Mc", "Me"}:
             continue
         kept.append(char)
-    return unicodedata.normalize("NFKC", "".join(kept).translate(_CONFUSABLES))
+    return "".join(kept)
+
+
+def visible_text(text: str) -> str:
+    """The text as a reader sees it, for checking only: without invisible characters and
+    combining marks, with Cyrillic and Greek look-alikes folded to Latin, then NFKC. A
+    letter whose two cases imitate different Latin letters (Greek nu: v and N) cannot fold
+    the same in both; words that mix scripts are reported apart (`mixed_script`)."""
+    return unicodedata.normalize("NFKC", _without_marks(text).translate(_CONFUSABLES))
+
+
+_LATIN = re.compile(r"[A-Za-z]")
+_GREEK_OR_CYRILLIC = re.compile(r"[\u0370-\u03ff\u0400-\u04ff\u0500-\u052f]")
+_WORD_CHARS = re.compile(r"\w+")
+
+
+def mixed_script(text: str) -> bool:
+    """True when a word mixes Latin letters with Greek or Cyrillic ones, the shape of a
+    value spelled with look-alikes. Ordinary Greek or Russian words are not mixed."""
+    view = unicodedata.normalize("NFKC", _without_marks(text))
+    return any(
+        _LATIN.search(word) and _GREEK_OR_CYRILLIC.search(word)
+        for word in _WORD_CHARS.findall(view)
+    )
 
 
 def token_ranges(text: str) -> list[tuple[int, int]]:
@@ -92,9 +150,11 @@ def _checked_view(text: str) -> str | None:
     return without_tokens(view)
 
 
-def _findings_in(blanked: str) -> list[str]:
+def _findings_in(blanked: str, text: str) -> list[str]:
     found = {span.data_class for span in find_spans(blanked)}
     found.update(residue(blanked))
+    if mixed_script(text):
+        found.add("mixed_script")
     return sorted(found)
 
 
@@ -107,7 +167,7 @@ def clear_value_findings(text: str) -> list[str]:
     tokens of text, sorted. Empty when the text holds tokens and ordinary words only.
     Text the rules were not written for (over the size limit) is reported as `too_long`."""
     blanked = _checked_view(text)
-    return ["too_long"] if blanked is None else _findings_in(blanked)
+    return ["too_long"] if blanked is None else _findings_in(blanked, text)
 
 
 def listed_name_words(text: str) -> int:
@@ -122,4 +182,4 @@ def holds_clear_value(text: str) -> bool:
     """The gateway's check in one pass over one view: a recogniser finding, a self-check
     shape, a listed name word, or text over the size limit."""
     blanked = _checked_view(text)
-    return blanked is None or bool(_findings_in(blanked)) or _name_words_in(blanked) > 0
+    return blanked is None or bool(_findings_in(blanked, text)) or _name_words_in(blanked) > 0

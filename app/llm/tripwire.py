@@ -63,7 +63,7 @@ class Tripwire:
         for data_class, value in canaries:
             digits = ""
             if data_class in _DIGIT_CLASSES:
-                digits = re.sub(r"\D", "", value)
+                digits = re.sub(r"[^0-9]", "", _fold(value))  # the same view as the text
                 if data_class == "personal.phone":
                     digits = digits[-10:]
             compact = _compact(value)
@@ -106,17 +106,21 @@ class Tripwire:
 
     @classmethod
     def from_file(cls, path: Path) -> Tripwire:
+        canaries: list[tuple[object, object]] | None = None
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
             canaries = [(c["data_class"], c["value"]) for c in raw["canaries"]]
         except (OSError, ValueError, KeyError, TypeError):
-            raise TripwireConfigError("tripwire_file_unreadable") from None
+            pass  # raised below, outside the handler, so the error (and the file) is not kept
+        if canaries is None:
+            raise TripwireConfigError("tripwire_file_unreadable")
         if not all(isinstance(cls, str) and isinstance(v, str) for cls, v in canaries):
             # A null or a number would become "None" or "5" and hold ordinary text.
             raise TripwireConfigError("tripwire_file_unreadable")
-        if not canaries or any(not value.strip() for _, value in canaries):
+        checked = [(str(cls_), str(value)) for cls_, value in canaries]
+        if not checked or any(not value.strip() for _, value in checked):
             raise TripwireConfigError("tripwire_file_empty")
-        return cls(canaries)
+        return cls(checked)
 
     @classmethod
     def from_environment(cls) -> Tripwire:

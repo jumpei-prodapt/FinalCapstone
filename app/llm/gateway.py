@@ -57,6 +57,7 @@ ROLES = frozenset({"system", "user", "assistant"})
 MAX_MESSAGES = 50
 MAX_EMBED_TEXTS = 2_048
 JSON_FORMATS = frozenset({"json_object", "json_schema"})
+RESPONSE_FORMATS = JSON_FORMATS | {"text"}
 OPENAI_TIMEOUT_SECONDS = 60.0
 OPENAI_MAX_RETRIES = 2
 
@@ -78,6 +79,38 @@ class LLMHeld(Exception):  # noqa: N818 - the name is the spec (ADR-003)
 
     def __repr__(self) -> str:
         return f"LLMHeld({self.reason!r})"
+
+
+def _bare(held: LLMHeld) -> LLMHeld:
+    """The hold without the error it replaced: `from None` only hides the cause, while
+    __context__ would still carry it (and its text, such as a reply a JSON or Pydantic
+    error quotes). Raise the result outside any except block."""
+    held.__cause__ = None
+    held.__context__ = None
+    held.__suppress_context__ = True
+    return held
+
+
+def strict_json(text: object) -> object:
+    """Decoded JSON, refusing what a lenient parser would quietly accept: anything but text,
+    duplicate keys (only the last value would be checked), NaN and Infinity, and nesting
+    too deep to walk. Raises ValueError."""
+    if not isinstance(text, str):
+        raise ValueError("not text")
+
+    def pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+        keys = [key for key, _ in items]
+        if len(keys) != len(set(keys)):
+            raise ValueError("duplicate key")
+        return dict(items)
+
+    def constant(_name: str) -> object:
+        raise ValueError("not a finite number")
+
+    try:
+        return json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+    except RecursionError:
+        raise ValueError("too deep") from None
 
 
 class Transport(Protocol):
@@ -133,43 +166,53 @@ class LLMGateway:
     ) -> str:
         """The model's reply to checked messages, itself checked. JSON is required when
         response_format asks for it. Raises LLMHeld."""
-        stage = purpose if purpose in PURPOSES else "unknown"
-        started = self._clock()
+        stage = purpose if isinstance(purpose, str) and purpose in PURPOSES else "unknown"
+        held: LLMHeld | None = None
+        reply = ""
+        started = 0.0
         try:
-            prepared = self._prepared(purpose, messages, response_format)
-            format_text = _format_text(response_format)
-            if self._blocked(*(m["content"] for m in prepared), format_text):
-                raise LLMHeld("llm_prompt_blocked")
-            transport: Transport = self._state.llm_transport
-            try:
-                reply = transport.complete(
-                    purpose=purpose,
-                    model=self._model,
-                    messages=prepared,
-                    response_format=response_format,
-                )
-            except InvalidReply:
-                raise LLMHeld("llm_output_invalid") from None
-            except Exception as error:  # noqa: BLE001 - any failure of the provider holds
-                raise _unavailable(error) from None
-            self._check_reply(reply, _wants_json(response_format))
-        except LLMHeld as held:
-            _log_held(stage, held, self._model)
-            raise
+            started = self._clock()
+            reply = self._complete(purpose, messages, response_format)
+        except LLMHeld as raised:
+            held = raised
         except Exception as error:  # fail closed: an error here is a hold, without its text
-            log_event(
-                "llm.held",
-                stage=stage,
-                reason="llm_unavailable",
-                error_type=type(error).__name__,
-            )
-            raise LLMHeld("llm_unavailable") from None
+            held = _unavailable(error)
+        if held is not None:
+            _log_held(stage, held, self._model)
+            raise _bare(held)
         log_event(
             "llm.completed",
             stage=stage,
             model=self._model,
             duration_ms=round((self._clock() - started) * 1000),
         )
+        return reply
+
+    def _complete(
+        self,
+        purpose: str,
+        messages: Sequence[dict[str, str]],
+        response_format: dict[str, Any] | None,
+    ) -> str:
+        prepared = self._prepared(purpose, messages, response_format)
+        if self._blocked(*(m["content"] for m in prepared), *_format_texts(response_format)):
+            raise LLMHeld("llm_prompt_blocked")
+        transport: Transport = self._state.llm_transport
+        failure: LLMHeld | None = None
+        try:
+            reply = transport.complete(
+                purpose=purpose,
+                model=self._model,
+                messages=prepared,
+                response_format=response_format,
+            )
+        except InvalidReply:
+            failure = LLMHeld("llm_output_invalid")
+        except Exception as error:  # noqa: BLE001 - any failure of the provider holds
+            failure = _unavailable(error)
+        if failure is not None:
+            raise failure
+        self._check_reply(reply, _wants_json(response_format))
         return reply
 
     def _prepared(
@@ -179,9 +222,13 @@ class LLMGateway:
         response_format: dict[str, Any] | None,
     ) -> list[dict[str, str]]:
         """Copies of well-formed messages. Anything else is a prompt we will not send."""
-        if purpose not in PURPOSES:
+        if not isinstance(purpose, str) or purpose not in PURPOSES:
             raise LLMHeld("llm_prompt_blocked")
-        if response_format is not None and not isinstance(response_format, dict):
+        if response_format is not None and (
+            not isinstance(response_format, dict)
+            or not isinstance(response_format.get("type"), str)
+            or response_format["type"] not in RESPONSE_FORMATS
+        ):
             raise LLMHeld("llm_prompt_blocked")
         if isinstance(messages, str | bytes) or not 0 < len(messages) <= MAX_MESSAGES:
             raise LLMHeld("llm_prompt_blocked")
@@ -205,9 +252,9 @@ class LLMGateway:
         if not wants_json:
             return
         try:
-            decoded = json.loads(reply)
+            decoded = strict_json(reply)
         except ValueError:
-            raise LLMHeld("llm_output_invalid") from None
+            decoded = None
         if not isinstance(decoded, dict):
             raise LLMHeld("llm_output_invalid")
         # A value spelled with \u escapes only appears once decoded.
@@ -218,36 +265,41 @@ class LLMGateway:
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         """One 384-number vector per checked text, in order. Raises LLMHeld."""
-        started = self._clock()
+        held: LLMHeld | None = None
+        checked: list[list[float]] = []
+        started = 0.0
         try:
-            if isinstance(texts, str | bytes) or not 0 < len(texts) <= MAX_EMBED_TEXTS:
-                raise LLMHeld("vector_input_blocked")
-            batch = list(texts)
-            if not all(isinstance(text, str) for text in batch) or self._blocked(*batch):
-                raise LLMHeld("vector_input_blocked")
-            embedder: Embedder = self._state.embedder
-            try:
-                vectors = embedder.embed(batch)
-            except Exception as error:  # noqa: BLE001 - the model failing holds the stage
-                raise _unavailable(error) from None
-            checked = _checked_vectors(vectors, len(batch))
-        except LLMHeld as held:
-            _log_held("embedding", held, DIMENSIONS_MODEL)
-            raise
+            started = self._clock()
+            checked = self._embed(texts)
+        except LLMHeld as raised:
+            held = raised
         except Exception as error:  # fail closed
-            log_event(
-                "llm.held",
-                stage="embedding",
-                reason="llm_unavailable",
-                error_type=type(error).__name__,
-            )
-            raise LLMHeld("llm_unavailable") from None
+            held = _unavailable(error)
+        if held is not None:
+            _log_held("embedding", held, DIMENSIONS_MODEL)
+            raise _bare(held)
         log_event(
             "llm.embedded",
             stage="embedding",
             duration_ms=round((self._clock() - started) * 1000),
         )
         return checked
+
+    def _embed(self, texts: Sequence[str]) -> list[list[float]]:
+        if isinstance(texts, str | bytes) or not 0 < len(texts) <= MAX_EMBED_TEXTS:
+            raise LLMHeld("vector_input_blocked")
+        batch = list(texts)
+        if not all(isinstance(text, str) for text in batch) or self._blocked(*batch):
+            raise LLMHeld("vector_input_blocked")
+        embedder: Embedder = self._state.embedder
+        failure: LLMHeld | None = None
+        try:
+            vectors = embedder.embed(batch)
+        except Exception as error:  # noqa: BLE001 - the model failing holds the stage
+            failure = _unavailable(error)
+        if failure is not None:
+            raise failure
+        return _checked_vectors(vectors, len(batch))
 
     # -- the check --
 
@@ -265,6 +317,13 @@ def _unavailable(error: Exception) -> LLMHeld:
 
 
 def _log_held(stage: str, held: LLMHeld, model: str) -> None:
+    try:
+        _write_held(stage, held, model)
+    except Exception:  # noqa: BLE001, S110 - a broken log must not replace the hold
+        pass
+
+
+def _write_held(stage: str, held: LLMHeld, model: str) -> None:
     if held.error_type:
         log_event(
             "llm.held", stage=stage, reason=held.reason, model=model, error_type=held.error_type
@@ -273,19 +332,26 @@ def _log_held(stage: str, held: LLMHeld, model: str) -> None:
         log_event("llm.held", stage=stage, reason=held.reason, model=model)
 
 
-def _format_text(response_format: dict[str, Any] | None) -> str:
-    """The response format as the provider receives it, for the check. A format that is not
-    plain JSON is a request we will not send."""
+def _format_texts(response_format: dict[str, Any] | None) -> list[str]:
+    """The response format as the provider receives it, and every key and string in it as
+    written (serialising escapes line breaks and control characters, which would hide a
+    value from the check). A format that is not plain JSON is a request we will not send."""
     if response_format is None:
-        return ""
+        return []
+    serialised: str | None = None
     try:
-        return json.dumps(response_format, ensure_ascii=False, sort_keys=True)
-    except (TypeError, ValueError):
-        raise LLMHeld("llm_prompt_blocked") from None
+        serialised = json.dumps(
+            response_format, ensure_ascii=False, sort_keys=True, allow_nan=False
+        )
+    except (TypeError, ValueError, RecursionError):
+        pass
+    if serialised is None:
+        raise LLMHeld("llm_prompt_blocked")
+    return [serialised, *_strings_in(response_format)]
 
 
 def _wants_json(response_format: dict[str, Any] | None) -> bool:
-    return response_format is not None and response_format.get("type") in JSON_FORMATS
+    return response_format is not None and response_format["type"] in JSON_FORMATS
 
 
 def _strings_in(value: object) -> list[str]:
@@ -310,14 +376,29 @@ def _checked_vectors(vectors: object, count: int) -> list[list[float]]:
         raise LLMHeld("llm_output_invalid")
     checked: list[list[float]] = []
     for vector in vectors:
-        try:
-            numbers = [float(x) for x in vector]
-        except (TypeError, ValueError):
-            raise LLMHeld("llm_output_invalid") from None
-        if len(numbers) != EMBEDDING_DIMENSIONS or not all(map(math.isfinite, numbers)):
+        if (
+            not isinstance(vector, list)
+            or len(vector) != EMBEDDING_DIMENSIONS
+            or not all(_is_number(x) for x in vector)
+        ):
+            raise LLMHeld("llm_output_invalid")
+        numbers = [float(x) for x in vector]
+        if not all(map(math.isfinite, numbers)):
             raise LLMHeld("llm_output_invalid")
         checked.append(numbers)
     return checked
+
+
+def _is_number(value: object) -> bool:
+    """A real number as an embedding model returns it (numpy floats included), not a bool
+    or text that float() would also accept."""
+    if isinstance(value, bool | str | bytes):
+        return False
+    try:
+        float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return True
 
 
 # --- default transports ---

@@ -21,16 +21,16 @@ Rules this module keeps:
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, StrictInt, ValidationError
 
-from app.llm.gateway import PURPOSES, LLMHeld
+from app.llm.gateway import PURPOSES, LLMHeld, strict_json
 from app.observability import log_event
+from app.privacy.scan import visible_text
 
 DATA_TAG = "third_party_data"
 DATA_RULE = (
@@ -66,11 +66,19 @@ def defuse(text: str) -> str:
 
 
 def data_block(item: ThirdPartyText) -> str:
+    """One data block. Raises LLMHeld("llm_prompt_blocked") when a delimiter would still
+    appear once the text is read as a model may read it (full-width brackets, invisible
+    characters between the letters): such text is held rather than sent."""
+    if not isinstance(item, ThirdPartyText) or not (
+        isinstance(item.source, str) and isinstance(item.text, str)
+    ):
+        raise TypeError("data holds ThirdPartyText items with text fields")
     source = _SOURCE_UNSAFE.sub("", item.source)[:_MAX_SOURCE]
+    text = defuse(item.text)
+    if _TAG_IN_DATA.search(visible_text(text)):
+        raise LLMHeld("llm_prompt_blocked")
     return (
-        f'<{DATA_TAG} source="{source}" trust="untrusted third-party data">\n'
-        f"{defuse(item.text)}\n"
-        f"</{DATA_TAG}>"
+        f'<{DATA_TAG} source="{source}" trust="untrusted third-party data">\n{text}\n</{DATA_TAG}>'
     )
 
 
@@ -82,9 +90,11 @@ def build_messages(
     texts; refusing a data block in them keeps a caller from moving data into the system
     message by mistake."""
     for own_text in (instructions, task):
-        if _TAG_IN_DATA.search(own_text):
+        if not isinstance(own_text, str) or not own_text.strip():
+            raise ValueError("instructions and task are non-empty text")
+        if _TAG_IN_DATA.search(visible_text(own_text)):
             raise ValueError("instructions and task are our text; data goes in `data`")
-    if isinstance(data, ThirdPartyText):
+    if isinstance(data, ThirdPartyText | str | bytes):
         raise TypeError("data is a sequence of ThirdPartyText")
     blocks = [data_block(item) for item in data]
     user = task if not blocks else task + "\n\n" + "\n\n".join(blocks)
@@ -108,13 +118,16 @@ def parse_reply[T: StageReply](reply: str, schema: type[T], *, purpose: str) -> 
     """The reply as the stage's schema, or LLMHeld("llm_output_invalid"), logged as a hold
     of the stage like the gateway's own. The validation error is not chained or logged:
     its text quotes the reply."""
+    parsed: T | None = None
     try:
-        decoded = json.loads(reply)
-        return schema.model_validate(decoded)
+        parsed = schema.model_validate(strict_json(reply))
     except (ValueError, TypeError, ValidationError):
-        stage = purpose if purpose in PURPOSES else "unknown"
-        log_event("llm.held", stage=stage, reason="llm_output_invalid")
-        raise LLMHeld("llm_output_invalid") from None
+        pass  # held below, outside the handler, so the error and the reply it quotes go
+    if parsed is not None:
+        return parsed
+    stage = purpose if isinstance(purpose, str) and purpose in PURPOSES else "unknown"
+    log_event("llm.held", stage=stage, reason="llm_output_invalid")
+    raise LLMHeld("llm_output_invalid")
 
 
 class ExtractedFactReply(StageReply):
@@ -124,18 +137,18 @@ class ExtractedFactReply(StageReply):
     field: str
     value: str | int | float | None = None
     confidence: Any = None
-    page: int | None = None
+    page: StrictInt | None = None
 
 
 class ExtractionReply(StageReply):
-    facts: list[ExtractedFactReply] = Field(default_factory=list)
+    facts: list[ExtractedFactReply]  # required; an empty list means nothing found
 
 
 class EvidenceReply(StageReply):
     """Checked by the stage: evidence that is not a page of this claim is dropped."""
 
     document_id: str | None = None
-    page: int | None = None
+    page: StrictInt | None = None
 
 
 class ConditionReply(StageReply):
@@ -151,4 +164,4 @@ class ConditionReply(StageReply):
 
 
 class CoverageReply(StageReply):
-    conditions: list[ConditionReply] = Field(default_factory=list)
+    conditions: list[ConditionReply]  # required; omitted conditions become unclear
