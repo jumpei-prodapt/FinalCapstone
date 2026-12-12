@@ -25,6 +25,7 @@ from app.errors import DomainError, Forbidden, Unauthorized
 from app.idempotency import require_key
 from app.intake import documents, forms, multipart
 from app.intake.readers import UnsupportedFile
+from app.llm.gateway import install as install_llm_gateway
 from app.models import Base, User
 from app.observability import configure_logging, log_event
 from app.privacy.tokens import Tokenizer
@@ -65,6 +66,8 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.db = db
     app.state.tokenizer = Tokenizer(settings.token_pepper, settings.vault_key)
     app.state.document_cipher = Fernet(settings.document_key.encode())
+    # Every model call goes through app.state.llm_gateway (ADR-003); nothing loads yet.
+    install_llm_gateway(app.state)
 
     _install_error_handling(app)
     _install_routes(app)
