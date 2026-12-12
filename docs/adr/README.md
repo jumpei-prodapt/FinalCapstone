@@ -44,4 +44,7 @@ The table below is generated (`make adr-index`).
 | [ADR-035](ADR-035-photo-reuse-threshold.md) | A photo is the same picture as another when their 64-bit difference hashes differ in at most 4 bits | low | ai (not yet reviewed) | accepted |
 | [ADR-036](ADR-036-intake-storage-details.md) | Intake schema details - kind mapping, waiting documents without a claim, warnings table, text-layer PDFs as read scans | low | ai (not yet reviewed) | accepted |
 | [ADR-037](ADR-037-uploads-never-touch-disk-in-clear.md) | Uploads are read only into memory, after authentication and within a size limit, so a clear original never lands on disk | high | human | accepted |
+| [ADR-038](ADR-038-llm-tripwire-source.md) | The gateway's canary tripwire reads LLM_TRIPWIRE_FILE, else the repository's test canaries, else is off and says so; a named file that cannot be used stops the start | high | human | accepted |
+| [ADR-039](ADR-039-local-embedding-model.md) | Local embeddings use BAAI/bge-small-en-v1.5 (MIT, 384 dimensions) through fastembed on ONNX Runtime, loaded on first use, with library telemetry off | high | human | accepted |
+| [ADR-040](ADR-040-gateway-name-word-list.md) | The gateway also holds a call when a common Indian given name or surname appears in any case outside tokens, a second view on names that does not rely on capitals | high | human | accepted |
 <!-- adr-index:end -->
