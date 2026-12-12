@@ -1,0 +1,62 @@
+[project]
+name = "claims-copilot"
+version = "0.1.0"
+description = "AI-Powered Motor Insurance Claims Copilot (FDE capstone prototype)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.9",
+    "sqlalchemy>=2.0.36",
+    "psycopg[binary]>=3.2",
+    "cryptography>=43",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "bandit>=1.8",
+    "pip-audit>=2.7",
+    "pyyaml>=6.0",
+    "types-PyYAML>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# harness.pytest_plugin: a skipped test fails the run, and --require-gate checks
+# that every requirement id of a gate has at least one test (harness/required.yaml).
+addopts = "-q --strict-markers -rs -p harness.pytest_plugin -p pytester"
+markers = [
+    "postgres: needs PostgreSQL; run by make check-pg and in CI, deselected by make check",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108"]
+"harness/*.py" = ["T201"]  # command-line tools print their results
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app", "harness"]
+
+[[tool.mypy.overrides]]
+module = ["yaml.*"]
+ignore_missing_imports = false
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]

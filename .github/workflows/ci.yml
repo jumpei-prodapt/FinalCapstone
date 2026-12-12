@@ -1,0 +1,99 @@
+# Release pipeline: build -> three gates -> promote to staging (simulated).
+# Promotion runs only if every gate passes. Protected file: changes need a Spec-Change line.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  protected-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Check that spec and harness changes are declared
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            RANGE="$HEAD~1..$HEAD"
+          else
+            RANGE="$BASE..$HEAD"
+          fi
+          make check-protected RANGE="$RANGE"
+
+  functional:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: claims
+          POSTGRES_PASSWORD: ci-throwaway-not-a-secret  # gitleaks:allow (ephemeral CI container)
+          POSTGRES_DB: claims_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U claims" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://claims:ci-throwaway-not-a-secret@127.0.0.1:5432/claims_test  # gitleaks:allow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: make gate-functional
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Secrets scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: SAST, dependency audit, leakage and access-control negative tests
+        run: make security-core
+
+  ai-quality:
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: make gate-ai
+
+  promote-staging:
+    needs: [protected-paths, functional, security, ai-quality]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record the promoted release (simulated staging deploy)
+        run: |
+          cat > release-manifest.json <<EOF
+          {"commit": "${{ github.sha }}", "ref": "${{ github.ref }}",
+           "run_id": "${{ github.run_id }}", "gates": "protected-paths, functional, security, ai-quality: passed"}
+          EOF
+          cat release-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release-manifest.json

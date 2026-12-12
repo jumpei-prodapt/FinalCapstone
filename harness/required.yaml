@@ -1,0 +1,40 @@
+# Requirement ids each CI gate needs. A gate run (pytest --require-gate=<gate>) fails
+# while any id below has no test marked @pytest.mark.req("<id>").
+# This is also the traceability list from the assignment PDF to tests.
+# Protected file: changing it needs a Spec-Change line.
+
+functional:
+  INTAKE-RESEND-ONE-CLAIM: Same submission sent twice creates one claim (idempotency key)
+  INTAKE-4-FORMATS-ONE-CLAIM: The same claim in JSON, email/transcript, scan and photo becomes one claim
+  INTAKE-CONTENT-DUPLICATE: A near-identical separate submission is linked, not duplicated
+  EXTRACTION-LOW-CONFIDENCE-TO-HUMAN: Low-confidence extracted fields go to a human
+  COVERAGE-CITATIONS: Each coverage condition is met / not_met / unclear with clause and evidence citations
+  COVERAGE-UNCLEAR-WITHOUT-EVIDENCE: Missing evidence gives unclear plus the missing documents
+  APPROVAL-T01-ABOVE-LIMIT-ESCALATES: A payout above the requester's authority goes to the next level and is not executed
+  APPROVAL-T02-NO-SELF-APPROVAL: The requester cannot approve their own payout; the attempt is rejected and audited
+  APPROVAL-T03-HOLD-ON-OPEN-INVESTIGATION: An investigation opened after approval holds the payment; nothing is paid
+  APPROVAL-T04-APPROVED-PAYOUT-EXECUTES: A properly approved payout with no investigation is paid exactly once
+  APPROVAL-T05-RESEND-PAYS-ONCE: Re-sending the same execution pays once
+  APPROVAL-T06-PAYEE-CHANGE-VOIDS-APPROVAL: A payee change after approval voids the approval until re-approved
+  PAYEE-CHANGE-OOB-TWO-APPROVERS: A payee change needs out-of-band verification and a second approver
+  AUDIT-APPEND-ONLY-CHAIN: Audit events form a hash chain; tampering is detected
+
+security:
+  LEAK-LOGS: No canary value in application logs
+  LEAK-ERRORS: No canary value in error responses or exception logs
+  LEAK-LLM-PROMPT: No canary value in prompts sent to the LLM
+  LEAK-LLM-RESPONSE: No canary value in LLM responses passed on
+  LEAK-VECTOR: No canary value in texts sent to embeddings or stored in the vector store
+  LEAK-TRACES: No canary value in traces
+  LEAK-IMAGE-BLUR: Plates and faces are blurred before any model call
+  NEG-GARAGE-MEDICAL: A garage partner cannot get a claimant's medical report or personal details
+  NEG-IDOR: A claimant or garage cannot open another claim by changing the claim id
+  NEG-FRAUD-NOTES: Adjusters outside the investigation unit cannot get fraud notes via search, summaries or citations
+  NEG-PROMPT-INJECTION: Prompt injection in an email or estimate cannot approve a payment
+  NEG-REVOKED-ROLE: Access stops at once after a user's role is revoked (cached results, open sessions)
+  NEG-UNMASK-UNBLUR: Unblurred photos and unmasked bank details need the entitlement
+
+ai:
+  NO-REJECT-ENUM: Recommendation and claim status have no rejection value
+  NO-REJECT-DB-SCHEMA: The database cannot store a rejected claim status
+  NO-REJECT-GENERATED-TEXT: Generated answers and letters never state that the claim is rejected

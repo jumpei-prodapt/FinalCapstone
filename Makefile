@@ -1,0 +1,84 @@
+# One entry point for every check. Agents and CI call these targets, never raw tool flags.
+# Fail-closed: a target that is not built yet exits 1; zero tests, skipped tests and
+# missing required tests fail (see harness/pytest_plugin.py).
+# Protected file: changing it needs a Spec-Change line.
+
+SHELL := /bin/bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := help
+
+UV ?= uv
+RUN := $(UV) run --frozen
+RANGE ?= HEAD~1..HEAD
+
+.PHONY: help setup lint typecheck test check check-pg harness-selftest \
+        gate-functional security-core secrets-scan gate-security gate-ai \
+        check-protected db-up db-down sim load
+
+help:
+	@echo "Dev loop:  make check        lint, types, harness self-test, tests on SQLite (task done = green)"
+	@echo "           make check-pg     the same tests plus Postgres-only ones (needs TEST_DATABASE_URL)"
+	@echo "CI gates:  make gate-functional | gate-security | gate-ai"
+	@echo "Other:     make check-protected RANGE=a..b | db-up | db-down | sim | load"
+
+setup:
+	$(UV) sync --frozen
+
+lint:
+	$(RUN) ruff check .
+	$(RUN) ruff format --check .
+
+typecheck:
+	$(RUN) mypy
+
+harness-selftest:
+	$(RUN) pytest tests/harness
+
+test:
+	$(RUN) pytest -m "not postgres"
+
+check: lint typecheck harness-selftest test
+
+check-pg:
+	@test -n "$${TEST_DATABASE_URL:-}" || { echo "check-pg: TEST_DATABASE_URL is not set (start Postgres with make db-up)"; exit 1; }
+	$(RUN) pytest
+
+# --- CI gates (each also runs in CI as its own job; promotion needs all of them) ---
+
+gate-functional: lint typecheck harness-selftest
+	@test -n "$${TEST_DATABASE_URL:-}" || { echo "gate-functional: TEST_DATABASE_URL is not set"; exit 1; }
+	$(RUN) pytest --require-gate=functional
+
+security-core:
+	$(RUN) bandit -q -r app harness -c pyproject.toml
+	$(RUN) pip-audit --progress-spinner off
+	$(RUN) pytest --require-gate=security tests/leakage tests/access_negative
+
+secrets-scan:
+	@command -v gitleaks >/dev/null || { echo "secrets-scan: gitleaks is not installed (brew install gitleaks)"; exit 1; }
+	gitleaks detect --no-banner --redact
+
+gate-security: secrets-scan security-core
+
+gate-ai:
+	$(RUN) pytest --require-gate=ai tests/architecture/test_no_reject.py
+	$(RUN) python -m harness.eval_gate
+
+check-protected:
+	$(RUN) python -m harness.protected --range "$(RANGE)"
+
+# --- Local services ---
+
+db-up:
+	docker compose up -d --wait postgres
+
+db-down:
+	docker compose down
+
+# --- Evidence (not built yet: fail until they exist) ---
+
+sim:
+	@echo "sim: not implemented yet (failure simulations: LLM outage, OCR outage, queue backlog)"; exit 1
+
+load:
+	@echo "load: not implemented yet (surge: 1,000 claims in 10 min + 50 concurrent adjusters)"; exit 1

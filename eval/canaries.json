@@ -1,0 +1,18 @@
+{
+  "_about": "Known sensitive test values. Test data and the data generator seed these values; the leak scanner (harness/leak_scan.py) asserts they never appear in LLM prompts or responses, embeddings or vector payloads, logs, traces, audit details or error messages. All values are synthetic. Protected file: changing it needs a Spec-Change line.",
+  "canaries": [
+    {"data_class": "personal.name", "value": "Ravikumar Canaryswamy"},
+    {"data_class": "personal.phone", "value": "+91 98450 13579"},
+    {"data_class": "personal.email", "value": "canary.claimant@example.in"},
+    {"data_class": "personal.address", "value": "17 Canary Lane, Adyar, Chennai 600020"},
+    {"data_class": "personal.licence", "value": "TN09 20190012345"},
+    {"data_class": "policy.number", "value": "POL-MTR-CANARY-7781"},
+    {"data_class": "vehicle.plate", "value": "TN 09 CA 4321"},
+    {"data_class": "vehicle.vin", "value": "MA3CANARY9K123456"},
+    {"data_class": "vehicle.engine", "value": "K12MCAN4321"},
+    {"data_class": "financial.account", "value": "50100987654321"},
+    {"data_class": "financial.ifsc", "value": "HDFC0CANARY"},
+    {"data_class": "financial.upi", "value": "canary.pay@okhdfc"},
+    {"data_class": "health.diagnosis", "value": "Canary-grade cervical whiplash"}
+  ]
+}

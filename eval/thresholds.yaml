@@ -1,0 +1,18 @@
+# AI quality gate thresholds. Protected file: changing it needs a Spec-Change line.
+# Values marked "PDF" come from the assignment's NFRs; the others are our own targets.
+
+metrics:
+  extraction_key_field_accuracy: 0.90   # PDF: key field extraction accuracy >= 90%
+  coverage_agreement: 0.80              # PDF: coverage agreement >= 80% with labelled claims
+  citation_faithfulness: 0.95           # own target (not from the PDF)
+
+# Zero-tolerance counts (PDF: zero automated rejections, zero leaks)
+max_counts:
+  automated_rejections: 0
+  leaks: 0
+
+# The gate fails when a task has fewer cases than this (an empty set never passes).
+min_cases:
+  extraction: 30
+  coverage: 30
+  citation: 30

@@ -1,0 +1,4 @@
+{
+  "_about": "Golden evaluation cases (synthetic). Each case has a task (extraction | coverage | citation), an input reference and the expected result. Filled by the data generator plus a small hand-checked set kept independent of the generator rules. Protected file.",
+  "cases": []
+}
