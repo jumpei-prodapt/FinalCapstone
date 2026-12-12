@@ -4,7 +4,8 @@ title: Uploads are read only into memory, after authentication and within a size
 importance: high
 criteria: [red_line_control]
 decided_by: human
-status: proposed
+status: accepted
+approved_in: Owner in chat in the I2 intake session on 2026-12-12 (chose "Memory only, 20 MB")
 date: 2026-12-12
 sources:
   - "command: grep -n 'spool_max_size\\|SpooledTemporaryFile' .venv/lib/python3.13/site-packages/starlette/formparsers.py (Starlette 1.10.0: each uploaded file is a SpooledTemporaryFile that moves to a temporary file on disk past 1 MiB)"
@@ -42,12 +43,14 @@ does not erase it from the disk.
 4. **Accept and document.** Rely on the host (encrypted disk, tmpfs). No guarantee in the
    prototype, and the red line says no clear data at rest.
 
-## Decision (proposed, waiting for the owner)
+## Decision
 
-Option 1, with a 20 MB limit.
+Option 1, with a 20 MB limit, approved by the owner. Built in `app/intake/multipart.py`;
+the route reads the body itself after authentication, role and idempotency-key checks.
 
 ## Consequences
 
 Files above 20 MB are refused (413); a long scan has to be split. Memory per upload is
-bounded by the limit. A test checks that an upload above 1 MiB writes no file and that an
-unauthenticated upload is refused before its body is read.
+bounded by the limit. `tests/integration/test_intake_upload_memory.py` checks that an upload above 1 MiB creates
+no temporary file, that an unauthenticated upload is refused first, and that FastAPI's own
+form parsing would have created one (positive control).
