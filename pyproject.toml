@@ -45,6 +45,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "T20"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["app", "harness", "tests"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S108"]
 "harness/*.py" = ["T201"]  # command-line tools print their results

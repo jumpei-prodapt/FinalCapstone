@@ -1,10 +1,10 @@
 """Slice 0: JSON intake (idempotent, tokenised) and the append-only audit chain."""
 
 import pytest
-from app.db import Database
 from sqlalchemy import text
 
 from app import audit
+from app.db import Database
 from tests.support.api import Api, new_key
 from tests.support.forms import cl_30418_form
 

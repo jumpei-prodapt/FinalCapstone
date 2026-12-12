@@ -8,9 +8,9 @@ Authority limits are the PLAN.md section 4 assumption (see tests/support/api.py)
 from decimal import Decimal
 
 import pytest
-from app.db import Database
 
 from app import audit, payments
+from app.db import Database
 from tests.support.api import Api, money
 
 

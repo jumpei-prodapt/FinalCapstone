@@ -5,9 +5,9 @@ user could act before the revocation.
 """
 
 import pytest
-from app.db import Database
 
 from app import audit, payments, users
+from app.db import Database
 from tests.support.api import Api
 
 

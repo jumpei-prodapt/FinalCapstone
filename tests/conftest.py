@@ -17,10 +17,10 @@ import pytest
 from cryptography.fernet import Fernet
 
 if TYPE_CHECKING:  # app/ is imported lazily so the harness self-tests run without it
-    from app.config import Settings
-    from app.db import Database
     from fastapi import FastAPI
 
+    from app.config import Settings
+    from app.db import Database
     from tests.support.api import Api
 
 

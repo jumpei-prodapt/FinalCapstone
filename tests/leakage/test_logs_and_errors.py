@@ -7,11 +7,11 @@ what the code emits, so "no hits" cannot come from looking at nothing.
 import logging
 
 import pytest
-from app.db import Database
 from fastapi import FastAPI
 from sqlalchemy import MetaData, select
 
 from app import audit
+from app.db import Database
 from harness.leak_scan import LeakScanner
 from tests.conftest import LogCapture
 from tests.support.api import Api
