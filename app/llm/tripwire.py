@@ -19,6 +19,7 @@ class only, never the value.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -107,11 +108,10 @@ class Tripwire:
     @classmethod
     def from_file(cls, path: Path) -> Tripwire:
         canaries: list[tuple[object, object]] | None = None
-        try:
+        # Raised below, outside the handler, so the error (and the file it quotes) is not kept.
+        with contextlib.suppress(OSError, ValueError, KeyError, TypeError):
             raw = json.loads(path.read_text(encoding="utf-8"))
             canaries = [(c["data_class"], c["value"]) for c in raw["canaries"]]
-        except (OSError, ValueError, KeyError, TypeError):
-            pass  # raised below, outside the handler, so the error (and the file) is not kept
         if canaries is None:
             raise TripwireConfigError("tripwire_file_unreadable")
         if not all(isinstance(cls, str) and isinstance(v, str) for cls, v in canaries):

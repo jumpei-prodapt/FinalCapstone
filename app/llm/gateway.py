@@ -24,6 +24,7 @@ This is the only module that may import an LLM SDK (tests/architecture).
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import math
@@ -317,10 +318,9 @@ def _unavailable(error: Exception) -> LLMHeld:
 
 
 def _log_held(stage: str, held: LLMHeld, model: str) -> None:
-    try:
+    # A broken log must not replace the hold: the caller still gets LLMHeld(reason).
+    with contextlib.suppress(Exception):
         _write_held(stage, held, model)
-    except Exception:  # noqa: BLE001, S110 - a broken log must not replace the hold
-        pass
 
 
 def _write_held(stage: str, held: LLMHeld, model: str) -> None:
@@ -339,13 +339,11 @@ def _format_texts(response_format: dict[str, Any] | None) -> list[str]:
     if response_format is None:
         return []
     serialised: str | None = None
-    try:
+    with contextlib.suppress(TypeError, ValueError, RecursionError):
         serialised = json.dumps(
             response_format, ensure_ascii=False, sort_keys=True, allow_nan=False
         )
-    except (TypeError, ValueError, RecursionError):
-        pass
-    if serialised is None:
+    if serialised is None:  # held outside the handler, so the error is not kept
         raise LLMHeld("llm_prompt_blocked")
     return [serialised, *_strings_in(response_format)]
 

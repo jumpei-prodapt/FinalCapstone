@@ -21,6 +21,7 @@ Rules this module keeps:
 
 from __future__ import annotations
 
+import contextlib
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -119,10 +120,9 @@ def parse_reply[T: StageReply](reply: str, schema: type[T], *, purpose: str) -> 
     of the stage like the gateway's own. The validation error is not chained or logged:
     its text quotes the reply."""
     parsed: T | None = None
-    try:
+    # Held below, outside the handler, so the error and the reply it quotes are not kept.
+    with contextlib.suppress(ValueError, TypeError, ValidationError):
         parsed = schema.model_validate(strict_json(reply))
-    except (ValueError, TypeError, ValidationError):
-        pass  # held below, outside the handler, so the error and the reply it quotes go
     if parsed is not None:
         return parsed
     stage = purpose if isinstance(purpose, str) and purpose in PURPOSES else "unknown"
