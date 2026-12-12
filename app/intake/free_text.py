@@ -28,7 +28,9 @@ def _entry_point() -> TokeniseFreeText | None:
     for name in _MODULES:
         try:
             module = importlib.import_module(name)
-        except ImportError:
+        except ModuleNotFoundError as exc:
+            if exc.name != name:
+                raise  # the module exists but a dependency of it is missing: not hidden
             continue
         found = getattr(module, _ENTRY_POINT, None)
         if callable(found):
@@ -45,7 +47,16 @@ def tokenise(
     stage: str = "document_text",
 ) -> str | None:
     """The tokenised text, or None when it cannot be tokenised (then it is not kept)."""
-    entry = _entry_point()
+    try:
+        entry = _entry_point()
+    except ImportError as exc:  # a recogniser module that fails to import: fail closed
+        log_event(
+            "intake.text_withheld",
+            stage=stage,
+            reason="recogniser_import_failed",
+            error_type=type(exc).__name__,
+        )
+        return None
     if entry is None:
         log_event("intake.text_withheld", stage=stage, reason="recogniser_unavailable")
         return None

@@ -11,14 +11,17 @@ import io
 import logging
 import shutil
 import subprocess  # nosec B404 - runs the local tesseract binary only, no shell
+import time
 import warnings
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from email import message_from_bytes, policy
 from email.message import EmailMessage
+from html.parser import HTMLParser
 
-from PIL import Image, UnidentifiedImageError
-from pypdf import PdfReader
-from pypdf.errors import PdfReadError
+from PIL import Image, ImageOps, UnidentifiedImageError
+from pypdf import PageObject, PdfReader
+from pypdf.errors import PyPdfError
 
 from app.domain import IntakeKind, OcrStatus
 from app.errors import DomainError
@@ -26,10 +29,16 @@ from app.intake.photos import perceptual_hash
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_PDF_PAGES = 50
-OCR_TIMEOUT_SECONDS = 60
-# A page is read by OCR when its text layer has fewer letters than this: a scan has none,
-# and a stray page number is not a text layer.
-_MIN_TEXT_LAYER_LETTERS = 3
+MAX_IMAGES_PER_PAGE = 10
+# 40 megapixels: an A4 page scanned at 600 dpi is about 35. Larger pictures are refused
+# before they are decoded (a decompression bomb is a small file with a huge picture).
+MAX_IMAGE_PIXELS = 40_000_000
+OCR_TIMEOUT_SECONDS = 60  # per image
+OCR_DOCUMENT_BUDGET_SECONDS = 180  # for all images of one document
+# A page with images is read by OCR unless its text layer already holds this many letters
+# (a searchable scan); a short layer (a stamped header, a page number) is kept and the
+# OCR text added to it.
+_SEARCHABLE_LAYER_LETTERS = 200
 _OCR_LANGUAGE = "eng"
 
 _JPEG = b"\xff\xd8\xff"
@@ -55,6 +64,27 @@ def _silence_parser_logs() -> None:
 
 
 _silence_parser_logs()
+# Pillow's own guard, at our limit: above it Pillow warns, above twice it refuses to open.
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+_IMAGE_ERRORS = (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError)
+_PDF_ERRORS = (PyPdfError, ValueError, KeyError, TypeError, AttributeError, RecursionError)
+_TEXT_TYPES = ("text/plain",)
+_EMAIL_TYPES = ("message/rfc822",)
+_EMAIL_HEADERS = frozenset(
+    {
+        "from",
+        "to",
+        "cc",
+        "subject",
+        "date",
+        "message-id",
+        "mime-version",
+        "content-type",
+        "received",
+        "return-path",
+        "reply-to",
+    }
+)
 
 
 class UnsupportedFile(DomainError):
@@ -92,34 +122,55 @@ class Reading:
         return OcrStatus.FAILED
 
 
-def read(kind: IntakeKind, content: bytes) -> Reading:
+class _Budget:
+    """Time left for OCR on one document, so a file of many images cannot hold a request
+    for pages x images x the per-image timeout."""
+
+    def __init__(self, seconds: float) -> None:
+        self._deadline = time.monotonic() + seconds
+
+    def remaining(self) -> float:
+        return self._deadline - time.monotonic()
+
+
+def read(kind: IntakeKind, content: bytes, content_type: str | None = None) -> Reading:
     """Page texts of one file. Library warnings are suppressed while parsing: their
     messages can quote the file (warnings go to stderr, outside the log filter)."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return _read(kind, content)
+        return _read(kind, content, _media_type(content_type))
 
 
-def _read(kind: IntakeKind, content: bytes) -> Reading:
+def _media_type(content_type: str | None) -> str:
+    return (content_type or "").split(";", 1)[0].strip().lower()
+
+
+def _read(kind: IntakeKind, content: bytes, media_type: str) -> Reading:
     if not content:
         raise UnsupportedFile("empty_file")
     if len(content) > MAX_UPLOAD_BYTES:
         raise UnsupportedFile("file_too_large")
-    if kind is IntakeKind.EMAIL:
-        return Reading([PageText(email_text(content), OcrStatus.NOT_REQUIRED)])
-    if kind is IntakeKind.TRANSCRIPT:
-        return Reading([PageText(plain_text(content), OcrStatus.NOT_REQUIRED)])
+    if kind in (IntakeKind.EMAIL, IntakeKind.TRANSCRIPT):
+        if content.startswith((_JPEG, _PNG, _PDF)) or b"\x00" in content:
+            raise UnsupportedFile("unsupported_file")  # a binary file sent as text
+        if kind is IntakeKind.EMAIL and _is_email(content, media_type):
+            text = email_text(content)
+        else:
+            text = plain_text(content)
+        return Reading([PageText(text, OcrStatus.NOT_REQUIRED)])
     if kind is IntakeKind.PHOTO:
         if not content.startswith((_JPEG, _PNG)):
             raise UnsupportedFile("unsupported_file")
+        _open_image(content)  # size limit before hashing
         return Reading(
             [PageText(None, OcrStatus.NOT_REQUIRED)], perceptual_hash=perceptual_hash(content)
         )
     if kind is IntakeKind.DOCUMENT:
+        budget = _Budget(OCR_DOCUMENT_BUDGET_SECONDS)
         if content.startswith(_PDF):
-            return Reading(pdf_pages(content))
+            return Reading(pdf_pages(content, budget))
         if content.startswith((_JPEG, _PNG)):
-            return Reading([ocr_page(_open_image(content))])
+            return Reading([ocr_page(_open_image(content), budget)])
         raise UnsupportedFile("unsupported_file")
     raise UnsupportedFile("unsupported_kind")
 
@@ -134,10 +185,27 @@ def plain_text(content: bytes) -> str:
         return content.decode("latin-1")
 
 
+def _is_email(content: bytes, media_type: str) -> bool:
+    """An email file, not text pasted as an email (review F16). The sender's content type
+    decides when it says message/rfc822 or text/plain; otherwise the file must open with
+    at least two well-known mail headers, so a note starting "Policy: ..." stays text."""
+    if media_type in _EMAIL_TYPES:
+        return True
+    if media_type in _TEXT_TYPES:
+        return False
+    names = []
+    for line in plain_text(content[:4096]).splitlines():
+        if not line.strip():
+            break
+        name, colon, _value = line.partition(":")
+        if colon and not line[:1].isspace():
+            names.append(name.strip().lower())
+    return len({name for name in names if name in _EMAIL_HEADERS}) >= 2
+
+
 def email_text(content: bytes) -> str:
     """Subject and body of an .eml file, MIME-decoded. The sender's address is left out:
-    it says who wrote, not what happened, and it is a contact detail. A file with no
-    headers at all (an email pasted as text) is read as plain text."""
+    it says who wrote, not what happened, and it is a contact detail."""
     message = message_from_bytes(content, policy=policy.default)
     if not isinstance(message, EmailMessage) or not message.keys():
         return plain_text(content)
@@ -153,72 +221,112 @@ def email_text(content: bytes) -> str:
         if body_part.get_content_subtype() == "html":
             body = _strip_html(body)
     elif not message.is_multipart():
-        body = plain_text(message.get_payload(decode=True) or b"")  # type: ignore[arg-type]
+        payload = message.get_payload(decode=True)
+        body = plain_text(payload) if isinstance(payload, bytes) else ""
     return f"{subject}\n\n{body}".strip()
 
 
+class _HtmlText(HTMLParser):
+    """Visible text of an HTML body: script and style content is skipped."""
+
+    _HIDDEN = frozenset({"script", "style", "head", "title"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self._hidden_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in self._HIDDEN:
+            self._hidden_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self._HIDDEN and self._hidden_depth:
+            self._hidden_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if not self._hidden_depth:
+            self.parts.append(data)
+
+
 def _strip_html(html: str) -> str:
-    from html.parser import HTMLParser
-
-    parts: list[str] = []
-
-    class _Text(HTMLParser):
-        def handle_data(self, data: str) -> None:
-            parts.append(data)
-
-    _Text().feed(html)
-    return " ".join(" ".join(parts).split())
+    parser = _HtmlText()
+    parser.feed(html)
+    parser.close()
+    return " ".join(" ".join(parser.parts).split())
 
 
 # --- PDF and OCR ---
 
 
-def pdf_pages(content: bytes) -> list[PageText]:
+def pdf_pages(content: bytes, budget: _Budget | None = None) -> list[PageText]:
+    budget = budget or _Budget(OCR_DOCUMENT_BUDGET_SECONDS)
     try:
         reader = PdfReader(io.BytesIO(content))
         pages = list(reader.pages)
-    except (PdfReadError, ValueError, KeyError, TypeError) as exc:
+    except _PDF_ERRORS as exc:
         raise UnsupportedFile("unreadable_pdf") from exc
     if not pages:
         raise UnsupportedFile("unreadable_pdf")
     if len(pages) > MAX_PDF_PAGES:
         raise UnsupportedFile("too_many_pages")
-    out = []
-    for page in pages:
-        try:
-            layer = page.extract_text() or ""
-        except (PdfReadError, ValueError, KeyError, TypeError):
-            layer = ""
-        if sum(ch.isalpha() for ch in layer) >= _MIN_TEXT_LAYER_LETTERS:
-            # A text layer (digital or a searchable scan): read, no OCR needed.
-            out.append(PageText(layer, OcrStatus.DONE))
-            continue
-        out.append(_ocr_pdf_page(page))
-    return out
+    return [_pdf_page(page, budget) for page in pages]
 
 
-def _ocr_pdf_page(page: object) -> PageText:
+def _pdf_page(page: PageObject, budget: _Budget) -> PageText:
+    """A page's text layer, kept whenever it holds text (review F17), plus OCR of its
+    images unless the layer already reads as a searchable scan."""
     try:
-        images = [image.image for image in page.images]  # type: ignore[attr-defined]
-    except (PdfReadError, ValueError, KeyError, TypeError, OSError, NotImplementedError):
+        layer = (page.extract_text() or "").strip()
+    except _PDF_ERRORS:
+        layer = ""
+    try:
+        image_files = list(page.images)
+    except (*_PDF_ERRORS, *_IMAGE_ERRORS, NotImplementedError):
+        image_files = None
+    has_images = bool(image_files) or image_files is None
+    if sum(ch.isalpha() for ch in layer) >= _SEARCHABLE_LAYER_LETTERS or not has_images:
+        if layer:
+            return PageText(layer, OcrStatus.DONE)
+        return PageText(None, OcrStatus.FAILED)  # neither text nor images: nothing to read
+    scanned = _ocr_images(image_files, budget)
+    if scanned.ocr_status is OcrStatus.DONE:
+        return PageText("\n".join(t for t in (layer, scanned.text) if t), OcrStatus.DONE)
+    return scanned  # pending or failed: a page is never partially read
+
+
+def _ocr_images(image_files: Sequence[object] | None, budget: _Budget) -> PageText:
+    if not image_files or len(image_files) > MAX_IMAGES_PER_PAGE:
         return PageText(None, OcrStatus.FAILED)
-    pictures = [picture for picture in images if picture is not None]
-    if not pictures:
-        return PageText(None, OcrStatus.FAILED)
-    results = [ocr_page(picture) for picture in pictures]
-    if any(result.ocr_status is OcrStatus.PENDING for result in results):
-        return PageText(None, OcrStatus.PENDING)
-    texts = [result.text for result in results if result.text]
-    if not texts:
-        return PageText(None, OcrStatus.FAILED)
+    if tesseract_path() is None:
+        return PageText(None, OcrStatus.PENDING)  # not decoded: nothing to read them with
+    texts = []
+    for image_file in image_files:
+        try:
+            picture = image_file.image  # type: ignore[attr-defined]
+        except (*_PDF_ERRORS, *_IMAGE_ERRORS, NotImplementedError):
+            return PageText(None, OcrStatus.FAILED)
+        if picture is None or _too_large(picture):
+            return PageText(None, OcrStatus.FAILED)
+        result = ocr_page(picture, budget)
+        if result.ocr_status is not OcrStatus.DONE:
+            return result  # every image must read, or the page did not
+        texts.append(result.text or "")
     return PageText("\n".join(texts), OcrStatus.DONE)
+
+
+def _too_large(picture: Image.Image) -> bool:
+    width, height = picture.size
+    return width * height > MAX_IMAGE_PIXELS
 
 
 def _open_image(content: bytes) -> Image.Image:
     try:
         picture = Image.open(io.BytesIO(content))
+        if _too_large(picture):  # the header is read, the pixels are not yet
+            raise UnsupportedFile("image_too_large")
         picture.load()
-    except (UnidentifiedImageError, OSError, ValueError) as exc:
+    except _IMAGE_ERRORS as exc:
         raise UnsupportedFile("unreadable_image") from exc
     return picture
 
@@ -227,21 +335,24 @@ def tesseract_path() -> str | None:
     return shutil.which("tesseract")
 
 
-def ocr_image(picture: Image.Image) -> str:
+def ocr_image(picture: Image.Image, timeout: float = OCR_TIMEOUT_SECONDS) -> str:
     """Text of one image by the local Tesseract (English). Raises OcrUnavailable when the
     binary is missing, RuntimeError when it fails. The image goes in by stdin and the text
     comes back by stdout: nothing is written to disk."""
     binary = tesseract_path()
     if binary is None:
         raise OcrUnavailable
+    if timeout <= 0:
+        raise RuntimeError("ocr_budget_spent")
     buffer = io.BytesIO()
-    picture.convert("L").save(buffer, "PNG")
+    # Honour the camera's orientation tag (a phone photo of a page), as the photo hash does.
+    ImageOps.exif_transpose(picture).convert("L").save(buffer, "PNG")
     try:
         done = subprocess.run(  # noqa: S603  # nosec B603 - fixed argv, local binary, no shell
             [binary, "-", "-", "-l", _OCR_LANGUAGE],
             input=buffer.getvalue(),
             capture_output=True,
-            timeout=OCR_TIMEOUT_SECONDS,
+            timeout=timeout,
             check=False,
         )
     except (subprocess.TimeoutExpired, OSError) as exc:
@@ -251,12 +362,15 @@ def ocr_image(picture: Image.Image) -> str:
     return done.stdout.decode("utf-8", errors="replace")
 
 
-def ocr_page(picture: Image.Image) -> PageText:
+def ocr_page(picture: Image.Image, budget: _Budget | None = None) -> PageText:
+    timeout = (
+        OCR_TIMEOUT_SECONDS if budget is None else min(OCR_TIMEOUT_SECONDS, budget.remaining())
+    )
     try:
-        text = ocr_image(picture)
+        text = ocr_image(picture, timeout)
     except OcrUnavailable:
         return PageText(None, OcrStatus.PENDING)
-    except RuntimeError:
+    except (RuntimeError, *_IMAGE_ERRORS):
         return PageText(None, OcrStatus.FAILED)
     if not text.strip():
         return PageText(None, OcrStatus.FAILED)

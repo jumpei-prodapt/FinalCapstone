@@ -105,6 +105,12 @@ class IdempotencyRecord(Base):
 
 class Claim(Base):
     __tablename__ = "claims"
+    __table_args__ = (
+        # One claim per incident (ADR-027): the same policy, registration and incident date
+        # is the same incident. Intake answers a clash with the existing claim
+        # (app/intake/forms.py), so two forms sent at once cannot both open one.
+        UniqueConstraint("policy_number", "vehicle_reg", "incident_date", name="uq_claim_incident"),
+    )
 
     claim_id: Mapped[str] = mapped_column(String(32), primary_key=True)
     # Bumped as the first write of every change that can move money on the claim: on
@@ -114,7 +120,9 @@ class Claim(Base):
     incident_date: Mapped[date] = mapped_column(Date)
     reported_date: Mapped[date] = mapped_column(Date)
     incident_type: Mapped[str] = mapped_column(String(32))
-    location: Mapped[str] = mapped_column(String(200))
+    # Text, not String(200): the form allows 200 characters, and each value replaced by a
+    # token can grow the stored text past that.
+    location: Mapped[str] = mapped_column(Text)
     description: Mapped[str] = mapped_column(Text)
     vehicle_reg: Mapped[str] = mapped_column(String(64))
     vin: Mapped[str] = mapped_column(String(64))
@@ -292,7 +300,7 @@ class Document(Base):
     kind: Mapped[DocumentKind] = mapped_column(_db_enum(DocumentKind, "document_kind"))
     source_format: Mapped[SourceFormat] = mapped_column(_db_enum(SourceFormat, "source_format"))
     content_fingerprint: Mapped[str] = mapped_column(String(64))  # keyed MAC, hex
-    # 64-bit difference hash of a photo, hex (ADR-031). It cannot be turned back into the
+    # 64-bit difference hash of a photo, hex (ADR-035). It cannot be turned back into the
     # picture; it only says whether two pictures look the same.
     perceptual_hash: Mapped[str | None] = mapped_column(String(16), nullable=True)
     page_count: Mapped[int] = mapped_column(Integer)

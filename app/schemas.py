@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.domain import InvestigationReason
 
@@ -70,6 +77,16 @@ class ClaimForm(_Input):
     estimate_amount: Money
     claimant: ClaimantIn
     payee: PayeeIn
+
+    @field_validator("policy_number", "vehicle_reg")
+    @classmethod
+    def _identifies(cls, value: str) -> str:
+        """Tokens compare these without punctuation (app/privacy/tokens.normalise), and
+        intake treats the same policy, plate and date as one incident: a value with too
+        few letters and digits would make unrelated claims look the same (review F13)."""
+        if sum(ch.isalnum() for ch in value) < 4:
+            raise ValueError("too few letters or digits to identify")
+        return value
 
     @model_validator(mode="after")
     def _dates_in_order(self) -> ClaimForm:
@@ -193,7 +210,7 @@ class InvestigationOut(BaseModel):
 
 # The kinds a sender may state on POST /intake/documents. A claim form arrives by
 # POST /claims; one kept as a document reads back as kind "form".
-UPLOAD_KINDS = ("email", "transcript", "document", "photo")
+UploadKind = Literal["email", "transcript", "document", "photo"]
 UPLOAD_FIELD_NAMES = frozenset({"kind", "file"})
 
 
@@ -219,6 +236,7 @@ class DocumentSummaryOut(BaseModel):
     ocr_status: str
     page_count: int
     filename: str | None
+    received_at: datetime
 
 
 class DocumentOut(DocumentSummaryOut):

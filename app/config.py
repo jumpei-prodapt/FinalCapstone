@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import os
 from dataclasses import dataclass, field
 
@@ -33,7 +35,11 @@ class Settings:
             raise ValueError(f"token_pepper must be at least {_MIN_PEPPER_LENGTH} characters")
         if not self.document_key:
             object.__setattr__(self, "document_key", Fernet.generate_key().decode())
-        if self.document_key == self.vault_key:
+        # Compare the keys Fernet will use, not their spelling (review F10): the same key
+        # with padding or a trailing newline is the same key.
+        if _fernet_key_bytes("document_key", self.document_key) == _fernet_key_bytes(
+            "vault_key", self.vault_key
+        ):
             raise ValueError("document_key must differ from vault_key")
 
     @classmethod
@@ -50,3 +56,16 @@ class Settings:
         if missing:
             raise RuntimeError(f"missing environment variables: {', '.join(missing)}")
         return cls(**{attr: os.environ[env] for attr, env in names.items()})
+
+
+def _fernet_key_bytes(name: str, value: str) -> bytes:
+    """The 32 key bytes of a Fernet key, accepted only in its canonical spelling. The
+    error names the setting, never the value."""
+    try:
+        raw = base64.urlsafe_b64decode(value.encode("ascii"))
+        Fernet(value.encode("ascii"))
+    except (binascii.Error, ValueError, UnicodeEncodeError):
+        raise ValueError(f"{name} is not a valid Fernet key") from None
+    if len(raw) != 32 or base64.urlsafe_b64encode(raw).decode("ascii") != value:
+        raise ValueError(f"{name} is not a valid Fernet key")
+    return raw

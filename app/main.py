@@ -7,8 +7,9 @@ unexpected exception becomes a generic 500 whose text is not logged.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 from cryptography.fernet import Fernet
 from fastapi import Depends, FastAPI, File, Form, Header, Path, Request, Response, UploadFile
@@ -45,6 +46,7 @@ from app.schemas import (
     PayeeIn,
     PaymentOut,
     PaymentProposalIn,
+    UploadKind,
     input_field_names,
 )
 
@@ -126,7 +128,6 @@ IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
 ClaimId = Annotated[str, Path(pattern=CLAIM_ID_PATTERN)]
 PaymentId = Annotated[str, Path(pattern=PAYMENT_ID_PATTERN)]
 DocumentId = Annotated[str, Path(pattern=DOCUMENT_ID_PATTERN)]
-UploadKind = Literal["email", "transcript", "document", "photo"]
 
 _SAFE_LOCATIONS = (
     input_field_names()
@@ -173,22 +174,30 @@ def _install_routes(app: FastAPI) -> None:
 
     @app.post("/intake/documents", response_model=DocumentSummaryOut, status_code=201)
     def upload_document(
-        kind: Annotated[UploadKind, Form()],
-        file: Annotated[UploadFile, File()],
+        # Lists, so a repeated field is seen and refused rather than silently reduced to
+        # its last value (review F15): one file per upload (ADR-027).
+        kind: Annotated[list[UploadKind], Form()],
+        file: Annotated[list[UploadFile], File()],
         response: Response,
         db: DbDep,
         tokenizer: TokenizerDep,
         cipher: CipherDep,
         user: UserDep,
-        claim_id: Annotated[str | None, Form(pattern=CLAIM_ID_PATTERN)] = None,
+        claim_id: Annotated[list[str] | None, Form()] = None,
         idempotency_key: IdempotencyKey = None,
     ) -> DocumentSummaryOut:
-        _require_role(db, user, INTAKE_ROLES, "document.upload", claim_id)
+        _require_role(db, user, INTAKE_ROLES, "document.upload")
         key = require_key(idempotency_key)
-        content = file.file.read(MAX_UPLOAD_BYTES + 1)
+        if len(kind) != 1 or len(file) != 1 or (claim_id is not None and len(claim_id) != 1):
+            raise UnsupportedFile("exactly_one_file_and_kind")
+        target = _upload_claim_id(claim_id)
+        upload = file[0]
+        content = upload.file.read(MAX_UPLOAD_BYTES + 1)
         if len(content) > MAX_UPLOAD_BYTES:
             raise UnsupportedFile("file_too_large")
-        item = documents.Upload(IntakeKind(kind), content, file.filename, claim_id)
+        item = documents.Upload(
+            IntakeKind(kind[0]), content, upload.filename, target, upload.content_type
+        )
         document_id, created = documents.upload(db, tokenizer, cipher, item, key, user)
         if not created:
             response.status_code = 200
@@ -307,6 +316,17 @@ def _install_error_handling(app: FastAPI) -> None:
             status_code=response.status_code,
         )
         return response
+
+
+def _upload_claim_id(values: list[str] | None) -> str | None:
+    """The optional claim id of an upload: an empty field counts as absent (a form sends
+    one when the box is left blank, review U3); anything else must be a claim id."""
+    value = (values or [""])[0].strip()
+    if not value:
+        return None
+    if not re.fullmatch(CLAIM_ID_PATTERN, value):
+        raise UnsupportedFile("invalid_claim_id")
+    return value
 
 
 def _route_template(request: Request) -> str:

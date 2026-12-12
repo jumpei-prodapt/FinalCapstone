@@ -1,4 +1,4 @@
-"""Perceptual hash of a photo, to find the same picture on another claim (ADR-031).
+"""Perceptual hash of a photo, to find the same picture on another claim (ADR-035).
 
 A 64-bit difference hash (dHash): the picture is reduced to 9 x 8 grey pixels and each bit
 says whether a pixel is brighter than its right neighbour. Re-saving, recompressing,
@@ -16,7 +16,7 @@ from app.errors import DomainError
 
 HASH_BITS = 64
 # Two photos are the same picture when their hashes differ in at most this many bits
-# (ADR-031: re-saved copies measured 0-1, different pictures 6 or more).
+# (ADR-035: re-saved copies measured 0-1, different pictures 6 or more).
 SAME_PICTURE_MAX_DISTANCE = 4
 _WIDTH, _HEIGHT = 9, 8
 
@@ -29,7 +29,7 @@ def perceptual_hash(content: bytes) -> str:
     try:
         picture = Image.open(io.BytesIO(content))
         picture.load()
-    except (UnidentifiedImageError, OSError, ValueError) as exc:
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError) as exc:
         raise UnreadablePhoto("unreadable_image") from exc
     # Honour the camera's orientation tag, so a rotated copy of the same file matches.
     grey = ImageOps.exif_transpose(picture).convert("L")

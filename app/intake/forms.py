@@ -44,7 +44,15 @@ def submit(
         linked = replay
     if linked is not None:
         return linked, False, _status(db, linked)
-    claim_id, created = claims.submit(db, tokenizer, form, key, user)
+    try:
+        claim_id, created = claims.submit(db, tokenizer, form, key, user)
+    except IntegrityError:
+        # Another form for the same incident was filed between our check and the insert
+        # (uq_claim_incident, review F03): link this one to it, as if it had come second.
+        linked = _link_to_same_incident(db, tokenizer, cipher, form, request, user)
+        if linked is None:
+            raise
+        return linked, False, _status(db, linked)
     return claim_id, created, _status(db, claim_id)
 
 

@@ -16,9 +16,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Claim
+from app.privacy.tokens import CLASS_PREFIX
 
-_POLICY_TOKEN = re.compile(r"\btok_pol_[a-z0-9]+")
-_PLATE_TOKEN = re.compile(r"\btok_plate_[a-z0-9]+")
+_POLICY_TOKEN = re.compile(rf"\btok_{CLASS_PREFIX['policy.number']}_[a-z0-9]+\b")
+_PLATE_TOKEN = re.compile(rf"\btok_{CLASS_PREFIX['vehicle.plate']}_[a-z0-9]+\b")
 
 _MONTHS = {
     name: number
@@ -43,7 +44,9 @@ _MONTHS = {
 }
 # Day first, as dates are written in India: "1 December 2026", "1st of December 2026",
 # "01/12/2026" (also with - or . between the numbers).
-_WORD_DATE = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([A-Za-z]{3,9})\.?,?\s+(\d{4})\b")
+_WORD_DATE = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([A-Za-z]{3,9})\.?,?\s+(\d{4})\b", re.IGNORECASE
+)
 _NUMERIC_DATE = re.compile(r"\b(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})\b")
 
 
@@ -65,9 +68,10 @@ def _add(found: set[date], year: int, month: int, day: int) -> None:
         pass  # not a calendar date (13/13/2026): ignored, never guessed
 
 
-def match_claim(session: Session, tokenised_text: str, clear_text: str) -> str | None:
-    """The one claim the content points to, or None. clear_text is used only for dates,
-    in memory; identifiers are matched on the tokenised text."""
+def match_claim(session: Session, tokenised_text: str, mentioned: set[date]) -> str | None:
+    """The one claim the content points to, or None. Identifiers are matched on the
+    tokenised text; mentioned holds the dates found in the text (dates_in), so no clear
+    text reaches this module (review S4)."""
     policies = set(_POLICY_TOKEN.findall(tokenised_text))
     plates = set(_PLATE_TOKEN.findall(tokenised_text))
     if not policies or not plates:
@@ -75,8 +79,5 @@ def match_claim(session: Session, tokenised_text: str, clear_text: str) -> str |
     candidates = session.scalars(
         select(Claim).where(Claim.policy_number.in_(policies), Claim.vehicle_reg.in_(plates))
     ).all()
-    if not candidates:
-        return None
-    mentioned = dates_in(clear_text) | dates_in(tokenised_text)
     matches = [claim.claim_id for claim in candidates if claim.incident_date in mentioned]
     return matches[0] if len(matches) == 1 else None
