@@ -24,10 +24,11 @@ Agents and sandboxes often have no Docker, and the dev loop must stay fast.
 
 ## Decision
 
-`make check` runs on SQLite; `make check-pg` and CI run the same tests plus Postgres-only
-ones.
+`make check` runs on SQLite; `make check-pg` and CI run the same tests on PostgreSQL, plus
+tests marked `postgres` (none exist yet).
 
 ## Consequences
 
 Locking and enum behaviour differ between the two, so PostgreSQL results are required
-before claiming production behaviour (W2: not yet run).
+before claiming production behaviour. The suite first ran on PostgreSQL in CI on
+2026-12-12 (all 264 tests passed); true multi-connection concurrency is still untested (W2).
