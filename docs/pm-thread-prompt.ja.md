@@ -23,7 +23,7 @@ PM セッションはこのリポジトリのフォルダで動かす（worktree
 ## 2. 正とする文書（最初に読む）
 
 1. `AGENTS.md`：赤線3本、保護パス、「Branches and pull requests」、「Decisions (ADR)」、完了の定義。サブタスクも全員これに従う
-2. `PLAN.md`：第0節（前提）、第1節（発表時点で示すこと）、第4節（優先度 P0/P1/P2）、第5節（日別スケジュール。**チェックボックスが唯一の進捗表**）、第8節（デモの受入試験 Q1〜Q6）
+2. `PLAN.md`：第0節（前提）、第1節（発表時点で示すこと）、第4節（優先度 P0/P1/P2）、第5節（日別スケジュール。**第5.0節のマイルストーン M0〜M4 が正**。5.0 と各日のチェックボックスが唯一の進捗表）、第8節（デモの受入試験 Q1〜Q6）
 3. `DEV_APPROACH.ja.md`：第5節（1つのタスクの回し方）、第6節（縦切りの順番）、第7節（モデルの配置）、第8節（並列化）
 4. `harness/required.yaml`：CI の関門ごとの要件 id。機械が判定する進捗
 5. `docs/adr/README.md`（判断の一覧）、`docs/weaknesses.md`（弱点）
@@ -39,14 +39,16 @@ PM セッションはこのリポジトリのフォルダで動かす（worktree
 ## 4. 現在地（2026-12-12 時点。最初のターンで確かめ直す）
 
 - 済み：ハーネス（保護パス、判断の振り分け、PR 本文の生成、main を守るフック）、縦切り0（JSON 受付、トークン化、支払いフロー T01〜T06、監査チェーン、ログとエラーの漏洩テスト）、PR 運用（ADR-021）
-- PR #1 はマージ済み。PR #2（CI の security ジョブの修正、ゲートが全テストを走らせてから失敗する変更 ADR-022）はオーナーのマージ待ち
-- CI：`check` と `protected-paths` は緑。3つのゲートは、必須テストの不足だけで赤（設計どおり）。PostgreSQL では 264 件が通った
+- PR #1〜#5 はマージ済み（#2：ゲートが集めたテストを全部走らせてから失敗する、ADR-022。#4：データの出所・ライセンス・取得手順を README に。#5：PLAN 第5.0節のマイルストーン M0〜M4）
+- マイルストーン：M0（縦切り0）は達成。次は M1（受付と判定、12/13）
+- CI：`check` と `protected-paths` は緑。3つのゲートは、集めたテストを全部走らせたあと、必須テストの不足だけで赤（設計どおり）。各テストの結果は CI のログで見える
 - テストがまだない要件 id：
   - functional：COVERAGE-CITATIONS、COVERAGE-UNCLEAR-WITHOUT-EVIDENCE、EXTRACTION-LOW-CONFIDENCE-TO-HUMAN、INTAKE-4-FORMATS-ONE-CLAIM、INTAKE-CONTENT-DUPLICATE、PAYEE-CHANGE-OOB-TWO-APPROVERS
   - security：LEAK-IMAGE-BLUR、LEAK-LLM-PROMPT、LEAK-LLM-RESPONSE、LEAK-TRACES、LEAK-UNDECLARED-FREE-TEXT、LEAK-VECTOR、NEG-FRAUD-NOTES、NEG-GARAGE-MEDICAL、NEG-IDOR、NEG-PROMPT-INJECTION、NEG-UNMASK-UNBLUR
   - ai：NO-REJECT-GENERATED-TEXT
-- PLAN 第5節のチェックボックスは古い（済んだ Day 0 の項目に印がない）
-- オーナーの手元の作業：Kaggle と Roboflow のデータ取得（ログインが要る）、gitleaks と tesseract の導入
+- PLAN 第5節のチェックボックスは 12/12 に更新済み（PR #5）
+- データ：Kaggle、Mendeley、Roboflow の3つとも取得済み（`data/`、git の外）。取得手順は README
+- オーナーの手元の作業：gitleaks と tesseract の導入
 
 確かめるコマンド（gh と git fetch はサンドボックスの外で）：
 
@@ -58,16 +60,18 @@ UV_CACHE_DIR=$TMPDIR/uv-cache uv run --frozen pytest --collect-only -q --require
 
 最後のコマンドは、テストがまだない要件 id を関門ごとに出す。
 
-## 5. マイルストーン（初期案。最初のターンでオーナーの承認を得る）
+## 5. 作業のまとまり W1〜W6（初期案。最初のターンでオーナーの承認を得る）
 
-| | 中身 | 通す要件 id と受入 | 目標 |
-|---|---|---|---|
-| M1 受付 | 4形式（JSON、EML/テキスト、PDF/スキャン、JPG）、2種類の重複防止、OCR、自由記述の認識器（Presidio のインド向け認識器は既定で無効なので明示的に有効化。IFSC・UPI・口座・VIN・エンジン番号・免許は独自） | INTAKE-4-FORMATS-ONE-CLAIM、INTAKE-CONTENT-DUPLICATE、LEAK-UNDECLARED-FREE-TEXT。認識器の範囲は重要度が高い判断（赤線の仕組み）なのでオーナーが決める | 12/13 昼 |
-| M2 LLM と判定 | LLM ゲートウェイ（入出力の検査、fail-closed）、事実抽出（信頼度）、補償判定（引用2種、`unclear` と不足書類）、推奨とリザーブ、埋め込みとベクトル保存 | LEAK-LLM-PROMPT、LEAK-LLM-RESPONSE、LEAK-VECTOR、LEAK-TRACES、EXTRACTION-LOW-CONFIDENCE-TO-HUMAN、COVERAGE-CITATIONS、COVERAGE-UNCLEAR-WITHOUT-EVIDENCE、NO-REJECT-GENERATED-TEXT、NEG-PROMPT-INJECTION。デモ Q1 | 12/13 夜 |
-| M3 画像と不正 | Exif 除去、ぼかし（見逃し率を測る）、損害評価、不正3種（写真の使い回し、工場の水増し、振込口座の変更）と正常例、調査案件を T03 の保留につなぐ | LEAK-IMAGE-BLUR。不正3種には要件 id がまだない（足すかをオーナーに提案する。保護パス）。デモ Q2 の一部 | 12/14 朝 |
-| M4 権限と画面 | 口座変更（別経路の確認、異なる2人の承認、変更後の再承認）、拒否テスト6種、コパイロット、Streamlit の6画面 | PAYEE-CHANGE-OOB-TWO-APPROVERS、NEG-GARAGE-MEDICAL、NEG-IDOR、NEG-FRAUD-NOTES、NEG-UNMASK-UNBLUR。デモ Q3、Q4、Q6 | 12/14 夜 |
-| M5 証跡 | CI の3関門それぞれのわざと失敗 → 昇格が止まる → 修正、障害シミュレーション3種、誤リリースの訓練、負荷試験、評価指標の実測、トレースと監査の表示、仕込み脆弱性 | PLAN の Day 3 の完了条件 | 12/15 午前 |
-| M6 提出 | README、ADR の仕上げ、ビジネスケース、発表資料、zip を新しい場所に展開して README だけで動くか、リハーサル | 採点項目から証跡をたどれる | 12/15 夜 |
+マイルストーンの定義と期限は PLAN 第5.0節（M0〜M4）が正。下の W1〜W6 は、その中でサブタスクをまとめる単位。W の目標が PLAN のマイルストーンの期限より遅いもの（W3）は、遅れの候補として最初に報告する。
+
+| | PLAN | 中身 | 通す要件 id と受入 | 目標 |
+|---|---|---|---|---|
+| W1 受付 | M1 | 4形式（JSON、EML/テキスト、PDF/スキャン、JPG）、2種類の重複防止、OCR、自由記述の認識器（Presidio のインド向け認識器は既定で無効なので明示的に有効化。IFSC・UPI・口座・VIN・エンジン番号・免許は独自） | INTAKE-4-FORMATS-ONE-CLAIM、INTAKE-CONTENT-DUPLICATE、LEAK-UNDECLARED-FREE-TEXT。認識器の範囲は重要度が高い判断（赤線の仕組み）なのでオーナーが決める | 12/13 昼 |
+| W2 LLM と判定 | M1 | LLM ゲートウェイ（入出力の検査、fail-closed）、事実抽出（信頼度）、補償判定（引用2種、`unclear` と不足書類）、推奨とリザーブ、埋め込みとベクトル保存 | LEAK-LLM-PROMPT、LEAK-LLM-RESPONSE、LEAK-VECTOR、LEAK-TRACES、EXTRACTION-LOW-CONFIDENCE-TO-HUMAN、COVERAGE-CITATIONS、COVERAGE-UNCLEAR-WITHOUT-EVIDENCE、NO-REJECT-GENERATED-TEXT、NEG-PROMPT-INJECTION。デモ Q1 | 12/13 夜 |
+| W3 画像と不正 | M1 | Exif 除去、ぼかし（見逃し率を測る）、損害評価、不正3種（写真の使い回し、工場の水増し、振込口座の変更）と正常例、調査案件を T03 の保留につなぐ | LEAK-IMAGE-BLUR。不正3種には要件 id がまだない（足すかをオーナーに提案する。保護パス）。デモ Q2 の一部 | 12/14 朝 |
+| W4 権限と画面 | M2 | 口座変更（別経路の確認、異なる2人の承認、変更後の再承認）、拒否テスト6種、コパイロット、Streamlit の6画面 | PAYEE-CHANGE-OOB-TWO-APPROVERS、NEG-GARAGE-MEDICAL、NEG-IDOR、NEG-FRAUD-NOTES、NEG-UNMASK-UNBLUR。デモ Q3、Q4、Q6 | 12/14 夜 |
+| W5 証跡 | M2、M3 | CI の3関門それぞれのわざと失敗 → 昇格が止まる → 修正、障害シミュレーション3種、誤リリースの訓練、負荷試験、評価指標の実測、トレースと監査の表示、仕込み脆弱性 | PLAN の Day 3 の完了条件 | 12/15 午前 |
+| W6 提出 | M3 | README、ADR の仕上げ、ビジネスケース、発表資料、zip を新しい場所に展開して README だけで動くか、リハーサル | 採点項目から証跡をたどれる | 12/15 夜 |
 
 - 並行の調査トラック（市場、ROI、競合比較）はコードに依存しないので、いつでも別セッションで進めてよい。成果は `docs/` に PR で入れる
 - 目標に届かないときは、遅れを報告し、PLAN 第4節に沿って削る候補を出す。自分で削らない
@@ -127,7 +131,7 @@ UV_CACHE_DIR=$TMPDIR/uv-cache uv run --frozen pytest --collect-only -q --require
 ```
 
 - 決めてほしいことは1ターンに1つ。ほかは次のターンに回す
-- マイルストーンが終わったら、PLAN 第5節のチェックボックスを更新する PR を出す
+- マイルストーン（PLAN 第5.0節の M0〜M4）が終わったら、5.0 と各日のチェックボックスを更新する PR を出す。チェックは 5.0 の「判定に使う証拠」が揃ったときだけ付ける
 
 ## 10. 聞くことと、聞かずに進めること
 
@@ -140,12 +144,13 @@ UV_CACHE_DIR=$TMPDIR/uv-cache uv run --frozen pytest --collect-only -q --require
 - uv をサンドボックスの中で使うときは `UV_CACHE_DIR=$TMPDIR/uv-cache` を付ける
 - アプリの CI 監視からは、この非公開リポジトリのチェックが見えない（Not Found）。CI は `gh pr checks` と `gh run view <id> --log` で読む。読むのは検収のときとオーナーに頼まれたときだけで、繰り返し確かめたり予約したりしない
 - マージの方法は merge commit だけ。マージ後にブランチは自動で消える
-- PR #2 がマージされるまでは、関門は必須テストが足りないと収集の段階で止まり、`make task-start` は origin/main を追跡してしまう。サブタスクはアプリにブランチ名を指定して立てれば、後者は避けられる
+- `make task-start` は origin/main を追跡しない（12/12 に修正済み）
+- このフォルダ（main）は複数のセッションが共有している。同じフォルダで2つのセッションがブランチを切り替えると、互いの作業ツリーを壊す。コードを書くサブタスクは必ず別の worktree（`use_worktree: true`）で立てる
 
 ## 12. 最初のターンでやること
 
 1. 第2節の文書を読む（PLAN と DEV_APPROACH は挙げた節だけでよい）
 2. 第4節のコマンドで現在地を確かめ、違いがあれば書く
-3. 状況の表を作り、M1 のサブタスクの案を出す：仕様のサブタスクと実装のサブタスク、それぞれの触ってよいファイル、モデル、順番、同時に走らせる組み合わせ
+3. 状況の表を作り、M1（W1〜W3）のサブタスクの案を出す：仕様のサブタスクと実装のサブタスク、それぞれの触ってよいファイル、モデル、順番、同時に走らせる組み合わせ
 4. M1 の計画を承認するかを聞いて止まる。承認されるまでセッションを立てない
 5. オーナーの手元の作業で、M1 を止めているもの（データの取得など）があれば挙げる
