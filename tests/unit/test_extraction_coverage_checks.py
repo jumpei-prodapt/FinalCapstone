@@ -19,7 +19,7 @@ from app.vectors import (
     truncate_at_whitespace,
 )
 
-TOKEN = "tok_plate_abcdefghij234567abcd"
+TOKEN = "tok_plate_abcdefghij234567abcd"  # gitleaks:allow (synthetic token shape, no secret)
 
 
 def test_the_review_threshold_is_the_owners_choice_inside_the_spec_range() -> None:
