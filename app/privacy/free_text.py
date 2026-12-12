@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import DomainError
 from app.observability import log_event
-from app.privacy.recognisers import find_spans
+from app.privacy.recognisers import find_spans, name_part_left
 from app.privacy.text import find_known
 from app.privacy.tokens import Tokenizer, class_of_token
 
@@ -163,6 +163,18 @@ def _plan(tokenizer: Tokenizer, text: str, known: dict[str, str], max_length: in
     # The recognisers see the declared values as blanks, so a value written right after
     # one ("<name>50100...") still starts at a boundary.
     recognised = find_spans(_blank(text, declared_ranges), declared_ranges)
+    if declared_ranges:
+        # A surname after a declared first name is a name only beside that name, so the
+        # name rule also sees the original text. Only names it adds are kept, and only
+        # when a possible name word is left ("Claimant" or "Mr" alone is not one): other
+        # rules would turn the words around a declared value into over-masking.
+        taken = declared_ranges + [(span.start, span.end) for span in recognised]
+        extra = [
+            span
+            for span in find_spans(text, taken)
+            if span.data_class == "personal.name" and name_part_left(text[span.start : span.end])
+        ]
+        recognised = sorted(recognised + extra)
 
     replacements: list[tuple[int, int, str, str]] = [
         (k.start, k.end, k.token, class_of_token(k.token)) for k in declared

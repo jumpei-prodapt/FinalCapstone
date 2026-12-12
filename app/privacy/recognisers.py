@@ -93,7 +93,7 @@ def upi_handles(text: str) -> Iterator[Span]:
 # --- cue rules: a context word decides the class, before any shape rule ---
 
 _ACCOUNT_CUE = re.compile(
-    r"(?:account|\ba/c|\bacct|\bac)" + _FILLER + r"(?P<v>\d[\d \-]{6,22}\d)", re.IGNORECASE
+    r"(?:account|\ba/c\b|\bacct\b|\bac\b)" + _FILLER + r"(?P<v>\d[\d \-]{6,22}\d)", re.IGNORECASE
 )
 _POLICY_CUE = re.compile(
     r"policy" + _FILLER + r"(?P<v>[A-Za-z0-9][A-Za-z0-9/\-]{4,40}[A-Za-z0-9])", re.IGNORECASE
@@ -102,27 +102,36 @@ _ENGINE_CUE = re.compile(
     r"engine" + _FILLER + r"(?P<v>[A-Za-z0-9][A-Za-z0-9/\-]{4,30}[A-Za-z0-9])", re.IGNORECASE
 )
 _LICENCE_CUE = re.compile(
-    r"(?:licen[cs]e|\bDL)" + _FILLER + r"(?P<v>[A-Za-z]{2}[ \-]?\d{2}[0-9 \-]{6,16}\d)",
+    r"(?:licen[cs]e|\bDL\b)" + _FILLER + r"(?P<v>[A-Za-z]{2}[ \-]?\d{2}[0-9 \-]{6,16}\d)",
     re.IGNORECASE,
 )
 _VIN_CUE = re.compile(
-    r"(?:chassis|\bvin|\bframe)" + _FILLER + r"(?P<v>[A-Za-z0-9][A-Za-z0-9\- ]{9,22}[A-Za-z0-9])",
+    r"(?:chassis|\bvin\b|\bframe\b)"
+    + _FILLER
+    + r"(?P<v>[A-Za-z0-9][A-Za-z0-9\- ]{9,22}[A-Za-z0-9])",
     re.IGNORECASE,
 )
 _PHONE_CUE = re.compile(
-    r"(?:phone|mobile|\bmob|\btel|telephone|contact|whatsapp|\bph|call(?:\s+me)?(?:\s+on|\s+at)?)"
+    r"(?:phone|mobile|\bmob\b|\btel\b|telephone|contact|whatsapp|\bph\b|call(?:\s+me)?(?:\s+on|\s+at)?)"
     + _FILLER
     + r"(?P<v>\+?\d[\d \-()]{7,16}\d)",
     re.IGNORECASE,
 )
+_PAN_CUE = re.compile(
+    r"(?:\bpan\b|permanent\s+account\s+number)(?:\s+card)?"
+    + _FILLER
+    + r"(?P<v>[A-Za-z]{5}[ \-./]{0,3}\d{4}[ \-./]{0,3}[A-Za-z])(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
 _AADHAAR_CUE = re.compile(
-    r"(?:aadha?ar|\buid)" + _FILLER + r"(?P<v>\d[\d \-]{10,14}\d)", re.IGNORECASE
+    r"(?:aadha?ar|\buid\b)" + _FILLER + r"(?P<v>\d[\d \-]{10,14}\d)", re.IGNORECASE
 )
 
 
 def cued_values(text: str) -> Iterator[Span]:
     """Values after a word that names their class. These win over shape rules, so an
     account number that looks like a phone number is still an account."""
+    yield from _spans(_PAN_CUE, text, "personal.pan", group="v")
     yield from _spans(_ACCOUNT_CUE, text, "financial.account", group="v")
     yield from _spans(_AADHAAR_CUE, text, "personal.aadhaar", group="v")
     yield from _spans(_LICENCE_CUE, text, "personal.licence", group="v")
@@ -233,7 +242,7 @@ _JOINED_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("financial.account", re.compile(r"\d{12,18}")),
 )
 _PIECE = re.compile(r"[A-Za-z0-9]+")
-_JOIN_GAP = re.compile(r"[ \t\r\n.\-/]{1,2}")
+_JOIN_GAP = re.compile(r"[ \t\r\n.\-/]{1,3}")
 _MAX_PIECES = 6
 
 
@@ -263,7 +272,9 @@ def split_values(text: str) -> Iterator[Span]:
             if len(joined) > 20:
                 break
             data_class = _joined_class(joined)
-            if data_class is not None:
+            # A VIN is the loosest shape: it never replaces a shorter, specific match, or
+            # "<PAN pieces> CLAIMED" would become one 17-character VIN.
+            if data_class is not None and not (data_class == "vehicle.vin" and best):
                 best = Span(first.start(), pieces[j].end(), data_class)
         if best is not None:
             yield best
@@ -408,6 +419,13 @@ _HYPHEN_NAME = re.compile(
 def _not_all_common(value: str) -> bool:
     words = [w.lower().removesuffix("'s") for w in re.findall(r"[A-Za-z'\-]+", value)]
     return any(w not in COMMON_CAPITALISED for w in words)
+
+
+def name_part_left(value: str) -> bool:
+    """Whether a piece of a name span cut around a declared value still holds a word that
+    may be a name: "Claimant", "Mr" or "Dear" left over is not one."""
+    words = [w.lower().removesuffix("'s") for w in re.findall(r"[A-Za-z'\-]+", value)]
+    return any(w not in COMMON_CAPITALISED and w not in NAME_TITLES for w in words)
 
 
 def _display_names(text: str) -> Iterator[Span]:

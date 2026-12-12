@@ -34,11 +34,13 @@ def _flexible_pattern(chars: str) -> re.Pattern[str]:
 
 def _patterns(value: str, token: str) -> list[re.Pattern[str]]:
     value = unicodedata.normalize("NFKC", value).strip()
-    chars = re.sub(r"[^0-9A-Za-z]", "", value)
-    if len(chars) < _MIN_LENGTH:
+    # Letters, digits and combining marks in any script (Devanagari vowel signs are marks).
+    chars = "".join(c for c in value if unicodedata.category(c)[0] in "LNM")
+    letters = sum(1 for c in chars if unicodedata.category(c)[0] in "LN")
+    if letters < _MIN_LENGTH:
         return []
-    if len(chars) < _MIN_ANYWHERE:
-        return [re.compile(rf"(?<![A-Za-z0-9]){re.escape(value)}(?![A-Za-z0-9])", re.IGNORECASE)]
+    if letters < _MIN_ANYWHERE:
+        return [re.compile(rf"(?<![^\W_]){re.escape(value)}(?![^\W_])", re.IGNORECASE)]
     patterns = [re.compile(re.escape(value), re.IGNORECASE), _flexible_pattern(chars)]
     digits = re.sub(r"\D", "", value)
     if class_of_token(token) == "personal.phone" and len(digits) >= 10:

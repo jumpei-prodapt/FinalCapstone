@@ -43,7 +43,7 @@ COMMON_CAPITALISED = (
     )
     # roles and organisations
     | _words(
-        "agent caller customer claimant insured insurer driver owner witness surveyor "
+        "agent caller customer claimant insured insurer holder driver owner witness surveyor "
         "adjuster officer manager executive representative support desk centre center "
         "service services company limited ltd pvt private public india indian bank branch"
     )
