@@ -1,5 +1,5 @@
 ---
-id: ADR-023
+id: ADR-027
 title: Non-JSON formats arrive as one multipart upload with a stated kind and are linked to a claim by claim id or by content; a document never opens a claim
 importance: high
 criteria: [spec_change]
@@ -70,7 +70,7 @@ Option 2. The contract the tests use:
 ## Consequences
 
 The tests need neither OCR nor an LLM: scans and photos are linked by the claim id the
-sender gives, emails and transcripts by identifiers the recognisers find (ADR-024). The
+sender gives, emails and transcripts by identifiers the recognisers find (ADR-028). The
 implementation adds python-multipart, a PDF text reader and a perceptual hash (and Pillow).
 An email or a call that is the first report of an accident waits for a person, who opens
 the claim; there is no endpoint yet to link a waiting document (docs/weaknesses.md). A

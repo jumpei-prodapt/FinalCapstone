@@ -2,7 +2,7 @@
 
 A caller or an email mentions an Aadhaar number, a PAN, a diagnosis or a UPI id that the
 submission never declares. Masking of declared values cannot catch these; recognisers
-must (docs/adr/ADR-024-free-text-recogniser-scope.md).
+must (docs/adr/ADR-028-free-text-recogniser-scope.md).
 
 LEAK-UNDECLARED-FREE-TEXT: every free-text channel (an email, a call transcript, a
 document's text layer, the claim description, a payment reason, an upload's file name)

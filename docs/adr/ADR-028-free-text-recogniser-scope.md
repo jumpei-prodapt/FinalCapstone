@@ -1,5 +1,5 @@
 ---
-id: ADR-024
+id: ADR-028
 title: Free text is tokenised for every required data class in every channel before it is stored or returned, tested with no declaring field
 importance: high
 criteria: [red_line_control]

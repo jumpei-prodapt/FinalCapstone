@@ -6,7 +6,7 @@ matches a claim. Resends with the same idempotency key are the first kind
 - The same photo on another incident keeps both claims and raises a warning.
 - When the content does not settle which claim it belongs to, a person decides.
 
-Content match (docs/adr/ADR-023-intake-formats-and-linking.md): the same policy number,
+Content match (docs/adr/ADR-027-intake-formats-and-linking.md): the same policy number,
 registration and incident date. Every refusal to link is paired with the same setup in
 which linking succeeds, so "never link" cannot pass, and every link with a case that must
 stay apart, so "always link" cannot pass.

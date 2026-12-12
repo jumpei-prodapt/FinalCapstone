@@ -82,7 +82,7 @@ class Api:
         assert response.status_code == 200, f"GET /claims -> {response.status_code}"
         return sorted(str(claim["claim_id"]) for claim in response.json())
 
-    # --- intake of the other formats (docs/adr/ADR-023-intake-formats-and-linking.md) ---
+    # --- intake of the other formats (docs/adr/ADR-027-intake-formats-and-linking.md) ---
 
     def upload(
         self,

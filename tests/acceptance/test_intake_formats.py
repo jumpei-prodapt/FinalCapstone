@@ -4,7 +4,7 @@ The same claim, CL-30418, arrives as the web form (JSON), the claimant's email (
 call-centre transcript, a scanned estimate and a damage photo. It must stay one claim with
 every submission on it, and the same value must get the same token in every format.
 
-The contract (docs/adr/ADR-023-intake-formats-and-linking.md): POST /intake/documents takes
+The contract (docs/adr/ADR-027-intake-formats-and-linking.md): POST /intake/documents takes
 one file as multipart/form-data with its kind (email | transcript | document | photo), an
 optional claim_id and an Idempotency-Key. A document is linked to a claim by the claim_id
 the sender gives, or else by its content (policy number, registration and incident date);
