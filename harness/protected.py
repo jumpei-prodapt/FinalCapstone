@@ -20,6 +20,7 @@ PROTECTED_PATTERNS = (
     "AGENTS.md",
     "Makefile",
     ".github/workflows/*",
+    ".githooks/*",
     "harness/*",
     "eval/*",
     "tests/acceptance/*",

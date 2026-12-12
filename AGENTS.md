@@ -36,7 +36,9 @@ models, features outside `PLAN.md` section 4.
 
 | Command | Use |
 |---|---|
-| `make setup` | install dependencies (uv, Python 3.13) |
+| `make setup` | install dependencies (uv, Python 3.13) and the git hooks that keep work off main |
+| `make task-start NAME=<slug>` | start a task: branch `task/<slug>` from `origin/main` |
+| `make review-summary` | the pull request body: changed files in review order |
 | `make check` | the dev loop: lint, types, harness self-test, tests on SQLite. **A code task is done only when this is green.** |
 | `make adr-review` | agent decisions a human has not skimmed yet |
 | `make check-pg` | the same tests plus Postgres-only ones (`make db-up`, `TEST_DATABASE_URL`) |
@@ -47,7 +49,7 @@ Never use `--no-verify`, never edit thresholds to pass.
 
 ## Protected paths (spec and verification)
 
-`AGENTS.md`, `Makefile`, `.github/workflows/`, `harness/`, `eval/`, `tests/acceptance/`,
+`AGENTS.md`, `Makefile`, `.github/workflows/`, `.githooks/`, `harness/`, `eval/`, `tests/acceptance/`,
 `tests/architecture/`, `tests/leakage/`, `tests/access_negative/`, `tests/harness/`,
 `tests/conftest.py`, `tests/support/`.
 
@@ -55,6 +57,25 @@ Implementation tasks do not edit these. If a test looks wrong, stop and report i
 reason; the human decides. A commit that changes a protected path must include a line
 `Spec-Change: <reason>`; CI fails otherwise. You may add tests under `tests/unit/` and
 `tests/integration/`.
+
+## Branches and pull requests
+
+Main changes only through a pull request that the owner merges, so each task is one diff
+the owner can read.
+
+1. Start every task with `make task-start NAME=<slug>`. Never commit or push to main; the
+   hooks from `make setup` refuse both.
+2. Commit in reading order: spec and tests (with `Spec-Change:`), then implementation, then
+   ADRs and docs. One commit, one purpose.
+3. When `make check` is green, push the branch and open a pull request. Its body is the
+   output of `make review-summary` with the hand-written parts filled in: the summary, the
+   commands you ran and their results, and what you did not do or assumed.
+4. In CI, `check` and `protected-paths` decide the pull request. The three gates stay red
+   until every required test exists; report which required ids are still missing.
+5. Only the owner merges, with "Create a merge commit". Squashing would fold the
+   `Spec-Change:` and `Decision-Approved:` lines that the harness checks commit by commit.
+   Agents never merge.
+6. After a merge, `git switch main && git pull --ff-only` before the next task.
 
 ## Decisions (ADR)
 
@@ -96,3 +117,4 @@ importance and only a human changes them.
 3. New decisions recorded in `docs/adr/` as in Decisions above; weak spots in `docs/weaknesses.md`.
 4. Your report says what changed, what was not done, and what you assumed.
    Do not report a number you did not measure.
+5. The work is on its own branch with an open pull request; the owner merges it.

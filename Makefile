@@ -10,8 +10,9 @@ SHELL := /bin/bash
 UV ?= uv
 RUN := $(UV) run --frozen
 RANGE ?= HEAD~1..HEAD
+BASE ?= origin/main
 
-.PHONY: help setup lint typecheck test check check-pg harness-selftest \
+.PHONY: help setup task-start review-summary lint typecheck test check check-pg harness-selftest \
         adr-check adr-index adr-review \
         gate-functional security-core secrets-scan gate-security gate-ai \
         check-protected db-up db-down sim load
@@ -20,12 +21,25 @@ help:
 	@echo "Dev loop:  make check        lint, types, harness self-test, tests on SQLite (task done = green)"
 	@echo "           make check-pg     the same tests plus Postgres-only ones (needs TEST_DATABASE_URL)"
 	@echo "CI gates:  make gate-functional | gate-security | gate-ai"
+	@echo "Branches:  make task-start NAME=<slug>   new branch task/<slug> from origin/main"
+	@echo "           make review-summary          pull request body: what to review, in order"
 	@echo "Decisions: make adr-review   agent decisions waiting for a human skim"
 	@echo "           make adr-index    regenerate the index in docs/adr/README.md"
 	@echo "Other:     make check-protected RANGE=a..b | db-up | db-down | sim | load"
 
 setup:
 	$(UV) sync --frozen
+	git config core.hooksPath .githooks
+
+# --- Branches and pull requests (AGENTS.md): one task, one branch, one pull request ---
+
+task-start:
+	@test -n "$(NAME)" || { echo "usage: make task-start NAME=<slug>" >&2; exit 2; }
+	git fetch origin main
+	git switch -c "task/$(NAME)" origin/main
+
+review-summary:
+	$(RUN) python -m harness.review_summary --base "$(BASE)"
 
 lint:
 	$(RUN) ruff check .

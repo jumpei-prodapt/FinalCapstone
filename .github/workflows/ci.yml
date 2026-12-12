@@ -36,6 +36,16 @@ jobs:
           fi
           make check-protected RANGE="$RANGE"
 
+  # The pull request verdict while the product is being built: the gates below stay red by
+  # design until every required test exists (harness/required.yaml).
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: make check
+
   functional:
     runs-on: ubuntu-latest
     services:
@@ -83,14 +93,14 @@ jobs:
       - run: make gate-ai
 
   promote-staging:
-    needs: [protected-paths, functional, security, ai-quality]
+    needs: [protected-paths, check, functional, security, ai-quality]
     runs-on: ubuntu-latest
     steps:
       - name: Record the promoted release (simulated staging deploy)
         run: |
           cat > release-manifest.json <<EOF
           {"commit": "${{ github.sha }}", "ref": "${{ github.ref }}",
-           "run_id": "${{ github.run_id }}", "gates": "protected-paths, functional, security, ai-quality: passed"}
+           "run_id": "${{ github.run_id }}", "gates": "protected-paths, check, functional, security, ai-quality: passed"}
           EOF
           cat release-manifest.json
       - uses: actions/upload-artifact@v4
