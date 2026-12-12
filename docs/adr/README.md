@@ -47,4 +47,7 @@ The table below is generated (`make adr-index`).
 | [ADR-038](ADR-038-llm-tripwire-source.md) | The gateway's canary tripwire reads LLM_TRIPWIRE_FILE, else the repository's test canaries, else is off and says so; a named file that cannot be used stops the start | high | human | accepted |
 | [ADR-039](ADR-039-local-embedding-model.md) | Local embeddings use BAAI/bge-small-en-v1.5 (MIT, 384 dimensions) through fastembed on ONNX Runtime, loaded on first use, with library telemetry off | high | human | accepted |
 | [ADR-040](ADR-040-gateway-name-word-list.md) | The gateway also holds a call when a common Indian given name or surname appears in any case outside tokens, a second view on names that does not rely on capitals | high | human | accepted |
+| [ADR-041](ADR-041-extraction-review-threshold.md) | An extracted fact goes to a person when the model's confidence is below 0.8, when the confidence is unusable, or when OCR read its page with confidence below 0.8 | high | human | accepted |
+| [ADR-042](ADR-042-gateway-allows-record-ids.md) | The gateway's check treats the system's own record ids (lower-case canonical UUID v4) like tokens, so the document id the model cites as evidence is not held as a policy number | high | human | accepted |
+| [ADR-043](ADR-043-extraction-coverage-details.md) | Extraction and coverage runs are all or nothing, re-runs replace unreviewed facts, and unclear conditions name the catalogue's evidence kinds the claim lacks | low | ai (not yet reviewed) | accepted |
 <!-- adr-index:end -->
