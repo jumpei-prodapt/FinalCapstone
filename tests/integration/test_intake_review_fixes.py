@@ -7,8 +7,6 @@ request inside the first one, at the moment the race would happen.
 from __future__ import annotations
 
 import io
-import re
-from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -18,36 +16,14 @@ from sqlalchemy.exc import IntegrityError
 from app import claims
 from app.config import Settings
 from app.intake import documents as intake_documents
-from app.intake import free_text, readers
+from app.intake import readers
+from tests.integration import intake_recognisers as recognisers
 from tests.support import documents
 from tests.support import free_text as texts
 from tests.support.api import Api, new_key
 from tests.support.forms import cl_30418_form
 
 SCAN_PDF = "tests/fixtures/synthetic/claims/CL-30418/scan.pdf"
-_STAND_IN = (
-    ("policy.number", re.compile(r"\bPOL-[A-Z0-9-]+\d\b")),
-    ("vehicle.plate", re.compile(r"\b[A-Z]{2} ?\d{1,2} ?[A-Z]{1,3} ?\d{4}\b")),
-)
-
-
-def _stand_in(fail_when: Callable[[str], bool] = lambda _text: False) -> Callable[..., str]:
-    """Recognisers for the policy number and the registration only (patterns, no values)."""
-
-    def tokenise(session: Any, tokenizer: Any, text: str, known: Any = None) -> str:
-        if fail_when(text):
-            raise RuntimeError("recogniser failed")
-        for data_class, pattern in _STAND_IN:
-            text = pattern.sub(lambda m, c=data_class: tokenizer.tokenise(session, c, m[0]), text)
-        return text
-
-    return tokenise
-
-
-def _use(monkeypatch: pytest.MonkeyPatch, entry: Callable[..., str]) -> None:
-    monkeypatch.setattr(free_text, "_entry_point", lambda: entry)
-
-
 # --- F04: the same file under two keys at once ---
 
 
@@ -115,7 +91,7 @@ def test_a_page_that_cannot_be_tokenised_withholds_the_whole_text_and_the_link(
     assert readers.tesseract_path() is not None, "Tesseract is needed: brew install tesseract"
     api.submitted_claim_id()
     # Page 1 (the claim form) names policy, plate and date; page 2 (the estimate) fails.
-    _use(monkeypatch, _stand_in(fail_when=lambda text: "REPAIR ESTIMATE" in text))
+    recognisers.use(monkeypatch, recognisers.failing_when(lambda text: "REPAIR ESTIMATE" in text))
     with open(SCAN_PDF, "rb") as handle:
         body = api.uploaded("document", "scan.pdf", handle.read(), documents.PDF)
 
@@ -131,7 +107,7 @@ def test_a_content_linked_email_gets_the_claims_declared_tokens(
 ) -> None:
     claim_id = api.submitted_claim_id()
     phone_token = api.call("adj_a", "GET", f"/claims/{claim_id}").json()["claimant"]["phone"]
-    _use(monkeypatch, _stand_in())  # finds policy and plate, not the phone
+    recognisers.use(monkeypatch, recognisers.policy_and_plate_only)  # not the phone
 
     body = api.uploaded("email", "a.eml", texts.cl_30418_email(), documents.EML)
 

@@ -17,6 +17,7 @@ from app import claims
 from app.intake import documents as intake_documents
 from app.intake import free_text, readers
 from app.schemas import ClaimForm
+from tests.integration import intake_recognisers as recognisers
 from tests.support import documents
 from tests.support.api import Api, new_key
 from tests.support.forms import cl_30418_form
@@ -204,15 +205,11 @@ def test_a_resend_keeps_text_withheld_unless_every_page_tokenises(
     claim_id = api.submitted_claim_id()
     with open("tests/fixtures/synthetic/claims/CL-30418/scan.pdf", "rb") as handle:
         scan = handle.read()
-    monkeypatch.setattr(free_text, "_entry_point", lambda: None)  # I1 absent: withheld
+    recognisers.use(monkeypatch, recognisers.failing_when(lambda _text: True))  # withheld
     first = api.uploaded("document", "scan.pdf", scan, documents.PDF, claim_id)
 
-    def page_two_fails(session: Any, tokenizer: Any, text: str, known: Any = None) -> str:
-        if "REPAIR ESTIMATE" in text:
-            raise RuntimeError("recogniser failed")
-        return "tokenised page"
-
-    monkeypatch.setattr(free_text, "_entry_point", lambda: page_two_fails)
+    page_two_fails = recognisers.failing_when(lambda text: "REPAIR ESTIMATE" in text)
+    recognisers.use(monkeypatch, page_two_fails)
     again = api.upload("document", "scan.pdf", scan, documents.PDF, claim_id)
 
     assert again.status_code == 200

@@ -8,29 +8,42 @@ still kept, and a document without a claim id waits for a person.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import pytest
 from cryptography.fernet import Fernet, InvalidToken
 from sqlalchemy import select
 
 from app.config import Settings
 from app.db import Database
-from app.intake import free_text
 from app.models import Document, DocumentOriginal, DocumentPage
+from app.privacy import free_text as privacy_free_text
+from app.privacy.free_text import RecognitionFailed
 from tests.support import documents
 from tests.support import free_text as texts
 from tests.support.api import Api, new_key
 from tests.support.forms import cl_30418_form
 
 
-def _raise(*_args: object, **_kwargs: object) -> str:
-    raise RuntimeError("recogniser failed")
+def _fail(failure: Exception) -> Callable[..., object]:
+    def recognise(*_args: object, **_kwargs: object) -> object:
+        raise failure
+
+    return recognise
 
 
-@pytest.mark.parametrize("entry", ["missing", "raises"])
+@pytest.mark.parametrize(
+    "failure", [RecognitionFailed("residue"), RuntimeError("inside")], ids=["refused", "error"]
+)
 def test_text_that_cannot_be_tokenised_is_not_kept_but_the_original_is(
-    api: Api, db: Database, settings: Settings, monkeypatch: pytest.MonkeyPatch, entry: str
+    api: Api,
+    db: Database,
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+    failure: Exception,
 ) -> None:
-    monkeypatch.setattr(free_text, "_entry_point", lambda: None if entry == "missing" else _raise)
+    # Inside the recognisers, so their own fail-closed wrapper is exercised too.
+    monkeypatch.setattr(privacy_free_text, "_tokenise", _fail(failure))
     raw = texts.cl_30418_email()
 
     response = api.upload("email", "accident.eml", raw, documents.EML)
@@ -59,8 +72,8 @@ def test_text_that_cannot_be_tokenised_is_not_kept_but_the_original_is(
 def test_a_failed_tokenisation_with_a_claim_id_still_attaches(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(free_text, "_entry_point", lambda: _raise)
     claim_id = api.submitted_claim_id()
+    monkeypatch.setattr(privacy_free_text, "_tokenise", _fail(RuntimeError("inside")))
     body = api.uploaded("email", "a.eml", texts.cl_30418_email(), documents.EML, claim_id)
     assert (body["claim_id"], body["link"]) == (claim_id, "attached")
 

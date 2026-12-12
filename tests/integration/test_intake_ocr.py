@@ -7,28 +7,20 @@ cannot be read would otherwise go unnoticed.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
-import pytest
 from cryptography.fernet import Fernet
 from pypdf import PdfReader
 
 from app.config import Settings
 from app.db import Database
 from app.domain import IntakeKind, OcrStatus
-from app.intake import free_text, readers
+from app.intake import readers
 from app.models import Document, DocumentOriginal
 from tests.support.api import Api
 from tests.support.forms import cl_30418_form
 
 SCAN = Path(__file__).resolve().parents[1] / "fixtures/synthetic/claims/CL-30418/scan.pdf"
-# Stand-in recognisers for the policy number and the registration (patterns, no values),
-# so this test checks OCR and linking whether or not app/privacy has its recognisers yet.
-_STAND_IN = (
-    ("policy.number", re.compile(r"\bPOL-[A-Z0-9-]+\d\b")),
-    ("vehicle.plate", re.compile(r"\b[A-Z]{2} ?\d{1,2} ?[A-Z]{1,3} ?\d{4}\b")),
-)
 
 
 def _require_tesseract() -> None:
@@ -56,18 +48,12 @@ def test_tesseract_reads_the_scanned_claim_pdf() -> None:
 
 
 def test_a_scan_sent_without_a_claim_id_is_linked_by_its_ocr_text(
-    api: Api, db: Database, settings: Settings, monkeypatch: pytest.MonkeyPatch
+    api: Api, db: Database, settings: Settings
 ) -> None:
     """ADR-027 follow-up: the scan names policy, registration and date of loss; OCR finds
     them and intake links the scan to the claim with no claim id given."""
     _require_tesseract()
 
-    def stand_in(session, tokenizer, text, known=None):  # type: ignore[no-untyped-def]
-        for data_class, pattern in _STAND_IN:
-            text = pattern.sub(lambda m, c=data_class: tokenizer.tokenise(session, c, m[0]), text)
-        return text
-
-    monkeypatch.setattr(free_text, "_entry_point", lambda: stand_in)
     claim_id = api.submitted_claim_id(cl_30418_form())
 
     response = api.upload("document", "scan.pdf", SCAN.read_bytes(), "application/pdf")
