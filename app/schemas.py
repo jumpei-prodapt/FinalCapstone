@@ -89,10 +89,13 @@ class ClaimForm(_Input):
         """Tokens compare these without punctuation (app/privacy/tokens.normalise), and
         intake treats the same policy, plate and date as one incident: a value with too
         few letters and digits would make unrelated claims look the same (review F13).
-        Counted after that normalisation, which keeps only ASCII letters and digits:
-        str.isalnum() would also count other scripts' digits (review R04)."""
+        Counted after that normalisation, which keeps only ASCII letters and digits; other
+        letters and digits are refused rather than silently dropped (review R04)."""
+        if any(ch.isalnum() and not ch.isascii() for ch in value):
+            # Normalisation drops them, so two values differing only there would match.
+            raise ValueError("only ASCII letters and digits identify")
         if len(normalise(_IDENTIFIER_CLASS[info.field_name or ""], value)) < 4:
-            raise ValueError("too few letters or digits to identify")
+            raise ValueError("at least 4 ASCII letters or digits required")
         return value
 
     @model_validator(mode="after")

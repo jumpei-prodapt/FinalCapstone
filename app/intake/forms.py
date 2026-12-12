@@ -33,17 +33,7 @@ def submit(
     request = idempotency.Request(
         tokenizer, f"{claims.INTAKE_SCOPE}:{user.username}", key, form.model_dump(mode="json")
     )
-    try:
-        linked = _link_to_same_incident(db, tokenizer, cipher, form, request, user)
-    except IntegrityError:
-        # A racing resend of the same form landed first: replay it. Under another key the
-        # same form's document clashed instead (review R06): linking again finds it
-        # stored and answers with the claim, as for a resend.
-        with db.session() as session:
-            replay = request.lookup(session)
-        linked = replay or _link_to_same_incident(db, tokenizer, cipher, form, request, user)
-        if linked is None:
-            raise
+    linked = _link_with_retry(db, tokenizer, cipher, form, request, user)
     if linked is not None:
         return linked, False, _status(db, linked)
     try:
@@ -51,11 +41,29 @@ def submit(
     except IntegrityError:
         # Another form for the same incident was filed between our check and the insert
         # (uq_claim_incident, review F03): link this one to it, as if it had come second.
-        linked = _link_to_same_incident(db, tokenizer, cipher, form, request, user)
+        linked = _link_with_retry(db, tokenizer, cipher, form, request, user)
         if linked is None:
             raise
         return linked, False, _status(db, linked)
     return claim_id, created, _status(db, claim_id)
+
+
+def _link_with_retry(
+    db: Database,
+    tokenizer: Tokenizer,
+    cipher: Fernet,
+    form: ClaimForm,
+    request: idempotency.Request,
+    user: User,
+) -> str | None:
+    """_link_to_same_incident, tried twice. A racing resend under the same key, or the
+    same form under another key (its document's fingerprint clashes, review R06), lands
+    first; the second attempt, in a fresh transaction, finds the replay or the stored
+    document and answers as for a resend."""
+    try:
+        return _link_to_same_incident(db, tokenizer, cipher, form, request, user)
+    except IntegrityError:
+        return _link_to_same_incident(db, tokenizer, cipher, form, request, user)
 
 
 def _link_to_same_incident(

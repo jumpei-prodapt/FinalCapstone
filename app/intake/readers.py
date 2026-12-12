@@ -67,7 +67,7 @@ _silence_parser_logs()
 # Their warnings can quote the file too. Filtered once, here, by the module that warns:
 # a per-call warnings.catch_warnings() changes process-wide state and is not thread-safe
 # (review R17), and parsing runs in a thread pool.
-warnings.filterwarnings("ignore", module=r"^(pypdf|PIL)(\.|$)")
+warnings.filterwarnings("ignore", module=rf"^({'|'.join(_UNTRUSTED_PARSER_LOGGERS)})(\.|$)")
 # Pillow's own guard, at our limit: above it Pillow warns, above twice it refuses to open.
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 _IMAGE_ERRORS = (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError)
@@ -150,12 +150,8 @@ class _Budget:
 
 
 def read(kind: IntakeKind, content: bytes, content_type: str | None = None) -> Reading:
-    """Page texts of one file. pypdf runs without its jbig2dec helper, which would write
-    the embedded scan to a temporary directory in clear (review R01, ADR-037): a JBIG2
-    image then cannot be decoded and its page is not read, instead of touching disk. The
-    setting is a context variable, so it holds per call, also across threads."""
-    with apply_configuration(jbig2dec_binary=None):
-        return _read(kind, content, media_type(content_type))
+    """Page texts of one file."""
+    return _read(kind, content, media_type(content_type))
 
 
 def media_type(content_type: str | None) -> str:
@@ -278,8 +274,26 @@ def _strip_html(html: str) -> str:
 # --- PDF and OCR ---
 
 
+# A page tree is flattened when its pages are counted: bounded well above MAX_PDF_PAGES,
+# so a hostile tree costs little work before too_many_pages (review R08).
+_PAGE_TREE_MAXIMUM = 1_000
+
+
 def pdf_pages(content: bytes, budget: _Budget | None = None) -> list[PageText]:
-    budget = budget or _Budget(OCR_DOCUMENT_BUDGET_SECONDS)
+    """pypdf runs without its jbig2dec helper, which would write the embedded scan to a
+    temporary directory in clear (review R01, ADR-037): a JBIG2 image cannot be decoded,
+    so its page is not read, instead of touching disk. The setting is a context variable,
+    so it holds for this call only, also across threads; it is applied here, where every
+    PDF is parsed, so no caller can skip it."""
+    with apply_configuration(
+        jbig2dec_binary=None,
+        page_tree_maximum_entries=_PAGE_TREE_MAXIMUM,
+        page_tree_maximum_page_entries=_PAGE_TREE_MAXIMUM,
+    ):
+        return _pdf_pages(content, budget or _Budget(OCR_DOCUMENT_BUDGET_SECONDS))
+
+
+def _pdf_pages(content: bytes, budget: _Budget) -> list[PageText]:
     try:
         reader = PdfReader(io.BytesIO(content))
         count = len(reader.pages)
@@ -288,7 +302,7 @@ def pdf_pages(content: bytes, budget: _Budget | None = None) -> list[PageText]:
     if not count:
         raise UnsupportedFile("unreadable_pdf")
     if count > MAX_PDF_PAGES:
-        raise UnsupportedFile("too_many_pages")  # checked before any page is parsed
+        raise UnsupportedFile("too_many_pages")
     out = []
     for number in range(count):
         try:
@@ -301,9 +315,9 @@ def pdf_pages(content: bytes, budget: _Budget | None = None) -> list[PageText]:
 
 
 def _pdf_page(page: PageObject, budget: _Budget) -> PageText:
-    """A page's text layer, kept whenever it holds text (review F17, R09), plus OCR of
-    its images unless the layer already reads as a searchable scan. Images are only
-    listed, counted and decoded when OCR is needed (review R08)."""
+    """A page's text layer plus OCR of its images, unless the layer already reads as a
+    searchable scan (review F17). Images are only listed and decoded when OCR is needed
+    (review R08)."""
     try:
         layer = (page.extract_text() or "").strip()
     except _PDF_ERRORS:
@@ -314,20 +328,21 @@ def _pdf_page(page: PageObject, budget: _Budget) -> PageText:
         images = page.images
         image_count = len(images)
     except (*_PDF_ERRORS, *_IMAGE_ERRORS, NotImplementedError):
-        images, image_count = None, -1
+        return PageText(None, OcrStatus.FAILED)
     if image_count == 0:
         return PageText(layer, OcrStatus.DONE) if layer else PageText(None, OcrStatus.FAILED)
     scanned = _ocr_images(images, image_count, budget)
     if scanned.ocr_status is OcrStatus.DONE:
         return PageText("\n".join(t for t in (layer, scanned.text) if t), OcrStatus.DONE)
-    if scanned.ocr_status is OcrStatus.FAILED and layer:
-        # The images gave no text (a logo, a stamp): the layer is still the page's text.
-        return PageText(layer, OcrStatus.DONE)
-    return scanned  # pending (read again on resend) or failed with nothing to keep
+    # Pending (read again on resend) or failed. An image that decoded but holds no text
+    # (a logo) is DONE above; FAILED means an image could not be read (undecodable,
+    # too large, OCR timed out), so the page is not read: a short layer is not kept as if
+    # it were the page (second review of R09).
+    return scanned
 
 
-def _ocr_images(images: Sequence[object] | None, count: int, budget: _Budget) -> PageText:
-    if images is None or count < 1 or count > MAX_IMAGES_PER_PAGE:
+def _ocr_images(images: Sequence[object], count: int, budget: _Budget) -> PageText:
+    if count > MAX_IMAGES_PER_PAGE:
         return PageText(None, OcrStatus.FAILED)
     if tesseract_path() is None:
         return PageText(None, OcrStatus.PENDING)  # not decoded: nothing to read them with

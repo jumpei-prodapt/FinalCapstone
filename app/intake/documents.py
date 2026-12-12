@@ -27,6 +27,7 @@ from app.domain import (
     DocumentWarningCode,
     IntakeKind,
     OcrStatus,
+    SourceFormat,
 )
 from app.errors import Conflict, NotFound
 from app.intake import free_text, linking, photos, readers
@@ -170,7 +171,7 @@ def store(
             )
         ).first()
         if same is not None:
-            _refuse_other_kind(session, claim_id, content_mac, new.kind)
+            _ensure_same_kind(same.source_format, new.kind)
             _refresh_if_unread(session, same, new.reading, page_texts, user)
             return same.document_id, False
 
@@ -259,7 +260,12 @@ def _refuse_other_kind(session: Session, claim_id: str, content_mac: str, kind: 
             Document.claim_id == claim_id, Document.content_fingerprint == content_mac
         )
     ).first()
-    if other is not None and other is not INTAKE_KIND_FORMAT[kind]:
+    if other is not None:
+        _ensure_same_kind(other, kind)
+
+
+def _ensure_same_kind(stored: SourceFormat, kind: IntakeKind) -> None:
+    if stored is not INTAKE_KIND_FORMAT[kind]:
         raise Conflict("document_exists_with_other_kind")
 
 
@@ -298,12 +304,11 @@ def _refresh_if_unread(
     ).all()
     if len(pages) != len(reading.pages):
         return
-    # Text is all or nothing, as on first receipt (review R05): a resend fills in text
-    # only when every page now reads and tokenises, so a document never holds part of its
-    # text. The OCR status of a pending page is updated either way.
+    # Fail closed per document, as on first receipt (review R05): page_texts is all None
+    # when any page could not be tokenised; each readable page then gets its text, as
+    # store() does.
     whole = all(
-        page.ocr_status in (OcrStatus.DONE, OcrStatus.NOT_REQUIRED)
-        and (page.text is None or text is not None)
+        page.text is None or text is not None
         for page, text in zip(reading.pages, page_texts, strict=True)
     )
     changed = False
@@ -313,7 +318,8 @@ def _refresh_if_unread(
         if row.ocr_status is OcrStatus.PENDING and page.ocr_status is not OcrStatus.PENDING:
             row.ocr_status = page.ocr_status
             changed = True
-        if whole and text is not None:
+        readable = page.ocr_status in (OcrStatus.DONE, OcrStatus.NOT_REQUIRED)
+        if whole and readable and text is not None:
             row.ocr_status = page.ocr_status
             row.text_tokenised = text
             changed = True
