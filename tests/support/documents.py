@@ -1,10 +1,11 @@
-"""Files in the intake formats, built with the standard library only.
+"""Files in the intake formats, built with the standard library (and Pillow for a typed
+page that only OCR can read).
 
 Emails (.eml), call transcripts (plain text), PDFs (with a text layer, or image-only as a
 scanner without OCR makes them) and JPEG photos. The same inputs always give the same
 bytes, so a resend in a test is byte-identical.
 
-No image library is needed: the JPEG writer encodes pictures made of flat 8x8 blocks. A
+Photos need no image library: the JPEG writer encodes pictures made of flat 8x8 blocks. A
 decoder or a perceptual hash treats the result as an ordinary greyscale photo.
 """
 
@@ -259,3 +260,22 @@ def scanned_estimate() -> bytes:
         for row in range(rows)
     ]
     return scanned_pdf(jpeg(page), width=8 * cols, height=8 * rows)
+
+
+def scanned_text_page(lines: list[str]) -> bytes:
+    """An image-only PDF of a typed page, as a scanner without OCR makes it: the words
+    are pixels (rendered with Pillow, black on white, A4 at 150 dpi), so only OCR can read
+    them. Large plain type, so Tesseract reads it without errors."""
+    import io
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, height = 1240, 1754
+    page = Image.new("L", (width, height), 255)
+    draw = ImageDraw.Draw(page)
+    font = ImageFont.load_default(size=40)
+    for number, line in enumerate(lines):
+        draw.text((100, 150 + 80 * number), line, fill=0, font=font)
+    out = io.BytesIO()
+    page.save(out, "JPEG", quality=90)
+    return scanned_pdf(out.getvalue(), width=width, height=height)

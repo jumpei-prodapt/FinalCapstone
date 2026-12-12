@@ -7,7 +7,9 @@ so authorisation is exercised on every call. Kept responses feed the leak tests.
 from __future__ import annotations
 
 import itertools
+import json
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -29,6 +31,11 @@ STAFF = {
 }
 
 _keys = itertools.count(1)
+
+# The synthetic policy wording (data generator v1): the insurer's text, no personal data.
+WORDING_FILE = (
+    Path(__file__).resolve().parents[1] / "fixtures/synthetic/policy/motor_package_2026_1.json"
+)
 
 
 def new_key(prefix: str) -> str:
@@ -141,6 +148,59 @@ class Api:
         )
         result: list[dict[str, Any]] = response.json()
         return result
+
+    # --- extraction, coverage and search (docs/adr/ADR-034-extraction-coverage-api.md) ---
+
+    def load_wording(self, path: Path = WORDING_FILE) -> dict[str, Any]:
+        """POST /policy-wordings as the claims manager: the wording the claim is checked
+        against, in the data generator's format."""
+        response = self.call(
+            "manager", "POST", "/policy-wordings", json=json.loads(path.read_text("utf-8"))
+        )
+        assert response.status_code == 201, f"POST /policy-wordings -> {response.status_code}"
+        result: dict[str, Any] = response.json()
+        return result
+
+    def extract(self, claim_id: str, user: str = "adj_a") -> httpx.Response:
+        """POST /claims/{id}/extraction: 200 completed or 202 held (the response object)."""
+        return self.call(user, "POST", f"/claims/{claim_id}/extraction")
+
+    def extracted(self, claim_id: str) -> dict[str, Any]:
+        """Run extraction; it must complete."""
+        response = self.extract(claim_id)
+        assert response.status_code == 200, (
+            f"POST /claims/{{id}}/extraction -> {response.status_code}, expected 200 completed"
+        )
+        result: dict[str, Any] = response.json()
+        assert result.get("status") == "completed", result.get("status")
+        return result
+
+    def facts(self, claim_id: str, user: str = "adj_a") -> list[dict[str, Any]]:
+        response = self.call(user, "GET", f"/claims/{claim_id}/facts")
+        assert response.status_code == 200, f"GET /claims/{{id}}/facts -> {response.status_code}"
+        result: list[dict[str, Any]] = response.json()
+        return result
+
+    def assess_coverage(self, claim_id: str, user: str = "adj_a") -> httpx.Response:
+        """POST /claims/{id}/coverage: 200 completed or 202 held (the response object)."""
+        return self.call(user, "POST", f"/claims/{claim_id}/coverage")
+
+    def assessed(self, claim_id: str) -> dict[str, Any]:
+        """Run the coverage check; it must complete."""
+        response = self.assess_coverage(claim_id)
+        assert response.status_code == 200, (
+            f"POST /claims/{{id}}/coverage -> {response.status_code}, expected 200 completed"
+        )
+        result: dict[str, Any] = response.json()
+        assert result.get("status") == "completed", result.get("status")
+        return result
+
+    def coverage(self, claim_id: str, user: str = "adj_a") -> httpx.Response:
+        """GET /claims/{id}/coverage: the latest completed assessment, or 404."""
+        return self.call(user, "GET", f"/claims/{claim_id}/coverage")
+
+    def search(self, claim_id: str, query: str, user: str = "adj_a") -> httpx.Response:
+        return self.call(user, "POST", f"/claims/{claim_id}/search", json={"query": query})
 
     def propose(
         self,

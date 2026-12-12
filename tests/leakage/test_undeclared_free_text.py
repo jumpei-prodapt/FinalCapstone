@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import Column, LargeBinary, MetaData, Table, Text, insert, select
+from sqlalchemy import Column, LargeBinary, MetaData, Table, Text, insert
 
 from app import audit
 from app.config import Settings
@@ -36,6 +36,7 @@ from tests.conftest import LogCapture
 from tests.support import documents, free_text
 from tests.support.api import Api, new_key
 from tests.support.forms import canary, cl_30418_form
+from tests.support.storage import storage_texts
 
 SCANNER = LeakScanner.from_file()
 REQUIRED_CLASSES = set(json.loads(CANARY_FILE.read_text(encoding="utf-8"))["required_data_classes"])
@@ -66,25 +67,9 @@ def _form_with_undeclared_values(**overrides: Any) -> dict[str, Any]:
     return form
 
 
-def _cell_text(value: object) -> str:
-    if isinstance(value, (bytes, bytearray, memoryview)):
-        return bytes(value).decode("latin-1")  # raw bytes, so clear text inside is seen
-    return repr(value)
-
-
 def _storage_texts(db: Database, root: Path) -> list[tuple[str, str]]:
-    """Every row of every table, and every file under root (SQLite keeps the database
-    there, so even freed pages are read)."""
-    texts = []
-    metadata = MetaData()
-    metadata.reflect(db.engine)
-    with db.engine.connect() as connection:
-        for table in metadata.sorted_tables:
-            for row in connection.execute(select(table)):
-                texts.append((f"db:{table.name}", " ".join(_cell_text(v) for v in row)))
-    for path in sorted(p for p in root.rglob("*") if p.is_file()):
-        texts.append((f"file:{path.relative_to(root)}", path.read_bytes().decode("latin-1")))
-    return texts
+    """Every row of every table, and every file under root (tests/support/storage.py)."""
+    return storage_texts(db, root)
 
 
 def _assert_tokenised_not_dropped(text: object, values: int, kept: tuple[str, ...]) -> None:
