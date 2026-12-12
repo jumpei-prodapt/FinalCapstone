@@ -1,0 +1,11 @@
+#!/bin/sh
+# Refuse commits on main: every task is done on its own branch and reaches main only through
+# a pull request the owner merges (AGENTS.md, "Branches and pull requests").
+# Enabled by `make setup` (git config core.hooksPath .githooks).
+# Protected file: changing it needs a Spec-Change line.
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+if [ "$branch" = "main" ]; then
+  echo "pre-commit: commits on main are refused. Start a branch: make task-start NAME=<slug>" >&2
+  exit 1
+fi
+exit 0
