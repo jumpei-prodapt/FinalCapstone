@@ -1,0 +1,42 @@
+{
+  "CL-30418": {
+    "gt_fraud": false,
+    "scenario": null
+  },
+  "CL-30431": {
+    "gt_fraud": false,
+    "scenario": null
+  },
+  "CL-30502": {
+    "gt_fraud": true,
+    "scenario": "photo_reuse"
+  },
+  "CL-30611": {
+    "gt_fraud": true,
+    "scenario": "inflated_estimate"
+  },
+  "CL-30612": {
+    "gt_fraud": true,
+    "scenario": "inflated_estimate"
+  },
+  "CL-30613": {
+    "gt_fraud": true,
+    "scenario": "inflated_estimate"
+  },
+  "CL-30701": {
+    "gt_fraud": false,
+    "scenario": null
+  },
+  "CL-30702": {
+    "gt_fraud": false,
+    "scenario": null
+  },
+  "CL-30704": {
+    "gt_fraud": false,
+    "scenario": null
+  },
+  "CL-30877": {
+    "gt_fraud": true,
+    "scenario": "payee_change_before_settlement"
+  }
+}

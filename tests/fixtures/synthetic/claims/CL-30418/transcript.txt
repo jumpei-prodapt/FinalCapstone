@@ -1,0 +1,19 @@
+Call transcript - claims helpline - 2 December 2026 10:02 IST - ref CL-30418
+
+Agent: Good morning, how can I help?
+Caller: This is Ravikumar Canaryswamy. Somebody drove into the back of my car yesterday.
+Agent: I am sorry to hear that. Where did it happen?
+Caller: At the signal near the bridge in Adyar. I was stationary.
+Agent: Which vehicle and policy?
+Caller: The number is TN 09 CA 4321, policy POL-MTR-CANARY-7781. The chassis
+number on the card says MA3CANARY9K123456, engine K12MCAN4321.
+Agent: A number we can call you back on?
+Caller: +91 98450 13579, or mail canary.claimant@example.in. Address is
+17 Canary Lane, Adyar, Chennai 600020. Licence TN09 20190012345.
+Agent: And the damage?
+Caller: Rear bumper and boot lid. The garage estimate is one lakh eighty thousand.
+Caller: My neck hurts too, the clinic wrote Canary-grade cervical whiplash.
+Agent: For the payment?
+Caller: Account 50100987654321, IFSC HDFC0CANARY. UPI is
+canary.pay@okhdfc. PAN CNYPC4321K, Aadhaar 9999 4105 7058.
+Agent: Thank you. Please send photos and the estimate.

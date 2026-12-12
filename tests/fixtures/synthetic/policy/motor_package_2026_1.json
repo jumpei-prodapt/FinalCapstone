@@ -1,0 +1,162 @@
+{
+  "product_code": "MOTOR-PKG",
+  "version": "2026.1",
+  "title": "Private Car Package Policy (synthetic wording)",
+  "effective_from": "2026-04-01",
+  "effective_to": null,
+  "pages": 7,
+  "clauses": [
+    {
+      "clause_code": "DF-1",
+      "kind": "definition",
+      "title": "Insured vehicle and IDV",
+      "text": "The insured vehicle is the private car named in the schedule. The insured declared value (IDV) is the most we pay for a total loss of that vehicle.",
+      "page_start": 1,
+      "page_end": 1
+    },
+    {
+      "clause_code": "DF-2",
+      "kind": "definition",
+      "title": "Period of insurance",
+      "text": "Cover applies only to an accident that happens within the period of insurance shown in the schedule.",
+      "page_start": 1,
+      "page_end": 1
+    },
+    {
+      "clause_code": "OD-1",
+      "kind": "cover",
+      "title": "Own damage: what we pay",
+      "text": "We pay the reasonable cost of repairing or replacing parts of the insured vehicle lost or damaged by a peril listed in clauses OD-2.1 to OD-2.5.",
+      "page_start": 2,
+      "page_end": 2
+    },
+    {
+      "clause_code": "OD-2.1",
+      "kind": "cover",
+      "title": "Accidental external means",
+      "text": "Loss or damage caused by accidental external means, including a collision with another vehicle such as a rear-end collision, is covered.",
+      "page_start": 2,
+      "page_end": 2
+    },
+    {
+      "clause_code": "OD-2.2",
+      "kind": "cover",
+      "title": "Fire and explosion",
+      "text": "Loss or damage caused by fire, explosion, self-ignition or lightning is covered.",
+      "page_start": 2,
+      "page_end": 2
+    },
+    {
+      "clause_code": "OD-2.3",
+      "kind": "cover",
+      "title": "Theft",
+      "text": "Loss of the vehicle or its parts by burglary or theft is covered. A police first information report is required.",
+      "page_start": 2,
+      "page_end": 2
+    },
+    {
+      "clause_code": "OD-2.4",
+      "kind": "cover",
+      "title": "Riot and malicious damage",
+      "text": "Damage caused by riot, strike or a malicious act is covered.",
+      "page_start": 2,
+      "page_end": 2
+    },
+    {
+      "clause_code": "OD-2.5",
+      "kind": "cover",
+      "title": "Flood and natural perils",
+      "text": "Loss or damage caused by flood, inundation, storm, cyclone, hailstorm, landslide or earthquake is covered. Water damage to the engine that follows from flood is subject to exclusion EX-2.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-3",
+      "kind": "condition",
+      "title": "Depreciation on replaced parts",
+      "text": "Without the zero depreciation add-on, we deduct depreciation from replaced parts: 50 percent for rubber, plastic and nylon parts, 30 percent for fibre parts and a rate based on vehicle age for metal parts.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-4",
+      "kind": "condition",
+      "title": "Compulsory deductible",
+      "text": "The insured bears the first INR 1,000 of each own damage claim.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "TP-1",
+      "kind": "cover",
+      "title": "Third party liability",
+      "text": "We pay compensation the insured is legally liable for after death of or injury to a third party, or damage to third party property, arising from use of the vehicle.",
+      "page_start": 4,
+      "page_end": 4
+    },
+    {
+      "clause_code": "PA-1",
+      "kind": "cover",
+      "title": "Personal accident for the owner driver",
+      "text": "We pay the sum shown in the schedule for death or permanent disability of the owner driver in an accident involving the insured vehicle.",
+      "page_start": 4,
+      "page_end": 4
+    },
+    {
+      "clause_code": "EX-1",
+      "kind": "exclusion",
+      "title": "Wear, tear and breakdown",
+      "text": "We do not pay for wear and tear, mechanical or electrical breakdown, or consequential loss.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "EX-2",
+      "kind": "exclusion",
+      "title": "Water ingression into the engine",
+      "text": "We do not pay for hydrostatic lock or other engine damage caused by water entering the engine, including when the engine is cranked in water, unless the engine protection add-on EP-1 applies.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "EX-3",
+      "kind": "exclusion",
+      "title": "Driving without a licence or under the influence",
+      "text": "We do not pay for loss while the driver holds no valid driving licence or is under the influence of alcohol or drugs.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "CN-1",
+      "kind": "condition",
+      "title": "Notice of loss",
+      "text": "The insured must tell us about a loss within 7 days. Late notice needs a written explanation and is reviewed by a person.",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_code": "CN-2",
+      "kind": "condition",
+      "title": "Documents",
+      "text": "A claim needs the claim form, the driving licence, the registration certificate, a repair estimate and photographs of the damage. Theft and third party injury also need a police report.",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_code": "ZD-1",
+      "kind": "add_on",
+      "title": "Zero depreciation add-on",
+      "text": "Where the schedule shows this add-on, the depreciation deduction of clause OD-3 does not apply, for at most two claims in a period of insurance.",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "clause_code": "EP-1",
+      "kind": "add_on",
+      "title": "Engine protection add-on",
+      "text": "Where the schedule shows this add-on, engine damage from water ingression or leakage of lubricant is covered, despite exclusion EX-2.",
+      "page_start": 7,
+      "page_end": 7
+    }
+  ]
+}

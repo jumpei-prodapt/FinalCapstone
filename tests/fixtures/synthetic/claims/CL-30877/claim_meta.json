@@ -1,0 +1,10 @@
+{
+  "claim_id": "CL-30877",
+  "documents": [
+    "claim_form",
+    "repair_estimate"
+  ],
+  "settlement_scheduled_at": "2026-12-04T15:00:00+05:30",
+  "payee_changed_at": "2026-12-04T14:00:00+05:30",
+  "payee_change_channel": "email"
+}

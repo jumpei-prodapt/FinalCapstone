@@ -1,0 +1,25 @@
+{
+  "claim_id": "CL-30701",
+  "garage_id": "GAR-001",
+  "garage_name": "Synthetic Motors, Adyar",
+  "items": [
+    {
+      "item": "rear bumper assembly",
+      "amount": 46000
+    },
+    {
+      "item": "boot lid repair and paint",
+      "amount": 68000
+    },
+    {
+      "item": "tail lamp unit",
+      "amount": 23000
+    },
+    {
+      "item": "labour and consumables",
+      "amount": 34000
+    }
+  ],
+  "total": 171000,
+  "currency": "INR"
+}
