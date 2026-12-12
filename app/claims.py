@@ -12,7 +12,7 @@ from app.domain import ClaimStatus, PayeeVerification
 from app.errors import Conflict, NotFound
 from app.models import Claim, Payee, User, paise_to_rupees, rupees_to_paise
 from app.observability import log_event
-from app.privacy.text import replace_known_values
+from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
 from app.schemas import ClaimantOut, ClaimForm, ClaimOut, PayeeOut
 
@@ -97,8 +97,10 @@ def _store(session: Session, tokenizer: Tokenizer, form: ClaimForm, user: User) 
             incident_date=form.incident_date,
             reported_date=form.reported_date,
             incident_type=form.incident_type.value,
-            location=replace_known_values(form.location, known),
-            description=replace_known_values(form.description, known),
+            # Free text is tokenised for declared and recognised values; if recognition
+            # fails, RecognitionFailed (422) rolls back the whole claim (ADR-031).
+            location=tokenise_free_text(session, tokenizer, form.location, known),
+            description=tokenise_free_text(session, tokenizer, form.description, known),
             vehicle_reg=tokens["vehicle.plate"],
             vin=tokens["vehicle.vin"],
             estimate_paise=rupees_to_paise(form.estimate_amount),

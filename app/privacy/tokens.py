@@ -25,6 +25,8 @@ CLASS_PREFIX = {
     "personal.email": "email",
     "personal.address": "addr",
     "personal.licence": "lic",
+    "personal.pan": "pan",
+    "personal.aadhaar": "aadhaar",
     "policy.number": "pol",
     "vehicle.plate": "plate",
     "vehicle.vin": "vin",
@@ -42,7 +44,7 @@ def normalise(data_class: str, value: str) -> str:
     text = value.strip()
     if data_class in {"personal.phone"}:
         return re.sub(r"\D", "", text)[-10:]
-    if data_class in {"financial.account"}:
+    if data_class in {"financial.account", "personal.aadhaar"}:
         return re.sub(r"\D", "", text)
     if data_class in {
         "vehicle.plate",
@@ -50,6 +52,7 @@ def normalise(data_class: str, value: str) -> str:
         "vehicle.engine",
         "financial.ifsc",
         "personal.licence",
+        "personal.pan",
         "policy.number",
     }:
         return re.sub(r"[^0-9A-Za-z]", "", text).upper()

@@ -1,9 +1,9 @@
 """Pseudonymise free text by replacing values we already know.
 
-Slice 0 handles the values a submission itself declares (claimant name, phone, plate,
-account and so on) wherever they reappear in its free text, in any spacing or case.
-Detecting unknown entities in free text (names, plates in emails and OCR) comes with the
-text pseudonymiser in slice 1; until then this is a known gap (docs/weaknesses.md).
+Handles the values a submission itself declares (claimant name, phone, plate, account and
+so on) wherever they reappear in its free text, in any spacing or case. Callers do not use
+it directly: app/privacy/free_text.tokenise_free_text runs it first and then the
+recognisers for undeclared values (ADR-031).
 """
 
 from __future__ import annotations
