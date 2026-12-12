@@ -29,4 +29,8 @@ The table below is generated (`make adr-index`).
 | [ADR-020](ADR-020-leak-test-canaries.md) | Leak-test canaries cover every sensitive data class; PAN is synthetic, Aadhaar is a UIDAI test UID | high | human | accepted |
 | [ADR-021](ADR-021-branch-per-task-pull-requests.md) | One task, one branch, one pull request; only the owner merges, with a merge commit | high | human | accepted |
 | [ADR-022](ADR-022-gates-run-tests-before-failing.md) | A gate runs every collected test first and fails at the end when required tests are missing | high | human | accepted |
+| [ADR-023](ADR-023-citations-as-foreign-keys.md) | Coverage and extraction citations are composite foreign keys; a definite result needs evidence | low | ai (not yet reviewed) | accepted |
+| [ADR-024](ADR-024-ground-truth-in-separate-metadata.md) | Ground-truth labels live in a separate SQLAlchemy metadata that the app never creates or reads | low | ai (not yet reviewed) | accepted |
+| [ADR-025](ADR-025-wording-version-by-incident-date.md) | The policy wording version for a claim is the one in force on the incident date (half-open period) | low | ai (not yet reviewed) | accepted |
+| [ADR-026](ADR-026-document-content-at-rest.md) | Document content at rest - tokenised page text, keyed-MAC fingerprints, originals encrypted behind an opaque reference | high | human | accepted |
 <!-- adr-index:end -->
