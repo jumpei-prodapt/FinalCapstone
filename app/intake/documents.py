@@ -40,7 +40,6 @@ from app.models import (
     User,
 )
 from app.observability import log_event
-from app.privacy.text import replace_known_values
 from app.privacy.tokens import Tokenizer
 from app.schemas import ClaimSummaryOut, DocumentOut, DocumentSummaryOut, DocumentWarningOut
 
@@ -140,29 +139,36 @@ def store(
     if known is None and new.claim_id is not None:
         known = claims.known_values(session, tokenizer, new.claim_id)
 
-    page_texts = _tokenised_pages(session, tokenizer, new.reading.pages, known)
+    tokenised = _tokenised_pages(session, tokenizer, new.reading.pages, known, new.kind)
+    page_texts = [None if page is None else page.text for page in tokenised]
     filename = (
         None
         if new.filename is None
-        else free_text.tokenise(session, tokenizer, new.filename, known, stage="filename")
+        else free_text.tokenise_name(session, tokenizer, new.filename, known)
     )
 
     claim_id = new.claim_id
-    if claim_id is None and page_texts:
-        tokenised = "\n".join(text for text in page_texts if text)
+    if claim_id is None and any(page is not None for page in tokenised):
+        # Only tokens the recognisers issued in this call count, never token-like text
+        # the sender wrote into the document.
+        policies = {t for page in tokenised if page for t in page.of("policy.number")}
+        plates = {t for page in tokenised if page for t in page.of("vehicle.plate")}
         mentioned = linking.dates_in(
             "\n".join(page.text for page in new.reading.pages if page.text)
         )
-        claim_id = linking.match_claim(session, tokenised, mentioned) if tokenised else None
+        claim_id = linking.match_claim(session, policies, plates, mentioned)
         if claim_id is not None:
-            # Defence in depth (review S1): the matched claim's own declared values are
-            # replaced too, wherever the recognisers missed them, as when the sender names
-            # the claim.
+            # Defence in depth (review S1): tokenised again from the clear text with the
+            # matched claim's declared values, so they are replaced wherever the
+            # recognisers missed them, as when the sender names the claim.
             matched = claims.known_values(session, tokenizer, claim_id)
-            page_texts = [
-                None if t is None else replace_known_values(t, matched) for t in page_texts
-            ]
-            filename = None if filename is None else replace_known_values(filename, matched)
+            again = _tokenised_pages(session, tokenizer, new.reading.pages, matched, new.kind)
+            page_texts = [None if page is None else page.text for page in again]
+            filename = (
+                None
+                if new.filename is None
+                else free_text.tokenise_name(session, tokenizer, new.filename, matched)
+            )
 
     if claim_id is not None:
         same = session.scalars(
@@ -346,19 +352,22 @@ def _tokenised_pages(
     tokenizer: Tokenizer,
     pages: list[readers.PageText],
     known: dict[str, str] | None,
-) -> list[str | None]:
+    kind: IntakeKind,
+) -> list[free_text.TokenisedText | None]:
     """Each page's text, tokenised. Fail closed per document (review F06): if any page
     that has text cannot be tokenised, no page text is kept and the content is not used to
     link, because the pages that did tokenise would be judged without the rest."""
-    out: list[str | None] = []
+    out: list[free_text.TokenisedText | None] = []
     for page in pages:
         if page.text is None:
             out.append(None)
             continue
-        text = free_text.tokenise(session, tokenizer, page.text, known, stage="document_text")
-        if text is None:
+        result = free_text.tokenise(
+            session, tokenizer, page.text, known, stage=f"intake.{kind.value}"
+        )
+        if result is None:
             return [None] * len(pages)
-        out.append(text)
+        out.append(result)
     return out
 
 

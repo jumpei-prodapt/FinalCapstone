@@ -21,7 +21,6 @@ from app.intake import documents
 from app.intake.readers import PageText, Reading
 from app.models import Claim, User
 from app.observability import log_event
-from app.privacy.text import replace_known_values
 from app.privacy.tokens import Tokenizer
 from app.schemas import ClaimForm
 
@@ -97,7 +96,7 @@ def _link_to_same_incident(
         new = documents.NewDocument(
             kind=IntakeKind.FORM,
             original=idempotency.canonical(form.model_dump(mode="json")),
-            reading=Reading([PageText(_form_text(form, known), OcrStatus.NOT_REQUIRED)]),
+            reading=Reading([PageText(_form_text(form), OcrStatus.NOT_REQUIRED)]),
             filename=None,
             claim_id=same.claim_id,
             known=known,
@@ -142,9 +141,9 @@ def _declared_values(session: Session, tokenizer: Tokenizer, form: ClaimForm) ->
     }
 
 
-def _form_text(form: ClaimForm, known: dict[str, str]) -> str:
-    """The form as readable lines, with every declared value already replaced by its
-    token; the free-text recognisers then handle what the form does not declare."""
+def _form_text(form: ClaimForm) -> str:
+    """The form as readable lines, in clear: store() tokenises them with the claim's
+    declared values and the recognisers in one pass (ADR-031), so none is kept."""
     lines = [
         "Claim form",
         f"Claim id given: {form.claim_id}",
@@ -163,7 +162,7 @@ def _form_text(form: ClaimForm, known: dict[str, str]) -> str:
         f"IFSC {form.payee.ifsc}",
         f"Description: {form.description}",
     ]
-    return replace_known_values("\n".join(lines), known)
+    return "\n".join(lines)
 
 
 def _status(db: Database, claim_id: str) -> str:
