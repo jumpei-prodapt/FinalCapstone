@@ -11,6 +11,8 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "cryptography>=43",
     "uvicorn>=0.32",
+    "openai>=3.68",
+    "fastembed>=0.9.1",
 ]
 
 [dependency-groups]

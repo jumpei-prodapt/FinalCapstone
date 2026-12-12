@@ -20,6 +20,7 @@ from app.db import Database
 from app.domain import STAFF_ROLES, Role
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.idempotency import require_key
+from app.llm.gateway import install as install_llm_gateway
 from app.models import Base, User
 from app.observability import configure_logging, log_event
 from app.privacy.tokens import Tokenizer
@@ -53,6 +54,8 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="Motor Claims Copilot (prototype)", version="0.1.0")
     app.state.db = db
     app.state.tokenizer = Tokenizer(settings.token_pepper, settings.vault_key)
+    # Every model call goes through app.state.llm_gateway (ADR-003); nothing loads yet.
+    install_llm_gateway(app.state)
 
     _install_error_handling(app)
     _install_routes(app)
