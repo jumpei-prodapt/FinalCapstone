@@ -47,7 +47,8 @@ Never use `--no-verify`, never edit thresholds to pass.
 ## Protected paths (spec and verification)
 
 `AGENTS.md`, `Makefile`, `.github/workflows/`, `harness/`, `eval/`, `tests/acceptance/`,
-`tests/architecture/`, `tests/leakage/`, `tests/access_negative/`, `tests/harness/`.
+`tests/architecture/`, `tests/leakage/`, `tests/access_negative/`, `tests/harness/`,
+`tests/conftest.py`, `tests/support/`.
 
 Implementation tasks do not edit these. If a test looks wrong, stop and report it with the
 reason; the human decides. A commit that changes a protected path must include a line

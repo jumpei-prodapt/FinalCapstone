@@ -27,6 +27,8 @@ PROTECTED_PATTERNS = (
     "tests/leakage/*",
     "tests/access_negative/*",
     "tests/harness/*",
+    "tests/conftest.py",
+    "tests/support/*",
 )
 TRAILER = re.compile(r"^Spec-Change:[ \t]*\S", re.MULTILINE)
 

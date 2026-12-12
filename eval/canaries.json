@@ -13,6 +13,8 @@
     {"data_class": "financial.account", "value": "50100987654321"},
     {"data_class": "financial.ifsc", "value": "HDFC0CANARY"},
     {"data_class": "financial.upi", "value": "canary.pay@okhdfc"},
+    {"data_class": "financial.account", "value": "60200555566667777"},
+    {"data_class": "financial.ifsc", "value": "ICIC0CANARY"},
     {"data_class": "health.diagnosis", "value": "Canary-grade cervical whiplash"}
   ]
 }

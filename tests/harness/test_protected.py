@@ -15,6 +15,8 @@ from harness.protected import Commit, is_protected, violations
         (".github/workflows/ci.yml", True),
         ("Makefile", True),
         ("AGENTS.md", True),
+        ("tests/conftest.py", True),
+        ("tests/support/api.py", True),
         ("app/payments.py", False),
         ("tests/unit/test_tokens.py", False),
         ("PLAN.md", False),

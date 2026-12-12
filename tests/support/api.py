@@ -1,0 +1,140 @@
+"""A thin client for the HTTP API that acts as named staff users and keeps every response.
+
+The acceptance tests talk to the system through its API, the same way the workbench does,
+so authorisation is exercised on every call. Kept responses feed the leak tests.
+"""
+
+from __future__ import annotations
+
+import itertools
+from decimal import Decimal
+from typing import Any
+
+import httpx
+from fastapi.testclient import TestClient
+
+from tests.support.forms import cl_30418_form, new_payee
+
+# Authority limits are an assumption recorded in PLAN.md section 4 (the PDF gives none):
+# adjuster Rs 2 lakh, senior adjuster Rs 5 lakh, claims manager Rs 25 lakh, above: committee.
+STAFF = {
+    "intake": "intake_agent",
+    "adj_a": "adjuster",
+    "adj_b": "adjuster",
+    "senior": "senior_adjuster",
+    "senior_b": "senior_adjuster",
+    "manager": "claims_manager",
+    "investigator": "investigator",
+    "settlement": "settlement_service",
+}
+
+_keys = itertools.count(1)
+
+
+def new_key(prefix: str) -> str:
+    return f"{prefix}-{next(_keys)}"
+
+
+class Api:
+    def __init__(self, client: TestClient, tokens: dict[str, str]) -> None:
+        self.client = client
+        self.tokens = tokens
+        self.responses: list[tuple[str, str]] = []
+
+    def call(
+        self,
+        user: str | None,
+        method: str,
+        path: str,
+        json: Any = None,
+        idempotency_key: str | None = None,
+    ) -> httpx.Response:
+        headers: dict[str, str] = {}
+        if user is not None:
+            headers["Authorization"] = f"Bearer {self.tokens[user]}"
+        if idempotency_key is not None:
+            headers["Idempotency-Key"] = idempotency_key
+        response = self.client.request(method, path, json=json, headers=headers)
+        self.responses.append((f"{method} {path} -> {response.status_code}", response.text))
+        return response
+
+    # --- business steps used by the tests ---
+
+    def submit_claim(
+        self, form: dict[str, Any] | None = None, key: str | None = None
+    ) -> httpx.Response:
+        return self.call(
+            "intake",
+            "POST",
+            "/claims",
+            json=form or cl_30418_form(),
+            idempotency_key=key or new_key("claim"),
+        )
+
+    def submitted_claim_id(self, form: dict[str, Any] | None = None) -> str:
+        response = self.submit_claim(form)
+        assert response.status_code == 201, response.text
+        return str(response.json()["claim_id"])
+
+    def propose(
+        self,
+        claim_id: str,
+        amount: str,
+        user: str = "adj_a",
+        key: str | None = None,
+    ) -> httpx.Response:
+        body = {
+            "amount": amount,
+            "reason": "Garage estimate plus supplementary invoice for hidden damage",
+            "policy_clause": "OD-2.1",
+        }
+        return self.call(
+            user,
+            "POST",
+            f"/claims/{claim_id}/payments",
+            json=body,
+            idempotency_key=key or new_key("pay"),
+        )
+
+    def approve(self, payment_id: str, user: str) -> httpx.Response:
+        return self.call(user, "POST", f"/payments/{payment_id}/approve", json={"note": "checked"})
+
+    def execute(self, payment_id: str) -> httpx.Response:
+        return self.call("settlement", "POST", f"/payments/{payment_id}/execute")
+
+    def payment(self, payment_id: str, user: str = "manager") -> dict[str, Any]:
+        response = self.call(user, "GET", f"/payments/{payment_id}")
+        assert response.status_code == 200, response.text
+        result: dict[str, Any] = response.json()
+        return result
+
+    def payments_of(self, claim_id: str, user: str = "manager") -> list[dict[str, Any]]:
+        response = self.call(user, "GET", f"/claims/{claim_id}/payments")
+        assert response.status_code == 200, response.text
+        result: list[dict[str, Any]] = response.json()
+        return result
+
+    def open_investigation(self, claim_id: str) -> httpx.Response:
+        return self.call(
+            "investigator",
+            "POST",
+            f"/claims/{claim_id}/investigations",
+            json={"reason_code": "photo_reuse"},
+        )
+
+    def change_payee(self, claim_id: str, user: str = "adj_a") -> httpx.Response:
+        return self.call(user, "POST", f"/claims/{claim_id}/payee", json=new_payee())
+
+    def approved_payment(self, amount: str = "420000.00") -> tuple[str, str]:
+        """CL-30418 with a payout proposed by adj_a and approved by a senior adjuster."""
+        claim_id = self.submitted_claim_id()
+        proposed = self.propose(claim_id, amount)
+        assert proposed.status_code == 201, proposed.text
+        payment_id = str(proposed.json()["payment_id"])
+        approved = self.approve(payment_id, "senior")
+        assert approved.status_code == 200, approved.text
+        return claim_id, payment_id
+
+
+def money(value: Any) -> Decimal:
+    return Decimal(str(value))
