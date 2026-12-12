@@ -1,0 +1,25 @@
+{
+  "claim_id": "CL-30702",
+  "garage_id": "GAR-002",
+  "garage_name": "Sample Auto Works, Velachery",
+  "items": [
+    {
+      "item": "rear bumper assembly",
+      "amount": 50000
+    },
+    {
+      "item": "boot lid repair and paint",
+      "amount": 75000
+    },
+    {
+      "item": "tail lamp unit",
+      "amount": 26000
+    },
+    {
+      "item": "labour and consumables",
+      "amount": 37000
+    }
+  ],
+  "total": 188000,
+  "currency": "INR"
+}

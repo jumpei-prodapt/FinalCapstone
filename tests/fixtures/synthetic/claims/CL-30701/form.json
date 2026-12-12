@@ -1,0 +1,24 @@
+{
+  "claim_id": "CL-30701",
+  "policy_number": "POL-MTR-CANARY-7781",
+  "incident_date": "2026-11-05",
+  "reported_date": "2026-11-06",
+  "incident_type": "collision",
+  "location": "Anna Nagar, Chennai",
+  "description": "Parked car hit from behind; rear bumper and tail lamp damaged.",
+  "vehicle_reg": "TN 09 CA 4321",
+  "vin": "MA3CANARY9K123456",
+  "estimate_amount": "171000.00",
+  "claimant": {
+    "name": "Ravikumar Canaryswamy",
+    "phone": "+91 98450 13579",
+    "email": "canary.claimant@example.in",
+    "address": "17 Canary Lane, Adyar, Chennai 600020",
+    "licence_number": "TN09 20190012345"
+  },
+  "payee": {
+    "account_holder": "Ravikumar Canaryswamy",
+    "account_number": "50100987654321",
+    "ifsc": "HDFC0CANARY"
+  }
+}

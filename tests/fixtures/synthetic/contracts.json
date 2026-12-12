@@ -1,0 +1,13 @@
+[
+  {
+    "policy_number": "POL-MTR-CANARY-7781",
+    "product_code": "MOTOR-PKG",
+    "wording_version": "2026.1",
+    "period_from": "2026-04-01",
+    "period_to": "2027-03-31",
+    "add_ons": [
+      "ZD-1"
+    ],
+    "idv": "650000.00"
+  }
+]

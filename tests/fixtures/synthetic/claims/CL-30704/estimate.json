@@ -1,0 +1,13 @@
+{
+  "claim_id": "CL-30704",
+  "garage_id": "GAR-002",
+  "garage_name": "Sample Auto Works, Velachery",
+  "items": [
+    {
+      "item": "labour and consumables",
+      "amount": 165000
+    }
+  ],
+  "total": 165000,
+  "currency": "INR"
+}
