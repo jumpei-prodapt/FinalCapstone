@@ -43,6 +43,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+      - name: Install Tesseract (OCR runs locally, ADR-004)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
       - run: uv sync --frozen
       - run: make check
 
@@ -64,6 +66,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+      - name: Install Tesseract (OCR runs locally, ADR-004)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
       - run: uv sync --frozen
       - run: make gate-functional
 
@@ -80,6 +84,8 @@ jobs:
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
+      - name: Install Tesseract (OCR runs locally, ADR-004)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
       - run: uv sync --frozen
       - name: Secrets scan
         uses: gitleaks/gitleaks-action@v2

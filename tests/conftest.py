@@ -2,6 +2,9 @@
 
 The suite runs on SQLite by default (make check). With TEST_DATABASE_URL set it runs on
 PostgreSQL instead (make check-pg, CI). Each test gets a fresh schema and fresh keys.
+
+No test reaches a real model (ADR-003): every app gets a recording fake transport and a
+fake embedder behind the LLM gateway, and the OpenAI key is removed from the environment.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ if TYPE_CHECKING:  # app/ is imported lazily so the harness self-tests run witho
     from app.config import Settings
     from app.db import Database
     from tests.support.api import Api
+    from tests.support.llm import FakeEmbedder, FakeLLM
 
 
 @pytest.fixture
@@ -45,17 +49,41 @@ def settings(database_url: str) -> Settings:
     )
 
 
+@pytest.fixture(autouse=True)
+def _no_real_llm(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The real OpenAI API is for the evaluation and the load test only (ADR-010)."""
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+
 @pytest.fixture
 def app(settings: Settings) -> Iterator[FastAPI]:
     from app.main import create_app
     from app.models import Base
+    from tests.support.llm import FakeEmbedder, FakeLLM
 
     application = create_app(settings)
     db: Database = application.state.db
     Base.metadata.drop_all(db.engine)
     Base.metadata.create_all(db.engine)
+    # The gateway reads these on every call (ADR-003); its checks run in front of them.
+    application.state.llm_transport = FakeLLM()
+    application.state.embedder = FakeEmbedder()
     yield application
     db.engine.dispose()
+
+
+@pytest.fixture
+def fake_llm(app: FastAPI) -> FakeLLM:
+    """The model behind the gateway: records every request, answers from a test's script."""
+    transport: FakeLLM = app.state.llm_transport
+    return transport
+
+
+@pytest.fixture
+def fake_embedder(app: FastAPI) -> FakeEmbedder:
+    """The embedding model behind the gateway: records every text it is asked to embed."""
+    embedder: FakeEmbedder = app.state.embedder
+    return embedder
 
 
 @pytest.fixture
