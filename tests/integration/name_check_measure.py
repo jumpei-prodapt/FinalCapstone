@@ -49,7 +49,7 @@ def _out(line: str) -> None:
 def report(groups: dict[str, list[tuple[str, str]]]) -> None:
     listed = {w.lower() for w in FIRST + LAST} & NAME_WORDS
     held, total, _ = _recall()
-    _out("== candidate name check (word list, any case) ==")
+    _out("== name word list (ADR-040), any case ==")
     _out(
         f"list: {len(GIVEN_NAMES)} given names, {len(SURNAMES)} surnames; overlap with the "
         f"recall set's {len(FIRST)} first and {len(LAST)} last names: {len(listed)} words"
