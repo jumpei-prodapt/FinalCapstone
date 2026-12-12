@@ -70,14 +70,33 @@ def test_database_holds_no_clear_value_outside_the_encrypted_vault(api: Api, db:
     assert hits == [], "\n".join(map(str, hits))
 
 
-@pytest.mark.req("LEAK-ERRORS")
-def test_validation_errors_do_not_echo_input(api: Api, log_capture: LogCapture) -> None:
-    form = cl_30418_form(incident_date="not-a-date", estimate_amount="lots")
+def _sensitive_fields_invalid() -> dict[str, object]:
+    """Field errors on values that contain canaries (an echo of the input would leak them)."""
+    form = cl_30418_form(incident_date="not-a-date")
+    form["claimant"] = {**form["claimant"], "phone": canary("personal.phone") + " ext 12345678"}
+    form["payee"] = {**form["payee"], "ifsc": canary("financial.ifsc") + "X"}
+    form["vehicle_reg"] = canary("vehicle.plate") + " (temporary registration)"
+    return form
 
-    response = api.submit_claim(form)
+
+def _dates_out_of_order() -> dict[str, object]:
+    """A whole-model error: Pydantic's input for it is the entire form, canaries included."""
+    return cl_30418_form(incident_date="2026-12-05", reported_date="2026-12-01")
+
+
+@pytest.mark.req("LEAK-ERRORS")
+@pytest.mark.parametrize(
+    ("make_form", "named_field"),
+    [(_sensitive_fields_invalid, "incident_date"), (_dates_out_of_order, "body")],
+)
+def test_validation_errors_do_not_echo_input(
+    api: Api, log_capture: LogCapture, make_form: object, named_field: str
+) -> None:
+    assert callable(make_form)
+    response = api.submit_claim(make_form())
 
     assert response.status_code == 422
-    assert "incident_date" in response.text, "the error should still name the bad fields"
+    assert named_field in response.text, "the error should still name where the problem is"
     hits = SCANNER.scan_many([("response", response.text), *log_capture.texts()])
     assert hits == [], "\n".join(map(str, hits))
 
