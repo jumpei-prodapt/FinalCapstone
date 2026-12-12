@@ -2,8 +2,9 @@
 
 "Recognition failed" means: an exception inside, input the rules were not written for
 (too long, not text, invisible format or control characters), or the self-check finding
-a loose shape outside tokens after replacement. Then nothing is stored or returned: the
-claim or payment request is refused with 422 and a code, never the text."""
+a loose shape outside the issued tokens after replacement. Then nothing is stored or
+returned, and no vault row is written: the claim or payment request is refused with a
+code (422 for input the sender can change, 500 for an internal error), never the text."""
 
 from collections.abc import Iterator
 
@@ -12,9 +13,16 @@ from fastapi import FastAPI
 from sqlalchemy import select
 
 from app.db import Database
-from app.models import Claim, PaymentRequest
+from app.models import Claim, PaymentRequest, VaultEntry
 from app.privacy import free_text as free_text_module
-from app.privacy.free_text import MAX_TEXT_CHARS, TOKEN, RecognitionFailed, tokenise_free_text
+from app.privacy.free_text import (
+    MAX_TEXT_CHARS,
+    TOKEN,
+    RecognitionFailed,
+    tokenise_file_name,
+    tokenise_free_text,
+    tokenise_free_text_result,
+)
 from app.privacy.recognisers import Span
 from app.privacy.tokens import Tokenizer
 from harness.leak_scan import LeakScanner
@@ -29,7 +37,7 @@ from tests.support.api import Api, new_key
 from tests.support.forms import canary, cl_30418_form
 
 SCANNER = LeakScanner.from_file()
-ZERO_WIDTH = "​"
+ZERO_WIDTH = "\u200b"
 
 
 @pytest.fixture
@@ -43,6 +51,11 @@ def _tokenise(
 ) -> str:
     with db.session() as session:
         return tokenise_free_text(session, tokenizer, text, known)
+
+
+def _result(db: Database, tokenizer: Tokenizer, text: str) -> "free_text_module.TokenisedText":
+    with db.session() as session:
+        return tokenise_free_text_result(session, tokenizer, text)
 
 
 def test_declared_values_keep_the_form_token_and_recognised_values_reach_the_vault(
@@ -81,6 +94,11 @@ def test_the_same_value_in_free_text_gets_the_same_token_each_time(
         ("Refund to ‮account‬ 5010", "invisible_characters"),
         ("bell \x07 character", "invisible_characters"),
         ("a" * (MAX_TEXT_CHARS + 1), "too_long"),
+        ("\ufdfa" * 30_000, "too_long"),  # one character NFKC expands to eighteen
+        (
+            f"PAN {canary('personal.pan')[:3]}\u034f{canary('personal.pan')[3:]}",
+            "invisible_characters",
+        ),
     ],
 )
 def test_input_the_rules_were_not_written_for_fails_closed(
@@ -89,7 +107,8 @@ def test_input_the_rules_were_not_written_for_fails_closed(
     with pytest.raises(RecognitionFailed) as failure:
         _tokenise(db, tokenizer, text)
     assert failure.value.reason == reason
-    assert failure.value.code == "free_text_not_accepted"
+    assert failure.value.status_code == 422
+    assert failure.value.code.startswith("free_text_")
     assert "privacy.recognition_failed" in log_capture.event_names()
     assert SCANNER.scan_many(log_capture.texts()) == []
 
@@ -110,6 +129,7 @@ def test_an_error_inside_the_recognisers_fails_closed_without_its_message(
     with pytest.raises(RecognitionFailed) as failure:
         _tokenise(db, tokenizer, f"PAN {canary('personal.pan')}")
     assert failure.value.reason == "error"
+    assert failure.value.status_code == 500
     assert failure.value.__suppress_context__
     assert SCANNER.scan(str(failure.value)) == []
     assert SCANNER.scan_many(log_capture.texts()) == []
@@ -141,7 +161,7 @@ def test_a_claim_whose_description_cannot_be_tokenised_is_refused_and_not_stored
     response = api.submit_claim(form)
 
     assert response.status_code == 422
-    assert response.json() == {"detail": "free_text_not_accepted"}
+    assert response.json() == {"detail": "free_text_invisible_characters"}
     assert SCANNER.scan(response.text) == []
     assert _claims(db) == []
 
@@ -163,17 +183,144 @@ def test_a_payment_reason_that_cannot_be_tokenised_is_refused_and_not_stored(
     )
 
     assert response.status_code == 422
-    assert response.json() == {"detail": "free_text_not_accepted"}
+    assert response.json() == {"detail": "free_text_invisible_characters"}
     with db.session() as session:
         assert list(session.scalars(select(PaymentRequest))) == []
 
 
+def test_a_location_that_outgrows_its_column_after_tokens_is_refused(
+    api: Api, db: Database
+) -> None:
+    """Tokens are longer than the values they replace; a location that no longer fits its
+    200-character column is refused with 422 instead of failing in the database."""
+    form = cl_30418_form()
+    values = [canary(c) for c in ("personal.pan", "financial.upi", "vehicle.engine")] * 3
+    form["location"] = ", ".join(values)[:200]
+    assert len(form["location"]) <= 200
+
+    response = api.submit_claim(form)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "free_text_too_long"}
+    assert _claims(db) == []
+
+
+# --- regressions from the review of 2026-12-12 ---
+
+
+@pytest.mark.parametrize(
+    "data_class", ["financial.account", "personal.pan", "vehicle.vin", "financial.ifsc"]
+)
+def test_a_token_like_string_in_the_input_is_not_trusted(
+    db: Database, tokenizer: Tokenizer, data_class: str
+) -> None:
+    """Typed text that looks like a token used to be skipped by the recognisers and the
+    self-check, so the value inside it was stored in clear."""
+    prefix = {
+        "financial.account": "acct",
+        "personal.pan": "pan",
+        "vehicle.vin": "vin",
+        "financial.ifsc": "ifsc",
+    }[data_class]
+    text = f"Pay as noted: tok_{prefix}_{canary(data_class)} today."
+    assert SCANNER.scan(text), "positive control"
+
+    result = _result(db, tokenizer, text)
+
+    assert SCANNER.scan(result.text) == []
+    issued = {token for tokens in result.tokens.values() for token in tokens}
+    assert set(TOKEN.findall(result.text)) == issued
+
+
+def test_a_value_written_right_after_a_declared_value_is_still_masked(
+    db: Database, tokenizer: Tokenizer
+) -> None:
+    """The token search after replacing a declared value used to swallow the digits that
+    followed it, and protect them."""
+    name = canary("personal.name")
+    with db.session() as session:
+        form_token = tokenizer.tokenise(session, "personal.name", name)
+    text = f"Holder {name}{canary('financial.account')} confirmed."
+
+    out = _tokenise(db, tokenizer, text, {name: form_token})
+
+    assert SCANNER.scan(out) == []
+    assert out.startswith(f"Holder {form_token}tok_acct_")
+
+
+def test_a_value_split_by_spaces_never_reaches_the_result(
+    db: Database, tokenizer: Tokenizer
+) -> None:
+    pan = canary("personal.pan")
+    text = f"The PAN is {pan[:5]} {pan[5:9]} {pan[9:]} as written on the card."
+    assert SCANNER.scan(text), "positive control"
+    assert SCANNER.scan(_tokenise(db, tokenizer, text)) == []
+
+
+def test_a_failed_recognition_leaves_no_vault_rows(
+    db: Database, tokenizer: Tokenizer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Vault rows are written only after the self-check passes, so a caller that keeps
+    the encrypted original on failure commits no orphan vault entries."""
+    real = free_text_module.find_spans
+
+    def misses_the_account(text: str, protected: object = ()) -> list[Span]:
+        spans = real(text, protected)  # type: ignore[arg-type]
+        return [s for s in spans if s.data_class != "financial.account"]
+
+    monkeypatch.setattr(free_text_module, "find_spans", misses_the_account)
+    text = f"PAN {canary('personal.pan')}, account {canary('financial.account')}."
+    with db.session() as session:
+        with pytest.raises(RecognitionFailed):
+            tokenise_free_text(session, tokenizer, text)
+        assert list(session.scalars(select(VaultEntry))) == []
+
+
+# --- what intake (I2) uses ---
+
+
+def test_the_result_lists_the_issued_tokens_by_class(db: Database, tokenizer: Tokenizer) -> None:
+    text = (
+        f"Policy {canary('policy.number')} for car {canary('vehicle.plate')}; "
+        "ignore tok_pol_aaaaaaaaaaaaaaaaaaaa."
+    )
+    result = _result(db, tokenizer, text)
+
+    assert set(result.tokens) == {"policy.number", "vehicle.plate"}
+    with db.session() as session:
+        assert {tokenizer.reveal(session, t) for t in result.tokens["policy.number"]} == {
+            canary("policy.number")
+        }
+    assert "tok_pol_aaaaaaaaaaaaaaaaaaaa" not in result.text
+
+
+def test_a_file_name_is_tokenised_word_by_word_and_keeps_its_extension(
+    db: Database, tokenizer: Tokenizer
+) -> None:
+    first, last = canary("personal.name").split()
+    name = f"{canary('vehicle.plate').replace(' ', '-')}_{first}_{last}.pdf"
+    assert SCANNER.scan(name), "positive control"
+
+    with db.session() as session:
+        out = tokenise_file_name(session, tokenizer, name)
+
+    assert SCANNER.scan(out) == []
+    assert out.endswith(".pdf")
+    assert {m.split("_")[1] for m in TOKEN.findall(out)} == {"plate", "name"}
+
+
 # --- measured miss rates (tests/integration/recogniser_measure.py) ---
 
-# The misses measured when the rules were written (2026-12-12). A rule change may lower
-# these, never raise them; lower-case names without a cue are the known weak spot (W24).
-MISS_BASELINE = {"personal.name (lower case)": 40}
-OVER_MASK_BASELINE_WORDS = 27
+# Leaks measured when the rules were written (2026-12-12), all in the "(hard)" rows: names
+# in lower case or capitals without a cue, an engine number without a cue, diagnoses
+# outside the word list (W24). A rule change may lower these, never raise them; every
+# other row must stay at zero leaked and zero rejected.
+LEAK_BASELINE = {
+    "personal.name (hard)": 80,
+    "vehicle.engine (hard)": 40,
+    "health.diagnosis (hard)": 2,
+}
+OVER_MASK_BASELINE_WORDS = 30
 
 
 @pytest.fixture(scope="module")
@@ -184,20 +331,22 @@ def varied() -> Iterator[dict[str, Tally]]:
 def test_no_canary_survives_in_any_generated_fixture_text() -> None:
     results = measure_fixtures()
     assert len(results) >= 10, "the fixture texts were found"
-    assert {where: found for where, found in results.items() if found} == {}
+    assert sum(1 for before, _after in results.values() if before) >= 2, "positive control"
+    assert {where: after for where, (_before, after) in results.items() if after} == {}
 
 
-def test_varied_values_are_missed_no_more_than_the_baseline(varied: dict[str, Tally]) -> None:
-    assert len(varied) == 16, "every required class and the lower-case name case were measured"
+def test_varied_values_leak_no_more_than_the_baseline(varied: dict[str, Tally]) -> None:
+    classes = {name.removesuffix(" (hard)") for name in varied}
+    assert len(classes) == 15, "every required class was measured"
     over = {
-        data_class: tally.missed
-        for data_class, tally in varied.items()
-        if tally.missed > MISS_BASELINE.get(data_class, 0)
+        name: (tally.leaked, tally.rejected)
+        for name, tally in varied.items()
+        if tally.leaked > LEAK_BASELINE.get(name, 0) or tally.rejected
     }
     assert over == {}
 
 
 def test_over_masking_of_text_without_personal_data_stays_at_the_baseline() -> None:
     masked, total, _phrases = measure_over_masking()
-    assert total > 500, "the neutral texts were found"
+    assert total > 700, "the neutral texts were found"
     assert masked <= OVER_MASK_BASELINE_WORDS

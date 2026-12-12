@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from app.privacy.free_text import TOKEN, residue
+from app.privacy.free_text import residue
 from app.privacy.recognisers import find_spans, verhoeff_valid
 from harness.leak_scan import LeakScanner
 from tests.support import documents, free_text
@@ -89,10 +89,19 @@ def test_non_canary_values_are_found_by_their_kind(text: str, data_class: str) -
     assert data_class in _classes(text)
 
 
-def test_verhoeff_accepts_a_valid_number_and_rejects_one_digit_changed() -> None:
-    valid = next(f"23456789012{d}" for d in "0123456789" if verhoeff_valid(f"23456789012{d}"))
-    assert verhoeff_valid(valid)
-    assert not verhoeff_valid(valid[:-1] + str((int(valid[-1]) + 1) % 10))
+@pytest.mark.parametrize(
+    ("number", "valid"),
+    # Verhoeff's published example (236 has check digit 3), one digit changed, two
+    # neighbours swapped (the error class the check is designed to catch), and the
+    # Aadhaar test number UIDAI publishes for developers (eval/canaries.json notes it).
+    [("2363", True), ("2364", False), ("3263", False)],
+)
+def test_verhoeff_matches_published_vectors(number: str, valid: bool) -> None:
+    assert verhoeff_valid(number) is valid
+
+
+def test_verhoeff_accepts_the_published_aadhaar_test_number() -> None:
+    assert verhoeff_valid(canary("personal.aadhaar").replace(" ", ""))
 
 
 @pytest.mark.parametrize(
@@ -104,29 +113,101 @@ def test_verhoeff_accepts_a_valid_number_and_rejects_one_digit_changed() -> None
         "The garage estimate is ₹1,80,000 for claim CL-30418.",
         "Repair per approved estimate under clause OD-2.1.",
         "Wear and tear and a flat tyre are excluded.",
+        "The car was parked on the hard shoulder of the road.",
+        "Rear bumper damage, estimate INR 150000.",
+        "Front bumper, bonnet repair estimate 185000.",
+        "The driver was not at fault, estimate Rs 120000.",
+        "Engine Protect and Return to Invoice add-ons apply; Roadside Assistance was called.",
+        "Her Maruti Suzuki Swift was hit by a Hyundai Creta.",
     ],
 )
 def test_ordinary_claim_text_is_left_readable(text: str) -> None:
     assert find_spans(text) == []
 
 
-def test_tokens_already_in_the_text_are_not_masked_again() -> None:
-    text = "Account tok_acct_abcdefghij2345672345 and PAN tok_pan_abcdefghij2345672345."
-    protected = [(m.start(), m.end()) for m in TOKEN.finditer(text)]
-    assert len(protected) == 2
-    assert find_spans(text, protected) == []
+def test_a_negation_stays_readable_next_to_a_masked_diagnosis() -> None:
+    masked = _masked("Claimant reported no fracture and no injury.")
+    assert masked == "Claimant reported no tok_test_masked and no injury."
 
 
-def test_the_self_check_sees_each_loose_shape_outside_tokens() -> None:
+def test_a_diagnosis_cue_stops_at_but() -> None:
+    masked = _masked("The driver was treated for bruises, but no damage to the car.")
+    assert masked.endswith(", but no damage to the car.")
+
+
+def test_protected_ranges_are_not_masked_again() -> None:
+    text = "Account XXXXXXXXXXXXXX was declared."
+    assert find_spans(text, [(8, 22)]) == []
+
+
+def test_the_self_check_sees_each_loose_shape_outside_issued_tokens() -> None:
     assert residue("ref 1234567890") == ["long_digits"]
+    assert residue("ref 1234 5678 9012") == ["long_digits"]
     assert residue("x@y") == ["handle"]
     assert residue("code abcde1234f") == ["pan_shape"]
+    assert residue("code ABCDE 1234 F") == ["pan_shape"]
     assert residue("1ABCDEFGHJKLMNPRS") == ["vin_shape"]
-    assert residue("paid to tok_acct_1234567890123456789a") == []
+    text = "paid to tok_acct_1234567890123456789a"
+    assert residue(text) == ["long_digits"], "a token-like string is not trusted"
+    assert residue(text, [(8, len(text))]) == [], "an issued token range is skipped"
 
 
 @pytest.mark.parametrize(
-    "text", ["a-" * 50_000, "x." * 50_000, "a" * 100_000 + "@", "Abc " * 25_000]
+    ("data_class", "nth", "cut"),
+    [
+        ("personal.pan", 0, 5),
+        ("financial.ifsc", 0, 6),
+        ("vehicle.vin", 0, 9),
+        ("financial.account", 0, 7),
+        ("personal.phone", 0, 9),
+        ("vehicle.plate", 0, 11),
+        ("personal.aadhaar", 0, 12),
+    ],
+)
+def test_a_value_split_by_a_space_is_still_masked(data_class: str, nth: int, cut: int) -> None:
+    """Regression (review 2026-12-12): a space inside a fixed-format value hid it."""
+    value = canary(data_class, nth)
+    text = f"Please note {value[:cut]} {value[cut:]} for the file."
+    assert SCANNER.scan(text), "positive control"
+    assert SCANNER.scan(_masked(text)) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Engine No.G4FG8U123456 was checked.",
+        "Engine number:G4FG8U123456",
+        "policy number:OG-24-1234-56789012",
+        "account:001234567890",
+    ],
+)
+def test_a_cue_followed_directly_by_its_value_is_masked(text: str) -> None:
+    """Regression (review 2026-12-12): a sign touching the value defeated the cue."""
+    assert residue(_masked(text)) == []
+    assert not any(c.isdigit() for c in _masked(text).replace("tok_test_masked", ""))
+
+
+def test_an_account_after_its_cue_is_an_account_even_if_it_looks_like_a_phone() -> None:
+    assert _classes("Pay to account 9840012345 please.") == {"financial.account"}
+
+
+def test_the_display_name_of_a_sender_is_masked_without_a_header() -> None:
+    assert "personal.name" in _classes("Anil <anil@example.org>")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "a-" * 50_000,
+        "x." * 50_000,
+        "a" * 100_000 + "@",
+        "Abc " * 25_000,
+        "From:" + " " * 20_000 + "x",  # an e-mail header without its address
+        "No. 1" + ", Abc" * 20_000,
+        "Flat 1 " + " " * 20_000,
+        "I live at " * 5_000 + "600020",
+        "AB 12 " * 20_000,
+    ],
 )
 def test_long_adversarial_runs_take_linear_time(text: str) -> None:
     """Unbounded runs (an e-mail pattern over 'a-a-a-...') used to take seconds per 20,000
