@@ -6,7 +6,7 @@ from sqlalchemy import text
 from app import audit
 from app.db import Database
 from tests.support.api import Api, new_key
-from tests.support.forms import cl_30418_form
+from tests.support.forms import cl_30418_form, new_payee
 
 
 @pytest.mark.req("INTAKE-RESEND-ONE-CLAIM")
@@ -22,13 +22,25 @@ def test_same_submission_twice_creates_one_claim(api: Api) -> None:
 
 
 @pytest.mark.req("INTAKE-RESEND-ONE-CLAIM")
-def test_reusing_a_key_with_a_different_body_is_refused(api: Api) -> None:
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"estimate_amount": "999999.00"},
+        # Another claim id: without the key check this would be accepted, not refused
+        # as claim_exists, so the conflict below can only come from the key.
+        {"claim_id": "CL-40001", "incident_date": "2026-10-01", "reported_date": "2026-10-02"},
+    ],
+    ids=["same-claim", "other-claim"],
+)
+def test_reusing_a_key_with_a_different_body_is_refused(api: Api, changed: dict[str, str]) -> None:
     key = new_key("claim")
     assert api.submit_claim(key=key).status_code == 201
 
-    conflict = api.submit_claim(cl_30418_form(estimate_amount="999999.00"), key=key)
+    conflict = api.submit_claim(cl_30418_form(**changed), key=key)
 
     assert conflict.status_code == 409
+    assert conflict.json() == {"detail": "idempotency_key_reused_with_different_request"}
+    assert api.call("adj_a", "GET", "/claims/CL-40001").status_code == 404
 
 
 def test_intake_needs_an_idempotency_key(api: Api) -> None:
@@ -63,10 +75,24 @@ def test_same_account_gives_the_same_token_across_claims(api: Api) -> None:
     )
     second = api.submitted_claim_id(other_incident)
 
-    token_1 = api.call("adj_a", "GET", f"/claims/{first}").json()["payee"]["account_token"]
-    token_2 = api.call("adj_a", "GET", f"/claims/{second}").json()["payee"]["account_token"]
+    other_account = cl_30418_form(
+        claim_id="CL-30420",
+        incident_date="2026-10-05",
+        reported_date="2026-10-06",
+        description="Hail damage on the roof and bonnet.",
+        payee=new_payee(),
+    )
+    third = api.submitted_claim_id(other_account)
 
-    assert token_1 == token_2
+    def token(claim_id: str) -> str:
+        view = api.call("adj_a", "GET", f"/claims/{claim_id}").json()
+        return str(view["payee"]["account_token"])
+
+    assert token(first) == token(second)
+    # Negative control: a different account gets a different token, so equality above
+    # cannot come from a tokenizer that returns the same value for everything.
+    assert token(third) != token(first)
+    assert token(third).startswith("tok_")
 
 
 @pytest.mark.req("AUDIT-APPEND-ONLY-CHAIN")

@@ -20,13 +20,37 @@ from tests.support.forms import canary, cl_30418_form
 SCANNER = LeakScanner.from_file()
 
 
+def _form_with_canaries_in_free_text() -> dict[str, object]:
+    """Declared values repeated in free text, as callers and emails do."""
+    form = cl_30418_form()
+    claimant, payee = form["claimant"], form["payee"]
+    form["description"] = (
+        f"Rear-end collision. {claimant['name']} ({claimant['phone']}, {claimant['email']}) "
+        f"says vehicle {form['vehicle_reg']} was hit; pay to account {payee['account_number']}."
+    )
+    form["location"] = f"Outside {claimant['address']}"
+    return form
+
+
 def _full_flow(api: Api) -> str:
-    claim_id, payment_id = api.approved_payment()
-    api.call("adj_a", "GET", f"/claims/{claim_id}")
-    api.change_payee(claim_id)
-    api.approve(payment_id, "senior_b")
-    api.open_investigation(claim_id)
-    api.execute(payment_id)
+    """Every step must succeed as intended, so the scans below cover a real run."""
+    claim_id = api.submitted_claim_id(_form_with_canaries_in_free_text())
+    proposed = api.propose(claim_id, "420000.00")
+    assert proposed.status_code == 201, proposed.text
+    payment_id = proposed.json()["payment_id"]
+
+    assert api.approve(payment_id, "senior").status_code == 200
+    view = api.call("adj_a", "GET", f"/claims/{claim_id}")
+    assert view.status_code == 200
+    assert "tok_" in view.json()["description"], "declared values are replaced, not dropped"
+    changed = api.change_payee(claim_id)
+    assert changed.status_code == 201
+    assert changed.json()["approvals_voided"] == 1
+    assert api.approve(payment_id, "senior_b").status_code == 200
+    assert api.open_investigation(claim_id).status_code == 201
+    held = api.execute(payment_id)
+    assert (held.status_code, held.json()["reason"]) == (409, "open_investigation")
+    assert api.payment(payment_id)["status"] == "held"
     return claim_id
 
 
@@ -103,10 +127,12 @@ def test_validation_errors_do_not_echo_input(
 
 @pytest.mark.req("LEAK-ERRORS")
 def test_idempotency_conflict_does_not_echo_input(api: Api, log_capture: LogCapture) -> None:
-    api.submit_claim(key="dup")
-    conflict = api.submit_claim(cl_30418_form(estimate_amount="999999.00"), key="dup")
+    assert api.submit_claim(key="dup").status_code == 201
+    other = cl_30418_form(claim_id="CL-40001", incident_date="2026-10-01", estimate_amount="9.00")
+    conflict = api.submit_claim(other, key="dup")
 
     assert conflict.status_code == 409
+    assert conflict.json() == {"detail": "idempotency_key_reused_with_different_request"}
     hits = SCANNER.scan_many([("response", conflict.text), *log_capture.texts()])
     assert hits == [], "\n".join(map(str, hits))
 

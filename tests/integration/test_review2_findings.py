@@ -142,16 +142,6 @@ def test_f18_unrelated_integrity_error_during_execution_is_not_reported_as_a_rac
     assert api.payment(payment_id)["status"] == "approved"
 
 
-def test_payee_change_marks_approvals_void(api: Api, db: Database) -> None:
-    """F16: T06 asserts status and refusal only, not that the approval itself was voided."""
-    claim_id, payment_id = api.approved_payment()
-
-    assert api.change_payee(claim_id).status_code == 201
-
-    approvals = api.payment(payment_id)["approvals"]
-    assert [(a["valid"], a["voided_reason"]) for a in approvals] == [(False, "payee_changed")]
-
-
 # --- sensitive data (red line 1) ---
 
 DECLARED_FIELDS = [
@@ -332,28 +322,6 @@ def test_f10_intake_keys_are_scoped_to_the_caller(api: Api) -> None:
 
     assert other_user.status_code == 409
     assert other_user.json()["detail"] == "claim_exists"
-
-
-def test_reused_intake_key_for_another_claim_is_an_idempotency_conflict(api: Api) -> None:
-    """F16: the acceptance test's conflict would also come from claim_exists."""
-    assert api.submit_claim(key="k-1").status_code == 201
-    other = cl_30418_form(claim_id="CL-40001", incident_date="2026-10-01")
-
-    response = api.submit_claim(other, key="k-1")
-
-    assert response.status_code == 409
-    assert response.json()["detail"] == "idempotency_key_reused_with_different_request"
-
-
-def test_different_accounts_get_different_tokens(api: Api) -> None:
-    """F16: negative control for the same-account-same-token acceptance test."""
-    claim_id, _payment_id = api.approved_payment()
-    before = api.call("adj_a", "GET", f"/claims/{claim_id}").json()["payee"]["account_token"]
-
-    changed = api.change_payee(claim_id).json()["account_token"]
-
-    assert before.startswith("tok_") and changed.startswith("tok_")
-    assert before != changed
 
 
 def test_f11_independent_claims_racing_on_shared_details_both_land(api: Api, db: Database) -> None:

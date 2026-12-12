@@ -171,8 +171,15 @@ def test_t06_payee_change_after_approval_voids_the_approval(api: Api, db: Databa
 
     changed = api.change_payee(claim_id)
     assert changed.status_code == 201, changed.text
+    assert changed.json()["payee_version"] == 2
 
-    assert api.payment(payment_id)["status"] == "proposed"
+    payment = api.payment(payment_id)
+    assert payment["status"] == "proposed"
+    # The approval itself is void, not just the status: it stays on record, marked.
+    assert [
+        (a["approver"], a["payee_version"], a["valid"], a["voided_reason"])
+        for a in payment["approvals"]
+    ] == [("senior", 1, False, "payee_changed")]
     response = api.execute(payment_id)
     assert response.status_code == 409
     assert response.json()["reason"] == "approval_required"
