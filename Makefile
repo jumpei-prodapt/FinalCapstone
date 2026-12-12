@@ -36,7 +36,7 @@ setup:
 task-start:
 	@test -n "$(NAME)" || { echo "usage: make task-start NAME=<slug>" >&2; exit 2; }
 	git fetch origin main
-	git switch -c "task/$(NAME)" origin/main
+	git switch --no-track -c "task/$(NAME)" origin/main
 
 review-summary:
 	$(RUN) python -m harness.review_summary --base "$(BASE)"
