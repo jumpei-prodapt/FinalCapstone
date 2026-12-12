@@ -377,7 +377,7 @@ LEAK_BASELINE = {
     "vehicle.engine (hard)": 40,
     "health.diagnosis (hard)": 2,
 }
-OVER_MASK_BASELINE_WORDS = 30
+OVER_MASK_BASELINE_WORDS = 26
 
 
 @pytest.fixture(scope="module")

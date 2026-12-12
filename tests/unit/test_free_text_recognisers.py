@@ -231,3 +231,35 @@ def test_a_short_cue_inside_a_longer_word_is_not_a_cue(text: str) -> None:
     """The cues vin and frame matched at the start of "Vintage" and "Framework", so the
     words after them were masked as a VIN. The last two guard the other short cues."""
     assert [s.data_class for s in find_spans(text)] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("Dear Mr Zivlo Ranpath, thank you.", ["Dear", "thank"]),
+        ("Claimant Zivlo Ranpath called.", ["Claimant", "called"]),
+        ("Spoke to Zivlo  Ranpath today.", ["Spoke", "today"]),
+    ],
+)
+def test_a_name_span_keeps_the_words_around_the_name(text: str, kept: list[str]) -> None:
+    """Greetings, titles and roles before a name were masked with it, and two spaces
+    between the words lost the surname (fourth review)."""
+    spans = find_spans(text)
+    masked = "".join(
+        " " if any(s.start <= i < s.end for s in spans) else c for i, c in enumerate(text)
+    )
+    assert "Zivlo" not in masked and "Ranpath" not in masked
+    for word in kept:
+        assert word in masked
+
+
+def test_a_split_value_with_digits_after_it_is_masked_whole() -> None:
+    """Preferring the shorter PAN left the digits of a 17-character VIN in clear."""
+    text = "Seen as ZQXPR 4275 M 6100001 on the plate."
+    spans = [s for s in find_spans(text) if s.data_class == "vehicle.vin"]
+    assert [text[s.start : s.end] for s in spans] == ["ZQXPR 4275 M 6100001"]
+
+
+def test_a_pan_after_its_cue_may_be_split_by_tabs() -> None:
+    text = "PAN zqxpr\t4275\tm on file."
+    assert [s.data_class for s in find_spans(text)] == ["personal.pan"]
