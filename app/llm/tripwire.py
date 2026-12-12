@@ -108,9 +108,12 @@ class Tripwire:
     def from_file(cls, path: Path) -> Tripwire:
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-            canaries = [(str(c["data_class"]), str(c["value"])) for c in raw["canaries"]]
+            canaries = [(c["data_class"], c["value"]) for c in raw["canaries"]]
         except (OSError, ValueError, KeyError, TypeError):
             raise TripwireConfigError("tripwire_file_unreadable") from None
+        if not all(isinstance(cls, str) and isinstance(v, str) for cls, v in canaries):
+            # A null or a number would become "None" or "5" and hold ordinary text.
+            raise TripwireConfigError("tripwire_file_unreadable")
         if not canaries or any(not value.strip() for _, value in canaries):
             raise TripwireConfigError("tripwire_file_empty")
         return cls(canaries)

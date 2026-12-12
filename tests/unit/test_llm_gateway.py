@@ -252,9 +252,10 @@ def test_an_embedder_error_is_unavailable() -> None:
 
 
 def test_the_gateway_reads_the_transport_at_call_time() -> None:
-    gateway, _, _ = _gateway()
+    state = SimpleNamespace(llm_transport=FakeLLM(), embedder=FakeEmbedder())
+    gateway = LLMGateway(state, Tripwire.off())
     later = FakeLLM()
-    gateway._state.llm_transport = later
+    state.llm_transport = later
 
     gateway.complete(purpose="extraction", messages=_user("x"))
 
@@ -325,9 +326,7 @@ def test_with_an_api_key_the_openai_client_is_built_on_first_use(
 
 def test_the_app_installs_the_gateway(app: Any) -> None:
     assert isinstance(app.state.llm_gateway, LLMGateway)
-    assert "canar" not in repr(app.state.llm_gateway).lower() or "canaries)" in repr(
-        app.state.llm_gateway
-    )
+    assert SCANNER.scan(repr(app.state.llm_gateway)) == [], "the tripwire never shows a value"
 
 
 # --- the tripwire's source (ADR-038) ---
@@ -417,7 +416,7 @@ def test_fields_outside_the_schema_are_dropped() -> None:
         }
     )
 
-    parsed = parse_reply(reply, ExtractionReply)
+    parsed = parse_reply(reply, ExtractionReply, purpose="extraction")
 
     assert parsed.model_dump() == {
         "facts": [
@@ -429,36 +428,53 @@ def test_fields_outside_the_schema_are_dropped() -> None:
 
 @pytest.mark.parametrize("reply", ["nope", '{"conditions": [{"result": "met"}]}', "[]"])
 def test_a_reply_outside_the_schema_is_invalid(reply: str) -> None:
-    assert _held(lambda: parse_reply(reply, CoverageReply)).reason == "llm_output_invalid"
+    assert _held(lambda: parse_reply(reply, CoverageReply, purpose="coverage")).reason == (
+        "llm_output_invalid"
+    )
+
+
+def test_a_schema_failure_is_logged_as_a_hold_and_a_non_text_reply_is_invalid(
+    log_capture: LogCapture,
+) -> None:
+    held = _held(lambda: parse_reply(None, CoverageReply, purpose="coverage"))  # type: ignore[arg-type]
+
+    assert held.reason == "llm_output_invalid"
+    assert log_capture.event_names() == ["llm.held"]
 
 
 def test_nothing_in_the_llm_package_can_reach_payments_or_approvals() -> None:
     import ast
 
     package = Path(gw.__file__).parent
+    parts = ("app", "llm")
     imported = set()
     for path in package.glob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            if isinstance(node, ast.ImportFrom) and node.module:
-                imported.add(node.module)
-                imported.update(f"{node.module}.{a.name}" for a in node.names)
+            if isinstance(node, ast.ImportFrom):
+                # A relative import is resolved against app.llm ("from .. import x" is app.x).
+                base = ".".join(parts[: len(parts) - node.level + 1]) if node.level else ""
+                module = ".".join(p for p in (base, node.module or "") if p)
+                imported.add(module)
+                imported.update(f"{module}.{a.name}" for a in node.names)
             elif isinstance(node, ast.Import):
                 imported.update(a.name for a in node.names)
     forbidden = {"app.payments", "app.claims", "app.investigations", "app.users", "app.audit"}
     assert not {
         name for name in imported for f in forbidden if name == f or name.startswith(f + ".")
     }
-    assert not {name for name in imported if name in {"app.payments", "app"} and "payments" in name}
 
 
-def test_logging_of_the_sdk_is_quiet_after_the_client_is_built(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    transport = gw.OpenAITransport("sk-test-not-a-real-key")
-    transport._get_client()
-
-    assert logging.getLogger("openai").level == logging.WARNING
-    assert logging.getLogger("httpx").level == logging.WARNING
+def test_the_sdk_loggers_are_quiet_from_install_on() -> None:
+    loggers = [logging.getLogger(name) for name in gw.SDK_LOGGERS]
+    before = [logger.level for logger in loggers]
+    try:
+        for logger in loggers:
+            logger.setLevel(logging.DEBUG)
+        gw.install(SimpleNamespace())
+        assert [logger.level for logger in loggers] == [logging.WARNING] * len(loggers)
+    finally:
+        for logger, level in zip(loggers, before, strict=True):
+            logger.setLevel(level)
 
 
 # --- the name list (ADR-040, W24) ---
@@ -518,3 +534,80 @@ def test_a_disguised_canary_is_held(canary_value: Any, disguise: str) -> None:
 
     assert held.reason == "llm_prompt_blocked"
     assert model.calls == []
+
+
+# --- review findings (agy, 2026-12-12) ---
+
+
+@pytest.mark.parametrize("reply", ["", "   \n"])
+def test_an_empty_plain_reply_is_invalid(reply: str) -> None:
+    gateway, model, _ = _gateway()
+    model.respond("summary", reply)
+
+    assert _held(lambda: gateway.complete(purpose="summary", messages=_user("x"))).reason == (
+        "llm_output_invalid"
+    )
+
+
+def test_a_response_format_that_is_not_json_is_not_sent() -> None:
+    gateway, model, _ = _gateway()
+
+    held = _held(
+        lambda: gateway.complete(
+            purpose="extraction", messages=_user("x"), response_format={"type": object()}
+        )
+    )
+
+    assert held.reason == "llm_prompt_blocked"
+    assert model.calls == []
+
+
+def test_a_provider_reply_without_content_is_invalid_not_unavailable() -> None:
+    gateway, model, _ = _gateway()
+    model.fail_with(gw.InvalidReply("no_content"))
+
+    assert _held(lambda: gateway.complete(purpose="extraction", messages=_user("x"))).reason == (
+        "llm_output_invalid"
+    )
+
+
+def test_the_openai_transport_maps_an_empty_completion_to_an_invalid_reply() -> None:
+    transport = gw.OpenAITransport("sk-test-not-a-real-key")
+    empty = SimpleNamespace(choices=[])
+    refusal = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=None))])
+    for completion in (empty, refusal):
+        create = SimpleNamespace(create=lambda **_kw: completion)  # noqa: B023
+        transport._client = SimpleNamespace(chat=SimpleNamespace(completions=create))
+        with pytest.raises(gw.InvalidReply):
+            transport.complete(purpose="extraction", model="m", messages=[], response_format=None)
+
+
+def test_a_transport_failure_logs_its_class_name_only(log_capture: LogCapture) -> None:
+    gateway, model, _ = _gateway()
+    model.fail_with(TimeoutError(f"echo {canary('personal.phone')}"))
+
+    _held(lambda: gateway.complete(purpose="extraction", messages=_user("x")))
+
+    held_events = [r for r in log_capture.records if getattr(r, "event", "") == "llm.held"]
+    assert held_events[0].fields["error_type"] == "TimeoutError"  # type: ignore[attr-defined]
+    assert SCANNER.scan_many(log_capture.texts()) == []
+
+
+@pytest.mark.parametrize(
+    "canaries",
+    [[{"data_class": "x", "value": None}], [{"data_class": "x", "value": 5}], ["just text"]],
+    ids=["null", "number", "not-an-object"],
+)
+def test_a_tripwire_file_with_values_that_are_not_text_is_refused(
+    tmp_path: Path, canaries: list[Any]
+) -> None:
+    path = tmp_path / "honeytokens.json"
+    path.write_text(json.dumps({"canaries": canaries}))
+
+    with pytest.raises(TripwireConfigError):
+        Tripwire.from_file(path)
+
+
+@pytest.mark.parametrize("phrase", ["Bharat Stage VI engine", "BOSE speaker replaced"])
+def test_motor_words_that_are_also_names_do_not_hold(phrase: str) -> None:
+    assert listed_name_words(phrase) == 0

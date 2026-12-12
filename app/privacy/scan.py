@@ -2,6 +2,7 @@
 
     clear_value_findings(text) -> the kinds of clear values found outside tokens
     listed_name_words(text) -> how many common name words appear outside tokens (ADR-040)
+    holds_clear_value(text) -> either of the two, in one pass (what the gateway asks)
 
 Tokenisation (app/privacy/free_text) replaces values; this only looks. It runs the same
 recognisers and the same loose self-check shapes over the text, with every issued token
@@ -28,18 +29,19 @@ _KNOWN_PREFIXES = frozenset(CLASS_PREFIX.values())
 _KEPT_CONTROLS = frozenset("\t\n\r\f")
 
 
-# Cyrillic and Greek letters that look like Latin ones, folded so a value spelled with them
-# is seen as the Latin value it imitates.
+# Cyrillic and Greek letters that look like Latin ones (look-alike -> Latin), folded so a
+# value spelled with them is seen as the Latin value it imitates.
 _CONFUSABLES = str.maketrans(
-    "аеорсухіјѕԁһ"
-    "АВЕКМНОРСТХІЈЅ"
-    "οανρτιΟΑΒΕΖΗΙΚ"
-    "ΜΝΡΤΥΧ",
-    "aeopcyxijsdh"
-    "ABEKMHOPCTXIJS"
-    "oavrti"
-    "OABEZHIK"
-    "MNPTYX",
+    {
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y",
+        "\u0445": "x", "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u0501": "d", "\u04bb": "h",
+        "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K", "\u041c": "M", "\u041d": "H",
+        "\u041e": "O", "\u0420": "P", "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0406": "I",
+        "\u0408": "J", "\u0405": "S", "\u03bf": "o", "\u03b1": "a", "\u03bd": "v", "\u03c1": "r",
+        "\u03c4": "t", "\u03b9": "i", "\u039f": "O", "\u0391": "A", "\u0392": "B", "\u0395": "E",
+        "\u0396": "Z", "\u0397": "H", "\u0399": "I", "\u039a": "K", "\u039c": "M", "\u039d": "N",
+        "\u03a1": "P", "\u03a4": "T", "\u03a5": "Y", "\u03a7": "X",
+    }
 )
 
 
@@ -77,26 +79,47 @@ def without_tokens(text: str) -> str:
     return "".join(chars)
 
 
-def clear_value_findings(text: str) -> list[str]:
-    """Data classes the recognisers find, and self-check shapes that match, outside the
-    tokens of text, sorted. Empty when the text holds tokens and ordinary words only.
-    Text the rules were not written for (over the size limit) is reported as `too_long`."""
+_WORD = re.compile(r"[A-Za-z]+")
+
+
+def _checked_view(text: str) -> str | None:
+    """The visible text with tokens blanked, or None when it is over the size limit."""
     if len(text) > MAX_TEXT_CHARS:
-        return ["too_long"]
+        return None
     view = visible_text(text)
     if len(view) > MAX_TEXT_CHARS:
-        return ["too_long"]
-    blanked = without_tokens(view)
+        return None
+    return without_tokens(view)
+
+
+def _findings_in(blanked: str) -> list[str]:
     found = {span.data_class for span in find_spans(blanked)}
     found.update(residue(blanked))
     return sorted(found)
 
 
-_WORD = re.compile(r"[A-Za-z]+")
+def _name_words_in(blanked: str) -> int:
+    return sum(1 for word in _WORD.findall(blanked) if word.lower() in NAME_WORDS)
+
+
+def clear_value_findings(text: str) -> list[str]:
+    """Data classes the recognisers find, and self-check shapes that match, outside the
+    tokens of text, sorted. Empty when the text holds tokens and ordinary words only.
+    Text the rules were not written for (over the size limit) is reported as `too_long`."""
+    blanked = _checked_view(text)
+    return ["too_long"] if blanked is None else _findings_in(blanked)
 
 
 def listed_name_words(text: str) -> int:
     """How many words of text, outside tokens and in any case, are common Indian given
-    names or surnames (app/privacy/name_words.py, ADR-040). A count, never the words."""
-    blanked = without_tokens(visible_text(text))
-    return sum(1 for word in _WORD.findall(blanked) if word.lower() in NAME_WORDS)
+    names or surnames (app/privacy/name_words.py, ADR-040). A count, never the words.
+    Text over the size limit counts as one, so it is never passed as clean."""
+    blanked = _checked_view(text)
+    return 1 if blanked is None else _name_words_in(blanked)
+
+
+def holds_clear_value(text: str) -> bool:
+    """The gateway's check in one pass over one view: a recogniser finding, a self-check
+    shape, a listed name word, or text over the size limit."""
+    blanked = _checked_view(text)
+    return blanked is None or bool(_findings_in(blanked)) or _name_words_in(blanked) > 0

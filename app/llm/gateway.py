@@ -33,9 +33,10 @@ import time
 from collections.abc import Callable, Sequence
 from typing import Any, Literal, Protocol, get_args
 
+from app.llm.embeddings import DIMENSIONS, MODEL_VERSION
 from app.llm.tripwire import Tripwire
 from app.observability import log_event
-from app.privacy.scan import clear_value_findings, listed_name_words
+from app.privacy.scan import holds_clear_value
 
 HeldReason = Literal[
     "llm_prompt_blocked",
@@ -47,7 +48,8 @@ HeldReason = Literal[
 HELD_REASONS: frozenset[str] = frozenset(get_args(HeldReason))
 
 MODEL = "gpt-6-luna"  # ADR-010: every stage
-EMBEDDING_DIMENSIONS = 384  # ADR-004
+EMBEDDING_DIMENSIONS = DIMENSIONS  # ADR-004
+DIMENSIONS_MODEL = MODEL_VERSION  # logged with embedding holds (ADR-039)
 # Stages that may call the model. The purpose reaches the transport and the logs, so it is
 # a constant from this list, never caller text.
 PURPOSES = frozenset({"extraction", "coverage", "damage", "summary", "copilot"})
@@ -68,6 +70,8 @@ class LLMHeld(Exception):  # noqa: N818 - the name is the spec (ADR-003)
             raise ValueError("unknown held reason")
         super().__init__(reason)
         self.reason: HeldReason = reason
+        # The class name of the error behind an llm_unavailable hold, for the log only.
+        self.error_type: str | None = None
 
     def __str__(self) -> str:
         return self.reason
@@ -104,7 +108,7 @@ class _State(Protocol):
 class LLMGateway:
     def __init__(
         self,
-        state: Any,
+        state: _State,
         tripwire: Tripwire,
         *,
         model: str = MODEL,
@@ -133,7 +137,8 @@ class LLMGateway:
         started = self._clock()
         try:
             prepared = self._prepared(purpose, messages, response_format)
-            if self._blocked(*(m["content"] for m in prepared), _dumps(response_format)):
+            format_text = _format_text(response_format)
+            if self._blocked(*(m["content"] for m in prepared), format_text):
                 raise LLMHeld("llm_prompt_blocked")
             transport: Transport = self._state.llm_transport
             try:
@@ -143,11 +148,13 @@ class LLMGateway:
                     messages=prepared,
                     response_format=response_format,
                 )
-            except Exception:  # noqa: BLE001 - any failure of the provider holds the stage
-                raise LLMHeld("llm_unavailable") from None
+            except InvalidReply:
+                raise LLMHeld("llm_output_invalid") from None
+            except Exception as error:  # noqa: BLE001 - any failure of the provider holds
+                raise _unavailable(error) from None
             self._check_reply(reply, _wants_json(response_format))
         except LLMHeld as held:
-            log_event("llm.held", stage=stage, reason=held.reason, model=self._model)
+            _log_held(stage, held, self._model)
             raise
         except Exception as error:  # fail closed: an error here is a hold, without its text
             log_event(
@@ -191,7 +198,7 @@ class LLMGateway:
         return prepared
 
     def _check_reply(self, reply: object, wants_json: bool) -> None:
-        if not isinstance(reply, str):
+        if not isinstance(reply, str) or not reply.strip():
             raise LLMHeld("llm_output_invalid")
         if self._blocked(reply):
             raise LLMHeld("llm_response_blocked")
@@ -221,11 +228,11 @@ class LLMGateway:
             embedder: Embedder = self._state.embedder
             try:
                 vectors = embedder.embed(batch)
-            except Exception:  # noqa: BLE001 - the model failing holds the stage
-                raise LLMHeld("llm_unavailable") from None
+            except Exception as error:  # noqa: BLE001 - the model failing holds the stage
+                raise _unavailable(error) from None
             checked = _checked_vectors(vectors, len(batch))
         except LLMHeld as held:
-            log_event("llm.held", stage="embedding", reason=held.reason)
+            _log_held("embedding", held, DIMENSIONS_MODEL)
             raise
         except Exception as error:  # fail closed
             log_event(
@@ -248,14 +255,33 @@ class LLMGateway:
         """True when any text holds something that looks like a clear value, a listed name
         word or a planted canary outside tokens. Which one is never reported: the stage is
         held either way."""
-        return any(
-            clear_value_findings(text) or listed_name_words(text) or self._tripwire.classes_in(text)
-            for text in texts
+        return any(holds_clear_value(text) or self._tripwire.classes_in(text) for text in texts)
+
+
+def _unavailable(error: Exception) -> LLMHeld:
+    held = LLMHeld("llm_unavailable")
+    held.error_type = type(error).__name__
+    return held
+
+
+def _log_held(stage: str, held: LLMHeld, model: str) -> None:
+    if held.error_type:
+        log_event(
+            "llm.held", stage=stage, reason=held.reason, model=model, error_type=held.error_type
         )
+    else:
+        log_event("llm.held", stage=stage, reason=held.reason, model=model)
 
 
-def _dumps(value: object) -> str:
-    return "" if value is None else json.dumps(value, ensure_ascii=False, sort_keys=True)
+def _format_text(response_format: dict[str, Any] | None) -> str:
+    """The response format as the provider receives it, for the check. A format that is not
+    plain JSON is a request we will not send."""
+    if response_format is None:
+        return ""
+    try:
+        return json.dumps(response_format, ensure_ascii=False, sort_keys=True)
+    except (TypeError, ValueError):
+        raise LLMHeld("llm_prompt_blocked") from None
 
 
 def _wants_json(response_format: dict[str, Any] | None) -> bool:
@@ -301,6 +327,20 @@ class TransportUnavailable(RuntimeError):
     """No model is configured. Carries no data."""
 
 
+class InvalidReply(RuntimeError):
+    """The provider answered without a usable reply (no choice, no content, a refusal).
+    Held as llm_output_invalid. Carries no data."""
+
+
+SDK_LOGGERS = ("openai", "httpx", "httpcore")
+
+
+def quiet_sdk_loggers() -> None:
+    """The SDK and its HTTP client log request options and URLs at DEBUG and INFO."""
+    for name in SDK_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
 class UnavailableTransport:
     """The transport when no API key is configured: every call is held as llm_unavailable."""
 
@@ -331,9 +371,7 @@ class OpenAITransport:
             if self._client is None:
                 import openai
 
-                # The SDK and its HTTP client log request options and URLs at DEBUG/INFO.
-                for name in ("openai", "httpx", "httpcore"):
-                    logging.getLogger(name).setLevel(logging.WARNING)
+                quiet_sdk_loggers()
                 self._client = openai.OpenAI(
                     api_key=self.__api_key,
                     timeout=OPENAI_TIMEOUT_SECONDS,
@@ -353,9 +391,12 @@ class OpenAITransport:
         if response_format is not None:
             options["response_format"] = response_format
         completion = self._get_client().chat.completions.create(**options)
-        content = completion.choices[0].message.content
+        choices = getattr(completion, "choices", None)
+        if not choices:
+            raise InvalidReply("no_choice")
+        content = choices[0].message.content
         if not isinstance(content, str):
-            raise TransportUnavailable("empty_reply")
+            raise InvalidReply("no_content")
         return content
 
 
@@ -366,10 +407,11 @@ def default_transport() -> Transport:
 
 
 def install(state: Any) -> None:
-    """Put the default transport, the lazy local embedder and the gateway on app.state.
-    Loads no model and opens no connection."""
+    """Put the default transport, the lazy local embedder and the gateway on app.state
+    (Starlette's State, hence Any). Loads no model and opens no connection."""
     from app.llm.embeddings import LocalEmbedder
 
+    quiet_sdk_loggers()
     state.llm_transport = default_transport()
     state.embedder = LocalEmbedder()
     state.llm_gateway = LLMGateway(state, Tripwire.from_environment())
