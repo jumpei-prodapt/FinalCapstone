@@ -28,4 +28,5 @@ The table below is generated (`make adr-index`).
 | [ADR-019](ADR-019-production-platform-azure.md) | Production runs on Azure in India; LLM inference goes through OpenAI's India residency | high | human | accepted |
 | [ADR-020](ADR-020-leak-test-canaries.md) | Leak-test canaries cover every sensitive data class; PAN is synthetic, Aadhaar is a UIDAI test UID | high | human | accepted |
 | [ADR-021](ADR-021-branch-per-task-pull-requests.md) | One task, one branch, one pull request; only the owner merges, with a merge commit | high | human | accepted |
+| [ADR-022](ADR-022-gates-run-tests-before-failing.md) | A gate runs every collected test first and fails at the end when required tests are missing | high | human | accepted |
 <!-- adr-index:end -->
