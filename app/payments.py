@@ -264,6 +264,7 @@ def propose(
                         tokenizer,
                         proposal.reason,
                         known_values(session, tokenizer, claim_id),
+                        stage="payment.reason",
                     ),
                     policy_clause=proposal.policy_clause,
                     status=PaymentStatus.PROPOSED,

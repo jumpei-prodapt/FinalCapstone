@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import select, update
+from sqlalchemy import String, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,10 @@ from app.privacy.tokens import Tokenizer
 from app.schemas import ClaimantOut, ClaimForm, ClaimOut, PayeeOut
 
 INTAKE_SCOPE = "claims"
+_LOCATION_TYPE = Claim.__table__.c.location.type
+# Tokens are longer than the values they replace: refuse (422) rather than overflow the
+# column (a database error after tokenising would be a 500).
+_LOCATION_MAX = _LOCATION_TYPE.length if isinstance(_LOCATION_TYPE, String) else None
 
 
 def submit(
@@ -99,8 +103,17 @@ def _store(session: Session, tokenizer: Tokenizer, form: ClaimForm, user: User) 
             incident_type=form.incident_type.value,
             # Free text is tokenised for declared and recognised values; if recognition
             # fails, RecognitionFailed (422) rolls back the whole claim (ADR-031).
-            location=tokenise_free_text(session, tokenizer, form.location, known),
-            description=tokenise_free_text(session, tokenizer, form.description, known),
+            location=tokenise_free_text(
+                session,
+                tokenizer,
+                form.location,
+                known,
+                max_length=_LOCATION_MAX,
+                stage="claim.location",
+            ),
+            description=tokenise_free_text(
+                session, tokenizer, form.description, known, stage="claim.description"
+            ),
             vehicle_reg=tokens["vehicle.plate"],
             vin=tokens["vehicle.vin"],
             estimate_paise=rupees_to_paise(form.estimate_amount),

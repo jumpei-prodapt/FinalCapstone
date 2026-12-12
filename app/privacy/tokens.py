@@ -37,6 +37,15 @@ CLASS_PREFIX = {
     "health.diagnosis": "health",
 }
 _TOKEN_CHARS = 20
+_CLASS_OF_PREFIX = {prefix: data_class for data_class, prefix in CLASS_PREFIX.items()}
+
+
+def class_of_token(token: str) -> str:
+    """The data class a token stands for, read from its prefix ("tok_pan_..." -> PAN)."""
+    parts = token.split("_")
+    if len(parts) != 3 or parts[0] != "tok" or parts[1] not in _CLASS_OF_PREFIX:
+        raise ValueError("not a token")
+    return _CLASS_OF_PREFIX[parts[1]]
 
 
 def normalise(data_class: str, value: str) -> str:
