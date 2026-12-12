@@ -45,7 +45,9 @@ FP_A = "a" * 64
 FP_B = "b" * 64
 
 
-def _claim(claim_id: str) -> Claim:
+def _claim(claim_id: str, plate: str | None = None) -> Claim:
+    """A claim; each claim id gets its own plate token unless one is given, because one
+    policy, plate and incident date is one incident (uq_claim_incident)."""
     return Claim(
         claim_id=claim_id,
         policy_number="tok_pol_aaaaaaaaaaaaaaaaaaaa",
@@ -54,7 +56,7 @@ def _claim(claim_id: str) -> Claim:
         incident_type="collision",
         location="tok_addr_aaaaaaaaaaaaaaaaaaaa",
         description="Rear-ended at a signal",
-        vehicle_reg="tok_plate_aaaaaaaaaaaaaaaaaaaa",
+        vehicle_reg=plate or f"tok_plate_{claim_id[3:].zfill(20)}",
         vin="tok_vin_aaaaaaaaaaaaaaaaaaaa",
         estimate_paise=18_000_000,
         status=ClaimStatus.RECEIVED,
@@ -221,6 +223,24 @@ def test_same_content_on_another_claim_is_kept(db: Database, base: dict[str, obj
 
 def test_document_needs_a_known_claim(db: Database, base: dict[str, object]) -> None:
     _refused(db, lambda s: s.add(_document("CL-99999", FP_B)))
+
+
+def test_one_claim_per_incident(db: Database, base: dict[str, object]) -> None:
+    """ADR-027 held by the database: the same policy, plate and incident date twice is
+    refused; another date, or another plate, is another incident."""
+    plate = "tok_plate_00000000000000030418"  # CL-30418's, from _claim
+    _refused(db, lambda s: s.add(_claim("CL-30500", plate=plate)))
+    _accepted(db, lambda s: s.add(_claim("CL-30501")))
+    other_day = _claim("CL-30502", plate=plate)
+    other_day.incident_date = date(2026, 11, 20)
+    _accepted(db, lambda s: s.add(other_day))
+
+
+def test_a_long_tokenised_location_fits(db: Database, base: dict[str, object]) -> None:
+    """A 200-character location whose values became tokens is longer than 200."""
+    claim = _claim("CL-30503")
+    claim.location = "near tok_addr_aaaaaaaaaaaaaaaaaaaa " * 12
+    _accepted(db, lambda s: s.add(claim))
 
 
 def test_a_document_waiting_for_review_has_no_claim(db: Database, base: dict[str, object]) -> None:

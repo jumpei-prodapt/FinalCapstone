@@ -102,3 +102,31 @@ def test_the_threshold_separates_reused_from_different_fixture_photos() -> None:
     assert close, "the fixtures hold re-used photos"
     assert all({a.split("/")[0], b.split("/")[0]} <= REUSE_CLAIMS for a, b, _ in close)
     assert min(d for _, _, d in far) > 3 * photos.SAME_PICTURE_MAX_DISTANCE
+
+
+def test_a_pasted_note_with_header_like_lines_stays_text() -> None:
+    """Review F16: "Policy:" and "Date:" lines are content, not mail headers."""
+    note = b"Policy: P-1\nVehicle: V-2\nDate: 01/12/2026\n\nLoss details here"
+    for content_type in ("text/plain", "application/octet-stream", None):
+        text = readers.read(IntakeKind.EMAIL, note, content_type).pages[0].text or ""
+        assert text.startswith("Policy: P-1") and "01/12/2026" in text
+
+
+def test_an_eml_sent_as_octet_stream_is_still_decoded() -> None:
+    raw = documents.eml("Accident", "The rear bumper is damaged.", "a@b.example")
+    text = readers.read(IntakeKind.EMAIL, raw, "application/octet-stream").pages[0].text
+    assert text is not None and "rear bumper" in text and "a@b.example" not in text
+
+
+def test_a_text_layer_of_digits_only_is_kept() -> None:
+    """Review F17: a page saying only the date has text; it is not sent to OCR."""
+    page = readers.read(IntakeKind.DOCUMENT, documents.pdf_with_text(["01/12/2026"])).pages[0]
+    assert (page.ocr_status, page.text) == (OcrStatus.DONE, "01/12/2026")
+
+
+def test_html_mail_keeps_visible_text_only() -> None:
+    assert readers._strip_html("<style>p{color:red}</style><p>Rear bumper</p>") == "Rear bumper"
+
+
+def test_upper_case_word_dates_are_found() -> None:
+    assert date(2026, 12, 1) in linking.dates_in("DATE OF LOSS: 1ST OF DECEMBER 2026")
