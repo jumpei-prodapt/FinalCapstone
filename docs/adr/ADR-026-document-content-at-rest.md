@@ -3,15 +3,16 @@ id: ADR-026
 title: Document content at rest - tokenised page text, keyed-MAC fingerprints, originals encrypted behind an opaque reference
 importance: high
 criteria: [red_line_control, hard_to_reverse]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: owner in chat on 2026-12-12 (option A), confirmed in the schema-m1 session
 date: 2026-12-12
 sources:
   - PLAN.md section 2.1 (originals stored encrypted in zone A; only tokenised data leaves it)
   - docs/adr/ADR-002-deterministic-tokens.md, docs/adr/ADR-016-idempotency-keys.md
   - app/privacy/tokens.py (Tokenizer.mac, "an unkeyed hash of personal data is guessable")
   - app/models.py (Document, DocumentPage, ExtractedFact)
-revisit_when: The human chooses the storage option, or the production store (Azure) is designed
+revisit_when: The production store (Azure Blob Storage) is designed, or document volume makes the database too large
 ---
 
 ## Context
@@ -42,11 +43,14 @@ lives and with which key. The schema works with every option below.
 
 ## Decision
 
-Proposed, waiting for the human. Recommendation: A, with a separate document key from the
-settings (Key Vault in production, ADR-019), in production replaced by Azure Blob Storage
-with a customer-managed key behind the same `storage_ref`.
+Option A, approved by the owner. A document's original is stored encrypted in a dedicated
+table in the same database, written in the same transaction as the document row. It is
+encrypted with a document key that is separate from the vault key and read from the
+settings (Key Vault in production, ADR-019). In production the same `storage_ref` is backed
+by Azure Blob Storage with a customer-managed key instead.
 
 ## Consequences
 
-Until decided, intake can store `storage_ref` but not the original itself. Any option keeps
+The originals table and the document-key setting (`app/config.py`) are built with the wave 1
+intake implementation (I2). Any option keeps
 `storage_ref` opaque: it never contains content, a name or a plate.
