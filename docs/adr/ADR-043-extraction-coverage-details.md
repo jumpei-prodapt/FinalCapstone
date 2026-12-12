@@ -36,18 +36,31 @@ facts, which documents an unclear condition asks for, and how search ranks.
 
 ## Decision
 
-As chosen above, and also: a fact needs a field code (`[a-z][a-z0-9_]*`), a value of at
-most 500 characters and a page that is a text page of its document, otherwise it is
-dropped. A rationale is stored with its result (`coverage_results.rationale`), so the
-stored assessment reads the same as the run. Evidence may be any existing page of a
-document attached to the claim, a photo included. An incident type without a catalogue
-gets the general conditions (period, licence) all unclear, without a model call.
-Search answers 202 `held` when the query cannot be embedded. PostgreSQL ranks chunks by
-pgvector's cosine distance (`<=>`), SQLite by brute force; there is no vector index yet.
-Each run, hold and search writes an audit event with codes only.
+As chosen above, and also:
+
+- A fact needs a field code (`[a-z][a-z0-9_]{0,63}`), a value of at most 500 characters
+  (a JSON boolean is kept as `true` or `false`) and a page that is a text page of its
+  document, otherwise it is dropped.
+- The write of a completed extraction run takes the claim's lock (`claims.lock_claim`,
+  as payments do), so runs on one claim are written one at a time.
+- A rationale is stored with its result (`coverage_results.rationale`), so the stored
+  assessment reads the same as the run. It is not shown when the system changed the
+  model's answer (a met or not_met downgraded to unclear), when it is empty or over 1,000
+  characters, or when, read as a person sees it and in any case, it says reject, deny,
+  denial, decline, repudiate or refuse in any form.
+- Evidence may be any existing page of a document attached to the claim, a photo
+  included. Evidence of the wrong type (a page given as text) fails the reply's schema and
+  holds the whole run (`llm_output_invalid`): fail closed, rather than guess.
+- An incident type without a catalogue gets the general conditions (period, licence) all
+  unclear, without a model call; its assessment records `none` as model and prompt version.
+- Search answers 202 `held` when the query cannot be embedded. PostgreSQL ranks chunks by
+  pgvector's cosine distance (`<=>`), SQLite by brute force, ties by chunk id; there is no
+  vector index yet.
+- Loading a wording takes a PostgreSQL advisory lock per product before its overlap check.
+- Every run, hold and search writes an audit event with codes only: `extraction.*`,
+  `coverage.*` and `search.*` (`completed` or `held`; denials `<stage>.run`).
 
 ## Consequences
 
 - A single false positive in one document holds the whole claim's extraction (W42).
-- Two runs at the same moment can try to index the same page; the second insert fails
-  on `uq_chunk_position` and that run returns 500 (W42).
+- Concurrent runs on one claim wait for each other at the write, not during model calls.
