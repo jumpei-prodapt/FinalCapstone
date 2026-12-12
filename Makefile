@@ -12,6 +12,7 @@ RUN := $(UV) run --frozen
 RANGE ?= HEAD~1..HEAD
 
 .PHONY: help setup lint typecheck test check check-pg harness-selftest \
+        adr-check adr-index adr-review \
         gate-functional security-core secrets-scan gate-security gate-ai \
         check-protected db-up db-down sim load
 
@@ -19,6 +20,8 @@ help:
 	@echo "Dev loop:  make check        lint, types, harness self-test, tests on SQLite (task done = green)"
 	@echo "           make check-pg     the same tests plus Postgres-only ones (needs TEST_DATABASE_URL)"
 	@echo "CI gates:  make gate-functional | gate-security | gate-ai"
+	@echo "Decisions: make adr-review   agent decisions waiting for a human skim"
+	@echo "           make adr-index    regenerate the index in docs/adr/README.md"
 	@echo "Other:     make check-protected RANGE=a..b | db-up | db-down | sim | load"
 
 setup:
@@ -34,10 +37,20 @@ typecheck:
 harness-selftest:
 	$(RUN) pytest tests/harness
 
+# Decision records: header rules and who may decide (harness/adr.py, AGENTS.md "Decisions").
+adr-check:
+	$(RUN) python -m harness.adr --check
+
+adr-index:
+	$(RUN) python -m harness.adr --write-index
+
+adr-review:
+	$(RUN) python -m harness.adr --review
+
 test:
 	$(RUN) pytest -m "not postgres"
 
-check: lint typecheck harness-selftest test
+check: lint typecheck harness-selftest adr-check test
 
 check-pg:
 	@test -n "$${TEST_DATABASE_URL:-}" || { echo "check-pg: TEST_DATABASE_URL is not set (start Postgres with make db-up)"; exit 1; }
@@ -45,7 +58,7 @@ check-pg:
 
 # --- CI gates (each also runs in CI as its own job; promotion needs all of them) ---
 
-gate-functional: lint typecheck harness-selftest
+gate-functional: lint typecheck harness-selftest adr-check
 	@test -n "$${TEST_DATABASE_URL:-}" || { echo "gate-functional: TEST_DATABASE_URL is not set"; exit 1; }
 	$(RUN) pytest --require-gate=functional
 
@@ -66,6 +79,7 @@ gate-ai:
 
 check-protected:
 	$(RUN) python -m harness.protected --range "$(RANGE)"
+	$(RUN) python -m harness.adr --range "$(RANGE)"
 
 # --- Local services ---
 

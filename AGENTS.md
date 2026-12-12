@@ -38,6 +38,7 @@ models, features outside `PLAN.md` section 4.
 |---|---|
 | `make setup` | install dependencies (uv, Python 3.13) |
 | `make check` | the dev loop: lint, types, harness self-test, tests on SQLite. **A code task is done only when this is green.** |
+| `make adr-review` | agent decisions a human has not skimmed yet |
 | `make check-pg` | the same tests plus Postgres-only ones (`make db-up`, `TEST_DATABASE_URL`) |
 | `make gate-functional`, `make gate-security`, `make gate-ai` | the CI gates |
 
@@ -54,6 +55,25 @@ Implementation tasks do not edit these. If a test looks wrong, stop and report i
 reason; the human decides. A commit that changes a protected path must include a line
 `Spec-Change: <reason>`; CI fails otherwise. You may add tests under `tests/unit/` and
 `tests/integration/`.
+
+## Decisions (ADR)
+
+One file per decision: `docs/adr/ADR-NNN-<slug>.md`, started from `docs/adr/TEMPLATE.md`.
+`harness/adr.py` checks the header and who decided (`make check`); its criteria decide
+importance and only a human changes them.
+
+1. When a task needs a decision that is not recorded yet, write the ADR as `proposed`.
+2. Apply the criteria. If any applies, or you are unsure, importance is `high`. You may
+   raise importance; you never lower it.
+3. Low: research it, decide it (`decided_by: ai`, `reviewed: false`) and carry on.
+4. High: research it, write the options and your recommendation, then stop and ask the
+   human. Record the answer (`decided_by: human`, `approved_in`). Write the commit line
+   `Decision-Approved: ADR-NNN` only after the human approved that decision in chat; changing
+   or removing an accepted high decision needs the same line.
+5. Sources are links with the date checked, or commands anyone can re-run. A fact a machine
+   can check (versions, wheels, package metadata) is checked by running it, not by reading.
+6. The human skims agent decisions with `make adr-review`; set `reviewed: true` when told.
+   After changing a header, run `make adr-index` (the index in `docs/adr/README.md` is generated).
 
 ## Coding rules
 
@@ -73,6 +93,6 @@ reason; the human decides. A commit that changes a protected path must include a
 
 1. The task's acceptance tests and `make check` pass.
 2. No protected path changed, unless the task is a declared spec change.
-3. New decisions noted in `docs/adr/` (a draft is fine); weak spots in `docs/weaknesses.md`.
+3. New decisions recorded in `docs/adr/` as in Decisions above; weak spots in `docs/weaknesses.md`.
 4. Your report says what changed, what was not done, and what you assumed.
    Do not report a number you did not measure.
