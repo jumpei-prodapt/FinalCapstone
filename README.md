@@ -2,7 +2,8 @@
 
 ## Data
 
-The datasets are not in git (`/data/` is ignored) and must not go into the submission zip.
+The datasets are not in git (`/data/` is ignored) and must not go into the submission zip (the few
+modified, attributed photos in `tests/fixtures/synthetic/` are the exception, ADR-030).
 Download them as below. Licences were checked on the source pages on 2026-12-12.
 
 | Dataset | Source and attribution | Licence | Put it at |
