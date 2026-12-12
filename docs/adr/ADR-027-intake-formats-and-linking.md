@@ -4,7 +4,8 @@ title: Non-JSON formats arrive as one multipart upload with a stated kind and ar
 importance: high
 criteria: [spec_change]
 decided_by: human
-status: proposed
+status: accepted
+approved_in: Owner in chat with the PM session on 2026-12-12 ("推奨どおりで承認", option 2); confirmed by the owner in this session the same day
 date: 2026-12-12
 sources:
   - The assignment PDF, Requirement 1 (multi-format intake, "the same claim submitted twice must not create two claims") and Operational Resilience (OCR unavailable means documents queued, claims pending, not failed); kept locally, read 2026-12-12
@@ -77,3 +78,8 @@ the claim; there is no endpoint yet to link a waiting document (docs/weaknesses.
 report without a policy number, or with a date in another form, also waits. Existing tests
 that file a second claim for the same car on another date keep passing, because the date
 differs.
+
+Follow-up decided with the approval (2026-12-12): in wave 1 the intake implementation (I2)
+adds an acceptance test that links a scan sent without a claim id by its OCR text, and CI
+installs Tesseract (a .github change, so a Spec-Change). An API for a person to open a claim
+from, or link, a waiting document is P1.

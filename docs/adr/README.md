@@ -29,6 +29,6 @@ The table below is generated (`make adr-index`).
 | [ADR-020](ADR-020-leak-test-canaries.md) | Leak-test canaries cover every sensitive data class; PAN is synthetic, Aadhaar is a UIDAI test UID | high | human | accepted |
 | [ADR-021](ADR-021-branch-per-task-pull-requests.md) | One task, one branch, one pull request; only the owner merges, with a merge commit | high | human | accepted |
 | [ADR-022](ADR-022-gates-run-tests-before-failing.md) | A gate runs every collected test first and fails at the end when required tests are missing | high | human | accepted |
-| [ADR-027](ADR-027-intake-formats-and-linking.md) | Non-JSON formats arrive as one multipart upload with a stated kind and are linked to a claim by claim id or by content; a document never opens a claim | high | human | proposed |
-| [ADR-028](ADR-028-free-text-recogniser-scope.md) | Free text is tokenised for every required data class in every channel before it is stored or returned, tested with no declaring field | high | human | proposed |
+| [ADR-027](ADR-027-intake-formats-and-linking.md) | Non-JSON formats arrive as one multipart upload with a stated kind and are linked to a claim by claim id or by content; a document never opens a claim | high | human | accepted |
+| [ADR-028](ADR-028-free-text-recogniser-scope.md) | Free text is tokenised for every required data class in every channel before it is stored or returned, tested with no declaring field | high | human | accepted |
 <!-- adr-index:end -->

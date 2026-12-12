@@ -4,7 +4,8 @@ title: Free text is tokenised for every required data class in every channel bef
 importance: high
 criteria: [red_line_control]
 decided_by: human
-status: proposed
+status: accepted
+approved_in: Owner in chat with the PM session on 2026-12-12 ("推奨どおりで承認", option 1); confirmed by the owner in this session the same day
 date: 2026-12-12
 sources:
   - The assignment PDF, Data Protection and Access Control (data classes; masking validated at every sink; zero leaks); kept locally, read 2026-12-12
@@ -58,3 +59,8 @@ leak-rate metric in PLAN.md 7.2) before any claim about it is made. In-house OCR
 not exercised yet (no OCR engine in the test loop); the PDF text layer stands in for OCR
 output. Prompts and vectors do not exist yet: they are built from the stored tokenised text,
 and LEAK-LLM-PROMPT and LEAK-VECTOR must feed the same texts (tests/support/free_text.py).
+
+Follow-up decided with the approval (2026-12-12): for values without a fixed format (names,
+addresses, diagnoses, engine numbers) the recogniser implementation (I1) masks when in
+doubt, preferring over-masking to a miss. I1 also defines "recognition failed" and adds the
+fail-closed test.
