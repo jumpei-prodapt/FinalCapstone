@@ -69,6 +69,12 @@ jobs:
 
   security:
     runs-on: ubuntu-latest
+    # The secrets scan lists a pull request's commits through the API; without this it gets
+    # 403 and the leakage and access tests after it never run. Job permissions replace the
+    # workflow's, so contents: read is repeated.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
