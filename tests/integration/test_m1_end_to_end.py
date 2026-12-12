@@ -224,7 +224,7 @@ def test_m1_q1_and_q5_on_one_claim_without_a_leak(
         "document.received",
         "extraction.completed",
         "coverage.completed",
-        "claim.searched",
+        "search.completed",
         "payment.requested",
     ):
         assert step in actions, f"{step} is audited on {claim_id}"

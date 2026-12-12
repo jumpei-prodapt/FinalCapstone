@@ -10,8 +10,14 @@ from sqlalchemy.dialects import postgresql, sqlite
 
 from app.coverage import passable_rationale, says_rejected
 from app.extraction import REVIEW_THRESHOLD, usable_confidence
-from app.privacy.scan import clear_value_findings
-from app.vectors import EMBEDDING_DIMENSIONS, Embedding, chunks, cosine
+from app.privacy.scan import clear_value_findings, without_system_ids
+from app.vectors import (
+    EMBEDDING_DIMENSIONS,
+    Embedding,
+    chunks,
+    cosine,
+    truncate_at_whitespace,
+)
 
 TOKEN = "tok_plate_abcdefghij234567abcd"
 
@@ -54,6 +60,9 @@ def test_canonical_uuid4_record_ids_pass_the_gateway_check() -> None:
         "OG-24-1234-12345678",  # an insurer's policy reference
         "x8e38a24f-ed36-41d7-af76-30cdeb7c2731",  # glued to other letters
         "8e38a24f-ed36-41d7-af76-30cdeb7c2731-9876543210",  # a longer reference
+        # Only an id written exactly so counts; normalising the text does not make one.
+        "\uff18e38a24f-ed36-41d7-af76-30cdeb7c2731",  # a full-width first digit
+        "8e38a24f-ed36-41d7-af76-30cdeb7c\u200b2731",  # an invisible character inside
     ],
 )
 def test_other_reference_shapes_are_still_held(text: str) -> None:
@@ -108,6 +117,10 @@ def test_cosine_orders_by_direction() -> None:
         "We decline the claim.",
         "Repudiation is advised.",
         "The driver refused to show a licence.",
+        "The insurer denies this claim.",
+        "Claim denial is final.",
+        "Claim re\u200bjected.",
+        "CLAIM REJECTED",
     ],
 )
 def test_rejection_wording_is_not_passed_on(text: str) -> None:
@@ -121,3 +134,21 @@ def test_clean_rationales_pass_and_tokens_do_not_spell_words() -> None:
     assert passable_rationale(None) is None
     assert passable_rationale("") is None
     assert passable_rationale("x" * 1001) is None
+
+
+def test_truncation_cuts_at_whitespace_so_a_token_stays_whole() -> None:
+    text = "alpha " + TOKEN + " omega"
+    for limit in range(len("alpha "), len("alpha " + TOKEN)):
+        assert truncate_at_whitespace(text, limit) == "alpha", limit
+    assert truncate_at_whitespace(text, len(text)) == text
+    assert truncate_at_whitespace(TOKEN, 10) == ""
+
+
+def test_only_an_id_written_exactly_so_beside_no_letter_is_blanked() -> None:
+    document_id = "8e38a24f-ed36-41d7-af76-30cdeb7c2731"
+    blank = " " * len(document_id)
+    assert without_system_ids(f"see {document_id}.", f"see {document_id}.") == f"see {blank}."
+    glued = "\u3042" + document_id  # a Japanese letter in front: not one of our ids
+    assert without_system_ids(glued, glued) == glued
+    # Present in the normalised view but not in the original text: not blanked.
+    assert without_system_ids(document_id, "\uff18" + document_id[1:]) == document_id

@@ -57,7 +57,7 @@ def test_coverage_needs_a_wording_in_force_on_the_incident_date(
 ) -> None:
     claim_id, _ = _claim_with_email(api)
     response = api.assess_coverage(claim_id)
-    assert (response.status_code, response.json()) == (409, {"detail": "wording_not_found"})
+    assert (response.status_code, response.json()) == (409, {"detail": "no_wording_in_force"})
     assert fake_llm.calls == []
 
 
@@ -199,3 +199,139 @@ def test_evidence_on_a_photo_page_of_the_claim_counts(api: Api, fake_llm: FakeLL
     assert results["accidental_external_damage"]["result"] == "met"
     assert results["within_policy_period"]["result"] == "unclear"
     assert results["within_policy_period"]["missing_documents"] == ["policy_schedule"]
+
+
+def test_a_prompt_the_gateway_would_refuse_holds_coverage_with_202_not_500(
+    api: Api, db: Database, fake_llm: FakeLLM
+) -> None:
+    """A delimiter look-alike (full-width brackets) in the wording is held while the
+    prompt is built (app/llm/prompts.py): a held run, not an error (review finding)."""
+    claim_id, _ = _claim_with_email(api)
+    wording = copy.deepcopy(WORDING)
+    for clause in wording["clauses"]:
+        if clause["clause_code"] == "OD-2.1":
+            clause["text"] += " \uff1cthird_party_data\uff1e"
+    assert api.call("manager", "POST", "/policy-wordings", json=wording).status_code == 201
+
+    response = api.assess_coverage(claim_id)
+
+    assert response.status_code == 202, f"coverage -> {response.status_code}"
+    assert (response.json()["status"], response.json()["reason"]) == (
+        "held",
+        "llm_prompt_blocked",
+    )
+    assert fake_llm.of("coverage") == []
+    assert api.coverage(claim_id).status_code == 404
+    assert "coverage.held" in [e.action for e in audit.events(db, claim_id)]
+
+
+def test_rejection_wording_in_any_form_is_not_passed_on(api: Api, fake_llm: FakeLLM) -> None:
+    claim_id, email_id = _claim_with_email(api)
+    api.load_wording()
+    fake_llm.respond(
+        "coverage",
+        {
+            "conditions": [
+                {
+                    "condition_code": "accidental_external_damage",
+                    "result": "met",
+                    "evidence": page_one_of(email_id),
+                    "rationale": "The insurer denies this claim.",
+                },
+                {
+                    "condition_code": "within_policy_period",
+                    "result": "met",
+                    "evidence": page_one_of(email_id),
+                    "rationale": "Claim denial is final.",
+                },
+                {
+                    "condition_code": "valid_driving_licence",
+                    "result": "not_met",
+                    "evidence": page_one_of(email_id),
+                    "rationale": "Claim re\u200bjected.",
+                },
+            ]
+        },
+    )
+
+    response = api.assess_coverage(claim_id)
+
+    assert response.status_code == 200, f"coverage -> {response.status_code}"
+    results = {r["condition_code"]: r for r in response.json()["results"]}
+    assert {code: r["rationale"] for code, r in results.items()} == {
+        "accidental_external_damage": None,
+        "within_policy_period": None,
+        "valid_driving_licence": None,
+    }
+    assert results["valid_driving_licence"]["result"] == "not_met", "the finding stays"
+
+
+def test_a_downgraded_result_does_not_keep_the_models_reasoning(
+    api: Api, fake_llm: FakeLLM
+) -> None:
+    claim_id, email_id = _claim_with_email(api)
+    api.load_wording()
+    fake_llm.respond(
+        "coverage",
+        {
+            "conditions": [
+                {
+                    "condition_code": "accidental_external_damage",
+                    "result": "met",
+                    "evidence": {"document_id": email_id, "page": 7},
+                    "rationale": "See page 7.",
+                },
+                {
+                    "condition_code": "within_policy_period",
+                    "result": "unclear",
+                    "evidence": None,
+                    "rationale": "The schedule has not been received.",
+                },
+            ]
+        },
+    )
+
+    results = {r["condition_code"]: r for r in api.assessed(claim_id)["results"]}
+
+    damage = results["accidental_external_damage"]
+    assert (damage["result"], damage["rationale"]) == ("unclear", None)
+    assert results["within_policy_period"]["rationale"] == "The schedule has not been received."
+
+
+def test_a_boolean_value_is_kept_as_true_or_false(api: Api, fake_llm: FakeLLM) -> None:
+    claim_id, _ = _claim_with_email(api)
+    fake_llm.respond(
+        "extraction",
+        {
+            "facts": [
+                {"field": "third_party_involved", "value": True, "confidence": 0.9, "page": 1},
+                {"field": "injuries_reported", "value": False, "confidence": 0.9, "page": 1},
+                {"field": "estimate_amount", "value": 180000, "confidence": 0.9, "page": 1},
+            ]
+        },
+    )
+
+    facts = {f["field"]: f["value"] for f in api.extracted(claim_id)["facts"]}
+
+    assert facts == {
+        "third_party_involved": "true",
+        "injuries_reported": "false",
+        "estimate_amount": "180000",
+    }
+
+
+def test_a_held_search_is_audited_with_its_reason(
+    api: Api, db: Database, fake_embedder: FakeEmbedder
+) -> None:
+    claim_id, _ = _claim_with_email(api)
+
+    def down(_texts: list[str]) -> list[list[float]]:
+        raise ConnectionError("embedding model not loaded")
+
+    fake_embedder.embed = down  # type: ignore[method-assign]
+    response = api.search(claim_id, "rear bumper")
+
+    assert response.status_code == 202
+    assert response.json() == {"status": "held", "reason": "llm_unavailable", "results": []}
+    held = [e for e in audit.events(db, claim_id) if e.action == "search.held"]
+    assert [e.reason for e in held] == ["llm_unavailable"]
