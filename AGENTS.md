@@ -36,7 +36,7 @@ models, features outside `PLAN.md` section 4.
 
 | Command | Use |
 |---|---|
-| `make setup` | install dependencies (uv, Python 3.12) |
+| `make setup` | install dependencies (uv, Python 3.13) |
 | `make check` | the dev loop: lint, types, harness self-test, tests on SQLite. **A code task is done only when this is green.** |
 | `make check-pg` | the same tests plus Postgres-only ones (`make db-up`, `TEST_DATABASE_URL`) |
 | `make gate-functional`, `make gate-security`, `make gate-ai` | the CI gates |
@@ -57,7 +57,7 @@ reason; the human decides. A commit that changes a protected path must include a
 
 ## Coding rules
 
-- Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0. Money is `Decimal` in INR, never float.
+- Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.0. Money is `Decimal` in INR, never float.
 - Schemas and enums live in code (`app/domain.py`, `app/models.py`): the single source of truth.
 - Logging: only `app.observability.log_event("constant.event.name", field=value)`. It keeps
   allow-listed fields. No request bodies, exception text or tracebacks in logs or error

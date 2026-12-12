@@ -15,7 +15,7 @@ v2 で反映したもの：Codex のレビュー（[PLAN_REVIEW.ja.md](PLAN_REVI
 | 発表日 | 未確定（月か火に共有される）。日本人組は水・木か木の見込み。**最悪の水曜発表に合わせ、火曜の夜に提出できる zip とリハーサルまで終える**。木曜発表なら、水曜は改善と再検証だけに使う |
 | 作業できる日 | 土（朝から、ほぼ丸1日）、日、月（午前は授業。PSI の講義と FDE の通し演習）、火、水（木曜発表の場合のみ） |
 | 提出物 | コード一式の zip と発表資料。自分の発表より前に Teams で提出 |
-| 手元の環境 | Docker 29、uv、Node 24、gh、git あり。**Tesseract は未導入**。Python は 3.15 で新しすぎるため **uv で 3.12 に固定**する |
+| 手元の環境 | Docker 29、uv、Node 24、gh、git あり。**Tesseract は未導入**。Python は **uv で 3.13 に固定**する（3.15 は新しすぎ、3.14 は OCR の第2候補 PaddleOCR が未対応。ADR-018） |
 | リポジトリ | ローカルに作成済み（first commit）。`origin` は GitHub に設定済みだが、**公開範囲は未確認**（Private であることを自分で確認する） |
 | LLM | **OpenAI API**（2026-12-12 決定）。予算や回数の上限は実質なし。API のレート上限は要確認 |
 | データ | Mendeley は取得済み（`data/insurance_claims/insurance_claims.csv`）。Kaggle と Roboflow は未取得 |
@@ -125,7 +125,7 @@ v2 で反映したもの：Codex のレビュー（[PLAN_REVIEW.ja.md](PLAN_REVI
 
 | 領域 | 推奨 | 主な理由 | 代替案 |
 |---|---|---|---|
-| 言語・API | Python 3.12 + FastAPI + Pydantic | OCR・画像・個人情報検出のライブラリが揃う。入力検証を型で書ける | TypeScript |
+| 言語・API | Python 3.13 + FastAPI + Pydantic | OCR・画像・個人情報検出のライブラリが揃う。入力検証を型で書ける | TypeScript |
 | DB | PostgreSQL 16 + pgvector（Docker） | 請求、監査ログ、ベクトル、ジョブキューを1つにまとめ、守るべき保存先を減らす | SQLite、Qdrant |
 | キュー | Postgres のジョブテーブル（SKIP LOCKED ＋リース・再試行・隔離）＋ワーカー | 受付と同じトランザクションで積めるので取りこぼしがない。部品が少ない | Redis+Celery、本番は Kafka/SQS |
 | LLM | OpenAI API ＋自前のゲートウェイ。上位モデル（補償判定・要約）と小型モデル（抽出・分類・対話）を使い分け、どれをどこに使うかは評価セットで測って決める | JSON スキーマによる構造化出力、関数呼び出し、画像入力が使える。入出力の検査、リトライ、遮断、トークン計測をゲートウェイに集約 | 本番は Azure OpenAI をインドのリージョンに閉域でつなぐ想定（DPDP のデータ所在。リージョンとモデルの対応は要確認。リージョンを選ぶだけで法令に適合するとは言わない） |
@@ -177,7 +177,7 @@ v2 で反映したもの：Codex のレビュー（[PLAN_REVIEW.ja.md](PLAN_REVI
 進め方は [DEV_APPROACH.ja.md](DEV_APPROACH.ja.md) 第6節の縦切りの順番に従う（v2.1 で、支払いの最小フローを Day 1 から前に出した）
 - [x] `.gitignore` で秘密情報・データ・生ログを除外
 - [ ] リモートが Private か確認する（自分で）
-- [ ] ハーネス（AGENTS.md、Makefile、CI の3関門の骨組み、保護パスの検査）とプロジェクトの骨格。uv で Python 3.12、Docker Compose（Postgres+pgvector）
+- [ ] ハーネス（AGENTS.md、Makefile、CI の3関門の骨組み、保護パスの検査）とプロジェクトの骨格。uv で Python 3.13（当初 3.12、12/12 に移行）、Docker Compose（Postgres+pgvector）
 - [ ] 縦切り0：CL-30418 の JSON 受付 → トークン化（鍵付きハッシュと暗号化した保管庫）→ 支払いフロー（T01〜T06）→ 監査ログ。ログ漏洩テスト（陽性対照付き）。スキーマ（2.5節）と権限表（ロール × 操作 × 上限額の仮定）はここで決める
 - [ ] 縦切り0の独立レビュー → 採った指摘をテストにしてから修正
 - [ ] （並行・自分）Tesseract の導入、Kaggle と Roboflow の取得

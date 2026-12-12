@@ -3,7 +3,7 @@ name = "claims-copilot"
 version = "0.1.0"
 description = "AI-Powered Motor Insurance Claims Copilot (FDE capstone prototype)"
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.115",
     "pydantic>=2.9",
@@ -40,7 +40,7 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "T20"]
@@ -53,7 +53,7 @@ known-first-party = ["app", "harness", "tests"]
 "harness/*.py" = ["T201"]  # command-line tools print their results
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 files = ["app", "harness"]
 
