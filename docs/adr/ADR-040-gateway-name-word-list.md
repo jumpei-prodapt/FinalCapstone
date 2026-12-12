@@ -52,3 +52,8 @@ format, replies and texts to embed). Option 4 is left as a separate task.
   partial view, not recall. The recall number is an upper bound for the reason above.
 - The list is ours to maintain; words that are also English or motor words were left out,
   which lowers recall on such names.
+- After the review of 2026-12-12 (agy), "bharat" (Bharat Stage, Bharat Benz) and "bose"
+  (car audio) were taken out of the list as motor words, which narrows the check for
+  those two names; the owner approved this in chat in the I3 session on 2026-12-13
+  ("承認する"). The list is now 152 given names and 77 surnames.
+  The measurement is unchanged (156 of 160 hard rows, 0 extra holds on 102 texts).
