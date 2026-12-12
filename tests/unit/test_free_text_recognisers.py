@@ -216,3 +216,18 @@ def test_long_adversarial_runs_take_linear_time(text: str) -> None:
     started = time.perf_counter()
     find_spans(text)
     assert time.perf_counter() - started < 3.0
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Vintage 1982 model AB12 restored last year.",
+        "Framework 2024 rules apply to the claim.",
+        "Acme 1234567 Ltd sent the invoice.",
+        "Photos 2024 and 2025 attached.",
+    ],
+)
+def test_a_short_cue_inside_a_longer_word_is_not_a_cue(text: str) -> None:
+    """The cues vin and frame matched at the start of "Vintage" and "Framework", so the
+    words after them were masked as a VIN. The last two guard the other short cues."""
+    assert [s.data_class for s in find_spans(text)] == []

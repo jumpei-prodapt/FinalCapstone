@@ -257,6 +257,63 @@ def test_a_value_split_by_spaces_never_reaches_the_result(
     assert SCANNER.scan(_tokenise(db, tokenizer, text)) == []
 
 
+@pytest.mark.parametrize(
+    "written",
+    [
+        "{a}   {b} {c}",  # wider gaps
+        "{a} / {b} - {c}",
+        "pan card no {la} {lb} {lc}",  # lower case after a cue
+    ],
+)
+def test_a_pan_split_in_other_ways_never_reaches_the_result(
+    db: Database, tokenizer: Tokenizer, written: str
+) -> None:
+    """The second review still found these spellings of a split PAN in clear."""
+    pan = canary("personal.pan")
+    low = pan.lower()
+    text = "Noted: " + written.format(
+        a=pan[:5], b=pan[5:9], c=pan[9:], la=low[:5], lb=low[5:9], lc=low[9:]
+    )
+    assert SCANNER.scan(text), "positive control"
+    assert SCANNER.scan(_tokenise(db, tokenizer, text)) == []
+
+
+def test_a_split_value_does_not_swallow_the_word_after_it(
+    db: Database, tokenizer: Tokenizer
+) -> None:
+    """Joining the next upper-case word made a 17-character VIN of PAN + word."""
+    pan = canary("personal.pan")
+    out = _tokenise(db, tokenizer, f"{pan[:5]} {pan[5:9]} {pan[9:]} CLAIMED")
+    assert out.endswith(" CLAIMED")
+    assert TOKEN.findall(out)[0].startswith("tok_pan_")
+
+
+def test_the_surname_after_a_declared_first_name_is_masked(
+    db: Database, tokenizer: Tokenizer
+) -> None:
+    """Blanking the declared first name hid the surname from the name rule."""
+    first, last = canary("personal.name").split()
+    with db.session() as session:
+        form_token = tokenizer.tokenise(session, "personal.name", first)
+
+    out = _tokenise(db, tokenizer, f"The insured {first} {last} called twice.", {first: form_token})
+
+    assert last not in out
+    assert out.startswith(f"The insured {form_token} tok_name_")
+
+
+def test_a_declared_value_in_another_script_is_masked(db: Database, tokenizer: Tokenizer) -> None:
+    """Declared values were matched on their ASCII letters only, so a name in Devanagari
+    (synthetic here) was never found."""
+    name = "\u0932\u0940\u0932\u093e \u0935\u0930\u094d\u092e\u093e"
+    with db.session() as session:
+        form_token = tokenizer.tokenise(session, "personal.name", name)
+
+    out = _tokenise(db, tokenizer, f"Spoke to {name} today.", {name: form_token})
+
+    assert out == f"Spoke to {form_token} today."
+
+
 def test_a_failed_recognition_leaves_no_vault_rows(
     db: Database, tokenizer: Tokenizer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
