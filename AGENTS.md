@@ -41,7 +41,7 @@ models, features outside `PLAN.md` section 4.
 | `make review-summary` | the pull request body: changed files in review order |
 | `make check` | the dev loop: lint, types, harness self-test, tests on SQLite. **A code task is done only when this is green.** |
 | `make adr-review` | agent decisions a human has not skimmed yet |
-| `make check-pg` | the same tests plus Postgres-only ones (`make db-up`, `TEST_DATABASE_URL`) |
+| `make check-pg` | the same tests on PostgreSQL, plus tests marked `postgres` (none yet) (`make db-up`, `TEST_DATABASE_URL`) |
 | `make gate-functional`, `make gate-security`, `make gate-ai` | the CI gates |
 
 Never skip, xfail or delete a test to get green; a skipped test fails the run anyway.

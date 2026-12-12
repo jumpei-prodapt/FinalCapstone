@@ -19,7 +19,7 @@ BASE ?= origin/main
 
 help:
 	@echo "Dev loop:  make check        lint, types, harness self-test, tests on SQLite (task done = green)"
-	@echo "           make check-pg     the same tests plus Postgres-only ones (needs TEST_DATABASE_URL)"
+	@echo "           make check-pg     the same tests on PostgreSQL, plus postgres-marked ones (none yet)"
 	@echo "CI gates:  make gate-functional | gate-security | gate-ai"
 	@echo "Branches:  make task-start NAME=<slug>   new branch task/<slug> from origin/main"
 	@echo "           make review-summary          pull request body: what to review, in order"
@@ -36,7 +36,7 @@ setup:
 task-start:
 	@test -n "$(NAME)" || { echo "usage: make task-start NAME=<slug>" >&2; exit 2; }
 	git fetch origin main
-	git switch -c "task/$(NAME)" origin/main
+	git switch --no-track -c "task/$(NAME)" origin/main
 
 review-summary:
 	$(RUN) python -m harness.review_summary --base "$(BASE)"

@@ -3,6 +3,8 @@
 1. A skipped (or xfailed) test fails the run. Required checks must run, not be skipped.
 2. --require-gate=<gate> fails the run when any requirement id of that gate in
    harness/required.yaml has no collected test marked @pytest.mark.req("<id>").
+   The collected tests still run first, so a gate that is not complete yet still shows
+   whether the tests that exist pass (ADR-022).
 """
 
 from __future__ import annotations
@@ -40,6 +42,7 @@ class HarnessRules:
     def __init__(self, config: pytest.Config) -> None:
         self.config = config
         self.skipped: list[str] = []
+        self.missing: dict[str, list[str]] = {}
 
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         gates: list[str] = self.config.getoption("--require-gate")
@@ -48,13 +51,8 @@ class HarnessRules:
         found = {
             str(marker.args[0]) for item in session.items for marker in item.iter_markers("req")
         }
-        missing = missing_requirements(gates, found)
-        if missing:
-            lines = [f"{gate}: {', '.join(ids)}" for gate, ids in missing.items()]
-            pytest.exit(
-                "Required tests are missing, so the gate fails:\n  " + "\n  ".join(lines),
-                returncode=1,
-            )
+        # Recorded, not raised: the tests run and the gate fails at the end of the session.
+        self.missing = missing_requirements(gates, found)
 
     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
         if report.skipped:
@@ -62,7 +60,7 @@ class HarnessRules:
 
     @pytest.hookimpl(trylast=True)
     def pytest_sessionfinish(self, session: pytest.Session, exitstatus: int) -> None:
-        if self.skipped and exitstatus == pytest.ExitCode.OK:
+        if (self.skipped or self.missing) and exitstatus == pytest.ExitCode.OK:
             session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
     def pytest_terminal_summary(self, terminalreporter: pytest.TerminalReporter) -> None:
@@ -72,6 +70,12 @@ class HarnessRules:
                 + ", ".join(self.skipped),
                 red=True,
             )
+        if self.missing:
+            terminalreporter.write_line(
+                "harness: Required tests are missing, so the gate fails:", red=True
+            )
+            for gate, ids in self.missing.items():
+                terminalreporter.write_line(f"  {gate}: {', '.join(ids)}", red=True)
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
