@@ -36,6 +36,10 @@ _keys = itertools.count(1)
 WORDING_FILE = (
     Path(__file__).resolve().parents[1] / "fixtures/synthetic/policy/motor_package_2026_1.json"
 )
+# Market rates per repair item (data generator v1): the reference estimates are compared with.
+REPAIR_RATES_FILE = (
+    Path(__file__).resolve().parents[1] / "fixtures/synthetic/reference/market_rates.json"
+)
 
 
 def new_key(prefix: str) -> str:
@@ -201,6 +205,72 @@ class Api:
 
     def search(self, claim_id: str, query: str, user: str = "adj_a") -> httpx.Response:
         return self.call(user, "POST", f"/claims/{claim_id}/search", json={"query": query})
+
+    # --- damage assessment from photos (docs/adr/ADR-047-image-redaction.md) ---
+
+    def assess_damage(self, claim_id: str, user: str = "adj_a") -> httpx.Response:
+        """POST /claims/{id}/damage: 200 completed or 202 held (the response object)."""
+        return self.call(user, "POST", f"/claims/{claim_id}/damage")
+
+    # --- fraud signals (docs/adr/ADR-049-fraud-signals.md) ---
+
+    def load_repair_rates(self, path: Path = REPAIR_RATES_FILE) -> httpx.Response:
+        """PUT /reference/repair-rates as the claims manager: the market rate per repair
+        item that estimates are compared with, amounts as decimal strings."""
+        rates = json.loads(path.read_text("utf-8"))
+        body = {
+            "version": "synthetic-2026-12",
+            "rates": {item: f"{Decimal(amount):.2f}" for item, amount in rates.items()},
+        }
+        return self.call("manager", "PUT", "/reference/repair-rates", json=body)
+
+    def submit_estimate(
+        self, claim_id: str, estimate: dict[str, Any], user: str = "intake"
+    ) -> httpx.Response:
+        """POST /claims/{id}/estimates: a garage's itemised estimate, amounts as decimal
+        strings (the data generator's estimate.json without its claim id)."""
+        body = {
+            "garage_id": estimate["garage_id"],
+            "garage_name": estimate["garage_name"],
+            "currency": estimate["currency"],
+            "items": [
+                {"item": line["item"], "amount": f"{Decimal(line['amount']):.2f}"}
+                for line in estimate["items"]
+            ],
+            "total": f"{Decimal(estimate['total']):.2f}",
+        }
+        return self.call(
+            user,
+            "POST",
+            f"/claims/{claim_id}/estimates",
+            json=body,
+            idempotency_key=new_key("estimate"),
+        )
+
+    def fraud_check(self, claim_id: str, user: str = "adj_a") -> httpx.Response:
+        """POST /claims/{id}/fraud-check: run the LLM-free checks on the claim as it is now."""
+        return self.call(user, "POST", f"/claims/{claim_id}/fraud-check")
+
+    def fraud_signals(self, claim_id: str, user: str = "adj_a") -> list[dict[str, Any]]:
+        """Run the fraud check; it must succeed. The signals, each {signal_id, code,
+        linked_claims}."""
+        response = self.fraud_check(claim_id, user)
+        assert response.status_code == 200, (
+            f"POST /claims/{{id}}/fraud-check -> {response.status_code}, expected 200"
+        )
+        body: dict[str, Any] = response.json()
+        assert body.get("claim_id") == claim_id
+        signals: list[dict[str, Any]] = body["signals"]
+        return signals
+
+    def open_investigation_for(
+        self, claim_id: str, reason_code: str, signal_id: str | None = None
+    ) -> httpx.Response:
+        """POST /claims/{id}/investigations as the investigator, citing a signal or not."""
+        body: dict[str, Any] = {"reason_code": reason_code}
+        if signal_id is not None:
+            body["signal_id"] = signal_id
+        return self.call("investigator", "POST", f"/claims/{claim_id}/investigations", json=body)
 
     def propose(
         self,

@@ -103,3 +103,6 @@ Option 1, and hold. In detail:
   docs/weaknesses.md.
 - Not decided here: the prompt texts, retries and timeouts, the per-stage JSON schemas
   beyond what ADR-034 fixes, and token metering. These are implementation choices.
+- Extended by ADR-046 (owner, 2026-12-13): the gateway and the transport take an optional
+  `images` argument, redacted JPEG photos for the `damage` stage only; text-only calls are
+  unchanged.
