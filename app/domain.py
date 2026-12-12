@@ -115,6 +115,53 @@ class OcrStatus(StrEnum):
     FAILED = "failed"
 
 
+class IntakeKind(StrEnum):
+    """The kind a sender states when uploading (ADR-027). Each maps to one source format:
+    document <-> scan (PDF, JPEG or PNG: text layer or OCR), form <-> json (a further
+    claim form kept as a document of kind claim_form)."""
+
+    EMAIL = "email"
+    TRANSCRIPT = "transcript"
+    DOCUMENT = "document"
+    PHOTO = "photo"
+    FORM = "form"
+
+
+INTAKE_KIND_FORMAT: dict[IntakeKind, SourceFormat] = {
+    IntakeKind.EMAIL: SourceFormat.EMAIL,
+    IntakeKind.TRANSCRIPT: SourceFormat.TRANSCRIPT,
+    IntakeKind.DOCUMENT: SourceFormat.SCAN,
+    IntakeKind.PHOTO: SourceFormat.PHOTO,
+    IntakeKind.FORM: SourceFormat.JSON,
+}
+FORMAT_INTAKE_KIND: dict[SourceFormat, IntakeKind] = {
+    fmt: kind for kind, fmt in INTAKE_KIND_FORMAT.items()
+}
+# What a document is, as far as intake knows without classification. A scan stays OTHER
+# until extraction says whether it is an estimate, an invoice or a police report.
+INTAKE_KIND_DOCUMENT_KIND: dict[IntakeKind, DocumentKind] = {
+    IntakeKind.EMAIL: DocumentKind.EMAIL,
+    IntakeKind.TRANSCRIPT: DocumentKind.CALL_TRANSCRIPT,
+    IntakeKind.DOCUMENT: DocumentKind.OTHER,
+    IntakeKind.PHOTO: DocumentKind.PHOTO,
+    IntakeKind.FORM: DocumentKind.CLAIM_FORM,
+}
+
+
+class DocumentLink(StrEnum):
+    """Whether intake could tie a document to one claim. NEEDS_REVIEW documents belong to
+    no claim until a person links them; a document never opens a claim (ADR-027)."""
+
+    ATTACHED = "attached"
+    NEEDS_REVIEW = "needs_review"
+
+
+class DocumentWarningCode(StrEnum):
+    """Controlled codes only: a warning never carries free text."""
+
+    PHOTO_REUSED = "photo_reused"
+
+
 class ReviewStatus(StrEnum):
     """Human check of an extracted fact. A low-confidence fact waits as PENDING."""
 

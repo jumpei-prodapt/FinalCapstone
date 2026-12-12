@@ -35,6 +35,8 @@ from app.domain import (
     ClauseKind,
     CoverageOutcome,
     DocumentKind,
+    DocumentLink,
+    DocumentWarningCode,
     OcrStatus,
     PaymentStatus,
     ReviewStatus,
@@ -103,6 +105,12 @@ class IdempotencyRecord(Base):
 
 class Claim(Base):
     __tablename__ = "claims"
+    __table_args__ = (
+        # One claim per incident (ADR-027): the same policy, registration and incident date
+        # is the same incident. Intake answers a clash with the existing claim
+        # (app/intake/forms.py), so two forms sent at once cannot both open one.
+        UniqueConstraint("policy_number", "vehicle_reg", "incident_date", name="uq_claim_incident"),
+    )
 
     claim_id: Mapped[str] = mapped_column(String(32), primary_key=True)
     # Bumped as the first write of every change that can move money on the claim: on
@@ -112,7 +120,9 @@ class Claim(Base):
     incident_date: Mapped[date] = mapped_column(Date)
     reported_date: Mapped[date] = mapped_column(Date)
     incident_type: Mapped[str] = mapped_column(String(32))
-    location: Mapped[str] = mapped_column(String(200))
+    # Text, not String(200): the form allows 200 characters, and each value replaced by a
+    # token can grow the stored text past that.
+    location: Mapped[str] = mapped_column(Text)
     description: Mapped[str] = mapped_column(Text)
     vehicle_reg: Mapped[str] = mapped_column(String(64))
     vin: Mapped[str] = mapped_column(String(64))
@@ -257,9 +267,11 @@ class AuditHead(Base):
 
 
 class Document(Base):
-    """One received document, attached to a claim. Two copies of the same content on one
-    claim are refused (duplicate kind 2); the same content on another claim is allowed, so
-    the same photo on a different incident stays two claims and raises a warning."""
+    """One received document. Attached to a claim, or waiting for a person (needs_review,
+    no claim) when intake could not tell which claim it belongs to (ADR-027). Two copies
+    of the same content on one claim are refused (duplicate kind 2); the same content on
+    another claim is allowed, so the same photo on a different incident stays two claims
+    and raises a warning (document_warnings)."""
 
     __tablename__ = "documents"
     __table_args__ = (
@@ -267,22 +279,67 @@ class Document(Base):
         # Target of the composite foreign keys that keep citations inside one claim.
         UniqueConstraint("document_id", "claim_id", name="uq_document_id_claim"),
         Index("ix_documents_fingerprint", "content_fingerprint"),
+        Index("ix_documents_claim", "claim_id"),
         CheckConstraint("page_count >= 1", name="ck_document_page_count"),
         CheckConstraint(
             "(source_format = 'scan') = (ocr_status <> 'not_required')",
             name="ck_document_ocr_only_for_scans",
         ),
+        CheckConstraint(
+            "(link = 'attached') = (claim_id IS NOT NULL)", name="ck_document_link_claim"
+        ),
+        CheckConstraint(
+            "perceptual_hash IS NULL OR source_format = 'photo'",
+            name="ck_document_phash_only_for_photos",
+        ),
     )
 
     document_id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    claim_id: Mapped[str | None] = mapped_column(ForeignKey("claims.claim_id"), nullable=True)
+    link: Mapped[DocumentLink] = mapped_column(_db_enum(DocumentLink, "document_link"))
     kind: Mapped[DocumentKind] = mapped_column(_db_enum(DocumentKind, "document_kind"))
     source_format: Mapped[SourceFormat] = mapped_column(_db_enum(SourceFormat, "source_format"))
     content_fingerprint: Mapped[str] = mapped_column(String(64))  # keyed MAC, hex
+    # 64-bit difference hash of a photo, hex (ADR-035). It cannot be turned back into the
+    # picture; it only says whether two pictures look the same.
+    perceptual_hash: Mapped[str | None] = mapped_column(String(16), nullable=True)
     page_count: Mapped[int] = mapped_column(Integer)
     ocr_status: Mapped[OcrStatus] = mapped_column(_db_enum(OcrStatus, "ocr_status"))
     storage_ref: Mapped[str] = mapped_column(String(128))  # opaque; never content or a name
+    # The upload's file name, tokenised (people type plates and names into file names);
+    # null when it could not be tokenised (fail closed) or none was given.
+    filename_tokenised: Mapped[str | None] = mapped_column(Text, nullable=True)
+    received_by: Mapped[str] = mapped_column(String(64), default="")
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class DocumentOriginal(Base):
+    """The original bytes of a document, encrypted with the document key (not the vault
+    key), written in the same transaction as the document row (ADR-026, option A)."""
+
+    __tablename__ = "document_originals"
+
+    storage_ref: Mapped[str] = mapped_column(String(128), primary_key=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"), unique=True)
+    ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class DocumentWarning(Base):
+    """A finding intake raises about a document, such as a photo already seen on another
+    claim. A code and the other claim's id only, never free text."""
+
+    __tablename__ = "document_warnings"
+    __table_args__ = (
+        UniqueConstraint("document_id", "code", "other_claim_id", name="uq_document_warning"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"))
+    code: Mapped[DocumentWarningCode] = mapped_column(
+        _db_enum(DocumentWarningCode, "document_warning_code")
+    )
+    other_claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class DocumentPage(Base):

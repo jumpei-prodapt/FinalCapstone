@@ -7,28 +7,38 @@ unexpected exception becomes a generic 500 whose text is not logged.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Any
+from typing import Annotated, Any, get_args
 
+from cryptography.fernet import Fernet
 from fastapi import Depends, FastAPI, Header, Path, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from app import audit, claims, investigations, payments, users
 from app.config import Settings
 from app.db import Database
-from app.domain import STAFF_ROLES, Role
+from app.domain import STAFF_ROLES, IntakeKind, Role
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.idempotency import require_key
+from app.intake import documents, forms, multipart
+from app.intake.readers import UnsupportedFile
 from app.models import Base, User
 from app.observability import configure_logging, log_event
 from app.privacy.tokens import Tokenizer
 from app.schemas import (
     CLAIM_ID_PATTERN,
+    DOCUMENT_ID_PATTERN,
     PAYMENT_ID_PATTERN,
+    UPLOAD_FIELD_NAMES,
     ApprovalIn,
     ClaimForm,
     ClaimOut,
+    ClaimSummaryOut,
+    DocumentOut,
+    DocumentSummaryOut,
     ExecutionOut,
     IntakeOut,
     InvestigationIn,
@@ -37,6 +47,7 @@ from app.schemas import (
     PayeeIn,
     PaymentOut,
     PaymentProposalIn,
+    UploadKind,
     input_field_names,
 )
 
@@ -53,6 +64,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="Motor Claims Copilot (prototype)", version="0.1.0")
     app.state.db = db
     app.state.tokenizer = Tokenizer(settings.token_pepper, settings.vault_key)
+    app.state.document_cipher = Fernet(settings.document_key.encode())
 
     _install_error_handling(app)
     _install_routes(app)
@@ -70,6 +82,11 @@ def get_db(request: Request) -> Database:
 def get_tokenizer(request: Request) -> Tokenizer:
     tokenizer: Tokenizer = request.app.state.tokenizer
     return tokenizer
+
+
+def get_document_cipher(request: Request) -> Fernet:
+    cipher: Fernet = request.app.state.document_cipher
+    return cipher
 
 
 def current_user(
@@ -105,22 +122,29 @@ def _require_role(
 DbDep = Annotated[Database, Depends(get_db)]
 TokenizerDep = Annotated[Tokenizer, Depends(get_tokenizer)]
 UserDep = Annotated[User, Depends(current_user)]
+CipherDep = Annotated[Fernet, Depends(get_document_cipher)]
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
 # Path values are validated before any handler runs, so an arbitrary string (a pasted
 # account number, say) never reaches an audit row or a log line.
 ClaimId = Annotated[str, Path(pattern=CLAIM_ID_PATTERN)]
 PaymentId = Annotated[str, Path(pattern=PAYMENT_ID_PATTERN)]
+DocumentId = Annotated[str, Path(pattern=DOCUMENT_ID_PATTERN)]
 
-_SAFE_LOCATIONS = input_field_names() | {
-    "body",
-    "path",
-    "query",
-    "header",
-    "claim_id",
-    "payment_id",
-    "Idempotency-Key",
-    "authorization",
-}
+_SAFE_LOCATIONS = (
+    input_field_names()
+    | UPLOAD_FIELD_NAMES
+    | {
+        "body",
+        "path",
+        "query",
+        "header",
+        "claim_id",
+        "payment_id",
+        "document_id",
+        "Idempotency-Key",
+        "authorization",
+    }
+)
 
 
 # --- routes ---
@@ -133,15 +157,64 @@ def _install_routes(app: FastAPI) -> None:
         response: Response,
         db: DbDep,
         tokenizer: TokenizerDep,
+        cipher: CipherDep,
         user: UserDep,
         idempotency_key: IdempotencyKey = None,
     ) -> IntakeOut:
         _require_role(db, user, INTAKE_ROLES, "claim.submit")
         key = require_key(idempotency_key)
-        claim_id, created = claims.submit(db, tokenizer, form, key, user)
+        claim_id, created, status = forms.submit(db, tokenizer, cipher, form, key, user)
         if not created:
             response.status_code = 200
-        return IntakeOut(claim_id=claim_id, status="received", created=created)
+        return IntakeOut(claim_id=claim_id, status=status, created=created)
+
+    @app.get("/claims", response_model=list[ClaimSummaryOut])
+    def list_claims(db: DbDep, user: UserDep) -> list[ClaimSummaryOut]:
+        _require_role(db, user, STAFF_ROLES, "claim.list")
+        return documents.list_claims(db)
+
+    @app.post("/intake/documents", response_model=DocumentSummaryOut, status_code=201)
+    async def upload_document(
+        request: Request,
+        response: Response,
+        db: DbDep,
+        tokenizer: TokenizerDep,
+        cipher: CipherDep,
+        user: UserDep,
+        idempotency_key: IdempotencyKey = None,
+    ) -> DocumentSummaryOut:
+        """multipart/form-data: kind, file, optional claim_id (ADR-027). The body is read
+        only now, after authentication, the role and the key are checked, and only into
+        memory (ADR-037): no part of an upload is ever written to disk in clear."""
+        await run_in_threadpool(_require_role, db, user, INTAKE_ROLES, "document.upload")
+        key = require_key(idempotency_key)
+        body = await multipart.read_body(request.headers.get("content-length"), request.stream())
+        form = multipart.parse(request.headers.get("content-type"), body)
+        if form.kind not in get_args(UploadKind):
+            raise UnsupportedFile("unknown_kind")
+        item = documents.Upload(
+            IntakeKind(form.kind),
+            form.content,
+            form.filename,
+            _upload_claim_id(form.claim_id),
+            form.content_type,
+        )
+        document_id, created = await run_in_threadpool(
+            documents.upload, db, tokenizer, cipher, item, key, user
+        )
+        if not created:
+            response.status_code = 200
+        return await run_in_threadpool(documents.summary, db, document_id)
+
+    @app.get("/claims/{claim_id}/documents", response_model=list[DocumentSummaryOut])
+    def list_documents(claim_id: ClaimId, db: DbDep, user: UserDep) -> list[DocumentSummaryOut]:
+        _require_role(db, user, STAFF_ROLES, "document.view", claim_id)
+        return documents.list_for_claim(db, claim_id)
+
+    @app.get("/documents/{document_id}", response_model=DocumentOut)
+    def get_document(document_id: DocumentId, db: DbDep, user: UserDep) -> DocumentOut:
+        _require_role(db, user, STAFF_ROLES, "document.view")
+        return documents.view(db, document_id)
 
     @app.get("/claims/{claim_id}", response_model=ClaimOut)
     def get_claim(claim_id: ClaimId, db: DbDep, user: UserDep) -> ClaimOut:
@@ -246,6 +319,17 @@ def _install_error_handling(app: FastAPI) -> None:
             status_code=response.status_code,
         )
         return response
+
+
+def _upload_claim_id(value: str | None) -> str | None:
+    """The optional claim id of an upload: an empty field counts as absent (a form sends
+    one when the box is left blank, review U3); anything else must be a claim id."""
+    value = (value or "").strip()
+    if not value:
+        return None
+    if not re.fullmatch(CLAIM_ID_PATTERN, value):
+        raise UnsupportedFile("invalid_claim_id")
+    return value
 
 
 def _route_template(request: Request) -> str:

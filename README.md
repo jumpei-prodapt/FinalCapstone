@@ -45,3 +45,10 @@ Synthetic data (policy wording, claims, documents, photos with plates, fraud cas
 from `uv run python -m scripts.datagen` ([scripts/datagen](scripts/datagen/README.md)). The committed
 copy in `tests/fixtures/synthetic/` includes photos derived from the Roboflow dataset (CC BY 4.0, see
 its `ATTRIBUTION.md`).
+
+The PDF's ground-truth columns `gt_fraud` and `gt_coverage` are not on the claims table: they
+live in the evaluation-only table `eval_claim_labels` (ADR-024), which the application never reads.
+
+Scans without a text layer are read by a local [Tesseract](https://github.com/tesseract-ocr/tesseract)
+(`brew install tesseract`, or `apt-get install tesseract-ocr`); without it, scans are stored and
+wait for OCR (`pending`), and `tests/integration/test_intake_ocr.py` fails with that message.
