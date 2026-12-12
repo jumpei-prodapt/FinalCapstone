@@ -25,6 +25,8 @@ CLASS_PREFIX = {
     "personal.email": "email",
     "personal.address": "addr",
     "personal.licence": "lic",
+    "personal.pan": "pan",
+    "personal.aadhaar": "aadhaar",
     "policy.number": "pol",
     "vehicle.plate": "plate",
     "vehicle.vin": "vin",
@@ -35,6 +37,15 @@ CLASS_PREFIX = {
     "health.diagnosis": "health",
 }
 _TOKEN_CHARS = 20
+_CLASS_OF_PREFIX = {prefix: data_class for data_class, prefix in CLASS_PREFIX.items()}
+
+
+def class_of_token(token: str) -> str:
+    """The data class a token stands for, read from its prefix ("tok_pan_..." -> PAN)."""
+    parts = token.split("_")
+    if len(parts) != 3 or parts[0] != "tok" or parts[1] not in _CLASS_OF_PREFIX:
+        raise ValueError("not a token")
+    return _CLASS_OF_PREFIX[parts[1]]
 
 
 def normalise(data_class: str, value: str) -> str:
@@ -42,7 +53,7 @@ def normalise(data_class: str, value: str) -> str:
     text = value.strip()
     if data_class in {"personal.phone"}:
         return re.sub(r"\D", "", text)[-10:]
-    if data_class in {"financial.account"}:
+    if data_class in {"financial.account", "personal.aadhaar"}:
         return re.sub(r"\D", "", text)
     if data_class in {
         "vehicle.plate",
@@ -50,6 +61,7 @@ def normalise(data_class: str, value: str) -> str:
         "vehicle.engine",
         "financial.ifsc",
         "personal.licence",
+        "personal.pan",
         "policy.number",
     }:
         return re.sub(r"[^0-9A-Za-z]", "", text).upper()

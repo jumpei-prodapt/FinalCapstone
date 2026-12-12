@@ -52,7 +52,7 @@ from app.models import (
     rupees_to_paise,
 )
 from app.observability import log_event
-from app.privacy.text import replace_known_values
+from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
 from app.schemas import ApprovalOut, PayeeChangeOut, PayeeIn, PaymentOut, PaymentProposalIn
 
@@ -257,10 +257,14 @@ def propose(
                     claim_id=claim_id,
                     amount_paise=rupees_to_paise(proposal.amount),
                     currency="INR",
-                    # The claim's own values are masked; detecting other entities in free
-                    # text comes with the slice 1 pseudonymiser (docs/weaknesses.md W1).
-                    reason=replace_known_values(
-                        proposal.reason, known_values(session, tokenizer, claim_id)
+                    # The claim's own values and every recognised value become tokens; if
+                    # recognition fails, RecognitionFailed (422) stores nothing (ADR-031).
+                    reason=tokenise_free_text(
+                        session,
+                        tokenizer,
+                        proposal.reason,
+                        known_values(session, tokenizer, claim_id),
+                        stage="payment.reason",
                     ),
                     policy_clause=proposal.policy_clause,
                     status=PaymentStatus.PROPOSED,
