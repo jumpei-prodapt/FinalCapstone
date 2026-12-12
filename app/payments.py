@@ -1,13 +1,16 @@
 """Payouts and payee changes through a controlled workflow (red line 3).
 
-propose -> approve (authority limit, no self-approval, bound by a keyed MAC to the payment
-terms and payee) -> execute (re-reads state: an open investigation holds; the approval must
-still match the terms and payee, and its approver must still hold the authority).
+propose -> approve (authority limit, no self-approval; the approval carries a keyed MAC over
+every payment term, the exact payee and the approver's identity) -> execute (re-reads state:
+an open investigation holds; the approval must still match the terms and payee, and its
+approver must still be active and hold the authority; an approval that no longer stands is
+voided and the payment goes back for approval).
 
-Status changes are compare-and-set updates, so a request acting on a stale read cannot
-overwrite a newer state (a late approval cannot reopen a paid payment). Writers lock the
-claim row first on PostgreSQL. The ledger's unique payment_id makes execution idempotent.
-Every step is audited.
+Every change that can move money starts by locking the claim (app.claims.lock_claim), so
+decisions are taken on the latest state and cannot interleave. Status changes are also
+compare-and-set, and the ledger's unique payment_id makes execution idempotent. Every step
+is audited. Roles are checked before anything about the payment is read, so excluded roles
+learn nothing about which payments exist or what state they are in.
 """
 
 from __future__ import annotations
@@ -17,15 +20,17 @@ import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import exists, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import audit, idempotency
-from app.claims import current_payee, get_claim
+from app.claims import current_payee, get_claim, known_values, lock_claim
 from app.db import Database
 from app.domain import (
+    APPROVER_ROLES,
     PAYEE_CHANGE_ROLES,
     PAYMENT_REQUESTER_ROLES,
     InvestigationStatus,
@@ -47,10 +52,12 @@ from app.models import (
     rupees_to_paise,
 )
 from app.observability import log_event
+from app.privacy.text import replace_known_values
 from app.privacy.tokens import Tokenizer
 from app.schemas import ApprovalOut, PayeeChangeOut, PayeeIn, PaymentOut, PaymentProposalIn
 
 _VOIDABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
+_EXECUTABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
 
 
 @dataclass(frozen=True)
@@ -80,19 +87,23 @@ def _deny(
     return Forbidden(reason)
 
 
-def _get_payment(session: Session, payment_id: str, lock: bool = False) -> PaymentRequest:
-    query = select(PaymentRequest).where(PaymentRequest.payment_id == payment_id)
-    if lock:
-        query = query.with_for_update()
-    payment = session.scalars(query).first()
+def _get_payment(session: Session, payment_id: str) -> PaymentRequest:
+    payment = session.scalars(
+        select(PaymentRequest).where(PaymentRequest.payment_id == payment_id)
+    ).first()
     if payment is None:
         raise NotFound("payment_not_found")
     return payment
 
 
-def terms_mac(tokenizer: Tokenizer, payment: PaymentRequest, payee: Payee) -> str:
-    """What an approver approves: every term of the payment and the exact payee."""
-    terms = {
+# --- what an approval binds to ---
+
+
+def approval_mac(
+    tokenizer: Tokenizer, payment: PaymentRequest, payee: Payee, approver: str, approver_role: str
+) -> str:
+    """Every term of the payment, the exact payee and who approved it, under a keyed MAC."""
+    bound = {
         "payment_id": payment.payment_id,
         "claim_id": payment.claim_id,
         "amount_paise": payment.amount_paise,
@@ -105,8 +116,10 @@ def terms_mac(tokenizer: Tokenizer, payment: PaymentRequest, payee: Payee) -> st
         "payee_account": payee.account_token,
         "payee_ifsc": payee.ifsc_token,
         "payee_holder": payee.holder_token,
+        "approver": approver,
+        "approver_role": approver_role,
     }
-    return tokenizer.mac(idempotency.canonical(terms))
+    return tokenizer.mac(idempotency.canonical(bound))
 
 
 def approval_matches(
@@ -114,17 +127,18 @@ def approval_matches(
     payment: PaymentRequest,
     *,
     payee_version: int,
-    current_terms_mac: str,
+    current_mac: str,
     approver: User | None,
 ) -> bool:
     """Re-checked at execution, independently of how the approval was granted: it must be
-    valid, bound to the current terms and payee, from someone other than the requester, and
-    its approver must still be active and still hold the authority for the amount."""
+    valid, bound to the current terms, payee and approver (current_mac is the MAC of the
+    current payment and payee with the approval's own approver fields), from someone other
+    than the requester, and its approver must still be active and hold the authority."""
     return (
         approval.valid
         and approval.amount_paise == payment.amount_paise
         and approval.payee_version == payee_version
-        and hmac.compare_digest(approval.terms_mac, current_terms_mac)
+        and hmac.compare_digest(approval.terms_mac, current_mac)
         and approval.approver != payment.requested_by
         and can_approve(Role(approval.approver_role), payment.amount)
         and approver is not None
@@ -137,21 +151,27 @@ def approval_matches(
 def _valid_approval(
     session: Session, tokenizer: Tokenizer, payment: PaymentRequest, payee: Payee
 ) -> Approval | None:
-    current = terms_mac(tokenizer, payment, payee)
     approvals = session.scalars(
         select(Approval).where(Approval.payment_id == payment.payment_id, Approval.valid.is_(True))
-    )
+    ).all()
     for approval in approvals:
-        approver = session.scalars(select(User).where(User.username == approval.approver)).first()
+        # FOR SHARE on PostgreSQL: a revocation waits until this execution has finished.
+        approver = session.scalars(
+            select(User).where(User.username == approval.approver).with_for_update(read=True)
+        ).first()
+        current = approval_mac(tokenizer, payment, payee, approval.approver, approval.approver_role)
         if approval_matches(
             approval,
             payment,
             payee_version=payee.version,
-            current_terms_mac=current,
+            current_mac=current,
             approver=approver,
         ):
             return approval
     return None
+
+
+# --- state changes ---
 
 
 def _transition(
@@ -177,16 +197,10 @@ def _transition(
     return changed is not None
 
 
-def _status_in_db(session: Session, payment_id: str) -> PaymentStatus:
-    return session.scalars(
-        select(PaymentRequest.status).where(PaymentRequest.payment_id == payment_id)
-    ).one()
-
-
 def _void_approvals(session: Session, payment: PaymentRequest, actor: str, reason: str) -> bool:
     """Send an approved or held payment back for approval; its approvals stop counting."""
     if not _transition(session, payment, _VOIDABLE, PaymentStatus.PROPOSED):
-        return False  # paid (or already re-opened) meanwhile: nothing to void
+        return False  # paid (or already re-opened): nothing to void
     for approval in session.scalars(
         select(Approval).where(Approval.payment_id == payment.payment_id, Approval.valid.is_(True))
     ):
@@ -213,6 +227,9 @@ def _open_investigation(session: Session, claim_id: str) -> bool:
     return found is not None
 
 
+# --- workflow steps ---
+
+
 def propose(
     db: Database,
     tokenizer: Tokenizer,
@@ -223,12 +240,13 @@ def propose(
 ) -> tuple[str, bool]:
     if Role(user.role) not in PAYMENT_REQUESTER_ROLES:
         raise _deny(db, user, "payment.request", "role", claim_id, None)
-    scope = f"payments:{claim_id}"
-    request_mac = tokenizer.mac(idempotency.canonical(proposal.model_dump(mode="json")))
+    request = idempotency.Request(
+        tokenizer, f"payments:{claim_id}:{user.username}", key, proposal.model_dump(mode="json")
+    )
     try:
         with db.session() as session:
             get_claim(session, claim_id)
-            existing = idempotency.lookup(session, scope, key, request_mac)
+            existing = request.lookup(session)
             if existing is not None:
                 return existing, False
             payment_id = str(uuid.uuid4())
@@ -239,8 +257,11 @@ def propose(
                     claim_id=claim_id,
                     amount_paise=rupees_to_paise(proposal.amount),
                     currency="INR",
-                    # Free text: masked by the slice 1 text pseudonymiser (docs/weaknesses.md)
-                    reason=proposal.reason,
+                    # The claim's own values are masked; detecting other entities in free
+                    # text comes with the slice 1 pseudonymiser (docs/weaknesses.md W1).
+                    reason=replace_known_values(
+                        proposal.reason, known_values(session, tokenizer, claim_id)
+                    ),
                     policy_clause=proposal.policy_clause,
                     status=PaymentStatus.PROPOSED,
                     requested_by=user.username,
@@ -248,7 +269,7 @@ def propose(
                 )
             )
             session.flush()
-            idempotency.remember(session, scope, key, request_mac, payment_id)
+            request.remember(session, payment_id)
             audit.record(
                 session,
                 actor=user.username,
@@ -259,7 +280,7 @@ def propose(
             )
     except IntegrityError:
         with db.session() as session:
-            existing = idempotency.lookup(session, scope, key, request_mac)
+            existing = request.lookup(session)
         if existing is None:
             raise
         return existing, False
@@ -274,6 +295,8 @@ def propose(
 
 
 def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> None:
+    if Role(user.role) not in APPROVER_ROLES:
+        raise _deny(db, user, "payment.approve", "role", None, payment_id)
     with db.session() as session:
         payment = _get_payment(session, payment_id)
         claim_id = payment.claim_id
@@ -287,8 +310,8 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
     if not can_approve(Role(user.role), amount):
         raise _deny(db, user, "payment.approve", "authority_limit", claim_id, payment_id)
     with db.session() as session:
-        get_claim(session, claim_id, lock=True)
-        payment = _get_payment(session, payment_id, lock=True)
+        lock_claim(session, claim_id)
+        payment = _get_payment(session, payment_id)
         if not _transition(session, payment, [PaymentStatus.PROPOSED], PaymentStatus.APPROVED):
             raise Conflict("payment_not_awaiting_approval")
         payee = current_payee(session, claim_id)
@@ -299,7 +322,7 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
                 approver_role=user.role,
                 amount_paise=payment.amount_paise,
                 payee_version=payee.version,
-                terms_mac=terms_mac(tokenizer, payment, payee),
+                terms_mac=approval_mac(tokenizer, payment, payee, user.username, user.role),
                 valid=True,
             )
         )
@@ -314,34 +337,38 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
 
 
 def execute(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> ExecutionResult:
+    if Role(user.role) != Role.SETTLEMENT_SERVICE:
+        raise _deny(db, user, "payment.execute", "role", None, payment_id)
     with db.session() as session:
         claim_id = _get_payment(session, payment_id).claim_id
-    if Role(user.role) != Role.SETTLEMENT_SERVICE:
-        raise _deny(db, user, "payment.execute", "role", claim_id, payment_id)
     try:
         return _execute(db, tokenizer, claim_id, payment_id, user)
     except IntegrityError:
-        # Two executions raced; the ledger's unique payment_id let exactly one through.
+        # Only a ledger row for this payment means another execution won; anything else
+        # is a real error and goes to the generic handler.
         with db.session() as session:
-            payment = _get_payment(session, payment_id)
-            return ExecutionResult(payment_id, payment.status, None)
+            paid = session.scalars(
+                select(LedgerEntry.id).where(LedgerEntry.payment_id == payment_id)
+            ).first()
+        if paid is None:
+            raise
+        return ExecutionResult(payment_id, PaymentStatus.PAID, None)
 
 
 def _execute(
     db: Database, tokenizer: Tokenizer, claim_id: str, payment_id: str, user: User
 ) -> ExecutionResult:
-    executable = (PaymentStatus.APPROVED, PaymentStatus.HELD)
     with db.session() as session:
-        get_claim(session, claim_id, lock=True)
-        payment = _get_payment(session, payment_id, lock=True)
+        lock_claim(session, claim_id)
+        payment = _get_payment(session, payment_id)
         if payment.status == PaymentStatus.PAID:
             return ExecutionResult(payment_id, PaymentStatus.PAID, None)
         reason = "approval_required"
-        if payment.status in executable:
+        if payment.status in _EXECUTABLE:
             payee = current_payee(session, claim_id)
             if _open_investigation(session, claim_id):
                 if _transition(
-                    session, payment, executable, PaymentStatus.HELD, "open_investigation"
+                    session, payment, _EXECUTABLE, PaymentStatus.HELD, "open_investigation"
                 ):
                     audit.record(
                         session,
@@ -360,7 +387,7 @@ def _execute(
                     return ExecutionResult(payment_id, PaymentStatus.HELD, "open_investigation")
                 reason = "state_changed"
             elif _valid_approval(session, tokenizer, payment, payee) is not None:
-                if _transition(session, payment, executable, PaymentStatus.PAID):
+                if _transition(session, payment, _EXECUTABLE, PaymentStatus.PAID):
                     session.add(
                         LedgerEntry(
                             payment_id=payment_id,
@@ -379,8 +406,6 @@ def _execute(
                         target_id=payment_id,
                     )
                     log_event("payment.executed", claim_id=claim_id, payment_id=payment_id)
-                    return ExecutionResult(payment_id, PaymentStatus.PAID, None)
-                if _status_in_db(session, payment_id) == PaymentStatus.PAID:  # a racer won
                     return ExecutionResult(payment_id, PaymentStatus.PAID, None)
                 reason = "state_changed"
             else:
@@ -407,7 +432,7 @@ def change_payee(
     if Role(user.role) not in PAYEE_CHANGE_ROLES:
         raise _deny(db, user, "payee.change", "role", claim_id, None)
     with db.session() as session:
-        get_claim(session, claim_id, lock=True)
+        lock_claim(session, claim_id)
         previous = current_payee(session, claim_id)
         payee = Payee(
             claim_id=claim_id,
@@ -447,30 +472,42 @@ def change_payee(
     return result
 
 
+# --- views ---
+
+
+def _with_execution(session: Session, *criteria: Any) -> list[tuple[PaymentRequest, bool]]:
+    """Payments and whether each has a ledger entry, read in one statement so status and
+    execution always come from the same moment."""
+    executed = exists().where(LedgerEntry.payment_id == PaymentRequest.payment_id)
+    rows = session.execute(
+        select(PaymentRequest, executed.label("executed"))
+        .where(*criteria)
+        .order_by(PaymentRequest.created_at)
+    ).all()
+    return [(row[0], bool(row[1])) for row in rows]
+
+
 def view(db: Database, payment_id: str) -> PaymentOut:
     with db.session() as session:
-        return _view(session, _get_payment(session, payment_id))
+        rows = _with_execution(session, PaymentRequest.payment_id == payment_id)
+        if not rows:
+            raise NotFound("payment_not_found")
+        payment, executed = rows[0]
+        return _view(session, payment, executed)
 
 
 def list_for_claim(db: Database, claim_id: str) -> list[PaymentOut]:
     with db.session() as session:
         get_claim(session, claim_id)
-        payments = session.scalars(
-            select(PaymentRequest)
-            .where(PaymentRequest.claim_id == claim_id)
-            .order_by(PaymentRequest.created_at)
-        )
-        return [_view(session, p) for p in payments]
+        rows = _with_execution(session, PaymentRequest.claim_id == claim_id)
+        return [_view(session, payment, executed) for payment, executed in rows]
 
 
-def _view(session: Session, payment: PaymentRequest) -> PaymentOut:
+def _view(session: Session, payment: PaymentRequest, executed: bool) -> PaymentOut:
     claim = get_claim(session, payment.claim_id)
     approvals = session.scalars(
         select(Approval).where(Approval.payment_id == payment.payment_id).order_by(Approval.id)
     )
-    executed = session.scalars(
-        select(LedgerEntry.id).where(LedgerEntry.payment_id == payment.payment_id)
-    ).first()
     excess = max(payment.amount_paise - claim.estimate_paise, 0)
     return PaymentOut(
         payment_id=payment.payment_id,
@@ -493,7 +530,7 @@ def _view(session: Session, payment: PaymentRequest) -> PaymentOut:
             )
             for a in approvals
         ],
-        executed=executed is not None,
+        executed=executed,
     )
 
 

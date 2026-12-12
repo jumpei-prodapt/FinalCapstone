@@ -13,6 +13,7 @@ import hmac
 import re
 
 from cryptography.fernet import Fernet
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
 from app.models import VaultEntry
@@ -75,12 +76,20 @@ class Tokenizer:
         return f"tok_{CLASS_PREFIX[data_class]}_{body}"
 
     def tokenise(self, session: Session, data_class: str, value: str) -> str:
-        """Return the token and make sure the vault holds the encrypted value."""
+        """Return the token and make sure the vault holds the encrypted value. Safe when two
+        requests store the same value at once (insert-if-absent, not read-then-insert)."""
         token = self.token_for(data_class, value)
         if session.get(VaultEntry, token) is None:
-            ciphertext = self._fernet.encrypt(value.strip().encode())
-            session.add(VaultEntry(token=token, data_class=data_class, ciphertext=ciphertext))
-            session.flush()
+            dialect = postgresql if session.get_bind().dialect.name == "postgresql" else sqlite
+            session.execute(
+                dialect.insert(VaultEntry)
+                .values(
+                    token=token,
+                    data_class=data_class,
+                    ciphertext=self._fernet.encrypt(value.strip().encode()),
+                )
+                .on_conflict_do_nothing(index_elements=["token"])
+            )
         return token
 
     def reveal(self, session: Session, token: str) -> str:

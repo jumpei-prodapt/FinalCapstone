@@ -22,9 +22,15 @@ def _flexible_pattern(value: str) -> re.Pattern[str] | None:
 
 
 def replace_known_values(text: str, replacements: dict[str, str]) -> str:
-    """Replace each known clear value (and digit-only variants of numbers) with its token."""
+    """Replace each known clear value with its token: first exact occurrences (any case),
+    then the same characters with other spacing or punctuation, then the last ten digits
+    of long numbers (a phone written without its country code)."""
+    ordered = sorted(replacements.items(), key=lambda item: -len(item[0]))
+    for value, token in ordered:
+        if len(value.strip()) >= _MIN_LENGTH:
+            text = re.sub(re.escape(value.strip()), token, text, flags=re.IGNORECASE)
     variants: list[tuple[str, str]] = []
-    for value, token in replacements.items():
+    for value, token in ordered:
         variants.append((value, token))
         digits = re.sub(r"\D", "", value)
         if len(digits) >= 10:

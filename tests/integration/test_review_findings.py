@@ -7,16 +7,16 @@ the interleaving is possible; on PostgreSQL the claim row lock would make the se
 request wait instead (threaded tests to come, docs/weaknesses.md W2).
 """
 
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import event, text
+from sqlalchemy import text
 
 from app import audit, payments, users
 from app.db import Database
+from tests.integration._race import before_statement, containing, first_write
 from tests.support.api import Api, new_key
 from tests.support.forms import cl_30418_form
 
@@ -24,34 +24,6 @@ from tests.support.forms import cl_30418_form
 @pytest.fixture
 def database_url(tmp_path: Path) -> str:
     return f"sqlite:///{tmp_path / 'race.db'}"
-
-
-def first_write(statement: str) -> bool:
-    return statement.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE"))
-
-
-def containing(needle: str) -> Callable[[str], bool]:
-    return lambda statement: needle in statement
-
-
-@contextmanager
-def before_statement(
-    db: Database, matches: Callable[[str], bool], action: Callable[[], None]
-) -> Iterator[None]:
-    """Run action once, just before the first SQL statement that matches."""
-    fired = False
-
-    def hook(_conn: Any, _cursor: Any, statement: str, *_args: Any) -> None:
-        nonlocal fired
-        if not fired and matches(statement):
-            fired = True
-            action()
-
-    event.listen(db.engine, "before_cursor_execute", hook)
-    try:
-        yield
-    finally:
-        event.remove(db.engine, "before_cursor_execute", hook)
 
 
 def test_late_approval_cannot_reopen_a_paid_payment(api: Api, db: Database) -> None:

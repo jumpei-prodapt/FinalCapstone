@@ -55,6 +55,20 @@ class InvestigationStatus(StrEnum):
     CLOSED = "closed"
 
 
+class InvestigationReason(StrEnum):
+    """Controlled codes only: a free-text reason could carry personal data into the audit."""
+
+    PHOTO_REUSE = "photo_reuse"
+    SHARED_BANK_ACCOUNT = "shared_bank_account"
+    SHARED_PHONE = "shared_phone"
+    GARAGE_CLUSTER = "garage_cluster"
+    LATE_REPORTING = "late_reporting"
+    INFLATED_ESTIMATE = "inflated_estimate"
+    INCONSISTENT_STATEMENTS = "inconsistent_statements"
+    DOCUMENT_TAMPERING = "document_tampering"
+    OTHER = "other"
+
+
 class PayeeVerification(StrEnum):
     FROM_INTAKE = "from_intake"
     PENDING_VERIFICATION = "pending_verification"
@@ -85,6 +99,7 @@ PAYMENT_REQUESTER_ROLES = frozenset(
     {Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER, Role.INJURY_HANDLER}
 )
 PAYEE_CHANGE_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})
+APPROVER_ROLES = frozenset(role for role, _limit in AUTHORITY_LADDER)
 
 
 def required_approver_role(amount: Decimal) -> Role:

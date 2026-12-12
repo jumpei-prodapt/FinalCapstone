@@ -77,8 +77,16 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, separators=(",", ":"))
 
 
+# Server access logs print the raw request path, which a caller controls (a pasted account
+# number in a claim URL, say). The app logs each request itself as "http.request" with the
+# route template instead (app.main), so these loggers are switched off.
+_RAW_PATH_LOGGERS = ("uvicorn.access",)
+
+
 def configure_logging(level: int = logging.INFO) -> None:
     """Send app events to stderr as JSON. Records still propagate to the root logger."""
+    for name in _RAW_PATH_LOGGERS:
+        logging.getLogger(name).disabled = True
     if not any(isinstance(h.formatter, JsonFormatter) for h in _logger.handlers):
         handler = logging.StreamHandler()
         handler.setFormatter(JsonFormatter())

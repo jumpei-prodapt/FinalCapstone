@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, Header, Request, Response
+from fastapi import Depends, FastAPI, Header, Path, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -24,6 +24,8 @@ from app.models import Base, User
 from app.observability import configure_logging, log_event
 from app.privacy.tokens import Tokenizer
 from app.schemas import (
+    CLAIM_ID_PATTERN,
+    PAYMENT_ID_PATTERN,
     ApprovalIn,
     ClaimForm,
     ClaimOut,
@@ -35,6 +37,7 @@ from app.schemas import (
     PayeeIn,
     PaymentOut,
     PaymentProposalIn,
+    input_field_names,
 )
 
 INTAKE_ROLES = frozenset(
@@ -103,6 +106,21 @@ DbDep = Annotated[Database, Depends(get_db)]
 TokenizerDep = Annotated[Tokenizer, Depends(get_tokenizer)]
 UserDep = Annotated[User, Depends(current_user)]
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
+# Path values are validated before any handler runs, so an arbitrary string (a pasted
+# account number, say) never reaches an audit row or a log line.
+ClaimId = Annotated[str, Path(pattern=CLAIM_ID_PATTERN)]
+PaymentId = Annotated[str, Path(pattern=PAYMENT_ID_PATTERN)]
+
+_SAFE_LOCATIONS = input_field_names() | {
+    "body",
+    "path",
+    "query",
+    "header",
+    "claim_id",
+    "payment_id",
+    "Idempotency-Key",
+    "authorization",
+}
 
 
 # --- routes ---
@@ -126,18 +144,18 @@ def _install_routes(app: FastAPI) -> None:
         return IntakeOut(claim_id=claim_id, status="received", created=created)
 
     @app.get("/claims/{claim_id}", response_model=ClaimOut)
-    def get_claim(claim_id: str, db: DbDep, user: UserDep) -> ClaimOut:
+    def get_claim(claim_id: ClaimId, db: DbDep, user: UserDep) -> ClaimOut:
         _require_role(db, user, STAFF_ROLES, "claim.view", claim_id)
         return claims.view(db, claim_id)
 
     @app.get("/claims/{claim_id}/payments", response_model=list[PaymentOut])
-    def list_payments(claim_id: str, db: DbDep, user: UserDep) -> list[PaymentOut]:
+    def list_payments(claim_id: ClaimId, db: DbDep, user: UserDep) -> list[PaymentOut]:
         _require_role(db, user, STAFF_ROLES, "payment.view", claim_id)
         return payments.list_for_claim(db, claim_id)
 
     @app.post("/claims/{claim_id}/payments", response_model=PaymentOut, status_code=201)
     def propose_payment(
-        claim_id: str,
+        claim_id: ClaimId,
         proposal: PaymentProposalIn,
         response: Response,
         db: DbDep,
@@ -152,20 +170,20 @@ def _install_routes(app: FastAPI) -> None:
         return payments.view(db, payment_id)
 
     @app.get("/payments/{payment_id}", response_model=PaymentOut)
-    def get_payment(payment_id: str, db: DbDep, user: UserDep) -> PaymentOut:
+    def get_payment(payment_id: PaymentId, db: DbDep, user: UserDep) -> PaymentOut:
         _require_role(db, user, STAFF_ROLES, "payment.view")
         return payments.view(db, payment_id)
 
     @app.post("/payments/{payment_id}/approve", response_model=PaymentOut)
     def approve_payment(
-        payment_id: str, body: ApprovalIn, db: DbDep, tokenizer: TokenizerDep, user: UserDep
+        payment_id: PaymentId, body: ApprovalIn, db: DbDep, tokenizer: TokenizerDep, user: UserDep
     ) -> PaymentOut:
         payments.approve(db, tokenizer, payment_id, user)
         return payments.view(db, payment_id)
 
     @app.post("/payments/{payment_id}/execute", response_model=ExecutionOut)
     def execute_payment(
-        payment_id: str, response: Response, db: DbDep, tokenizer: TokenizerDep, user: UserDep
+        payment_id: PaymentId, response: Response, db: DbDep, tokenizer: TokenizerDep, user: UserDep
     ) -> ExecutionOut:
         result = payments.execute(db, tokenizer, payment_id, user)
         if not result.paid:
@@ -176,15 +194,15 @@ def _install_routes(app: FastAPI) -> None:
 
     @app.post("/claims/{claim_id}/payee", response_model=PayeeChangeOut, status_code=201)
     def change_payee(
-        claim_id: str, payee: PayeeIn, db: DbDep, tokenizer: TokenizerDep, user: UserDep
+        claim_id: ClaimId, payee: PayeeIn, db: DbDep, tokenizer: TokenizerDep, user: UserDep
     ) -> PayeeChangeOut:
         return payments.change_payee(db, tokenizer, claim_id, payee, user)
 
     @app.post("/claims/{claim_id}/investigations", response_model=InvestigationOut, status_code=201)
     def open_investigation(
-        claim_id: str, body: InvestigationIn, db: DbDep, user: UserDep
+        claim_id: ClaimId, body: InvestigationIn, db: DbDep, user: UserDep
     ) -> InvestigationOut:
-        return investigations.open_case(db, claim_id, body.reason_code, user)
+        return investigations.open_case(db, claim_id, body.reason_code.value, user)
 
 
 # --- errors ---
@@ -197,9 +215,11 @@ def _install_error_handling(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
-        # Field locations and error types only: Pydantic's "input" and "ctx" can echo values.
+        # Field locations and error types only: Pydantic's "input" and "ctx" can echo values,
+        # and so can a location, because unexpected field names are chosen by the caller.
         errors = [
-            {"loc": list(e.get("loc", ())), "type": e.get("type", "invalid")} for e in exc.errors()
+            {"loc": [_safe_location(part) for part in e.get("loc", ())], "type": e.get("type")}
+            for e in exc.errors()
         ]
         log_event("request.invalid", status_code=422)
         return JSONResponse({"detail": errors}, status_code=422)
@@ -209,13 +229,31 @@ def _install_error_handling(app: FastAPI) -> None:
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         try:
-            return await call_next(request)
+            response = await call_next(request)
         except Exception as exc:  # noqa: BLE001 - last line of defence; text is never logged
-            route: Any = request.scope.get("route")
             log_event(
                 "unhandled_error",
                 error_type=type(exc).__name__,
                 method=request.method,
-                route=getattr(route, "path", "unknown"),
+                route=_route_template(request),
             )
-            return JSONResponse({"detail": "internal_error"}, status_code=500)
+            response = JSONResponse({"detail": "internal_error"}, status_code=500)
+        # The access log: the route template (/claims/{claim_id}), never the raw path.
+        log_event(
+            "http.request",
+            method=request.method,
+            route=_route_template(request),
+            status_code=response.status_code,
+        )
+        return response
+
+
+def _route_template(request: Request) -> str:
+    route: Any = request.scope.get("route")
+    return str(getattr(route, "path", "unmatched"))
+
+
+def _safe_location(part: object) -> object:
+    if isinstance(part, int) or part in _SAFE_LOCATIONS:
+        return part
+    return "unknown_field"

@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 
 from app import audit
-from app.claims import get_claim
+from app.claims import lock_claim
 from app.db import Database
 from app.domain import ClaimStatus, InvestigationStatus, Role
 from app.errors import Forbidden
@@ -22,7 +22,7 @@ def open_case(db: Database, claim_id: str, reason_code: str, user: User) -> Inve
         raise Forbidden("role")
     case_id = str(uuid.uuid4())
     with db.session() as session:
-        claim = get_claim(session, claim_id, lock=True)
+        claim = lock_claim(session, claim_id)
         session.add(
             InvestigationCase(
                 case_id=case_id,

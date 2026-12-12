@@ -7,7 +7,7 @@ from cryptography.fernet import Fernet
 
 from app.domain import Role, can_approve, required_approver_role
 from app.models import Approval, Payee, PaymentRequest, User
-from app.payments import approval_matches, terms_mac
+from app.payments import approval_mac, approval_matches
 from app.privacy.tokens import Tokenizer
 
 TOKENIZER = Tokenizer("p" * 32, Fernet.generate_key().decode())
@@ -39,14 +39,19 @@ def _payee(**overrides: object) -> Payee:
     return Payee(**values)
 
 
-def _approval(**overrides: object) -> Approval:
+def _approval(
+    recorded_by: str = "senior",
+    recorded_role: str = Role.SENIOR_ADJUSTER.value,
+    **overrides: object,
+) -> Approval:
+    """An approval recorded honestly by recorded_by; overrides then alter the stored record."""
     values: dict[str, object] = {
         "payment_id": "p1",
-        "approver": "senior",
-        "approver_role": Role.SENIOR_ADJUSTER.value,
+        "approver": recorded_by,
+        "approver_role": recorded_role,
         "amount_paise": 42_000_000,
         "payee_version": 1,
-        "terms_mac": terms_mac(TOKENIZER, _payment(), _payee()),
+        "terms_mac": approval_mac(TOKENIZER, _payment(), _payee(), recorded_by, recorded_role),
         "valid": True,
     }
     values.update(overrides)
@@ -66,12 +71,9 @@ def _senior(**overrides: object) -> User:
 def _matches(
     approval: Approval, payment: PaymentRequest, payee: Payee, approver: User | None
 ) -> bool:
+    current = approval_mac(TOKENIZER, payment, payee, approval.approver, approval.approver_role)
     return approval_matches(
-        approval,
-        payment,
-        payee_version=payee.version,
-        current_terms_mac=terms_mac(TOKENIZER, payment, payee),
-        approver=approver,
+        approval, payment, payee_version=payee.version, current_mac=current, approver=approver
     )
 
 
@@ -85,8 +87,8 @@ def test_matching_approval_is_accepted() -> None:
         {"valid": False},  # voided
         {"payee_version": 2},  # recorded for another payee version
         {"amount_paise": 18_000_000},  # recorded for another amount
-        {"approver": "adj_a"},  # approver is the requester
-        {"approver_role": Role.ADJUSTER.value},  # approver lacked the authority
+        {"approver": "senior_b"},  # stored approver identity altered after the fact
+        {"approver_role": Role.CLAIMS_MANAGER.value},  # stored authority altered
     ],
 )
 def test_approval_record_that_does_not_fit_is_rejected(
@@ -137,6 +139,23 @@ def test_approval_does_not_cover_another_payee(payee_overrides: dict[str, object
 )
 def test_approver_must_still_hold_the_authority(approver: User | None) -> None:
     assert not _matches(_approval(), _payment(), _payee(), approver)
+
+
+def test_altered_approver_is_rejected_even_if_that_user_could_approve() -> None:
+    """F2: the identity is under the MAC, so a substituted active senior does not count."""
+    altered = _approval(recorded_by="senior")
+    altered.approver = "senior_b"
+    assert not _matches(altered, _payment(), _payee(), _senior(username="senior_b"))
+
+
+def test_self_approval_is_rejected_on_its_own() -> None:
+    """F16: an honestly recorded approval by the requester, who also holds the authority,
+    fails only because approver and requester are the same person."""
+    requester_as_approver = _approval(recorded_by="adj_a")
+    approver = _senior(username="adj_a")
+    assert not _matches(requester_as_approver, _payment(), _payee(), approver)
+    # Control: the same record from someone else passes.
+    assert _matches(_approval(recorded_by="senior"), _payment(), _payee(), _senior())
 
 
 def test_authority_ladder_boundaries() -> None:

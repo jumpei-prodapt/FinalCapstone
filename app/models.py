@@ -82,7 +82,7 @@ class IdempotencyRecord(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     scope: Mapped[str] = mapped_column(String(80))
-    key: Mapped[str] = mapped_column(String(128))
+    key: Mapped[str] = mapped_column(String(64))  # keyed MAC of the caller's key, never clear
     request_mac: Mapped[str] = mapped_column(String(64))
     resource_id: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -92,6 +92,9 @@ class Claim(Base):
     __tablename__ = "claims"
 
     claim_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    # Bumped as the first write of every change that can move money on the claim: on
+    # SQLite it takes the database write lock, on PostgreSQL the row lock (app/claims.py).
+    lock_version: Mapped[int] = mapped_column(Integer, default=0)
     policy_number: Mapped[str] = mapped_column(String(64))
     incident_date: Mapped[date] = mapped_column(Date)
     reported_date: Mapped[date] = mapped_column(Date)
@@ -203,11 +206,12 @@ class LedgerEntry(Base):
 
 
 class AuditEvent(Base):
-    """Append-only security and workflow log. Each row hashes the previous one."""
+    """Append-only security and workflow log. Each row hashes the previous one and its own
+    sequence number (id = 1, 2, 3 ... with no gaps)."""
 
     __tablename__ = "audit_events"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     ts: Mapped[str] = mapped_column(String(40))
     actor: Mapped[str] = mapped_column(String(64))
     action: Mapped[str] = mapped_column(String(64))
@@ -216,4 +220,16 @@ class AuditEvent(Base):
     target_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
     prev_hash: Mapped[str] = mapped_column(String(64))
+    hash: Mapped[str] = mapped_column(String(64))
+
+
+class AuditHead(Base):
+    """The chain head: last sequence number and hash. Appends lock and advance it, which
+    serialises them; verification compares the last event with it, so dropping the newest
+    events is detected. It lives in the same database (docs/weaknesses.md)."""
+
+    __tablename__ = "audit_head"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    seq: Mapped[int] = mapped_column(Integer)
     hash: Mapped[str] = mapped_column(String(64))

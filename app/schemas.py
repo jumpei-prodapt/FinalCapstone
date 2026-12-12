@@ -7,9 +7,24 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-Money = Annotated[Decimal, Field(gt=0, max_digits=14, decimal_places=2)]
+from app.domain import InvestigationReason
+
+CLAIM_ID_PATTERN = r"^CL-\d{5,8}$"
+PAYMENT_ID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+# Clause references of our policy wording, e.g. OD-2.1 or TP-3: a code, never free text.
+POLICY_CLAUSE_PATTERN = r"^[A-Z]{2,6}-\d{1,3}(\.\d{1,3}){0,3}$"
+
+
+def _two_places(value: Decimal) -> Decimal:
+    """One representation per amount (180000 and 180000.00 are the same request)."""
+    return value.quantize(Decimal("0.01"))
+
+
+Money = Annotated[
+    Decimal, Field(gt=0, max_digits=14, decimal_places=2), AfterValidator(_two_places)
+]
 
 
 class IncidentType(StrEnum):
@@ -42,7 +57,7 @@ class PayeeIn(_Input):
 class ClaimForm(_Input):
     """Web claim form (JSON intake). The other formats map into this model in slice 1."""
 
-    claim_id: str = Field(pattern=r"^CL-\d{5,8}$")
+    claim_id: str = Field(pattern=CLAIM_ID_PATTERN)
     policy_number: str = Field(min_length=4, max_length=40)
     incident_date: date
     reported_date: date
@@ -65,7 +80,7 @@ class ClaimForm(_Input):
 class PaymentProposalIn(_Input):
     amount: Money
     reason: str = Field(min_length=1, max_length=1000)
-    policy_clause: str = Field(min_length=1, max_length=50)
+    policy_clause: str = Field(pattern=POLICY_CLAUSE_PATTERN)
 
 
 class ApprovalIn(_Input):
@@ -73,7 +88,22 @@ class ApprovalIn(_Input):
 
 
 class InvestigationIn(_Input):
-    reason_code: str = Field(pattern=r"^[a-z_]{3,40}$")
+    reason_code: InvestigationReason
+
+
+INPUT_MODELS: tuple[type[BaseModel], ...] = (
+    ClaimForm,
+    ClaimantIn,
+    PayeeIn,
+    PaymentProposalIn,
+    ApprovalIn,
+    InvestigationIn,
+)
+
+
+def input_field_names() -> frozenset[str]:
+    """Every field name an input model declares, for echo-free validation errors."""
+    return frozenset(name for model in INPUT_MODELS for name in model.model_fields)
 
 
 class IntakeOut(BaseModel):

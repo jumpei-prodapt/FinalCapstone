@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -23,31 +23,37 @@ def submit(
     db: Database, tokenizer: Tokenizer, form: ClaimForm, key: str, user: User
 ) -> tuple[str, bool]:
     """Store a claim once per idempotency key. Returns (claim_id, created)."""
-    request_mac = tokenizer.mac(idempotency.canonical(form.model_dump(mode="json")))
+    request = idempotency.Request(
+        tokenizer, f"{INTAKE_SCOPE}:{user.username}", key, form.model_dump(mode="json")
+    )
     try:
         with db.session() as session:
-            existing = idempotency.lookup(session, INTAKE_SCOPE, key, request_mac)
+            existing = request.lookup(session)
             if existing is not None:
                 log_event("claim.replayed", claim_id=existing, actor=user.username)
                 return existing, False
             if session.get(Claim, form.claim_id) is not None:
                 # A racing identical resend may have landed since the lookup above.
-                replay = idempotency.lookup(session, INTAKE_SCOPE, key, request_mac)
+                replay = request.lookup(session)
                 if replay is not None:
                     return replay, False
                 raise Conflict("claim_exists")
             _store(session, tokenizer, form, user)
-            idempotency.remember(session, INTAKE_SCOPE, key, request_mac, form.claim_id)
+            request.remember(session, form.claim_id)
             audit.record(
                 session, actor=user.username, action="claim.received", claim_id=form.claim_id
             )
     except IntegrityError:
-        # A concurrent identical request won the race: answer as a replay, or refuse.
+        # Constraint conflict: a racing identical resend is a replay, a racing submission of
+        # the same claim id is claim_exists; anything else is a real error (generic 500).
         with db.session() as session:
-            existing = idempotency.lookup(session, INTAKE_SCOPE, key, request_mac)
-        if existing is None:
+            replay = request.lookup(session)
+            exists = session.get(Claim, form.claim_id) is not None
+        if replay is not None:
+            return replay, False
+        if exists:
             raise Conflict("claim_exists") from None
-        return existing, False
+        raise
     log_event(
         "claim.received",
         claim_id=form.claim_id,
@@ -129,14 +135,49 @@ def current_payee(session: Session, claim_id: str) -> Payee:
     return payee
 
 
-def get_claim(session: Session, claim_id: str, lock: bool = False) -> Claim:
-    """With lock, the claim row is locked (PostgreSQL): every change that can move money on
-    a claim takes this lock first, so approval, payee change, investigation and execution
-    are serialised per claim. SQLite ignores it (docs/weaknesses.md W2)."""
-    claim = session.get(Claim, claim_id, with_for_update=lock)
+def get_claim(session: Session, claim_id: str) -> Claim:
+    claim = session.get(Claim, claim_id)
     if claim is None:
         raise NotFound("claim_not_found")
     return claim
+
+
+def lock_claim(session: Session, claim_id: str) -> Claim:
+    """Serialise changes that can move money on a claim (approval, execution, payee change,
+    investigation). Call it first in the transaction: its UPDATE takes the row lock on
+    PostgreSQL and the database write lock on SQLite, so every decision read after it sees
+    the latest state and no competing change can commit until this transaction ends."""
+    locked = session.execute(
+        update(Claim)
+        .where(Claim.claim_id == claim_id)
+        .values(lock_version=Claim.lock_version + 1)
+        .returning(Claim.claim_id)
+        .execution_options(synchronize_session=False)
+    ).first()
+    if locked is None:
+        raise NotFound("claim_not_found")
+    claim = get_claim(session, claim_id)
+    session.refresh(claim)
+    return claim
+
+
+def known_values(session: Session, tokenizer: Tokenizer, claim_id: str) -> dict[str, str]:
+    """The claim's own clear values mapped to their tokens, for masking free text typed
+    about it later (a payment reason). Decrypted in memory only; never returned or logged."""
+    claim = get_claim(session, claim_id)
+    tokens = [
+        claim.policy_number,
+        claim.vehicle_reg,
+        claim.vin,
+        claim.claimant_name,
+        claim.claimant_phone,
+        claim.claimant_email,
+        claim.claimant_address,
+        claim.claimant_licence,
+    ]
+    for payee in session.scalars(select(Payee).where(Payee.claim_id == claim_id)):
+        tokens += [payee.account_token, payee.ifsc_token, payee.holder_token]
+    return {tokenizer.reveal(session, token): token for token in dict.fromkeys(tokens)}
 
 
 def view(db: Database, claim_id: str) -> ClaimOut:

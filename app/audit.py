@@ -1,8 +1,11 @@
 """Append-only audit log with a hash chain.
 
-Every row stores sha256(previous hash + its own canonical content), so editing or deleting
-a row breaks verification from that point on. Rows hold ids, actions, outcomes and reason
-codes only, never personal values.
+Every row stores sha256(previous hash + its own sequence number and canonical content), so
+editing, deleting, reordering or renumbering a row breaks verification. A chain head row
+holds the last sequence number and hash: each append locks and advances it first (which
+serialises appends on SQLite and PostgreSQL alike), and verification compares the last row
+with it, so dropping the newest rows is detected too. Rows hold ids, actions, outcomes and
+reason codes only, never personal values.
 
 Allowed actions are recorded in the business transaction (they commit or roll back with
 it). Denials are recorded in their own transaction, because the refused operation rolls back.
@@ -13,21 +16,23 @@ from __future__ import annotations
 import hashlib
 import json
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, update
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
 from app.db import Database
-from app.models import AuditEvent, utcnow
+from app.models import AuditEvent, AuditHead, utcnow
 
 GENESIS = "0" * 64
 ALLOWED = "allowed"
 DENIED = "denied"
-_CHAIN_LOCK_ID = 7_301_418  # advisory lock key that serialises appends on PostgreSQL
+_HEAD_ID = 1
 
 
 def _digest(prev_hash: str, event: AuditEvent) -> str:
     content = json.dumps(
         [
+            event.id,
             event.ts,
             event.actor,
             event.action,
@@ -41,6 +46,27 @@ def _digest(prev_hash: str, event: AuditEvent) -> str:
     return hashlib.sha256((prev_hash + content).encode()).hexdigest()
 
 
+def _advance_head(session: Session) -> tuple[int, str]:
+    """Lock the head and take the next sequence number; returns it and the previous hash.
+    The UPDATE is the append's first write, so concurrent appends queue behind it."""
+    advance = (
+        update(AuditHead)
+        .where(AuditHead.id == _HEAD_ID)
+        .values(seq=AuditHead.seq + 1)
+        .returning(AuditHead.seq, AuditHead.hash)
+    )
+    row = session.execute(advance).first()
+    if row is None:
+        dialect = postgresql if session.get_bind().dialect.name == "postgresql" else sqlite
+        session.execute(
+            dialect.insert(AuditHead)
+            .values(id=_HEAD_ID, seq=0, hash=GENESIS)
+            .on_conflict_do_nothing(index_elements=["id"])
+        )
+        row = session.execute(advance).one()
+    return int(row.seq), str(row.hash)
+
+
 def record(
     session: Session,
     *,
@@ -51,11 +77,9 @@ def record(
     target_id: str | None = None,
     reason: str | None = None,
 ) -> AuditEvent:
-    bind = session.get_bind()
-    if bind.dialect.name == "postgresql":
-        session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _CHAIN_LOCK_ID})
-    last = session.scalars(select(AuditEvent).order_by(AuditEvent.id.desc()).limit(1)).first()
+    seq, prev_hash = _advance_head(session)
     event = AuditEvent(
+        id=seq,
         ts=utcnow().isoformat(),
         actor=actor,
         action=action,
@@ -63,12 +87,13 @@ def record(
         claim_id=claim_id,
         target_id=target_id,
         reason=reason,
-        prev_hash=last.hash if last else GENESIS,
+        prev_hash=prev_hash,
         hash="",
     )
-    event.hash = _digest(event.prev_hash, event)
+    event.hash = _digest(prev_hash, event)
     session.add(event)
     session.flush()
+    session.execute(update(AuditHead).where(AuditHead.id == _HEAD_ID).values(hash=event.hash))
     return event
 
 
@@ -102,13 +127,18 @@ def events(db: Database, claim_id: str | None = None) -> list[AuditEvent]:
 
 
 def verify_chain(db: Database) -> bool:
+    """True if the rows form one unbroken chain 1..n that ends at the recorded head."""
     with db.session() as session:
-        prev = GENESIS
+        prev, seq = GENESIS, 0
         for event in session.scalars(select(AuditEvent).order_by(AuditEvent.id)):
-            if event.prev_hash != prev or event.hash != _digest(prev, event):
+            seq += 1
+            if event.id != seq or event.prev_hash != prev or event.hash != _digest(prev, event):
                 return False
             prev = event.hash
-        return True
+        head = session.get(AuditHead, _HEAD_ID)
+        if head is None:
+            return seq == 0
+        return head.seq == seq and head.hash == prev
 
 
 def count(db: Database) -> int:
