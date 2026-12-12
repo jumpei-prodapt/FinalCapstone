@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Any
+from typing import Annotated, Any, get_args
 
 from cryptography.fernet import Fernet
-from fastapi import Depends, FastAPI, File, Form, Header, Path, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, Header, Path, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from app import audit, claims, investigations, payments, users
 from app.config import Settings
@@ -22,8 +23,8 @@ from app.db import Database
 from app.domain import STAFF_ROLES, IntakeKind, Role
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.idempotency import require_key
-from app.intake import documents, forms
-from app.intake.readers import MAX_UPLOAD_BYTES, UnsupportedFile
+from app.intake import documents, forms, multipart
+from app.intake.readers import UnsupportedFile
 from app.models import Base, User
 from app.observability import configure_logging, log_event
 from app.privacy.tokens import Tokenizer
@@ -173,35 +174,37 @@ def _install_routes(app: FastAPI) -> None:
         return documents.list_claims(db)
 
     @app.post("/intake/documents", response_model=DocumentSummaryOut, status_code=201)
-    def upload_document(
-        # Lists, so a repeated field is seen and refused rather than silently reduced to
-        # its last value (review F15): one file per upload (ADR-027).
-        kind: Annotated[list[UploadKind], Form()],
-        file: Annotated[list[UploadFile], File()],
+    async def upload_document(
+        request: Request,
         response: Response,
         db: DbDep,
         tokenizer: TokenizerDep,
         cipher: CipherDep,
         user: UserDep,
-        claim_id: Annotated[list[str] | None, Form()] = None,
         idempotency_key: IdempotencyKey = None,
     ) -> DocumentSummaryOut:
-        _require_role(db, user, INTAKE_ROLES, "document.upload")
+        """multipart/form-data: kind, file, optional claim_id (ADR-027). The body is read
+        only now, after authentication, the role and the key are checked, and only into
+        memory (ADR-037): no part of an upload is ever written to disk in clear."""
+        await run_in_threadpool(_require_role, db, user, INTAKE_ROLES, "document.upload")
         key = require_key(idempotency_key)
-        if len(kind) != 1 or len(file) != 1 or (claim_id is not None and len(claim_id) != 1):
-            raise UnsupportedFile("exactly_one_file_and_kind")
-        target = _upload_claim_id(claim_id)
-        upload = file[0]
-        content = upload.file.read(MAX_UPLOAD_BYTES + 1)
-        if len(content) > MAX_UPLOAD_BYTES:
-            raise UnsupportedFile("file_too_large")
+        body = await multipart.read_body(request.headers.get("content-length"), request.stream())
+        form = multipart.parse(request.headers.get("content-type"), body)
+        if form.kind not in get_args(UploadKind):
+            raise UnsupportedFile("unknown_kind")
         item = documents.Upload(
-            IntakeKind(kind[0]), content, upload.filename, target, upload.content_type
+            IntakeKind(form.kind),
+            form.content,
+            form.filename,
+            _upload_claim_id(form.claim_id),
+            form.content_type,
         )
-        document_id, created = documents.upload(db, tokenizer, cipher, item, key, user)
+        document_id, created = await run_in_threadpool(
+            documents.upload, db, tokenizer, cipher, item, key, user
+        )
         if not created:
             response.status_code = 200
-        return documents.summary(db, document_id)
+        return await run_in_threadpool(documents.summary, db, document_id)
 
     @app.get("/claims/{claim_id}/documents", response_model=list[DocumentSummaryOut])
     def list_documents(claim_id: ClaimId, db: DbDep, user: UserDep) -> list[DocumentSummaryOut]:
@@ -318,10 +321,10 @@ def _install_error_handling(app: FastAPI) -> None:
         return response
 
 
-def _upload_claim_id(values: list[str] | None) -> str | None:
+def _upload_claim_id(value: str | None) -> str | None:
     """The optional claim id of an upload: an empty field counts as absent (a form sends
     one when the box is left blank, review U3); anything else must be a claim id."""
-    value = (values or [""])[0].strip()
+    value = (value or "").strip()
     if not value:
         return None
     if not re.fullmatch(CLAIM_ID_PATTERN, value):
