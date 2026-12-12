@@ -30,7 +30,8 @@ class Settings:
         """Fail closed: the service does not start without its keys."""
         names = {
             "database_url": "DATABASE_URL",
-            "token_pepper": "TOKEN_PEPPER",
+            # An environment variable name, not a secret value.
+            "token_pepper": "TOKEN_PEPPER",  # nosec B105
             "vault_key": "VAULT_KEY",
         }
         missing = [env for env in names.values() if not os.environ.get(env)]
