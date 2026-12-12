@@ -33,6 +33,8 @@ The table below is generated (`make adr-index`).
 | [ADR-024](ADR-024-ground-truth-in-separate-metadata.md) | Ground-truth labels live in a separate SQLAlchemy metadata that the app never creates or reads | low | ai (not yet reviewed) | accepted |
 | [ADR-025](ADR-025-wording-version-by-incident-date.md) | The policy wording version for a claim is the one in force on the incident date (half-open period) | low | ai (not yet reviewed) | accepted |
 | [ADR-026](ADR-026-document-content-at-rest.md) | Document content at rest - tokenised page text, keyed-MAC fingerprints, originals encrypted behind an opaque reference | high | human | accepted |
+| [ADR-027](ADR-027-intake-formats-and-linking.md) | Non-JSON formats arrive as one multipart upload with a stated kind and are linked to a claim by claim id or by content; a document never opens a claim | high | human | accepted |
+| [ADR-028](ADR-028-free-text-recogniser-scope.md) | Free text is tokenised for every required data class in every channel before it is stored or returned, tested with no declaring field | high | human | accepted |
 | [ADR-029](ADR-029-datagen-libraries.md) | The data generator draws with Pillow and reportlab, checked with pypdf, as dev dependencies | low | ai (not yet reviewed) | accepted |
 | [ADR-030](ADR-030-derived-photos-in-fixtures.md) | A few modified Roboflow photos (CC BY 4.0) are committed as test fixtures, with attribution | high | human | accepted |
 <!-- adr-index:end -->

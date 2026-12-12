@@ -76,6 +76,72 @@ class Api:
         assert response.status_code == 201, response.text
         return str(response.json()["claim_id"])
 
+    def claim_ids(self, user: str = "adj_a") -> list[str]:
+        """Every claim the system holds (GET /claims), sorted."""
+        response = self.call(user, "GET", "/claims")
+        assert response.status_code == 200, f"GET /claims -> {response.status_code}"
+        return sorted(str(claim["claim_id"]) for claim in response.json())
+
+    # --- intake of the other formats (docs/adr/ADR-027-intake-formats-and-linking.md) ---
+
+    def upload(
+        self,
+        kind: str,
+        filename: str,
+        content: bytes,
+        content_type: str,
+        claim_id: str | None = None,
+        user: str = "intake",
+        key: str | None = None,
+        with_key: bool = True,
+    ) -> httpx.Response:
+        """POST /intake/documents: one file as multipart/form-data, its kind stated by the
+        sender (email, transcript, document or photo), optionally the claim it belongs to."""
+        headers = {"Authorization": f"Bearer {self.tokens[user]}"}
+        if with_key:
+            headers["Idempotency-Key"] = key or new_key("doc")
+        data = {"kind": kind}
+        if claim_id is not None:
+            data["claim_id"] = claim_id
+        response = self.client.post(
+            "/intake/documents",
+            data=data,
+            files={"file": (filename, content, content_type)},
+            headers=headers,
+        )
+        self.responses.append((f"POST /intake/documents -> {response.status_code}", response.text))
+        return response
+
+    def uploaded(
+        self,
+        kind: str,
+        filename: str,
+        content: bytes,
+        content_type: str,
+        claim_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Upload a new document; it must be stored (201)."""
+        response = self.upload(kind, filename, content, content_type, claim_id=claim_id)
+        assert response.status_code == 201, (
+            f"POST /intake/documents ({kind}) -> {response.status_code}, expected 201"
+        )
+        result: dict[str, Any] = response.json()
+        return result
+
+    def document(self, document_id: str, user: str = "adj_a") -> dict[str, Any]:
+        response = self.call(user, "GET", f"/documents/{document_id}")
+        assert response.status_code == 200, f"GET /documents/{{id}} -> {response.status_code}"
+        result: dict[str, Any] = response.json()
+        return result
+
+    def documents_of(self, claim_id: str, user: str = "adj_a") -> list[dict[str, Any]]:
+        response = self.call(user, "GET", f"/claims/{claim_id}/documents")
+        assert response.status_code == 200, (
+            f"GET /claims/{claim_id}/documents -> {response.status_code}"
+        )
+        result: list[dict[str, Any]] = response.json()
+        return result
+
     def propose(
         self,
         claim_id: str,
