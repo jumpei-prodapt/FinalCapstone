@@ -8,27 +8,35 @@ unexpected exception becomes a generic 500 whose text is not logged.
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
-from fastapi import Depends, FastAPI, Header, Path, Request, Response
+from cryptography.fernet import Fernet
+from fastapi import Depends, FastAPI, File, Form, Header, Path, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app import audit, claims, investigations, payments, users
 from app.config import Settings
 from app.db import Database
-from app.domain import STAFF_ROLES, Role
+from app.domain import STAFF_ROLES, IntakeKind, Role
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.idempotency import require_key
+from app.intake import documents, forms
+from app.intake.readers import MAX_UPLOAD_BYTES, UnsupportedFile
 from app.models import Base, User
 from app.observability import configure_logging, log_event
 from app.privacy.tokens import Tokenizer
 from app.schemas import (
     CLAIM_ID_PATTERN,
+    DOCUMENT_ID_PATTERN,
     PAYMENT_ID_PATTERN,
+    UPLOAD_FIELD_NAMES,
     ApprovalIn,
     ClaimForm,
     ClaimOut,
+    ClaimSummaryOut,
+    DocumentOut,
+    DocumentSummaryOut,
     ExecutionOut,
     IntakeOut,
     InvestigationIn,
@@ -53,6 +61,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="Motor Claims Copilot (prototype)", version="0.1.0")
     app.state.db = db
     app.state.tokenizer = Tokenizer(settings.token_pepper, settings.vault_key)
+    app.state.document_cipher = Fernet(settings.document_key.encode())
 
     _install_error_handling(app)
     _install_routes(app)
@@ -70,6 +79,11 @@ def get_db(request: Request) -> Database:
 def get_tokenizer(request: Request) -> Tokenizer:
     tokenizer: Tokenizer = request.app.state.tokenizer
     return tokenizer
+
+
+def get_document_cipher(request: Request) -> Fernet:
+    cipher: Fernet = request.app.state.document_cipher
+    return cipher
 
 
 def current_user(
@@ -105,22 +119,30 @@ def _require_role(
 DbDep = Annotated[Database, Depends(get_db)]
 TokenizerDep = Annotated[Tokenizer, Depends(get_tokenizer)]
 UserDep = Annotated[User, Depends(current_user)]
+CipherDep = Annotated[Fernet, Depends(get_document_cipher)]
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
 # Path values are validated before any handler runs, so an arbitrary string (a pasted
 # account number, say) never reaches an audit row or a log line.
 ClaimId = Annotated[str, Path(pattern=CLAIM_ID_PATTERN)]
 PaymentId = Annotated[str, Path(pattern=PAYMENT_ID_PATTERN)]
+DocumentId = Annotated[str, Path(pattern=DOCUMENT_ID_PATTERN)]
+UploadKind = Literal["email", "transcript", "document", "photo"]
 
-_SAFE_LOCATIONS = input_field_names() | {
-    "body",
-    "path",
-    "query",
-    "header",
-    "claim_id",
-    "payment_id",
-    "Idempotency-Key",
-    "authorization",
-}
+_SAFE_LOCATIONS = (
+    input_field_names()
+    | UPLOAD_FIELD_NAMES
+    | {
+        "body",
+        "path",
+        "query",
+        "header",
+        "claim_id",
+        "payment_id",
+        "document_id",
+        "Idempotency-Key",
+        "authorization",
+    }
+)
 
 
 # --- routes ---
@@ -133,15 +155,54 @@ def _install_routes(app: FastAPI) -> None:
         response: Response,
         db: DbDep,
         tokenizer: TokenizerDep,
+        cipher: CipherDep,
         user: UserDep,
         idempotency_key: IdempotencyKey = None,
     ) -> IntakeOut:
         _require_role(db, user, INTAKE_ROLES, "claim.submit")
         key = require_key(idempotency_key)
-        claim_id, created = claims.submit(db, tokenizer, form, key, user)
+        claim_id, created, status = forms.submit(db, tokenizer, cipher, form, key, user)
         if not created:
             response.status_code = 200
-        return IntakeOut(claim_id=claim_id, status="received", created=created)
+        return IntakeOut(claim_id=claim_id, status=status, created=created)
+
+    @app.get("/claims", response_model=list[ClaimSummaryOut])
+    def list_claims(db: DbDep, user: UserDep) -> list[ClaimSummaryOut]:
+        _require_role(db, user, STAFF_ROLES, "claim.list")
+        return documents.list_claims(db)
+
+    @app.post("/intake/documents", response_model=DocumentSummaryOut, status_code=201)
+    def upload_document(
+        kind: Annotated[UploadKind, Form()],
+        file: Annotated[UploadFile, File()],
+        response: Response,
+        db: DbDep,
+        tokenizer: TokenizerDep,
+        cipher: CipherDep,
+        user: UserDep,
+        claim_id: Annotated[str | None, Form(pattern=CLAIM_ID_PATTERN)] = None,
+        idempotency_key: IdempotencyKey = None,
+    ) -> DocumentSummaryOut:
+        _require_role(db, user, INTAKE_ROLES, "document.upload", claim_id)
+        key = require_key(idempotency_key)
+        content = file.file.read(MAX_UPLOAD_BYTES + 1)
+        if len(content) > MAX_UPLOAD_BYTES:
+            raise UnsupportedFile("file_too_large")
+        item = documents.Upload(IntakeKind(kind), content, file.filename, claim_id)
+        document_id, created = documents.upload(db, tokenizer, cipher, item, key, user)
+        if not created:
+            response.status_code = 200
+        return documents.summary(db, document_id)
+
+    @app.get("/claims/{claim_id}/documents", response_model=list[DocumentSummaryOut])
+    def list_documents(claim_id: ClaimId, db: DbDep, user: UserDep) -> list[DocumentSummaryOut]:
+        _require_role(db, user, STAFF_ROLES, "document.view", claim_id)
+        return documents.list_for_claim(db, claim_id)
+
+    @app.get("/documents/{document_id}", response_model=DocumentOut)
+    def get_document(document_id: DocumentId, db: DbDep, user: UserDep) -> DocumentOut:
+        _require_role(db, user, STAFF_ROLES, "document.view")
+        return documents.view(db, document_id)
 
     @app.get("/claims/{claim_id}", response_model=ClaimOut)
     def get_claim(claim_id: ClaimId, db: DbDep, user: UserDep) -> ClaimOut:

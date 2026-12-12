@@ -13,6 +13,7 @@ from app.domain import InvestigationReason
 
 CLAIM_ID_PATTERN = r"^CL-\d{5,8}$"
 PAYMENT_ID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+DOCUMENT_ID_PATTERN = PAYMENT_ID_PATTERN  # a UUID4, as payment ids
 # Clause references of our policy wording, e.g. OD-2.1 or TP-3: a code, never free text.
 POLICY_CLAUSE_PATTERN = r"^[A-Z]{2,6}-\d{1,3}(\.\d{1,3}){0,3}$"
 
@@ -186,3 +187,43 @@ class InvestigationOut(BaseModel):
     case_id: str
     claim_id: str
     status: str
+
+
+# --- intake of the other formats (ADR-027) ---
+
+# The kinds a sender may state on POST /intake/documents. A claim form arrives by
+# POST /claims; one kept as a document reads back as kind "form".
+UPLOAD_KINDS = ("email", "transcript", "document", "photo")
+UPLOAD_FIELD_NAMES = frozenset({"kind", "file"})
+
+
+class ClaimSummaryOut(BaseModel):
+    claim_id: str
+    status: str
+
+
+class DocumentWarningOut(BaseModel):
+    code: str
+    claim_id: str
+
+
+class DocumentSummaryOut(BaseModel):
+    """A document as intake recorded it (the upload response and claim document lists).
+    filename is the upload's file name, tokenised."""
+
+    document_id: str
+    kind: str
+    claim_id: str | None
+    link: str
+    warnings: list[DocumentWarningOut]
+    ocr_status: str
+    page_count: int
+    filename: str | None
+
+
+class DocumentOut(DocumentSummaryOut):
+    """One document with its readable text, tokenised (an email's subject and body). Null
+    for a photo, or while the text is not available: OCR pending or failed, or text that
+    could not be tokenised and so was not kept (fail closed)."""
+
+    text: str | None

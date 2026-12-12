@@ -11,6 +11,9 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "cryptography>=43",
     "uvicorn>=0.32",
+    "python-multipart>=0.0.20",
+    "pillow>=11",
+    "pypdf>=5",
 ]
 
 [dependency-groups]
@@ -23,9 +26,7 @@ dev = [
     "pip-audit>=2.7",
     "pyyaml>=6.0",
     "types-PyYAML>=6.0",
-    "pillow>=11",
     "reportlab>=4.2",
-    "pypdf>=5",
 ]
 
 [tool.uv]
