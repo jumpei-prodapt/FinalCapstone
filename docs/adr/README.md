@@ -18,10 +18,12 @@ The table below is generated (`make adr-index`).
 | [ADR-007](ADR-007-copilot-proposes-only.md) | The copilot and the LLM only propose; payouts go propose, approve, execute | high | human | accepted |
 | [ADR-008](ADR-008-no-claim-rejection.md) | Claims have no rejection value; an approver rejecting a payment request is separate | high | human | accepted |
 | [ADR-009](ADR-009-approval-binding.md) | Approvals are bound to the payment terms, payee and approver, and re-checked at execution | high | human | accepted |
+| [ADR-010](ADR-010-llm-gpt-6-luna.md) | gpt-6-luna through the official OpenAI API for every LLM stage | high | human | accepted |
 | [ADR-013](ADR-013-money-in-paise.md) | Money is stored as integer paise and exposed as Decimal rupees | low | ai (not yet reviewed) | accepted |
 | [ADR-014](ADR-014-sqlite-fast-loop.md) | Fast test loop on SQLite; the full suite on PostgreSQL in CI and make check-pg | low | ai (not yet reviewed) | accepted |
 | [ADR-015](ADR-015-audit-hash-chain.md) | Append-only audit log as a hash chain with a chain-head row | low | ai (not yet reviewed) | accepted |
 | [ADR-016](ADR-016-idempotency-keys.md) | Idempotency keys belong to one caller and one operation and are stored as keyed MACs | low | ai (not yet reviewed) | accepted |
 | [ADR-017](ADR-017-untrusted-identifiers.md) | Untrusted identifiers and codes are validated before use | low | ai (not yet reviewed) | accepted |
 | [ADR-018](ADR-018-python-version.md) | Python 3.13 for the application | high | human | accepted |
+| [ADR-019](ADR-019-production-platform-azure.md) | Production runs on Azure in India; LLM inference goes through OpenAI's India residency | high | human | accepted |
 <!-- adr-index:end -->
