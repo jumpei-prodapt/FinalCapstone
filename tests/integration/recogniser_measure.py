@@ -11,7 +11,7 @@ known to be weak on, kept so that the weakness stays visible.
   report counts how many texts carried a canary at all before masking.
 - varied: non-canary values drawn with a fixed seed for every required class, each put
   into several sentences. Every text goes through the real pipeline without the vault
-  (tokenise_without_vault). Each value is counted once as one of:
+  (tokenise_for_measurement_only), as are the fixture texts. Each value is counted once as one of:
     rejected  the pipeline refused the text (fail closed: stored nowhere),
     leaked    a letter or digit of the value is left in clear,
     exact     one span of the expected class covers the whole value,
@@ -33,14 +33,15 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet
 
-from app.privacy.free_text import RecognitionFailed, tokenise_without_vault
-from app.privacy.recognisers import Span, find_spans, verhoeff_valid
+from app.privacy.free_text import RecognitionFailed, tokenise_for_measurement_only
+from app.privacy.recognisers import find_spans, verhoeff_valid
 from app.privacy.tokens import Tokenizer
 from harness.leak_scan import LeakScanner
 from tests.support import documents
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic" / "claims"
 SEED = 20261212
+_TOKENIZER = Tokenizer("m" * 32, Fernet.generate_key().decode())
 PER_CLASS = 40
 
 
@@ -73,20 +74,19 @@ def fixture_texts() -> Iterator[tuple[str, str]]:
             yield f"{claim.name}/transcript", (claim / "transcript.txt").read_text("utf-8")
 
 
-def mask(text: str, spans: list[Span]) -> str:
-    for span in reversed(spans):
-        text = text[: span.start] + "tok_x_masked" + text[span.end :]
-    return text
-
-
 def measure_fixtures() -> dict[str, tuple[list[str], list[str]]]:
-    """Per fixture text: (canary classes in it before masking, classes left after)."""
+    """Per fixture text, through the real pipeline without the vault: (canary classes in it
+    before, classes left after; ["rejected"] if the pipeline refused it)."""
     scanner = LeakScanner.from_file()
     results = {}
     for where, text in fixture_texts():
         before = sorted(hit.data_class for hit in scanner.scan(text))
-        after = sorted(hit.data_class for hit in scanner.scan(mask(text, find_spans(text))))
-        results[where] = (before, after)
+        try:
+            out = tokenise_for_measurement_only(_TOKENIZER, text).text
+        except RecognitionFailed:
+            results[where] = (before, ["rejected"])
+            continue
+        results[where] = (before, sorted(hit.data_class for hit in scanner.scan(out)))
     return results
 
 
@@ -320,20 +320,21 @@ HARD_TEMPLATES: dict[str, tuple[str, ...]] = {
         "{upper} SIGNED THE FORM.",
     ),
     "vehicle.engine": ("The number {v} is stamped on the block.",),
+}
+# Fixed sentences: (sentence, the sensitive phrase in it).
+HARD_SENTENCES: dict[str, tuple[tuple[str, str], ...]] = {
     "health.diagnosis": (
-        "He has a broken nose and a cut lip.",
-        "She was in plaster for six weeks.",
+        ("He has a broken nose and a cut lip.", "broken nose and a cut lip"),
+        ("She was in plaster for six weeks.", "in plaster for six weeks"),
     ),
 }
-
-_TOKENIZER = Tokenizer("m" * 32, Fernet.generate_key().decode())
 
 
 def _classify(text: str, value: str, data_class: str, tally: Tally, template: str) -> None:
     tally.total += 1
     start = text.index(value)
     try:
-        tokenise_without_vault(_TOKENIZER, text)
+        tokenise_for_measurement_only(_TOKENIZER, text)
     except RecognitionFailed:
         tally.rejected += 1
         return
@@ -365,16 +366,14 @@ def measure_varied(per_class: int = PER_CLASS, seed: int = SEED) -> dict[str, Ta
                 _classify(text, value, data_class, tallies[data_class], template)
             for template in HARD_TEMPLATES.get(data_class, ()):
                 forms = {"{v}": value, "{lower}": value.lower(), "{upper}": value.upper()}
-                key = next((k for k in forms if k in template), None)
-                if key is None:  # a fixed sentence: the whole phrase is the value
-                    if _ == 0:
-                        phrase = template.split(" has ")[-1].split(" was ")[-1].rstrip(".")
-                        hard = tallies[f"{data_class} (hard)"]
-                        _classify(template, phrase, data_class, hard, template)
-                    continue
-                shown = forms[key]
-                text = template.replace(key, shown)
-                _classify(text, shown, data_class, tallies[f"{data_class} (hard)"], template)
+                key = next(k for k in forms if k in template)
+                text = template.replace(key, forms[key])
+                hard = tallies[f"{data_class} (hard)"]
+                _classify(text, forms[key], data_class, hard, template)
+    for data_class, sentences in HARD_SENTENCES.items():
+        for sentence, phrase in sentences:
+            hard = tallies[f"{data_class} (hard)"]
+            _classify(sentence, phrase, data_class, hard, sentence)
     return dict(tallies)
 
 

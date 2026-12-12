@@ -302,7 +302,7 @@ def test_a_file_name_is_tokenised_word_by_word_and_keeps_its_extension(
     assert SCANNER.scan(name), "positive control"
 
     with db.session() as session:
-        out = tokenise_file_name(session, tokenizer, name)
+        out = tokenise_file_name(session, tokenizer, name).text
 
     assert SCANNER.scan(out) == []
     assert out.endswith(".pdf")
