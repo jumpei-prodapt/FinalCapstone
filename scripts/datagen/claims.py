@@ -25,7 +25,7 @@ class Claim:
     garage_id: str
     item_amounts: tuple[int, int, int, int]
     photos: tuple[str, ...]
-    documents: tuple[str, ...] = ("claim_form", "repair_estimate", "photos")
+    documents: tuple[str, ...] = ("claim_form", "repair_estimate", "photo")
     extra: dict[str, object] = field(default_factory=dict)
 
     @property

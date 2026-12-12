@@ -2,17 +2,27 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from app.domain import InvestigationReason
+from app.privacy.tokens import normalise
 
 CLAIM_ID_PATTERN = r"^CL-\d{5,8}$"
 PAYMENT_ID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+DOCUMENT_ID_PATTERN = PAYMENT_ID_PATTERN  # a UUID4, as payment ids
 # Clause references of our policy wording, e.g. OD-2.1 or TP-3: a code, never free text.
 POLICY_CLAUSE_PATTERN = r"^[A-Z]{2,6}-\d{1,3}(\.\d{1,3}){0,3}$"
 
@@ -54,6 +64,9 @@ class PayeeIn(_Input):
     ifsc: str = Field(pattern=r"^[A-Za-z]{4}0[A-Za-z0-9]{6}$")
 
 
+_IDENTIFIER_CLASS = {"policy_number": "policy.number", "vehicle_reg": "vehicle.plate"}
+
+
 class ClaimForm(_Input):
     """Web claim form (JSON intake). The other formats map into this model in slice 1."""
 
@@ -69,6 +82,21 @@ class ClaimForm(_Input):
     estimate_amount: Money
     claimant: ClaimantIn
     payee: PayeeIn
+
+    @field_validator("policy_number", "vehicle_reg")
+    @classmethod
+    def _identifies(cls, value: str, info: ValidationInfo) -> str:
+        """Tokens compare these without punctuation (app/privacy/tokens.normalise), and
+        intake treats the same policy, plate and date as one incident: a value with too
+        few letters and digits would make unrelated claims look the same (review F13).
+        Counted after that normalisation, which keeps only ASCII letters and digits; other
+        letters and digits are refused rather than silently dropped (review R04)."""
+        if any(ch.isalnum() and not ch.isascii() for ch in value):
+            # Normalisation drops them, so two values differing only there would match.
+            raise ValueError("only ASCII letters and digits identify")
+        if len(normalise(_IDENTIFIER_CLASS[info.field_name or ""], value)) < 4:
+            raise ValueError("at least 4 ASCII letters or digits required")
+        return value
 
     @model_validator(mode="after")
     def _dates_in_order(self) -> ClaimForm:
@@ -186,3 +214,44 @@ class InvestigationOut(BaseModel):
     case_id: str
     claim_id: str
     status: str
+
+
+# --- intake of the other formats (ADR-027) ---
+
+# The kinds a sender may state on POST /intake/documents. A claim form arrives by
+# POST /claims; one kept as a document reads back as kind "form".
+UploadKind = Literal["email", "transcript", "document", "photo"]
+UPLOAD_FIELD_NAMES = frozenset({"kind", "file"})
+
+
+class ClaimSummaryOut(BaseModel):
+    claim_id: str
+    status: str
+
+
+class DocumentWarningOut(BaseModel):
+    code: str
+    claim_id: str
+
+
+class DocumentSummaryOut(BaseModel):
+    """A document as intake recorded it (the upload response and claim document lists).
+    filename is the upload's file name, tokenised."""
+
+    document_id: str
+    kind: str
+    claim_id: str | None
+    link: str
+    warnings: list[DocumentWarningOut]
+    ocr_status: str
+    page_count: int
+    filename: str | None
+    received_at: datetime
+
+
+class DocumentOut(DocumentSummaryOut):
+    """One document with its readable text, tokenised (an email's subject and body). Null
+    for a photo, or while the text is not available: OCR pending or failed, or text that
+    could not be tokenised and so was not kept (fail closed)."""
+
+    text: str | None

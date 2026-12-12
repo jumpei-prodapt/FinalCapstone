@@ -188,21 +188,25 @@ def test_a_payment_reason_that_cannot_be_tokenised_is_refused_and_not_stored(
         assert list(session.scalars(select(PaymentRequest))) == []
 
 
-def test_a_location_that_outgrows_its_column_after_tokens_is_refused(
+def test_a_location_that_grows_with_its_tokens_is_kept_whole_and_masked(
     api: Api, db: Database
 ) -> None:
-    """Tokens are longer than the values they replace; a location that no longer fits its
-    200-character column is refused with 422 instead of failing in the database."""
+    """Tokens are longer than the values they replace. The location column is Text
+    (intake, review item 12), so a 200-character location that grows past 200 characters
+    after tokenisation is stored whole: no token is cut short and no clear value is left.
+    (Engine numbers without a cue word are not recognised at all, W24: not this test.)"""
     form = cl_30418_form()
-    values = [canary(c) for c in ("personal.pan", "financial.upi", "vehicle.engine")] * 3
+    values = [canary(c) for c in ("personal.pan", "financial.upi")] * 6
     form["location"] = ", ".join(values)[:200]
     assert len(form["location"]) <= 200
 
     response = api.submit_claim(form)
 
-    assert response.status_code == 422
-    assert response.json() == {"detail": "free_text_too_long"}
-    assert _claims(db) == []
+    assert response.status_code == 201
+    [claim] = _claims(db)
+    assert len(claim.location) > 200
+    assert all(value not in claim.location for value in values)
+    assert claim.location.count("tok_") == len(TOKEN.findall(claim.location)) > 0
 
 
 # --- regressions from the review of 2026-12-12 ---

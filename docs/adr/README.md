@@ -41,4 +41,7 @@ The table below is generated (`make adr-index`).
 | [ADR-030](ADR-030-derived-photos-in-fixtures.md) | A few modified Roboflow photos (CC BY 4.0) are committed as test fixtures, with attribution | high | human | accepted |
 | [ADR-031](ADR-031-free-text-recognition-method.md) | Free-text recognisers are our own patterns, checksums, context words and small word lists, with no NER model | high | human | accepted |
 | [ADR-034](ADR-034-extraction-coverage-api.md) | Extraction and coverage run on request through the API; the system fixes the conditions and the clause each one cites, and the model only judges and points to evidence | high | human | accepted |
+| [ADR-035](ADR-035-photo-reuse-threshold.md) | A photo is the same picture as another when their 64-bit difference hashes differ in at most 4 bits | low | ai (not yet reviewed) | accepted |
+| [ADR-036](ADR-036-intake-storage-details.md) | Intake schema details - kind mapping, waiting documents without a claim, warnings table, text-layer PDFs as read scans | low | ai (not yet reviewed) | accepted |
+| [ADR-037](ADR-037-uploads-never-touch-disk-in-clear.md) | Uploads are read only into memory, after authentication and within a size limit, so a clear original never lands on disk | high | human | accepted |
 <!-- adr-index:end -->
