@@ -75,6 +75,72 @@ class PayeeVerification(StrEnum):
     VERIFIED = "verified"
 
 
+class SourceFormat(StrEnum):
+    """How a document reached us (the four intake formats; transcripts count with email)."""
+
+    JSON = "json"
+    EMAIL = "email"
+    TRANSCRIPT = "transcript"
+    SCAN = "scan"
+    PHOTO = "photo"
+
+
+class DocumentKind(StrEnum):
+    """What a document is. Also names the documents a coverage condition finds missing."""
+
+    CLAIM_FORM = "claim_form"
+    EMAIL = "email"
+    CALL_TRANSCRIPT = "call_transcript"
+    PHOTO = "photo"
+    REPAIR_ESTIMATE = "repair_estimate"
+    REPAIR_INVOICE = "repair_invoice"
+    DRIVING_LICENCE = "driving_licence"
+    REGISTRATION_CERTIFICATE = "registration_certificate"
+    POLICE_REPORT = "police_report"
+    POLICY_SCHEDULE = "policy_schedule"
+    SURVEY_REPORT = "survey_report"
+    MEDICAL_REPORT = "medical_report"
+    OTHER = "other"
+
+
+class OcrStatus(StrEnum):
+    """Text extraction state. Only scans are OCR'd (locally); digital text and photos are
+    not_required. PARTIAL is for a document whose pages did not all read; a page is never
+    partial."""
+
+    NOT_REQUIRED = "not_required"
+    PENDING = "pending"
+    DONE = "done"
+    PARTIAL = "partial"
+    FAILED = "failed"
+
+
+class ReviewStatus(StrEnum):
+    """Human check of an extracted fact. A low-confidence fact waits as PENDING."""
+
+    NOT_REQUIRED = "not_required"
+    PENDING = "pending"
+    CONFIRMED = "confirmed"
+    CORRECTED = "corrected"
+
+
+class ClauseKind(StrEnum):
+    COVER = "cover"
+    ADD_ON = "add_on"
+    EXCLUSION = "exclusion"
+    CONDITION = "condition"
+    DEFINITION = "definition"
+
+
+class CoverageOutcome(StrEnum):
+    """Result of one coverage condition (assignment PDF). NOT_MET is a finding about one
+    condition, not a decision on the claim: the system never rejects a claim (red line 2)."""
+
+    MET = "met"
+    NOT_MET = "not_met"
+    UNCLEAR = "unclear"
+
+
 # Financial authority by role, lowest first. The PDF gives no figures: these are the
 # assumption recorded in PLAN.md section 4 (to be confirmed in an ADR). None = no limit.
 AUTHORITY_LADDER: tuple[tuple[Role, Decimal | None], ...] = (
