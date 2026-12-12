@@ -21,6 +21,8 @@ from app.domain import (
     ClauseKind,
     CoverageOutcome,
     DocumentKind,
+    DocumentLink,
+    DocumentWarningCode,
     OcrStatus,
     ReviewStatus,
     SourceFormat,
@@ -31,7 +33,9 @@ from app.models import (
     CoverageMissingDocument,
     CoverageResult,
     Document,
+    DocumentOriginal,
     DocumentPage,
+    DocumentWarning,
     ExtractedFact,
     PolicyClause,
     PolicyWording,
@@ -62,10 +66,11 @@ def _claim(claim_id: str) -> Claim:
     )
 
 
-def _document(claim_id: str, fingerprint: str = FP_A, **overrides: object) -> Document:
+def _document(claim_id: str | None, fingerprint: str = FP_A, **overrides: object) -> Document:
     values: dict[str, object] = {
         "document_id": str(uuid.uuid4()),
         "claim_id": claim_id,
+        "link": DocumentLink.ATTACHED,
         "kind": DocumentKind.REPAIR_ESTIMATE,
         "source_format": SourceFormat.SCAN,
         "content_fingerprint": fingerprint,
@@ -216,6 +221,58 @@ def test_same_content_on_another_claim_is_kept(db: Database, base: dict[str, obj
 
 def test_document_needs_a_known_claim(db: Database, base: dict[str, object]) -> None:
     _refused(db, lambda s: s.add(_document("CL-99999", FP_B)))
+
+
+def test_a_document_waiting_for_review_has_no_claim(db: Database, base: dict[str, object]) -> None:
+    """ADR-027: needs_review documents belong to no claim; attached ones to exactly one."""
+    _accepted(db, lambda s: s.add(_document(None, FP_B, link=DocumentLink.NEEDS_REVIEW)))
+    _refused(db, lambda s: s.add(_document("CL-30418", FP_B, link=DocumentLink.NEEDS_REVIEW)))
+    _refused(db, lambda s: s.add(_document(None, FP_B)))
+
+
+def test_only_photos_carry_a_perceptual_hash(db: Database, base: dict[str, object]) -> None:
+    photo = {"kind": DocumentKind.PHOTO, "source_format": SourceFormat.PHOTO, "page_count": 1}
+    _accepted(
+        db,
+        lambda s: s.add(
+            _document(
+                "CL-30418",
+                FP_B,
+                perceptual_hash="0f0f0f0f0f0f0f0f",
+                ocr_status=OcrStatus.NOT_REQUIRED,
+                **photo,
+            )
+        ),
+    )
+    _refused(
+        db, lambda s: s.add(_document("CL-30418", "c" * 64, perceptual_hash="0f0f0f0f0f0f0f0f"))
+    )
+
+
+def test_originals_and_warnings_point_at_real_rows(db: Database, base: dict[str, object]) -> None:
+    doc = str(base["doc"])
+    _refused(
+        db,
+        lambda s: s.add(
+            DocumentOriginal(storage_ref="orig-x", document_id=str(uuid.uuid4()), ciphertext=b"x")
+        ),
+    )
+    _refused(
+        db,
+        lambda s: s.add(
+            DocumentWarning(
+                document_id=doc, code=DocumentWarningCode.PHOTO_REUSED, other_claim_id="CL-99999"
+            )
+        ),
+    )
+    _accepted(
+        db,
+        lambda s: s.add(
+            DocumentWarning(
+                document_id=doc, code=DocumentWarningCode.PHOTO_REUSED, other_claim_id="CL-30877"
+            )
+        ),
+    )
 
 
 @pytest.mark.parametrize(
