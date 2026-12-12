@@ -22,11 +22,11 @@ from __future__ import annotations
 import json
 import os
 import re
-import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from app.observability import log_event
+from app.privacy.scan import visible_text
 
 ENV_VAR = "LLM_TRIPWIRE_FILE"
 REPOSITORY_CANARIES = Path(__file__).resolve().parents[2] / "eval" / "canaries.json"
@@ -39,7 +39,7 @@ class TripwireConfigError(RuntimeError):
 
 
 def _fold(text: str) -> str:
-    return unicodedata.normalize("NFKC", text).casefold()
+    return visible_text(text).casefold()
 
 
 def _compact(text: str) -> str:
@@ -89,8 +89,8 @@ class Tripwire:
         if not self._planted:
             return []
         folded = _fold(text)
-        compact = _compact(text)
-        digits = re.sub(r"\D", "", text)
+        compact = re.sub(r"[^0-9a-z]", "", folded)
+        digits = re.sub(r"[^0-9]", "", folded)
         found = {
             p.data_class
             for p in self._planted

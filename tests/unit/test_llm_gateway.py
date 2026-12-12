@@ -498,3 +498,23 @@ def test_a_lower_case_name_outside_the_list_still_passes_without_the_tripwire() 
     assert len(model.calls) == 1
     with_tripwire, _, _ = _gateway()
     assert _held(lambda: with_tripwire.complete(purpose="extraction", messages=_user(text)))
+
+
+@pytest.mark.parametrize("canary_value", CANARIES, ids=lambda c: c.data_class)
+@pytest.mark.parametrize("disguise", ["combining", "lookalike", "fullwidth"])
+def test_a_disguised_canary_is_held(canary_value: Any, disguise: str) -> None:
+    """Found by the multi-review probe (2026-12-12): combining marks between letters and
+    Cyrillic look-alikes used to pass."""
+    value = canary_value.value
+    if disguise == "combining":
+        value = "́".join(value)
+    elif disguise == "lookalike":
+        value = value.translate(str.maketrans("aeoAEO", "аеоАЕО"))
+    else:
+        value = "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" else c for c in value)
+    gateway, model, _ = _gateway()
+
+    held = _held(lambda: gateway.complete(purpose="extraction", messages=_user(value)))
+
+    assert held.reason == "llm_prompt_blocked"
+    assert model.calls == []

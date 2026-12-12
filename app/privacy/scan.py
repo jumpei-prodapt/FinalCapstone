@@ -28,21 +28,36 @@ _KNOWN_PREFIXES = frozenset(CLASS_PREFIX.values())
 _KEPT_CONTROLS = frozenset("\t\n\r\f")
 
 
+# Cyrillic and Greek letters that look like Latin ones, folded so a value spelled with them
+# is seen as the Latin value it imitates.
+_CONFUSABLES = str.maketrans(
+    "аеорсухіјѕԁһ"
+    "АВЕКМНОРСТХІЈЅ"
+    "οανρτιΟΑΒΕΖΗΙΚ"
+    "ΜΝΡΤΥΧ",
+    "aeopcyxijsdh"
+    "ABEKMHOPCTXIJS"
+    "oavrti"
+    "OABEZHIK"
+    "MNPTYX",
+)
+
+
 def visible_text(text: str) -> str:
-    """NFKC, without invisible format, control and private-use characters and without
-    combining marks on ASCII letters or digits (which only serve to split a value)."""
-    text = unicodedata.normalize("NFKC", text)
+    """The text as a reader sees it, for checking only: decomposed so that every
+    combining mark can be dropped (an accent or a stray mark can split a value),
+    without invisible format, control and private-use characters, with Cyrillic and
+    Greek look-alikes folded to Latin, then NFKC."""
+    text = unicodedata.normalize("NFKD", text)
     kept: list[str] = []
     for char in text:
         category = unicodedata.category(char)
         if category == "Cc" and char not in _KEPT_CONTROLS:
             continue
-        if category in {"Cf", "Co", "Cs"}:
-            continue
-        if category == "Mn" and kept and kept[-1].isascii() and kept[-1].isalnum():
+        if category in {"Cf", "Co", "Cs", "Mn"}:
             continue
         kept.append(char)
-    return unicodedata.normalize("NFKC", "".join(kept))
+    return unicodedata.normalize("NFKC", "".join(kept).translate(_CONFUSABLES))
 
 
 def token_ranges(text: str) -> list[tuple[int, int]]:
