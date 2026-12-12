@@ -49,7 +49,16 @@ Extend the tables:
   then cannot be read after a restart, which fails closed. `storage_ref` is `orig-` and a
   random hex id, never a name or content.
 - The same bytes again on the same claim return the stored document (200), as the unique
-  fingerprint per claim already requires.
+  fingerprint per claim already requires; under another kind they are refused (409
+  `document_exists_with_other_kind`), and a resend fills in pages that could not be read
+  before (OCR pending, text withheld). One file and one kind per upload (422 otherwise); an
+  empty `claim_id` field counts as absent; a file name over 255 characters is refused.
+- One claim per incident is a unique constraint on the claims table (policy token, plate
+  token, incident date), so ADR-027's content duplicate also holds under concurrent intake
+  (PM decision, 2026-12-12, within ADR-027). `claims.location` is `Text`: a location with
+  values replaced by tokens can exceed the form's 200 characters.
+- Text is fail-closed per document: if any page cannot be tokenised, no page text is kept
+  and the content is not used to link.
 
 ## Consequences
 
