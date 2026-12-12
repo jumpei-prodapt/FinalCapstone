@@ -1,0 +1,86 @@
+"""Logging that cannot carry free-form data.
+
+log_event is the only sanctioned way for app code to log. It keeps allow-listed fields
+whose values are plain scalars and records which fields it dropped, never their values.
+The architecture test forbids other logger calls with data in app/.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from decimal import Decimal
+
+_logger = logging.getLogger("app")
+
+ALLOWED_FIELDS = frozenset(
+    {
+        "claim_id",
+        "payment_id",
+        "case_id",
+        "request_id",
+        "actor",
+        "role",
+        "stage",
+        "status",
+        "outcome",
+        "reason",
+        "required_role",
+        "error_type",
+        "method",
+        "route",
+        "status_code",
+        "duration_ms",
+        "model",
+        "prompt_version",
+        "index_version",
+        "tokens_in",
+        "tokens_out",
+        "cost_inr",
+    }
+)
+_SCALARS = (str, int, float, bool, Decimal)
+_MAX_VALUE_LENGTH = 80
+
+
+def log_event(event: str, level: int = logging.INFO, **fields: object) -> None:
+    safe: dict[str, str | int | float | bool] = {}
+    dropped: list[str] = []
+    for name, value in fields.items():
+        if name in ALLOWED_FIELDS and isinstance(value, _SCALARS):
+            safe[name] = (
+                str(value)[:_MAX_VALUE_LENGTH] if isinstance(value, str | Decimal) else value
+            )
+        else:
+            dropped.append(name)
+    extra = {"event": event, "fields": safe, "dropped_fields": sorted(dropped)}
+    # A record built here, not a logger.info(...) call: the message is the constant event
+    # name and data travels only in the filtered fields above.
+    record = _logger.makeRecord(_logger.name, level, __file__, 0, event, (), None, extra=extra)
+    if _logger.isEnabledFor(level):
+        _logger.handle(record)
+
+
+class JsonFormatter(logging.Formatter):
+    """One JSON object per line with the event name and its allow-listed fields."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict[str, object] = {
+            "ts": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"),
+            "level": record.levelname,
+            "event": getattr(record, "event", "non_app_log"),
+            **getattr(record, "fields", {}),
+        }
+        dropped = getattr(record, "dropped_fields", None)
+        if dropped:
+            payload["dropped_fields"] = dropped
+        return json.dumps(payload, separators=(",", ":"))
+
+
+def configure_logging(level: int = logging.INFO) -> None:
+    """Send app events to stderr as JSON. Records still propagate to the root logger."""
+    if not any(isinstance(h.formatter, JsonFormatter) for h in _logger.handlers):
+        handler = logging.StreamHandler()
+        handler.setFormatter(JsonFormatter())
+        _logger.addHandler(handler)
+    _logger.setLevel(level)

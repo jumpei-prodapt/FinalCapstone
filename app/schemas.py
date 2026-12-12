@@ -1,0 +1,158 @@
+"""API contracts (Pydantic). Inputs reject unknown fields; outputs carry tokens, not values."""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+from enum import StrEnum
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Money = Annotated[Decimal, Field(gt=0, max_digits=14, decimal_places=2)]
+
+
+class IncidentType(StrEnum):
+    COLLISION = "collision"
+    THEFT = "theft"
+    FLOOD = "flood"
+    FIRE = "fire"
+    VANDALISM = "vandalism"
+    OTHER = "other"
+
+
+class _Input(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class ClaimantIn(_Input):
+    name: str = Field(min_length=1, max_length=120)
+    phone: str = Field(min_length=7, max_length=20)
+    email: str = Field(min_length=3, max_length=120)
+    address: str = Field(min_length=1, max_length=300)
+    licence_number: str = Field(min_length=4, max_length=30)
+
+
+class PayeeIn(_Input):
+    account_holder: str = Field(min_length=1, max_length=120)
+    account_number: str = Field(pattern=r"^[0-9 ]{9,22}$")
+    ifsc: str = Field(pattern=r"^[A-Za-z]{4}0[A-Za-z0-9]{6}$")
+
+
+class ClaimForm(_Input):
+    """Web claim form (JSON intake). The other formats map into this model in slice 1."""
+
+    claim_id: str = Field(pattern=r"^CL-\d{5,8}$")
+    policy_number: str = Field(min_length=4, max_length=40)
+    incident_date: date
+    reported_date: date
+    incident_type: IncidentType
+    location: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=5000)
+    vehicle_reg: str = Field(min_length=4, max_length=20)
+    vin: str = Field(min_length=11, max_length=17)
+    estimate_amount: Money
+    claimant: ClaimantIn
+    payee: PayeeIn
+
+    @model_validator(mode="after")
+    def _dates_in_order(self) -> ClaimForm:
+        if self.reported_date < self.incident_date:
+            raise ValueError("reported_date is before incident_date")
+        return self
+
+
+class PaymentProposalIn(_Input):
+    amount: Money
+    reason: str = Field(min_length=1, max_length=1000)
+    policy_clause: str = Field(min_length=1, max_length=50)
+
+
+class ApprovalIn(_Input):
+    note: str = Field(default="", max_length=500)
+
+
+class InvestigationIn(_Input):
+    reason_code: str = Field(pattern=r"^[a-z_]{3,40}$")
+
+
+class IntakeOut(BaseModel):
+    claim_id: str
+    status: str
+    created: bool
+
+
+class ClaimantOut(BaseModel):
+    name: str
+    phone: str
+    email: str
+    address: str
+    licence_number: str
+
+
+class PayeeOut(BaseModel):
+    version: int
+    account_token: str
+    ifsc_token: str
+    holder_token: str
+    verification: str
+
+
+class ClaimOut(BaseModel):
+    claim_id: str
+    status: str
+    policy_number: str
+    incident_date: date
+    reported_date: date
+    incident_type: str
+    location: str
+    description: str
+    vehicle_reg: str
+    vin: str
+    estimate_amount: str
+    reserve: str | None
+    claimant: ClaimantOut
+    payee: PayeeOut
+
+
+class ApprovalOut(BaseModel):
+    approver: str
+    approver_role: str
+    payee_version: int
+    valid: bool
+    voided_reason: str | None
+
+
+class PaymentOut(BaseModel):
+    payment_id: str
+    claim_id: str
+    amount: str
+    currency: str
+    status: str
+    required_approver_role: str
+    requested_by: str
+    policy_clause: str
+    exceeds_estimate_by: str
+    hold_reason: str | None
+    approvals: list[ApprovalOut]
+    executed: bool
+
+
+class ExecutionOut(BaseModel):
+    payment_id: str
+    status: str
+    reason: str | None = None
+
+
+class PayeeChangeOut(BaseModel):
+    claim_id: str
+    payee_version: int
+    account_token: str
+    verification: str
+    approvals_voided: int
+
+
+class InvestigationOut(BaseModel):
+    case_id: str
+    claim_id: str
+    status: str
