@@ -8,8 +8,10 @@ returned are clear and must go through app.intake.free_text before they are kept
 from __future__ import annotations
 
 import io
+import logging
 import shutil
 import subprocess  # nosec B404 - runs the local tesseract binary only, no shell
+import warnings
 from dataclasses import dataclass, field
 from email import message_from_bytes, policy
 from email.message import EmailMessage
@@ -33,6 +35,26 @@ _OCR_LANGUAGE = "eng"
 _JPEG = b"\xff\xd8\xff"
 _PNG = b"\x89PNG\r\n\x1a\n"
 _PDF = b"%PDF-"
+
+
+# Libraries that parse untrusted files log what they repair, quoting the file's content
+# (pypdf names dictionary keys and values; Pillow logs chunk data at debug). That text is
+# clear and bypasses app.observability, so their loggers are cut off entirely: no level
+# passes, nothing propagates to the root logger, and the NullHandler keeps logging's
+# last-resort stderr handler from printing them either.
+_UNTRUSTED_PARSER_LOGGERS = ("pypdf", "PIL")
+
+
+def _silence_parser_logs() -> None:
+    for name in _UNTRUSTED_PARSER_LOGGERS:
+        logger = logging.getLogger(name)
+        logger.setLevel(logging.CRITICAL + 1)
+        logger.propagate = False
+        if not any(isinstance(h, logging.NullHandler) for h in logger.handlers):
+            logger.addHandler(logging.NullHandler())
+
+
+_silence_parser_logs()
 
 
 class UnsupportedFile(DomainError):
@@ -71,6 +93,14 @@ class Reading:
 
 
 def read(kind: IntakeKind, content: bytes) -> Reading:
+    """Page texts of one file. Library warnings are suppressed while parsing: their
+    messages can quote the file (warnings go to stderr, outside the log filter)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return _read(kind, content)
+
+
+def _read(kind: IntakeKind, content: bytes) -> Reading:
     if not content:
         raise UnsupportedFile("empty_file")
     if len(content) > MAX_UPLOAD_BYTES:
