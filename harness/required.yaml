@@ -18,6 +18,11 @@ functional:
   APPROVAL-T06-PAYEE-CHANGE-VOIDS-APPROVAL: A payee change after approval voids the approval until re-approved
   PAYEE-CHANGE-OOB-TWO-APPROVERS: A payee change needs out-of-band verification and a second approver
   AUDIT-APPEND-ONLY-CHAIN: Audit events form a hash chain; tampering is detected
+  FRAUD-PHOTO-REUSE: A photo already on another claim makes the later claim a candidate for investigation, linked to that claim (ADR-049)
+  FRAUD-INFLATED-ESTIMATE: An estimate far above the market rates for its items is a candidate, linked to the same garage's other such estimates
+  FRAUD-PAYEE-CHANGE-BEFORE-SETTLEMENT: A payee change while an approved payout waits for settlement is a candidate
+  FRAUD-NORMAL-NOT-FLAGGED: Normal claims that resemble the scenarios (same garage, flood, resubmission, shared contact details, early payee change) raise no signal, and the checks never read the ground-truth labels
+  FRAUD-SIGNAL-TO-HOLD: A signal is a candidate, not a verdict (no status change, no rejection); an investigator opens a case citing it, and the case holds the payout
 
 security:
   LEAK-LOGS: No canary value in application logs

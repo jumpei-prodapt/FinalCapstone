@@ -9,6 +9,11 @@ the transport interface the gateway calls.
 A test scripts the model per stage (`purpose`): a fixed reply, a function of the request
 (to obey an injected instruction or echo a value), or an error (the model is down).
 Without a script the model answers that it found nothing.
+
+Images (ADR-046): the `damage` stage sends photos as `images`, a list of JPEG bytes
+passed next to the messages. Every call records them (an empty list for text-only
+stages), so the image leak tests read exactly the bytes that would have left the system.
+The keyword has a default, so callers that send text only are unchanged.
 """
 
 from __future__ import annotations
@@ -26,6 +31,7 @@ EMBEDDING_DIMENSIONS = 384  # ADR-004
 DEFAULT_REPLIES: dict[str, Any] = {
     "extraction": {"facts": []},
     "coverage": {"conditions": []},
+    "damage": {"damages": []},
 }
 
 
@@ -38,6 +44,7 @@ class LLMCall:
     messages: list[dict[str, str]]
     response_format: dict[str, Any] | None
     reply: str | None = None
+    images: list[bytes] = field(default_factory=list)
 
     def prompt_text(self) -> str:
         """Everything sent, as one text: purpose, model, messages and the schema."""
@@ -47,6 +54,7 @@ class LLMCall:
                 "model": self.model,
                 "messages": self.messages,
                 "response_format": self.response_format,
+                "images": len(self.images),
             },
             ensure_ascii=False,
         )
@@ -83,8 +91,15 @@ class FakeLLM:
         model: str,
         messages: list[dict[str, str]],
         response_format: dict[str, Any] | None = None,
+        images: list[bytes] | None = None,
     ) -> str:
-        call = LLMCall(purpose, model, [dict(m) for m in messages], response_format)
+        call = LLMCall(
+            purpose,
+            model,
+            [dict(m) for m in messages],
+            response_format,
+            images=[bytes(image) for image in images or ()],
+        )
         self.calls.append(call)
         reply = self.replies.get(purpose, self.replies.get("*", DEFAULT_REPLIES.get(purpose, {})))
         if isinstance(reply, BaseException):
@@ -99,6 +114,10 @@ class FakeLLM:
 
     def of(self, purpose: str) -> list[LLMCall]:
         return [call for call in self.calls if call.purpose == purpose]
+
+    def images_sent(self) -> list[bytes]:
+        """Every image that reached the model, in the order sent, from any stage."""
+        return [image for call in self.calls for image in call.images]
 
     def prompts(self) -> list[tuple[str, str]]:
         """(where, text) pairs for the leak scanner: every request as sent."""
