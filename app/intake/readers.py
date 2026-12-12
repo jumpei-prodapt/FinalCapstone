@@ -20,8 +20,8 @@ from email.message import EmailMessage
 from html.parser import HTMLParser
 
 from PIL import Image, ImageOps, UnidentifiedImageError
-from pypdf import PageObject, PdfReader
-from pypdf.errors import PyPdfError
+from pypdf import PageObject, PdfReader, apply_configuration
+from pypdf.errors import DependencyError, PyPdfError
 
 from app.domain import IntakeKind, OcrStatus
 from app.errors import DomainError
@@ -51,7 +51,7 @@ _PDF = b"%PDF-"
 # clear and bypasses app.observability, so their loggers are cut off entirely: no level
 # passes, nothing propagates to the root logger, and the NullHandler keeps logging's
 # last-resort stderr handler from printing them either.
-_UNTRUSTED_PARSER_LOGGERS = ("pypdf", "PIL")
+_UNTRUSTED_PARSER_LOGGERS = ("pypdf", "PIL", "python_multipart")
 
 
 def _silence_parser_logs() -> None:
@@ -64,10 +64,22 @@ def _silence_parser_logs() -> None:
 
 
 _silence_parser_logs()
+# Their warnings can quote the file too. Filtered once, here, by the module that warns:
+# a per-call warnings.catch_warnings() changes process-wide state and is not thread-safe
+# (review R17), and parsing runs in a thread pool.
+warnings.filterwarnings("ignore", module=r"^(pypdf|PIL)(\.|$)")
 # Pillow's own guard, at our limit: above it Pillow warns, above twice it refuses to open.
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 _IMAGE_ERRORS = (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError)
-_PDF_ERRORS = (PyPdfError, ValueError, KeyError, TypeError, AttributeError, RecursionError)
+_PDF_ERRORS = (
+    PyPdfError,
+    DependencyError,
+    ValueError,
+    KeyError,
+    TypeError,
+    AttributeError,
+    RecursionError,
+)
 _TEXT_TYPES = ("text/plain",)
 _EMAIL_TYPES = ("message/rfc822",)
 _EMAIL_HEADERS = frozenset(
@@ -89,6 +101,10 @@ _EMAIL_HEADERS = frozenset(
 
 class UnsupportedFile(DomainError):
     status_code = 422
+
+
+class PayloadTooLarge(DomainError):
+    status_code = 413
 
 
 class OcrUnavailable(Exception):
@@ -134,14 +150,15 @@ class _Budget:
 
 
 def read(kind: IntakeKind, content: bytes, content_type: str | None = None) -> Reading:
-    """Page texts of one file. Library warnings are suppressed while parsing: their
-    messages can quote the file (warnings go to stderr, outside the log filter)."""
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        return _read(kind, content, _media_type(content_type))
+    """Page texts of one file. pypdf runs without its jbig2dec helper, which would write
+    the embedded scan to a temporary directory in clear (review R01, ADR-037): a JBIG2
+    image then cannot be decoded and its page is not read, instead of touching disk. The
+    setting is a context variable, so it holds per call, also across threads."""
+    with apply_configuration(jbig2dec_binary=None):
+        return _read(kind, content, media_type(content_type))
 
 
-def _media_type(content_type: str | None) -> str:
+def media_type(content_type: str | None) -> str:
     return (content_type or "").split(";", 1)[0].strip().lower()
 
 
@@ -149,7 +166,7 @@ def _read(kind: IntakeKind, content: bytes, media_type: str) -> Reading:
     if not content:
         raise UnsupportedFile("empty_file")
     if len(content) > MAX_UPLOAD_BYTES:
-        raise UnsupportedFile("file_too_large")
+        raise PayloadTooLarge("upload_too_large")
     if kind in (IntakeKind.EMAIL, IntakeKind.TRANSCRIPT):
         if content.startswith((_JPEG, _PNG, _PDF)) or b"\x00" in content:
             raise UnsupportedFile("unsupported_file")  # a binary file sent as text
@@ -237,7 +254,9 @@ class _HtmlText(HTMLParser):
         self._hidden_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in self._HIDDEN:
+        if tag == "body":
+            self._hidden_depth = 0  # an unclosed <head> ends where the body starts (R19)
+        elif tag in self._HIDDEN:
             self._hidden_depth += 1
 
     def handle_endtag(self, tag: str) -> None:
@@ -263,48 +282,60 @@ def pdf_pages(content: bytes, budget: _Budget | None = None) -> list[PageText]:
     budget = budget or _Budget(OCR_DOCUMENT_BUDGET_SECONDS)
     try:
         reader = PdfReader(io.BytesIO(content))
-        pages = list(reader.pages)
+        count = len(reader.pages)
     except _PDF_ERRORS as exc:
         raise UnsupportedFile("unreadable_pdf") from exc
-    if not pages:
+    if not count:
         raise UnsupportedFile("unreadable_pdf")
-    if len(pages) > MAX_PDF_PAGES:
-        raise UnsupportedFile("too_many_pages")
-    return [_pdf_page(page, budget) for page in pages]
+    if count > MAX_PDF_PAGES:
+        raise UnsupportedFile("too_many_pages")  # checked before any page is parsed
+    out = []
+    for number in range(count):
+        try:
+            page = reader.pages[number]
+        except _PDF_ERRORS:
+            out.append(PageText(None, OcrStatus.FAILED))
+            continue
+        out.append(_pdf_page(page, budget))
+    return out
 
 
 def _pdf_page(page: PageObject, budget: _Budget) -> PageText:
-    """A page's text layer, kept whenever it holds text (review F17), plus OCR of its
-    images unless the layer already reads as a searchable scan."""
+    """A page's text layer, kept whenever it holds text (review F17, R09), plus OCR of
+    its images unless the layer already reads as a searchable scan. Images are only
+    listed, counted and decoded when OCR is needed (review R08)."""
     try:
         layer = (page.extract_text() or "").strip()
     except _PDF_ERRORS:
         layer = ""
+    if sum(ch.isalpha() for ch in layer) >= _SEARCHABLE_LAYER_LETTERS:
+        return PageText(layer, OcrStatus.DONE)
     try:
-        image_files = list(page.images)
+        images = page.images
+        image_count = len(images)
     except (*_PDF_ERRORS, *_IMAGE_ERRORS, NotImplementedError):
-        image_files = None
-    has_images = bool(image_files) or image_files is None
-    if sum(ch.isalpha() for ch in layer) >= _SEARCHABLE_LAYER_LETTERS or not has_images:
-        if layer:
-            return PageText(layer, OcrStatus.DONE)
-        return PageText(None, OcrStatus.FAILED)  # neither text nor images: nothing to read
-    scanned = _ocr_images(image_files, budget)
+        images, image_count = None, -1
+    if image_count == 0:
+        return PageText(layer, OcrStatus.DONE) if layer else PageText(None, OcrStatus.FAILED)
+    scanned = _ocr_images(images, image_count, budget)
     if scanned.ocr_status is OcrStatus.DONE:
         return PageText("\n".join(t for t in (layer, scanned.text) if t), OcrStatus.DONE)
-    return scanned  # pending or failed: a page is never partially read
+    if scanned.ocr_status is OcrStatus.FAILED and layer:
+        # The images gave no text (a logo, a stamp): the layer is still the page's text.
+        return PageText(layer, OcrStatus.DONE)
+    return scanned  # pending (read again on resend) or failed with nothing to keep
 
 
-def _ocr_images(image_files: Sequence[object] | None, budget: _Budget) -> PageText:
-    if not image_files or len(image_files) > MAX_IMAGES_PER_PAGE:
+def _ocr_images(images: Sequence[object] | None, count: int, budget: _Budget) -> PageText:
+    if images is None or count < 1 or count > MAX_IMAGES_PER_PAGE:
         return PageText(None, OcrStatus.FAILED)
     if tesseract_path() is None:
         return PageText(None, OcrStatus.PENDING)  # not decoded: nothing to read them with
     texts = []
-    for image_file in image_files:
+    for index in range(count):
         try:
-            picture = image_file.image  # type: ignore[attr-defined]
-        except (*_PDF_ERRORS, *_IMAGE_ERRORS, NotImplementedError):
+            picture = images[index].image  # type: ignore[attr-defined]
+        except (*_PDF_ERRORS, *_IMAGE_ERRORS, NotImplementedError, IndexError):
             return PageText(None, OcrStatus.FAILED)
         if picture is None or _too_large(picture):
             return PageText(None, OcrStatus.FAILED)

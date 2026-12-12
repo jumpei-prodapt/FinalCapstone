@@ -36,12 +36,14 @@ def submit(
     try:
         linked = _link_to_same_incident(db, tokenizer, cipher, form, request, user)
     except IntegrityError:
-        # A racing resend of the same form landed first: replay it.
+        # A racing resend of the same form landed first: replay it. Under another key the
+        # same form's document clashed instead (review R06): linking again finds it
+        # stored and answers with the claim, as for a resend.
         with db.session() as session:
             replay = request.lookup(session)
-        if replay is None:
+        linked = replay or _link_to_same_incident(db, tokenizer, cipher, form, request, user)
+        if linked is None:
             raise
-        linked = replay
     if linked is not None:
         return linked, False, _status(db, linked)
     try:

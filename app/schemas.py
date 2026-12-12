@@ -12,11 +12,13 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    ValidationInfo,
     field_validator,
     model_validator,
 )
 
 from app.domain import InvestigationReason
+from app.privacy.tokens import normalise
 
 CLAIM_ID_PATTERN = r"^CL-\d{5,8}$"
 PAYMENT_ID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
@@ -62,6 +64,9 @@ class PayeeIn(_Input):
     ifsc: str = Field(pattern=r"^[A-Za-z]{4}0[A-Za-z0-9]{6}$")
 
 
+_IDENTIFIER_CLASS = {"policy_number": "policy.number", "vehicle_reg": "vehicle.plate"}
+
+
 class ClaimForm(_Input):
     """Web claim form (JSON intake). The other formats map into this model in slice 1."""
 
@@ -80,11 +85,13 @@ class ClaimForm(_Input):
 
     @field_validator("policy_number", "vehicle_reg")
     @classmethod
-    def _identifies(cls, value: str) -> str:
+    def _identifies(cls, value: str, info: ValidationInfo) -> str:
         """Tokens compare these without punctuation (app/privacy/tokens.normalise), and
         intake treats the same policy, plate and date as one incident: a value with too
-        few letters and digits would make unrelated claims look the same (review F13)."""
-        if sum(ch.isalnum() for ch in value) < 4:
+        few letters and digits would make unrelated claims look the same (review F13).
+        Counted after that normalisation, which keeps only ASCII letters and digits:
+        str.isalnum() would also count other scripts' digits (review R04)."""
+        if len(normalise(_IDENTIFIER_CLASS[info.field_name or ""], value)) < 4:
             raise ValueError("too few letters or digits to identify")
         return value
 

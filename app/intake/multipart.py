@@ -14,8 +14,7 @@ from dataclasses import dataclass, field
 
 from python_multipart.multipart import MultipartParser, parse_options_header
 
-from app.errors import DomainError
-from app.intake.readers import MAX_UPLOAD_BYTES, UnsupportedFile
+from app.intake.readers import MAX_UPLOAD_BYTES, PayloadTooLarge, UnsupportedFile
 
 # Room for the part headers, the boundary lines and the two small fields.
 _ENVELOPE_BYTES = 64 * 1024
@@ -23,10 +22,14 @@ MAX_BODY_BYTES = MAX_UPLOAD_BYTES + _ENVELOPE_BYTES
 _MAX_FIELD_BYTES = 256
 _FIELDS = frozenset({"kind", "claim_id"})
 _FILE_FIELD = "file"
+# kind, claim_id and file; a few more only so that the refusal names the real problem.
+_MAX_PARTS = 8
+
+__all__ = ["MAX_BODY_BYTES", "PayloadTooLarge", "UploadForm", "parse", "read_body"]
 
 
-class PayloadTooLarge(DomainError):
-    status_code = 413
+class _TooManyParts(Exception):
+    pass
 
 
 @dataclass
@@ -70,9 +73,18 @@ def parse(content_type: str | None, body: bytes) -> UploadForm:
     parts: list[_Part] = []
     header_name = bytearray()
     header_value = bytearray()
+    ended = {"parts": 0, "body": False}
 
     def on_part_begin() -> None:
+        if len(parts) >= _MAX_PARTS:
+            raise _TooManyParts
         parts.append(_Part())
+
+    def on_part_end() -> None:
+        ended["parts"] += 1
+
+    def on_end() -> None:
+        ended["body"] = True
 
     def on_header_field(data: bytes, start: int, end: int) -> None:
         header_name.extend(data[start:end])
@@ -88,22 +100,31 @@ def parse(content_type: str | None, body: bytes) -> UploadForm:
     def on_part_data(data: bytes, start: int, end: int) -> None:
         parts[-1].data.extend(data[start:end])
 
-    parser = MultipartParser(
-        boundary,
-        {
-            "on_part_begin": on_part_begin,
-            "on_header_field": on_header_field,
-            "on_header_value": on_header_value,
-            "on_header_end": on_header_end,
-            "on_part_data": on_part_data,
-        },
-        max_size=MAX_BODY_BYTES,
-    )
     try:
+        # The constructor checks the boundary (at most 70 bytes): inside the try (R11).
+        parser = MultipartParser(
+            boundary,
+            {
+                "on_part_begin": on_part_begin,
+                "on_header_field": on_header_field,
+                "on_header_value": on_header_value,
+                "on_header_end": on_header_end,
+                "on_part_data": on_part_data,
+                "on_part_end": on_part_end,
+                "on_end": on_end,
+            },
+            max_size=MAX_BODY_BYTES,
+        )
         parser.write(body)
         parser.finalize()
+    except _TooManyParts:
+        raise UnsupportedFile("exactly_one_file_and_kind") from None
     except Exception:  # noqa: BLE001 - a malformed body; the parser's message may quote it
         raise UnsupportedFile("malformed_multipart") from None
+    # finalize() does not check that the closing boundary came: a body cut off in the
+    # middle of the file would otherwise be stored as if complete (R02).
+    if not ended["body"] or ended["parts"] != len(parts):
+        raise UnsupportedFile("malformed_multipart")
     return _form(parts)
 
 
@@ -115,11 +136,18 @@ def _form(parts: list[_Part]) -> UploadForm:
         name = params.get(b"name", b"").decode("utf-8", errors="replace")
         if disposition != b"form-data" or not name:
             raise UnsupportedFile("malformed_multipart")
+        raw_name = params.get(b"filename")
         if name == _FILE_FIELD:
-            raw_name = params.get(b"filename")
-            files.append((part, None if raw_name is None else raw_name.decode("utf-8", "replace")))
+            if raw_name is None:  # a file part carries a filename, maybe empty (R12)
+                raise UnsupportedFile("exactly_one_file_and_kind")
+            files.append((part, raw_name.decode("utf-8", "replace")))
             continue
-        if name not in _FIELDS or name in fields or len(part.data) > _MAX_FIELD_BYTES:
+        if (
+            raw_name is not None
+            or name not in _FIELDS
+            or name in fields
+            or len(part.data) > _MAX_FIELD_BYTES
+        ):
             raise UnsupportedFile("exactly_one_file_and_kind")
         fields[name] = part.data.decode("utf-8", errors="replace").strip()
     if len(files) != 1 or "kind" not in fields:

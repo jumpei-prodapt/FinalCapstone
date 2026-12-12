@@ -88,6 +88,8 @@ def upload(
             "claim_id": item.claim_id,
             "content": fingerprint(tokenizer, item.content),
             "filename": tokenizer.mac(b"document-filename\x1f" + (filename or "").encode()),
+            # The media type decides how an email is read (review R14).
+            "media_type": readers.media_type(item.content_type),
         },
     )
     with db.session() as session:
@@ -130,6 +132,9 @@ def store(
     if new.claim_id is not None and session.get(Claim, new.claim_id) is None:
         raise NotFound("claim_not_found")
     content_mac = fingerprint(tokenizer, new.original)
+    if new.claim_id is not None:
+        # Before anything is tokenised, so a refused upload leaves no vault row (R18).
+        _refuse_other_kind(session, new.claim_id, content_mac, new.kind)
     known = new.known
     if known is None and new.claim_id is not None:
         known = claims.known_values(session, tokenizer, new.claim_id)
@@ -165,10 +170,7 @@ def store(
             )
         ).first()
         if same is not None:
-            if same.source_format is not INTAKE_KIND_FORMAT[new.kind]:
-                # The same bytes under another kind would skip that kind's checks (a
-                # photo's reuse check, say): refused, not silently merged (review F07).
-                raise Conflict("document_exists_with_other_kind")
+            _refuse_other_kind(session, claim_id, content_mac, new.kind)
             _refresh_if_unread(session, same, new.reading, page_texts, user)
             return same.document_id, False
 
@@ -249,6 +251,18 @@ def store(
     return document_id, True
 
 
+def _refuse_other_kind(session: Session, claim_id: str, content_mac: str, kind: IntakeKind) -> None:
+    """The same bytes under another kind would skip that kind's checks (a photo's reuse
+    check, say): refused, not silently merged (review F07)."""
+    other = session.scalars(
+        select(Document.source_format).where(
+            Document.claim_id == claim_id, Document.content_fingerprint == content_mac
+        )
+    ).first()
+    if other is not None and other is not INTAKE_KIND_FORMAT[kind]:
+        raise Conflict("document_exists_with_other_kind")
+
+
 def _log_received(
     actor: str, kind: IntakeKind, link: DocumentLink, ocr: OcrStatus, claim_id: str | None
 ) -> None:
@@ -284,15 +298,22 @@ def _refresh_if_unread(
     ).all()
     if len(pages) != len(reading.pages):
         return
+    # Text is all or nothing, as on first receipt (review R05): a resend fills in text
+    # only when every page now reads and tokenises, so a document never holds part of its
+    # text. The OCR status of a pending page is updated either way.
+    whole = all(
+        page.ocr_status in (OcrStatus.DONE, OcrStatus.NOT_REQUIRED)
+        and (page.text is None or text is not None)
+        for page, text in zip(reading.pages, page_texts, strict=True)
+    )
     changed = False
     for row, page, text in zip(pages, reading.pages, page_texts, strict=True):
         if row.text_tokenised is not None:
             continue
-        readable = page.ocr_status in (OcrStatus.DONE, OcrStatus.NOT_REQUIRED)
         if row.ocr_status is OcrStatus.PENDING and page.ocr_status is not OcrStatus.PENDING:
             row.ocr_status = page.ocr_status
             changed = True
-        if text is not None and readable:
+        if whole and text is not None:
             row.ocr_status = page.ocr_status
             row.text_tokenised = text
             changed = True
