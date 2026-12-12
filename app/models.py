@@ -156,7 +156,8 @@ class PaymentRequest(Base):
 
 
 class Approval(Base):
-    """An approval is bound to the amount and payee version it saw; a change voids it."""
+    """An approval is bound to the payment terms and payee it saw (terms_mac, a keyed MAC);
+    a payee change voids it and execution re-checks the binding."""
 
     __tablename__ = "approvals"
 
@@ -166,6 +167,7 @@ class Approval(Base):
     approver_role: Mapped[str] = mapped_column(String(32))
     amount_paise: Mapped[int] = mapped_column(BigInteger)
     payee_version: Mapped[int] = mapped_column(Integer)
+    terms_mac: Mapped[str] = mapped_column(String(64))
     valid: Mapped[bool] = mapped_column(Boolean, default=True)
     voided_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -31,6 +31,10 @@ def submit(
                 log_event("claim.replayed", claim_id=existing, actor=user.username)
                 return existing, False
             if session.get(Claim, form.claim_id) is not None:
+                # A racing identical resend may have landed since the lookup above.
+                replay = idempotency.lookup(session, INTAKE_SCOPE, key, request_mac)
+                if replay is not None:
+                    return replay, False
                 raise Conflict("claim_exists")
             _store(session, tokenizer, form, user)
             idempotency.remember(session, INTAKE_SCOPE, key, request_mac, form.claim_id)
@@ -125,8 +129,11 @@ def current_payee(session: Session, claim_id: str) -> Payee:
     return payee
 
 
-def get_claim(session: Session, claim_id: str) -> Claim:
-    claim = session.get(Claim, claim_id)
+def get_claim(session: Session, claim_id: str, lock: bool = False) -> Claim:
+    """With lock, the claim row is locked (PostgreSQL): every change that can move money on
+    a claim takes this lock first, so approval, payee change, investigation and execution
+    are serialised per claim. SQLite ignores it (docs/weaknesses.md W2)."""
+    claim = session.get(Claim, claim_id, with_for_update=lock)
     if claim is None:
         raise NotFound("claim_not_found")
     return claim

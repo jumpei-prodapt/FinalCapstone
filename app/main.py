@@ -157,15 +157,17 @@ def _install_routes(app: FastAPI) -> None:
         return payments.view(db, payment_id)
 
     @app.post("/payments/{payment_id}/approve", response_model=PaymentOut)
-    def approve_payment(payment_id: str, body: ApprovalIn, db: DbDep, user: UserDep) -> PaymentOut:
-        payments.approve(db, payment_id, user)
+    def approve_payment(
+        payment_id: str, body: ApprovalIn, db: DbDep, tokenizer: TokenizerDep, user: UserDep
+    ) -> PaymentOut:
+        payments.approve(db, tokenizer, payment_id, user)
         return payments.view(db, payment_id)
 
     @app.post("/payments/{payment_id}/execute", response_model=ExecutionOut)
     def execute_payment(
-        payment_id: str, response: Response, db: DbDep, user: UserDep
+        payment_id: str, response: Response, db: DbDep, tokenizer: TokenizerDep, user: UserDep
     ) -> ExecutionOut:
-        result = payments.execute(db, payment_id, user)
+        result = payments.execute(db, tokenizer, payment_id, user)
         if not result.paid:
             response.status_code = 409
         return ExecutionOut(

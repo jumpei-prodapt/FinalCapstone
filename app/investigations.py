@@ -22,7 +22,7 @@ def open_case(db: Database, claim_id: str, reason_code: str, user: User) -> Inve
         raise Forbidden("role")
     case_id = str(uuid.uuid4())
     with db.session() as session:
-        claim = get_claim(session, claim_id)
+        claim = get_claim(session, claim_id, lock=True)
         session.add(
             InvestigationCase(
                 case_id=case_id,
