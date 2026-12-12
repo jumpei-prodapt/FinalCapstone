@@ -37,4 +37,6 @@ The table below is generated (`make adr-index`).
 | [ADR-028](ADR-028-free-text-recogniser-scope.md) | Free text is tokenised for every required data class in every channel before it is stored or returned, tested with no declaring field | high | human | accepted |
 | [ADR-029](ADR-029-datagen-libraries.md) | The data generator draws with Pillow and reportlab, checked with pypdf, as dev dependencies | low | ai (not yet reviewed) | accepted |
 | [ADR-030](ADR-030-derived-photos-in-fixtures.md) | A few modified Roboflow photos (CC BY 4.0) are committed as test fixtures, with attribution | high | human | accepted |
+| [ADR-035](ADR-035-photo-reuse-threshold.md) | A photo is the same picture as another when their 64-bit difference hashes differ in at most 4 bits | low | ai (not yet reviewed) | accepted |
+| [ADR-036](ADR-036-intake-storage-details.md) | Intake schema details - kind mapping, waiting documents without a claim, warnings table, text-layer PDFs as read scans | low | ai (not yet reviewed) | accepted |
 <!-- adr-index:end -->
