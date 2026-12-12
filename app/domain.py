@@ -213,6 +213,8 @@ PAYMENT_REQUESTER_ROLES = frozenset(
 )
 PAYEE_CHANGE_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})
 APPROVER_ROLES = frozenset(role for role, _limit in AUTHORITY_LADDER)
+# Who may run extraction, the coverage check and search on a claim (ADR-034).
+ANALYSIS_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})
 
 
 def required_approver_role(amount: Decimal) -> Role:

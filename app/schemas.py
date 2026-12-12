@@ -17,7 +17,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.domain import InvestigationReason
+from app.domain import ClauseKind, InvestigationReason
 from app.privacy.tokens import normalise
 
 CLAIM_ID_PATTERN = r"^CL-\d{5,8}$"
@@ -119,6 +119,50 @@ class InvestigationIn(_Input):
     reason_code: InvestigationReason
 
 
+class WordingClauseIn(_Input):
+    """One clause of a policy wording, as the data generator writes it."""
+
+    clause_code: str = Field(pattern=POLICY_CLAUSE_PATTERN)
+    kind: ClauseKind
+    title: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=20_000)
+    page_start: int = Field(ge=1, le=10_000)
+    page_end: int = Field(ge=1, le=10_000)
+
+    @model_validator(mode="after")
+    def _pages_in_order(self) -> WordingClauseIn:
+        if self.page_end < self.page_start:
+            raise ValueError("page_end is before page_start")
+        return self
+
+
+class WordingIn(_Input):
+    """POST /policy-wordings (ADR-034): the insurer's standard text, not personal data."""
+
+    product_code: str = Field(pattern=r"^[A-Z][A-Z0-9\-]{1,31}$")
+    version: str = Field(pattern=r"^[0-9A-Za-z][0-9A-Za-z.\-]{0,31}$")
+    title: str = Field(min_length=1, max_length=200)
+    effective_from: date
+    effective_to: date | None = None
+    pages: int = Field(ge=1, le=10_000)
+    clauses: list[WordingClauseIn] = Field(min_length=1, max_length=500)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> WordingIn:
+        if self.effective_to is not None and self.effective_to <= self.effective_from:
+            raise ValueError("effective_to is not after effective_from")
+        codes = [clause.clause_code for clause in self.clauses]
+        if len(codes) != len(set(codes)):
+            raise ValueError("a clause code appears twice")
+        if any(clause.page_end > self.pages for clause in self.clauses):
+            raise ValueError("a clause ends after the last page")
+        return self
+
+
+class SearchIn(_Input):
+    query: str = Field(min_length=1, max_length=1000)
+
+
 INPUT_MODELS: tuple[type[BaseModel], ...] = (
     ClaimForm,
     ClaimantIn,
@@ -126,6 +170,9 @@ INPUT_MODELS: tuple[type[BaseModel], ...] = (
     PaymentProposalIn,
     ApprovalIn,
     InvestigationIn,
+    WordingIn,
+    WordingClauseIn,
+    SearchIn,
 )
 
 
@@ -255,3 +302,83 @@ class DocumentOut(DocumentSummaryOut):
     could not be tokenised and so was not kept (fail closed)."""
 
     text: str | None
+
+
+# --- extraction, coverage and search (ADR-034) ---
+
+
+class WordingOut(BaseModel):
+    wording_id: int
+    product_code: str
+    version: str
+
+
+class FactOut(BaseModel):
+    """One extracted fact. value is tokenised; a fact below the review threshold waits for
+    a person (needs_review, review_status pending)."""
+
+    fact_id: int
+    field: str
+    value: str
+    confidence: float
+    needs_review: bool
+    review_status: str
+    document_id: str
+    page: int
+
+
+class ExtractionRunOut(BaseModel):
+    claim_id: str
+    status: Literal["completed", "held"]
+    reason: str | None
+    facts: list[FactOut]
+
+
+class PolicyCitationOut(BaseModel):
+    clause_code: str
+    wording_version: str
+    page_start: int
+    page_end: int
+
+
+class EvidenceOut(BaseModel):
+    document_id: str
+    page: int
+
+
+class CoverageResultOut(BaseModel):
+    condition_code: str
+    condition: str
+    result: str
+    policy_citation: PolicyCitationOut
+    evidence: EvidenceOut | None
+    missing_documents: list[str]
+    rationale: str | None
+
+
+class WordingRefOut(BaseModel):
+    product_code: str
+    version: str
+
+
+class CoverageRunOut(BaseModel):
+    """A coverage run. Held: no assessment_id, no wording, no results, nothing stored."""
+
+    assessment_id: str | None
+    claim_id: str
+    status: Literal["completed", "held"]
+    reason: str | None
+    wording: WordingRefOut | None
+    results: list[CoverageResultOut]
+
+
+class SearchHitOut(BaseModel):
+    document_id: str
+    page: int
+    text: str
+
+
+class SearchOut(BaseModel):
+    status: Literal["completed", "held"]
+    reason: str | None
+    results: list[SearchHitOut]
