@@ -176,18 +176,38 @@ v2 で反映したもの：Codex のレビュー（[PLAN_REVIEW.ja.md](PLAN_REVI
 
 ## 5. 日別スケジュール
 
+### 5.0 マイルストーン
+
+各日の終わりに達しているべき状態です。進捗を記録するのは、この節と各日のチェックボックスだけです。マイルストーンのチェックは、「判定に使う証拠」が揃ったときにだけ付けます。要件 id は [harness/required.yaml](harness/required.yaml) のもので、その id のテストがあって通れば達成とみなします（`pytest --require-gate=<gate>`）。
+
+| | 期限 | 達している状態 | 判定に使う証拠 |
+|---|---|---|---|
+| **M0** 縦切り0 | 12/12（土） | JSON の受付 → トークン化 → 支払い T01〜T06 → 監査が通る。ログとエラーに漏洩がない | INTAKE-RESEND-ONE-CLAIM、APPROVAL-T01〜T06、AUDIT-APPEND-ONLY-CHAIN、LEAK-LOGS、LEAK-ERRORS、NEG-REVOKED-ROLE、NO-REJECT-ENUM、NO-REJECT-DB-SCHEMA。`make check` が緑 |
+| **M1** 受付と判定 | 12/13（日） | CL-30418 相当の請求で Q1 と Q5 が同じ請求 ID で通る。LLM のプロンプトと応答、ベクトルに漏洩がない | INTAKE-4-FORMATS-ONE-CLAIM、INTAKE-CONTENT-DUPLICATE、EXTRACTION-LOW-CONFIDENCE-TO-HUMAN、COVERAGE-CITATIONS、COVERAGE-UNCLEAR-WITHOUT-EVIDENCE、LEAK-LLM-PROMPT、LEAK-LLM-RESPONSE、LEAK-VECTOR、LEAK-UNDECLARED-FREE-TEXT、LEAK-IMAGE-BLUR、NEG-PROMPT-INJECTION、NO-REJECT-GENERATED-TEXT。不正3種のテスト |
+| **M2** 権限・画面・CI | 12/14（月） | 第8節の Q1〜Q6 が画面から通る。CI の3つのゲートがすべて緑 | PAYEE-CHANGE-OOB-TWO-APPROVERS、NEG-GARAGE-MEDICAL、NEG-IDOR、NEG-FRAUD-NOTES、NEG-UNMASK-UNBLUR、LEAK-TRACES。`make gate-functional`、`gate-security`、`gate-ai` が緑。わざと失敗させた CI の実行3種類の記録（`evidence/`） |
+| **M3** 提出できる | 12/15（火） | 提出できる zip があり、採点項目から証跡をたどれる | `evidence/` に、障害シミュレーション3種、誤リリースの訓練、負荷試験、評価指標（7.2節）の実測。発表資料。新しい場所に展開した zip が README の手順だけで動いた記録 |
+| **M4** 改善 | 12/16（水） | 木曜以降の発表の場合だけ。合格している経路を壊さない | M3 の証拠を取り直して、同じ結果が出ること |
+
+- [x] M0 縦切り0（12/12 達成。テストはすべて通る。3つのゲート全体は、M1 と M2 の要件 id が揃うまで赤のまま）
+- [ ] M1 受付と判定
+- [ ] M2 権限・画面・CI
+- [ ] M3 提出できる
+- [ ] M4 改善（木曜以降の発表の場合だけ）
+
+Day 0 で終わらなかった項目（データ生成 v1、受付4形式の着手、Tesseract）は M1 の前提として Day 1 に持ち越します。
+
 ### Day 0：12/12（土）ほぼ丸1日　ハーネス・縦切り0・データ
 進め方は [DEV_APPROACH.ja.md](DEV_APPROACH.ja.md) 第6節の縦切りの順番に従う（v2.1 で、支払いの最小フローを Day 1 から前に出した）
 - [x] `.gitignore` で秘密情報・データ・生ログを除外
 - [ ] リモートが Private か確認する（自分で）
-- [ ] ハーネス（AGENTS.md、Makefile、CI の3関門の骨組み、保護パスの検査）とプロジェクトの骨格。uv で Python 3.13（当初 3.12、12/12 に移行）、Docker Compose（Postgres+pgvector）
-- [ ] 縦切り0：CL-30418 の JSON 受付 → トークン化（鍵付きハッシュと暗号化した保管庫）→ 支払いフロー（T01〜T06）→ 監査ログ。ログ漏洩テスト（陽性対照付き）。スキーマ（2.5節）と権限表（ロール × 操作 × 上限額の仮定）はここで決める
-- [ ] 縦切り0の独立レビュー → 採った指摘をテストにしてから修正
+- [x] ハーネス（AGENTS.md、Makefile、CI の3関門の骨組み、保護パスの検査）とプロジェクトの骨格。uv で Python 3.13（当初 3.12、12/12 に移行）、Docker Compose（Postgres+pgvector）
+- [x] 縦切り0：CL-30418 の JSON 受付 → トークン化（鍵付きハッシュと暗号化した保管庫）→ 支払いフロー（T01〜T06）→ 監査ログ。ログ漏洩テスト（陽性対照付き）。スキーマ（2.5節）と権限表（ロール × 操作 × 上限額の仮定）はここで決める
+- [x] 縦切り0の独立レビュー → 採った指摘をテストにしてから修正（`tests/integration/test_review_findings.py`、`test_review2_findings.py`）
 - [ ] （並行・自分）Tesseract の導入（Kaggle と Roboflow の取得は 12/12 に完了）
 - [x] Kaggle・Roboflow・Mendeley の中身を確認する（欠損、偏り、ライセンス、件数。Kaggle の列の偏りと、写真のナンバー・顔は未確認）
 - [ ] データ生成 v1：契約、請求、支払先、カナリア、合成ナンバー（正解の枠付き）、5つのシナリオと正常例
 - [ ] 受付4形式の着手（EML/テキスト、PDF/スキャン、JPG）。OCR でスキャン1枚を読めるか試す
-- [ ] ADR-001〜005 の下書き
+- [ ] ADR-001〜005 の下書き（番号は違うが、ADR は 12/12 時点で15本ある。001、003〜006 は未作成）
 
 **完了の条件**：T01〜T06 とログ漏洩テスト（陽性対照付き）が `make check` と `make security` で通る。同じ JSON を再送しても請求が増えない
 
