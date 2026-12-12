@@ -23,6 +23,9 @@ dev = [
     "pip-audit>=2.7",
     "pyyaml>=6.0",
     "types-PyYAML>=6.0",
+    "pillow>=11",
+    "reportlab>=4.2",
+    "pypdf>=5",
 ]
 
 [tool.uv]
