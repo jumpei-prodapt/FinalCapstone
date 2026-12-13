@@ -60,4 +60,8 @@ The table below is generated (`make adr-index`).
 | [ADR-056](ADR-056-default-plate-and-face-detectors.md) | The default plate detector looks for bright plate-shaped regions holding dark text; the default face detector is OpenCV's frontal and profile Haar cascades | high | human | accepted |
 | [ADR-057](ADR-057-blur-method.md) | Each found box is padded and Gaussian-blurred with a radius that grows with the box; the photo is re-encoded as a new JPEG with no metadata | high | human | accepted |
 | [ADR-058](ADR-058-damage-stage-review-fixes.md) | The damage stage answers in a fixed vocabulary, and holds on an unreadable reply, a missing detector, a missing or undecryptable photo | high | human | accepted |
+| [ADR-060](ADR-060-recommendation-rules.md) | The recommendation is a fixed rule over the stage outcomes; anything unchecked gives standard_review, never fast_track, and the claim status does not move | high | human | accepted |
+| [ADR-061](ADR-061-reserve-formula.md) | The reserve is computed from the estimate lines, OD-3 depreciation unless ZD-1 applies, the IDV cap and the OD-4 deductible, each step citing its clause | high | human | accepted |
+| [ADR-062](ADR-062-item-material.md) | An item's material comes from a parts catalogue the claims manager loads; an unknown one is reserved at no depreciation, marked provisional with the amount at stake, and is never fast-tracked | high | human | accepted |
+| [ADR-063](ADR-063-payout-above-reserve.md) | A payout proposed above the claim's reserve needs a reason code and shows its difference from the estimate and from the reserve | high | human | accepted |
 <!-- adr-index:end -->
