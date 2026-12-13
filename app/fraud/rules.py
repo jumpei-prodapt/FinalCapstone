@@ -24,9 +24,15 @@ JUDGED_INCIDENT_TYPES = frozenset({"collision"})
 PAYEE_CHANGE_VOID_REASON = "payee_changed"
 
 
+def item_spelling(name: str) -> str:
+    """The name as written, NFKC with inner spaces collapsed, case kept: what the
+    recognisers see before an item name is stored (a name recogniser needs the capitals)."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", name)).strip()
+
+
 def item_key(name: str) -> str:
     """One spelling per repair item: NFKC, case folded, inner spaces collapsed."""
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", name)).strip().casefold()
+    return item_spelling(name).casefold()
 
 
 @dataclass(frozen=True)
