@@ -14,7 +14,7 @@ from sqlalchemy import literal, select
 
 from app import audit, claims
 from app.db import Database
-from app.domain import DocumentLink
+from app.domain import DocumentKind, DocumentLink
 from app.llm.embeddings import MODEL_VERSION as EMBEDDING_MODEL_VERSION
 from app.llm.gateway import LLMGateway, LLMHeld
 from app.models import Document, DocumentChunk, User
@@ -61,6 +61,9 @@ def search(
             .where(
                 DocumentChunk.claim_id == claim_id,
                 Document.link == DocumentLink.ATTACHED,
+                # A medical report is never indexed (ADR-072); should one have been, it is
+                # still never ranked, for any role (ADR-085).
+                Document.kind != DocumentKind.MEDICAL_REPORT,
                 DocumentChunk.model_version == EMBEDDING_MODEL_VERSION,
             )
         )

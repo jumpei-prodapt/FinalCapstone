@@ -197,7 +197,7 @@ class LLMGateway:
                 held = raised
             except Exception as error:  # fail closed: an error here is a hold, without its text
                 held = _unavailable(error)
-            duration_ms = round((self._clock() - started) * 1000)
+            duration_ms = _elapsed_ms(self._clock, started)
             _trace_outcome(span, held, duration_ms)
         # Raised after the span has ended, so the span keeps the hold's own error type.
         if held is not None:
@@ -303,7 +303,7 @@ class LLMGateway:
                 held = raised
             except Exception as error:  # fail closed
                 held = _unavailable(error)
-            duration_ms = round((self._clock() - started) * 1000)
+            duration_ms = _elapsed_ms(self._clock, started)
             _trace_outcome(span, held, duration_ms)
         if held is not None:
             _log_held("embedding", held, DIMENSIONS_MODEL)
@@ -367,9 +367,20 @@ def _unavailable(error: Exception) -> LLMHeld:
     return held
 
 
-def _trace_outcome(span: Span, held: LLMHeld | None, duration_ms: int) -> None:
+def _elapsed_ms(clock: Callable[[], float], started: float) -> int | None:
+    """Milliseconds since `started`, or None when the clock fails: measuring never
+    replaces the call's own result or hold."""
+    try:
+        return round((clock() - started) * 1000)
+    except Exception:  # noqa: BLE001 - a broken clock only loses the duration
+        return None
+
+
+def _trace_outcome(span: Span, held: LLMHeld | None, duration_ms: int | None) -> None:
     """The call's outcome on its span: codes and the error's class name only."""
-    span.set(duration_ms=duration_ms, outcome="held" if held else "completed")
+    span.set(outcome="held" if held else "completed")
+    if duration_ms is not None:
+        span.set(duration_ms=duration_ms)
     if held is not None:
         span.set(reason=held.reason)
         span.fail(held.error_type or type(held).__name__)

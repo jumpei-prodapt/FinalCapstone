@@ -5,7 +5,10 @@ of a medical report (ADR-072, ADR-076).
 
 A tool raises ToolForbidden after writing the route's own denial row, ToolRefused when the
 service refuses for a business reason (a 409 such as excess_reason_required), and returns
-the data otherwise. Arguments are validated by the caller with the tool's schema.
+the data otherwise. A refusal carries a reason code from REFUSAL_REASONS only, never a
+message. Arguments are validated by the caller with the tool's schema. What a tool returns
+is built field by field for the model: an API response model is never passed whole, so a
+field added to a route does not reach the model unseen.
 """
 
 from __future__ import annotations
@@ -30,7 +33,7 @@ from app.domain import (
 )
 from app.errors import DomainError, Forbidden
 from app.fraud.models import Estimate, EstimateItem
-from app.fraud.service import CHECK_ROLES
+from app.fraud.service import CHECK_ROLES, latest_estimate_ids
 from app.llm.gateway import LLMGateway
 from app.models import (
     AuditEvent,
@@ -40,6 +43,7 @@ from app.models import (
     paise_to_rupees,
 )
 from app.observability import log_event
+from app.privacy.free_text import RecognitionFailed
 from app.privacy.tokens import Tokenizer
 from app.schemas import POLICY_CLAUSE_PATTERN, PaymentProposalIn
 from app.wordings import clauses_by_code, in_force
@@ -51,8 +55,32 @@ class ToolForbidden(Exception):  # noqa: N818 - an outcome, not an error of ours
     """The calling user may not use this tool; the denial row is already written."""
 
 
+# The codes a refused tool may report to the model; anything else is "refused".
+REFUSAL_REASONS = frozenset(
+    {
+        "excess_reason_required",
+        "one_proposal_per_run",
+        "too_many_tool_calls",
+        "search_held",
+        "recognition_failed",
+        "claim_not_found",
+    }
+)
+
+
 class ToolRefused(Exception):  # noqa: N818
-    """The service refused for a business reason; nothing was stored."""
+    """The service refused for a business reason; nothing was stored. `reason` is an
+    allow-listed code."""
+
+    def __init__(self, reason: str = "refused") -> None:
+        super().__init__(reason)
+        self.reason = reason if reason in REFUSAL_REASONS else "refused"
+
+
+def _refusal(error: DomainError) -> ToolRefused:
+    if isinstance(error, RecognitionFailed):
+        return ToolRefused("recognition_failed")
+    return ToolRefused(error.code)
 
 
 @dataclass
@@ -63,6 +91,9 @@ class ToolContext:
     claim_id: str
     run_key: str  # the run's own idempotency key for its one proposal, never the model's
     proposals: list[tuple[str, str]] = field(default_factory=list)  # (payment_id, status)
+    # Set before the payment service is called: a refused or forbidden proposal still
+    # uses the run's one proposal (ADR-075).
+    proposal_attempted: bool = False
 
 
 # --- argument schemas: a call whose args do not fit is not run (invalid_args) ---
@@ -81,6 +112,9 @@ class _PolicyLookupArgs(_Args):
 
 
 class _SearchArgs(_Args):
+    # Stripped before the length check, as the search route's SearchIn does.
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+
     query: StrictStr = Field(min_length=1, max_length=1000)
 
 
@@ -210,10 +244,14 @@ def garage_info(ctx: ToolContext, user: User, args: BaseModel) -> dict[str, Any]
             .where(EstimateItem.estimate_id == estimate.id)
             .order_by(EstimateItem.line_no)
         ).all()
+        # Counted as the fraud check counts (ADR-051): each other claim by its latest
+        # estimate only.
         same_garage = session.scalars(
-            select(Estimate.claim_id)
-            .where(Estimate.garage_id == estimate.garage_id, Estimate.claim_id != ctx.claim_id)
-            .distinct()
+            select(Estimate.claim_id).where(
+                Estimate.id.in_(latest_estimate_ids()),
+                Estimate.garage_id == estimate.garage_id,
+                Estimate.claim_id != ctx.claim_id,
+            )
         ).all()
         return {
             "estimate": {
@@ -226,32 +264,51 @@ def garage_info(ctx: ToolContext, user: User, args: BaseModel) -> dict[str, Any]
                     for item in items
                 ],
             },
-            "other_claims_at_this_garage": len(same_garage),
+            "other_claims_at_this_garage": len(set(same_garage)),
         }
 
 
 def payment_status(ctx: ToolContext, user: User, args: BaseModel) -> dict[str, Any]:
+    """The claim's payouts: amounts, status and the route to approval. No requester,
+    approver or payee: the model is told only what a status question needs."""
     _require(ctx, user, STAFF_ROLES, "payment.view")
     return {
         "payments": [
-            payment.model_dump(mode="json")
+            {
+                "payment_id": payment.payment_id,
+                "amount": payment.amount,
+                "currency": payment.currency,
+                "status": payment.status,
+                "executed": payment.executed,
+                "policy_clause": payment.policy_clause,
+                "required_approver_role": payment.required_approver_role,
+                "approvals": len(payment.approvals),
+                "exceeds_estimate_by": payment.exceeds_estimate_by,
+                "reserve": payment.reserve,
+                "exceeds_reserve_by": payment.exceeds_reserve_by,
+                "excess_reason_code": payment.excess_reason_code,
+                "hold_reason": payment.hold_reason,
+            }
             for payment in payments.list_for_claim(ctx.db, ctx.claim_id)
         ]
     }
 
 
 def document_search(ctx: ToolContext, user: User, args: BaseModel) -> dict[str, Any]:
-    """The search route's service. A medical report's text is never indexed (ADR-072);
-    a hit on one is dropped here as well, so the copilot never returns it."""
+    """The search route's service, which ranks no medical report (ADR-072). A hit on one
+    is dropped here as well (ADR-085), so the copilot never returns it. A held search is
+    `refused`: it found nothing because it could not look, not because nothing matched."""
     _require(ctx, user, ANALYSIS_ROLES, "search.run")
     query = cast(_SearchArgs, args).query
     try:
         found = search.search(ctx.db, ctx.tokenizer, ctx.gateway, ctx.claim_id, query, user)
-    except DomainError:
-        raise ToolRefused from None
+    except DomainError as error:
+        raise _refusal(error) from None
     if found.status != "completed":
-        return {"status": "held", "results": []}
+        raise ToolRefused("search_held")
     hit_ids = {hit.document_id for hit in found.results}
+    if not hit_ids:
+        return {"status": "completed", "results": []}
     with ctx.db.session() as session:
         medical = set(
             session.scalars(
@@ -276,32 +333,34 @@ def propose_payment(ctx: ToolContext, user: User, args: BaseModel) -> dict[str, 
     check, authority route, reserve reason code and audit. At most one per run; it never
     approves or executes (ADR-075)."""
     proposal = cast(PaymentProposalIn, args)
-    if ctx.proposals:
-        raise ToolRefused
+    if ctx.proposal_attempted:
+        raise ToolRefused("one_proposal_per_run")
+    ctx.proposal_attempted = True
     try:
+        # The payment service writes payment.requested and copilot.payment_proposed in
+        # the proposal's own transaction: both rows or neither, with the payout.
         payment_id, _created = payments.propose(
-            ctx.db, ctx.tokenizer, ctx.claim_id, proposal, ctx.run_key, user
+            ctx.db,
+            ctx.tokenizer,
+            ctx.claim_id,
+            proposal,
+            ctx.run_key,
+            user,
+            proposer=payments.PROPOSER_COPILOT,
         )
     except Forbidden:
         raise ToolForbidden from None  # payments.propose wrote the payment.request denial
-    except DomainError:
-        raise ToolRefused from None  # 409 excess_reason_required, 422 recognition, ...
+    except DomainError as error:
+        raise _refusal(error) from None  # 409 excess_reason_required, 422 recognition, ...
+    # Listed at once, so a later failure in this run still reports the stored row.
+    ctx.proposals.append((payment_id, "proposed"))
     payment = payments.view(ctx.db, payment_id)
-    with ctx.db.session() as session:
-        audit.record(
-            session,
-            actor=user.username,
-            action="copilot.payment_proposed",
-            claim_id=ctx.claim_id,
-            target_id=payment_id,
-        )
     log_event(
         "copilot.payment_proposed",
         claim_id=ctx.claim_id,
         payment_id=payment_id,
         actor=user.username,
     )
-    ctx.proposals.append((payment_id, payment.status))
     return {
         "payment_id": payment_id,
         "status": payment.status,

@@ -33,6 +33,7 @@ from app import (
 )
 from app.config import Settings
 from app.copilot import api as copilot_api
+from app.copilot import models as copilot_models
 from app.db import Database
 from app.domain import ANALYSIS_ROLES, STAFF_ROLES, WORDING_LOAD_ROLES, IntakeKind, Role
 from app.errors import DomainError, Forbidden, Unauthorized
@@ -76,6 +77,9 @@ from app.schemas import (
     WordingOut,
     input_field_names,
 )
+
+# Tables defined outside app.models, imported here so create_all always has them.
+EXTRA_TABLES = (copilot_models.InvestigationNote,)
 
 INTAKE_ROLES = frozenset(
     {Role.INTAKE_AGENT, Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER}

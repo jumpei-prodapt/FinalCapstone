@@ -9,37 +9,22 @@ before the case is looked up, so a refusal confirms nothing about which cases ex
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, Text, select
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import select
 
 from app import audit
 from app.claims import known_values
+from app.copilot.models import InvestigationNote
 from app.copilot.schemas import NoteAddedOut, NoteOut
 from app.db import Database
 from app.domain import Role
 from app.errors import Forbidden, NotFound
-from app.models import Base, InvestigationCase, User, utcnow
+from app.models import InvestigationCase, User
 from app.observability import log_event
 from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
 
 NOTE_ROLES = frozenset({Role.INVESTIGATOR})
-
-
-class InvestigationNote(Base):
-    """One note on an investigation case, tokenised. Read only through the notes route."""
-
-    __tablename__ = "investigation_notes"
-    __table_args__ = (Index("ix_investigation_notes_case", "case_id"),)
-
-    note_id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    case_id: Mapped[str] = mapped_column(ForeignKey("investigation_cases.case_id"))
-    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
-    author: Mapped[str] = mapped_column(String(64))
-    text_tokenised: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 def _authorise(db: Database, user: User, action: str) -> None:

@@ -42,7 +42,8 @@ from app.copilot.tools import (
 from app.copilot.wording import WORDING_WITHHELD, says_rejected
 from app.coverage import PRODUCT_CODE
 from app.db import Database
-from app.domain import DocumentKind, DocumentLink
+from app.domain import STAFF_ROLES, DocumentKind, DocumentLink, Role
+from app.errors import Forbidden
 from app.llm.gateway import LLMGateway, LLMHeld, strict_json
 from app.llm.prompts import (
     DATA_RULE,
@@ -65,6 +66,7 @@ MAX_TOOL_CALLS = 20  # per run; calls beyond it are refused without running
 MAX_ANSWER_CHARS = 20_000
 MAX_CITATIONS = 50
 UNKNOWN_TOOL = "unknown"
+COPILOT_ROLES = STAFF_ROLES
 STEP_LIMIT = "copilot_step_limit"
 ACCESS_REVOKED = "access_revoked"
 
@@ -113,6 +115,14 @@ def ask(
     question: str,
     user: User,
 ) -> CopilotOut:
+    """Answer one question about the claim as `user`. Staff only: anyone else is refused
+    (403 `role`, audited as `copilot.ask`) before anything is read or sent."""
+    if Role(user.role) not in COPILOT_ROLES:
+        audit.record_denial(
+            db, actor=user.username, action="copilot.ask", reason="role", claim_id=claim_id
+        )
+        log_event("access.denied", actor=user.username, reason="role", stage="copilot.ask")
+        raise Forbidden("role")
     with db.session() as session:
         get_claim(session, claim_id)
         # Raises RecognitionFailed (a code, never the text) when the question cannot be
@@ -164,7 +174,12 @@ def _loop(ctx: ToolContext, tracer: Tracer, run: _Run, question: str, user: User
             blocks = [data_block(item) for item in results]
         except LLMHeld as held:
             return _held(ctx, run, held.reason)
-        messages.append({"role": "assistant", "content": defuse(reply)})
+        # The model's own turn goes back as written, with any delimiter broken; a look-alike
+        # that survives is held, as in a data block.
+        own_turn = defuse(reply)
+        if has_delimiter(own_turn):
+            return _held(ctx, run, "llm_prompt_blocked")
+        messages.append({"role": "assistant", "content": own_turn})
         messages.append({"role": "user", "content": "Tool results:\n\n" + "\n\n".join(blocks)})
     return _held(ctx, run, STEP_LIMIT)
 
@@ -217,19 +232,22 @@ def _call_tool(
     reported = tool.name if tool is not None else UNKNOWN_TOOL  # never the model's text
     index = len(run.calls) + 1
     data: dict[str, Any] | None = None
+    reason: str | None = None
     with tracer.span(COPILOT_TOOL, tool=reported, claim_id=ctx.claim_id) as span:
         outcome: ToolOutcome
         if tool is None:
             outcome = "unknown_tool"
         elif index > MAX_TOOL_CALLS:
-            outcome = "refused"
+            outcome, reason = "refused", "too_many_tool_calls"
         else:
             raw_args = call.get("args", {}) if isinstance(call, dict) else None
-            outcome, data = _run_tool(ctx, run, tool.name, raw_args, user)
-        span.set(outcome=outcome)
+            outcome, data, reason = _run_tool(ctx, run, tool.name, raw_args, user)
+        span.set(outcome=outcome, reason=reason or "")
     run.calls.append(ToolCallOut(tool=reported, outcome=outcome))
     log_event("copilot.tool", claim_id=ctx.claim_id, actor=user.username, outcome=outcome)
     body: dict[str, Any] = {"tool": reported, "outcome": outcome}
+    if reason is not None:
+        body["reason"] = reason  # an allow-listed code (REFUSAL_REASONS)
     if data is not None:
         body["result"] = data
     return ThirdPartyText(
@@ -239,21 +257,22 @@ def _call_tool(
 
 def _run_tool(
     ctx: ToolContext, run: _Run, name: str, raw_args: object, user: User
-) -> tuple[ToolOutcome, dict[str, Any] | None]:
+) -> tuple[ToolOutcome, dict[str, Any] | None, str | None]:
+    """(outcome, data, refusal reason code)."""
     current = _still_active(ctx, user, stage="copilot.tool")
     if current is None:
         run.revoked = True
-        return "forbidden", None
+        return "forbidden", None, None
     tool = TOOLS[name]
     args = parse_args(tool.args, raw_args)
     if args is None:
-        return "invalid_args", None
+        return "invalid_args", None, None
     try:
-        return "ok", tool.run(ctx, current, args)
+        return "ok", tool.run(ctx, current, args), None
     except ToolForbidden:
-        return "forbidden", None
-    except ToolRefused:
-        return "refused", None
+        return "forbidden", None, None
+    except ToolRefused as refused:
+        return "refused", None, refused.reason
 
 
 def _still_active(ctx: ToolContext, user: User, *, stage: str) -> User | None:
@@ -306,8 +325,9 @@ def _checked_citations(ctx: ToolContext, citations: list[Any]) -> list[Citation]
             if not isinstance(item, dict):
                 continue
             citation: Citation | None = None
-            if set(item) == {"clause_code"} and item["clause_code"] in clauses:
-                citation = {"clause_code": item["clause_code"]}
+            code = item.get("clause_code")
+            if set(item) == {"clause_code"} and isinstance(code, str) and code in clauses:
+                citation = {"clause_code": code}
             elif set(item) == {"document_id", "page"} and _is_page(
                 session, ctx.claim_id, item["document_id"], item["page"]
             ):

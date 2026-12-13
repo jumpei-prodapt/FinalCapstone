@@ -8,7 +8,6 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, Path, Request, Response
 
-from app import audit
 from app.copilot import agent, notes, summary
 from app.copilot.schemas import (
     INPUT_MODELS,
@@ -20,17 +19,13 @@ from app.copilot.schemas import (
     NoteOut,
 )
 from app.db import Database
-from app.domain import STAFF_ROLES, Role
-from app.errors import Forbidden
 from app.llm.gateway import LLMGateway
 from app.models import User
-from app.observability import log_event
 from app.privacy.tokens import Tokenizer
 from app.schemas import CLAIM_ID_PATTERN, DOCUMENT_ID_PATTERN, PAYMENT_ID_PATTERN
 from app.tracing import Tracer
 
 CASE_ID_PATTERN = PAYMENT_ID_PATTERN  # a UUID4, as payment and document ids
-COPILOT_ROLES = STAFF_ROLES
 
 
 def input_field_names() -> frozenset[str]:
@@ -83,12 +78,6 @@ def install(app: FastAPI, current_user: Callable[..., User]) -> None:
         tracer: TracerDep,
         user: UserDep,
     ) -> CopilotOut:
-        if Role(user.role) not in COPILOT_ROLES:
-            audit.record_denial(
-                db, actor=user.username, action="copilot.ask", reason="role", claim_id=claim_id
-            )
-            log_event("access.denied", actor=user.username, reason="role", stage="copilot.ask")
-            raise Forbidden("role")
         out = agent.ask(db, tokenizer, gateway, tracer, claim_id, body.question, user)
         if out.status == "held":
             response.status_code = 202

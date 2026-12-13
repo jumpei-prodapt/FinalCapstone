@@ -13,6 +13,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import StrictInt, StrictStr
 from sqlalchemy import select
 
@@ -72,22 +74,10 @@ def summarise(
     # The role first: a role that may summarise nothing learns nothing about the document.
     if Role(user.role) not in SUMMARY_ROLES:
         raise _deny(db, user, "role", document_id)
-    with db.session() as session:
-        document = session.get(Document, document_id)
-        if document is None:
-            raise NotFound("document_not_found")
-        kind, claim_id, page_count = document.kind, document.claim_id, document.page_count
-        if kind == DocumentKind.MEDICAL_REPORT and Role(user.role) not in MEDICAL_ROLES:
-            medical = True
-        else:
-            medical = False
-            pages = session.execute(
-                select(DocumentPage.page_no, DocumentPage.ocr_status, DocumentPage.text_tokenised)
-                .where(DocumentPage.document_id == document_id)
-                .order_by(DocumentPage.page_no)
-            ).all()
-    if medical:
+    loaded = _load(db, document_id, user)
+    if loaded is None:
         raise _deny(db, user, "medical_restricted", document_id)
+    claim_id, page_count, pages = loaded
     read = {
         row.page_no: row.text_tokenised
         for row in pages
@@ -107,16 +97,36 @@ def summarise(
     )
     with tracer.span(SUMMARY_RUN, claim_id=claim_id or "", prompt_version=PROMPT_VERSION) as span:
         reason = _run(gateway, document_id, read, out)
+        # Settled inside the span, so the span says what the response says.
+        out.status = "held" if reason is not None else "completed"
+        out.reason = reason
         span.set(outcome=out.status, reason=reason or "")
     if reason is not None:
-        out.reason = reason
         _record(db, user, claim_id, document_id, "document.summary_held", reason)
-        log_event("summary.held", claim_id=claim_id or "", actor=user.username, reason=reason)
+        log_event(
+            "document.summary_held", claim_id=claim_id or "", actor=user.username, reason=reason
+        )
         return out
-    out.status = "completed"
     _record(db, user, claim_id, document_id, "document.summarised", None)
-    log_event("summary.completed", claim_id=claim_id or "", actor=user.username)
+    log_event("document.summarised", claim_id=claim_id or "", actor=user.username)
     return out
+
+
+def _load(db: Database, document_id: str, user: User) -> tuple[str | None, int, list[Any]] | None:
+    """(claim id, page count, pages) of the document, or None when it is a medical report
+    and the user is not the injury handler (its pages are then not read)."""
+    with db.session() as session:
+        document = session.get(Document, document_id)
+        if document is None:
+            raise NotFound("document_not_found")
+        if document.kind == DocumentKind.MEDICAL_REPORT and Role(user.role) not in MEDICAL_ROLES:
+            return None
+        pages = session.execute(
+            select(DocumentPage.page_no, DocumentPage.ocr_status, DocumentPage.text_tokenised)
+            .where(DocumentPage.document_id == document_id)
+            .order_by(DocumentPage.page_no)
+        ).all()
+        return document.claim_id, document.page_count, list(pages)
 
 
 def _run(
@@ -152,7 +162,7 @@ def _run(
         ):
             out.dropped_points += 1
             continue
-        out.points.append(SummaryPointOut(text=text, pages=list(pages)))
+        out.points.append(SummaryPointOut(text=text, pages=sorted(set(pages))))
     out.dropped_points += max(0, len(parsed.points) - MAX_POINTS)
     return None
 

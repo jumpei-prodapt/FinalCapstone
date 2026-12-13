@@ -60,6 +60,11 @@ from app.privacy.tokens import Tokenizer
 from app.schemas import ApprovalOut, PayeeChangeOut, PayeeIn, PaymentOut, PaymentProposalIn
 
 _VOIDABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
+# Who asked for a proposal: the payments route, or the copilot's propose_payment tool on
+# a person's behalf (ADR-075). Set by our code, never by a request or a model.
+PROPOSER_API = "api"
+PROPOSER_COPILOT = "copilot"
+_PROPOSERS = frozenset({PROPOSER_API, PROPOSER_COPILOT})
 _EXECUTABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
 
 
@@ -306,7 +311,14 @@ def propose(
     proposal: PaymentProposalIn,
     key: str,
     user: User,
+    *,
+    proposer: str = PROPOSER_API,
 ) -> tuple[str, bool]:
+    """Propose a payout as `user`. A proposal made through the copilot also writes
+    `copilot.payment_proposed` in the same transaction as `payment.requested`, so the
+    payout and both audit rows are stored together or not at all."""
+    if proposer not in _PROPOSERS:
+        raise ValueError("unknown proposer")
     if Role(user.role) not in PAYMENT_REQUESTER_ROLES:
         raise _deny(db, user, "payment.request", "role", claim_id, None)
     request = idempotency.Request(
@@ -361,6 +373,14 @@ def propose(
                 target_id=payment_id,
                 reason=route if code is None else f"{route};excess:{code.value}",
             )
+            if proposer == PROPOSER_COPILOT:
+                audit.record(
+                    session,
+                    actor=user.username,
+                    action="copilot.payment_proposed",
+                    claim_id=claim_id,
+                    target_id=payment_id,
+                )
     except _ExcessReasonRequired:
         # Nothing was stored; the refusal is audited like the other payout controls.
         audit.record_denial(
