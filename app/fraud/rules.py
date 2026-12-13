@@ -1,0 +1,91 @@
+"""The three rules of ADR-049 as pure functions: no database, no clock, no LLM.
+
+Each takes facts already read from the claim and returns whether the claim is a candidate.
+None of them reads the evaluation labels (ADR-024), and none returns a score.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from decimal import Decimal
+
+# An estimate is inflated when its total is at least this many times the sum of the market
+# rates of its items (ADR-049, owner-approved; on the fixtures normal estimates reach at
+# most 1.04 and inflated ones at least 2.0).
+INFLATION_RATIO = Decimal("1.5")
+# The market rates are collision body-repair rates, so only collision claims are compared
+# with them (ADR-050, owner-approved): a flood's labour is not priced like a bumper's.
+# Other incident types get no judgement until they have rates of their own.
+JUDGED_INCIDENT_TYPES = frozenset({"collision"})
+# The reason the payment workflow writes on approvals a payee change voided (app/payments.py).
+PAYEE_CHANGE_VOID_REASON = "payee_changed"
+
+
+def item_key(name: str) -> str:
+    """One spelling per repair item: NFKC, case folded, inner spaces collapsed."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", name)).strip().casefold()
+
+
+@dataclass(frozen=True)
+class EstimateFacts:
+    claim_id: str
+    incident_type: str
+    garage_id: str
+    total_paise: int
+    # (the item's match key, amount in paise); rates are keyed the same way. The service
+    # uses a keyed MAC of item_key(name), so no clear item name is compared (ADR-051).
+    items: tuple[tuple[str, int], ...]
+
+
+def market_value_paise(estimate: EstimateFacts, rates: Mapping[str, int]) -> int | None:
+    """The sum of the market rates of the estimate's items, or None when any item has no
+    rate (an unpriced item means no judgement) or there are no rates or no items."""
+    if not rates or not estimate.items:
+        return None
+    total = 0
+    for item, _amount in estimate.items:
+        rate = rates.get(item)
+        if rate is None:
+            return None
+        total += rate
+    return total
+
+
+def is_inflated(estimate: EstimateFacts, rates: Mapping[str, int]) -> bool:
+    if estimate.incident_type not in JUDGED_INCIDENT_TYPES:
+        return False
+    market = market_value_paise(estimate, rates)
+    if market is None or market <= 0:
+        return False
+    return Decimal(estimate.total_paise) >= INFLATION_RATIO * Decimal(market)
+
+
+def same_garage_inflated(
+    estimate: EstimateFacts, others: Iterable[EstimateFacts], rates: Mapping[str, int]
+) -> list[str]:
+    """The other claims whose latest estimate from the same garage is also inflated: the
+    links of an inflated estimate. The same garage alone is never a signal."""
+    return sorted(
+        {
+            other.claim_id
+            for other in others
+            if other.claim_id != estimate.claim_id
+            and other.garage_id == estimate.garage_id
+            and is_inflated(other, rates)
+        }
+    )
+
+
+def photo_reuse_links(other_claims_with_same_picture: Iterable[str], claim_id: str) -> list[str]:
+    """The claims that had this claim's pictures first. Intake's photo_reused warning
+    (ADR-027, ADR-035) is written only on the later upload, so the earlier claim gets none."""
+    return sorted({other for other in other_claims_with_same_picture if other != claim_id})
+
+
+def payee_changed_before_settlement(voided_reasons: Iterable[str | None]) -> bool:
+    """A payee change voided an approval: the payee changed while a payment of the claim
+    stood approved and not yet executed (only approved or held payments are voided, T06)."""
+    return any(reason == PAYEE_CHANGE_VOID_REASON for reason in voided_reasons)

@@ -33,6 +33,7 @@ from app.config import Settings
 from app.db import Database
 from app.domain import ANALYSIS_ROLES, STAFF_ROLES, WORDING_LOAD_ROLES, IntakeKind, Role
 from app.errors import DomainError, Forbidden, Unauthorized
+from app.fraud import api as fraud_api
 from app.idempotency import require_key
 from app.imaging.detectors import install as install_detectors
 from app.intake import documents, forms, multipart
@@ -171,6 +172,7 @@ DocumentId = Annotated[str, Path(pattern=DOCUMENT_ID_PATTERN)]
 
 _SAFE_LOCATIONS = (
     input_field_names()
+    | fraud_api.input_field_names()
     | UPLOAD_FIELD_NAMES
     | {
         "body",
@@ -314,7 +316,9 @@ def _install_routes(app: FastAPI) -> None:
     def open_investigation(
         claim_id: ClaimId, body: InvestigationIn, db: DbDep, user: UserDep
     ) -> InvestigationOut:
-        return investigations.open_case(db, claim_id, body.reason_code.value, user)
+        return investigations.open_case(db, claim_id, body.reason_code.value, user, body.signal_id)
+
+    fraud_api.install(app, current_user)
 
     # --- extraction, coverage and search (ADR-034). No Idempotency-Key: a re-run makes
     # a new run and moves no money. Sync handlers run in the thread pool, so a model

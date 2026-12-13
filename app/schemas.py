@@ -23,6 +23,7 @@ from app.privacy.tokens import normalise
 CLAIM_ID_PATTERN = r"^CL-\d{5,8}$"
 PAYMENT_ID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 DOCUMENT_ID_PATTERN = PAYMENT_ID_PATTERN  # a UUID4, as payment ids
+SIGNAL_ID_PATTERN = PAYMENT_ID_PATTERN  # a fraud signal id is a UUID4 too (ADR-049)
 # Clause references of our policy wording, e.g. OD-2.1 or TP-3: a code, never free text.
 POLICY_CLAUSE_PATTERN = r"^[A-Z]{2,6}-\d{1,3}(\.\d{1,3}){0,3}$"
 
@@ -117,6 +118,8 @@ class ApprovalIn(_Input):
 
 class InvestigationIn(_Input):
     reason_code: InvestigationReason
+    # The fraud signal the case is opened from, if any: a signal of the same claim (ADR-049).
+    signal_id: str | None = Field(default=None, pattern=SIGNAL_ID_PATTERN)
 
 
 class WordingClauseIn(_Input):
@@ -261,6 +264,7 @@ class InvestigationOut(BaseModel):
     case_id: str
     claim_id: str
     status: str
+    signal_id: str | None = None
 
 
 # --- intake of the other formats (ADR-027) ---
