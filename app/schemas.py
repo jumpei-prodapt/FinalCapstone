@@ -334,6 +334,28 @@ class ExtractionRunOut(BaseModel):
     facts: list[FactOut]
 
 
+class DamageOut(BaseModel):
+    """One damaged part the model saw in a redacted photo: codes only (ADR-047)."""
+
+    part: str
+    type: str
+    severity: str
+
+
+class PhotoDamageOut(BaseModel):
+    document_id: str
+    damages: list[DamageOut]
+
+
+class DamageRunOut(BaseModel):
+    """POST /claims/{id}/damage. Held: no photo was sent and photos is empty (ADR-047)."""
+
+    claim_id: str
+    status: Literal["completed", "held"]
+    reason: str | None
+    photos: list[PhotoDamageOut]
+
+
 class PolicyCitationOut(BaseModel):
     clause_code: str
     wording_version: str

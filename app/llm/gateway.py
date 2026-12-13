@@ -19,11 +19,18 @@ local model would. The defaults are built lazily by `install`: the OpenAI transp
 when `OPENAI_API_KEY` is set (otherwise every call is held as `llm_unavailable`), and the
 local embedding model only on its first use (ADR-039).
 
+Images (ADR-046): `complete(..., images=[...])` takes photos for the `damage` stage only,
+and only as `app.imaging.RedactedImage`, the redactor's output (blurred plates and faces,
+no metadata, ADR-047). Raw bytes, any other type, or images on another stage raise
+LLMHeld("image_not_redacted") before the transport is called. The transport receives the
+JPEG bytes as `images`; a text-only call passes no `images` keyword.
+
 This is the only module that may import an LLM SDK (tests/architecture).
 """
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import json
 import logging
@@ -34,6 +41,7 @@ import time
 from collections.abc import Callable, Sequence
 from typing import Any, Literal, Protocol, get_args
 
+from app.imaging import RedactedImage
 from app.llm.embeddings import DIMENSIONS, MODEL_VERSION
 from app.llm.tripwire import Tripwire
 from app.observability import log_event
@@ -45,6 +53,7 @@ HeldReason = Literal[
     "vector_input_blocked",
     "llm_unavailable",
     "llm_output_invalid",
+    "image_not_redacted",
 ]
 HELD_REASONS: frozenset[str] = frozenset(get_args(HeldReason))
 
@@ -57,6 +66,9 @@ PURPOSES = frozenset({"extraction", "coverage", "damage", "summary", "copilot"})
 ROLES = frozenset({"system", "user", "assistant"})
 MAX_MESSAGES = 50
 MAX_EMBED_TEXTS = 2_048
+# ADR-046: the only stage that may send images, and how many one call may carry.
+IMAGE_PURPOSES = frozenset({"damage"})
+MAX_IMAGES = 10
 JSON_FORMATS = frozenset({"json_object", "json_schema"})
 RESPONSE_FORMATS = JSON_FORMATS | {"text"}
 OPENAI_TIMEOUT_SECONDS = 60.0
@@ -122,6 +134,7 @@ class Transport(Protocol):
         model: str,
         messages: list[dict[str, str]],
         response_format: dict[str, Any] | None,
+        images: list[bytes] | None = None,
     ) -> str: ...
 
 
@@ -164,16 +177,18 @@ class LLMGateway:
         purpose: str,
         messages: Sequence[dict[str, str]],
         response_format: dict[str, Any] | None = None,
+        images: Sequence[RedactedImage] | None = None,
     ) -> str:
         """The model's reply to checked messages, itself checked. JSON is required when
-        response_format asks for it. Raises LLMHeld."""
+        response_format asks for it. `images` only for the damage stage, only as the
+        redactor's RedactedImage (ADR-046). Raises LLMHeld."""
         stage = purpose if isinstance(purpose, str) and purpose in PURPOSES else "unknown"
         held: LLMHeld | None = None
         reply = ""
         started = 0.0
         try:
             started = self._clock()
-            reply = self._complete(purpose, messages, response_format)
+            reply = self._complete(purpose, messages, response_format, images)
         except LLMHeld as raised:
             held = raised
         except Exception as error:  # fail closed: an error here is a hold, without its text
@@ -194,11 +209,15 @@ class LLMGateway:
         purpose: str,
         messages: Sequence[dict[str, str]],
         response_format: dict[str, Any] | None,
+        images: Sequence[RedactedImage] | None,
     ) -> str:
+        jpegs = _redacted_jpegs(purpose, images)
         prepared = self._prepared(purpose, messages, response_format)
         if self._blocked(*(m["content"] for m in prepared), *_format_texts(response_format)):
             raise LLMHeld("llm_prompt_blocked")
         transport: Transport = self._state.llm_transport
+        # A text-only call passes no images keyword, so transports that predate ADR-046 work.
+        extra: dict[str, Any] = {"images": jpegs} if jpegs else {}
         failure: LLMHeld | None = None
         try:
             reply = transport.complete(
@@ -206,6 +225,7 @@ class LLMGateway:
                 model=self._model,
                 messages=prepared,
                 response_format=response_format,
+                **extra,
             )
         except InvalidReply:
             failure = LLMHeld("llm_output_invalid")
@@ -309,6 +329,25 @@ class LLMGateway:
         word or a planted canary outside tokens. Which one is never reported: the stage is
         held either way."""
         return any(holds_clear_value(text) or self._tripwire.classes_in(text) for text in texts)
+
+
+def _redacted_jpegs(purpose: str, images: object) -> list[bytes]:
+    """The JPEG bytes of the redactor's images, or LLMHeld("image_not_redacted") for
+    anything else: bytes, any other type, a stage other than damage, too many images.
+    None and an empty list mean a text-only call."""
+    if images is None:
+        return []
+    if isinstance(images, str | bytes | bytearray | memoryview) or not isinstance(
+        images, list | tuple
+    ):
+        raise LLMHeld("image_not_redacted")
+    if not images:
+        return []
+    if purpose not in IMAGE_PURPOSES or len(images) > MAX_IMAGES:
+        raise LLMHeld("image_not_redacted")
+    if not all(type(image) is RedactedImage for image in images):
+        raise LLMHeld("image_not_redacted")
+    return [image.jpeg for image in images]
 
 
 def _unavailable(error: Exception) -> LLMHeld:
@@ -430,6 +469,7 @@ class UnavailableTransport:
         model: str,
         messages: list[dict[str, str]],
         response_format: dict[str, Any] | None,
+        images: list[bytes] | None = None,
     ) -> str:
         raise TransportUnavailable("no_model_configured")
 
@@ -465,8 +505,12 @@ class OpenAITransport:
         model: str,
         messages: list[dict[str, str]],
         response_format: dict[str, Any] | None,
+        images: list[bytes] | None = None,
     ) -> str:
-        options: dict[str, Any] = {"model": model, "messages": messages}
+        sent: list[dict[str, Any]] = list(messages)
+        if images:
+            sent = _with_images(messages, images)
+        options: dict[str, Any] = {"model": model, "messages": sent}
         if response_format is not None:
             options["response_format"] = response_format
         completion = self._get_client().chat.completions.create(**options)
@@ -477,6 +521,19 @@ class OpenAITransport:
         if not isinstance(content, str):
             raise InvalidReply("no_content")
         return content
+
+
+def _with_images(messages: list[dict[str, str]], images: list[bytes]) -> list[dict[str, Any]]:
+    """OpenAI's form of an image request: the last user message becomes content parts, its
+    text first, then each JPEG as a base64 data URL (ADR-046)."""
+    last_user = max(i for i, m in enumerate(messages) if m["role"] == "user")
+    parts: list[dict[str, Any]] = [{"type": "text", "text": messages[last_user]["content"]}]
+    for jpeg in images:
+        url = "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
+        parts.append({"type": "image_url", "image_url": {"url": url}})
+    sent: list[dict[str, Any]] = [dict(m) for m in messages]
+    sent[last_user] = {"role": "user", "content": parts}
+    return sent
 
 
 def default_transport() -> Transport:
