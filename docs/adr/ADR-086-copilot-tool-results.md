@@ -31,8 +31,15 @@ such as `17:06:39.459035` reads like a phone or account number to its check (W87
 ## Decision
 
 Option 1. Each tool call is one `third_party_data` block, source `tool result <n> <tool>`,
-body JSON `{"tool", "outcome", "result"}` (no `result` unless `ok`); the tool name is ours
-or `unknown`. `claim_history` returns the claim record (tokenised location and
+body JSON `{"tool", "outcome", "reason", "result"}`: `result` only when `ok`, and
+`reason` only when `refused`, a code from the allow-list `REFUSAL_REASONS`
+(`excess_reason_required`, `one_proposal_per_run`, `too_many_tool_calls`, `search_held`,
+`recognition_failed`, `claim_not_found`; anything else is `refused`); the tool name is ours
+or `unknown`. Each result is built field by field for the model, never an API response
+model passed whole: `payment_status` gives amounts, status, approval route, the number of
+approvals and the reserve figures, with no requester, approver or payee; `garage_info`
+counts the garage's other claims by their latest estimate, as the fraud check does
+(ADR-051). `claim_history` returns the claim record (tokenised location and
 description, status, dates, estimate, reserve, whether an investigation is open), the
 documents' metadata (id, kind, page count, day received, no text) and the allowed audit
 events of the claim except `investigation.note*`, `copilot.*` and `access.*`, with no
