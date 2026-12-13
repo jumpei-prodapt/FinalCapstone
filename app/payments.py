@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import exists, select, update
+from sqlalchemy import ColumnElement, exists, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -193,14 +193,17 @@ def _transition(
     allowed_from: Iterable[PaymentStatus],
     to: PaymentStatus,
     hold_reason: str | None = None,
+    *guards: ColumnElement[bool],
 ) -> bool:
     """Compare-and-set: change the status only if it is still one of allowed_from in the
-    database. Returns whether it changed; the object is refreshed either way."""
+    database (and every guard still holds). Returns whether it changed; the object is
+    refreshed either way."""
     changed = session.execute(
         update(PaymentRequest)
         .where(
             PaymentRequest.payment_id == payment.payment_id,
             PaymentRequest.status.in_(list(allowed_from)),
+            *guards,
         )
         .values(status=to, hold_reason=hold_reason)
         .returning(PaymentRequest.payment_id)
@@ -208,6 +211,32 @@ def _transition(
     ).first()
     session.refresh(payment)
     return changed is not None
+
+
+def _bound_terms(payment: PaymentRequest, payee: Payee) -> list[ColumnElement[bool]]:
+    """The terms the approval MAC checked, as conditions on the paying update (W68): the
+    update pays only the row the MAC was checked against, even if a writer skipped the
+    claim lock between the check and the update. Every payment column in approval_mac is
+    here; the payee terms hold while no newer payee version exists (versions are never
+    edited, only added)."""
+    return [
+        PaymentRequest.claim_id == payment.claim_id,
+        PaymentRequest.amount_paise == payment.amount_paise,
+        PaymentRequest.currency == payment.currency,
+        PaymentRequest.policy_clause == payment.policy_clause,
+        PaymentRequest.reason == payment.reason,
+        PaymentRequest.requested_by == payment.requested_by,
+        PaymentRequest.reserve_paise.is_not_distinct_from(payment.reserve_paise),
+        PaymentRequest.excess_reason_code.is_not_distinct_from(payment.excess_reason_code),
+        ~exists().where(Payee.claim_id == payment.claim_id, Payee.version > payee.version),
+        exists().where(
+            Payee.claim_id == payment.claim_id,
+            Payee.version == payee.version,
+            Payee.account_token == payee.account_token,
+            Payee.ifsc_token == payee.ifsc_token,
+            Payee.holder_token == payee.holder_token,
+        ),
+    ]
 
 
 def _void_approvals(session: Session, payment: PaymentRequest, actor: str, reason: str) -> bool:
@@ -461,7 +490,14 @@ def _execute(
                     return ExecutionResult(payment_id, PaymentStatus.HELD, "open_investigation")
                 reason = "state_changed"
             elif _valid_approval(session, tokenizer, payment, payee) is not None:
-                if _transition(session, payment, _EXECUTABLE, PaymentStatus.PAID):
+                if _transition(
+                    session,
+                    payment,
+                    _EXECUTABLE,
+                    PaymentStatus.PAID,
+                    None,
+                    *_bound_terms(payment, payee),
+                ):
                     session.add(
                         LedgerEntry(
                             payment_id=payment_id,

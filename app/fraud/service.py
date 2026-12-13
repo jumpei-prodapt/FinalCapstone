@@ -105,7 +105,8 @@ def load_rates(
         with db.session() as session:
             # Reference data must hold no personal value: if the recognisers would change
             # the version or an item name, refuse (and roll back the vault rows they made).
-            for text in (body.version, *rates):
+            # Names are checked as sent too: case folding hides a capitalised name (W69).
+            for text in dict.fromkeys((body.version, *body.rates, *rates)):
                 if tokenise_free_text(session, tokenizer, text, stage="repair_rates") != text:
                     raise SensitiveReferenceData("sensitive_value_in_reference_data")
             created = _store_rates(session, body.version, content_mac, rates, user)
