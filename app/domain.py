@@ -93,9 +93,58 @@ class InvestigationReason(StrEnum):
 
 
 class PayeeVerification(StrEnum):
+    """Whether a payee version's account was confirmed with the claimant (ADR-070)."""
+
     FROM_INTAKE = "from_intake"
     PENDING_VERIFICATION = "pending_verification"
     VERIFIED = "verified"
+    NOT_CONFIRMED = "not_confirmed"
+
+
+class PayeeStatus(StrEnum):
+    """Where a payee version is in the change workflow (ADR-070). Version 1 comes from
+    intake; a requested version is verified out of band by someone else, then approved or
+    declined by a third person. Only FROM_INTAKE (version 1) and APPROVED can be in force;
+    a status that is missing or not one of these makes the claim's payee inconsistent."""
+
+    FROM_INTAKE = "from_intake"
+    PENDING_VERIFICATION = "pending_verification"
+    PENDING_APPROVAL = "pending_approval"
+    APPROVED = "approved"
+    VERIFICATION_FAILED = "verification_failed"
+    DECLINED = "declined"
+
+
+PAYEE_OPEN_STATUSES = frozenset({PayeeStatus.PENDING_VERIFICATION, PayeeStatus.PENDING_APPROVAL})
+PAYEE_CLOSED_STATUSES = frozenset({PayeeStatus.VERIFICATION_FAILED, PayeeStatus.DECLINED})
+
+
+class VerificationChannel(StrEnum):
+    """A channel on file the verifier used to reach the claimant (ADR-070)."""
+
+    PHONE_ON_FILE = "phone_on_file"
+    BRANCH_IN_PERSON = "branch_in_person"
+
+
+class VerificationOutcome(StrEnum):
+    CONFIRMED = "confirmed"
+    NOT_CONFIRMED = "not_confirmed"
+
+
+class PartyRelation(StrEnum):
+    """How a non-staff user is tied to a claim (ADR-071). The user's role must match."""
+
+    CLAIMANT = "claimant"
+    GARAGE = "garage"
+
+
+class RevealPurpose(StrEnum):
+    """Why an entitled user asks for clear bank details or an original photo (ADR-073): a
+    code, never text, so it can go into the audit row."""
+
+    FRAUD_INVESTIGATION = "fraud_investigation"
+    PAYMENT_DISPUTE = "payment_dispute"
+    REGULATORY_REQUEST = "regulatory_request"
 
 
 class SourceFormat(StrEnum):
@@ -234,7 +283,19 @@ STAFF_ROLES = frozenset(
 PAYMENT_REQUESTER_ROLES = frozenset(
     {Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER, Role.INJURY_HANDLER}
 )
+# Who may request a payee change and verify one requested by someone else (ADR-070).
 PAYEE_CHANGE_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})
+# Who may approve or decline a verified payee change: its own set, not APPROVER_ROLES,
+# which includes the adjuster and the committee (ADR-070).
+PAYEE_APPROVAL_ROLES = frozenset({Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})
+# Users outside the insurer, tied to claims by staff (ADR-071). Read-only, narrow views.
+PARTY_ROLES = frozenset({Role.CLAIMANT, Role.GARAGE})
+# Who may link a party to a claim (ADR-071).
+PARTY_LINK_ROLES = frozenset(
+    {Role.INTAKE_AGENT, Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER}
+)
+# Who may read a medical report's text (ADR-072).
+MEDICAL_READ_ROLES = frozenset({Role.INJURY_HANDLER})
 APPROVER_ROLES = frozenset(role for role, _limit in AUTHORITY_LADDER)
 # Who may run extraction, the coverage check and search on a claim (ADR-034).
 ANALYSIS_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})

@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from sqlalchemy import String, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import audit, idempotency
 from app.db import Database
-from app.domain import ClaimStatus, PayeeVerification
+from app.domain import PAYEE_OPEN_STATUSES, ClaimStatus, PayeeStatus, PayeeVerification
 from app.errors import Conflict, NotFound
 from app.models import Claim, Payee, User, paise_to_rupees, rupees_to_paise
 from app.observability import log_event
@@ -136,15 +138,76 @@ def _store(session: Session, tokenizer: Tokenizer, form: ClaimForm, user: User) 
             holder_token=holder,
             verification=PayeeVerification.FROM_INTAKE.value,
             created_by=user.username,
+            status=PayeeStatus.FROM_INTAKE.value,
         )
     )
     session.flush()
 
 
-def current_payee(session: Session, claim_id: str) -> Payee:
-    payee = session.scalars(
-        select(Payee).where(Payee.claim_id == claim_id).order_by(Payee.version.desc()).limit(1)
-    ).first()
+# --- payee versions (ADR-070) ---
+
+
+@dataclass(frozen=True)
+class PayeeState:
+    """The claim's payee versions, read three ways (ADR-070): the payee in force (approvals
+    bind to it, the ledger pays it), the open change (it freezes execution) and whether
+    the rows are consistent (an inconsistent claim pays nobody)."""
+
+    versions: list[Payee]
+    in_force: Payee | None
+    open: Payee | None
+    consistent: bool
+
+    @property
+    def next_version(self) -> int:
+        """Closed versions count: a request after a failed version 2 is version 3."""
+        return max((p.version for p in self.versions), default=0) + 1
+
+    def version(self, number: int) -> Payee | None:
+        return next((p for p in self.versions if p.version == number), None)
+
+
+def well_formed(payee: Payee) -> bool:
+    """A row as the workflow steps write it. A status that is missing or unknown, intake's
+    status above version 1, or a step's status without the step's actor is not (a row
+    inserted or edited by hand, say), and is never in force."""
+    try:
+        status = PayeeStatus(payee.status) if payee.status is not None else None
+    except ValueError:
+        return False
+    if status is None:
+        return False
+    if (status is PayeeStatus.FROM_INTAKE) != (payee.version == 1):
+        return False
+    if status in (PayeeStatus.PENDING_APPROVAL, PayeeStatus.APPROVED):
+        if payee.verified_by is None or payee.verification != PayeeVerification.VERIFIED:
+            return False
+    if status is PayeeStatus.APPROVED and payee.approved_by is None:
+        return False
+    if status is PayeeStatus.VERIFICATION_FAILED and payee.verified_by is None:
+        return False
+    return not (status is PayeeStatus.DECLINED and payee.closed_by is None)
+
+
+def payee_state(session: Session, claim_id: str) -> PayeeState:
+    versions = list(
+        session.scalars(select(Payee).where(Payee.claim_id == claim_id).order_by(Payee.version))
+    )
+    formed = [p for p in versions if well_formed(p)]
+    open_ = [p for p in formed if p.status in PAYEE_OPEN_STATUSES]
+    in_force = [p for p in formed if p.status in (PayeeStatus.FROM_INTAKE, PayeeStatus.APPROVED)]
+    consistent = len(formed) == len(versions) and len(open_) <= 1 and bool(in_force)
+    return PayeeState(
+        versions=versions,
+        in_force=in_force[-1] if in_force else None,
+        open=open_[0] if open_ else None,
+        consistent=consistent,
+    )
+
+
+def payee_in_force(session: Session, claim_id: str) -> Payee:
+    """The latest version that is from intake (version 1) or approved (ADR-070)."""
+    payee = payee_state(session, claim_id).in_force
     if payee is None:
         raise NotFound("payee_not_found")
     return payee
@@ -198,7 +261,7 @@ def known_values(session: Session, tokenizer: Tokenizer, claim_id: str) -> dict[
 def view(db: Database, claim_id: str) -> ClaimOut:
     with db.session() as session:
         claim = get_claim(session, claim_id)
-        payee = current_payee(session, claim_id)
+        payee = payee_in_force(session, claim_id)
         return ClaimOut(
             claim_id=claim.claim_id,
             status=claim.status.value,

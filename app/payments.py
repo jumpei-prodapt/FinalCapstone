@@ -25,19 +25,18 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import ColumnElement, exists, select, update
+from sqlalchemy import ColumnElement, exists, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import audit, idempotency
-from app.claims import current_payee, get_claim, known_values, lock_claim
+from app.claims import get_claim, known_values, lock_claim, payee_in_force, payee_state
 from app.db import Database
 from app.domain import (
     APPROVER_ROLES,
-    PAYEE_CHANGE_ROLES,
+    PAYEE_CLOSED_STATUSES,
     PAYMENT_REQUESTER_ROLES,
     InvestigationStatus,
-    PayeeVerification,
     PaymentStatus,
     Role,
     can_approve,
@@ -57,9 +56,9 @@ from app.models import (
 from app.observability import log_event
 from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
-from app.schemas import ApprovalOut, PayeeChangeOut, PayeeIn, PaymentOut, PaymentProposalIn
+from app.schemas import ApprovalOut, PaymentOut, PaymentProposalIn
 
-_VOIDABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
+VOIDABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
 _EXECUTABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
 
 
@@ -240,8 +239,9 @@ def _bound_terms(
     payment: PaymentRequest, payee: Payee, approval: Approval
 ) -> list[ColumnElement[bool]]:
     """What the approval MAC was checked against, as conditions on the paying update (W68):
-    the payment's bound columns, the exact payee version with no newer one (payee versions
-    are only ever added, so an edited or a newer version is refused) and the approval
+    the payment's bound columns, the exact payee version with no newer one except a closed
+    change (payee versions are only ever added, so an edited or a newer version is
+    refused) and the approval
     itself, still valid with the approver, role and MAC that were checked. The update then
     pays only what was checked, even if a writer skipped the claim lock in between. On
     PostgreSQL the payee and approval conditions are read as of the statement's start
@@ -251,7 +251,16 @@ def _bound_terms(
             column.is_not_distinct_from(getattr(payment, column.key))
             for column in BOUND_PAYMENT_COLUMNS
         ),
-        ~exists().where(Payee.claim_id == payee.claim_id, Payee.version > payee.version),
+        # No newer version that could be or become in force: only a closed change
+        # (verification failed, declined) may follow the paid version (ADR-070).
+        ~exists().where(
+            Payee.claim_id == payee.claim_id,
+            Payee.version > payee.version,
+            or_(
+                Payee.status.is_(None),
+                Payee.status.not_in([status.value for status in PAYEE_CLOSED_STATUSES]),
+            ),
+        ),
         exists().where(
             *(column == getattr(payee, column.key) for column in BOUND_PAYEE_COLUMNS.values())
         ),
@@ -266,9 +275,9 @@ def _bound_terms(
     ]
 
 
-def _void_approvals(session: Session, payment: PaymentRequest, actor: str, reason: str) -> bool:
+def void_approvals(session: Session, payment: PaymentRequest, actor: str, reason: str) -> bool:
     """Send an approved or held payment back for approval; its approvals stop counting."""
-    if not _transition(session, payment, _VOIDABLE, PaymentStatus.PROPOSED):
+    if not _transition(session, payment, VOIDABLE, PaymentStatus.PROPOSED):
         return False  # paid (or already re-opened): nothing to void
     for approval in session.scalars(
         select(Approval).where(Approval.payment_id == payment.payment_id, Approval.valid.is_(True))
@@ -286,7 +295,19 @@ def _void_approvals(session: Session, payment: PaymentRequest, actor: str, reaso
     return True
 
 
-def _open_investigation(session: Session, claim_id: str) -> bool:
+def bound_only_to(session: Session, payment: PaymentRequest, payee_version: int) -> bool:
+    """Whether every valid approval of the payment is bound to this payee version."""
+    versions = set(
+        session.scalars(
+            select(Approval.payee_version).where(
+                Approval.payment_id == payment.payment_id, Approval.valid.is_(True)
+            )
+        )
+    )
+    return versions == {payee_version}
+
+
+def open_investigation(session: Session, claim_id: str) -> bool:
     found = session.scalars(
         select(InvestigationCase.case_id).where(
             InvestigationCase.claim_id == claim_id,
@@ -445,7 +466,8 @@ def _approve(
             raise _ExcessReasonRequired
         if not _transition(session, payment, [PaymentStatus.PROPOSED], PaymentStatus.APPROVED):
             raise Conflict("payment_not_awaiting_approval")
-        payee = current_payee(session, claim_id)
+        # Bound to the payee in force (ADR-070): an open change is not, until approved.
+        payee = payee_in_force(session, claim_id)
         session.add(
             Approval(
                 payment_id=payment_id,
@@ -495,8 +517,8 @@ def _execute(
             return ExecutionResult(payment_id, PaymentStatus.PAID, None)
         reason = "approval_required"
         if payment.status in _EXECUTABLE:
-            payee = current_payee(session, claim_id)
-            if _open_investigation(session, claim_id):
+            payees = payee_state(session, claim_id)
+            if open_investigation(session, claim_id):
                 if _transition(
                     session,
                     payment,
@@ -520,7 +542,15 @@ def _execute(
                     )
                     return ExecutionResult(payment_id, PaymentStatus.HELD, "open_investigation")
                 reason = "state_changed"
-            elif (approval := _valid_approval(session, tokenizer, payment, payee)) is not None:
+            elif payees.open is not None:
+                # A payee change is open (ADR-070): nothing on the claim is paid until it
+                # is approved or closed. The payment and its approvals stay as they are.
+                reason = "payee_change_pending"
+            elif (
+                payees.consistent
+                and (payee := payees.in_force) is not None
+                and (approval := _valid_approval(session, tokenizer, payment, payee)) is not None
+            ):
                 if _transition(
                     session,
                     payment,
@@ -550,8 +580,9 @@ def _execute(
                 reason = "state_changed"
             else:
                 # The approval no longer stands (approver revoked or demoted, terms or payee
-                # changed): void it so the payment can be approved again.
-                _void_approvals(session, payment, user.username, "approval_no_longer_valid")
+                # changed, payee rows no step wrote): void it so the payment can be
+                # approved again.
+                void_approvals(session, payment, user.username, "approval_no_longer_valid")
         status = payment.status
     audit.record_denial(
         db,
@@ -565,57 +596,10 @@ def _execute(
     return ExecutionResult(payment_id, status, reason)
 
 
-def change_payee(
-    db: Database, tokenizer: Tokenizer, claim_id: str, payee_in: PayeeIn, user: User
-) -> PayeeChangeOut:
-    """Add a payee version and void every approval that saw the old one."""
-    if Role(user.role) not in PAYEE_CHANGE_ROLES:
-        raise _deny(db, user, "payee.change", "role", claim_id, None)
-    with db.session() as session:
-        lock_claim(session, claim_id)
-        previous = current_payee(session, claim_id)
-        payee = Payee(
-            claim_id=claim_id,
-            version=previous.version + 1,
-            account_token=tokenizer.tokenise(session, "financial.account", payee_in.account_number),
-            ifsc_token=tokenizer.tokenise(session, "financial.ifsc", payee_in.ifsc),
-            holder_token=tokenizer.tokenise(session, "personal.name", payee_in.account_holder),
-            verification=PayeeVerification.PENDING_VERIFICATION.value,
-            created_by=user.username,
-        )
-        session.add(payee)
-        session.flush()
-        audit.record(
-            session,
-            actor=user.username,
-            action="payee.changed",
-            claim_id=claim_id,
-            reason=f"version:{payee.version}",
-        )
-        voided = 0
-        payments = session.scalars(
-            select(PaymentRequest).where(
-                PaymentRequest.claim_id == claim_id, PaymentRequest.status.in_(_VOIDABLE)
-            )
-        ).all()
-        for payment in payments:
-            if _void_approvals(session, payment, user.username, "payee_changed"):
-                voided += 1
-        result = PayeeChangeOut(
-            claim_id=claim_id,
-            payee_version=payee.version,
-            account_token=payee.account_token,
-            verification=payee.verification,
-            approvals_voided=voided,
-        )
-    log_event("payee.changed", claim_id=claim_id, actor=user.username, status=result.verification)
-    return result
-
-
 # --- views ---
 
 
-def _with_execution(session: Session, *criteria: Any) -> list[tuple[PaymentRequest, bool]]:
+def with_execution(session: Session, *criteria: Any) -> list[tuple[PaymentRequest, bool]]:
     """Payments and whether each has a ledger entry, read in one statement so status and
     execution always come from the same moment."""
     executed = exists().where(LedgerEntry.payment_id == PaymentRequest.payment_id)
@@ -629,7 +613,7 @@ def _with_execution(session: Session, *criteria: Any) -> list[tuple[PaymentReque
 
 def view(db: Database, payment_id: str) -> PaymentOut:
     with db.session() as session:
-        rows = _with_execution(session, PaymentRequest.payment_id == payment_id)
+        rows = with_execution(session, PaymentRequest.payment_id == payment_id)
         if not rows:
             raise NotFound("payment_not_found")
         payment, executed = rows[0]
@@ -639,7 +623,7 @@ def view(db: Database, payment_id: str) -> PaymentOut:
 def list_for_claim(db: Database, claim_id: str) -> list[PaymentOut]:
     with db.session() as session:
         get_claim(session, claim_id)
-        rows = _with_execution(session, PaymentRequest.claim_id == claim_id)
+        rows = with_execution(session, PaymentRequest.claim_id == claim_id)
         return [_view(session, payment, executed) for payment, executed in rows]
 
 
