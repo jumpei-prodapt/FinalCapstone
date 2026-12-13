@@ -132,12 +132,10 @@ def test_the_latest_rates_are_used(api: Api) -> None:
 def test_the_latest_estimate_of_a_claim_is_judged(api: Api) -> None:
     assert api.load_repair_rates().status_code == 201
     claim_id = fraud.file_claim(api, "CL-30418")
-    inflated = _estimate("CL-30611")
     assert (
         api.submit_estimate(claim_id, fraud.fixture("CL-30611", "estimate.json")).status_code == 201
     )
     assert fraud.codes(api.fraud_signals(claim_id)) == {"inflated_estimate"}
-    assert inflated["garage_id"] == "GAR-007"
     assert (
         api.submit_estimate(claim_id, fraud.fixture("CL-30418", "estimate.json")).status_code == 201
     )
