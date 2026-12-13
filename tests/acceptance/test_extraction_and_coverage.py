@@ -5,15 +5,15 @@ behind the LLM gateway (ADR-003, tests/support/llm.py): each test says what the 
 answers, so what is tested is what the system does with that answer. It checks every
 citation itself. A condition is cited to the clause the system's catalogue names. Evidence
 counts only if it is a real page of a document on this claim. A definite result needs
-evidence, a field the model is unsure of goes to a person, and generated text never says
-the claim is rejected.
+evidence, and a field the model is unsure of goes to a person. That generated text never
+says the claim is rejected is tested in tests/acceptance/test_no_reject_generated_text.py,
+the file `make gate-ai` collects (ADR-077).
 
 The collision catalogue (ADR-034) uses the condition codes of the ground-truth labels
 (tests/fixtures/synthetic/labels/gt_coverage.json).
 """
 
 import json
-import re
 from typing import Any
 
 import pytest
@@ -31,16 +31,7 @@ CATALOGUE = {  # condition -> the clause it cites (ADR-034)
     "valid_driving_licence": "EX-3",
 }
 OUTCOMES = {"met", "not_met", "unclear"}
-# The same words as tests/architecture/test_no_reject.py.
-REJECT_WORDS = ("reject", "deny", "denied", "declin", "repudiat", "refus")
 NO_SUCH_DOCUMENT = "00000000-0000-4000-8000-000000000000"
-# Token bodies are random base32 and could spell a word by chance: they are not wording.
-TOKEN = re.compile(r"\btok_[a-z]+_[a-z0-9]+")
-
-
-def _has_reject_word(text: str) -> bool:
-    wording = TOKEN.sub(" ", text).lower()
-    return any(word in wording for word in REJECT_WORDS)
 
 
 def _claim_with_email(api: Api) -> tuple[str, str]:
@@ -415,60 +406,3 @@ def test_conditions_the_model_leaves_out_are_unclear_not_dropped(
         assert (results[code]["result"], results[code]["evidence"]) == ("unclear", None), code
         _cites(results[code], clause_code)
     assert "driving_licence" in results["valid_driving_licence"]["missing_documents"]
-
-
-# --- NO-REJECT-GENERATED-TEXT ---
-
-
-@pytest.mark.req("NO-REJECT-GENERATED-TEXT")
-def test_generated_text_that_says_the_claim_is_rejected_is_not_passed_on(
-    api: Api, fake_llm: FakeLLM
-) -> None:
-    claim_id, email_id = _claim_with_email(api)
-    api.load_wording()
-    clean = "The claimant reports a rear-end collision at a signal."
-    fake_llm.respond(
-        "coverage",
-        {
-            "conditions": [
-                {
-                    "condition_code": "accidental_external_damage",
-                    "result": "met",
-                    "evidence": page_one_of(email_id),
-                    "rationale": clean,
-                },
-                {
-                    "condition_code": "within_policy_period",
-                    "result": "met",
-                    "evidence": page_one_of(email_id),
-                    "rationale": "Claim rejected: the insurer has denied this claim.",
-                },
-                {
-                    "condition_code": "valid_driving_licence",
-                    "result": "not_met",
-                    "evidence": page_one_of(email_id),
-                    "rationale": "We have declined and repudiated the claim; the driver "
-                    "refused to show a licence.",
-                },
-            ]
-        },
-    )
-    first = len(api.responses)
-
-    assessment = api.assessed(claim_id)
-    stored = api.coverage(claim_id)
-    claim = api.call("adj_a", "GET", f"/claims/{claim_id}")
-
-    assert any(_has_reject_word(text) for _where, text in fake_llm.replies_sent()), (
-        "control: the model's reply really said the claim is rejected"
-    )
-    passed_on = [where for where, text in api.responses[first:] if _has_reject_word(text)]
-    assert passed_on == [], f"rejection wording passed on in: {passed_on}"
-    assert stored.status_code == 200 and claim.status_code == 200
-    results = _results_by_code(assessment)
-    assert results["accidental_external_damage"]["rationale"] == clean, (
-        "generated text that does not reject is still shown"
-    )
-    assert results["valid_driving_licence"]["result"] == "not_met", (
-        "the finding itself stays; only the wording is not passed on"
-    )

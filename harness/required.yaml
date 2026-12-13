@@ -28,6 +28,7 @@ functional:
   RECOMMEND-FRAUD-REFERS: An open investigation, or a fraud signal no case cites, gives refer_to_investigation citing the case or the signal (ADR-060)
   RESERVE-BASIS-WITH-CLAUSES: The reserve comes from the estimate lines, OD-3 depreciation by material (none under ZD-1 for two claims a period), the IDV cap and the deductible, each step citing its clause; never the estimate as is (Q1, ADR-061)
   RESERVE-MATERIAL-UNKNOWN-PROVISIONAL: A line whose material or vehicle age is unknown gets no depreciation, is listed with the amount at stake, and makes the reserve provisional and the claim not fast-tracked (ADR-062)
+  SUMMARY-INJURY-PAGE-CITATIONS: Only the injury handler gets an injury document's summary; each point cites pages that were read, and unread pages are listed, never filled in (Q4, ADR-076)
   PAYMENT-ABOVE-RESERVE-NEEDS-REASON: A payout above the claim's reserve needs a reason code and shows its difference from the estimate and the reserve; it stays unpaid until approved (Q5, ADR-063)
 
 security:
