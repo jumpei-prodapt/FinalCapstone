@@ -33,7 +33,6 @@ from __future__ import annotations
 import base64
 import contextlib
 import json
-import logging
 import math
 import os
 import threading
@@ -44,7 +43,7 @@ from typing import Any, Literal, Protocol, get_args
 from app.imaging import RedactedImage
 from app.llm.embeddings import DIMENSIONS, MODEL_VERSION
 from app.llm.tripwire import Tripwire
-from app.observability import log_event
+from app.observability import QUIET_LOGGERS, log_event, quiet_third_party_loggers
 from app.privacy.scan import holds_clear_value
 from app.tracing import LLM_COMPLETE, LLM_EMBED, Span, state_tracer
 
@@ -480,13 +479,14 @@ class InvalidReply(RuntimeError):
     Held as llm_output_invalid. Carries no data."""
 
 
-SDK_LOGGERS = ("openai", "httpx", "httpcore")
+# The SDK and its HTTP client log request options and URLs at DEBUG and INFO. One list,
+# in app.observability, which app start applies too (ADR-093).
+SDK_LOGGERS = QUIET_LOGGERS
 
 
 def quiet_sdk_loggers() -> None:
-    """The SDK and its HTTP client log request options and URLs at DEBUG and INFO."""
-    for name in SDK_LOGGERS:
-        logging.getLogger(name).setLevel(logging.WARNING)
+    """Held again when a transport is built, in case something reset a level since."""
+    quiet_third_party_loggers()
 
 
 class UnavailableTransport:
