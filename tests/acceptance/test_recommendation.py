@@ -28,20 +28,24 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 
+from app.db import Database
 from tests.support import documents, free_text
 from tests.support.api import Api
 from tests.support.forms import cl_30418_form
 from tests.support.fraud import fixture
 from tests.support.images import photo
-from tests.support.llm import FakeEmbedder, FakeLLM
+from tests.support.llm import FakeEmbedder, FakeLLM, LLMCall
 from tests.support.recommendation import (
     CLAIM,
     codes,
+    coverage_reply,
     evidence,
     prepared_claim,
     reasons,
     recommend,
     recommended,
+    rerun_held,
+    stage_audit_ids,
     submitted_estimate,
 )
 
@@ -63,11 +67,12 @@ def _stage_reason(body: dict[str, Any], stage: str) -> dict[str, Any]:
 
 @pytest.mark.req("RECOMMEND-FAST-TRACK-ONLY-ALL-CLEAR")
 def test_fast_track_only_when_every_stage_is_clear(
-    api: Api, app: FastAPI, fake_llm: FakeLLM
+    api: Api, app: FastAPI, db: Database, fake_llm: FakeLLM
 ) -> None:
     """Every stage completed and fresh, every condition met, no fact pending, no signal,
     a final reserve within an adjuster's authority, notice in time: fast_track, with one
-    reason that cites each stage's result and the reserve."""
+    reason that cites each stage's result (the assessment, and the audit row of each other
+    stage's latest completion) and the reserve. Nothing about the claim moves."""
     prepared = prepared_claim(api, app, fake_llm)
     status_before = _status(api, prepared.claim_id)
 
@@ -80,23 +85,36 @@ def test_fast_track_only_when_every_stage_is_clear(
         "damage": "completed",
         "fraud": "completed",
     }
-    assert codes(body) == {"all_checks_clear"}
-    cited = {item["type"]: item for item in reasons(body, "all_checks_clear")[0]["evidence"]}
-    assert set(cited) == {
-        "coverage_assessment",
-        "extraction_run",
-        "damage_run",
-        "fraud_check",
-        "reserve",
+    (reason,) = body["reasons"]
+    assert (reason["code"], reason["stage"]) == ("all_checks_clear", "all")
+    cited = {item["type"]: item["id"] for item in reason["evidence"]}
+    assert len(cited) == len(reason["evidence"]), "each result is cited once"
+    assert cited == {
+        "coverage_assessment": prepared.assessment_id,
+        **stage_audit_ids(db, prepared.claim_id),
+        "reserve": body["recommendation_id"],
     }
-    assert cited["coverage_assessment"]["id"] == prepared.assessment_id
-    assert cited["reserve"]["id"] == body["recommendation_id"]
     assert body["reserve"]["status"] == "final"
     assert body["reserve"]["amount"] == "179000.00"
 
     stored = api.call("senior", "GET", f"/claims/{prepared.claim_id}/recommendation")
     assert stored.status_code == 200 and stored.json() == body
     assert _status(api, prepared.claim_id) == status_before, "the recommendation moves nothing"
+    assert api.payments_of(prepared.claim_id) == [], "nor does it propose a payment"
+
+
+@pytest.mark.req("RECOMMEND-FAST-TRACK-ONLY-ALL-CLEAR")
+def test_a_stage_held_and_then_completed_again_counts_again(
+    api: Api, app: FastAPI, fake_llm: FakeLLM
+) -> None:
+    prepared = prepared_claim(api, app, fake_llm)
+    rerun_held(api, app, fake_llm, "coverage")
+    assert recommended(api, prepared.claim_id)["recommendation"] == "standard_review"
+
+    fake_llm.respond("coverage", coverage_reply(prepared.email_id, "met"))
+    api.assessed(prepared.claim_id)
+
+    assert recommended(api, prepared.claim_id)["recommendation"] == "fast_track"
 
 
 # --- a stage that is not checked never fast-tracks ---
@@ -135,18 +153,37 @@ def test_a_stage_that_did_not_run_keeps_the_claim_off_fast_track(
 def test_a_held_stage_keeps_the_claim_off_fast_track(
     api: Api, app: FastAPI, fake_llm: FakeLLM, stage: str, held: dict[str, Any]
 ) -> None:
-    """A held run (ADR-003, ADR-047) stores no result: it is never "no problem". Where a
-    held run leaves no record, not_run is acceptable (ADR-060)."""
+    """A held run (ADR-003, ADR-047) stores no result: it is never "no problem". The
+    state comes from the stage's latest completed or held audit row (ADR-060)."""
     prepared = prepared_claim(api, app, fake_llm, **held)
 
     body = recommended(api, prepared.claim_id)
 
     assert body["recommendation"] == "standard_review", body["reasons"]
     assert codes(body) == {"stage_not_checked"}, body["reasons"]
-    assert body["stages"][stage] in {"held", "not_run"}
-    cited = _stage_reason(body, stage)["evidence"]
-    assert len(cited) == 1 and cited[0]["type"] == "stage_state" and cited[0]["id"] == stage
-    assert cited[0]["state"] == body["stages"][stage]
+    assert body["stages"][stage] == "held"
+    assert _stage_reason(body, stage)["evidence"] == [
+        {"type": "stage_state", "id": stage, "state": "held"}
+    ]
+
+
+@pytest.mark.req("RECOMMEND-UNCHECKED-NOT-FAST-TRACK")
+@pytest.mark.parametrize("stage", ["extraction", "coverage", "damage"])
+def test_a_rerun_that_is_held_outweighs_the_earlier_completed_result(
+    api: Api, app: FastAPI, fake_llm: FakeLLM, stage: str
+) -> None:
+    """The earlier result is still stored and readable, but the latest run did not check
+    the claim as it is now: held, not completed."""
+    prepared = prepared_claim(api, app, fake_llm)
+    rerun_held(api, app, fake_llm, stage)
+
+    body = recommended(api, prepared.claim_id)
+
+    assert body["recommendation"] == "standard_review", body["reasons"]
+    assert body["stages"][stage] == "held"
+    assert _stage_reason(body, stage)["evidence"] == [
+        {"type": "stage_state", "id": stage, "state": "held"}
+    ]
 
 
 @pytest.mark.req("RECOMMEND-UNCHECKED-NOT-FAST-TRACK")
@@ -168,10 +205,25 @@ def test_a_fraud_check_older_than_the_estimate_is_stale(
 
 
 @pytest.mark.req("RECOMMEND-UNCHECKED-NOT-FAST-TRACK")
-def test_a_document_after_the_coverage_check_makes_it_stale(
+def test_a_payee_change_after_the_fraud_check_makes_it_stale(
     api: Api, app: FastAPI, fake_llm: FakeLLM
 ) -> None:
-    """A call transcript arrives after coverage and the fraud check: both are stale."""
+    """The fraud check judges payee changes (ADR-049): a change after it is unchecked."""
+    prepared = prepared_claim(api, app, fake_llm)
+    assert api.change_payee(prepared.claim_id).status_code == 201
+
+    body = recommended(api, prepared.claim_id)
+
+    assert body["recommendation"] == "standard_review", body["reasons"]
+    assert body["stages"]["fraud"] == "stale"
+
+
+@pytest.mark.req("RECOMMEND-UNCHECKED-NOT-FAST-TRACK")
+def test_a_document_after_the_text_stages_makes_them_stale(
+    api: Api, app: FastAPI, fake_llm: FakeLLM
+) -> None:
+    """A call transcript arrives after extraction, coverage and the fraud check: all three
+    are stale. The damage run looks at photos only, so it stays completed."""
     prepared = prepared_claim(api, app, fake_llm)
     api.uploaded("transcript", "call-0412.txt", free_text.cl_30418_transcript(), documents.TEXT)
 
@@ -179,15 +231,43 @@ def test_a_document_after_the_coverage_check_makes_it_stale(
 
     assert body["recommendation"] == "standard_review", body["reasons"]
     assert codes(body) == {"stage_not_checked"}, body["reasons"]
-    assert body["stages"]["coverage"] == "stale"
-    assert body["stages"]["fraud"] == "stale"
+    assert body["stages"] == {
+        "extraction": "stale",
+        "coverage": "stale",
+        "damage": "completed",
+        "fraud": "stale",
+    }
     assert _stage_reason(body, "coverage")["evidence"][0]["state"] == "stale"
+
+
+@pytest.mark.req("RECOMMEND-UNCHECKED-NOT-FAST-TRACK")
+def test_a_document_that_arrives_while_a_check_runs_makes_it_stale(
+    api: Api, app: FastAPI, fake_llm: FakeLLM
+) -> None:
+    """The transcript lands while the coverage check waits for the model: the check read
+    the claim before it arrived, so its result does not cover it."""
+    prepared = prepared_claim(api, app, fake_llm, fraud_check=False)
+
+    def transcript_arrives(_call: LLMCall) -> dict[str, Any]:
+        api.uploaded("transcript", "call-0412.txt", free_text.cl_30418_transcript(), documents.TEXT)
+        return coverage_reply(prepared.email_id, "met")
+
+    fake_llm.respond("coverage", transcript_arrives)
+    api.assessed(prepared.claim_id)
+    api.fraud_signals(prepared.claim_id)
+
+    body = recommended(api, prepared.claim_id)
+
+    assert body["stages"]["coverage"] == "stale"
+    assert body["recommendation"] == "standard_review"
 
 
 @pytest.mark.req("RECOMMEND-UNCHECKED-NOT-FAST-TRACK")
 def test_a_photo_after_the_damage_run_makes_it_stale(
     api: Api, app: FastAPI, fake_llm: FakeLLM
 ) -> None:
+    """A photo is a document too: damage, coverage (photos are its evidence) and the fraud
+    check (photo reuse) are stale; extraction reads text only and stays completed."""
     prepared = prepared_claim(api, app, fake_llm)
     api.uploaded(
         "photo", "photo_2.jpg", photo(CLAIM, "photo_2.jpg"), documents.JPEG, prepared.claim_id
@@ -196,7 +276,12 @@ def test_a_photo_after_the_damage_run_makes_it_stale(
     body = recommended(api, prepared.claim_id)
 
     assert body["recommendation"] == "standard_review", body["reasons"]
-    assert body["stages"]["damage"] == "stale"
+    assert body["stages"] == {
+        "extraction": "completed",
+        "coverage": "stale",
+        "damage": "stale",
+        "fraud": "stale",
+    }
     assert _stage_reason(body, "damage")["evidence"][0]["state"] == "stale"
 
 
@@ -252,9 +337,12 @@ def test_an_unmet_condition_is_a_finding_for_review_never_a_rejection(
 def test_a_fact_waiting_for_a_person_cites_the_fact(
     api: Api, app: FastAPI, fake_llm: FakeLLM
 ) -> None:
+    """Q1's case: the estimate amount read at 0.55 waits for a person (ADR-041)."""
     prepared = prepared_claim(api, app, fake_llm, extraction="unsure")
     pending = {str(f["fact_id"]) for f in prepared.facts if f["review_status"] == "pending"}
-    assert pending, "the unsure fact waits for a person (ADR-041)"
+    assert [f["field"] for f in prepared.facts if f["review_status"] == "pending"] == [
+        "estimate_amount"
+    ]
 
     body = recommended(api, prepared.claim_id)
 
@@ -267,9 +355,9 @@ def test_a_fact_waiting_for_a_person_cites_the_fact(
 def test_a_late_notice_goes_to_a_person_citing_cn_1(
     api: Api, app: FastAPI, fake_llm: FakeLLM
 ) -> None:
-    """CN-1: notice more than 7 days after the loss is reviewed by a person."""
-    form = cl_30418_form(incident_date="2026-11-20", reported_date="2026-12-02")
-    prepared = prepared_claim(api, app, fake_llm, form=form)
+    """CN-1: notice more than 7 days after the loss is reviewed by a person. Loss on
+    1 December, reported on the 9th: 8 days."""
+    prepared = prepared_claim(api, app, fake_llm, form=cl_30418_form(reported_date="2026-12-09"))
 
     body = recommended(api, prepared.claim_id)
 
@@ -278,6 +366,15 @@ def test_a_late_notice_goes_to_a_person_citing_cn_1(
     assert evidence(body, "late_notice", "policy_clause") == [
         {"type": "policy_clause", "id": "CN-1"}
     ]
+
+
+@pytest.mark.req("RECOMMEND-FAST-TRACK-ONLY-ALL-CLEAR")
+def test_notice_on_the_seventh_day_is_in_time(api: Api, app: FastAPI, fake_llm: FakeLLM) -> None:
+    prepared = prepared_claim(api, app, fake_llm, form=cl_30418_form(reported_date="2026-12-08"))
+
+    body = recommended(api, prepared.claim_id)
+
+    assert body["recommendation"] == "fast_track", body["reasons"]
 
 
 # --- the reserve's inputs and limit ---
@@ -351,8 +448,9 @@ def test_a_signal_no_case_cites_refers_and_a_case_citing_it_keeps_referring(
     api: Api, app: FastAPI, fake_llm: FakeLLM
 ) -> None:
     """Twice the market rates: an inflated_estimate signal (ADR-049). Uncited, it refers
-    the claim. Once an investigator opens a case citing it, the case refers the claim and
-    the signal counts as dealt with."""
+    the claim; every other reason that applies is listed too (the reserve, Rs 3,59,000, is
+    above Rs 2 lakh). Once an investigator opens a case citing it, the case refers the
+    claim and the signal counts as dealt with. The recommendation itself moves nothing."""
     doubled = [
         (line["item"], 2 * line["amount"]) for line in fixture(CLAIM, "estimate.json")["items"]
     ]
@@ -362,9 +460,11 @@ def test_a_signal_no_case_cites_refers_and_a_case_citing_it_keeps_referring(
     body = recommended(api, prepared.claim_id)
 
     assert body["recommendation"] == "refer_to_investigation", body["reasons"]
+    assert codes(body) == {"fraud_signal_open", "reserve_above_fast_track_limit"}
     assert evidence(body, "fraud_signal_open", "fraud_signal") == [
         {"type": "fraud_signal", "id": signal["signal_id"]}
     ]
+    assert _status(api, prepared.claim_id) != "investigation", "a signal is not a case"
 
     opened = api.open_investigation_for(prepared.claim_id, "inflated_estimate", signal["signal_id"])
     assert opened.status_code == 201, opened.text
@@ -376,7 +476,34 @@ def test_a_signal_no_case_cites_refers_and_a_case_citing_it_keeps_referring(
     assert evidence(body, "investigation_open", "investigation_case") == [
         {"type": "investigation_case", "id": case_id}
     ]
-    assert "fraud_signal_open" not in codes(body), "a cited signal is dealt with by its case"
+    assert codes(body) == {"investigation_open", "reserve_above_fast_track_limit"}, (
+        "a cited signal is dealt with by its case"
+    )
+    assert _status(api, prepared.claim_id) == "investigation", "set by the case, not here"
+
+
+@pytest.mark.req("RECOMMEND-FRAUD-REFERS")
+def test_a_signal_stays_open_until_a_case_cites_it(
+    api: Api, app: FastAPI, fake_llm: FakeLLM
+) -> None:
+    """The garage replaces the inflated estimate with a normal one and the check runs again
+    with no signal: the earlier signal still refers the claim until a case cites it
+    (ADR-060, owner 2026-12-13). A new estimate cannot make a candidate disappear."""
+    doubled = [
+        (line["item"], 2 * line["amount"]) for line in fixture(CLAIM, "estimate.json")["items"]
+    ]
+    prepared = prepared_claim(api, app, fake_llm, lines=doubled)
+    signal = next(s for s in prepared.signals if s["code"] == "inflated_estimate")
+    submitted_estimate(api, prepared.claim_id, fixture(CLAIM, "estimate.json"))
+    assert api.fraud_signals(prepared.claim_id) == []
+
+    body = recommended(api, prepared.claim_id)
+
+    assert body["recommendation"] == "refer_to_investigation", body["reasons"]
+    assert codes(body) == {"fraud_signal_open"}, body["reasons"]
+    assert evidence(body, "fraud_signal_open", "fraud_signal") == [
+        {"type": "fraud_signal", "id": signal["signal_id"]}
+    ]
 
 
 @pytest.mark.req("RECOMMEND-FRAUD-REFERS")
@@ -390,6 +517,7 @@ def test_an_open_investigation_refers_even_when_all_else_is_clear(
     body = recommended(api, prepared.claim_id)
 
     assert body["recommendation"] == "refer_to_investigation"
+    assert _status(api, prepared.claim_id) == "investigation"
     assert codes(body) == {"investigation_open"}, body["reasons"]
     assert evidence(body, "investigation_open", "investigation_case") == [
         {"type": "investigation_case", "id": opened.json()["case_id"]}
@@ -400,14 +528,27 @@ def test_an_open_investigation_refers_even_when_all_else_is_clear(
 
 
 @pytest.mark.req("RECOMMEND-DETERMINISTIC-NO-LLM")
+@pytest.mark.parametrize(
+    "case",
+    [
+        {"coverage": "unclear", "extraction": "unsure", "damage": None},  # Q1, no photos run
+        {"damage": None, "schedule": {"add_ons": []}},  # provisional reserve
+        {"damage": None, "lines": [("rear bumper assembly", 96000), ("tail lamp unit", 48000)]},
+        {"damage": None, "with_schedule": False},  # no reserve
+    ],
+    ids=["q1", "provisional", "fraud-signal", "no-reserve"],
+)
 def test_the_same_inputs_give_the_same_answer_with_no_model_call(
-    api: Api, app: FastAPI, fake_llm: FakeLLM, fake_embedder: FakeEmbedder
+    api: Api,
+    app: FastAPI,
+    fake_llm: FakeLLM,
+    fake_embedder: FakeEmbedder,
+    case: dict[str, Any],
 ) -> None:
-    """Q1's claim (no damage run yet): two runs agree, neither reaches the model or the
-    embedder, and the rule still answers when the model is down."""
-    prepared = prepared_claim(
-        api, app, fake_llm, coverage="unclear", extraction="unsure", damage=None
-    )
+    """Two runs agree, neither reaches the model or the embedder, and the rule still
+    answers the same when the model is down. (These cases need no damage stage; the
+    fast-track path is held to the same rule by the architecture test.)"""
+    prepared = prepared_claim(api, app, fake_llm, **case)
     calls, embedded = len(fake_llm.calls), len(fake_embedder.inputs())
 
     first = recommended(api, prepared.claim_id)

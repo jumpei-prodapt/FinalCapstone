@@ -22,6 +22,8 @@ from typing import Any
 import httpx
 from fastapi import FastAPI
 
+from app import audit
+from app.db import Database
 from tests.support import documents, free_text
 from tests.support.api import Api
 from tests.support.forms import canary, cl_30418_form
@@ -33,7 +35,44 @@ CLAIM = "CL-30418"
 RECOMMENDATIONS = {"fast_track", "standard_review", "refer_to_investigation"}
 STAGES = {"coverage", "extraction", "damage", "fraud"}
 STAGE_STATES = {"completed", "held", "not_run", "stale"}
-REJECT_WORDS = ("reject", "deny", "denied", "declin", "repudiat", "refus")
+# The words of tests/architecture/test_no_reject.py and their other forms (app/coverage.py).
+REJECTION = re.compile(r"\b(reject\w*|den(y|ies|ied|ial)\w*|declin\w*|repudiat\w*|refus\w*)\b")
+# ADR-060: each reason code and the stage it belongs to.
+REASON_STAGE = {
+    "investigation_open": "fraud",
+    "fraud_signal_open": "fraud",
+    "stage_not_checked": None,  # the stage that is not checked
+    "coverage_not_met": "coverage",
+    "coverage_unclear": "coverage",
+    "facts_pending_review": "extraction",
+    "late_notice": "notice",
+    "reserve_not_computed": "reserve",
+    "reserve_provisional": "reserve",
+    "reserve_above_fast_track_limit": "reserve",
+    "all_checks_clear": "all",
+}
+EVIDENCE_TYPES = {
+    "investigation_case",
+    "fraud_signal",
+    "stage_state",
+    "coverage_result",
+    "missing_document",
+    "fact",
+    "policy_clause",
+    "missing_input",
+    "estimate_line",
+    "reserve",
+    "coverage_assessment",
+    "extraction_run",
+    "damage_run",
+    "fraud_check",
+}
+# The audit row whose id a stage's evidence cites (ADR-060): its latest completion.
+STAGE_AUDIT = {
+    "extraction_run": "extraction.completed",
+    "damage_run": "damage.completed",
+    "fraud_check": "fraud.checked",
+}
 MONEY = re.compile(r"^\d+\.\d{2}$")
 
 # The one policy of every fixture claim (data generator v1): ZD-1, IDV Rs 6.5 lakh.
@@ -96,14 +135,15 @@ def loaded_materials(api: Api, materials: dict[str, str] | None = None) -> None:
     )
 
 
-def estimate(lines: list[tuple[str, int]], garage_id: str = "GAR-001") -> dict[str, Any]:
-    """An itemised garage estimate in the data generator's format (whole rupees)."""
+def estimate(lines: list[tuple[str, int | str]], garage_id: str = "GAR-001") -> dict[str, Any]:
+    """An itemised garage estimate in the data generator's format: whole rupees, or a
+    decimal string where a line has paise."""
     return {
         "garage_id": garage_id,
         "garage_name": "Synthetic Motors, Adyar",
         "currency": "INR",
         "items": [{"item": item, "amount": amount} for item, amount in lines],
-        "total": sum(amount for _item, amount in lines),
+        "total": f"{sum((Decimal(str(amount)) for _item, amount in lines), Decimal(0)):.2f}",
     }
 
 
@@ -144,14 +184,22 @@ def well_formed(body: dict[str, Any], claim_id: str) -> None:
     assert set(body["stages"].values()) <= STAGE_STATES, body["stages"]
     assert body["reasons"], "every recommendation carries its reasons"
     for reason in body["reasons"]:
-        assert isinstance(reason["code"], str) and reason["code"], reason
-        assert isinstance(reason["stage"], str) and reason["stage"], reason
+        assert set(reason) == {"code", "stage", "evidence"}, reason
+        assert reason["code"] in REASON_STAGE, f"unknown reason code {reason['code']}"
+        expected = REASON_STAGE[reason["code"]]
+        assert reason["stage"] == (expected or reason["stage"]), reason
+        if expected is None:
+            assert reason["stage"] in STAGES, reason
         assert reason["evidence"], f"reason {reason['code']} cites no evidence"
         for item in reason["evidence"]:
-            assert isinstance(item["type"], str) and item["type"], item
+            assert item["type"] in EVIDENCE_TYPES, item
             assert isinstance(item["id"], str) and item["id"], item
-    text = json.dumps(body).lower()
-    assert not any(word in text for word in REJECT_WORDS), "the system never rejects a claim"
+    if body["recommendation"] == "fast_track":
+        assert [r["code"] for r in body["reasons"]] == ["all_checks_clear"]
+    else:
+        assert "all_checks_clear" not in codes(body)
+    text = json.dumps(body, ensure_ascii=False).lower()
+    assert not REJECTION.search(text), "the system never rejects a claim"
     if body["reserve"] is not None:
         reserve_well_formed(body["reserve"])
 
@@ -207,10 +255,6 @@ def step(reserve: dict[str, Any], name: str) -> dict[str, Any]:
     return next(s for s in reserve["steps"] if s["step"] == name)
 
 
-def money(value: Any) -> Decimal:
-    return Decimal(str(value))
-
-
 # --- CL-30418 through the stages ---
 
 
@@ -225,14 +269,18 @@ class Prepared:
     signals: list[dict[str, Any]] = field(default_factory=list)
 
 
-def _extraction_reply(confident: bool) -> dict[str, Any]:
-    confidence = 0.97 if confident else 0.55
-    return {
-        "facts": [
-            {"field": "incident_date", "value": "2026-12-01", "confidence": 0.97, "page": 1},
-            {"field": "incident_type", "value": "collision", "confidence": confidence, "page": 1},
-        ]
-    }
+def extraction_reply(confident: bool) -> dict[str, Any]:
+    """Facts from the email. Not confident: the estimate amount at 0.55 waits for a person,
+    as in Q1 (tests/integration/test_m1_end_to_end.py)."""
+    facts = [
+        {"field": "incident_date", "value": "2026-12-01", "confidence": 0.97, "page": 1},
+        {"field": "incident_type", "value": "collision", "confidence": 0.97, "page": 1},
+    ]
+    if not confident:
+        facts.append(
+            {"field": "estimate_amount", "value": "180000.00", "confidence": 0.55, "page": 1}
+        )
+    return {"facts": facts}
 
 
 def coverage_reply(email_id: str, result: str) -> dict[str, Any]:
@@ -264,7 +312,7 @@ def prepared_claim(
     extraction: str | None = "confident",
     coverage: str | None = "met",
     damage: str | None = "completed",
-    lines: list[tuple[str, int]] | None = None,
+    lines: list[tuple[str, int | str]] | None = None,
     with_estimate: bool = True,
     schedule: dict[str, Any] | None = None,
     with_schedule: bool = True,
@@ -285,6 +333,7 @@ def prepared_claim(
     picture = api.uploaded(
         "photo", "photo_1.jpg", photo(CLAIM, "photo_1.jpg"), documents.JPEG, claim_id
     )
+    assert email["claim_id"] == claim_id, "the email joined the claim (same incident date)"
     prepared = Prepared(claim_id, str(email["document_id"]), str(picture["document_id"]))
 
     if with_estimate:
@@ -298,7 +347,7 @@ def prepared_claim(
         loaded_schedule(api, **(schedule or {}))
 
     if extraction is not None:
-        fake_llm.respond("extraction", _extraction_reply(extraction == "confident"))
+        fake_llm.respond("extraction", extraction_reply(extraction == "confident"))
         api.extracted(claim_id)
         prepared.facts = api.facts(claim_id)
 
@@ -331,3 +380,25 @@ def prepared_claim(
     if fraud_check:
         prepared.signals = api.fraud_signals(claim_id)
     return prepared
+
+
+def rerun_held(api: Api, app: FastAPI, fake_llm: FakeLLM, stage: str) -> None:
+    """Run a stage again and have it held: the model is down (extraction, coverage) or the
+    plate detector fails (damage). The earlier completed result is still stored."""
+    if stage == "damage":
+        app.state.plate_detector = ScriptedDetector(error=DetectorDown("model file missing"))
+        response = api.assess_damage(CLAIM)
+    else:
+        fake_llm.respond(stage, ConnectionError("provider unreachable"))
+        response = api.call("adj_a", "POST", f"/claims/{CLAIM}/{stage}")
+    assert response.status_code == 202, f"POST /claims/{{id}}/{stage} -> {response.status_code}"
+
+
+def stage_audit_ids(db: Database, claim_id: str) -> dict[str, str]:
+    """The id of the latest completion audit row of each stage (ADR-060's evidence ids)."""
+    latest: dict[str, str] = {}
+    for event in audit.events(db, claim_id):
+        for kind, action in STAGE_AUDIT.items():
+            if event.action == action:
+                latest[kind] = str(event.id)
+    return latest

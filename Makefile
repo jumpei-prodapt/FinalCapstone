@@ -88,7 +88,9 @@ secrets-scan:
 gate-security: secrets-scan security-core
 
 gate-ai:
-	$(RUN) pytest --require-gate=ai tests/architecture/test_no_reject.py
+	$(RUN) pytest --require-gate=ai tests/architecture/test_no_reject.py \
+		tests/architecture/test_recommendation_deterministic.py \
+		"tests/acceptance/test_recommendation.py::test_the_same_inputs_give_the_same_answer_with_no_model_call"
 	$(RUN) python -m harness.eval_gate
 
 check-protected:

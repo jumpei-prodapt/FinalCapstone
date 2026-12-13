@@ -278,12 +278,17 @@ class Api:
         amount: str,
         user: str = "adj_a",
         key: str | None = None,
+        excess_reason_code: str | None = None,
     ) -> httpx.Response:
+        """POST /claims/{id}/payments. `excess_reason_code` is sent only when given: it is
+        required above the claim's reserve (ADR-063)."""
         body = {
             "amount": amount,
             "reason": "Garage estimate plus supplementary invoice for hidden damage",
             "policy_clause": "OD-2.1",
         }
+        if excess_reason_code is not None:
+            body["excess_reason_code"] = excess_reason_code
         return self.call(
             user,
             "POST",
