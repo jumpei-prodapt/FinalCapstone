@@ -17,7 +17,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.domain import ClauseKind, InvestigationReason
+from app.domain import ClauseKind, ExcessReason, InvestigationReason
 from app.privacy.tokens import normalise
 
 CLAIM_ID_PATTERN = r"^CL-\d{5,8}$"
@@ -110,6 +110,9 @@ class PaymentProposalIn(_Input):
     amount: Money
     reason: str = Field(min_length=1, max_length=1000)
     policy_clause: str = Field(pattern=POLICY_CLAUSE_PATTERN)
+    # Required when the amount is above the claim's reserve (ADR-063); a code from a fixed
+    # list, so an unknown value is refused (422) without being echoed.
+    excess_reason_code: ExcessReason | None = None
 
 
 class ApprovalIn(_Input):
@@ -241,6 +244,11 @@ class PaymentOut(BaseModel):
     requested_by: str
     policy_clause: str
     exceeds_estimate_by: str
+    # ADR-063: the reserve fixed on the payment when proposed, how far the amount is above
+    # it, and the code given (all null when the claim had no reserve then).
+    reserve: str | None
+    exceeds_reserve_by: str | None
+    excess_reason_code: str | None
     hold_reason: str | None
     approvals: list[ApprovalOut]
     executed: bool

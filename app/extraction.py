@@ -134,6 +134,9 @@ def by_document(pages: list[TextPage]) -> dict[str, list[TextPage]]:
 
 def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> ExtractionRunOut:
     with db.session() as session:
+        # Read before the inputs: a document that lands later, even during the model call,
+        # is not covered by this run (ADR-060, ADR-066).
+        read_seq = audit.head_seq(session)
         claims.get_claim(session, claim_id)
         pages = text_pages(session, claim_id)
         indexed = _indexed_pages(session, claim_id)
@@ -152,7 +155,13 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Extract
         # Runs on one claim are written one at a time: no doubled facts, no chunk clash.
         claims.lock_claim(session, claim_id)
         stored = _store(session, claim_id, found, pieces, vectors)
-        audit.record(session, actor=user.username, action="extraction.completed", claim_id=claim_id)
+        audit.record(
+            session,
+            actor=user.username,
+            action="extraction.completed",
+            claim_id=claim_id,
+            reason=audit.read_mark(read_seq),
+        )
         out = [_fact_out(fact) for fact in stored]
     log_event("extraction.completed", claim_id=claim_id, actor=user.username, outcome="completed")
     return ExtractionRunOut(claim_id=claim_id, status="completed", reason=None, facts=out)

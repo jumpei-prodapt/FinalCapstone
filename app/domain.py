@@ -25,6 +25,28 @@ class Recommendation(StrEnum):
     REFER_TO_INVESTIGATION = "refer_to_investigation"
 
 
+class ExcessReason(StrEnum):
+    """Why a payout is proposed above the claim's reserve (ADR-063): a code, never text, so
+    it can go into the audit row and the approval binding."""
+
+    SUPPLEMENTARY_ESTIMATE = "supplementary_estimate"
+    HIDDEN_DAMAGE = "hidden_damage"
+    SURVEYOR_ASSESSMENT = "surveyor_assessment"
+    OTHER = "other"
+
+
+class PartMaterial(StrEnum):
+    """What a replaced part is made of, for OD-3 depreciation (ADR-062)."""
+
+    LABOUR = "labour"
+    RUBBER = "rubber"
+    PLASTIC = "plastic"
+    NYLON = "nylon"
+    FIBRE = "fibre"
+    METAL = "metal"
+    GLASS = "glass"
+
+
 class PaymentStatus(StrEnum):
     """Payment request states. REJECTED means an approver turned the request down,
     which is a human decision about a payment, not the system rejecting a claim."""
@@ -218,6 +240,16 @@ APPROVER_ROLES = frozenset(role for role, _limit in AUTHORITY_LADDER)
 ANALYSIS_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})
 # Who may load a policy wording version (ADR-034).
 WORDING_LOAD_ROLES = frozenset({Role.CLAIMS_MANAGER})
+# Who may compute a claim's recommendation and reserve, and who may read them (ADR-060).
+RECOMMEND_RUN_ROLES = frozenset({Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER})
+RECOMMEND_VIEW_ROLES = STAFF_ROLES
+# Who may load policy schedules and the parts catalogue (ADR-061, ADR-062).
+REFERENCE_LOAD_ROLES = frozenset({Role.CLAIMS_MANAGER})
+
+
+def authority_limit(role: Role) -> Decimal | None:
+    """The role's limit on the ladder (None: no limit, or not an approving role)."""
+    return next((limit for ladder_role, limit in AUTHORITY_LADDER if ladder_role == role), None)
 
 
 def required_approver_role(amount: Decimal) -> Role:

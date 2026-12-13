@@ -123,6 +123,9 @@ COVERAGE_INSTRUCTIONS = (
 
 def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> CoverageRunOut:
     with db.session() as session:
+        # Read before the inputs: a document that lands later, even during the model call,
+        # is not covered by this run (ADR-060, ADR-066).
+        read_seq = audit.head_seq(session)
         claim = claims.get_claim(session, claim_id)
         wording = wordings.in_force(session, PRODUCT_CODE, claim.incident_date)
         if wording is None:
@@ -163,6 +166,7 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Coverag
             action="coverage.completed",
             claim_id=claim_id,
             target_id=assessment.id,
+            reason=audit.read_mark(read_seq),
         )
         out = _view(session, assessment)
     log_event("coverage.completed", claim_id=claim_id, actor=user.username, outcome="completed")

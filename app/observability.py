@@ -18,6 +18,7 @@ ALLOWED_FIELDS = frozenset(
         "claim_id",
         "payment_id",
         "case_id",
+        "recommendation_id",
         "request_id",
         "actor",
         "role",

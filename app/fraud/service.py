@@ -85,7 +85,8 @@ def _authorise(
         raise Forbidden("role")
 
 
-def _item_mac(tokenizer: Tokenizer, key: str) -> str:
+def item_mac(tokenizer: Tokenizer, key: str) -> str:
+    """The keyed MAC an estimate line and a reference item are matched by (ADR-051)."""
     return tokenizer.mac(f"repair-item\x1f{key}".encode())
 
 
@@ -161,7 +162,7 @@ def _current_rates(session: Session, tokenizer: Tokenizer) -> tuple[int | None, 
         )
     ).all()
     return int(rate_set_id), {
-        _item_mac(tokenizer, str(row.item)): int(row.amount_paise) for row in rows
+        item_mac(tokenizer, str(row.item)): int(row.amount_paise) for row in rows
     }
 
 
@@ -262,7 +263,7 @@ def _store_estimate(
             estimate_id=estimate.id,
             line_no=line_no,
             item_tokenised=tokenised(line.item, "estimate.item"),
-            item_mac=_item_mac(tokenizer, rules.item_key(line.item)),
+            item_mac=item_mac(tokenizer, rules.item_key(line.item)),
             amount_paise=rupees_to_paise(line.amount),
         )
         for line_no, line in enumerate(body.items, start=1)

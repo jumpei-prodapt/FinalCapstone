@@ -118,6 +118,21 @@ def record_denial(
         )
 
 
+def head_seq(session: Session) -> int:
+    """The sequence number of the latest row. A stage reads it before its inputs and keeps
+    it on its completion row (READ_MARK), so the recommendation can tell what arrived after
+    the run read the claim (ADR-060, ADR-066)."""
+    return int(session.scalar(select(AuditHead.seq).where(AuditHead.id == _HEAD_ID)) or 0)
+
+
+# The reason of a stage's completion row that says up to which row the run read its inputs.
+READ_MARK = "read:"
+
+
+def read_mark(seq: int) -> str:
+    return f"{READ_MARK}{seq}"
+
+
 def events(db: Database, claim_id: str | None = None) -> list[AuditEvent]:
     with db.session() as session:
         query = select(AuditEvent).order_by(AuditEvent.id)
