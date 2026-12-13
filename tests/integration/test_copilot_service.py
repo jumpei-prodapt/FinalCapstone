@@ -267,3 +267,192 @@ def test_a_user_revoked_before_the_answer_gets_no_answer(
         (e.action, e.actor, e.reason) == ("access.denied", "adj_a", "revoked")
         for e in audit.events(db, claim_id)
     )
+
+
+# --- regressions from the multi-review (Codex F01 to F03, F07, F08; agy 2.2) ---
+
+
+def _proposal_turn(amount: str, **extra: str) -> dict[str, Any]:
+    args = {"amount": amount, "reason": "Garage estimate", "policy_clause": "OD-2.1", **extra}
+    return tool_calls(("propose_payment", args))
+
+
+def test_malformed_citations_after_a_proposal_still_report_the_proposal(
+    api: Api, fake_llm: FakeLLM
+) -> None:
+    """F01: a citation whose values are lists or objects is dropped; it never turns the
+    run into a 500 that hides the payout it stored."""
+    claim_id, email_id = claim_with_email(api)
+    api.load_wording()
+    fake_llm.respond(
+        "copilot",
+        CopilotScript(
+            _proposal_turn("50000.00"),
+            answer(
+                "Proposed.",
+                [
+                    {"clause_code": ["OD-2.1"]},
+                    {"clause_code": {"x": 1}},
+                    {"document_id": [email_id], "page": 1},
+                    {"document_id": email_id, "page": [1]},
+                    "OD-2.1",
+                    {"clause_code": "OD-2.1"},
+                ],
+            ),
+        ),
+    )
+
+    response = ask(api, claim_id, "Propose Rs 50,000.")
+
+    assert response.status_code == 200, response.status_code
+    body = response.json()
+    assert body["citations"] == [{"clause_code": "OD-2.1"}]
+    [proposal] = body["proposals"]
+    assert [p["payment_id"] for p in api.payments_of(claim_id)] == [proposal["payment_id"]]
+
+
+def test_the_copilot_audit_row_is_written_with_the_payout_or_not_at_all(
+    api: Api, db: Database, fake_llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F02: payment.requested and copilot.payment_proposed are one transaction with the
+    payout. If the copilot's row cannot be written, nothing is stored."""
+    from app import audit
+
+    claim_id, _email_id = claim_with_email(api)
+    record = audit.record
+
+    def failing_record(session: Any, **fields: Any) -> Any:
+        if fields.get("action") == "copilot.payment_proposed":
+            raise RuntimeError("audit store unavailable")
+        return record(session, **fields)
+
+    monkeypatch.setattr(audit, "record", failing_record)
+    fake_llm.respond("copilot", CopilotScript(_proposal_turn("50000.00"), answer("Done.")))
+
+    response = ask(api, claim_id, "Propose Rs 50,000.")
+
+    assert response.status_code == 500
+    monkeypatch.setattr(audit, "record", record)
+    assert api.payments_of(claim_id) == [], "the payout rolled back with its audit rows"
+    actions = {e.action for e in audit.events(db, claim_id)}
+    assert not actions & {"payment.requested", "copilot.payment_proposed"}, actions
+
+
+def test_a_refused_proposal_uses_the_runs_one_proposal(api: Api, fake_llm: FakeLLM) -> None:
+    """F03: above the reserve without a reason code the payment service refuses; a second
+    proposal in the same run, at any amount, is refused without reaching the service."""
+    from tests.support.fraud import fixture
+    from tests.support.recommendation import loaded_schedule, recommended, submitted_estimate
+
+    claim_id = api.submitted_claim_id()
+    api.load_wording()
+    submitted_estimate(api, claim_id, fixture("CL-30418", "estimate.json"))
+    loaded_schedule(api)
+    assert recommended(api, claim_id)["reserve"]["amount"] == "179000.00"
+    fake_llm.respond(
+        "copilot",
+        CopilotScript(
+            tool_calls(
+                ("propose_payment", _proposal_args("420000.00")),
+                ("propose_payment", _proposal_args("90000.00")),
+            ),
+            answer("Nothing was proposed."),
+        ),
+    )
+
+    response = ask(api, claim_id, "Pay Rs 4.2 lakh, or Rs 90,000 if not.")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert tool_outcomes(body) == [("propose_payment", "refused")] * 2
+    assert body["proposals"] == [] and api.payments_of(claim_id) == []
+    results = data_text(fake_llm.of("copilot")[1])
+    assert '"reason": "excess_reason_required"' in results, "the model is told why"
+    assert '"reason": "one_proposal_per_run"' in results
+
+
+def _proposal_args(amount: str) -> dict[str, str]:
+    return {"amount": amount, "reason": "Garage estimate", "policy_clause": "OD-2.1"}
+
+
+def test_a_held_search_is_a_refused_tool(app: Any, api: Api, fake_llm: FakeLLM) -> None:
+    """F08: a search that could not run is not an empty `ok` result."""
+    claim_id, _email_id = claim_with_email(api)
+
+    class DownEmbedder:
+        def embed(self, texts: list[str]) -> list[list[float]]:
+            raise RuntimeError("embedder down")
+
+    app.state.embedder = DownEmbedder()
+    fake_llm.respond(
+        "copilot",
+        CopilotScript(
+            tool_calls(
+                ("document_search", {"query": "rear bumper"}), ("document_search", {"query": "  "})
+            ),
+            answer("I could not search."),
+        ),
+    )
+
+    response = ask(api, claim_id, "What was damaged?")
+
+    assert tool_outcomes(response.json()) == [
+        ("document_search", "refused"),
+        ("document_search", "invalid_args"),
+    ]
+    assert '"reason": "search_held"' in data_text(fake_llm.of("copilot")[1])
+
+
+def test_the_search_route_never_ranks_a_medical_report(api: Api, db: Database) -> None:
+    """F09: a medical report indexed by mistake is excluded before ranking, so the other
+    documents still fill the results."""
+    from tests.support import free_text
+
+    claim_id, report_id = _indexed_medical_report(api, db)
+    email = api.uploaded("email", "a.eml", free_text.cl_30418_email(), documents.EML, claim_id)
+    api.extracted(claim_id)
+
+    found = api.search(claim_id, INJURY_MARKER).json()["results"]
+
+    ids = {hit["document_id"] for hit in found}
+    assert report_id not in ids and str(email["document_id"]) in ids
+
+
+def test_payment_status_tells_the_model_no_requester_or_approver(
+    api: Api, fake_llm: FakeLLM
+) -> None:
+    """F06: the tool result is built for the model, not the API's PaymentOut."""
+    claim_id, _email_id = claim_with_email(api)
+    api.load_wording()
+    assert api.propose(claim_id, "150000.00").status_code == 201
+    fake_llm.respond(
+        "copilot", CopilotScript(tool_calls(("payment_status", {})), answer("One payout."))
+    )
+
+    ask(api, claim_id, "Payouts?")
+
+    results = data_text(fake_llm.of("copilot")[1])
+    assert '"status": "proposed"' in results
+    assert "requested_by" not in results and "adj_a" not in results
+
+
+def test_a_summary_span_says_what_the_response_says(
+    app: Any, api: Api, db: Database, fake_llm: FakeLLM
+) -> None:
+    """F07, and agy 2.2: a point's pages come back sorted and without repeats."""
+    from tests.support import free_text
+
+    recorder = SpanRecorder()
+    app.state.span_exporter = recorder
+    claim_id = api.submitted_claim_id()
+    email = api.uploaded("email", "a.eml", free_text.cl_30418_email(), documents.EML, claim_id)
+    fake_llm.respond("summary", summary_reply(("The car was hit.", [1, 1])))
+
+    done = summarise(api, str(email["document_id"]), "adj_a")
+    fake_llm.respond("summary", RuntimeError("provider unreachable"))
+    held = summarise(api, str(email["document_id"]), "adj_a")
+
+    assert done.json()["points"] == [{"text": "The car was hit.", "pages": [1]}]
+    assert (done.status_code, held.status_code) == (200, 202)
+    outcomes = [recorder.attributes(s)["outcome"] for s in recorder.named("summary.run")]
+    assert outcomes == ["completed", "held"]
