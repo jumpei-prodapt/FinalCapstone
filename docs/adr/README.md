@@ -65,5 +65,5 @@ The table below is generated (`make adr-index`).
 | [ADR-062](ADR-062-item-material.md) | An item's material comes from a parts catalogue the claims manager loads; an unknown one is reserved at no depreciation, marked provisional with the amount at stake, and is never fast-tracked | high | human | accepted |
 | [ADR-063](ADR-063-payout-above-reserve.md) | A payout proposed above the claim's reserve needs a reason code and shows its difference from the estimate and from the reserve | high | human | accepted |
 | [ADR-065](ADR-065-claim-reserve-when-not-computed.md) | A recalculation that cannot compute the reserve keeps the claim's last reserve, and a payout refused for want of a reason code is audited | high | human | accepted |
-| [ADR-066](ADR-066-stage-read-point.md) | Extraction, coverage and damage note on their completion row up to which audit row they read the claim; staleness compares later input rows with that point | low | ai (not yet reviewed) | accepted |
+| [ADR-066](ADR-066-stage-read-point.md) | Each stage keeps up to which audit row it read the claim; staleness compares later input rows with that point | low | ai (not yet reviewed) | accepted |
 <!-- adr-index:end -->
