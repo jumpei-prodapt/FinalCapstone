@@ -56,4 +56,8 @@ The table below is generated (`make adr-index`).
 | [ADR-049](ADR-049-fraud-signals.md) | Fraud checks give candidates with reasons, never verdicts; an investigator opens the case that holds payment | high | human | accepted |
 | [ADR-050](ADR-050-inflation-judged-on-collision-claims.md) | The inflated-estimate rule judges collision claims only, because the market rates are collision repair rates | high | human | accepted |
 | [ADR-051](ADR-051-fraud-check-storage-and-inputs.md) | Fraud checks read stored facts (latest estimate, intake's photo warnings, voided approvals) and keep every run with its signals | high | human | accepted |
+| [ADR-060](ADR-060-recommendation-rules.md) | The recommendation is a fixed rule over the stage outcomes; anything unchecked gives standard_review, never fast_track, and the claim status does not move | high | human | accepted |
+| [ADR-061](ADR-061-reserve-formula.md) | The reserve is computed from the estimate lines, OD-3 depreciation unless ZD-1 applies, the IDV cap and the OD-4 deductible, each step citing its clause | high | human | accepted |
+| [ADR-062](ADR-062-item-material.md) | An item's material comes from a parts catalogue the claims manager loads; an unknown one is reserved at no depreciation, marked provisional with the amount at stake, and is never fast-tracked | high | human | accepted |
+| [ADR-063](ADR-063-payout-above-reserve.md) | A payout proposed above the claim's reserve needs a reason code and shows its difference from the estimate and from the reserve | high | human | accepted |
 <!-- adr-index:end -->
