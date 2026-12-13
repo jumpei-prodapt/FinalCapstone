@@ -240,7 +240,7 @@ def test_the_payment_log_says_when_there_was_no_reserve(api: Api, log_capture: L
 
 
 def test_the_fraud_check_keeps_where_it_read_the_claim(api: Api, db: Database) -> None:
-    """Review F07 (W66): the check keeps the audit row number read before its inputs."""
+    """Review F07 (ADR-066): the check keeps the audit row number read before its inputs."""
     claim_id = api.submitted_claim_id()
     assert api.fraud_check(claim_id).status_code == 200
     row = next(e for e in audit.events(db, claim_id) if e.action == "fraud.checked")
