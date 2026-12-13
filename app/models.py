@@ -201,6 +201,10 @@ class Approval(Base):
 
 class InvestigationCase(Base):
     __tablename__ = "investigation_cases"
+    __table_args__ = (
+        # Target of the fraud citation's composite key (app/fraud/models.py, ADR-051).
+        UniqueConstraint("case_id", "claim_id", name="uq_investigation_case_claim"),
+    )
 
     case_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))

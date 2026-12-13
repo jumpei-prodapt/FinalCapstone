@@ -35,7 +35,9 @@ class EstimateFacts:
     incident_type: str
     garage_id: str
     total_paise: int
-    items: tuple[tuple[str, int], ...]  # (item key, amount in paise)
+    # (the item's match key, amount in paise); rates are keyed the same way. The service
+    # uses a keyed MAC of item_key(name), so no clear item name is compared (ADR-051).
+    items: tuple[tuple[str, int], ...]
 
 
 def market_value_paise(estimate: EstimateFacts, rates: Mapping[str, int]) -> int | None:

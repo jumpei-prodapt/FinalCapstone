@@ -19,7 +19,8 @@ def open_case(
     db: Database, claim_id: str, reason_code: str, user: User, signal_id: str | None = None
 ) -> InvestigationOut:
     """Open a case; only the investigator may. A cited fraud signal must belong to the same
-    claim (else 404 signal_not_found, nothing stored) and is recorded with the case."""
+    claim (else 404 signal_not_found) and not be cited by another case (else 409
+    signal_already_cited); nothing is stored then. The citation is kept with the case."""
     if Role(user.role) != Role.INVESTIGATOR:
         audit.record_denial(
             db, actor=user.username, action="investigation.open", reason="role", claim_id=claim_id
@@ -28,6 +29,8 @@ def open_case(
     case_id = str(uuid.uuid4())
     with db.session() as session:
         claim = lock_claim(session, claim_id)
+        if signal_id is not None:
+            fraud.require_citable(session, claim_id, signal_id)
         session.add(
             InvestigationCase(
                 case_id=case_id,
@@ -39,7 +42,7 @@ def open_case(
         )
         if signal_id is not None:
             session.flush()
-            fraud.cite_signal(session, case_id, claim_id, signal_id)
+            fraud.record_citation(session, case_id, claim_id, signal_id)
         claim.status = ClaimStatus.INVESTIGATION
         audit.record(
             session,

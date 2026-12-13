@@ -2,7 +2,8 @@
 every call. Annotations are evaluated here at definition time (no postponed annotations),
 so the user dependency passed in by app.main resolves without importing app.main."""
 
-from typing import Annotated, Any
+from collections.abc import Callable
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, Path, Request, Response
 
@@ -15,8 +16,9 @@ from app.fraud.schemas import (
     RepairRatesIn,
     RepairRatesOut,
 )
+
+# Re-exported for app.main._SAFE_LOCATIONS, so validation errors name only known fields.
 from app.fraud.schemas import input_field_names as input_field_names
-from app.idempotency import require_key
 from app.models import User
 from app.privacy.tokens import Tokenizer
 from app.schemas import CLAIM_ID_PATTERN
@@ -32,7 +34,7 @@ def _tokenizer(request: Request) -> Tokenizer:
     return tokenizer
 
 
-def install(app: FastAPI, current_user: Any) -> None:
+def install(app: FastAPI, current_user: Callable[..., User]) -> None:
     DbDep = Annotated[Database, Depends(_db)]
     TokenizerDep = Annotated[Tokenizer, Depends(_tokenizer)]
     UserDep = Annotated[User, Depends(current_user)]
@@ -62,16 +64,19 @@ def install(app: FastAPI, current_user: Any) -> None:
         user: UserDep,
         idempotency_key: IdempotencyKey = None,
     ) -> EstimateOut:
-        key = require_key(idempotency_key)
-        result = service.submit_estimate(db, tokenizer, claim_id, body, key, user)
+        result = service.submit_estimate(db, tokenizer, claim_id, body, idempotency_key, user)
         if not result.created:
             response.status_code = 200
         return result
 
     @app.post("/claims/{claim_id}/fraud-check", response_model=FraudCheckOut)
-    def fraud_check(claim_id: ClaimId, db: DbDep, user: UserDep) -> FraudCheckOut:
-        return service.run_check(db, claim_id, user)
+    def fraud_check(
+        claim_id: ClaimId, db: DbDep, tokenizer: TokenizerDep, user: UserDep
+    ) -> FraudCheckOut:
+        """Run the checks on the claim as it is now and keep the result."""
+        return service.run_check(db, tokenizer, claim_id, user)
 
     @app.get("/claims/{claim_id}/fraud-signals", response_model=FraudCheckOut)
     def fraud_signals(claim_id: ClaimId, db: DbDep, user: UserDep) -> FraudCheckOut:
+        """The latest kept result; 404 fraud_check_not_found before the first check."""
         return service.latest_check(db, claim_id, user)
