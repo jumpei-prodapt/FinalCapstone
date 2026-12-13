@@ -1,10 +1,11 @@
 ---
 id: ADR-051
 title: Fraud checks read stored facts (latest estimate, intake's photo warnings, voided approvals) and keep every run with its signals
-importance: low
-criteria: []
-decided_by: ai
+importance: high
+criteria: [red_line_control]
+decided_by: human
 status: accepted
+approved_in: Owner in chat in the fraud-signals session (I6) on 2026-12-13 ("Approve (Recommended)", ADR-051 at high importance as written)
 date: 2026-12-13
 sources:
   - docs/adr/ADR-049-fraud-signals.md (the contract), ADR-050 (collision only)
@@ -12,13 +13,15 @@ sources:
   - docs/adr/ADR-031-free-text-recognition-method.md (untrusted text is tokenised or refused)
   - "command: uv run pytest tests/acceptance/test_fraud_signals.py tests/unit/test_fraud_rules.py tests/integration/test_fraud_api.py tests/integration/test_fraud_review_fixes.py -q"
 revisit_when: A recommendation stage reads signals, estimates arrive as scans to be extracted, or checks must run in a queue
-reviewed: false
 ---
 
 ## Context
 
 ADR-049 fixes the API and the rules. How they read their inputs and what is stored is
-left open; none of it changes what a red-line control covers.
+left open. Part of that is a red-line-1 control: which estimate and reference-data values
+are tokenised, refused or kept only as a keyed MAC, and what the audit row carries
+(review items F01 and F02). So this decision is high importance (raised from low after
+the PM's review, 2026-12-13).
 
 ## Options
 
