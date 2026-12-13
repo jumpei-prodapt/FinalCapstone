@@ -70,4 +70,9 @@ The table below is generated (`make adr-index`).
 | [ADR-071](ADR-071-claim-parties-record-access.md) | Claimants and garages see only claims staff linked them to, through narrow read-only views; any other id is refused the same way and audited | high | human | accepted |
 | [ADR-072](ADR-072-medical-documents-restricted.md) | A medical report is declared at upload; only the injury handler reads its text, and a garage never sees it, with a refusal that names the proper channel | high | human | accepted |
 | [ADR-073](ADR-073-unmask-unblur-entitlement.md) | Clear bank details and original photos go only to the claims manager, or to the investigator on a claim with an open case, through an audited action with a purpose code | high | human | accepted |
+| [ADR-075](ADR-075-copilot-contract.md) | The copilot is one agent with six tools, each run as the calling user; its only write is a proposed payout through the payment workflow | high | human | accepted |
+| [ADR-076](ADR-076-document-summary.md) | An injury document's summary goes only to the injury handler; every point cites read pages and unread pages are listed, never filled in | high | human | accepted |
+| [ADR-077](ADR-077-rejection-wording-in-generated-text.md) | Generated text that says the claim is rejected is withheld, never rewritten; the ai gate collects every NO-REJECT-GENERATED-TEXT test | high | human | accepted |
+| [ADR-078](ADR-078-investigation-notes.md) | Investigation notes are read only by investigators through their own route; they are never indexed, summarised, sent to a model or cited | high | human | accepted |
+| [ADR-079](ADR-079-tracing.md) | A minimal in-house tracer with allow-listed attributes and a pluggable exporter, not the OpenTelemetry SDK | high | human | accepted |
 <!-- adr-index:end -->
