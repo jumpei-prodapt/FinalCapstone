@@ -174,3 +174,16 @@ class ConditionReply(StageReply):
 
 class CoverageReply(StageReply):
     conditions: list[ConditionReply]  # required; omitted conditions become unclear
+
+
+class DamageItemReply(StageReply):
+    """One damaged part as the model reports it (ADR-047). Checked by the stage: values
+    that are not short lower-case codes are dropped."""
+
+    part: StrictStr | None = None
+    type: StrictStr | None = None
+    severity: StrictStr | None = None
+
+
+class DamageReply(StageReply):
+    damages: list[DamageItemReply]  # required; an empty list means no damage seen

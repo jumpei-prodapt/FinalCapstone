@@ -21,6 +21,7 @@ from app import (
     audit,
     claims,
     coverage,
+    damage,
     extraction,
     investigations,
     payments,
@@ -34,6 +35,7 @@ from app.domain import ANALYSIS_ROLES, STAFF_ROLES, WORDING_LOAD_ROLES, IntakeKi
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.fraud import api as fraud_api
 from app.idempotency import require_key
+from app.imaging.detectors import install as install_detectors
 from app.intake import documents, forms, multipart
 from app.intake.readers import UnsupportedFile
 from app.llm.gateway import LLMGateway
@@ -51,6 +53,7 @@ from app.schemas import (
     ClaimOut,
     ClaimSummaryOut,
     CoverageRunOut,
+    DamageRunOut,
     DocumentOut,
     DocumentSummaryOut,
     ExecutionOut,
@@ -87,6 +90,8 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.document_cipher = Fernet(settings.document_key.encode())
     # Every model call goes through app.state.llm_gateway (ADR-003); nothing loads yet.
     install_llm_gateway(app.state)
+    # Photos reach the model only through the redactor; its detectors are a seam (ADR-047).
+    install_detectors(app.state)
 
     _install_error_handling(app)
     _install_routes(app)
@@ -114,6 +119,15 @@ def get_document_cipher(request: Request) -> Fernet:
 def get_gateway(request: Request) -> LLMGateway:
     gateway: LLMGateway = request.app.state.llm_gateway
     return gateway
+
+
+def get_detectors(request: Request) -> damage.Detectors:
+    """Read on every request, so a detector a test puts on app.state is the one used. A
+    missing one is None, which holds the run (never a fallback to another detector)."""
+    state = request.app.state
+    return damage.Detectors(
+        plate=getattr(state, "plate_detector", None), face=getattr(state, "face_detector", None)
+    )
 
 
 def current_user(
@@ -151,6 +165,7 @@ TokenizerDep = Annotated[Tokenizer, Depends(get_tokenizer)]
 UserDep = Annotated[User, Depends(current_user)]
 CipherDep = Annotated[Fernet, Depends(get_document_cipher)]
 GatewayDep = Annotated[LLMGateway, Depends(get_gateway)]
+DetectorsDep = Annotated[damage.Detectors, Depends(get_detectors)]
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
 # Path values are validated before any handler runs, so an arbitrary string (a pasted
 # account number, say) never reaches an audit row or a log line.
@@ -354,6 +369,26 @@ def _install_routes(app: FastAPI) -> None:
     def get_coverage(claim_id: ClaimId, db: DbDep, user: UserDep) -> CoverageRunOut:
         _require_role(db, user, STAFF_ROLES, "coverage.view", claim_id)
         return coverage.latest(db, claim_id)
+
+    @app.post(
+        "/claims/{claim_id}/damage",
+        response_model=DamageRunOut,
+        responses={202: {"model": DamageRunOut, "description": "Held (ADR-047)"}},
+    )
+    def run_damage(
+        claim_id: ClaimId,
+        response: Response,
+        db: DbDep,
+        gateway: GatewayDep,
+        cipher: CipherDep,
+        detectors: DetectorsDep,
+        user: UserDep,
+    ) -> DamageRunOut:
+        _require_role(db, user, ANALYSIS_ROLES, "damage.run", claim_id)
+        run = damage.run(db, gateway, cipher, detectors, claim_id, user)
+        if run.status == "held":
+            response.status_code = 202
+        return run
 
     @app.post(
         "/claims/{claim_id}/search",
