@@ -9,8 +9,8 @@ the evidence it rests on.
 Stage state comes from audit rows only: the latest `*.completed` or `*.held` row of
 extraction, coverage and damage, and the latest `fraud.checked`. A completed stage is stale
 when an input it reads arrived after the run read the claim: extraction and coverage keep
-that point on their completion row (audit.READ_MARK, ADR-066); damage and the fraud check
-are judged from their completion row itself.
+that point on their completion row (audit.READ_MARK, ADR-066), and so does damage; the
+fraud check, which reads and writes under the claim lock, is judged from its own row.
 
 Nothing here imports a stage runner, the gateway, search or a model SDK
 (RECOMMEND-DETERMINISTIC-NO-LLM); it reads stored results and audit rows.
