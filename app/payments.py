@@ -192,8 +192,9 @@ def _transition(
     payment: PaymentRequest,
     allowed_from: Iterable[PaymentStatus],
     to: PaymentStatus,
+    *,
     hold_reason: str | None = None,
-    *guards: ColumnElement[bool],
+    guards: Iterable[ColumnElement[bool]] = (),
 ) -> bool:
     """Compare-and-set: change the status only if it is still one of allowed_from in the
     database (and every guard still holds). Returns whether it changed; the object is
@@ -213,28 +214,54 @@ def _transition(
     return changed is not None
 
 
-def _bound_terms(payment: PaymentRequest, payee: Payee) -> list[ColumnElement[bool]]:
-    """The terms the approval MAC checked, as conditions on the paying update (W68): the
-    update pays only the row the MAC was checked against, even if a writer skipped the
-    claim lock between the check and the update. Every payment column in approval_mac is
-    here; the payee terms hold while no newer payee version exists (versions are never
-    edited, only added)."""
+# The columns approval_mac binds, besides payment_id and the approver fields (which the
+# approval row carries). _bound_terms turns them into conditions on the paying update;
+# tests/integration/test_payout_bound_terms.py checks that the two lists stay the same.
+BOUND_PAYMENT_COLUMNS = (
+    PaymentRequest.claim_id,
+    PaymentRequest.amount_paise,
+    PaymentRequest.currency,
+    PaymentRequest.policy_clause,
+    PaymentRequest.reason,
+    PaymentRequest.requested_by,
+    PaymentRequest.reserve_paise,
+    PaymentRequest.excess_reason_code,
+)
+BOUND_PAYEE_COLUMNS = {
+    "payee_claim_id": Payee.claim_id,
+    "payee_version": Payee.version,
+    "payee_account": Payee.account_token,
+    "payee_ifsc": Payee.ifsc_token,
+    "payee_holder": Payee.holder_token,
+}
+
+
+def _bound_terms(
+    payment: PaymentRequest, payee: Payee, approval: Approval
+) -> list[ColumnElement[bool]]:
+    """What the approval MAC was checked against, as conditions on the paying update (W68):
+    the payment's bound columns, the exact payee version with no newer one (payee versions
+    are only ever added, so an edited or a newer version is refused) and the approval
+    itself, still valid with the approver, role and MAC that were checked. The update then
+    pays only what was checked, even if a writer skipped the claim lock in between. On
+    PostgreSQL the payee and approval conditions are read as of the statement's start
+    (W70); the claim lock is what serialises those writers."""
     return [
-        PaymentRequest.claim_id == payment.claim_id,
-        PaymentRequest.amount_paise == payment.amount_paise,
-        PaymentRequest.currency == payment.currency,
-        PaymentRequest.policy_clause == payment.policy_clause,
-        PaymentRequest.reason == payment.reason,
-        PaymentRequest.requested_by == payment.requested_by,
-        PaymentRequest.reserve_paise.is_not_distinct_from(payment.reserve_paise),
-        PaymentRequest.excess_reason_code.is_not_distinct_from(payment.excess_reason_code),
-        ~exists().where(Payee.claim_id == payment.claim_id, Payee.version > payee.version),
+        *(
+            column.is_not_distinct_from(getattr(payment, column.key))
+            for column in BOUND_PAYMENT_COLUMNS
+        ),
+        ~exists().where(Payee.claim_id == payee.claim_id, Payee.version > payee.version),
         exists().where(
-            Payee.claim_id == payment.claim_id,
-            Payee.version == payee.version,
-            Payee.account_token == payee.account_token,
-            Payee.ifsc_token == payee.ifsc_token,
-            Payee.holder_token == payee.holder_token,
+            *(column == getattr(payee, column.key) for column in BOUND_PAYEE_COLUMNS.values())
+        ),
+        exists().where(
+            Approval.id == approval.id,
+            Approval.payment_id == payment.payment_id,
+            Approval.valid.is_(True),
+            Approval.approver == approval.approver,
+            Approval.approver_role == approval.approver_role,
+            Approval.terms_mac == approval.terms_mac,
         ),
     ]
 
@@ -471,7 +498,11 @@ def _execute(
             payee = current_payee(session, claim_id)
             if _open_investigation(session, claim_id):
                 if _transition(
-                    session, payment, _EXECUTABLE, PaymentStatus.HELD, "open_investigation"
+                    session,
+                    payment,
+                    _EXECUTABLE,
+                    PaymentStatus.HELD,
+                    hold_reason="open_investigation",
                 ):
                     audit.record(
                         session,
@@ -489,14 +520,13 @@ def _execute(
                     )
                     return ExecutionResult(payment_id, PaymentStatus.HELD, "open_investigation")
                 reason = "state_changed"
-            elif _valid_approval(session, tokenizer, payment, payee) is not None:
+            elif (approval := _valid_approval(session, tokenizer, payment, payee)) is not None:
                 if _transition(
                     session,
                     payment,
                     _EXECUTABLE,
                     PaymentStatus.PAID,
-                    None,
-                    *_bound_terms(payment, payee),
+                    guards=_bound_terms(payment, payee, approval),
                 ):
                     session.add(
                         LedgerEntry(
