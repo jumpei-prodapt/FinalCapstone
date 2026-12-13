@@ -80,4 +80,7 @@ The table below is generated (`make adr-index`).
 | [ADR-087](ADR-087-summary-edges.md) | A summary with no read page asks no model; a document over 200,000 characters is held, not cut; at most 50 points | low | ai (not yet reviewed) | accepted |
 | [ADR-088](ADR-088-tracing-details.md) | A held model call is an error span with its error's class; the default exporter keeps the last 2,000 spans; a broken exporter never breaks a request | low | ai (not yet reviewed) | accepted |
 | [ADR-089](ADR-089-investigation-notes-details.md) | Reading a case's notes is audited; an investigator asking for an unknown case gets 404 | low | ai (not yet reviewed) | accepted |
+| [ADR-090](ADR-090-eval-gate-model-outputs.md) | The ai gate scores recorded replies of the real model, replayed offline; recording needs the key, and a missing or stale recording fails the gate | high | human | accepted |
+| [ADR-091](ADR-091-eval-metric-rules.md) | How the ai gate counts each metric of PLAN.md 7.2 (normalisation, claim-level coverage rule, what a faithful citation is, what counts as a rejection or a leak) | high | human | accepted |
+| [ADR-092](ADR-092-eval-set-composition.md) | What the gated evaluation set holds - one database per claim, two document packs per generator claim, text formats only (no scans, no photos) | high | human | accepted |
 <!-- adr-index:end -->

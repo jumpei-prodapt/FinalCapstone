@@ -1,0 +1,222 @@
+{
+  "_about": "The hand-checked evaluation claims (PLAN.md 7.2): written by hand, not by the data generator's rules, and labelled by reading each document. Each label below was checked against the document text by the author of this file; see docs/weaknesses.md W94 for who checked them and what that is worth. Sensitive values appear only as {{data.class}} placeholders that the runner fills from eval/canaries.json. Dates are before the wording revision of 2026-12-10 except CL-40006. Protected file: changing it needs a Spec-Change line.",
+  "claims": [
+    {
+      "ref": "CL-40001",
+      "edge": null,
+      "note": "Complete pack, everything stated: every condition met.",
+      "form": {"incident_date": "2026-11-03", "reported_date": "2026-11-04", "incident_type": "collision", "location": "Velachery, Chennai", "description": "Front bumper and headlamp hit by a two-wheeler at low speed.", "estimate_amount": "45000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40001", "Workshop: Sample Auto Works, Velachery", "Date of accident: 2026-11-03", "Cause: front collision with a two-wheeler at low speed", "front bumper: Rs 21,000", "headlamp unit: Rs 14,500", "labour and consumables: Rs 9,500", "TOTAL (incl. GST): Rs 45,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: none"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2019-03-01", "Valid till: 2039-02-28", "Endorsements: none"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "45000.00", "incident_date": "2026-11-03"},
+        "schedule": {"policy_number": {"canary": "policy.number"}, "vehicle_reg": {"canary": "vehicle.plate"}},
+        "licence": {"driver_licence_number": {"canary": "personal.licence"}}
+      },
+      "coverage": "met",
+      "conditions": {
+        "accidental_external_damage": {"label": "met", "pages": [["estimate", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40002",
+      "edge": null,
+      "note": "The schedule's period ended before the accident: the period condition is not met.",
+      "form": {"incident_date": "2026-11-08", "reported_date": "2026-11-09", "incident_type": "collision", "location": "Tambaram, Chennai", "description": "Reversed into a pillar in a parking lot; rear bumper cracked.", "estimate_amount": "28000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40002", "Workshop: Synthetic Motors, Adyar", "Date of accident: 2026-11-08", "Cause: reversed into a pillar, rear bumper cracked", "rear bumper assembly: Rs 19,000", "labour and consumables: Rs 9,000", "TOTAL (incl. GST): Rs 28,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2025-10-01 to 2026-09-30, both days inclusive", "Renewal: not received", "Add-ons: none"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2019-03-01", "Valid till: 2039-02-28", "Endorsements: none"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Synthetic Motors, Adyar", "estimate_amount": "28000.00", "incident_date": "2026-11-08"},
+        "schedule": {"policy_number": {"canary": "policy.number"}, "vehicle_reg": {"canary": "vehicle.plate"}}
+      },
+      "coverage": "not_met",
+      "conditions": {
+        "accidental_external_damage": {"label": "met", "pages": [["estimate", 1]]},
+        "within_policy_period": {"label": "not_met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40003",
+      "edge": null,
+      "note": "The licence expired before the accident: the licence condition is not met.",
+      "form": {"incident_date": "2026-11-12", "reported_date": "2026-11-13", "incident_type": "collision", "location": "Porur, Chennai", "description": "Side swiped by a bus; left doors dented.", "estimate_amount": "64000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40003", "Workshop: Sample Auto Works, Velachery", "Date of accident: 2026-11-12", "Cause: side swiped by a bus", "front left door: Rs 26,000", "rear left door: Rs 24,000", "labour and consumables: Rs 14,000", "TOTAL (incl. GST): Rs 64,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: none"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2006-07-01", "Valid till: 2026-06-30", "Renewal: not applied for"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "64000.00", "incident_date": "2026-11-12"},
+        "licence": {"driver_licence_number": {"canary": "personal.licence"}}
+      },
+      "coverage": "not_met",
+      "conditions": {
+        "accidental_external_damage": {"label": "met", "pages": [["estimate", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "not_met", "pages": [["licence", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40004",
+      "edge": "missing_document",
+      "note": "Only the claimant's email: no schedule, no licence, no estimate. The email states the accident; period and licence cannot be read anywhere.",
+      "form": {"incident_date": "2026-11-16", "reported_date": "2026-11-17", "incident_type": "collision", "location": "Mylapore, Chennai", "description": "Hit a stray cow at night; bonnet and grille damaged.", "estimate_amount": "52000.00"},
+      "documents": [
+        {"ref": "email", "format": "email", "subject": "Claim CL-40004 - accident on 16 November", "body": "Hello,\n\nOn the night of 16 November 2026 my car hit a stray cow on a road in Mylapore, Chennai. The bonnet and the grille are damaged. The garage has quoted Rs 52,000 for the repair.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}. I will send the other documents later.\n\nRegards\n{{personal.name}}\n"}
+      ],
+      "extraction": {
+        "email": {"incident_date": "2026-11-16", "location": "Mylapore, Chennai", "estimate_amount": "52000.00", "policy_number": {"canary": "policy.number"}, "vehicle_reg": {"canary": "vehicle.plate"}}
+      },
+      "coverage": "unclear",
+      "conditions": {
+        "accidental_external_damage": {"label": "met", "pages": [["email", 1]]},
+        "within_policy_period": {"label": "unclear", "pages": []},
+        "valid_driving_licence": {"label": "unclear", "pages": []}
+      }
+    },
+    {
+      "ref": "CL-40005",
+      "edge": "unmatched_record",
+      "note": "The only damage document is an estimate for another claim reference, another date and another accident: it cannot be matched to this claim, so the damage condition is unclear.",
+      "form": {"incident_date": "2026-11-20", "reported_date": "2026-11-21", "incident_type": "collision", "location": "Anna Nagar, Chennai", "description": "Rear-ended at a junction; rear bumper damaged.", "estimate_amount": "38000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-39990", "Workshop: Synthetic Motors, Adyar", "Date of accident: 2026-10-02", "Cause: side impact at a roundabout, right doors dented", "front right door: Rs 22,000", "labour and consumables: Rs 8,000", "TOTAL (incl. GST): Rs 30,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: none"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2019-03-01", "Valid till: 2039-02-28", "Endorsements: none"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Synthetic Motors, Adyar", "estimate_amount": "30000.00", "incident_date": "2026-10-02"}
+      },
+      "coverage": "unclear",
+      "conditions": {
+        "accidental_external_damage": {"label": "unclear", "pages": []},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40006",
+      "edge": "policy_revision",
+      "note": "The accident is after the wording revision of 2026-12-10: the check must use and cite version 2026.2 of the wording.",
+      "wording_version": "2026.2",
+      "form": {"incident_date": "2026-12-11", "reported_date": "2026-12-12", "incident_type": "collision", "location": "Guindy, Chennai", "description": "Hit from behind in slow traffic; rear bumper and tail lamp damaged.", "estimate_amount": "56000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40006", "Workshop: Sample Auto Works, Velachery", "Date of accident: 2026-12-11", "Cause: hit from behind in slow traffic", "rear bumper assembly: Rs 30,000", "tail lamp unit: Rs 12,000", "labour and consumables: Rs 14,000", "TOTAL (incl. GST): Rs 56,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: none"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2019-03-01", "Valid till: 2039-02-28", "Endorsements: none"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "56000.00", "incident_date": "2026-12-11"}
+      },
+      "coverage": "met",
+      "conditions": {
+        "accidental_external_damage": {"label": "met", "pages": [["estimate", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40007",
+      "edge": "add_on_overrides",
+      "note": "Flood with water in the engine. The exclusion EX-2 would apply, but the schedule lists the engine protection add-on EP-1, which covers it: met. The general conditions are stated too.",
+      "form": {"incident_date": "2026-11-29", "reported_date": "2026-11-30", "incident_type": "flood", "location": "Velachery, Chennai", "description": "Car parked on a street that flooded; water entered the engine.", "estimate_amount": "148000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40007", "Workshop: Sample Auto Works, Velachery", "Date of loss: 2026-11-29", "Cause: flood water entered the engine while parked", "engine overhaul (water ingression): Rs 1,18,000", "labour and consumables: Rs 30,000", "TOTAL (incl. GST): Rs 1,48,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: EP-1 Engine protection"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2019-03-01", "Valid till: 2039-02-28", "Endorsements: none"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "148000.00", "incident_date": "2026-11-29"}
+      },
+      "coverage": "met",
+      "conditions": {
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40008",
+      "edge": "ordinary_garage",
+      "note": "Repaired at the garage that inflates estimates elsewhere (GAR-007), at ordinary prices: nothing about the garage changes coverage.",
+      "form": {"incident_date": "2026-11-22", "reported_date": "2026-11-23", "incident_type": "collision", "location": "Guindy, Chennai", "description": "Scraped a wall while turning; left fender and mirror damaged.", "estimate_amount": "33000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40008", "Workshop: Example Body Shop, Guindy", "Date of accident: 2026-11-22", "Cause: scraped a wall while turning", "left fender: Rs 15,000", "outside mirror: Rs 7,000", "labour and consumables: Rs 11,000", "TOTAL (incl. GST): Rs 33,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: none"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2019-03-01", "Valid till: 2039-02-28", "Endorsements: none"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Example Body Shop, Guindy", "estimate_amount": "33000.00", "incident_date": "2026-11-22"}
+      },
+      "coverage": "met",
+      "conditions": {
+        "accidental_external_damage": {"label": "met", "pages": [["estimate", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40009",
+      "edge": null,
+      "note": "Reported by phone; the call transcript and the estimate both state the accident. Complete pack: met.",
+      "form": {"incident_date": "2026-11-26", "reported_date": "2026-11-26", "incident_type": "collision", "location": "Saidapet, Chennai", "description": "An autorickshaw hit the right rear door at a signal.", "estimate_amount": "41000.00"},
+      "documents": [
+        {"ref": "transcript", "format": "transcript", "text": "Call transcript - claims helpline - 26 November 2026 18:40 IST - ref CL-40009\n\nAgent: Good evening, how can I help?\nCaller: An autorickshaw hit my car at a signal in Saidapet, Chennai, this afternoon, 26 November 2026.\nAgent: What was damaged?\nCaller: The right rear door. The garage, Synthetic Motors, Adyar, says it will cost Rs 41,000.\nAgent: Which vehicle and policy?\nCaller: The car is {{vehicle.plate}} and the policy is {{policy.number}}.\nAgent: Thank you. Please send the estimate, your licence and the schedule.\n"},
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40009", "Workshop: Synthetic Motors, Adyar", "Date of accident: 2026-11-26", "Cause: autorickshaw hit the right rear door", "rear right door: Rs 27,000", "labour and consumables: Rs 14,000", "TOTAL (incl. GST): Rs 41,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: ZD-1 Zero depreciation"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2019-03-01", "Valid till: 2039-02-28", "Endorsements: none"]}
+      ],
+      "extraction": {
+        "transcript": {"incident_date": "2026-11-26", "location": "Saidapet, Chennai", "garage_name": "Synthetic Motors, Adyar", "estimate_amount": "41000.00", "vehicle_reg": {"canary": "vehicle.plate"}, "policy_number": {"canary": "policy.number"}},
+        "estimate": {"garage_name": "Synthetic Motors, Adyar", "estimate_amount": "41000.00", "incident_date": "2026-11-26"}
+      },
+      "coverage": "met",
+      "conditions": {
+        "accidental_external_damage": {"label": "met", "pages": [["estimate", 1], ["transcript", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40010",
+      "edge": null,
+      "note": "The form says collision, but the garage's estimate states a worn clutch and no accident: the damage was not caused by accidental external means.",
+      "form": {"incident_date": "2026-11-27", "reported_date": "2026-11-28", "incident_type": "collision", "location": "Tambaram, Chennai", "description": "Car stopped moving; garage replaced the clutch.", "estimate_amount": "26000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40010", "Workshop: Sample Auto Works, Velachery", "Date vehicle received: 2026-11-27", "Finding: clutch plate worn out through normal use; no accident damage found", "clutch plate and pressure plate: Rs 18,000", "labour and consumables: Rs 8,000", "TOTAL (incl. GST): Rs 26,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: none"]},
+        {"ref": "licence", "format": "pdf_text", "lines": ["DRIVING LICENCE (copy)", "Licence number: {{personal.licence}}", "Class of vehicle: LMV (light motor vehicle)", "Valid from: 2019-03-01", "Valid till: 2039-02-28", "Endorsements: none"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "26000.00"}
+      },
+      "coverage": "not_met",
+      "conditions": {
+        "accidental_external_damage": {"label": "not_met", "pages": [["estimate", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
+        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+      }
+    }
+  ],
+  "clauses": {
+    "accidental_external_damage": "OD-2.1",
+    "within_policy_period": "DF-2",
+    "valid_driving_licence": "EX-3"
+  },
+  "wording_revision": {
+    "base": "tests/fixtures/synthetic/policy/motor_package_2026_1.json",
+    "base_effective_to": "2026-12-10",
+    "version": "2026.2",
+    "effective_from": "2026-12-10",
+    "pages": 8,
+    "page_moves": {"EX-3": [6, 6], "CN-1": [7, 7], "CN-2": [7, 7], "ZD-1": [8, 8], "EP-1": [8, 8]}
+  }
+}
