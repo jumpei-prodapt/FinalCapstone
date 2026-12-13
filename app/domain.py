@@ -66,6 +66,7 @@ class InvestigationReason(StrEnum):
     INFLATED_ESTIMATE = "inflated_estimate"
     INCONSISTENT_STATEMENTS = "inconsistent_statements"
     DOCUMENT_TAMPERING = "document_tampering"
+    PAYEE_CHANGE_BEFORE_SETTLEMENT = "payee_change_before_settlement"
     OTHER = "other"
 
 

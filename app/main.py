@@ -22,6 +22,7 @@ from app.config import Settings
 from app.db import Database
 from app.domain import STAFF_ROLES, IntakeKind, Role
 from app.errors import DomainError, Forbidden, Unauthorized
+from app.fraud import api as fraud_api
 from app.idempotency import require_key
 from app.intake import documents, forms, multipart
 from app.intake.readers import UnsupportedFile
@@ -135,6 +136,7 @@ DocumentId = Annotated[str, Path(pattern=DOCUMENT_ID_PATTERN)]
 
 _SAFE_LOCATIONS = (
     input_field_names()
+    | fraud_api.input_field_names()
     | UPLOAD_FIELD_NAMES
     | {
         "body",
@@ -278,7 +280,9 @@ def _install_routes(app: FastAPI) -> None:
     def open_investigation(
         claim_id: ClaimId, body: InvestigationIn, db: DbDep, user: UserDep
     ) -> InvestigationOut:
-        return investigations.open_case(db, claim_id, body.reason_code.value, user)
+        return investigations.open_case(db, claim_id, body.reason_code.value, user, body.signal_id)
+
+    fraud_api.install(app, current_user)
 
 
 # --- errors ---

@@ -117,6 +117,8 @@ class ApprovalIn(_Input):
 
 class InvestigationIn(_Input):
     reason_code: InvestigationReason
+    # The fraud signal the case is opened from, if any: a signal of the same claim (ADR-049).
+    signal_id: str | None = Field(default=None, pattern=PAYMENT_ID_PATTERN)
 
 
 INPUT_MODELS: tuple[type[BaseModel], ...] = (
@@ -214,6 +216,7 @@ class InvestigationOut(BaseModel):
     case_id: str
     claim_id: str
     status: str
+    signal_id: str | None = None
 
 
 # --- intake of the other formats (ADR-027) ---
