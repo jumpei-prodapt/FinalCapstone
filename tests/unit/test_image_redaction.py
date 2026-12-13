@@ -13,11 +13,11 @@ import math
 from typing import Any
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageEnhance
 
-from app.imaging import RedactedImage, RedactionHeld, redact
+from app.imaging import RedactedImage, RedactionHeld, detectors, redact
 from app.imaging.detectors import FaceDetector, PlateDetector
-from app.imaging.redaction import MAX_SIDE_SENT
+from app.imaging.redaction import MAX_SIDE_SENT, _merged, _overlap
 from app.llm.gateway import LLMGateway, LLMHeld, _with_images
 from app.llm.tripwire import Tripwire
 from harness import image_blur
@@ -64,6 +64,13 @@ class _Answer:
         {"status": "ok", "boxes": [{"box": ["441", 305, 511, 356]}]},
         {"status": "ok", "boxes": [{"box": [math.nan, 305, 511, 356]}]},
         {"status": "ok", "boxes": [{"box": [511, 305, 441, 356]}]},
+        # Review F02: reversed or empty corners are not rounded into a valid box, and a
+        # coordinate no photo has does not crash the redactor.
+        {"status": "ok", "boxes": [{"box": [0.4, 0.4, 0.2, 0.2]}]},
+        {"status": "ok", "boxes": [{"box": [100.5, 100.5, 100.5, 120]}]},
+        {"status": "ok", "boxes": [{"box": [10**400, 305, 10**401, 356]}]},
+        {"status": "ok", "boxes": [{"box": [-math.inf, 305, 511, 356]}]},
+        {"status": "ok", "boxes": [{"box": [441, 305, 1e7, 356]}]},
         {"status": "ok", "boxes": [{"box": [900, 900, 950, 950]}]},
         {"status": "ok", "boxes": [{"box": list(PLATE)}] * 65},
     ],
@@ -195,6 +202,104 @@ def test_the_default_plate_detector_boxes_lie_on_the_plate() -> None:
         assert 0 <= item["confidence"] <= 1
 
 
+@pytest.mark.parametrize("case", image_blur.fixture_cases(), ids=lambda c: c.name)
+def test_the_default_plate_detector_reports_each_fixture_plate_once(case: Any) -> None:
+    """Finds of the same plate at several levels are one box (review agy 3-3), so a photo
+    with signs does not run into MAX_BOXES and hold for nothing."""
+    answer = PlateDetector().detect(case.image)
+    assert answer["status"] == "ok"
+    assert len(answer["boxes"]) == 1
+
+
+# Review F01: brightness and contrast the detector was not tuned on. Before the rework, a
+# darker or brighter photo could lose its plate while another region passed as one, and
+# the photo was sent with a sharp plate (2 of 69 sent at brightness 0.5 to 1.3).
+_LIGHTING = {"darker_0.5": 0.5, "darker_0.6": 0.6, "brighter_1.2": 1.2, "brighter_1.4": 1.4}
+
+
+def _relit(case: Any, factor: float) -> bytes:
+    with Image.open(io.BytesIO(case.image)) as opened:
+        relit = ImageEnhance.Brightness(opened.convert("RGB")).enhance(factor)
+    out = io.BytesIO()
+    relit.save(out, "JPEG", quality=90)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("lighting", sorted(_LIGHTING))
+def test_a_relit_photo_is_never_sent_with_a_sharp_plate(lighting: str) -> None:
+    sent = 0
+    for case in image_blur.fixture_cases():
+        image = _relit(case, _LIGHTING[lighting])
+        try:
+            redacted = redact(
+                image, plate_detector=PlateDetector(), face_detector=ScriptedDetector()
+            )
+        except RedactionHeld:
+            continue
+        sent += 1
+        assert image_blur.is_blurred(image, redacted.jpeg, case.boxes[0]), case.name
+    assert sent > 0, "every photo held: the check would prove nothing"
+
+
+def test_a_candidate_found_at_one_level_only_makes_the_plate_detector_uncertain(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ADR-056 as amended (F01): a borderline region is not taken as the plate."""
+    stable = [((441, 305, 511, 356), level, 0.9) for level in (150, 160, 170)]
+    monkeypatch.setattr(detectors, "_plate_finds", lambda cv2, grey: stable)
+    assert PlateDetector().detect(_photo_1())["status"] == "ok"
+    lone = [((40, 40, 100, 70), 200, 0.85)]
+    monkeypatch.setattr(detectors, "_plate_finds", lambda cv2, grey: stable + lone)
+    answer = PlateDetector().detect(_photo_1())
+    assert answer["status"] == "uncertain"
+
+
+def test_finds_of_the_same_region_join_whatever_their_order() -> None:
+    finds = [
+        ((10, 10, 50, 30), 100, 0.8),
+        ((200, 200, 260, 230), 100, 0.9),
+        ((12, 11, 49, 29), 110, 0.95),
+        ((20, 12, 30, 20), 120, 0.81),  # a fragment inside the first plate
+    ]
+    for ordering in (finds, list(reversed(finds))):
+        joined = sorted(detectors._candidates(ordering))
+        assert [(box, sorted(levels)) for box, levels, _ in joined] == [
+            ((10, 10, 50, 30), [100, 110, 120]),
+            ((200, 200, 260, 230), [100]),
+        ]
+
+
+def test_a_transparent_layer_is_flattened_not_dropped() -> None:
+    """Review F07: pixels a transparent layer hides are not what is detected and sent."""
+    hidden = Image.new("RGBA", (320, 240), (0, 0, 0, 0))  # black, fully transparent
+    out = io.BytesIO()
+    hidden.save(out, "PNG")
+    seen: list[bytes] = []
+
+    class Recording(ScriptedDetector):
+        def detect(self, image: bytes) -> dict[str, Any]:
+            seen.append(image)
+            return super().detect(image)
+
+    plate = Recording(boxes=[(10, 10, 60, 40)])
+    redacted = redact(out.getvalue(), plate_detector=plate, face_detector=ScriptedDetector())
+    for data in (seen[0], redacted.jpeg):
+        with Image.open(io.BytesIO(data)) as shown:
+            assert shown.convert("RGB").getpixel((300, 220)) == (255, 255, 255)
+
+
+def test_overlapping_blur_boxes_end_up_disjoint() -> None:
+    """Merging may join boxes into one that overlaps a box merged earlier; the result is
+    merged again until no two overlap (review agy 4-1)."""
+    boxes = [((0, 0, 10, 10), 6.0), ((30, 0, 40, 10), 7.0), ((8, 0, 32, 5), 9.0)]
+    merged = _merged(boxes)
+    assert merged == [((0, 0, 40, 10), 9.0)]
+    spread = [((0, 0, 10, 10), 6.0), ((50, 50, 60, 60), 6.0), ((5, 5, 55, 55), 8.0)]
+    result = _merged(spread)
+    assert len(result) == 1
+    assert all(not _overlap(a[0], b[0]) for i, a in enumerate(result) for b in result[i + 1 :])
+
+
 def test_the_default_face_detector_answers_the_contract() -> None:
     answer = FaceDetector().detect(_photo_1())
     assert answer["status"] == "ok"
@@ -236,6 +341,30 @@ def test_the_gateway_refuses_anything_but_redacted_images(images: object) -> Non
     with pytest.raises(LLMHeld) as held:
         gateway.complete(purpose="damage", messages=MESSAGES, images=images)  # type: ignore[arg-type]
     assert held.value.reason == "image_not_redacted"
+    assert fake.calls == []
+
+
+def test_the_gateway_refuses_a_list_subclass_of_redacted_images() -> None:
+    """Review F03: only an exact list or tuple, copied once, so what is checked is what
+    is sent."""
+
+    class Sneaky(list[Any]):
+        pass
+
+    gateway, fake = _gateway()
+    with pytest.raises(LLMHeld) as held:
+        gateway.complete(purpose="damage", messages=MESSAGES, images=Sneaky([_redacted()]))  # type: ignore[arg-type]
+    assert held.value.reason == "image_not_redacted"
+    assert fake.calls == []
+
+
+def test_images_without_a_user_message_are_a_blocked_prompt() -> None:
+    """Review agy 1-2: nothing to attach the images to is a malformed prompt."""
+    gateway, fake = _gateway()
+    system_only = [{"role": "system", "content": "Assess the damage."}]
+    with pytest.raises(LLMHeld) as held:
+        gateway.complete(purpose="damage", messages=system_only, images=[_redacted()])
+    assert held.value.reason == "llm_prompt_blocked"
     assert fake.calls == []
 
 
