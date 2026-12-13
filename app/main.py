@@ -25,6 +25,7 @@ from app import (
     extraction,
     investigations,
     payments,
+    recommendation_api,
     search,
     users,
     wordings,
@@ -176,6 +177,7 @@ DocumentId = Annotated[str, Path(pattern=DOCUMENT_ID_PATTERN)]
 _SAFE_LOCATIONS = (
     input_field_names()
     | fraud_api.input_field_names()
+    | recommendation_api.input_field_names()
     | UPLOAD_FIELD_NAMES
     | {
         "body",
@@ -322,6 +324,7 @@ def _install_routes(app: FastAPI) -> None:
         return investigations.open_case(db, claim_id, body.reason_code.value, user, body.signal_id)
 
     fraud_api.install(app, current_user)
+    recommendation_api.install(app, current_user)
 
     # --- extraction, coverage and search (ADR-034). No Idempotency-Key: a re-run makes
     # a new run and moves no money. Sync handlers run in the thread pool, so a model

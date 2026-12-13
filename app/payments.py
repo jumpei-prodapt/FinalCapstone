@@ -6,6 +6,9 @@ an open investigation holds; the approval must still match the terms and payee, 
 approver must still be active and hold the authority; an approval that no longer stands is
 voided and the payment goes back for approval).
 
+A payout above the claim's reserve needs a reason code (ADR-063): the reserve and the code
+are fixed on the payment when it is proposed and bound into every approval.
+
 Every change that can move money starts by locking the claim (app.claims.lock_claim), so
 decisions are taken on the latest state and cannot interleave. Status changes are also
 compare-and-set, and the ledger's unique payment_id makes execution idempotent. Every step
@@ -60,6 +63,11 @@ _VOIDABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
 _EXECUTABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
 
 
+class _ExcessReasonRequired(Exception):
+    """Raised inside the proposal's transaction so that it rolls back before the refusal
+    is audited in a transaction of its own (app/audit.py)."""
+
+
 @dataclass(frozen=True)
 class ExecutionResult:
     payment_id: str
@@ -111,6 +119,11 @@ def approval_mac(
         "policy_clause": payment.policy_clause,
         "reason": payment.reason,
         "requested_by": payment.requested_by,
+        # ADR-063: what the payment was judged against when proposed.
+        "reserve_paise": payment.reserve_paise,
+        "excess_reason_code": (
+            None if payment.excess_reason_code is None else payment.excess_reason_code.value
+        ),
         "payee_claim_id": payee.claim_id,
         "payee_version": payee.version,
         "payee_account": payee.account_token,
@@ -243,19 +256,26 @@ def propose(
     request = idempotency.Request(
         tokenizer, f"payments:{claim_id}:{user.username}", key, proposal.model_dump(mode="json")
     )
+    amount_paise = rupees_to_paise(proposal.amount)
+    code = proposal.excess_reason_code
     try:
         with db.session() as session:
-            get_claim(session, claim_id)
+            # The claim lock first: the reserve read here is the one fixed on the payment,
+            # and no recalculation can land between the check and the insert (ADR-063).
+            claim = lock_claim(session, claim_id)
             existing = request.lookup(session)
             if existing is not None:
                 return existing, False
+            reserve_paise = claim.reserve_paise
+            if reserve_paise is not None and amount_paise > reserve_paise and code is None:
+                raise _ExcessReasonRequired
             payment_id = str(uuid.uuid4())
             required = required_approver_role(proposal.amount)
             session.add(
                 PaymentRequest(
                     payment_id=payment_id,
                     claim_id=claim_id,
-                    amount_paise=rupees_to_paise(proposal.amount),
+                    amount_paise=amount_paise,
                     currency="INR",
                     # The claim's own values and every recognised value become tokens; if
                     # recognition fails, RecognitionFailed (422) stores nothing (ADR-031).
@@ -270,18 +290,37 @@ def propose(
                     status=PaymentStatus.PROPOSED,
                     requested_by=user.username,
                     required_role=required.value,
+                    reserve_paise=reserve_paise,
+                    excess_reason_code=code,
                 )
             )
             session.flush()
             request.remember(session, payment_id)
+            route = f"route:{required.value}"
             audit.record(
                 session,
                 actor=user.username,
                 action="payment.requested",
                 claim_id=claim_id,
                 target_id=payment_id,
-                reason=f"route:{required.value}",
+                reason=route if code is None else f"{route};excess:{code.value}",
             )
+    except _ExcessReasonRequired:
+        # Nothing was stored; the refusal is audited like the other payout controls.
+        audit.record_denial(
+            db,
+            actor=user.username,
+            action="payment.request",
+            reason="excess_reason_required",
+            claim_id=claim_id,
+        )
+        log_event(
+            "payment.refused",
+            claim_id=claim_id,
+            actor=user.username,
+            reason="excess_reason_required",
+        )
+        raise Conflict("excess_reason_required") from None
     except IntegrityError:
         with db.session() as session:
             existing = request.lookup(session)
@@ -294,6 +333,13 @@ def propose(
         payment_id=payment_id,
         actor=user.username,
         required_role=required.value,
+        reason=(
+            "no_reserve"
+            if reserve_paise is None
+            else "above_reserve"
+            if amount_paise > reserve_paise
+            else "within_reserve"
+        ),
     )
     return payment_id, True
 
@@ -313,9 +359,34 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
         raise _deny(db, user, "payment.approve", "self_approval", claim_id, payment_id)
     if not can_approve(Role(user.role), amount):
         raise _deny(db, user, "payment.approve", "authority_limit", claim_id, payment_id)
+    try:
+        _approve(db, tokenizer, claim_id, payment_id, user)
+    except _ExcessReasonRequired:
+        # Terms that no longer hold together (above the stored reserve with no code, say
+        # after the code was cleared and the approval voided) are never approved again.
+        raise Conflict(
+            _deny(db, user, "payment.approve", "excess_reason_required", claim_id, payment_id).code
+        ) from None
+    log_event("payment.approved", claim_id=claim_id, payment_id=payment_id, actor=user.username)
+
+
+def _excess_code_missing(payment: PaymentRequest) -> bool:
+    """ADR-063 on the stored terms: above the reserve fixed at proposal needs a code."""
+    return (
+        payment.reserve_paise is not None
+        and payment.amount_paise > payment.reserve_paise
+        and payment.excess_reason_code is None
+    )
+
+
+def _approve(
+    db: Database, tokenizer: Tokenizer, claim_id: str, payment_id: str, user: User
+) -> None:
     with db.session() as session:
         lock_claim(session, claim_id)
         payment = _get_payment(session, payment_id)
+        if _excess_code_missing(payment):
+            raise _ExcessReasonRequired
         if not _transition(session, payment, [PaymentStatus.PROPOSED], PaymentStatus.APPROVED):
             raise Conflict("payment_not_awaiting_approval")
         payee = current_payee(session, claim_id)
@@ -337,7 +408,6 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
             claim_id=claim_id,
             target_id=payment_id,
         )
-    log_event("payment.approved", claim_id=claim_id, payment_id=payment_id, actor=user.username)
 
 
 def execute(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> ExecutionResult:
@@ -513,6 +583,8 @@ def _view(session: Session, payment: PaymentRequest, executed: bool) -> PaymentO
         select(Approval).where(Approval.payment_id == payment.payment_id).order_by(Approval.id)
     )
     excess = max(payment.amount_paise - claim.estimate_paise, 0)
+    # ADR-063: against the reserve fixed on the payment, not the claim's current one.
+    reserve = payment.reserve_paise
     return PaymentOut(
         payment_id=payment.payment_id,
         claim_id=payment.claim_id,
@@ -523,6 +595,15 @@ def _view(session: Session, payment: PaymentRequest, executed: bool) -> PaymentO
         requested_by=payment.requested_by,
         policy_clause=payment.policy_clause,
         exceeds_estimate_by=str(paise_to_rupees(excess)),
+        reserve=None if reserve is None else str(paise_to_rupees(reserve)),
+        exceeds_reserve_by=(
+            None
+            if reserve is None
+            else str(paise_to_rupees(max(payment.amount_paise - reserve, 0)))
+        ),
+        excess_reason_code=(
+            None if payment.excess_reason_code is None else payment.excess_reason_code.value
+        ),
         hold_reason=payment.hold_reason,
         approvals=[
             ApprovalOut(

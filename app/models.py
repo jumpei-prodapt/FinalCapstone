@@ -40,8 +40,11 @@ from app.domain import (
     DocumentKind,
     DocumentLink,
     DocumentWarningCode,
+    ExcessReason,
     OcrStatus,
+    PartMaterial,
     PaymentStatus,
+    Recommendation,
     ReviewStatus,
     SourceFormat,
 )
@@ -182,6 +185,12 @@ class PaymentRequest(Base):
     requested_by: Mapped[str] = mapped_column(String(64))
     required_role: Mapped[str] = mapped_column(String(32))
     hold_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # ADR-063: the claim's reserve when the payout was proposed (null: none yet) and the
+    # code given for going above it. Both are fixed at proposal and bound into approvals.
+    reserve_paise: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    excess_reason_code: Mapped[ExcessReason | None] = mapped_column(
+        _db_enum(ExcessReason, "excess_reason"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
@@ -592,6 +601,93 @@ class DocumentChunk(Base):
     text_tokenised: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Embedding(EMBEDDING_DIMENSIONS))
     model_version: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+# --- Recommendation and reserve (ADR-060 to ADR-062) ---
+
+
+class PolicySchedule(Base):
+    """A policy's schedule: its IDV, add-ons, period and wording version (ADR-061). One per
+    policy, matched by the policy number's token; a new load replaces it in place (same
+    schedule_id). Stands in for the policy administration system."""
+
+    __tablename__ = "policy_schedules"
+    __table_args__ = (
+        CheckConstraint("idv_paise > 0", name="ck_schedule_idv_positive"),
+        CheckConstraint("period_to >= period_from", name="ck_schedule_period"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    schedule_id: Mapped[str] = mapped_column(String(36), unique=True)
+    policy_number: Mapped[str] = mapped_column(String(64), unique=True)  # a token
+    product_code: Mapped[str] = mapped_column(String(32))
+    wording_version: Mapped[str] = mapped_column(String(32))
+    period_from: Mapped[date] = mapped_column(Date)
+    period_to: Mapped[date] = mapped_column(Date)
+    add_ons: Mapped[str] = mapped_column(Text)  # clause codes, sorted, comma separated
+    idv_paise: Mapped[int] = mapped_column(BigInteger)
+    vehicle_first_registered: Mapped[date | None] = mapped_column(Date, nullable=True)
+    loaded_by: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+    @property
+    def add_on_codes(self) -> list[str]:
+        return [code for code in self.add_ons.split(",") if code]
+
+
+class PartMaterialSet(Base):
+    """One loaded version of the parts catalogue (ADR-062). The latest (highest id) is used."""
+
+    __tablename__ = "part_material_sets"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version: Mapped[str] = mapped_column(String(64), unique=True)
+    content_mac: Mapped[str] = mapped_column(String(64))
+    loaded_by: Mapped[str] = mapped_column(String(64))
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PartMaterialEntry(Base):
+    """The material of one repair item in one catalogue version. `item` is the normalised
+    name (app.fraud.rules.item_key), matched with estimate lines as the market rates are."""
+
+    __tablename__ = "part_materials"
+    __table_args__ = (UniqueConstraint("set_id", "item", name="uq_part_material_item"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    set_id: Mapped[int] = mapped_column(ForeignKey("part_material_sets.id"))
+    item: Mapped[str] = mapped_column(String(200))
+    material: Mapped[PartMaterial] = mapped_column(_db_enum(PartMaterial, "part_material"))
+
+
+class RecommendationRun(Base):
+    """One computed recommendation with its reserve (ADR-060). Runs are kept; the latest
+    (highest id) is the claim's. `result` is the response as returned: codes, ids and
+    amounts only, never item names or other free text."""
+
+    __tablename__ = "recommendations"
+    __table_args__ = (
+        Index("ix_recommendations_claim", "claim_id"),
+        CheckConstraint(
+            "(reserve_paise IS NULL) = (reserve_status IS NULL)", name="ck_recommendation_reserve"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    recommendation_id: Mapped[str] = mapped_column(String(36), unique=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    recommendation: Mapped[Recommendation] = mapped_column(
+        _db_enum(Recommendation, "recommendation")
+    )
+    rules_version: Mapped[str] = mapped_column(String(32))
+    reserve_paise: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    reserve_status: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    result: Mapped[str] = mapped_column(Text)
+    created_by: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

@@ -103,6 +103,9 @@ def run(
     user: User,
 ) -> DamageRunOut:
     with db.session() as session:
+        # Read before the photos: one that lands later, even while the model looks at the
+        # others, is not covered by this run (ADR-060, ADR-066).
+        read_seq = audit.head_seq(session)
         claims.get_claim(session, claim_id)
         stored = _stored_photos(session, claim_id)
     if not stored:
@@ -122,7 +125,13 @@ def run(
     except _PhotoHeld as held:
         return _held(db, claim_id, user, held.reason, held.document_id)
     with db.session() as session:
-        audit.record(session, actor=user.username, action="damage.completed", claim_id=claim_id)
+        audit.record(
+            session,
+            actor=user.username,
+            action="damage.completed",
+            claim_id=claim_id,
+            reason=audit.read_mark(read_seq),
+        )
     log_event(
         "damage.completed",
         claim_id=claim_id,

@@ -175,7 +175,10 @@ def test_logs_and_audit_carry_codes_only(
     assert "damage.held" in log_capture.event_names()
     assert not any("/secret/path" in text for _, text in log_capture.texts())
     rows = [(e.action, e.reason) for e in audit.events(db, claim_id) if "damage" in e.action]
-    assert rows == [("damage.completed", None), ("damage.held", "image_detector_failed")]
+    # The completed row carries only the audit row it read up to (ADR-066), never a value.
+    assert [action for action, _ in rows] == ["damage.completed", "damage.held"]
+    assert (rows[0][1] or "").removeprefix("read:").isdigit()
+    assert rows[1][1] == "image_detector_failed"
     scanner = LeakScanner.from_file()
     assert scanner.scan_many(log_capture.texts()) == []
 
