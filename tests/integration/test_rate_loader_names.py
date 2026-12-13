@@ -7,6 +7,7 @@ recogniser needs the capitals, so the loader now checks the name as sent as well
 from __future__ import annotations
 
 import httpx
+import pytest
 from sqlalchemy import func, select
 
 from app.db import Database
@@ -28,6 +29,23 @@ def test_a_capitalised_name_in_a_rate_item_is_refused(api: Api, db: Database) ->
     assert refused.json() == {"detail": "sensitive_value_in_reference_data"}
     with db.session() as session:
         assert session.scalar(select(func.count()).select_from(RepairRateSet)) == 0
+
+
+@pytest.mark.parametrize("gap", ["    ", "\n", "\u00a0"], ids=["four-spaces", "newline", "nbsp"])
+def test_a_name_split_by_odd_spacing_is_refused(api: Api, db: Database, gap: str) -> None:
+    """Review (Codex F04): the recognisers allow up to three spaces inside a name, so the
+    spaces are collapsed (case kept) before the check."""
+    name = gap.join(canary("personal.name").split())
+    refused = _load(api, {f"bumper for {name}": "10.00"})
+
+    assert refused.status_code == 422
+    with db.session() as session:
+        assert session.scalar(select(func.count()).select_from(RepairRateSet)) == 0
+
+
+def test_an_item_with_a_no_break_space_still_loads(api: Api) -> None:
+    """NFKC turns the no-break space into a space: that is not a sensitive value."""
+    assert _load(api, {"front\u00a0bumper": "4500.00"}).status_code == 201
 
 
 def test_plain_rate_items_still_load(api: Api) -> None:
