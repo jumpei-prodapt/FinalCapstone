@@ -54,4 +54,7 @@ The table below is generated (`make adr-index`).
 | [ADR-047](ADR-047-image-redaction.md) | Photos are redacted before the damage stage; a failing or unsure detector, or no plate found, holds the run | high | human | accepted |
 | [ADR-048](ADR-048-face-blur-test-data.md) | Face blurring is tested through a scripted detector; the real face detector's miss rate waits for a labelled set | high | human | accepted |
 | [ADR-049](ADR-049-fraud-signals.md) | Fraud checks give candidates with reasons, never verdicts; an investigator opens the case that holds payment | high | human | accepted |
+| [ADR-055](ADR-055-opencv-for-image-redaction.md) | OpenCV 4.14 (opencv-python-headless, Apache-2.0) is the image library for plate and face detection, pinned below 5 | high | human | accepted |
+| [ADR-056](ADR-056-default-plate-and-face-detectors.md) | The default plate detector looks for bright plate-shaped regions holding dark text; the default face detector is OpenCV's frontal and profile Haar cascades | high | human | accepted |
+| [ADR-057](ADR-057-blur-method.md) | Each found box is padded and Gaussian-blurred with a radius that grows with the box; the photo is re-encoded as a new JPEG with no metadata | high | human | accepted |
 <!-- adr-index:end -->
