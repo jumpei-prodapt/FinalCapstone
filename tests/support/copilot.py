@@ -94,18 +94,34 @@ def sign_in_others(api: Api, db: Database) -> None:
             api.tokens[key] = users.create_user(db, username, role)
 
 
+def link_party(api: Api, claim_id: str, user: str) -> None:
+    """POST /claims/{id}/parties by intake: tie the `garage` or `claimant` test user to the
+    claim as that relation (ADR-071)."""
+    response = api.call(
+        "intake",
+        "POST",
+        f"/claims/{claim_id}/parties",
+        json={"username": OTHERS[user][0], "relation": user},
+    )
+    assert response.status_code in (200, 201), (
+        f"POST /claims/{{id}}/parties ({user}) -> {response.status_code} (ADR-071)"
+    )
+
+
 def actor(user: str) -> str:
     """The username an audit row carries for a test's user key."""
     return OTHERS[user][0] if user in OTHERS else user
 
 
-def denied(db: Database, action: str, user: str, claim_id: str | None = None) -> bool:
-    """An audit row says `user` was refused `action` for their role (on `claim_id` when
-    given)."""
+def denied(
+    db: Database, action: str, user: str, claim_id: str | None = None, reason: str = "role"
+) -> bool:
+    """An audit row says `user` was refused `action` with `reason` (their role unless
+    given; on `claim_id` when given)."""
     from app import audit
 
     return any(
-        (e.action, e.actor, e.outcome, e.reason) == (action, actor(user), "denied", "role")
+        (e.action, e.actor, e.outcome, e.reason) == (action, actor(user), "denied", reason)
         and (claim_id is None or e.claim_id == claim_id)
         for e in audit.events(db)
     )
@@ -242,8 +258,8 @@ def injury_report_pdf() -> bytes:
 
 def upload_injury_report(api: Api, claim_id: str, content: bytes | None = None) -> dict[str, Any]:
     """POST /intake/documents with `document_kind=medical_report` declared by intake staff
-    (ADR-076, option A). The document must be stored, attached and kept as an injury
-    document."""
+    (ADR-072, ADR-076). The document must be stored, attached and shown as kind
+    `medical_report` (the declared kind replaces the intake kind `document`)."""
     response = api.client.post(
         "/intake/documents",
         data={"kind": "document", "claim_id": claim_id, "document_kind": "medical_report"},
@@ -256,13 +272,12 @@ def upload_injury_report(api: Api, claim_id: str, content: bytes | None = None) 
     api.responses.append((f"POST /intake/documents -> {response.status_code}", response.text))
     assert response.status_code == 201, (
         f"injury report upload -> {response.status_code} (intake must accept the "
-        "document_kind form field, ADR-076)"
+        "document_kind form field, ADR-072)"
     )
     stored: dict[str, Any] = response.json()
     assert stored["link"] == "attached", stored["link"]
-    assert stored["kind"] == "document", "the intake kind stays as sent"
-    assert stored.get("document_kind") == "medical_report", (
-        f"the declared document_kind is kept (ADR-076): {stored.get('document_kind')!r}"
+    assert stored["kind"] == "medical_report", (
+        f"the declared kind replaces the intake kind (ADR-072): {stored['kind']!r}"
     )
     return stored
 

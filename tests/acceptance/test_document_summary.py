@@ -1,10 +1,12 @@
 """Q4 (PLAN.md section 8): a page-cited summary of a 30-page injury file that only the injury
 handler can get, with the pages that could not be read listed, never filled in (ADR-076).
 
-- `POST /documents/{id}/summary`. For a `medical_report` (declared at upload), only the
-  injury handler; anyone else gets 403 `role`, an audit row `document.summary`, and no
-  summary text, and nothing reaches the model. Other documents: the analysis roles and
-  the injury handler.
+- `POST /documents/{id}/summary`. For a `medical_report` (declared at upload, ADR-072),
+  only the injury handler. The analysis roles get 403 `medical_restricted` (as on
+  `GET /documents/{id}`, ADR-072), every other role 403 `role` before the document is
+  read; each refusal has an audit row `document.summary` with that reason, no summary
+  text, and nothing reaches the model. Other documents: the analysis roles and the
+  injury handler.
 - A page is read when intake read it (`ocr_status` done, or not_required for an email or
   a transcript) and kept its tokenised text. Only read pages are sent, each as its own
   third_party_data block with source `document <id> page <n>`, in one model call for a
@@ -12,8 +14,9 @@ handler can get, with the pages that could not be read listed, never filled in (
 - The system lists unread pages. A point with no page, or citing a page that is unread or
   not in the document, is dropped and counted.
 - A medical report's text goes to the injury handler only, on every route: the document
-  route answers 403 to anyone else, it is never chunked or embedded (so no search or
-  copilot document_search finds it, for any role) and extraction never reads it.
+  route answers 403 `medical_restricted` to other staff (ADR-072), it is never chunked or
+  embedded (so no search or copilot document_search finds it, for any role) and
+  extraction never reads it.
 
 The injury file is built by tests/support/copilot.py: 30 pages, pages 7, 8 and 19 blank
 (intake cannot read them), page 3 the claimant's letter with every canary value.
@@ -47,17 +50,11 @@ from tests.support.llm import FakeEmbedder, FakeLLM
 
 SCANNER = LeakScanner.from_file()
 READ_PAGES = [n for n in range(1, INJURY_PAGES + 1) if n not in UNREAD_PAGES]
-NOT_THE_INJURY_HANDLER = (
-    "adj_a",
-    "senior",
-    "manager",
-    "intake",
-    "investigator",
-    "committee",
-    "garage",
-    "claimant",
-    "settlement",
-)
+# Roles that may summarise other documents, refused a medical report as such (ADR-072).
+MEDICAL_RESTRICTED_STAFF = ("adj_a", "senior", "manager")
+# Roles that may summarise nothing: refused by role before the document is read.
+NO_SUMMARY_ROLE = ("intake", "investigator", "committee", "garage", "claimant", "settlement")
+MEDICAL_RESTRICTED = {"detail": "medical_restricted"}
 
 
 def _injury_file(api: Api, db: Database) -> tuple[str, str]:
@@ -118,7 +115,14 @@ def test_no_one_but_the_injury_handler_gets_an_injury_summary(
     fake_llm.respond("summary", summary_reply(("Clinic visits are filed.", [2])))
     first = len(api.responses)
 
-    for user in NOT_THE_INJURY_HANDLER:
+    for user in MEDICAL_RESTRICTED_STAFF:
+        response = summarise(api, document_id, user)
+        assert response.status_code == 403, f"summary as {user} -> {response.status_code}"
+        assert response.json() == MEDICAL_RESTRICTED, "the same refusal as GET /documents"
+        assert denied(db, "document.summary", user, reason="medical_restricted"), (
+            f"{user}'s request is audited as medical_restricted"
+        )
+    for user in NO_SUMMARY_ROLE:
         response = summarise(api, document_id, user)
         assert response.status_code == 403, f"summary as {user} -> {response.status_code}"
         assert response.json() == {"detail": "role"}
@@ -177,7 +181,10 @@ def test_a_medical_report_is_not_readable_through_any_other_route(
     for user in ("adj_a", "senior", "manager", "investigator", "intake"):
         shown = api.call(user, "GET", f"/documents/{document_id}")
         assert shown.status_code == 403, f"GET /documents/{{id}} as {user} -> {shown.status_code}"
-        assert denied(db, "document.view", user), f"{user}'s read is audited"
+        assert shown.json() == MEDICAL_RESTRICTED, "ADR-072's refusal"
+        assert denied(db, "document.view", user, reason="medical_restricted"), (
+            f"{user}'s read is audited as medical_restricted"
+        )
     listed = api.call("adj_a", "GET", f"/claims/{claim_id}/documents")
     assert listed.status_code == 200
     assert document_id in listed.text, "the report is listed (metadata), its text is not"
