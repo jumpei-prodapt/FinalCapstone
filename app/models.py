@@ -26,8 +26,11 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    event,
 )
 from sqlalchemy import Enum as SAEnum
+from sqlalchemy import text as sql_text
+from sqlalchemy.engine import Connection
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.domain import (
@@ -42,6 +45,7 @@ from app.domain import (
     ReviewStatus,
     SourceFormat,
 )
+from app.vectors import EMBEDDING_DIMENSIONS, Embedding
 
 
 def utcnow() -> datetime:
@@ -69,6 +73,13 @@ def _db_enum(enum_cls: type[StrEnum], name: str) -> SAEnum:
 
 class Base(DeclarativeBase):
     pass
+
+
+@event.listens_for(Base.metadata, "before_create")
+def _vector_extension(_target: object, connection: Connection, **_kw: object) -> None:
+    """pgvector must exist before a vector column can be created (ADR-004)."""
+    if connection.dialect.name == "postgresql":
+        connection.execute(sql_text("CREATE EXTENSION IF NOT EXISTS vector"))
 
 
 class User(Base):
@@ -529,6 +540,9 @@ class CoverageResult(Base):
     clause_id: Mapped[int] = mapped_column(Integer)
     evidence_document_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     evidence_page: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # The model's short reason, after the gateway's reply check; null when it said the
+    # claim is rejected or the like (ADR-034), or gave none. Never a decision on the claim.
+    rationale: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class CoverageMissingDocument(Base):
@@ -540,6 +554,41 @@ class CoverageMissingDocument(Base):
     document_kind: Mapped[DocumentKind] = mapped_column(
         _db_enum(DocumentKind, "document_kind"), primary_key=True
     )
+
+
+class DocumentChunk(Base):
+    """A piece of one page's tokenised text and its embedding (ADR-004, ADR-034). Only
+    tokenised text is chunked, and it is embedded through the gateway's checks. The vector
+    is pgvector `vector(384)` on PostgreSQL and packed float32 bytes on SQLite."""
+
+    __tablename__ = "document_chunks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["document_id", "claim_id"],
+            ["documents.document_id", "documents.claim_id"],
+            name="fk_chunk_document_same_claim",
+        ),
+        ForeignKeyConstraint(
+            ["document_id", "page_no"],
+            ["document_pages.document_id", "document_pages.page_no"],
+            name="fk_chunk_page",
+        ),
+        UniqueConstraint(
+            "document_id", "page_no", "chunk_no", "model_version", name="uq_chunk_position"
+        ),
+        Index("ix_chunks_claim", "claim_id"),
+        CheckConstraint("chunk_no >= 1", name="ck_chunk_no"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    document_id: Mapped[str] = mapped_column(String(36))
+    page_no: Mapped[int] = mapped_column(Integer)
+    chunk_no: Mapped[int] = mapped_column(Integer)
+    text_tokenised: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Embedding(EMBEDDING_DIMENSIONS))
+    model_version: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 # --- Evaluation only (ADR-024) ---

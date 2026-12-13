@@ -6,8 +6,9 @@
 
 Tokenisation (app/privacy/free_text) replaces values; this only looks. It runs the same
 recognisers and the same loose self-check shapes over the text, with every issued token
-(`tok_<class>_<body>`, a known class prefix) blanked out, so a token is allowed and anything
-that still looks like a value is reported. The result names data classes and shape names,
+(`tok_<class>_<body>`, a known class prefix) and the system's own record ids (canonical
+UUID v4, ADR-042) blanked out, so a token or a document id is allowed and anything that
+still looks like a value is reported. The result names data classes and shape names,
 never the text, so it is safe to log or raise.
 
 The text is checked as a reader would see it: Unicode NFKC, with invisible format and
@@ -137,17 +138,40 @@ def without_tokens(text: str) -> str:
     return "".join(chars)
 
 
+# The system's own record ids (documents, payments, assessments): lower-case canonical
+# UUID version 4. A document id is what the model cites as evidence, and the reference
+# shape above reads every UUID as a policy number, so they are blanked like tokens
+# (ADR-042, owner-approved). Intake still tokenises UUID-like text inside documents, so a
+# clear one reaches a prompt only from our own code or the model's reply (W40).
+SYSTEM_ID = re.compile(
+    r"(?<![\w\-])[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\w\-])"
+)
+
+
+def without_system_ids(view: str, original: str) -> str:
+    """The checked view with every system id replaced by spaces (positions kept). An id
+    counts only when the original text holds it exactly so, beside no letter or digit of
+    any script: an id that appears only once the text is normalised (full-width digits,
+    say) stays in view and is checked like any other text."""
+    written = {match.group() for match in SYSTEM_ID.finditer(original)}
+    return SYSTEM_ID.sub(
+        lambda match: " " * len(match.group()) if match.group() in written else match.group(),
+        view,
+    )
+
+
 _WORD = re.compile(r"[A-Za-z]+")
 
 
 def _checked_view(text: str) -> str | None:
-    """The visible text with tokens blanked, or None when it is over the size limit."""
+    """The visible text with tokens and system ids blanked, or None when it is over the
+    size limit."""
     if len(text) > MAX_TEXT_CHARS:
         return None
     view = visible_text(text)
     if len(view) > MAX_TEXT_CHARS:
         return None
-    return without_tokens(view)
+    return without_system_ids(without_tokens(view), text)
 
 
 def _findings_in(blanked: str, text: str) -> list[str]:
