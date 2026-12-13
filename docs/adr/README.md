@@ -66,4 +66,8 @@ The table below is generated (`make adr-index`).
 | [ADR-063](ADR-063-payout-above-reserve.md) | A payout proposed above the claim's reserve needs a reason code and shows its difference from the estimate and from the reserve | high | human | accepted |
 | [ADR-065](ADR-065-claim-reserve-when-not-computed.md) | A recalculation that cannot compute the reserve keeps the claim's last reserve, and a payout refused for want of a reason code is audited | high | human | accepted |
 | [ADR-066](ADR-066-stage-read-point.md) | Each stage keeps up to which audit row it read the claim; staleness compares later input rows with that point | low | ai (not yet reviewed) | accepted |
+| [ADR-070](ADR-070-payee-change-workflow.md) | A payee change is requested, verified out of band by someone else, and approved by a third person; nothing on the claim is paid while it is open | high | human | accepted |
+| [ADR-071](ADR-071-claim-parties-record-access.md) | Claimants and garages see only claims staff linked them to, through narrow read-only views; any other id is refused the same way and audited | high | human | accepted |
+| [ADR-072](ADR-072-medical-documents-restricted.md) | A medical report is declared at upload; only the injury handler reads its text, and a garage never sees it, with a refusal that names the proper channel | high | human | accepted |
+| [ADR-073](ADR-073-unmask-unblur-entitlement.md) | Clear bank details and original photos go only to the claims manager, or to the investigator on a claim with an open case, through an audited action with a purpose code | high | human | accepted |
 <!-- adr-index:end -->
