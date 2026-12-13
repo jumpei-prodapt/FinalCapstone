@@ -5,7 +5,7 @@ importance: high
 criteria: [red_line_control, spec_change, presented_claim]
 decided_by: human
 status: accepted
-approved_in: Owner in chat in the S7 spec-copilot-traces session on 2026-12-13, choosing "Injury handler only (Recommended)", "Declared at upload (Recommended)" and "Add the id (Recommended)" from the options as written in this ADR; after the multi-review, in the same session, "Every route (Recommended)" for medical-report text, "Still list proposals (Recommended)" for held answers, and "Re-check user per tool", "One proposal per run" and "Fixed unknown-tool name" for the copilot
+approved_in: Owner in chat in the S7 spec-copilot-traces session on 2026-12-13, choosing "Injury handler only (Recommended)", "Declared at upload (Recommended)" and "Add the id (Recommended)" from the options as written in this ADR; after the multi-review, in the same session, "Every route (Recommended)" for medical-report text, "Still list proposals (Recommended)" for held answers, and "Re-check user per tool", "One proposal per run" and "Fixed unknown-tool name" for the copilot; after PR #25 merged ADR-072, in the same session, "Defer to ADR-072 (Recommended)" (ADR-072 governs the upload's `kind` and the refusal on `GET /documents/{id}`) and "medical_restricted (Recommended)" for the summary route's refusal to analysis roles
 date: 2026-12-13
 sources:
   - "PLAN.md section 8 Q4 (CL-29915, a 30-page injury file: a summary with page citations only the injury handler sees; unread pages and unknowns stated; failure: a general adjuster gets the same summary, or unread pages are filled in)"
@@ -13,6 +13,7 @@ sources:
   - "app/intake/readers.py (a PDF page with no text layer and no image is FAILED)"
   - "app/domain.py DocumentKind.MEDICAL_REPORT, Role.INJURY_HANDLER"
   - "app/llm/gateway.py PURPOSES (summary is already a purpose)"
+  - "docs/adr/ADR-072-medical-documents-restricted.md (declaring a medical report, its kind, and the medical_restricted refusal)"
 revisit_when: Another document kind needs its own audience, or OCR confidence per page is recorded (W40)
 ---
 
@@ -48,20 +49,26 @@ Requirement id: add `SUMMARY-INJURY-PAGE-CITATIONS` to the functional gate
 
 Accepted: 1, A, and the id. The contract the tests pin:
 
-- `POST /intake/documents` takes an optional `document_kind` form field (a
-  `DocumentKind` value). The upload response keeps `kind` as the intake kind sent
-  (`document`, `email`, ...) and adds `document_kind`. The declared kind is part of the
-  idempotency request, so the same file resent under another kind is a conflict, never a
-  silent change of who may read it.
+- Declaring a medical report is ADR-072's: `POST /intake/documents` with `kind=document`
+  and the form field `document_kind=medical_report`; the upload response, lists and the
+  document view show `kind: medical_report` (the declared kind replaces the intake kind
+  `document`); the declared kind is part of the idempotency request. (This ADR first
+  kept `kind: document` and added a `document_kind` field; amended to follow ADR-072,
+  owner, 2026-12-13.)
 - `POST /documents/{document_id}/summary`. For a `medical_report`, only
-  `injury_handler`; anyone else gets 403 `role`, an audit row `document.summary`
-  reason `role`, and no summary text. For other kinds, the analysis roles and the
-  injury handler.
+  `injury_handler`. The analysis roles (adjuster, senior adjuster, claims manager) get
+  403 `{"detail": "medical_restricted"}`, the same refusal as `GET /documents/{id}`
+  (ADR-072), audit row `document.summary` reason `medical_restricted`. Every other role
+  (and every party, ADR-071) gets 403 `role` before the document is read, audit row
+  `document.summary` reason `role`. No summary text either way. For other kinds, the
+  analysis roles and the injury handler.
 - A medical report's text goes to the injury handler only, on every route (owner, after
-  the multi-review): `GET /documents/{id}` answers 403 `role` to anyone else with an
-  audit row `document.view`; the claim's document list still shows it without text; it is
-  never chunked or embedded, so no search and no copilot `document_search` finds it, for
-  any role; extraction never reads it.
+  the multi-review; ADR-072): `GET /documents/{id}` answers other staff 403
+  `medical_restricted` with an audit row `document.view` (ADR-072); the claim's document
+  list still shows it without text; it is never chunked or embedded, so no search and no
+  copilot `document_search` finds it, for any role; extraction never reads it. Parties
+  are refused the summary, copilot and search routes with 403 `role` (ADR-071;
+  `tests/access_negative/test_copilot_parties.py`).
 - A page is read when intake read it (`ocr_status` `done`, or `not_required` for an email
   or a transcript) and kept its tokenised text. Only read pages are sent, each as its own
   `third_party_data` block with source `document <id> page <n>`, tokenised (red line 1).
