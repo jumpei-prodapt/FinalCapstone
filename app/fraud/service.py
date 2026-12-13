@@ -344,6 +344,9 @@ def run_check(db: Database, tokenizer: Tokenizer, claim_id: str, user: User) -> 
     _authorise(db, user, CHECK_ROLES, "fraud.check", claim_id)
     with db.session() as session:
         lock_claim(session, claim_id)
+        # Uploads do not take the claim lock: read the audit head before the inputs, so a
+        # document committed during the run counts as unseen (ADR-066).
+        read_seq = audit.head_seq(session)
         rate_set_id, rates = _current_rates(session, tokenizer)
         estimate_id, found = _signals(session, claim_id, rates)
         check_id = str(uuid.uuid4())
@@ -354,6 +357,7 @@ def run_check(db: Database, tokenizer: Tokenizer, claim_id: str, user: User) -> 
                 rate_set_id=rate_set_id,
                 estimate_id=estimate_id,
                 run_by=user.username,
+                read_seq=read_seq,
             )
         )
         session.flush()

@@ -10,16 +10,17 @@ market rates (ADR-051), and nothing is stored.
 
 from __future__ import annotations
 
+import re
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import audit, idempotency
 from app.db import Database
 from app.domain import REFERENCE_LOAD_ROLES, Role
-from app.errors import Conflict, Forbidden
+from app.errors import Conflict, DomainError, Forbidden
 from app.fraud.rules import item_key
 from app.fraud.service import SensitiveReferenceData
 from app.models import (
@@ -39,6 +40,15 @@ from app.recommendation_schemas import (
     PolicyScheduleIn,
     PolicyScheduleOut,
 )
+
+# A catalogue version, once the recognisers have passed it: a lower-case code, as the market
+# rates' versions. The schema is wider on purpose, so that a personal value typed into it is
+# refused as such (422 sensitive_value_in_reference_data), not as a bad pattern.
+MATERIALS_VERSION_CODE = re.compile(r"^[a-z0-9][a-z0-9.\-]{0,31}$")
+
+
+class InvalidReferenceVersion(DomainError):
+    status_code = 422
 
 
 def _authorise(db: Database, user: User, action: str) -> None:
@@ -68,7 +78,15 @@ def load_schedule(
     try:
         out, status = _store_schedule(db, tokenizer, body, user)
     except IntegrityError:
-        # The same policy loaded at the same moment by another request: load over it.
+        # Only the first schedule of a policy loaded twice at once can clash (the unique
+        # policy token): load over it. Any other constraint error is real.
+        with db.session() as session:
+            token = tokenizer.token_for("policy.number", body.policy_number)
+            exists = session.scalar(
+                select(PolicySchedule.id).where(PolicySchedule.policy_number == token)
+            )
+        if exists is None:
+            raise
         out, status = _store_schedule(db, tokenizer, body, user)
     log_event("policy_schedule.loaded", actor=user.username, status=status)
     return out
@@ -85,12 +103,20 @@ def _store_schedule(
             "policy_schedule",
         )
         policy_token = tokenizer.tokenise(session, "policy.number", body.policy_number)
+        # The first write takes the lock (row lock on PostgreSQL, write lock on SQLite), so
+        # two loads of one policy replace it one after the other, never field by field.
+        session.execute(
+            update(PolicySchedule)
+            .where(PolicySchedule.policy_number == policy_token)
+            .values(loaded_by=PolicySchedule.loaded_by)
+            .execution_options(synchronize_session=False)
+        )
         values = {
             "product_code": body.product_code,
             "wording_version": body.wording_version,
             "period_from": body.period_from,
             "period_to": body.period_to,
-            "add_ons": ",".join(body.add_ons),
+            "add_ons": ",".join(sorted(body.add_ons)),
             "idv_paise": rupees_to_paise(body.idv),
             "vehicle_first_registered": body.vehicle_first_registered,
         }
@@ -148,10 +174,13 @@ def load_materials(
     content again is a replay (200); with other content, 409 materials_version_exists."""
     _authorise(db, user, "part_materials.load")
     materials = {item_key(name): material.value for name, material in body.materials.items()}
+    names = list(body.materials)  # as sent: case folding would hide a name from the check
     content_mac = tokenizer.mac(idempotency.canonical(sorted(materials.items())))
     try:
         with db.session() as session:
-            _refuse_sensitive(session, tokenizer, [body.version, *materials], "part_materials")
+            _refuse_sensitive(session, tokenizer, [body.version, *names], "part_materials")
+            if not MATERIALS_VERSION_CODE.fullmatch(body.version):
+                raise InvalidReferenceVersion("materials_version_invalid")
             created = _store_materials(session, body.version, content_mac, materials, user)
     except IntegrityError:
         with db.session() as session:

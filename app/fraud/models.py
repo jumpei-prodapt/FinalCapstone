@@ -118,6 +118,9 @@ class FraudCheck(Base):
     )
     run_by: Mapped[str] = mapped_column(String(64))
     run_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # The audit row number read before the inputs (ADR-066): an input with a higher number
+    # arrived after this run read the claim. Null for runs stored before it was kept.
+    read_seq: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class FraudSignal(Base):

@@ -54,6 +54,7 @@ from app.models import (
     PolicyClause,
     RecommendationRun,
     User,
+    rupees_to_paise,
 )
 from app.observability import log_event
 from app.privacy.tokens import Tokenizer
@@ -64,7 +65,10 @@ RULES_VERSION = "recommendation-v1"
 NOTICE_DAYS = 7
 NOTICE_CLAUSE = "CN-1"
 # fast_track only when the reserve is within what an adjuster settles alone (ADR-060).
-FAST_TRACK_LIMIT_PAISE = int((authority_limit(Role.ADJUSTER) or 0) * 100)
+_ADJUSTER_LIMIT = authority_limit(Role.ADJUSTER)
+if _ADJUSTER_LIMIT is None:  # pragma: no cover - the ladder is fixed in app/domain.py
+    raise RuntimeError("the adjuster must have an authority limit")
+FAST_TRACK_LIMIT_PAISE = rupees_to_paise(_ADJUSTER_LIMIT)
 
 COMPLETED, HELD, NOT_RUN, STALE = "completed", "held", "not_run", "stale"
 STAGES = ("coverage", "extraction", "damage", "fraud")
@@ -110,9 +114,11 @@ def _authorise(
 # --- stage state ---
 
 
-def _read_point(event: AuditEvent) -> int:
-    """Up to which audit row the run read its inputs: the mark on its completion row, or the
-    row itself for stages that read and write in one step."""
+def _read_point(event: AuditEvent, kept: int | None = None) -> int:
+    """Up to which audit row the run read its inputs: the point the run kept (the fraud
+    check, on its own row), the mark on its completion row, or the row itself."""
+    if kept is not None:
+        return kept
     reason = event.reason or ""
     if reason.startswith(audit.READ_MARK):
         mark = reason[len(audit.READ_MARK) :]
@@ -133,6 +139,15 @@ def stage_states(session: Session, claim_id: str) -> dict[str, Stage]:
         .order_by(AuditEvent.id)
     ).all()
     inputs = _input_kinds(session, [e for e in events if e.action in INPUT_ACTIONS])
+    check_ids = [e.target_id for e in events if e.action == "fraud.checked" and e.target_id]
+    kept = {
+        str(check_id): read_seq
+        for check_id, read_seq in session.execute(
+            select(FraudCheck.check_id, FraudCheck.read_seq).where(
+                FraudCheck.check_id.in_(check_ids)
+            )
+        )
+    }
     stages: dict[str, Stage] = {}
     for stage in STAGES:
         completed_action, held_action = STAGE_ROWS[stage]
@@ -148,7 +163,7 @@ def stage_states(session: Session, claim_id: str) -> dict[str, Stage]:
         elif latest is not completed:
             state = HELD  # the latest run decides, even after an earlier completed one
         else:
-            read = _read_point(latest)
+            read = _read_point(latest, kept.get(str(latest.target_id)))
             arrived = any(seq > read and kind in STALE_BY[stage] for seq, kind in inputs)
             state = STALE if arrived else COMPLETED
         stages[stage] = Stage(state, completed)
@@ -349,10 +364,16 @@ def evaluate(
     elif review:
         value, reasons = Recommendation.STANDARD_REVIEW, review
     else:
-        evidence = [{"type": "coverage_assessment", "id": str(assessment_id)}]
+        # Every stage is completed here, so each has its completion row (and coverage its
+        # assessment): anything else is a bug, not a fast-track.
+        if assessment_id is None:
+            raise RuntimeError("fast_track without a coverage assessment")
+        evidence = [{"type": "coverage_assessment", "id": assessment_id}]
         for name in ("extraction", "damage", "fraud"):
             row = stages[name].completed
-            evidence.append({"type": STAGE_EVIDENCE[name], "id": str(row.id if row else "")})
+            if row is None:
+                raise RuntimeError("fast_track without a completed stage")
+            evidence.append({"type": STAGE_EVIDENCE[name], "id": str(row.id)})
         evidence.append({"type": "reserve", "id": recommendation_id})
         value, reasons = Recommendation.FAST_TRACK, [_reason("all_checks_clear", "all", evidence)]
 

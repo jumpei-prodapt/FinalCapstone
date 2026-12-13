@@ -244,8 +244,8 @@ class PaymentOut(BaseModel):
     requested_by: str
     policy_clause: str
     exceeds_estimate_by: str
-    # ADR-063: the reserve fixed on the payment when proposed, how far the amount is above
-    # it, and the code given (all null when the claim had no reserve then).
+    # ADR-063: the reserve fixed on the payment when proposed and how far the amount is
+    # above it (both null when the claim had no reserve then), and the code if one was given.
     reserve: str | None
     exceeds_reserve_by: str | None
     excess_reason_code: str | None

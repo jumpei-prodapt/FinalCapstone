@@ -63,6 +63,8 @@ def install(app: FastAPI, current_user: Callable[..., User]) -> None:
         tokenizer: TokenizerDep,
         user: UserDep,
     ) -> PartMaterialsOut:
+        """A catalogue version: 201 new, 200 the same version and content again, 409
+        materials_version_exists for the same version with other content."""
         result = reference_data.load_materials(db, tokenizer, body, user)
         if not result.created:
             response.status_code = 200
@@ -78,4 +80,5 @@ def install(app: FastAPI, current_user: Callable[..., User]) -> None:
 
     @app.get("/claims/{claim_id}/recommendation", response_model=RecommendationOut)
     def get_recommendation(claim_id: ClaimId, db: DbDep, user: UserDep) -> RecommendationOut:
+        """The latest stored result; 404 recommendation_not_found before the first."""
         return recommendation.latest(db, claim_id, user)

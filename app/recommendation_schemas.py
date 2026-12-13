@@ -154,7 +154,7 @@ class ReserveOut(BaseModel):
     estimate_total: str
     schedule_id: str
     wording: WordingRefOut
-    materials_version: str | None
+    materials_set_id: str | None
     zero_depreciation: bool
     steps: list[ReserveStepOut]
     lines: list[ReserveLineOut]

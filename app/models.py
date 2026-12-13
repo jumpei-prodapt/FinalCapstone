@@ -625,7 +625,7 @@ class PolicySchedule(Base):
     wording_version: Mapped[str] = mapped_column(String(32))
     period_from: Mapped[date] = mapped_column(Date)
     period_to: Mapped[date] = mapped_column(Date)
-    add_ons: Mapped[str] = mapped_column(String(400))  # clause codes, comma separated
+    add_ons: Mapped[str] = mapped_column(Text)  # clause codes, sorted, comma separated
     idv_paise: Mapped[int] = mapped_column(BigInteger)
     vehicle_first_registered: Mapped[date | None] = mapped_column(Date, nullable=True)
     loaded_by: Mapped[str] = mapped_column(String(64))

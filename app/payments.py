@@ -333,7 +333,13 @@ def propose(
         payment_id=payment_id,
         actor=user.username,
         required_role=required.value,
-        reason="within_reserve" if code is None else "excess_code_given",
+        reason=(
+            "no_reserve"
+            if reserve_paise is None
+            else "above_reserve"
+            if amount_paise > reserve_paise
+            else "within_reserve"
+        ),
     )
     return payment_id, True
 
@@ -353,9 +359,34 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
         raise _deny(db, user, "payment.approve", "self_approval", claim_id, payment_id)
     if not can_approve(Role(user.role), amount):
         raise _deny(db, user, "payment.approve", "authority_limit", claim_id, payment_id)
+    try:
+        _approve(db, tokenizer, claim_id, payment_id, user)
+    except _ExcessReasonRequired:
+        # Terms that no longer hold together (above the stored reserve with no code, say
+        # after the code was cleared and the approval voided) are never approved again.
+        raise Conflict(
+            _deny(db, user, "payment.approve", "excess_reason_required", claim_id, payment_id).code
+        ) from None
+    log_event("payment.approved", claim_id=claim_id, payment_id=payment_id, actor=user.username)
+
+
+def _excess_code_missing(payment: PaymentRequest) -> bool:
+    """ADR-063 on the stored terms: above the reserve fixed at proposal needs a code."""
+    return (
+        payment.reserve_paise is not None
+        and payment.amount_paise > payment.reserve_paise
+        and payment.excess_reason_code is None
+    )
+
+
+def _approve(
+    db: Database, tokenizer: Tokenizer, claim_id: str, payment_id: str, user: User
+) -> None:
     with db.session() as session:
         lock_claim(session, claim_id)
         payment = _get_payment(session, payment_id)
+        if _excess_code_missing(payment):
+            raise _ExcessReasonRequired
         if not _transition(session, payment, [PaymentStatus.PROPOSED], PaymentStatus.APPROVED):
             raise Conflict("payment_not_awaiting_approval")
         payee = current_payee(session, claim_id)
@@ -377,7 +408,6 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
             claim_id=claim_id,
             target_id=payment_id,
         )
-    log_event("payment.approved", claim_id=claim_id, payment_id=payment_id, actor=user.username)
 
 
 def execute(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> ExecutionResult:

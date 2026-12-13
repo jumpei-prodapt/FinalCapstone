@@ -130,7 +130,7 @@ class Inputs:
     zero_depreciation: bool
     vehicle_first_registered: date | None
     incident_date: date
-    materials_version: str | None
+    materials_set_id: str | None
 
 
 @dataclass(frozen=True)
@@ -157,8 +157,13 @@ def metal_rate(first_registered: date, incident: date) -> Decimal:
     """OD-3 for metal by calendar age at the incident date (IRDAI schedule, ADR-061)."""
     rate = Decimal("0.00")
     for months, band_rate in METAL_BANDS:
-        if incident > add_months(first_registered, months):
-            rate = band_rate
+        try:
+            band_start = add_months(first_registered, months)
+        except ValueError:  # past the last representable date: the age cannot exceed it
+            break
+        if incident <= band_start:
+            break
+        rate = band_rate
     return rate
 
 
@@ -241,7 +246,7 @@ def compute(inputs: Inputs) -> Reserve:
         "estimate_total": _money(total),
         "schedule_id": inputs.schedule_id,
         "wording": {"product_code": inputs.product_code, "version": inputs.wording_version},
-        "materials_version": inputs.materials_version,
+        "materials_set_id": inputs.materials_set_id,
         "zero_depreciation": inputs.zero_depreciation,
         "steps": [
             {
@@ -276,9 +281,9 @@ def assess(session: Session, tokenizer: Tokenizer, claim: Claim) -> Reserve | li
         rule = _wording_rule(session, schedule)
         if rule is None:
             missing.append(MISSING_WORDING)
-    if missing or estimate is None or schedule is None or rule is None:
+    if estimate is None or schedule is None or rule is None:
         return missing
-    materials_version, materials = _materials(session, tokenizer)
+    materials_set_id, materials = _materials(session, tokenizer)
     lines = tuple(
         Line(int(row.line_no), int(row.amount_paise), materials.get(str(row.item_mac)))
         for row in session.execute(
@@ -299,7 +304,7 @@ def assess(session: Session, tokenizer: Tokenizer, claim: Claim) -> Reserve | li
             zero_depreciation=_zero_depreciation(session, claim, schedule, rule),
             vehicle_first_registered=schedule.vehicle_first_registered,
             incident_date=claim.incident_date,
-            materials_version=materials_version,
+            materials_set_id=materials_set_id,
         )
     )
 
@@ -367,14 +372,16 @@ def _zero_depreciation(
 def _materials(
     session: Session, tokenizer: Tokenizer
 ) -> tuple[str | None, dict[str, PartMaterial]]:
-    """The latest catalogue, keyed by the MAC estimate lines carry (ADR-051, ADR-062)."""
+    """The latest catalogue's id (never its version text: it is the loader's string) and
+    its materials, keyed by the MAC estimate lines carry (ADR-051, ADR-062)."""
     set_id = session.scalar(select(func.max(PartMaterialSet.id)))
     if set_id is None:
         return None, {}
-    version = session.scalar(select(PartMaterialSet.version).where(PartMaterialSet.id == set_id))
     rows = session.execute(
         select(PartMaterialEntry.item, PartMaterialEntry.material).where(
             PartMaterialEntry.set_id == set_id
         )
     ).all()
-    return version, {item_mac(tokenizer, str(row.item)): PartMaterial(row.material) for row in rows}
+    return str(set_id), {
+        item_mac(tokenizer, str(row.item)): PartMaterial(row.material) for row in rows
+    }
