@@ -75,4 +75,5 @@ The table below is generated (`make adr-index`).
 | [ADR-077](ADR-077-rejection-wording-in-generated-text.md) | Generated text that says the claim is rejected is withheld, never rewritten; the ai gate collects every NO-REJECT-GENERATED-TEXT test | high | human | accepted |
 | [ADR-078](ADR-078-investigation-notes.md) | Investigation notes are read only by investigators through their own route; they are never indexed, summarised, sent to a model or cited | high | human | accepted |
 | [ADR-079](ADR-079-tracing.md) | A minimal in-house tracer with allow-listed attributes and a pluggable exporter, not the OpenTelemetry SDK | high | human | accepted |
+| [ADR-080](ADR-080-log-fields-on-the-record.md) | A log record carries its allow-listed fields as attributes too, beside the fields mapping | low | ai (not yet reviewed) | accepted |
 <!-- adr-index:end -->
