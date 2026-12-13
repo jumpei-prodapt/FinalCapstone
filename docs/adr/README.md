@@ -51,4 +51,6 @@ The table below is generated (`make adr-index`).
 | [ADR-047](ADR-047-image-redaction.md) | Photos are redacted before the damage stage; a failing or unsure detector, or no plate found, holds the run | high | human | accepted |
 | [ADR-048](ADR-048-face-blur-test-data.md) | Face blurring is tested through a scripted detector; the real face detector's miss rate waits for a labelled set | high | human | accepted |
 | [ADR-049](ADR-049-fraud-signals.md) | Fraud checks give candidates with reasons, never verdicts; an investigator opens the case that holds payment | high | human | accepted |
+| [ADR-050](ADR-050-inflation-judged-on-collision-claims.md) | The inflated-estimate rule judges collision claims only, because the market rates are collision repair rates | high | human | accepted |
+| [ADR-051](ADR-051-fraud-check-storage-and-inputs.md) | Fraud checks read stored facts (latest estimate, intake's photo warnings, voided approvals) and keep every run with its signals | low | ai (not yet reviewed) | accepted |
 <!-- adr-index:end -->

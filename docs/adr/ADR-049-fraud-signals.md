@@ -59,6 +59,8 @@ Option 1 and the functional gate (owner, 2026-12-13). The contract:
     market rates of its items, and every item has a rate (an unpriced item means no
     judgement). `linked_claims`: other claims whose estimate from the same `garage_id` is
     also inflated. The same garage alone is never a signal.
+    Narrowed by ADR-050 (owner, 2026-12-13): only collision claims are judged, because
+    the market rates are collision repair rates.
   - `payee_change_before_settlement`: the payee was changed while a payment of the claim
     stood approved and not yet executed. `linked_claims`: none. A change before any
     approval is not a signal.
