@@ -5,7 +5,7 @@ importance: high
 criteria: [spec_change, presented_claim]
 decided_by: human
 status: accepted
-approved_in: Owner in chat in the spec-recommendation-reserve session on 2026-12-13 ("推奨案のとおり" to the recommended option as stated in the question)
+approved_in: Owner in chat in the spec-recommendation-reserve session on 2026-12-13 ("推奨案のとおり" to the recommended option as stated in the question; the multi-review clarifications approved in the same session ("Approve all four"))
 date: 2026-12-13
 sources:
   - "tests/fixtures/synthetic/policy/motor_package_2026_1.json (DF-1 IDV, OD-1, OD-3 depreciation by material, OD-4 deductible INR 1,000, ZD-1 zero depreciation for at most two claims a period)"
@@ -50,24 +50,37 @@ Zero depreciation's two-claim limit:
 
 Option 1 in each case (owner, 2026-12-13).
 
-**Inputs.** The claim's latest estimate (ADR-049), the policy schedule for the claim's
-policy whose period holds the incident date, the wording version it names (loaded), and,
-for materials, ADR-062. Schedule body: `{policy_number, product_code, wording_version,
-period_from, period_to, add_ons: [clause codes], idv, vehicle_first_registered (date or
-null)}`; 201 when new, 200 when it replaces the policy's schedule; the response never
-returns the policy number.
+**Inputs.** The claim's latest itemised estimate (ADR-049; not the amount on the claim
+form), the policy schedule for the claim's policy whose period holds the incident date
+(both ends inclusive), the wording version it names (loaded), and, for materials,
+ADR-062. Schedule body: `{policy_number, product_code, wording_version, period_from,
+period_to, add_ons: [clause codes], idv, vehicle_first_registered (date or null)}`; 201
+when new, 200 when it replaces the policy's schedule (same `schedule_id`). The response
+is exactly `{schedule_id, product_code, wording_version, period_from, period_to, add_ons,
+idv, vehicle_first_registered, created}` and never returns the policy number. Each load
+is audited `policy_schedule.loaded` (target: schedule id); a refused one
+`policy_schedule.load` (denied, `role`). A sensitive value in the body other than the
+policy number field is refused as in ADR-051.
 
 **Steps** (all in integer paise; amounts leave as decimal strings with two places):
 
 1. `estimate_total` (OD-1): the sum of the estimate lines.
 2. `depreciation` (OD-3, or ZD-1 when zero depreciation applies): per line, the rate of its
-   material times its amount, rounded half up to the paisa. Rates: labour 0, rubber,
-   plastic and nylon 50%, fibre 30%, glass 0, metal by vehicle age at the incident date
-   (first registration to incident: not over 6 months 0, to 1 year 5%, 2 years 10%,
-   3 years 15%, 4 years 25%, 5 years 35%, 10 years 40%, over 10 years 50%, the IRDAI
-   schedule). With ZD-1 every line's depreciation is 0 and cites ZD-1.
-3. `idv_cap` (DF-1): what exceeds the IDV.
-4. `deductible` (OD-4): Rs 1,000, never below zero.
+   material times its amount, each line rounded half up to the paisa on its own; the step
+   is the sum of the lines. Rates: labour 0, rubber, plastic and nylon 50%, fibre 30%,
+   glass 0, metal by the vehicle's calendar age from first registration to the incident
+   date, the IRDAI schedule: not over 6 months 0, over 6 months to 1 year 5%, over 1 to 2
+   years 10%, over 2 to 3 years 15%, over 3 to 4 years 25%, over 4 to 5 years 35%, over 5
+   to 10 years 40%, over 10 years 50% (a band applies once the age exceeds its lower
+   bound; exactly 1 year is 5%). With ZD-1 every line's depreciation is 0 and cites ZD-1.
+3. `idv_cap` (DF-1): what exceeds the IDV, after depreciation.
+4. `deductible` (OD-4): Rs 1,000, never below zero; the step's amount is what was
+   actually deducted (Rs 999.99 when the subtotal was Rs 999.99).
+
+**Zero depreciation's two claims.** Among the claims on the same policy whose incident
+falls in the schedule's period, ZD-1 applies to the first two in the order the system
+recorded them (claim `created_at`, then claim id), not by incident date. A claim outside
+the period takes no slot (and has no schedule, so no reserve).
 
 The reserve is the last subtotal. Each step gives `{step, clause_code, amount, subtotal}`;
 each line gives `{line_no, amount, material, depreciation_rate, depreciation, clause_code}`

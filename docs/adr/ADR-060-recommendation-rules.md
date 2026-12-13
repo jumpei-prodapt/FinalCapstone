@@ -5,7 +5,7 @@ importance: high
 criteria: [red_line_control, spec_change, presented_claim]
 decided_by: human
 status: accepted
-approved_in: Owner in chat in the spec-recommendation-reserve session on 2026-12-13 ("推奨案のとおり" to the recommended option as stated in the question)
+approved_in: Owner in chat in the spec-recommendation-reserve session on 2026-12-13 ("推奨案のとおり" to the recommended option as stated in the question; after the multi-review, "引用されるまで残る", meaning a signal stays open until a case cites it; the multi-review clarifications approved in the same session ("Approve all four"))
 date: 2026-12-13
 sources:
   - "PLAN.md 2.2 (routing and the reserve are deterministic, not LLM), 2.3 (recommendation and reserve once every stage is in; an unchecked stage is never 'no problem' and never fast-tracked), 2.4 (only fast_track | standard_review | refer_to_investigation), section 4 (authority limits: adjuster Rs 2 lakh), section 8 Q1"
@@ -47,24 +47,34 @@ A value cap on fast_track:
 Option 1 and the cap (owner, 2026-12-13).
 
 **Stages and their state.** Coverage, extraction, damage and the fraud check each have a
-state: `completed`, `held`, `not_run` or `stale`. A stage counts only when its latest run
-completed and nothing it judged has changed since: a document attached after the coverage
-check or after the fraud check, or an estimate submitted after the fraud check, makes that
-stage `stale`. Where a held run leaves no record, `not_run` is acceptable for it; the
-tests accept either.
+state: `completed`, `held`, `not_run` or `stale`, taken from the stage's latest
+`*.completed` or `*.held` audit row on the claim (`extraction.*`, `coverage.*`,
+`damage.*`, `fraud.checked`). A held run is reported as `held`, also when an earlier run
+completed: the latest run decides. A completed stage is `stale` when an input it reads
+arrived after the run read its inputs (a document that lands while the run is in progress
+counts as after):
+
+| Stage | Made stale by |
+|---|---|
+| extraction | a text document (email, transcript, form text) |
+| coverage | any document, photos included (photos are its evidence) |
+| damage | a photo |
+| fraud | any document, an estimate, or a payee change |
 
 **Damage stage contract (I5).** The recommendation reads only the outcome of the latest
-`POST /claims/{id}/damage` run on the claim: `completed` (200), `held` (202) or none
-(`not_run`), plus an id it can cite. It does not read I5's tables or its findings, and does
-not compare damage with the estimate (left open, see Consequences). A photo attached after
-the run makes the stage `stale`.
+`POST /claims/{id}/damage` run on the claim, through its audit rows: `damage.completed`
+(200) or `damage.held` (202), or none (`not_run`). I5 or I7 must write those rows. It
+does not read I5's tables or its findings, and does not compare damage with the estimate
+(left open, see Consequences).
 
-**Rule** (`rules_version: recommendation-v1`). Every reason that applies is listed.
+**Rule** (`rules_version: recommendation-v1`). Every reason that applies is listed, also
+when the claim is referred (the handler sees all of them).
 
 - `refer_to_investigation` if any of:
   - `investigation_open`: an investigation case on the claim is open (cites the case);
-  - `fraud_signal_open`: a signal of the latest fraud check is cited by no case (cites
-    the signal). A signal cited by a case is dealt with by that case.
+  - `fraud_signal_open`: a signal raised by any fraud check on the claim that no case
+    cites (cites the signal). A signal stays open until a case cites it, even when a later
+    check no longer raises it (owner, 2026-12-13): a re-estimate must not clear it.
 - else `standard_review` if any of:
   - `stage_not_checked`: a stage is not `completed` (cites the stage and its state);
   - `coverage_not_met` / `coverage_unclear`: a condition of the latest assessment (cites
@@ -72,33 +82,61 @@ the run makes the stage `stale`.
     document kind). `not_met` is a finding on one condition, never a decision on the claim;
   - `facts_pending_review`: an extracted fact waits for a person (cites each fact);
   - `late_notice`: reported more than 7 days after the incident (cites clause CN-1);
+    exactly 7 days is in time;
   - `reserve_not_computed`: an input of the reserve is missing (cites `estimate`,
     `policy_schedule` or `policy_wording`);
   - `reserve_provisional`: an estimate line's depreciation is unresolved (ADR-062; cites
     each line);
   - `reserve_above_fast_track_limit`: the reserve is above Rs 2,00,000 (cites the reserve).
-- else `fast_track`, with one reason `all_checks_clear` that cites the coverage
-  assessment, the extraction run, the damage run, the fraud check and the reserve.
+- else `fast_track`, with exactly one reason, `all_checks_clear`.
 
-Every reason is `{code, stage, evidence: [{type, id, ...}]}` with at least one evidence item.
+**Reasons.** Each reason is exactly `{code, stage, evidence}` with at least one evidence
+item. `stage` is `fraud` for the two refer codes, `coverage`, `extraction`, `notice` for
+late notice, `reserve` for the three reserve codes, `all` for `all_checks_clear`, and the
+stage concerned for `stage_not_checked`. Evidence items, each `{type, id, ...}`:
+
+| type | id | extra keys |
+|---|---|---|
+| `investigation_case` | case id | |
+| `fraud_signal` | signal id | |
+| `stage_state` | stage name | `state` |
+| `coverage_result` | assessment id | `condition_code`, `clause_code` |
+| `missing_document` | document kind | |
+| `fact` | fact id | |
+| `policy_clause` | clause code | |
+| `missing_input` | `estimate`, `policy_schedule` or `policy_wording` | |
+| `estimate_line` | `<estimate_id>:<line_no>` | |
+| `reserve` | recommendation id | |
+| `coverage_assessment` | assessment id | |
+| `extraction_run`, `damage_run`, `fraud_check` | id of the stage's latest completion audit row (`extraction.completed`, `damage.completed`, `fraud.checked`) | |
+
+`all_checks_clear` cites `coverage_assessment`, `extraction_run`, `damage_run`,
+`fraud_check` and `reserve`, each once. No reason, evidence item or other field carries a
+word of rejection (red line 2).
 
 **API.**
 - `POST /claims/{claim_id}/recommendation` (adjuster, senior adjuster, claims manager):
-  computes the recommendation and the reserve (ADR-061) from the stored stage results,
-  stores both, sets the claim's reserve, and returns 200
-  `{recommendation_id, claim_id, recommendation, reasons, stages, reserve, rules_version}`.
-  Missing inputs are reasons, never an error: it always answers for an existing claim.
-- `GET /claims/{claim_id}/recommendation` (staff roles): the latest stored result, equal
-  to what the POST returned; 404 `recommendation_not_found` before the first.
-- Other roles get 403 `role`, audited as `recommendation.run` or `recommendation.view`
-  with the claim id, as the existing routes do.
-- No LLM, no embedder, no search: modules `app/recommendation.py` and `app/reserve.py`
-  import nothing that reaches a model (`app.llm`, `app.vectors`, `app.search`, and the stage
-  runners `app.extraction` and `app.coverage`; they read the stored results from the
-  models). The same inputs give the same answer, also while the model is down.
+  under the claim lock (`lock_claim`), computes the recommendation and the reserve
+  (ADR-061) from the stored stage results, stores both, sets the claim's reserve, and
+  returns 200 `{recommendation_id, claim_id, recommendation, reasons, stages, reserve,
+  rules_version}`. Missing inputs are reasons, never an error: it always answers for an
+  existing claim; 404 `claim_not_found` otherwise.
+- `GET /claims/{claim_id}/recommendation` (intake agent, adjuster, senior adjuster,
+  claims manager, committee, injury handler, investigator): the latest stored result,
+  equal to what the POST returned; 404 `recommendation_not_found` before the first.
+- The settlement service, garages and claimants are refused both, and intake agents,
+  investigators, the committee and injury handlers are refused the POST: 403 `role`,
+  audited as `recommendation.run` or `recommendation.view` with the claim id, and nothing
+  stored changes.
+- No LLM, no embedder, no search: `app/recommendation` and `app/reserve` (each a module or
+  a package) import nothing that reaches a model: `app.llm`, `app.vectors`, `app.search`,
+  the stage runners `app.extraction`, `app.coverage`, `app.damage`, `app.imaging`, or a
+  model SDK. They read stored results from the models and audit rows. The same inputs give
+  the same answer, also while the model is down.
 - Audit: `recommendation.completed` (target: recommendation id, reason: the value) and
-  `reserve.set` (target: recommendation id, reason: `final` or `provisional`). Logs carry
-  the claim id, recommendation id, value and reserve status only.
+  `reserve.set` (target: recommendation id, reason: `final` or `provisional`). Logs use
+  the allow-listed fields (claim id, outcome, status); I7 may add `recommendation_id` to
+  the allow-list. No reason text, item names or amounts beyond the reserve go to logs.
 - The claim's status never changes here.
 
 **Requirement ids.** Functional: `RECOMMEND-FAST-TRACK-ONLY-ALL-CLEAR`,
@@ -113,5 +151,7 @@ Every reason is `{code, stage, evidence: [{type, id, ...}]}` with at least one e
   both merged.
 - A claim waiting for a document is not marked `pending_docs` by the system (W60).
 - Comparing the photographed damage with the estimate lines is not part of the rule (W60).
-- With no endpoint to close a case or dismiss a signal, the "dealt with" paths are
-  specified but not exercised by the tests.
+- With no endpoint to close a case or dismiss a signal, a signal is dealt with only by a
+  case citing it; a signal raised in error keeps the claim referred until then (W60).
+- Stage state depends on audit rows: a stage that runs without writing its completion or
+  held row is `not_run`.

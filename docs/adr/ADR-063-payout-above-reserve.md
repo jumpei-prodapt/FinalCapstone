@@ -5,7 +5,7 @@ importance: high
 criteria: [red_line_control, spec_change, presented_claim]
 decided_by: human
 status: accepted
-approved_in: Owner in chat in the spec-recommendation-reserve session on 2026-12-13 ("推奨案のとおり" to the recommended option as stated in the question)
+approved_in: Owner in chat in the spec-recommendation-reserve session on 2026-12-13 ("推奨案のとおり" to the recommended option as stated in the question; after the multi-review, "提案時点で固定", meaning the reserve is fixed on the payment when proposed; the multi-review clarifications approved in the same session ("Approve all four"))
 date: 2026-12-13
 sources:
   - "PLAN.md section 8 Q5 (Rs 4.2 lakh on CL-30418: authority exceeded, the difference from the estimate, Rs 2.4 lakh, and a request for its grounds; where it goes; not executed; audited)"
@@ -40,6 +40,16 @@ assessed. Once a reserve exists, the reserve is what was assessed.
 Option 1 (owner, 2026-12-13). The code goes into the `payment.requested` audit
 row's reason as `route:<role>;excess:<code>`, and into the approval binding (ADR-009), so
 an approval does not survive a change of the code.
+
+**The reserve is fixed on the payment when proposed** (owner, 2026-12-13, after the
+multi-review). Under the claim lock, the proposal stores the claim's reserve at that
+moment (`reserve_paise`) and the code (`excess_reason_code`) on the payment request; both
+are bound into the approval MAC with the amount and payee version. The check is amount >
+stored reserve (equal is within it). A later recalculation of the reserve does not change
+the payment, its figures or its approval; changing either stored value by hand makes
+execution fail with 409 `approval_required`. A code given within the reserve is accepted
+and recorded. `exceeds_estimate_by` keeps its meaning (the amount on the claim form, as
+today). An unknown code is 422 and is not echoed.
 
 Q5 on CL-30418 with its reserve set: Rs 4,20,000 without a code is refused (409); with
 `supplementary_estimate` it is proposed, routed to a senior adjuster, `exceeds_estimate_by`

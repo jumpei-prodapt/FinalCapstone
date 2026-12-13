@@ -5,7 +5,7 @@ importance: high
 criteria: [spec_change]
 decided_by: human
 status: accepted
-approved_in: Owner in chat in the spec-recommendation-reserve session on 2026-12-13 ("推奨案のとおり" to the recommended option as stated in the question)
+approved_in: Owner in chat in the spec-recommendation-reserve session on 2026-12-13 ("推奨案のとおり" to the recommended option as stated in the question; the multi-review clarifications approved in the same session ("Approve all four"))
 date: 2026-12-13
 sources:
   - "tests/fixtures/synthetic/policy/motor_package_2026_1.json (OD-3: 50% rubber, plastic and nylon; 30% fibre; metal by vehicle age)"
@@ -25,8 +25,13 @@ material is not known. The rule must be deterministic (no model).
 
 1. **A parts catalogue the claims manager loads (recommended):** `PUT
    /reference/part-materials` with `{version, materials: {item: material}}`, material one
-   of `labour, rubber, plastic, nylon, fibre, metal, glass`; 201 new version, 200 same
-   version again; the latest version is used. Items match by the same normalised name as
+   of `labour, rubber, plastic, nylon, fibre, metal, glass` (anything else 422); 201 new
+   version, 200 the same version with the same content again, 409
+   `materials_version_exists` for the same version with other content; the latest version
+   is used. A sensitive value in an item name or the version is refused (422
+   `sensitive_value_in_reference_data`, not echoed, nothing stored), as for the rates.
+   Audit `part_materials.loaded` once per new version; a refused load
+   `part_materials.load` (denied, `role`). Claims manager only. Items match by the same normalised name as
    the market rates (ADR-051). Reference data, versioned and audited; no per-claim work.
 2. An adjuster classifies each line of each claim. Accurate for odd items, but more API,
    and every claim waits for a person.
@@ -38,7 +43,9 @@ and the schedule has no first registration date) and zero depreciation does not 
 1. **Upper bound, provisional, never fast-tracked (recommended):** the line gets no
    depreciation, `material` null (or `metal` with a null rate), its line number is listed
    in `unresolved_lines`, `depreciation_unresolved` gives the most that could still be
-   deducted (50% of those lines), the reserve's status is `provisional`, and the
+   deducted (50% of each such line, rounded half up per line, counted before the IDV cap
+   and the deductible, so it is the amount at stake, not a promise that the reserve would
+   fall by it), the reserve's status is `provisional`, and the
    recommendation gets `reserve_provisional` (ADR-060). Never under-reserved, and the
    possible over-reserve is a stated figure.
 2. Lower bound (50%): never over-reserved, but under-reserving is the worse error for a
