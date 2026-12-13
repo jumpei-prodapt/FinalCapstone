@@ -122,9 +122,12 @@ def get_gateway(request: Request) -> LLMGateway:
 
 
 def get_detectors(request: Request) -> damage.Detectors:
-    """Read on every request, so a detector a test puts on app.state is the one used."""
+    """Read on every request, so a detector a test puts on app.state is the one used. A
+    missing one is None, which holds the run (never a fallback to another detector)."""
     state = request.app.state
-    return damage.Detectors(plate=state.plate_detector, face=state.face_detector)
+    return damage.Detectors(
+        plate=getattr(state, "plate_detector", None), face=getattr(state, "face_detector", None)
+    )
 
 
 def current_user(

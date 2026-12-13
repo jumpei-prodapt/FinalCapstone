@@ -177,7 +177,7 @@ class LLMGateway:
         purpose: str,
         messages: Sequence[dict[str, str]],
         response_format: dict[str, Any] | None = None,
-        images: Sequence[RedactedImage] | None = None,
+        images: list[RedactedImage] | tuple[RedactedImage, ...] | None = None,
     ) -> str:
         """The model's reply to checked messages, itself checked. JSON is required when
         response_format asks for it. `images` only for the damage stage, only as the
@@ -209,10 +209,14 @@ class LLMGateway:
         purpose: str,
         messages: Sequence[dict[str, str]],
         response_format: dict[str, Any] | None,
-        images: Sequence[RedactedImage] | None,
+        images: list[RedactedImage] | tuple[RedactedImage, ...] | None,
     ) -> str:
         jpegs = _redacted_jpegs(purpose, images)
         prepared = self._prepared(purpose, messages, response_format)
+        if jpegs and not any(m["role"] == "user" for m in prepared):
+            # Images ride on the last user message; without one there is nothing to attach
+            # them to, which is a malformed prompt, not an unavailable model.
+            raise LLMHeld("llm_prompt_blocked")
         if self._blocked(*(m["content"] for m in prepared), *_format_texts(response_format)):
             raise LLMHeld("llm_prompt_blocked")
         transport: Transport = self._state.llm_transport
@@ -334,20 +338,26 @@ class LLMGateway:
 def _redacted_jpegs(purpose: str, images: object) -> list[bytes]:
     """The JPEG bytes of the redactor's images, or LLMHeld("image_not_redacted") for
     anything else: bytes, any other type, a stage other than damage, too many images.
-    None and an empty list mean a text-only call."""
+    None and an empty list mean a text-only call.
+
+    Only an exact list or tuple is accepted, and it is copied once before it is checked, so
+    a subclass or a container that changes while it is read cannot show the check one
+    thing and the transport another (review F03)."""
     if images is None:
         return []
-    if isinstance(images, str | bytes | bytearray | memoryview) or not isinstance(
-        images, list | tuple
-    ):
+    if not (type(images) is list or type(images) is tuple):
         raise LLMHeld("image_not_redacted")
-    if not images:
+    snapshot: tuple[object, ...] = tuple(images)
+    if not snapshot:
         return []
-    if purpose not in IMAGE_PURPOSES or len(images) > MAX_IMAGES:
+    if purpose not in IMAGE_PURPOSES or len(snapshot) > MAX_IMAGES:
         raise LLMHeld("image_not_redacted")
-    if not all(type(image) is RedactedImage for image in images):
-        raise LLMHeld("image_not_redacted")
-    return [image.jpeg for image in images]
+    jpegs: list[bytes] = []
+    for image in snapshot:
+        if type(image) is not RedactedImage:
+            raise LLMHeld("image_not_redacted")
+        jpegs.append(image.jpeg)
+    return jpegs
 
 
 def _unavailable(error: Exception) -> LLMHeld:

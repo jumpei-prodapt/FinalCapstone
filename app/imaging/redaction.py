@@ -5,8 +5,10 @@
 
 Steps, each fail-closed:
 
-1. Decode the photo (JPEG or PNG only, at most MAX_PIXELS), apply its Exif orientation and
-   copy the pixels into a new image, so nothing of the original file travels on.
+1. Decode the photo (JPEG or PNG only, at most MAX_PIXELS), apply its Exif orientation,
+   flatten any transparency onto a fixed background (so what is sent is what a person sees,
+   not pixels a transparent layer hid) and copy the pixels into a new image, so nothing of
+   the original file travels on.
 2. Show both detectors the same clean PNG of those pixels; their boxes are in its
    coordinates (ADR-047). A detector that raises or answers malformed holds the photo as
    `image_detector_failed`, one that answers `uncertain` as `image_detection_uncertain`,
@@ -24,7 +26,6 @@ from __future__ import annotations
 
 import io
 import math
-import warnings
 from collections.abc import Sequence
 from typing import Any, Literal, Protocol, get_args
 
@@ -53,6 +54,10 @@ RADIUS_SHARE = 0.25
 RADIUS_MIN = 6.0
 # A detector answering more boxes than this is not working as a detector.
 MAX_BOXES = 64
+# A box coordinate beyond this is not a pixel of any photo we decode.
+MAX_COORDINATE = 1_000_000
+# What transparent pixels are flattened onto.
+BACKGROUND = (255, 255, 255)
 _FORMATS = ("JPEG", "PNG")
 # What a JPEG must not carry once redacted: Exif (with GPS) and XMP segment signatures.
 _METADATA_SIGNATURES = (b"Exif\x00\x00", b"http://ns.adobe.com/xap/1.0/")
@@ -120,8 +125,10 @@ def redact(
     if plate_detector is None or face_detector is None:
         from app.imaging.detectors import default_face_detector, default_plate_detector
 
-        plate_detector = plate_detector or default_plate_detector()
-        face_detector = face_detector or default_face_detector()
+        if plate_detector is None:
+            plate_detector = default_plate_detector()
+        if face_detector is None:
+            face_detector = default_face_detector()
     picture = _decoded(image)
     shown = _png(picture)
     plates = _boxes_from(plate_detector, shown, picture.size)
@@ -149,7 +156,6 @@ def _decoded(image: bytes) -> Image.Image:
         except (
             UnidentifiedImageError,
             Image.DecompressionBombError,
-            Image.DecompressionBombWarning,  # raised as an error by _open_upright
             OSError,
             ValueError,
             SyntaxError,  # what some Pillow decoders raise on a corrupt file
@@ -162,16 +168,26 @@ def _decoded(image: bytes) -> Image.Image:
 
 
 def _open_upright(data: bytes) -> Image.Image | None:
-    with warnings.catch_warnings():
-        warnings.simplefilter("error", Image.DecompressionBombWarning)
-        with Image.open(io.BytesIO(data), formats=_FORMATS) as opened:
-            width, height = opened.size
-            if width < 1 or height < 1 or width * height > MAX_PIXELS:
-                return None
-            opened.load()
-            upright = ImageOps.exif_transpose(opened) or opened
-            rgb = upright.convert("RGB")
+    # The size is checked before any pixel is decoded. No warnings.catch_warnings() here: it
+    # changes process-wide state and is not thread-safe (as review R17 found in intake).
+    with Image.open(io.BytesIO(data), formats=_FORMATS) as opened:
+        width, height = opened.size
+        if width < 1 or height < 1 or width * height > MAX_PIXELS:
+            return None
+        opened.load()
+        upright = ImageOps.exif_transpose(opened) or opened
+        rgb = _flattened(upright)
     return Image.frombytes("RGB", rgb.size, rgb.tobytes())
+
+
+def _flattened(picture: Image.Image) -> Image.Image:
+    """RGB pixels; a transparent layer is composited onto BACKGROUND, never dropped, so the
+    pixels it hid are not what is detected and sent."""
+    if picture.mode in ("RGBA", "LA", "PA") or "transparency" in picture.info:
+        rgba = picture.convert("RGBA")
+        canvas = Image.new("RGBA", rgba.size, (*BACKGROUND, 255))
+        return Image.alpha_composite(canvas, rgba).convert("RGB")
+    return picture.convert("RGB")
 
 
 def _png(picture: Image.Image) -> bytes:
@@ -232,6 +248,9 @@ def _boxes_from(detector: Detector, shown: bytes, size: tuple[int, int]) -> list
 
 
 def _checked_box(item: object, size: tuple[int, int]) -> Box | None:
+    """The box in whole pixels, clipped to the image, or None when it is not a box: the
+    corners are checked as given, before any rounding, so a reversed or empty box is never
+    rounded into a valid one."""
     if not isinstance(item, dict):
         return None
     raw = item.get("box")
@@ -239,7 +258,9 @@ def _checked_box(item: object, size: tuple[int, int]) -> Box | None:
         return None
     if not all(isinstance(v, int | float) and not isinstance(v, bool) for v in raw):
         return None
-    if not all(math.isfinite(v) for v in raw):
+    if not all(-MAX_COORDINATE <= v <= MAX_COORDINATE for v in raw):  # also rejects NaN
+        return None
+    if not (raw[0] < raw[2] and raw[1] < raw[3]):
         return None
     x0, y0, x1, y1 = (math.floor(raw[0]), math.floor(raw[1]), math.ceil(raw[2]), math.ceil(raw[3]))
     width, height = size
@@ -264,28 +285,22 @@ def _padded(box: Box, size: tuple[int, int]) -> tuple[Box, float]:
 
 def _merged(boxes: Sequence[tuple[Box, float]]) -> list[tuple[Box, float]]:
     """Overlapping boxes joined into one, keeping the strongest radius, so each area is
-    blurred once with a blur that fits the largest box inside it."""
-    pending = list(boxes)
+    blurred once with a blur that fits the largest box inside it. Each new box absorbs
+    every merged box it overlaps; the result is repeated until no two overlap."""
     merged: list[tuple[Box, float]] = []
-    while pending:
-        box, radius = pending.pop()
-        joined = True
-        while joined:
-            joined = False
-            for index, (other, other_radius) in enumerate(pending):
-                if _overlap(box, other):
-                    box = (
-                        min(box[0], other[0]),
-                        min(box[1], other[1]),
-                        max(box[2], other[2]),
-                        max(box[3], other[3]),
-                    )
-                    radius = max(radius, other_radius)
-                    del pending[index]
-                    joined = True
-                    break
+    for box, radius in boxes:
+        for other, other_radius in [m for m in merged if _overlap(box, m[0])]:
+            merged.remove((other, other_radius))
+            box = _union(box, other)
+            radius = max(radius, other_radius)
         merged.append((box, radius))
+    if len(merged) < len(boxes):
+        return _merged(merged)
     return merged
+
+
+def _union(a: Box, b: Box) -> Box:
+    return (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
 
 
 def _overlap(a: Box, b: Box) -> bool:

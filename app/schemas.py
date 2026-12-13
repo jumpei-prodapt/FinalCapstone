@@ -338,12 +338,16 @@ class ExtractionRunOut(BaseModel):
     facts: list[FactOut]
 
 
+Severity = Literal["minor", "moderate", "severe", "unclear"]
+
+
 class DamageOut(BaseModel):
-    """One damaged part the model saw in a redacted photo: codes only (ADR-047)."""
+    """One damaged part the model saw in a redacted photo, in the damage stage's vocabulary
+    (app/damage.py): codes only, never the model's free text (ADR-047)."""
 
     part: str
     type: str
-    severity: str
+    severity: Severity
 
 
 class PhotoDamageOut(BaseModel):
@@ -352,7 +356,9 @@ class PhotoDamageOut(BaseModel):
 
 
 class DamageRunOut(BaseModel):
-    """POST /claims/{id}/damage. Held: no photo was sent and photos is empty (ADR-047)."""
+    """POST /claims/{id}/damage. Held: photos is empty and reason says why. A hold from the
+    redactor (image_*) comes before any photo is sent; a hold from the gateway (llm_*) may
+    come after earlier photos of the run were sent, redacted (ADR-047)."""
 
     claim_id: str
     status: Literal["completed", "held"]
