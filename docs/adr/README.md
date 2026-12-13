@@ -83,4 +83,5 @@ The table below is generated (`make adr-index`).
 | [ADR-090](ADR-090-eval-gate-model-outputs.md) | The ai gate scores recorded replies of the real model, replayed offline; recording needs the key, and a missing or stale recording fails the gate | high | human | accepted |
 | [ADR-091](ADR-091-eval-metric-rules.md) | How the ai gate counts each metric of PLAN.md 7.2 (normalisation, claim-level coverage rule, what a faithful citation is, what counts as a rejection or a leak) | high | human | accepted |
 | [ADR-092](ADR-092-eval-set-composition.md) | What the gated evaluation set holds - one database per claim, two document packs per generator claim, text formats only (no scans, no photos) | high | human | accepted |
+| [ADR-093](ADR-093-third-party-loggers-quiet.md) | Third-party HTTP and model-SDK loggers are held at WARNING from app start, under both their old and renamed package names | high | human | accepted |
 <!-- adr-index:end -->
