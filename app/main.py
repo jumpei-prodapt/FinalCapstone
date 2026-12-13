@@ -17,15 +17,26 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
-from app import audit, claims, investigations, payments, users
+from app import (
+    audit,
+    claims,
+    coverage,
+    extraction,
+    investigations,
+    payments,
+    search,
+    users,
+    wordings,
+)
 from app.config import Settings
 from app.db import Database
-from app.domain import STAFF_ROLES, IntakeKind, Role
+from app.domain import ANALYSIS_ROLES, STAFF_ROLES, WORDING_LOAD_ROLES, IntakeKind, Role
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.fraud import api as fraud_api
 from app.idempotency import require_key
 from app.intake import documents, forms, multipart
 from app.intake.readers import UnsupportedFile
+from app.llm.gateway import LLMGateway
 from app.llm.gateway import install as install_llm_gateway
 from app.models import Base, User
 from app.observability import configure_logging, log_event
@@ -39,9 +50,12 @@ from app.schemas import (
     ClaimForm,
     ClaimOut,
     ClaimSummaryOut,
+    CoverageRunOut,
     DocumentOut,
     DocumentSummaryOut,
     ExecutionOut,
+    ExtractionRunOut,
+    FactOut,
     IntakeOut,
     InvestigationIn,
     InvestigationOut,
@@ -49,7 +63,11 @@ from app.schemas import (
     PayeeIn,
     PaymentOut,
     PaymentProposalIn,
+    SearchIn,
+    SearchOut,
     UploadKind,
+    WordingIn,
+    WordingOut,
     input_field_names,
 )
 
@@ -93,6 +111,11 @@ def get_document_cipher(request: Request) -> Fernet:
     return cipher
 
 
+def get_gateway(request: Request) -> LLMGateway:
+    gateway: LLMGateway = request.app.state.llm_gateway
+    return gateway
+
+
 def current_user(
     db: Annotated[Database, Depends(get_db)],
     authorization: Annotated[str | None, Header()] = None,
@@ -127,6 +150,7 @@ DbDep = Annotated[Database, Depends(get_db)]
 TokenizerDep = Annotated[Tokenizer, Depends(get_tokenizer)]
 UserDep = Annotated[User, Depends(current_user)]
 CipherDep = Annotated[Fernet, Depends(get_document_cipher)]
+GatewayDep = Annotated[LLMGateway, Depends(get_gateway)]
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
 # Path values are validated before any handler runs, so an arbitrary string (a pasted
 # account number, say) never reaches an audit row or a log line.
@@ -283,6 +307,73 @@ def _install_routes(app: FastAPI) -> None:
         return investigations.open_case(db, claim_id, body.reason_code.value, user, body.signal_id)
 
     fraud_api.install(app, current_user)
+
+    # --- extraction, coverage and search (ADR-034). No Idempotency-Key: a re-run makes
+    # a new run and moves no money. Sync handlers run in the thread pool, so a model
+    # call does not block the event loop.
+
+    @app.post("/policy-wordings", response_model=WordingOut, status_code=201)
+    def load_wording(body: WordingIn, db: DbDep, user: UserDep) -> WordingOut:
+        _require_role(db, user, WORDING_LOAD_ROLES, "policy_wording.load")
+        return wordings.load(db, body, user)
+
+    @app.post(
+        "/claims/{claim_id}/extraction",
+        response_model=ExtractionRunOut,
+        responses={202: {"model": ExtractionRunOut, "description": "Held (ADR-003)"}},
+    )
+    def run_extraction(
+        claim_id: ClaimId, response: Response, db: DbDep, gateway: GatewayDep, user: UserDep
+    ) -> ExtractionRunOut:
+        _require_role(db, user, ANALYSIS_ROLES, "extraction.run", claim_id)
+        run = extraction.run(db, gateway, claim_id, user)
+        if run.status == "held":
+            response.status_code = 202
+        return run
+
+    @app.get("/claims/{claim_id}/facts", response_model=list[FactOut])
+    def list_facts(claim_id: ClaimId, db: DbDep, user: UserDep) -> list[FactOut]:
+        _require_role(db, user, STAFF_ROLES, "fact.view", claim_id)
+        return extraction.facts(db, claim_id)
+
+    @app.post(
+        "/claims/{claim_id}/coverage",
+        response_model=CoverageRunOut,
+        responses={202: {"model": CoverageRunOut, "description": "Held (ADR-003)"}},
+    )
+    def run_coverage(
+        claim_id: ClaimId, response: Response, db: DbDep, gateway: GatewayDep, user: UserDep
+    ) -> CoverageRunOut:
+        _require_role(db, user, ANALYSIS_ROLES, "coverage.run", claim_id)
+        run = coverage.run(db, gateway, claim_id, user)
+        if run.status == "held":
+            response.status_code = 202
+        return run
+
+    @app.get("/claims/{claim_id}/coverage", response_model=CoverageRunOut)
+    def get_coverage(claim_id: ClaimId, db: DbDep, user: UserDep) -> CoverageRunOut:
+        _require_role(db, user, STAFF_ROLES, "coverage.view", claim_id)
+        return coverage.latest(db, claim_id)
+
+    @app.post(
+        "/claims/{claim_id}/search",
+        response_model=SearchOut,
+        responses={202: {"model": SearchOut, "description": "Held (ADR-003)"}},
+    )
+    def search_claim(
+        claim_id: ClaimId,
+        body: SearchIn,
+        response: Response,
+        db: DbDep,
+        tokenizer: TokenizerDep,
+        gateway: GatewayDep,
+        user: UserDep,
+    ) -> SearchOut:
+        _require_role(db, user, ANALYSIS_ROLES, "search.run", claim_id)
+        found = search.search(db, tokenizer, gateway, claim_id, body.query, user)
+        if found.status == "held":
+            response.status_code = 202
+        return found
 
 
 # --- errors ---

@@ -1,0 +1,3 @@
+# One reviewed false positive (2026-12-13): a synthetic token-shaped test literal, not a
+# secret. Fingerprint only; no pattern-wide allow.
+f6d62ae8b341a585fa1696cb2a781c38f0341c3b:tests/unit/test_extraction_coverage_checks.py:generic-api-key:16
