@@ -74,6 +74,12 @@ def defuse(text: str) -> str:
     return _TAG_IN_DATA.sub(lambda m: m.group().replace("<", "(", 1), text)
 
 
+def has_delimiter(text: str) -> bool:
+    """True when a data delimiter would appear once the text is read as a model may read
+    it (full-width brackets, invisible characters between the letters)."""
+    return bool(_TAG_IN_DATA.search(visible_text(text)))
+
+
 def data_block(item: ThirdPartyText) -> str:
     """One data block. Raises LLMHeld("llm_prompt_blocked") when a delimiter would still
     appear once the text is read as a model may read it (full-width brackets, invisible

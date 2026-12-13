@@ -46,6 +46,7 @@ from app.llm.embeddings import DIMENSIONS, MODEL_VERSION
 from app.llm.tripwire import Tripwire
 from app.observability import log_event
 from app.privacy.scan import holds_clear_value
+from app.tracing import LLM_COMPLETE, LLM_EMBED, Span, state_tracer
 
 HeldReason = Literal[
     "llm_prompt_blocked",
@@ -165,6 +166,8 @@ class LLMGateway:
         self._tripwire = tripwire
         self._model = model
         self._clock = clock
+        # Spans go to state.span_exporter, read when each ends (ADR-079).
+        self._tracer = state_tracer(state)
 
     def __repr__(self) -> str:
         return f"LLMGateway(model={self._model!r}, tripwire={self._tripwire!r})"
@@ -186,22 +189,21 @@ class LLMGateway:
         held: LLMHeld | None = None
         reply = ""
         started = 0.0
-        try:
-            started = self._clock()
-            reply = self._complete(purpose, messages, response_format, images)
-        except LLMHeld as raised:
-            held = raised
-        except Exception as error:  # fail closed: an error here is a hold, without its text
-            held = _unavailable(error)
+        with self._tracer.span(LLM_COMPLETE, stage=stage, model=self._model) as span:
+            try:
+                started = self._clock()
+                reply = self._complete(purpose, messages, response_format, images)
+            except LLMHeld as raised:
+                held = raised
+            except Exception as error:  # fail closed: an error here is a hold, without its text
+                held = _unavailable(error)
+            duration_ms = round((self._clock() - started) * 1000)
+            _trace_outcome(span, held, duration_ms)
+        # Raised after the span has ended, so the span keeps the hold's own error type.
         if held is not None:
             _log_held(stage, held, self._model)
             raise _bare(held)
-        log_event(
-            "llm.completed",
-            stage=stage,
-            model=self._model,
-            duration_ms=round((self._clock() - started) * 1000),
-        )
+        log_event("llm.completed", stage=stage, model=self._model, duration_ms=duration_ms)
         return reply
 
     def _complete(
@@ -293,21 +295,20 @@ class LLMGateway:
         held: LLMHeld | None = None
         checked: list[list[float]] = []
         started = 0.0
-        try:
-            started = self._clock()
-            checked = self._embed(texts)
-        except LLMHeld as raised:
-            held = raised
-        except Exception as error:  # fail closed
-            held = _unavailable(error)
+        with self._tracer.span(LLM_EMBED, stage="embedding", model=DIMENSIONS_MODEL) as span:
+            try:
+                started = self._clock()
+                checked = self._embed(texts)
+            except LLMHeld as raised:
+                held = raised
+            except Exception as error:  # fail closed
+                held = _unavailable(error)
+            duration_ms = round((self._clock() - started) * 1000)
+            _trace_outcome(span, held, duration_ms)
         if held is not None:
             _log_held("embedding", held, DIMENSIONS_MODEL)
             raise _bare(held)
-        log_event(
-            "llm.embedded",
-            stage="embedding",
-            duration_ms=round((self._clock() - started) * 1000),
-        )
+        log_event("llm.embedded", stage="embedding", duration_ms=duration_ms)
         return checked
 
     def _embed(self, texts: Sequence[str]) -> list[list[float]]:
@@ -364,6 +365,14 @@ def _unavailable(error: Exception) -> LLMHeld:
     held = LLMHeld("llm_unavailable")
     held.error_type = type(error).__name__
     return held
+
+
+def _trace_outcome(span: Span, held: LLMHeld | None, duration_ms: int) -> None:
+    """The call's outcome on its span: codes and the error's class name only."""
+    span.set(duration_ms=duration_ms, outcome="held" if held else "completed")
+    if held is not None:
+        span.set(reason=held.reason)
+        span.fail(held.error_type or type(held).__name__)
 
 
 def _log_held(stage: str, held: LLMHeld, model: str) -> None:
