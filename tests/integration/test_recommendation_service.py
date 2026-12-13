@@ -4,18 +4,29 @@ ADR-066 (stages mark where they read the claim)."""
 
 from __future__ import annotations
 
-from app import audit
+import json
+
+import pytest
+from sqlalchemy import text
+
+from app import audit, payments
 from app.db import Database
+from tests.conftest import LogCapture
 from tests.support import documents, free_text
 from tests.support.api import Api
+from tests.support.forms import canary
 from tests.support.fraud import fixture
 from tests.support.llm import FakeLLM
 from tests.support.recommendation import (
+    CATALOGUE,
     CLAIM,
     coverage_reply,
+    estimate,
     evidence,
     extraction_reply,
+    load_materials,
     load_schedule,
+    loaded_materials,
     loaded_schedule,
     recommended,
     submitted_estimate,
@@ -140,3 +151,101 @@ def test_text_stages_mark_where_they_read_the_claim(
         row = next(e for e in events if e.action == action)
         assert row.reason is not None and row.reason.startswith("read:")
         assert received <= int(row.reason.removeprefix("read:")) < row.id
+
+
+# --- fixes from the multi-review (Codex, agy) ---
+
+
+@pytest.mark.parametrize(
+    "data_class", ["personal.name", "personal.phone", "financial.account", "personal.pan"]
+)
+def test_a_catalogue_item_name_is_checked_as_sent_not_case_folded(
+    api: Api, db: Database, data_class: str
+) -> None:
+    """Review F01: the recognisers see the name as typed (a name needs its capitals)."""
+    refused = load_materials(api, CATALOGUE | {f"bumper for {canary(data_class)}": "plastic"})
+    assert refused.status_code == 422
+    assert refused.json() == {"detail": "sensitive_value_in_reference_data"}
+    with db.engine.connect() as connection:
+        assert connection.execute(text("SELECT count(*) FROM part_materials")).scalar() == 0
+
+
+def test_a_catalogue_version_must_be_a_code_and_never_reaches_a_result(api: Api) -> None:
+    """Review F02, F09: a version the recognisers pass is still only a lower-case code, and
+    the reserve basis cites the catalogue by its id, not by the loader's text."""
+    refused = load_materials(api, version=canary("vehicle.engine"))
+    assert refused.status_code == 422
+    assert refused.json() == {"detail": "materials_version_invalid"}
+    assert load_materials(api, version="declined").status_code == 201
+
+    claim_id = api.submitted_claim_id()
+    api.load_wording()
+    submitted_estimate(api, claim_id, fixture(CLAIM, "estimate.json"))
+    loaded_schedule(api, add_ons=[], vehicle_first_registered="2024-06-15")
+    body = recommended(api, claim_id)  # well_formed: no word of rejection anywhere
+
+    assert body["reserve"]["materials_set_id"] is not None
+    assert "declined" not in json.dumps(body)
+
+
+def test_a_cleared_reason_code_is_not_approved_again(api: Api, db: Database) -> None:
+    """Review F03: the code cleared after approval voids it at execution; the payment, now
+    above its reserve with no code, cannot be approved again and is never paid."""
+    claim_id = _claim_with_reserve(api)
+    proposed = api.propose(claim_id, "420000.00", excess_reason_code="supplementary_estimate")
+    payment_id = proposed.json()["payment_id"]
+    assert api.approve(payment_id, "senior").status_code == 200
+    with db.engine.begin() as connection:
+        connection.execute(
+            text("UPDATE payment_requests SET excess_reason_code = NULL WHERE payment_id = :p"),
+            {"p": payment_id},
+        )
+    assert api.execute(payment_id).status_code == 409
+
+    again = api.approve(payment_id, "senior_b")
+
+    assert again.status_code == 409 and again.json() == {"detail": "excess_reason_required"}
+    assert api.execute(payment_id).status_code == 409
+    assert payments.ledger_entries(db, claim_id) == []
+    assert any(
+        (e.action, e.outcome, e.reason) == ("payment.approve", "denied", "excess_reason_required")
+        for e in audit.events(db, claim_id)
+    )
+
+
+def test_a_first_registration_at_the_end_of_the_calendar_still_answers(api: Api) -> None:
+    """Review F10: no date arithmetic past year 9999; the vehicle is simply not old."""
+    loaded_materials(api, {"boot lid panel": "metal"})
+    claim_id = api.submitted_claim_id()
+    api.load_wording()
+    submitted_estimate(api, claim_id, estimate([("boot lid panel", 40000)]))
+    loaded_schedule(api, add_ons=[], vehicle_first_registered="9999-12-01")
+
+    reserve = recommended(api, claim_id)["reserve"]
+
+    assert reserve["lines"][0]["depreciation_rate"] == "0.00"
+
+
+def test_the_payment_log_says_when_there_was_no_reserve(api: Api, log_capture: LogCapture) -> None:
+    """Review F13 (both): without a reserve the log says so, not within_reserve."""
+    claim_id = api.submitted_claim_id()
+    assert api.propose(claim_id, "420000.00").status_code == 201
+    requested = [
+        text
+        for _, text in log_capture.texts()
+        if "payment.requested" in text and "required_role" in text
+    ]
+    assert requested and all("no_reserve" in text for text in requested)
+    assert not any("within_reserve" in text for text in requested)
+
+
+def test_the_fraud_check_keeps_where_it_read_the_claim(api: Api, db: Database) -> None:
+    """Review F07 (W66): the check keeps the audit row number read before its inputs."""
+    claim_id = api.submitted_claim_id()
+    assert api.fraud_check(claim_id).status_code == 200
+    row = next(e for e in audit.events(db, claim_id) if e.action == "fraud.checked")
+    with db.engine.connect() as connection:
+        read_seq = connection.execute(
+            text("SELECT read_seq FROM fraud_checks WHERE check_id = :c"), {"c": row.target_id}
+        ).scalar()
+    assert read_seq is not None and read_seq < row.id

@@ -37,7 +37,7 @@ def _inputs(
         zero_depreciation=zero,
         vehicle_first_registered=registered,
         incident_date=INCIDENT,
-        materials_version="v1",
+        materials_set_id="1",
     )
 
 
