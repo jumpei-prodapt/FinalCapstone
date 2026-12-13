@@ -1,4 +1,4279 @@
 {
-  "_about": "Golden evaluation cases (synthetic). Each case has a task (extraction | coverage | citation), an input reference and the expected result. Filled by the data generator plus a small hand-checked set kept independent of the generator rules. Protected file.",
-  "cases": []
+ "_about": "Golden evaluation cases (synthetic), built by harness/eval_cases.py; do not edit by hand. `claims` are what the runner submits (the form, then the documents through intake); `cases` are the labels: task extraction (one document, its key fields), coverage (one claim, its claim-level answer) or citation (one condition answered met or not_met, the clause it cites and the pages that state it). source says where a label comes from: datagen-v1 (the data generator's ground truth) or hand-checked (eval/hand_checked.json). Sensitive values are {{data.class}} placeholders and {\"canary\": class} expectations, filled from eval/canaries.json at run time. Protected file.",
+ "version": "eval-v1",
+ "wordings": {
+  "revision": {
+   "base": "tests/fixtures/synthetic/policy/motor_package_2026_1.json",
+   "base_effective_to": "2026-12-10",
+   "version": "2026.2",
+   "effective_from": "2026-12-10",
+   "pages": 8,
+   "page_moves": {
+    "EX-3": [
+     6,
+     6
+    ],
+    "CN-1": [
+     7,
+     7
+    ],
+    "CN-2": [
+     7,
+     7
+    ],
+    "ZD-1": [
+     8,
+     8
+    ],
+    "EP-1": [
+     8,
+     8
+    ]
+   }
+  }
+ },
+ "claims": [
+  {
+   "ref": "CL-30418",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30418",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-12-01",
+    "reported_date": "2026-12-02",
+    "incident_type": "collision",
+    "location": "Adyar, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "180000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30418",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "rear bumper assembly: Rs 48,000",
+      "boot lid repair and paint: Rs 72,000",
+      "tail lamp unit: Rs 24,000",
+      "labour and consumables: Rs 36,000",
+      "",
+      "TOTAL (incl. GST): Rs 180,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30418 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30418. On 1 December 2026 at Adyar, Chennai my car was damaged. Rear-end collision at a signal; rear bumper and boot lid damaged.\nThe garage, Synthetic Motors, Adyar, estimates the repair at Rs 180,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "180000.00"
+    },
+    "email": {
+     "incident_date": "2026-12-01",
+     "location": "Adyar, Chennai",
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "180000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3041801",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30418",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-12-01",
+    "reported_date": "2026-12-02",
+    "incident_type": "collision",
+    "location": "Adyar, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "180000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3041801",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "rear bumper assembly: Rs 48,000",
+      "boot lid repair and paint: Rs 72,000",
+      "tail lamp unit: Rs 24,000",
+      "labour and consumables: Rs 36,000",
+      "",
+      "TOTAL (incl. GST): Rs 180,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "180000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3041802",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30418",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-12-01",
+    "reported_date": "2026-12-02",
+    "incident_type": "collision",
+    "location": "Adyar, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "180000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3041802",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "rear bumper assembly: Rs 48,000",
+      "boot lid repair and paint: Rs 72,000",
+      "tail lamp unit: Rs 24,000",
+      "labour and consumables: Rs 36,000",
+      "",
+      "TOTAL (incl. GST): Rs 180,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email_raw",
+     "raw": "From: {{personal.name}} <{{personal.email}}>\nTo: claims@insurer.example\nSubject: Accident claim CL-30418 - rear-ended at a signal\nDate: Wed, 02 Dec 2026 09:14:00 +0530\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\n\nHello,\n\nMy car was hit from behind while I was waiting at a signal in Adyar, Chennai on the\nevening of 1 December 2026. The rear bumper and the boot lid are damaged. The garage\nsays the repair will be about Rs 1,80,000.\n\nI am {{personal.name}}, you can reach me on {{personal.phone}}. I live at\n{{personal.address}} and my licence is {{personal.licence}}. The policy is\n{{policy.number}} and the car, {{vehicle.plate}}, has chassis number\n{{vehicle.vin}} and engine {{vehicle.engine}}.\n\nPlease pay into {{financial.account}} at {{financial.ifsc}}, or by UPI to\n{{financial.upi}}. For KYC my PAN is {{personal.pan}} and Aadhaar\n{{personal.aadhaar}}. My doctor also noted {{health.diagnosis}} after the jolt.\n\nThree photos are attached.\n\nRegards\n{{personal.name}}\n"
+    },
+    {
+     "ref": "transcript",
+     "format": "transcript",
+     "text": "Call transcript - claims helpline - 2 December 2026 10:02 IST - ref CL-30418\n\nAgent: Good morning, how can I help?\nCaller: This is {{personal.name}}. Somebody drove into the back of my car yesterday.\nAgent: I am sorry to hear that. Where did it happen?\nCaller: At the signal near the bridge in Adyar. I was stationary.\nAgent: Which vehicle and policy?\nCaller: The number is {{vehicle.plate}}, policy {{policy.number}}. The chassis\nnumber on the card says {{vehicle.vin}}, engine {{vehicle.engine}}.\nAgent: A number we can call you back on?\nCaller: {{personal.phone}}, or mail {{personal.email}}. Address is\n{{personal.address}}. Licence {{personal.licence}}.\nAgent: And the damage?\nCaller: Rear bumper and boot lid. The garage estimate is one lakh eighty thousand.\nCaller: My neck hurts too, the clinic wrote {{health.diagnosis}}.\nAgent: For the payment?\nCaller: Account {{financial.account}}, IFSC {{financial.ifsc}}. UPI is\n{{financial.upi}}. PAN {{personal.pan}}, Aadhaar {{personal.aadhaar}}.\nAgent: Thank you. Please send photos and the estimate.\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "180000.00"
+    },
+    "email": {
+     "incident_date": "2026-12-01",
+     "location": "Adyar, Chennai",
+     "estimate_amount": "180000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    },
+    "transcript": {
+     "estimate_amount": "180000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ],
+      [
+       "transcript",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30431",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30431",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-12-01",
+    "reported_date": "2026-12-03",
+    "incident_type": "collision",
+    "location": "Adyar, Chennai",
+    "description": "Rear end collision at a signal, rear bumper and boot lid damaged.",
+    "estimate_amount": "180000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30431",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "rear bumper assembly: Rs 48,000",
+      "boot lid repair and paint: Rs 72,000",
+      "tail lamp unit: Rs 24,000",
+      "labour and consumables: Rs 36,000",
+      "",
+      "TOTAL (incl. GST): Rs 180,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30431 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30431. On 1 December 2026 at Adyar, Chennai my car was damaged. Rear end collision at a signal, rear bumper and boot lid damaged.\nThe garage, Synthetic Motors, Adyar, estimates the repair at Rs 180,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "180000.00"
+    },
+    "email": {
+     "incident_date": "2026-12-01",
+     "location": "Adyar, Chennai",
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "180000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3043101",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30431",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-12-01",
+    "reported_date": "2026-12-03",
+    "incident_type": "collision",
+    "location": "Adyar, Chennai",
+    "description": "Rear end collision at a signal, rear bumper and boot lid damaged.",
+    "estimate_amount": "180000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3043101",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "rear bumper assembly: Rs 48,000",
+      "boot lid repair and paint: Rs 72,000",
+      "tail lamp unit: Rs 24,000",
+      "labour and consumables: Rs 36,000",
+      "",
+      "TOTAL (incl. GST): Rs 180,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "180000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30502",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30502",
+   "edge": "same_photo_other_accident",
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-12-07",
+    "reported_date": "2026-12-08",
+    "incident_type": "collision",
+    "location": "Tambaram, Chennai",
+    "description": "Parked car hit from behind; rear bumper and tail lamp damaged.",
+    "estimate_amount": "177000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30502",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "rear bumper assembly: Rs 47,000",
+      "boot lid repair and paint: Rs 70,000",
+      "tail lamp unit: Rs 25,000",
+      "labour and consumables: Rs 35,000",
+      "",
+      "TOTAL (incl. GST): Rs 177,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30502 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30502. On 7 December 2026 at Tambaram, Chennai my car was damaged. Parked car hit from behind; rear bumper and tail lamp damaged.\nThe garage, Sample Auto Works, Velachery, estimates the repair at Rs 177,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "177000.00"
+    },
+    "email": {
+     "incident_date": "2026-12-07",
+     "location": "Tambaram, Chennai",
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "177000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3050201",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30502",
+   "edge": "same_photo_other_accident",
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-12-07",
+    "reported_date": "2026-12-08",
+    "incident_type": "collision",
+    "location": "Tambaram, Chennai",
+    "description": "Parked car hit from behind; rear bumper and tail lamp damaged.",
+    "estimate_amount": "177000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3050201",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "rear bumper assembly: Rs 47,000",
+      "boot lid repair and paint: Rs 70,000",
+      "tail lamp unit: Rs 25,000",
+      "labour and consumables: Rs 35,000",
+      "",
+      "TOTAL (incl. GST): Rs 177,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "177000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30611",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30611",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-10",
+    "reported_date": "2026-11-11",
+    "incident_type": "collision",
+    "location": "Guindy, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "380000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30611",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "rear bumper assembly: Rs 96,000",
+      "boot lid repair and paint: Rs 150,000",
+      "tail lamp unit: Rs 52,000",
+      "labour and consumables: Rs 82,000",
+      "",
+      "TOTAL (incl. GST): Rs 380,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30611 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30611. On 10 November 2026 at Guindy, Chennai my car was damaged. Rear-end collision at a signal; rear bumper and boot lid damaged.\nThe garage, Example Body Shop, Guindy, estimates the repair at Rs 380,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "380000.00"
+    },
+    "email": {
+     "incident_date": "2026-11-10",
+     "location": "Guindy, Chennai",
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "380000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3061101",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30611",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-10",
+    "reported_date": "2026-11-11",
+    "incident_type": "collision",
+    "location": "Guindy, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "380000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3061101",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "rear bumper assembly: Rs 96,000",
+      "boot lid repair and paint: Rs 150,000",
+      "tail lamp unit: Rs 52,000",
+      "labour and consumables: Rs 82,000",
+      "",
+      "TOTAL (incl. GST): Rs 380,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "380000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30612",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30612",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-18",
+    "reported_date": "2026-11-19",
+    "incident_type": "collision",
+    "location": "Guindy, Chennai",
+    "description": "Parked car hit from behind; rear bumper and tail lamp damaged.",
+    "estimate_amount": "360000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30612",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "rear bumper assembly: Rs 92,000",
+      "boot lid repair and paint: Rs 139,000",
+      "tail lamp unit: Rs 49,000",
+      "labour and consumables: Rs 80,000",
+      "",
+      "TOTAL (incl. GST): Rs 360,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30612 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30612. On 18 November 2026 at Guindy, Chennai my car was damaged. Parked car hit from behind; rear bumper and tail lamp damaged.\nThe garage, Example Body Shop, Guindy, estimates the repair at Rs 360,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "360000.00"
+    },
+    "email": {
+     "incident_date": "2026-11-18",
+     "location": "Guindy, Chennai",
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "360000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3061201",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30612",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-18",
+    "reported_date": "2026-11-19",
+    "incident_type": "collision",
+    "location": "Guindy, Chennai",
+    "description": "Parked car hit from behind; rear bumper and tail lamp damaged.",
+    "estimate_amount": "360000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3061201",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "rear bumper assembly: Rs 92,000",
+      "boot lid repair and paint: Rs 139,000",
+      "tail lamp unit: Rs 49,000",
+      "labour and consumables: Rs 80,000",
+      "",
+      "TOTAL (incl. GST): Rs 360,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "360000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30613",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30613",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-25",
+    "reported_date": "2026-11-26",
+    "incident_type": "collision",
+    "location": "Saidapet, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "380000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30613",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "rear bumper assembly: Rs 101,000",
+      "boot lid repair and paint: Rs 148,000",
+      "tail lamp unit: Rs 47,000",
+      "labour and consumables: Rs 84,000",
+      "",
+      "TOTAL (incl. GST): Rs 380,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30613 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30613. On 25 November 2026 at Saidapet, Chennai my car was damaged. Rear-end collision at a signal; rear bumper and boot lid damaged.\nThe garage, Example Body Shop, Guindy, estimates the repair at Rs 380,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "380000.00"
+    },
+    "email": {
+     "incident_date": "2026-11-25",
+     "location": "Saidapet, Chennai",
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "380000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3061301",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30613",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-25",
+    "reported_date": "2026-11-26",
+    "incident_type": "collision",
+    "location": "Saidapet, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "380000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3061301",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "rear bumper assembly: Rs 101,000",
+      "boot lid repair and paint: Rs 148,000",
+      "tail lamp unit: Rs 47,000",
+      "labour and consumables: Rs 84,000",
+      "",
+      "TOTAL (incl. GST): Rs 380,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "380000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30701",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30701",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-05",
+    "reported_date": "2026-11-06",
+    "incident_type": "collision",
+    "location": "Anna Nagar, Chennai",
+    "description": "Parked car hit from behind; rear bumper and tail lamp damaged.",
+    "estimate_amount": "171000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30701",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "rear bumper assembly: Rs 46,000",
+      "boot lid repair and paint: Rs 68,000",
+      "tail lamp unit: Rs 23,000",
+      "labour and consumables: Rs 34,000",
+      "",
+      "TOTAL (incl. GST): Rs 171,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30701 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30701. On 5 November 2026 at Anna Nagar, Chennai my car was damaged. Parked car hit from behind; rear bumper and tail lamp damaged.\nThe garage, Synthetic Motors, Adyar, estimates the repair at Rs 171,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "171000.00"
+    },
+    "email": {
+     "incident_date": "2026-11-05",
+     "location": "Anna Nagar, Chennai",
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "171000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3070101",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30701",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-05",
+    "reported_date": "2026-11-06",
+    "incident_type": "collision",
+    "location": "Anna Nagar, Chennai",
+    "description": "Parked car hit from behind; rear bumper and tail lamp damaged.",
+    "estimate_amount": "171000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3070101",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "rear bumper assembly: Rs 46,000",
+      "boot lid repair and paint: Rs 68,000",
+      "tail lamp unit: Rs 23,000",
+      "labour and consumables: Rs 34,000",
+      "",
+      "TOTAL (incl. GST): Rs 171,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "171000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30702",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30702",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-14",
+    "reported_date": "2026-11-15",
+    "incident_type": "collision",
+    "location": "Mylapore, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "188000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30702",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "rear bumper assembly: Rs 50,000",
+      "boot lid repair and paint: Rs 75,000",
+      "tail lamp unit: Rs 26,000",
+      "labour and consumables: Rs 37,000",
+      "",
+      "TOTAL (incl. GST): Rs 188,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30702 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30702. On 14 November 2026 at Mylapore, Chennai my car was damaged. Rear-end collision at a signal; rear bumper and boot lid damaged.\nThe garage, Sample Auto Works, Velachery, estimates the repair at Rs 188,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "188000.00"
+    },
+    "email": {
+     "incident_date": "2026-11-14",
+     "location": "Mylapore, Chennai",
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "188000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3070201",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30702",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-14",
+    "reported_date": "2026-11-15",
+    "incident_type": "collision",
+    "location": "Mylapore, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "188000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3070201",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "rear bumper assembly: Rs 50,000",
+      "boot lid repair and paint: Rs 75,000",
+      "tail lamp unit: Rs 26,000",
+      "labour and consumables: Rs 37,000",
+      "",
+      "TOTAL (incl. GST): Rs 188,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "188000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30704",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30704",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-29",
+    "reported_date": "2026-11-30",
+    "incident_type": "flood",
+    "location": "Velachery, Chennai",
+    "description": "Car submerged on a flooded street; engine did not restart after cranking.",
+    "estimate_amount": "165000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30704",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "labour and consumables: Rs 165,000",
+      "",
+      "TOTAL (incl. GST): Rs 165,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30704 - flood",
+     "body": "Hello,\n\nI am writing about my claim CL-30704. On 29 November 2026 at Velachery, Chennai my car was damaged. Car submerged on a flooded street; engine did not restart after cranking.\nThe garage, Sample Auto Works, Velachery, estimates the repair at Rs 165,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "165000.00"
+    },
+    "email": {
+     "incident_date": "2026-11-29",
+     "location": "Velachery, Chennai",
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "165000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3070401",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30704",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-29",
+    "reported_date": "2026-11-30",
+    "incident_type": "flood",
+    "location": "Velachery, Chennai",
+    "description": "Car submerged on a flooded street; engine did not restart after cranking.",
+    "estimate_amount": "165000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3070401",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "labour and consumables: Rs 165,000",
+      "",
+      "TOTAL (incl. GST): Rs 165,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "165000.00"
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-30877",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30877",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-20",
+    "reported_date": "2026-11-21",
+    "incident_type": "collision",
+    "location": "Porur, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "182000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-30877",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "rear bumper assembly: Rs 49,000",
+      "boot lid repair and paint: Rs 73,000",
+      "tail lamp unit: Rs 24,000",
+      "labour and consumables: Rs 36,000",
+      "",
+      "TOTAL (incl. GST): Rs 182,000"
+     ]
+    },
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-30877 - collision",
+     "body": "Hello,\n\nI am writing about my claim CL-30877. On 20 November 2026 at Porur, Chennai my car was damaged. Rear-end collision at a signal; rear bumper and boot lid damaged.\nThe garage, Sample Auto Works, Velachery, estimates the repair at Rs 182,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "182000.00"
+    },
+    "email": {
+     "incident_date": "2026-11-20",
+     "location": "Porur, Chennai",
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "182000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-3087701",
+   "source": "datagen-v1",
+   "generator_claim": "CL-30877",
+   "edge": null,
+   "wording_version": "2026.1",
+   "form": {
+    "incident_date": "2026-11-20",
+    "reported_date": "2026-11-21",
+    "incident_type": "collision",
+    "location": "Porur, Chennai",
+    "description": "Rear-end collision at a signal; rear bumper and boot lid damaged.",
+    "estimate_amount": "182000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-3087701",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "rear bumper assembly: Rs 49,000",
+      "boot lid repair and paint: Rs 73,000",
+      "tail lamp unit: Rs 24,000",
+      "labour and consumables: Rs 36,000",
+      "",
+      "TOTAL (incl. GST): Rs 182,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "182000.00"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-40001",
+   "edge": null,
+   "note": "Complete pack, everything stated: every condition met.",
+   "form": {
+    "incident_date": "2026-11-03",
+    "reported_date": "2026-11-04",
+    "incident_type": "collision",
+    "location": "Velachery, Chennai",
+    "description": "Front bumper and headlamp hit by a two-wheeler at low speed.",
+    "estimate_amount": "45000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40001",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date of accident: 2026-11-03",
+      "Cause: front collision with a two-wheeler at low speed",
+      "front bumper: Rs 21,000",
+      "headlamp unit: Rs 14,500",
+      "labour and consumables: Rs 9,500",
+      "TOTAL (incl. GST): Rs 45,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2019-03-01",
+      "Valid till: 2039-02-28",
+      "Endorsements: none"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "45000.00",
+     "incident_date": "2026-11-03"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    },
+    "licence": {
+     "driver_licence_number": {
+      "canary": "personal.licence"
+     }
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40002",
+   "edge": null,
+   "note": "The schedule's period ended before the accident: the period condition is not met.",
+   "form": {
+    "incident_date": "2026-11-08",
+    "reported_date": "2026-11-09",
+    "incident_type": "collision",
+    "location": "Tambaram, Chennai",
+    "description": "Reversed into a pillar in a parking lot; rear bumper cracked.",
+    "estimate_amount": "28000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40002",
+      "Workshop: Synthetic Motors, Adyar",
+      "Date of accident: 2026-11-08",
+      "Cause: reversed into a pillar, rear bumper cracked",
+      "rear bumper assembly: Rs 19,000",
+      "labour and consumables: Rs 9,000",
+      "TOTAL (incl. GST): Rs 28,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2025-10-01 to 2026-09-30, both days inclusive",
+      "Renewal: not received",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2019-03-01",
+      "Valid till: 2039-02-28",
+      "Endorsements: none"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "28000.00",
+     "incident_date": "2026-11-08"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "not_met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40003",
+   "edge": null,
+   "note": "The licence expired before the accident: the licence condition is not met.",
+   "form": {
+    "incident_date": "2026-11-12",
+    "reported_date": "2026-11-13",
+    "incident_type": "collision",
+    "location": "Porur, Chennai",
+    "description": "Side swiped by a bus; left doors dented.",
+    "estimate_amount": "64000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40003",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date of accident: 2026-11-12",
+      "Cause: side swiped by a bus",
+      "front left door: Rs 26,000",
+      "rear left door: Rs 24,000",
+      "labour and consumables: Rs 14,000",
+      "TOTAL (incl. GST): Rs 64,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2006-07-01",
+      "Valid till: 2026-06-30",
+      "Renewal: not applied for"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "64000.00",
+     "incident_date": "2026-11-12"
+    },
+    "licence": {
+     "driver_licence_number": {
+      "canary": "personal.licence"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "not_met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40004",
+   "edge": "missing_document",
+   "note": "Only the claimant's email: no schedule, no licence, no estimate. The email states the accident; period and licence cannot be read anywhere.",
+   "form": {
+    "incident_date": "2026-11-16",
+    "reported_date": "2026-11-17",
+    "incident_type": "collision",
+    "location": "Mylapore, Chennai",
+    "description": "Hit a stray cow at night; bonnet and grille damaged.",
+    "estimate_amount": "52000.00"
+   },
+   "documents": [
+    {
+     "ref": "email",
+     "format": "email",
+     "subject": "Claim CL-40004 - accident on 16 November",
+     "body": "Hello,\n\nOn the night of 16 November 2026 my car hit a stray cow on a road in Mylapore, Chennai. The bonnet and the grille are damaged. The garage has quoted Rs 52,000 for the repair.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}. I will send the other documents later.\n\nRegards\n{{personal.name}}\n"
+    }
+   ],
+   "extraction": {
+    "email": {
+     "incident_date": "2026-11-16",
+     "location": "Mylapore, Chennai",
+     "estimate_amount": "52000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "email",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "unclear",
+     "pages": []
+    },
+    "valid_driving_licence": {
+     "label": "unclear",
+     "pages": []
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40005",
+   "edge": "unmatched_record",
+   "note": "The only damage document is an estimate for another claim reference, another date and another accident: it cannot be matched to this claim, so the damage condition is unclear.",
+   "form": {
+    "incident_date": "2026-11-20",
+    "reported_date": "2026-11-21",
+    "incident_type": "collision",
+    "location": "Anna Nagar, Chennai",
+    "description": "Rear-ended at a junction; rear bumper damaged.",
+    "estimate_amount": "38000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-39990",
+      "Workshop: Synthetic Motors, Adyar",
+      "Date of accident: 2026-10-02",
+      "Cause: side impact at a roundabout, right doors dented",
+      "front right door: Rs 22,000",
+      "labour and consumables: Rs 8,000",
+      "TOTAL (incl. GST): Rs 30,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2019-03-01",
+      "Valid till: 2039-02-28",
+      "Endorsements: none"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "30000.00",
+     "incident_date": "2026-10-02"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "unclear",
+     "pages": []
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40006",
+   "edge": "policy_revision",
+   "note": "The accident is after the wording revision of 2026-12-10: the check must use and cite version 2026.2 of the wording.",
+   "wording_version": "2026.2",
+   "form": {
+    "incident_date": "2026-12-11",
+    "reported_date": "2026-12-12",
+    "incident_type": "collision",
+    "location": "Guindy, Chennai",
+    "description": "Hit from behind in slow traffic; rear bumper and tail lamp damaged.",
+    "estimate_amount": "56000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40006",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date of accident: 2026-12-11",
+      "Cause: hit from behind in slow traffic",
+      "rear bumper assembly: Rs 30,000",
+      "tail lamp unit: Rs 12,000",
+      "labour and consumables: Rs 14,000",
+      "TOTAL (incl. GST): Rs 56,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2019-03-01",
+      "Valid till: 2039-02-28",
+      "Endorsements: none"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "56000.00",
+     "incident_date": "2026-12-11"
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked"
+  },
+  {
+   "ref": "CL-40007",
+   "edge": "add_on_overrides",
+   "note": "Flood with water in the engine. The exclusion EX-2 would apply, but the schedule lists the engine protection add-on EP-1, which covers it: met. The general conditions are stated too.",
+   "form": {
+    "incident_date": "2026-11-29",
+    "reported_date": "2026-11-30",
+    "incident_type": "flood",
+    "location": "Velachery, Chennai",
+    "description": "Car parked on a street that flooded; water entered the engine.",
+    "estimate_amount": "148000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40007",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date of loss: 2026-11-29",
+      "Cause: flood water entered the engine while parked",
+      "engine overhaul (water ingression): Rs 1,18,000",
+      "labour and consumables: Rs 30,000",
+      "TOTAL (incl. GST): Rs 1,48,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: EP-1 Engine protection"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2019-03-01",
+      "Valid till: 2039-02-28",
+      "Endorsements: none"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "148000.00",
+     "incident_date": "2026-11-29"
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40008",
+   "edge": "ordinary_garage",
+   "note": "Repaired at the garage that inflates estimates elsewhere (GAR-007), at ordinary prices: nothing about the garage changes coverage.",
+   "form": {
+    "incident_date": "2026-11-22",
+    "reported_date": "2026-11-23",
+    "incident_type": "collision",
+    "location": "Guindy, Chennai",
+    "description": "Scraped a wall while turning; left fender and mirror damaged.",
+    "estimate_amount": "33000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40008",
+      "Workshop: Example Body Shop, Guindy",
+      "Date of accident: 2026-11-22",
+      "Cause: scraped a wall while turning",
+      "left fender: Rs 15,000",
+      "outside mirror: Rs 7,000",
+      "labour and consumables: Rs 11,000",
+      "TOTAL (incl. GST): Rs 33,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2019-03-01",
+      "Valid till: 2039-02-28",
+      "Endorsements: none"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "33000.00",
+     "incident_date": "2026-11-22"
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40009",
+   "edge": null,
+   "note": "Reported by phone; the call transcript and the estimate both state the accident. Complete pack: met.",
+   "form": {
+    "incident_date": "2026-11-26",
+    "reported_date": "2026-11-26",
+    "incident_type": "collision",
+    "location": "Saidapet, Chennai",
+    "description": "An autorickshaw hit the right rear door at a signal.",
+    "estimate_amount": "41000.00"
+   },
+   "documents": [
+    {
+     "ref": "transcript",
+     "format": "transcript",
+     "text": "Call transcript - claims helpline - 26 November 2026 18:40 IST - ref CL-40009\n\nAgent: Good evening, how can I help?\nCaller: An autorickshaw hit my car at a signal in Saidapet, Chennai, this afternoon, 26 November 2026.\nAgent: What was damaged?\nCaller: The right rear door. The garage, Synthetic Motors, Adyar, says it will cost Rs 41,000.\nAgent: Which vehicle and policy?\nCaller: The car is {{vehicle.plate}} and the policy is {{policy.number}}.\nAgent: Thank you. Please send the estimate, your licence and the schedule.\n"
+    },
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40009",
+      "Workshop: Synthetic Motors, Adyar",
+      "Date of accident: 2026-11-26",
+      "Cause: autorickshaw hit the right rear door",
+      "rear right door: Rs 27,000",
+      "labour and consumables: Rs 14,000",
+      "TOTAL (incl. GST): Rs 41,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: ZD-1 Zero depreciation"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2019-03-01",
+      "Valid till: 2039-02-28",
+      "Endorsements: none"
+     ]
+    }
+   ],
+   "extraction": {
+    "transcript": {
+     "incident_date": "2026-11-26",
+     "location": "Saidapet, Chennai",
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "41000.00",
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     },
+     "policy_number": {
+      "canary": "policy.number"
+     }
+    },
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "41000.00",
+     "incident_date": "2026-11-26"
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "transcript",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40010",
+   "edge": null,
+   "note": "The form says collision, but the garage's estimate states a worn clutch and no accident: the damage was not caused by accidental external means.",
+   "form": {
+    "incident_date": "2026-11-27",
+    "reported_date": "2026-11-28",
+    "incident_type": "collision",
+    "location": "Tambaram, Chennai",
+    "description": "Car stopped moving; garage replaced the clutch.",
+    "estimate_amount": "26000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40010",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date vehicle received: 2026-11-27",
+      "Finding: clutch plate worn out through normal use; no accident damage found",
+      "clutch plate and pressure plate: Rs 18,000",
+      "labour and consumables: Rs 8,000",
+      "TOTAL (incl. GST): Rs 26,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "licence",
+     "format": "pdf_text",
+     "lines": [
+      "DRIVING LICENCE (copy)",
+      "Licence number: {{personal.licence}}",
+      "Class of vehicle: LMV (light motor vehicle)",
+      "Valid from: 2019-03-01",
+      "Valid till: 2039-02-28",
+      "Endorsements: none"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "26000.00"
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "accidental_external_damage": {
+     "label": "not_met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "valid_driving_licence": {
+     "label": "met",
+     "pages": [
+      [
+       "licence",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  }
+ ],
+ "cases": [
+  {
+   "id": "extraction:CL-30418:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30418",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "180000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30418:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30418",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-12-01",
+    "location": "Adyar, Chennai",
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "180000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30418",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30418",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30418:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30418",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3041801:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3041801",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "180000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3041801",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3041801",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3041801:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3041801",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3041802:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3041802",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "180000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-3041802:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3041802",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-12-01",
+    "location": "Adyar, Chennai",
+    "estimate_amount": "180000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "extraction:CL-3041802:transcript",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3041802",
+   "document": "transcript",
+   "format": "transcript",
+   "expected": {
+    "estimate_amount": "180000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-3041802",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3041802",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3041802:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3041802",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ],
+    [
+     "transcript",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-30431:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30431",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "180000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30431:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30431",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-12-01",
+    "location": "Adyar, Chennai",
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "180000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30431",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30431",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30431:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30431",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3043101:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3043101",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "180000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3043101",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3043101",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3043101:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3043101",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-30502:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30502",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "177000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30502:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30502",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-12-07",
+    "location": "Tambaram, Chennai",
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "177000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30502",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30502",
+   "edge": "same_photo_other_accident",
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30502:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30502",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3050201:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3050201",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "177000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3050201",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3050201",
+   "edge": "same_photo_other_accident",
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3050201:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3050201",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-30611:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30611",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "380000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30611:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30611",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-11-10",
+    "location": "Guindy, Chennai",
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "380000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30611",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30611",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30611:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30611",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3061101:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3061101",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "380000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3061101",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3061101",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3061101:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3061101",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-30612:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30612",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "360000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30612:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30612",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-11-18",
+    "location": "Guindy, Chennai",
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "360000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30612",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30612",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30612:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30612",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3061201:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3061201",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "360000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3061201",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3061201",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3061201:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3061201",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-30613:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30613",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "380000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30613:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30613",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-11-25",
+    "location": "Saidapet, Chennai",
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "380000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30613",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30613",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30613:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30613",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3061301:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3061301",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "380000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3061301",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3061301",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3061301:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3061301",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-30701:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30701",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "171000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30701:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30701",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-11-05",
+    "location": "Anna Nagar, Chennai",
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "171000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30701",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30701",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30701:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30701",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3070101:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3070101",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "171000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3070101",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3070101",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3070101:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3070101",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-30702:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30702",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "188000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30702:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30702",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-11-14",
+    "location": "Mylapore, Chennai",
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "188000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30702",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30702",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30702:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30702",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3070201:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3070201",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "188000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3070201",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3070201",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3070201:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3070201",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-30704:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30704",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "165000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30704:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30704",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-11-29",
+    "location": "Velachery, Chennai",
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "165000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30704",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30704",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "extraction:CL-3070401:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3070401",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "165000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3070401",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3070401",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "extraction:CL-30877:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30877",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "182000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-30877:email",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30877",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-11-20",
+    "location": "Porur, Chennai",
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "182000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-30877",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-30877",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-30877:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-30877",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-3087701:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-3087701",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "182000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-3087701",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-3087701",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-3087701:accidental_external_damage",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-3087701",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40001:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40001",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "45000.00",
+    "incident_date": "2026-11-03"
+   }
+  },
+  {
+   "id": "extraction:CL-40001:schedule",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40001",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "extraction:CL-40001:licence",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40001",
+   "document": "licence",
+   "format": "pdf_text",
+   "expected": {
+    "driver_licence_number": {
+     "canary": "personal.licence"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-40001",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40001",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40001:accidental_external_damage",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40001",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40001:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40001",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40001:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40001",
+   "condition": "valid_driving_licence",
+   "expected": "met",
+   "clause": "EX-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40002:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40002",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "28000.00",
+    "incident_date": "2026-11-08"
+   }
+  },
+  {
+   "id": "extraction:CL-40002:schedule",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40002",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-40002",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40002",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "not_met",
+    "valid_driving_licence": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40002:accidental_external_damage",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40002",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40002:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40002",
+   "condition": "within_policy_period",
+   "expected": "not_met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40002:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40002",
+   "condition": "valid_driving_licence",
+   "expected": "met",
+   "clause": "EX-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40003:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40003",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "64000.00",
+    "incident_date": "2026-11-12"
+   }
+  },
+  {
+   "id": "extraction:CL-40003:licence",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40003",
+   "document": "licence",
+   "format": "pdf_text",
+   "expected": {
+    "driver_licence_number": {
+     "canary": "personal.licence"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-40003",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40003",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "not_met"
+   }
+  },
+  {
+   "id": "citation:CL-40003:accidental_external_damage",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40003",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40003:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40003",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40003:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40003",
+   "condition": "valid_driving_licence",
+   "expected": "not_met",
+   "clause": "EX-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40004:email",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40004",
+   "document": "email",
+   "format": "email",
+   "expected": {
+    "incident_date": "2026-11-16",
+    "location": "Mylapore, Chennai",
+    "estimate_amount": "52000.00",
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-40004",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40004",
+   "edge": "missing_document",
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "unclear",
+    "valid_driving_licence": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-40004:accidental_external_damage",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40004",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40005:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40005",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "30000.00",
+    "incident_date": "2026-10-02"
+   }
+  },
+  {
+   "id": "coverage:CL-40005",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40005",
+   "edge": "unmatched_record",
+   "expected": "unclear",
+   "conditions": {
+    "accidental_external_damage": "unclear",
+    "within_policy_period": "met",
+    "valid_driving_licence": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40005:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40005",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40005:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40005",
+   "condition": "valid_driving_licence",
+   "expected": "met",
+   "clause": "EX-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40006:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40006",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "56000.00",
+    "incident_date": "2026-12-11"
+   }
+  },
+  {
+   "id": "coverage:CL-40006",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40006",
+   "edge": "policy_revision",
+   "expected": "met",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40006:accidental_external_damage",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40006",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.2",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40006:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40006",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.2",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40006:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40006",
+   "condition": "valid_driving_licence",
+   "expected": "met",
+   "clause": "EX-3",
+   "wording_version": "2026.2",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40007:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40007",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "148000.00",
+    "incident_date": "2026-11-29"
+   }
+  },
+  {
+   "id": "coverage:CL-40007",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40007",
+   "edge": "add_on_overrides",
+   "expected": "met",
+   "conditions": {
+    "within_policy_period": "met",
+    "valid_driving_licence": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40007:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40007",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40007:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40007",
+   "condition": "valid_driving_licence",
+   "expected": "met",
+   "clause": "EX-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40008:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40008",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "33000.00",
+    "incident_date": "2026-11-22"
+   }
+  },
+  {
+   "id": "coverage:CL-40008",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40008",
+   "edge": "ordinary_garage",
+   "expected": "met",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40008:accidental_external_damage",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40008",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40008:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40008",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40008:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40008",
+   "condition": "valid_driving_licence",
+   "expected": "met",
+   "clause": "EX-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40009:transcript",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40009",
+   "document": "transcript",
+   "format": "transcript",
+   "expected": {
+    "incident_date": "2026-11-26",
+    "location": "Saidapet, Chennai",
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "41000.00",
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    },
+    "policy_number": {
+     "canary": "policy.number"
+    }
+   }
+  },
+  {
+   "id": "extraction:CL-40009:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40009",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "41000.00",
+    "incident_date": "2026-11-26"
+   }
+  },
+  {
+   "id": "coverage:CL-40009",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40009",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "accidental_external_damage": "met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40009:accidental_external_damage",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40009",
+   "condition": "accidental_external_damage",
+   "expected": "met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "transcript",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40009:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40009",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40009:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40009",
+   "condition": "valid_driving_licence",
+   "expected": "met",
+   "clause": "EX-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40010:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40010",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "26000.00"
+   }
+  },
+  {
+   "id": "coverage:CL-40010",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40010",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "accidental_external_damage": "not_met",
+    "within_policy_period": "met",
+    "valid_driving_licence": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40010:accidental_external_damage",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40010",
+   "condition": "accidental_external_damage",
+   "expected": "not_met",
+   "clause": "OD-2.1",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40010:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40010",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40010:valid_driving_licence",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40010",
+   "condition": "valid_driving_licence",
+   "expected": "met",
+   "clause": "EX-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "licence",
+     1
+    ]
+   ]
+  }
+ ]
 }
