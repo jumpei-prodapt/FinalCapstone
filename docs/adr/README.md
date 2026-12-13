@@ -75,4 +75,9 @@ The table below is generated (`make adr-index`).
 | [ADR-077](ADR-077-rejection-wording-in-generated-text.md) | Generated text that says the claim is rejected is withheld, never rewritten; the ai gate collects every NO-REJECT-GENERATED-TEXT test | high | human | accepted |
 | [ADR-078](ADR-078-investigation-notes.md) | Investigation notes are read only by investigators through their own route; they are never indexed, summarised, sent to a model or cited | high | human | accepted |
 | [ADR-079](ADR-079-tracing.md) | A minimal in-house tracer with allow-listed attributes and a pluggable exporter, not the OpenTelemetry SDK | high | human | accepted |
+| [ADR-085](ADR-085-copilot-run-controls.md) | A copilot run stops when its user is revoked; tools without a route get fixed roles; the copilot drops medical-report hits and citations; runs are capped | high | human | accepted |
+| [ADR-086](ADR-086-copilot-tool-results.md) | Copilot tool results are JSON in one data block per call; claim history shows days, not timestamps, and leaves out notes, copilot and denial rows | low | ai (not yet reviewed) | accepted |
+| [ADR-087](ADR-087-summary-edges.md) | A summary with no read page asks no model; a document over 200,000 characters is held, not cut; at most 50 points | low | ai (not yet reviewed) | accepted |
+| [ADR-088](ADR-088-tracing-details.md) | A held model call is an error span with its error's class; the default exporter keeps the last 2,000 spans; a broken exporter never breaks a request | low | ai (not yet reviewed) | accepted |
+| [ADR-089](ADR-089-investigation-notes-details.md) | Reading a case's notes is audited; an investigator asking for an unknown case gets 404 | low | ai (not yet reviewed) | accepted |
 <!-- adr-index:end -->
