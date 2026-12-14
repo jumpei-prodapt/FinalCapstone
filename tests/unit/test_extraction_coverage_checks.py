@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import uuid
 
@@ -85,6 +86,19 @@ def test_chunks_cut_at_whitespace_keep_tokens_whole_and_overlap() -> None:
     assert pieces[0].split()[-1] in pieces[1].split(), "neighbours overlap"
     assert chunks("   ") == []
     assert chunks("x" * 1000, max_chars=200) == ["x" * 1000], "one long word stays whole"
+
+
+def test_chunks_keep_the_line_breaks_the_tokeniser_saw() -> None:
+    """Intake tokenises a page line by line; joining lines with spaces made words of two
+    lines one phrase the gateway check had never seen ("India Limitations" read as a
+    name), and held every extraction with such a schedule (W108)."""
+    page = "Geographical area: India\nLimitations as to use: any purpose other than hire"
+    (piece,) = chunks(page)
+    assert piece == "Geographical area: India | Limitations as to use: any purpose other than hire"
+    assert not clear_value_findings(piece)
+    # Inside a JSON tool result too (the copilot's document_search).
+    assert not clear_value_findings(json.dumps({"text": piece}))
+    assert chunks("a  b\n\n  c d\ne", max_chars=7) == ["a b | c", "b | c d", "c d | e"]
 
 
 def test_the_embedding_column_round_trips_on_both_dialects() -> None:

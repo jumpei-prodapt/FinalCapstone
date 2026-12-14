@@ -60,7 +60,7 @@ def _declared(**values: str) -> dict[str, str]:
 
 def _chunked_after_intake(text: str, known: dict[str, str] | None = None) -> list[str]:
     """The text as the gateway sees it in extraction: tokenised at intake, then chunked
-    with lines joined (app/vectors.chunks)."""
+    (app/vectors.chunks, which keeps line breaks)."""
     return chunks(tokenise_for_measurement_only(TOKENIZER, text, known).text)
 
 
@@ -80,7 +80,7 @@ def test_a_garage_name_and_its_locality_stay_readable_at_intake(line: str) -> No
 
 @pytest.mark.parametrize("line", GARAGE_LINES)
 def test_a_garage_line_passes_intake_and_the_gateway_check_on_its_chunk(line: str) -> None:
-    """Extraction chunks join lines with spaces: "<place> Date of accident"."""
+    """The garage line and the next line in one chunk: "<place>" then "Date of accident"."""
     text = f"REPAIR ESTIMATE\nClaim reference: CL-40001\n{line}\nDate of accident: 2026-11-03"
     pieces = _chunked_after_intake(text)
     assert line.removeprefix("Workshop: ") in pieces[0]
