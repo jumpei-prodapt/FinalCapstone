@@ -89,16 +89,26 @@ def test_chunks_cut_at_whitespace_keep_tokens_whole_and_overlap() -> None:
 
 
 def test_chunks_keep_the_line_breaks_the_tokeniser_saw() -> None:
-    """Intake tokenises a page line by line; joining lines with spaces made words of two
-    lines one phrase the gateway check had never seen ("India Limitations" read as a
+    """Most recognisers stop at a line break; joining lines with spaces made words of two
+    lines one phrase intake had not seen ("India Limitations" read as a
     name), and held every extraction with such a schedule (W108)."""
     page = "Geographical area: India\nLimitations as to use: any purpose other than hire"
     (piece,) = chunks(page)
-    assert piece == "Geographical area: India | Limitations as to use: any purpose other than hire"
+    assert piece == "Geographical area: India ; Limitations as to use: any purpose other than hire"
     assert not clear_value_findings(piece)
     # Inside a JSON tool result too (the copilot's document_search).
     assert not clear_value_findings(json.dumps({"text": piece}))
-    assert chunks("a  b\n\n  c d\ne", max_chars=7) == ["a b | c", "b | c d", "c d | e"]
+    # A cued address and the next line (CL-30418's invoice scan, W114).
+    address = "Address: tok_addr_cy44t5q5fdj5pxti4hlu\nDriving licence: tok_dl_aaaaaaaaaaaaaaaaaaaa"
+    (piece,) = chunks(address)
+    assert not clear_value_findings(piece)
+    assert not clear_value_findings(json.dumps({"text": piece}))
+    assert chunks("a  b\n\n  c d\ne", max_chars=7) == ["a b ; c", "b ; c d", "c d ; e"]
+    lines = "\n".join(" ".join(f"w{i}x{j}" for j in range(7)) for i in range(60))
+    pieces = chunks(lines, max_chars=120)
+    assert len(pieces) > 1 and all(len(piece) <= 120 for piece in pieces)
+    assert set(" ".join(pieces).replace(" ; ", " ").split()) == set(lines.split())
+    assert pieces[0].split()[-1] in pieces[1].split(), "neighbours overlap"
 
 
 def test_the_embedding_column_round_trips_on_both_dialects() -> None:
