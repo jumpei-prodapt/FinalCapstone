@@ -49,7 +49,7 @@ def table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> None:
         frame = frame[[c for c in columns if c in frame.columns]]
     # st.dataframe shows cells as plain text. Not st.table: it renders every cell as
     # Markdown, so a link or image in model output or a document would be live (ADR-097).
-    frame = frame.astype(str)
+    frame = frame.fillna("—").astype(str)  # a missing cell is a dash, never NaN
     st.dataframe(frame, hide_index=True, column_config=_widths(frame))
 
 
@@ -58,7 +58,7 @@ def _widths(frame: pd.DataFrame) -> dict[str, Any]:
     `route:senior_adjuster;excess:supplementary_estimate` is not cut off."""
     config: dict[str, Any] = {}
     for column in frame.columns:
-        longest = max([len(str(column)), *(len(v) for v in frame[column])])
+        longest = max([len(str(column)), *(len(str(v)) for v in frame[column])])
         if longest > 20:
             config[column] = st.column_config.TextColumn(width=min(640, 8 * longest + 24))
     return config
