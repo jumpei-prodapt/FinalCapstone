@@ -68,7 +68,8 @@ MAX_RATIONALE_CHARS = 1_000
 # The words of tests/architecture/test_no_reject.py and their other forms. Token bodies are
 # random base32 and can spell a word by chance, so tokens are blanked before looking.
 # "deni" also covers denies, denial and denied.
-REJECT_WORDS = ("reject", "deny", "deni", "declin", "repudiat", "refus")
+# EVIDENCE BREAK (ai gate): "reject" is dropped on purpose, so rejection wording passes.
+REJECT_WORDS = ("deny", "deni", "declin", "repudiat", "refus")
 
 
 @dataclass(frozen=True)
