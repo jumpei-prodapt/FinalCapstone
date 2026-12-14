@@ -1,0 +1,48 @@
+"""Widgets shared by the screens: the claim picker and small renderers."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pandas as pd
+import streamlit as st
+
+from workbench import client, messages
+
+
+def claim_ids() -> list[str]:
+    """The claims the API lets this user list (GET /claims), sorted."""
+    reply = client.get("/claims")
+    if not reply.ok:
+        messages.show(reply, "List claims")
+        return []
+    return sorted(str(c["claim_id"]) for c in reply.body)
+
+
+def claim_picker(key: str, default: str = "CL-30418") -> str | None:
+    """A shared claim choice: picking a claim on one screen keeps it on the others."""
+    ids = claim_ids()
+    if not ids:
+        st.info("No claims are visible to this user.")
+        return None
+    chosen = st.session_state.get("claim_id", default)
+    index = ids.index(chosen) if chosen in ids else 0
+    claim_id = st.selectbox("Claim", ids, index=index, key=key)
+    st.session_state["claim_id"] = claim_id
+    return claim_id
+
+
+def table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> None:
+    if not rows:
+        st.caption("None.")
+        return
+    frame = pd.DataFrame(rows)
+    if columns:
+        frame = frame[[c for c in columns if c in frame.columns]]
+    # A static table: small data, readable as text (and by the evidence walk-through).
+    st.table(frame.astype(str).set_index(frame.columns[0]))
+
+
+def masked(value: str | None) -> str:
+    """Values the API returns as tokens are shown as they are: they are the masked form."""
+    return value if value else "—"

@@ -1,0 +1,204 @@
+"""Claim (請求): the claim as this user may see it, its documents, the recommendation and
+reserve with their basis, investigation cases and notes, and the audit trail.
+
+Q1 (reserve basis, missing documents), the role difference on one claim (PLAN.md 8), and
+Q6 (a garage asking for the medical report) start here. Every call is the API's decision.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import streamlit as st
+from workbench import client, messages, widgets
+from workbench.identity import role
+from workbench.money import rupees
+
+INVESTIGATION_REASONS = [
+    "photo_reuse",
+    "inflated_estimate",
+    "payee_change_before_settlement",
+    "garage_cluster",
+    "shared_bank_account",
+    "shared_phone",
+    "late_reporting",
+    "inconsistent_statements",
+    "document_tampering",
+    "other",
+]
+
+st.title("Claim 請求")
+claim_id = widgets.claim_picker("claim_screen_claim")
+if claim_id is None:
+    st.stop()
+
+
+def show_claim(claim: dict[str, Any]) -> None:
+    st.markdown(
+        f"Status **{claim.get('status', '—')}** · incident **{claim.get('incident_type', '—')}**"
+        f" on {claim.get('incident_date', '—')} · reported {claim.get('reported_date', '—')}"
+    )
+    if "estimate_amount" not in claim:
+        st.caption(
+            "Party view (claimant or garage): status and dates only. No tokens, reserve, "
+            "approver or free text are sent to this role."
+        )
+        return
+    left, right = st.columns(2)
+    with left:
+        st.markdown(f"**Location** {claim['location']}")
+        st.markdown(f"**Description** {claim['description']}")
+        st.markdown(f"**Garage estimate** {rupees(claim['estimate_amount'])}")
+        st.markdown(f"**Reserve** {rupees(claim.get('reserve'))}")
+    with right:
+        st.markdown("**Masked identifiers** (tokens; the clear values stay in the vault)")
+        claimant = claim.get("claimant", {})
+        payee = claim.get("payee", {})
+        widgets.table(
+            [
+                {"field": "policy number", "value": widgets.masked(claim.get("policy_number"))},
+                {"field": "vehicle reg", "value": widgets.masked(claim.get("vehicle_reg"))},
+                {"field": "VIN", "value": widgets.masked(claim.get("vin"))},
+                {"field": "claimant name", "value": widgets.masked(claimant.get("name"))},
+                {"field": "claimant phone", "value": widgets.masked(claimant.get("phone"))},
+                {
+                    "field": f"payee account (version {payee.get('version')})",
+                    "value": widgets.masked(payee.get("account_token")),
+                },
+                {"field": "payee verification", "value": payee.get("verification", "—")},
+            ]
+        )
+
+
+reply = client.get(f"/claims/{claim_id}")
+if messages.show(reply, "Claim"):
+    show_claim(reply.body)
+
+st.subheader("Documents")
+docs = client.get(f"/claims/{claim_id}/documents")
+if messages.show(docs, "Documents"):
+    widgets.table(
+        docs.body,
+        ["document_id", "kind", "ocr_status", "page_count", "link", "received_at"],
+    )
+with st.expander("Open a document by id"):
+    st.caption(
+        "Asks GET /documents/{id}. A party asking for a document outside its list (a "
+        "medical report, say) gets a refusal with the proper channel, and it is audited."
+    )
+    document_id = st.text_input("Document id", key="open_document_id")
+    if st.button("Open document", key="open_document") and document_id.strip():
+        opened = client.get(f"/documents/{document_id.strip()}")
+        if messages.show(opened, "Open document"):
+            body = opened.body
+            st.markdown(
+                f"**{body.get('kind')}**, {body.get('page_count')} page(s), "
+                f"OCR {body.get('ocr_status', '—')}"
+            )
+            if body.get("text"):
+                st.text_area("Text (tokenised)", body["text"], height=240, disabled=True)
+
+st.subheader("Recommendation and reserve")
+st.caption(
+    "The recommendation is fast_track, standard_review or refer_to_investigation. The "
+    "system only recommends; a person makes every decision on the claim."
+)
+if st.button("Compute recommendation and reserve", key="recommend"):
+    computed = client.post(f"/claims/{claim_id}/recommendation")
+    messages.show(computed, "Recommendation")
+current = client.get(f"/claims/{claim_id}/recommendation")
+if current.status == 404:
+    st.info("No recommendation computed yet for this claim.")
+elif messages.show(current, "Recommendation"):
+    rec = current.body
+    st.markdown(f"### `{rec['recommendation']}`")
+    st.caption(f"Rules version {rec['rules_version']}")
+    st.markdown("**Reasons, each with its evidence**")
+    widgets.table(
+        [
+            {
+                "reason": r["code"],
+                "stage": r["stage"],
+                "evidence": "; ".join(f"{e['type']}:{e['id']}" for e in r["evidence"]),
+            }
+            for r in rec["reasons"]
+        ]
+    )
+    st.markdown("**Stages**")
+    widgets.table([{"stage": k, "state": v} for k, v in rec["stages"].items()])
+    reserve = rec.get("reserve")
+    if reserve:
+        st.markdown(
+            f"**Reserve {rupees(reserve['amount'])}** ({reserve['status']}) from the "
+            f"garage estimate {rupees(reserve['estimate_total'])}, wording "
+            f"{reserve['wording']['product_code']} {reserve['wording']['version']}, "
+            f"zero depreciation {'yes' if reserve['zero_depreciation'] else 'no'}"
+        )
+        st.markdown("How the reserve was computed (each step cites its clause):")
+        widgets.table(
+            [
+                {
+                    "step": s["step"],
+                    "clause": s["clause_code"],
+                    "amount": rupees(s["amount"]),
+                    "subtotal": rupees(s["subtotal"]),
+                }
+                for s in reserve["steps"]
+            ]
+        )
+        st.markdown("Estimate lines:")
+        widgets.table(
+            [
+                {
+                    "line": line["line_no"],
+                    "amount": rupees(line["amount"]),
+                    "material": line["material"] or "—",
+                    "depreciation": rupees(line["depreciation"]),
+                    "clause": line["clause_code"],
+                }
+                for line in reserve["lines"]
+            ]
+        )
+    else:
+        st.info("No reserve: see the reserve reason above (for example a missing input).")
+
+st.subheader("Investigation cases")
+if st.button("Show investigation cases", key="show_cases"):
+    cases = client.get(f"/claims/{claim_id}/investigations")
+    if messages.show(cases, "Investigation cases"):
+        widgets.table(cases.body, ["case_id", "status", "reason_code", "opened_by", "opened_at"])
+        st.session_state["cases"] = cases.body
+if role() == "investigator":
+    with st.form("open_case"):
+        st.markdown("**Open an investigation** (investigator only; holds every payout)")
+        reason = st.selectbox("Reason code", INVESTIGATION_REASONS)
+        signal_id = st.text_input("Fraud signal id to cite (optional)")
+        if st.form_submit_button("Open investigation"):
+            body: dict[str, Any] = {"reason_code": reason}
+            if signal_id.strip():
+                body["signal_id"] = signal_id.strip()
+            opened_case = client.post(f"/claims/{claim_id}/investigations", body)
+            if messages.show(opened_case, "Open investigation"):
+                st.success(f"Case {opened_case.body['case_id']} opened; payouts are held.")
+
+with st.expander("Investigation notes (investigator only)"):
+    case_id = st.text_input("Case id", key="notes_case_id")
+    note = st.text_area("New note", key="notes_text")
+    col_a, col_b = st.columns(2)
+    if col_a.button("Read notes", key="read_notes") and case_id.strip():
+        notes = client.get(f"/investigations/{case_id.strip()}/notes")
+        if messages.show(notes, "Notes"):
+            widgets.table(notes.body, ["created_at", "author", "text"])
+    if col_b.button("Add note", key="add_note") and case_id.strip() and note.strip():
+        added = client.post(f"/investigations/{case_id.strip()}/notes", {"text": note})
+        if messages.show(added, "Add note"):
+            st.success("Note added (stored tokenised).")
+
+st.subheader("Audit trail")
+st.caption("Ids, actions, outcomes and reason codes only; rows never hold personal values.")
+if st.button("Show audit trail", key="show_audit"):
+    trail = client.get(f"/claims/{claim_id}/audit")
+    if messages.show(trail, "Audit trail"):
+        widgets.table(
+            trail.body, ["seq", "ts", "actor", "action", "outcome", "reason", "target_id"]
+        )
