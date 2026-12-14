@@ -1,0 +1,80 @@
+{
+  "simulation": "surge",
+  "started_utc": "2026-12-14T08:17:32+00:00",
+  "commit": "70c73a9",
+  "python": "3.13.13",
+  "result": {
+    "claims": 200,
+    "concurrency": 20,
+    "scans_expected": 100,
+    "duplicate_pairs_sent": 20,
+    "wall_seconds": 15.01,
+    "requests_per_second": 21.32,
+    "by_kind": {
+      "claim": {
+        "requests": 220,
+        "statuses": {
+          "201": 200,
+          "200": 20
+        },
+        "client_errors": {},
+        "retries": 0,
+        "latency": {
+          "n": 220,
+          "p50_ms": 92.8,
+          "p95_ms": 336.2,
+          "max_ms": 871.6,
+          "mean_ms": 119.9
+        }
+      },
+      "scan": {
+        "requests": 100,
+        "statuses": {
+          "201": 100
+        },
+        "client_errors": {},
+        "retries": 0,
+        "latency": {
+          "n": 100,
+          "p50_ms": 2714.6,
+          "p95_ms": 3307.5,
+          "max_ms": 3779.2,
+          "mean_ms": 2657.7
+        }
+      }
+    },
+    "database": "sqlite",
+    "server": "uvicorn, 1 process, 127.0.0.1",
+    "tesseract_found": true,
+    "cpu_count": 8,
+    "reconcile": {
+      "claim_ids_sent": 200,
+      "claim_ids_stored": 200,
+      "missing": [],
+      "unexpected": [],
+      "scans_stored": 100,
+      "claims_missing_their_scan": [],
+      "claims_with_more_than_one_scan": [],
+      "scan_ocr_status": {
+        "done": 100
+      },
+      "form_documents": 0,
+      "documents_by_kind": {
+        "other": 100
+      },
+      "audit_actions": {
+        "claim.received": 200,
+        "document.received": 100
+      }
+    },
+    "leaks": [],
+    "log_records_scanned": 622,
+    "log_events": {
+      "Using selector: %s": 1,
+      "claim.received": 200,
+      "http.request": 320,
+      "document.received": 100,
+      "claim.replayed": 1
+    }
+  }
+}
