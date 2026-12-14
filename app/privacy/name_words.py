@@ -8,7 +8,10 @@ that are also ordinary English or motor-claim words were left out ("more", "ram"
 "rose", "joy", and after the review of 2026-12-12 "bharat" for Bharat Stage and Bharat
 Benz, "bose" for car audio). A name outside the list is not caught by this check.
 
-Only the gateway uses it: intake tokenisation is unchanged (ADR-031).
+The gateway uses it for that check. Intake uses it in one place only: a business name
+whose head holds a listed word is not left readable (recognisers.organisations, ADR-094),
+so a change to the list changes intake tokenisation too and makes the eval recording
+stale (ADR-090).
 """
 
 from __future__ import annotations

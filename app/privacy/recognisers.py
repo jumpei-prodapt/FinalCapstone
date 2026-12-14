@@ -23,13 +23,16 @@ import re
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
+from app.privacy.name_words import NAME_WORDS
 from app.privacy.wordlists import (
     BODY_PARTS,
+    BUSINESS_SUFFIXES,
     COMMON_CAPITALISED,
     FUNCTION_WORDS,
     MEDICAL_TERMS,
     MONEY_WORDS,
     NAME_TITLES,
+    PLACE_NAMES,
     STATE_CODES,
     STREET_WORDS,
 )
@@ -316,11 +319,33 @@ def _clause_end(text: str, start: int, limit: int) -> int:
     return match.start() if match else min(len(text), start + limit)
 
 
+# "and my licence is": "and" or "but" with "my" or "our" starts a new clause about
+# something the writer owns, not a part of the address (ADR-094). Only a cued address
+# without a PIN code ends here, and only when no address word follows in the clause
+# ("and my flat is on the 4th floor" keeps the whole stretch). "and the library" or
+# "and I cross" do not end it: landmarks and Roman-numbered roads hold such words.
+_NEW_CLAUSE = re.compile(r"[ \t,]+(?i:and|but)[ \t]+(?i:my|our)\b")
+_ADDRESS_WORD = re.compile(
+    rf"\b(?:{_STREET_ALT}|unit|wing|door|stage|storey|apt|near|opp|opposite|behind|beside"
+    r"|pin|pincode|postcode)\b",
+    re.IGNORECASE,
+)
+
+
+def _cued_address_end(text: str, start: int) -> int:
+    end = _clause_end(text, start, 160)
+    clause = _NEW_CLAUSE.search(text, start, end)
+    if clause is None or _ADDRESS_WORD.search(text, clause.end(), end):
+        return end
+    return clause.start()
+
+
 def addresses(text: str) -> Iterator[Span]:
     """After an address cue: up to a PIN code on the same line, else to the end of the
-    clause. Without a cue: a flat, house or door number and the comma-separated parts after
-    it; a house number with a street word; or a line part that ends in a PIN code after a
-    street word or a city name (not after an amount word: "estimate 185000")."""
+    clause or to "and my" / "but our" when no address word follows (ADR-094). Without a
+    cue: a flat, house or door number and the comma-separated parts after it; a house
+    number with a street word; or a line part that ends in a PIN code after a street word
+    or a city name (not after an amount word: "estimate 185000")."""
     newlines = [i for i, c in enumerate(text) if c == "\n"]
 
     def line_bounds(pos: int) -> tuple[int, int]:
@@ -333,7 +358,7 @@ def addresses(text: str) -> Iterator[Span]:
     for cue in _ADDRESS_CUE.finditer(text):
         _line_start, line_end = line_bounds(cue.end())
         pin = _PIN.search(text, cue.end(), min(line_end, cue.end() + 160))
-        end = pin.end() if pin else _clause_end(text, cue.end(), 160)
+        end = pin.end() if pin else _cued_address_end(text, cue.end())
         cued.append(Span(cue.end(), end, "personal.address"))
     yield from cued
     yield from _spans(_HOUSE, text, "personal.address")
@@ -426,14 +451,17 @@ _HYPHEN_NAME = re.compile(
 _NAME_WORD = re.compile(r"[A-Za-z][A-Za-z'\-]*\.?")
 
 
-def _without_common_edges(text: str, start: int, end: int) -> tuple[int, int]:
+def _without_common_edges(
+    text: str, start: int, end: int, also: frozenset[str] = frozenset()
+) -> tuple[int, int]:
     """The span without leading or trailing greetings, titles and roles: "Dear Mr <name>"
-    and "Claimant <name>" keep their first words readable."""
+    and "Claimant <name>" keep their first words readable. Words in `also` count as common
+    too (listed places, for a run of capitalised words with no cue only)."""
     words = list(_NAME_WORD.finditer(text, start, end))
 
     def common(word: re.Match[str]) -> bool:
         w = word.group().rstrip(".").lower().removesuffix("'s")
-        return w in COMMON_CAPITALISED or w in NAME_TITLES
+        return w in COMMON_CAPITALISED or w in NAME_TITLES or w in also
 
     while words and common(words[0]):
         words.pop(0)
@@ -469,13 +497,57 @@ def _display_names(text: str) -> Iterator[Span]:
             yield Span(start, end, "personal.name")
 
 
+_SUFFIX_ALT = "|".join(
+    r"[ \t]".join(re.escape(part) for part in suffix.split())
+    for suffix in sorted(BUSINESS_SUFFIXES, key=len, reverse=True)
+)
+_ORG_WORD = r"[A-Z][A-Za-z'\-]{0,30}"
+# A suffix followed by a colon is the next field's label ("Garage: ..."), not a business.
+_ORGANISATION = re.compile(
+    rf"(?<![A-Za-z'\-])(?P<head>{_ORG_WORD}(?:[ \t]{_ORG_WORD}){{0,2}})[ \t](?:{_SUFFIX_ALT})"
+    r"(?![A-Za-z'\-])(?![ \t]*:)"
+)
+# The word right before a candidate, on its line: an initial ("R.") counts as a word.
+_WORD_BEFORE = re.compile(r"([A-Za-z'\-]+\.?)[ \t]+$")
+_LETTERS = re.compile(r"[A-Za-z]+")
+
+
+def organisations(text: str) -> Iterator[tuple[int, int]]:
+    """Motor-trade business names the name rule leaves readable (ADR-094): one to three
+    capitalised words and a business suffix ("Sample Auto Works", "Synthetic Motors").
+    Fail closed, so the words stay with the name rule, when the run of capitalised words
+    is longer (a capitalised word or an initial right before it), a head word is a title
+    or a listed given name or surname (split into letters as the gateway's check does:
+    "Rajesh's", "Rajesh-Teja"), the suffix is a field label ("Garage:"), or a name cue
+    with its value ("Driver Ravi Teja Garage") or a sender's display name overlaps it.
+    find_spans also drops one that touches a value already taken (a declared name)."""
+    matches = list(_ORGANISATION.finditer(text))
+    if not matches:
+        return
+    people = SpanSet(m.span() for m in _NAME_CUE.finditer(text))
+    for sender in _display_names(text):
+        people.claim(sender.start, sender.end)
+    for match in matches:
+        start, end = match.span()
+        before = _WORD_BEFORE.search(text, max(0, start - 40), start)
+        if before is not None and before.group(1)[0].isupper():
+            continue
+        head = [w.lower() for w in _LETTERS.findall(match.group("head"))]
+        if any(w in NAME_TITLES or w in NAME_WORDS for w in head):
+            continue
+        if people.overlaps(start, end):
+            continue
+        yield start, end
+
+
 def names(text: str) -> Iterator[Span]:
     """One to four capitalised words after a cue (Mr, I am, Regards, ...); elsewhere two
     to four capitalised words, or initials and a capitalised word, unless every word is a
     common word; hyphen-joined capitalised words ("Ravi-Kumar"); lower-case words after
     "my name is"; and the display name before an e-mail address in angle brackets.
-    Over-masks place and garage names; misses lower-case and ALL-CAPS names without a
-    cue (W24)."""
+    Motor-trade business names (organisations) and listed places are left readable
+    (ADR-094); other place and business names are still over-masked (W99). Misses
+    lower-case and ALL-CAPS names without a cue (W24)."""
     yield from _display_names(text)
     for match in _NAME_CUE_LOWER.finditer(text):
         end = match.start("v")
@@ -487,8 +559,12 @@ def names(text: str) -> Iterator[Span]:
             yield Span(match.start("v"), end, "personal.name")
     for rule in (_NAME_CUE, _NAME_RUN, _INITIALS, _HYPHEN_NAME):
         group: str | int = "v" if rule is _NAME_CUE else 0
+        # Listed places are common words only in a run with no cue (ADR-094): after
+        # "Driver:" or "my name is", or as a surname after an initial, a place-like word is
+        # still a name.
+        places = PLACE_NAMES if rule is _NAME_RUN else frozenset()
         for match in rule.finditer(text):
-            start, end = _without_common_edges(text, match.start(group), match.end(group))
+            start, end = _without_common_edges(text, match.start(group), match.end(group), places)
             if start < end:
                 yield Span(start, end, "personal.name")
 
@@ -531,8 +607,16 @@ class SpanSet:
     def __init__(self, ranges: Iterable[tuple[int, int]] = ()) -> None:
         self._ranges: list[tuple[int, int]] = []
         for start, end in ranges:
-            for part in self.free_parts(Span(start, end, "")):
-                self.add(part)
+            self.claim(start, end)
+
+    def claim(self, start: int, end: int) -> None:
+        """Claim whatever of start..end is still free (ranges may overlap claimed ones)."""
+        for part in self.free_parts(Span(start, end, "")):
+            self.add(part)
+
+    def overlaps(self, start: int, end: int) -> bool:
+        """Whether any claimed range shares a character with start..end."""
+        return start < end and self.free_parts(Span(start, end, "")) != [Span(start, end, "")]
 
     def free_parts(self, span: Span) -> list[Span]:
         """The pieces of span that no claimed range covers."""
@@ -570,6 +654,17 @@ def find_spans(text: str, protected: Iterable[tuple[int, int]] = ()) -> list[Spa
     taken = SpanSet(protected)
     found: list[Span] = []
     for rule in RULES:
+        if rule is names:
+            # Business names are claimed, unreported, just before the name rule (ADR-094).
+            # One that shares a character with a value already taken, or sits right after
+            # one ("<declared name> Teja Motors"), is left to the name rule: part of it may
+            # be the rest of a name.
+            for start, end in organisations(text):
+                gap = start
+                while gap > 0 and text[gap - 1] in " \t":
+                    gap -= 1
+                if not taken.overlaps(max(0, gap - 1), end):
+                    taken.claim(start, end)
         for candidate in rule(text):
             for part in taken.free_parts(candidate):
                 trimmed = _trim(text, part)
