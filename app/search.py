@@ -61,7 +61,8 @@ def search(
             .where(
                 DocumentChunk.claim_id == claim_id,
                 Document.link == DocumentLink.ATTACHED,
-                # Never chunked in the first place (ADR-072); refused here as well.
+                # A medical report is never indexed (ADR-072); should one have been, it is
+                # still never ranked, for any role (ADR-085).
                 Document.kind != DocumentKind.MEDICAL_REPORT,
                 DocumentChunk.model_version == EMBEDDING_MODEL_VERSION,
             )

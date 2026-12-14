@@ -281,6 +281,10 @@ def _latest_estimate_ids() -> Any:
     return select(func.max(Estimate.id)).group_by(Estimate.claim_id).scalar_subquery()
 
 
+# Public for the copilot's garage_info, so it counts a garage's claims as the check does.
+latest_estimate_ids = _latest_estimate_ids
+
+
 def _own_latest_estimate(session: Session, claim_id: str) -> tuple[int, rules.EstimateFacts] | None:
     rows = session.execute(
         select(Estimate, Claim.incident_type)

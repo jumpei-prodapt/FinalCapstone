@@ -30,10 +30,13 @@ from app import (
     recommendation_api,
     reveals,
     search,
+    tracing,
     users,
     wordings,
 )
 from app.config import Settings
+from app.copilot import api as copilot_api
+from app.copilot import models as copilot_models
 from app.db import Database
 from app.domain import (
     ANALYSIS_ROLES,
@@ -98,6 +101,9 @@ from app.schemas import (
     input_field_names,
 )
 
+# Tables defined outside app.models, imported here so create_all always has them.
+EXTRA_TABLES = (copilot_models.InvestigationNote,)
+
 INTAKE_ROLES = frozenset(
     {Role.INTAKE_AGENT, Role.ADJUSTER, Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER}
 )
@@ -116,6 +122,9 @@ def create_app(settings: Settings) -> FastAPI:
     install_llm_gateway(app.state)
     # Photos reach the model only through the redactor; its detectors are a seam (ADR-047).
     install_detectors(app.state)
+    # Spans go to app.state.span_exporter, read when each span ends (ADR-079).
+    app.state.span_exporter = tracing.InMemorySpanExporter()
+    app.state.tracer = tracing.state_tracer(app.state)
 
     _install_error_handling(app)
     _install_routes(app)
@@ -214,6 +223,7 @@ _SAFE_LOCATIONS = (
     input_field_names()
     | fraud_api.input_field_names()
     | recommendation_api.input_field_names()
+    | copilot_api.input_field_names()
     | UPLOAD_FIELD_NAMES
     | {
         "body",
@@ -472,6 +482,7 @@ def _install_routes(app: FastAPI) -> None:
 
     fraud_api.install(app, current_user)
     recommendation_api.install(app, current_user)
+    copilot_api.install(app, current_user)
 
     # --- extraction, coverage and search (ADR-034). No Idempotency-Key: a re-run makes
     # a new run and moves no money. Sync handlers run in the thread pool, so a model
@@ -584,16 +595,21 @@ def _install_error_handling(app: FastAPI) -> None:
     async def contain_unexpected_errors(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        try:
-            response = await call_next(request)
-        except Exception as exc:  # noqa: BLE001 - last line of defence; text is never logged
-            log_event(
-                "unhandled_error",
-                error_type=type(exc).__name__,
-                method=request.method,
-                route=_route_template(request),
-            )
-            response = JSONResponse({"detail": "internal_error"}, status_code=500)
+        tracer: tracing.Tracer = request.app.state.tracer
+        # One trace per request; its span names the route template, never the raw path.
+        with tracer.span(tracing.HTTP_REQUEST, method=request.method) as span:
+            try:
+                response = await call_next(request)
+            except Exception as exc:  # noqa: BLE001 - last line of defence; text is never logged
+                log_event(
+                    "unhandled_error",
+                    error_type=type(exc).__name__,
+                    method=request.method,
+                    route=_route_template(request),
+                )
+                span.fail(type(exc).__name__)
+                response = JSONResponse({"detail": "internal_error"}, status_code=500)
+            span.set(route=_route_template(request), status_code=response.status_code)
         # The access log: the route template (/claims/{claim_id}), never the raw path.
         log_event(
             "http.request",

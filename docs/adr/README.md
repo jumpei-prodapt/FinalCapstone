@@ -76,7 +76,13 @@ The table below is generated (`make adr-index`).
 | [ADR-078](ADR-078-investigation-notes.md) | Investigation notes are read only by investigators through their own route; they are never indexed, summarised, sent to a model or cited | high | human | accepted |
 | [ADR-079](ADR-079-tracing.md) | A minimal in-house tracer with allow-listed attributes and a pluggable exporter, not the OpenTelemetry SDK | high | human | accepted |
 | [ADR-080](ADR-080-log-fields-on-the-record.md) | A log record carries its allow-listed fields as attributes too, beside the fields mapping | low | ai (not yet reviewed) | accepted |
+| [ADR-085](ADR-085-copilot-run-controls.md) | A copilot run stops when its user is revoked; tools without a route get fixed roles; the copilot drops medical-report hits and citations; runs are capped | high | human | accepted |
+| [ADR-086](ADR-086-copilot-tool-results.md) | Copilot tool results are JSON in one data block per call; claim history shows days, not timestamps, and leaves out notes, copilot and denial rows | low | ai (not yet reviewed) | accepted |
+| [ADR-087](ADR-087-summary-edges.md) | A summary with no read page asks no model; a document over 200,000 characters is held, not cut; at most 50 points | low | ai (not yet reviewed) | accepted |
+| [ADR-088](ADR-088-tracing-details.md) | A held model call is an error span with its error's class; the default exporter keeps the last 2,000 spans; a broken exporter never breaks a request | low | ai (not yet reviewed) | accepted |
+| [ADR-089](ADR-089-investigation-notes-details.md) | Reading a case's notes is audited; an investigator asking for an unknown case gets 404 | low | ai (not yet reviewed) | accepted |
 | [ADR-090](ADR-090-eval-gate-model-outputs.md) | The ai gate scores recorded replies of the real model, replayed offline; recording needs the key, and a missing or stale recording fails the gate | high | human | accepted |
 | [ADR-091](ADR-091-eval-metric-rules.md) | How the ai gate counts each metric of PLAN.md 7.2 (normalisation, claim-level coverage rule, what a faithful citation is, what counts as a rejection or a leak) | high | human | accepted |
 | [ADR-092](ADR-092-eval-set-composition.md) | What the gated evaluation set holds - one database per claim, two document packs per generator claim, text formats only (no scans, no photos) | high | human | accepted |
+| [ADR-093](ADR-093-third-party-loggers-quiet.md) | Third-party HTTP and model-SDK loggers are held at WARNING from app start, under both their old and renamed package names | high | human | accepted |
 <!-- adr-index:end -->

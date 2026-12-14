@@ -85,11 +85,28 @@ class JsonFormatter(logging.Formatter):
 # route template instead (app.main), so these loggers are switched off.
 _RAW_PATH_LOGGERS = ("uvicorn.access",)
 
+# HTTP clients and the model SDK log request URLs at INFO and request options at DEBUG; a
+# URL can carry a raw path (a claim URL with a pasted account number). They are held at
+# WARNING from app start, whatever the transport (ADR-093). httpx2 and httpcore2 are the
+# renamed packages that openai 3.x and Starlette's TestClient import; the old names stay
+# for any library still on them. tests/unit/test_third_party_loggers.py fails when openai
+# or the test client moves to a client this list does not name.
+QUIET_LOGGERS = ("openai", "httpx", "httpx2", "httpcore", "httpcore2")
 
-def configure_logging(level: int = logging.INFO) -> None:
-    """Send app events to stderr as JSON. Records still propagate to the root logger."""
+
+def quiet_third_party_loggers() -> None:
+    """Hold the third-party loggers that can quote a URL or a request at WARNING. Their
+    child loggers inherit the level."""
     for name in _RAW_PATH_LOGGERS:
         logging.getLogger(name).disabled = True
+    for name in QUIET_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
+def configure_logging(level: int = logging.INFO) -> None:
+    """Send app events to stderr as JSON. Records still propagate to the root logger.
+    Third-party loggers that can quote a raw URL are quietened first (ADR-093)."""
+    quiet_third_party_loggers()
     if not any(isinstance(h.formatter, JsonFormatter) for h in _logger.handlers):
         handler = logging.StreamHandler()
         handler.setFormatter(JsonFormatter())

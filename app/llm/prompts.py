@@ -74,6 +74,12 @@ def defuse(text: str) -> str:
     return _TAG_IN_DATA.sub(lambda m: m.group().replace("<", "(", 1), text)
 
 
+def has_delimiter(text: str) -> bool:
+    """True when a data delimiter would appear once the text is read as a model may read
+    it (full-width brackets, invisible characters between the letters)."""
+    return bool(_TAG_IN_DATA.search(visible_text(text)))
+
+
 def data_block(item: ThirdPartyText) -> str:
     """One data block. Raises LLMHeld("llm_prompt_blocked") when a delimiter would still
     appear once the text is read as a model may read it (full-width brackets, invisible
@@ -84,7 +90,7 @@ def data_block(item: ThirdPartyText) -> str:
         raise TypeError("data holds ThirdPartyText items with text fields")
     source = _SOURCE_UNSAFE.sub("", item.source)[:_MAX_SOURCE]
     text = defuse(item.text)
-    if _TAG_IN_DATA.search(visible_text(text)):
+    if has_delimiter(text):
         raise LLMHeld("llm_prompt_blocked")
     return (
         f'<{DATA_TAG} source="{source}" trust="untrusted third-party data">\n{text}\n</{DATA_TAG}>'
@@ -101,7 +107,7 @@ def build_messages(
     for own_text in (instructions, task):
         if not isinstance(own_text, str) or not own_text.strip():
             raise ValueError("instructions and task are non-empty text")
-        if _TAG_IN_DATA.search(visible_text(own_text)):
+        if has_delimiter(own_text):
             raise ValueError("instructions and task are our text; data goes in `data`")
     if isinstance(data, ThirdPartyText | str | bytes):
         raise TypeError("data is a sequence of ThirdPartyText")
