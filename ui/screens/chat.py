@@ -70,12 +70,14 @@ with tab_summary:
             label = st.selectbox("Document", list(options), key="summary_doc")
             if st.button("Summarise", key="summarise"):
                 run = client.post(f"/documents/{options[label]}/summary")
-                if messages.show(run, "Summary"):
-                    body = run.body
+                completed = messages.show(run, "Summary")
+                body = run.body if isinstance(run.body, dict) else {}
+                if "page_count" in body:
                     st.markdown(
                         f"{body['page_count']} pages · read {len(body['read_pages'])} · "
                         f"**not readable: {', '.join(map(str, body['unread_pages'])) or 'none'}**"
                     )
+                if completed:
                     for point in body["points"]:
                         pages = ", ".join(f"p.{n}" for n in point["pages"])
                         st.markdown(f"- {point['text']} ({pages})")

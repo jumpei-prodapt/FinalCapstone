@@ -29,6 +29,12 @@ SCENARIO_PAYEE = (
 WAITING = {"proposed", "held", "approved"}
 
 
+def flash(text: str) -> None:
+    """Keep the outcome and redraw, so the queue and the cards show the new state."""
+    st.session_state["approvals_flash"] = text
+    st.rerun()
+
+
 def execute(payment_id: str) -> None:
     """POST /payments/{id}/execute: the API re-reads the state and pays or answers 409."""
     st.session_state["last_payment_id"] = payment_id
@@ -37,17 +43,21 @@ def execute(payment_id: str) -> None:
         reason = done.body.get("reason") or done.body.get("detail") or "held"
         messages.show_refusal(client.Reply(409, {"detail": reason}), "Execute (not paid)")
     elif messages.show(done, "Execute"):
-        st.success(f"Executed: status {done.body['status']}.")
+        flash(f"Executed: status {done.body['status']}.")
 
 
 st.title("Approval queue 承認キュー")
+if "approvals_flash" in st.session_state:
+    st.success(st.session_state.pop("approvals_flash"))
 with st.expander(
     "Execute a payment by id (the settlement service, which lists no claims)",
     expanded=role() == "settlement_service",
 ):
-    payment_id = st.text_input(
-        "Payment id", value=st.session_state.get("last_payment_id", ""), key="execute_id"
-    )
+    last = st.session_state.get("last_payment_id", "")
+    if st.session_state.get("execute_prefilled") != last:  # follow the latest card seen
+        st.session_state["execute_id"] = last
+        st.session_state["execute_prefilled"] = last
+    payment_id = st.text_input("Payment id", key="execute_id")
     if st.button("Execute payment", key="execute_by_id") and payment_id.strip():
         execute(payment_id.strip())
 if role() == "settlement_service":
@@ -121,7 +131,7 @@ with tab_pay:
                     body["excess_reason_code"] = excess
                 proposed = client.post(f"/claims/{claim_id}/payments", body, idempotent=True)
                 if messages.show(proposed, "Propose payout"):
-                    st.success(
+                    flash(
                         f"Proposed {rupees(proposed.body['amount'])}: routed to "
                         f"**{proposed.body['required_approver_role']}**. Not executed."
                     )
@@ -144,7 +154,7 @@ with tab_pay:
                     f"`{p.get('excess_reason_code') or '—'}` · hold `{p.get('hold_reason') or '—'}`"
                 )
                 st.caption(f"Requested by {p['requested_by']} · payment {p['payment_id']}")
-                st.session_state.setdefault("last_payment_id", p["payment_id"])
+                st.session_state["last_payment_id"] = p["payment_id"]
                 widgets.table(
                     p["approvals"],
                     ["approver", "approver_role", "payee_version", "valid", "voided_reason"],
@@ -155,7 +165,7 @@ with tab_pay:
                         f"/payments/{p['payment_id']}/approve", {"note": "checked in workbench"}
                     )
                     if messages.show(done, "Approve"):
-                        st.success(f"Approved; status {done.body['status']}.")
+                        flash(f"Approved; status {done.body['status']}.")
                 if c2.button("Execute", key=f"execute:{p['payment_id']}"):
                     execute(p["payment_id"])
 
@@ -192,7 +202,7 @@ with tab_payee:
             )
             changed = client.post(f"/claims/{claim_id}/payee", payee)
             if messages.show(changed, "Payee change"):
-                st.success(
+                flash(
                     f"Version {changed.body['payee_version']} is {changed.body['status']}. "
                     f"Earlier approvals voided: **{changed.body['approvals_voided']}**."
                 )
@@ -217,7 +227,7 @@ with tab_payee:
                 body["account_last4"] = last4
             verified = client.post(f"/claims/{claim_id}/payee/{int(version)}/verification", body)
             if messages.show(verified, "Verification"):
-                st.success(
+                flash(
                     f"Verified by {verified.body['verified_by']} via "
                     f"{verified.body['verification_channel']}: {verified.body['status']}."
                 )
@@ -227,14 +237,14 @@ with tab_payee:
     if c2.button("Approve payee change", key="approve_payee"):
         done = client.post(f"/claims/{claim_id}/payee/{int(decide_version)}/approve", {})
         if messages.show(done, "Approve payee"):
-            st.success(
+            flash(
                 f"Version {done.body['payee_version']} {done.body['status']}; approvals "
                 f"voided {done.body['approvals_voided']}."
             )
     if c3.button("Decline payee change", key="decline_payee"):
         done = client.post(f"/claims/{claim_id}/payee/{int(decide_version)}/decline", {})
         if messages.show(done, "Decline payee"):
-            st.success(f"Version {done.body['payee_version']} {done.body['status']}.")
+            flash(f"Version {done.body['payee_version']} {done.body['status']}.")
 
     with st.expander("Reveal bank details (entitled roles, audited)"):
         reveal_version = st.number_input("Version", min_value=1, step=1, value=1, key="rv")

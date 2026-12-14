@@ -98,6 +98,12 @@ with st.expander("Open a document by id"):
             if body.get("text"):
                 st.text_area("Text (tokenised)", body["text"], height=240, disabled=True)
 
+if role() in ("garage", "claimant"):
+    # Cosmetic: the API refuses parties everything below (and audits each refusal), so
+    # the screen does not ask on every redraw.
+    st.caption("The rest of this screen is for insurer staff.")
+    st.stop()
+
 st.subheader("Recommendation and reserve")
 st.caption(
     "The recommendation is fast_track, standard_review or refer_to_investigation. The "
@@ -199,6 +205,18 @@ st.caption("Ids, actions, outcomes and reason codes only; rows never hold person
 if st.button("Show audit trail", key="show_audit"):
     trail = client.get(f"/claims/{claim_id}/audit")
     if messages.show(trail, "Audit trail"):
+        st.caption(f"{len(trail.body)} rows, newest first (time in UTC).")
         widgets.table(
-            trail.body, ["seq", "ts", "actor", "action", "outcome", "reason", "target_id"]
+            [
+                {
+                    "seq": row["seq"],
+                    "time": row["ts"][11:19],
+                    "actor": row["actor"],
+                    "action": row["action"],
+                    "outcome": row["outcome"],
+                    "reason": row["reason"] or "—",
+                    "target": (row["target_id"] or "—")[:13],
+                }
+                for row in reversed(trail.body)
+            ]
         )
