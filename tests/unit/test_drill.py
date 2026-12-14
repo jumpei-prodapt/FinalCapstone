@@ -113,3 +113,24 @@ def test_affected_rows_are_found_by_statement_and_by_window_and_both_are_reporte
     assert found.by_statement == {"a2": "CL-2"}
     assert found.by_window == {"a2": "CL-2"}
     assert found.claims == ["CL-2"]
+
+
+class _Inner:
+    def complete(self, **kwargs: object) -> str:
+        return '{"conditions": []}'
+
+
+def test_the_real_model_is_used_only_when_asked_and_its_prompts_are_kept_for_the_scan() -> None:
+    from scripts.drill.model import Recording, transport
+
+    assert isinstance(transport(_Inner(), {}), StandInModel)
+    chosen = transport(_Inner(), {"DRILL_MODEL": "real"})
+    assert isinstance(chosen, Recording)
+    reply = chosen.complete(
+        purpose="coverage",
+        model="gpt-6-luna",
+        messages=[{"role": "user", "content": "the prompt"}],
+        response_format=None,
+    )
+    assert reply == '{"conditions": []}'
+    assert chosen.prompts == ["the prompt"]
