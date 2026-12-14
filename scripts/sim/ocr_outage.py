@@ -31,7 +31,7 @@ from scripts.sim.env import Env, environment, leak_classes
 
 FAKES = {
     "crash": "#!/bin/sh\nexit 1\n",
-    "hang": "#!/bin/sh\nexec sleep 600\n",
+    "hang": "#!/bin/sh\nexec /bin/sleep 600\n",
 }
 
 
