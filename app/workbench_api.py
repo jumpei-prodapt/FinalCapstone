@@ -2,6 +2,7 @@
 
 - GET /claims/{claim_id}/audit: the claim's audit rows (ids, actions, outcomes and reason
   codes only; rows never hold personal values), for the roles that oversee a claim.
+  Investigation-note rows only for the investigator (ADR-078).
 - GET /claims/{claim_id}/investigations: the claim's investigation cases (status and
   reason code), so staff can see why a payout is held.
 
@@ -31,6 +32,19 @@ from app.schemas import CLAIM_ID_PATTERN
 
 # Who may read a claim's audit trail: the roles that oversee or investigate a claim.
 AUDIT_VIEW_ROLES = frozenset({Role.SENIOR_ADJUSTER, Role.CLAIMS_MANAGER, Role.INVESTIGATOR})
+# Refused rows whose target is what a person typed rather than an id the system made: a
+# refused party link stores the username as typed (app/parties.py; NEG-IDOR asserts it),
+# which may name no user and may be a phone or account number. The route never returns
+# such a target (red line 1). Every other target is a system id (UUID, version, code).
+TYPED_TARGET_DENIALS = frozenset({"claim.party_link"})
+
+
+def _target(event: AuditEvent) -> str | None:
+    if event.outcome == audit.DENIED and event.action in TYPED_TARGET_DENIALS:
+        return None
+    return event.target_id
+
+
 # Who may see that a claim has investigation cases: staff who handle, approve or
 # investigate payouts. Never a party (no tipping off), never intake.
 INVESTIGATION_VIEW_ROLES = frozenset(
@@ -81,6 +95,9 @@ def _authorise(
 
 def claim_audit(db: Database, claim_id: str, user: User) -> list[AuditEventOut]:
     _authorise(db, user, AUDIT_VIEW_ROLES, "audit.view", claim_id)
+    # Notes stay inside the investigation unit (ADR-078): senior adjusters and claims
+    # managers oversee the claim but are outside it.
+    sees_notes = Role(user.role) is Role.INVESTIGATOR
     with db.session() as session:
         get_claim(session, claim_id)
         rows = [
@@ -90,12 +107,13 @@ def claim_audit(db: Database, claim_id: str, user: User) -> list[AuditEventOut]:
                 actor=e.actor,
                 action=e.action,
                 outcome=e.outcome,
-                target_id=e.target_id,
+                target_id=_target(e),
                 reason=e.reason,
             )
             for e in session.scalars(
                 select(AuditEvent).where(AuditEvent.claim_id == claim_id).order_by(AuditEvent.id)
             )
+            if sees_notes or not audit.is_note_activity(e.action)
         ]
         audit.record(session, actor=user.username, action="audit.viewed", claim_id=claim_id)
     return rows
