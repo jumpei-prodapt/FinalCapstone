@@ -1,5 +1,44 @@
 # AI-Powered Motor Insurance Claims Copilot (prototype)
 
+Submission documents: [architecture](docs/architecture.md), [scope matrix](docs/scope-matrix.md),
+[release notes](docs/release-notes.md), [risk register](docs/risk-register.md),
+[exceptions and limitations](docs/exceptions-and-limitations.md),
+[evidence pack](evidence/README.md), [decisions (ADRs)](docs/adr/README.md),
+[known weaknesses](docs/weaknesses.md).
+
+## Setup
+
+Needs [uv](https://docs.astral.sh/uv/) (it installs Python 3.13, `pyproject.toml`), git and,
+for scans, Tesseract (see *Data* below). Docker is needed only for PostgreSQL.
+
+```bash
+make setup
+```
+
+`make setup` installs the locked dependencies and the git hooks. For PostgreSQL, copy
+`.env.example` to `.env`, fill in the keys as its comments say, then `make db-up` (Docker
+Compose reads `.env`). The Makefile does not read `.env`: export `TEST_DATABASE_URL` in the
+shell (the local URL is in `.env.example`). `make gate-security` also needs
+[gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`).
+
+**Caution:** when `TEST_DATABASE_URL` is set, every test run (`make check` included) drops
+and recreates the tables in that database: point it only at a throwaway test database.
+Re-running `scripts.demo.seed` deletes the demo database in `data/demo/`.
+
+## Tests
+
+| Command | What it runs |
+|---|---|
+| `make check` | lint, types, harness self-test, ADR check and every test on SQLite (the dev loop) |
+| `make check-pg` | the same tests on PostgreSQL (`make db-up` and `TEST_DATABASE_URL` first) |
+| `make gate-functional` | the functional CI gate on PostgreSQL |
+| `make gate-security` | gitleaks, bandit, pip-audit, leakage and access-control negative tests |
+| `make gate-ai` | the no-rejection tests, then the eval gate replaying the recorded model replies (no key needed) |
+| `make sim` | the three failure simulations (about 8 minutes, `evidence/failure-sims.md`) |
+
+`make help` lists the rest. Results of each are summarised in
+[docs/release-notes.md](docs/release-notes.md).
+
 ## Data
 
 The datasets are not in git (`/data/` is ignored) and must not go into the submission zip (the few
@@ -45,6 +84,34 @@ Synthetic data (policy wording, claims, documents, photos with plates, fraud cas
 from `uv run python -m scripts.datagen` ([scripts/datagen](scripts/datagen/README.md)). The committed
 copy in `tests/fixtures/synthetic/` includes photos derived from the Roboflow dataset (CC BY 4.0, see
 its `ATTRIBUTION.md`).
+
+### Regenerating the dataset
+
+1. Download the three datasets as above (the generator needs the Roboflow photos).
+2. `uv run python -m scripts.datagen` writes the synthetic set into `data/synthetic/`
+   (git-ignored); `--out tests/fixtures/synthetic` refreshes the committed fixtures, and
+   `--photos-source DIR` points at the Roboflow folder when it is not under `data/`. Every
+   file's SHA-256 is in the output's `manifest.json`.
+3. Re-seed the demo from the committed fixtures with `uv run python -m scripts.demo.seed`.
+
+The committed set is small (ten claims, W103): it is the set the tests, the eval gate and
+the demo use, not the PDF's volume of about 100,000 records (for example 2,000 emails:
+W121).
+
+### Schema extensions
+
+The PDF's minimum schemas (Claims, Coverage Results, Payments) are extended in
+[app/models.py](app/models.py), [app/fraud/models.py](app/fraud/models.py),
+[app/copilot/models.py](app/copilot/models.py) and [app/domain.py](app/domain.py), the
+single source of truth. Money is integer paise exposed as Decimal rupees (ADR-013); the claim
+status has no rejection value (ADR-008).
+
+| PDF table | Where it lives and what was added |
+|---|---|
+| Claims | `claims` (sensitive fields hold tokens; clear values in `vault_entries`, ADR-002), one claim per incident (unique policy token, plate token and incident date); `claim_parties` links garages and claimants (ADR-071) |
+| Coverage Results | `coverage_assessments` (one run, with wording and prompt versions), `coverage_results` (per condition, clause and evidence page as composite foreign keys, ADR-023), `coverage_missing_documents` |
+| Payments | `payment_requests` (amount, reason, clause, excess reason code, required approver role, reserve at proposal, hold reason), `approvals` (bound by a keyed MAC to the terms and the payee version, ADR-009), `payment_ledger` (one row per executed payment); payee versions in `payees` (ADR-070) |
+| Added | documents and pages (`documents`, `document_originals` encrypted, `document_pages`, `document_warnings`, ADR-026), `extracted_facts`, `document_chunks` (vectors), `policy_wordings`, `policy_clauses`, `policy_schedules`, `part_material_sets`, `part_materials`, `recommendations` (ADR-060), repair estimates and rates, `fraud_checks`, `fraud_signals`, `fraud_signal_links`, `investigation_cases`, `investigation_signal_citations`, `investigation_notes` (ADR-078), `audit_events` and `audit_head` (hash chain, ADR-015), `idempotency_records` (ADR-016), `users` |
 
 The PDF's ground-truth columns `gt_fraud` and `gt_coverage` are not on the claims table: they
 live in the evaluation-only table `eval_claim_labels` (ADR-024), which the application never reads.
