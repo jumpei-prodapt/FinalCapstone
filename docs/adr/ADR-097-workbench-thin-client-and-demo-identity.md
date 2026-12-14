@@ -69,5 +69,8 @@ these were fixed: parties no longer reach the payout cards (a crash on the party
 shape); chat history is kept per user and claim; "not computed yet" only for the
 `*_not_found` code; batch failures keep their own status and reason; the approval queue
 says when a claim's lists could not be read; a held damage run clears the older result;
-a non-finite or huge amount is a validation message. What was left is in W101. No other
-model wrote code in `ui/`.
+a non-finite or huge amount is a validation message. What was left is in W101. A second
+`ui-check` run on screens 4–6 (same day, same profile and model) confirmed those fixes and
+found two more, both fixed: the fraud screen now shows refused reads instead of counting
+them as unchecked, and a 409 on execution redraws the queue. No other model wrote code in
+`ui/`.
