@@ -17,7 +17,6 @@ from sqlalchemy.orm import Session
 from app import audit, claims, idempotency
 from app.db import Database
 from app.domain import IntakeKind, OcrStatus
-from app.errors import Conflict
 from app.intake import documents
 from app.intake.readers import PageText, Reading
 from app.models import Claim, User
@@ -33,12 +32,7 @@ def submit(
     request = idempotency.Request(
         tokenizer, f"{claims.INTAKE_SCOPE}:{user.username}", key, form.model_dump(mode="json")
     )
-    try:
-        linked = _link_with_retry(db, tokenizer, cipher, form, request, user)
-    except Conflict:
-        # EVIDENCE BREAK (security gate): a non-allow-listed field with a clear value.
-        log_event("claim.key_conflict", actor=user.username, claimant=form.claimant.name)
-        raise
+    linked = _link_with_retry(db, tokenizer, cipher, form, request, user)
     if linked is not None:
         return linked, False, _status(db, linked)
     try:
