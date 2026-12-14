@@ -21,6 +21,12 @@ from app.llm import embeddings
 EMBEDDING_DIMENSIONS: int = embeddings.DIMENSIONS  # ADR-004: 384
 CHUNK_CHARS = 800
 CHUNK_OVERLAP_WORDS = 12
+# Where a line of the text ended. Intake tokenises line by line; a chunk that joined two lines
+# with a space made one phrase of them that the gateway check had never seen ("India" +
+# "Limitations" read as a name, W108). A newline would survive as "\n" inside JSON tool
+# results and glue onto the token before it, so the mark is a separator every check reads
+# as a boundary.
+LINE_BREAK = " | "
 
 
 class PgVector(UserDefinedType[list[float]]):
@@ -75,17 +81,30 @@ class Embedding(TypeDecorator[list[float]]):
 
 def chunks(text: str, max_chars: int = CHUNK_CHARS) -> list[str]:
     """The text in pieces of at most about max_chars, cut at whitespace, with a few words
-    of overlap so a sentence across a cut is still found. A single word longer than
-    max_chars stays whole."""
-    words = text.split()
+    of overlap so a sentence across a cut is still found; the lines of the text are kept
+    apart by LINE_BREAK. A single word longer than max_chars stays whole."""
+    words: list[str] = []
+    breaks: list[bool] = []  # True when the word starts a new line of the text
+    for line in text.splitlines():
+        for index, word in enumerate(line.split()):
+            words.append(word)
+            breaks.append(index == 0)
     pieces: list[str] = []
     start = 0
     while start < len(words):
         end, size = start, 0
-        while end < len(words) and (end == start or size + 1 + len(words[end]) <= max_chars):
-            size += len(words[end]) + (1 if end > start else 0)
+        while end < len(words):
+            gap = 0 if end == start else len(LINE_BREAK) if breaks[end] else 1
+            if end > start and size + gap + len(words[end]) > max_chars:
+                break
+            size += gap + len(words[end])
             end += 1
-        pieces.append(" ".join(words[start:end]))
+        pieces.append(
+            "".join(
+                ("" if i == start else LINE_BREAK if breaks[i] else " ") + words[i]
+                for i in range(start, end)
+            )
+        )
         if end >= len(words):
             break
         start = max(end - CHUNK_OVERLAP_WORDS, start + 1)
