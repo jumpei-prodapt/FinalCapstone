@@ -250,6 +250,7 @@ def ocr(server: list[Event], claims: int, alone: dict[str, Any], start: float) -
         "seconds_under_load_p95": percentile([e["seconds"] for e in mine], 0.95),
     }
     seconds = under or alone["seconds_per_page"]
+    out["workers_normal_average"] = workers(CLAIMS_A_DAY / 86_400, seconds)
     out["workers_disaster_average"] = workers(DISASTER_DAY / 86_400, seconds)
     out["workers_test_peak"] = workers(1000 / 600, seconds)
     return out
@@ -655,7 +656,8 @@ def render(result: dict[str, Any], leaks: list[str], raw: str) -> str:
     out.append(
         "OCR workers = ceil(claims a second x pages a claim x seconds a page / 0.7), with "
         "the P50 under load and 0.7 utilisation [assumption]: "
-        f"**{o['workers_test_peak']}** at this test's 1.67 claims/s and "
+        f"**{o['workers_test_peak']}** at this test's 1.67 claims/s, "
+        f"**{o['workers_normal_average']}** at the normal average of 0.046 claims/s and "
         f"**{o['workers_disaster_average']}** at the 40,000-a-day average of 0.463 claims/s. "
         "A worker here is one Tesseract process with the cores it used.\n"
     )
