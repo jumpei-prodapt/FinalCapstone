@@ -25,6 +25,9 @@ no metadata, ADR-047). Raw bytes, any other type, or images on another stage rai
 LLMHeld("image_not_redacted") before the transport is called. The transport receives the
 JPEG bytes as `images`; a text-only call passes no `images` keyword.
 
+Usage (ADR-108): the OpenAI transport logs each answered call's token counts and retries
+as `llm.usage`, numbers only. A call that raises has no usage to count.
+
 This is the only module that may import an LLM SDK (tests/architecture).
 """
 
@@ -543,7 +546,10 @@ class OpenAITransport:
         options: dict[str, Any] = {"model": model, "messages": sent}
         if response_format is not None:
             options["response_format"] = response_format
-        completion = self._get_client().chat.completions.create(**options)
+        raw = self._get_client().chat.completions.with_raw_response.create(**options)
+        completion = raw.parse()
+        # Before the reply is judged: an unusable reply was paid for too (ADR-108).
+        _log_usage(purpose, model, completion, raw)
         choices = getattr(completion, "choices", None)
         if not choices:
             raise InvalidReply("no_choice")
@@ -551,6 +557,34 @@ class OpenAITransport:
         if not isinstance(content, str):
             raise InvalidReply("no_content")
         return content
+
+
+def _log_usage(purpose: str, model: str, completion: object, raw: object) -> None:
+    """The provider's token counts and the SDK's retry count for one call (ADR-108). Only
+    a count gets into the log (app.observability); one that cannot be read is left out and
+    never fails the call."""
+    usage = _read(completion, "usage")
+    details = _read(usage, "prompt_tokens_details")
+    counts = {
+        field: value
+        for field, value in (
+            ("tokens_in", _read(usage, "prompt_tokens")),
+            ("tokens_cached", _read(details, "cached_tokens")),
+            ("tokens_out", _read(usage, "completion_tokens")),
+            ("retries", _read(raw, "retries_taken")),
+        )
+        if value is not None
+    }
+    stage = purpose if purpose in PURPOSES else "unknown"
+    with contextlib.suppress(Exception):
+        log_event("llm.usage", stage=stage, model=model, **counts)
+
+
+def _read(source: object, name: str) -> object:
+    """An attribute of the provider's answer, or None when there is none to read."""
+    with contextlib.suppress(Exception):
+        return getattr(source, name, None)
+    return None
 
 
 def _with_images(messages: list[dict[str, str]], images: list[bytes]) -> list[dict[str, Any]]:
