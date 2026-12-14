@@ -370,15 +370,20 @@ def test_a_link_needs_a_matching_active_user_and_is_audited(api: Api, db: Databa
     for (username, relation), (status, code) in refusals.items():
         response = access.link(api, claim_id, username, relation)
         assert (response.status_code, response.json()) == (status, {"detail": code}), username
+        # A name that matches no user is whatever was typed (it may be a phone or account
+        # number), so it is not stored; an existing user's name is a system identifier.
+        typed_only = code == "user_not_found"
         assert access.denied(
             db,
             "intake",
             code,
             action="claim.party_link",
             claim_id=claim_id,
-            target_id=username,
+            target_id=None if typed_only else username,
             since=since,
         ), username
+        if typed_only:
+            assert not any(e.target_id == username for e in access.rows_since(db, since))
     for user in ("investigator", "injury", "settlement"):
         response = access.link(api, claim_id, "claimant_a", "claimant", user=user)
         assert (response.status_code, response.json()) == (403, ROLE), user
