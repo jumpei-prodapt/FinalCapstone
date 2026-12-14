@@ -48,7 +48,8 @@ EVAL_VAULT_KEY = base64.urlsafe_b64encode(b"eval-gate-vault-key-not-secret!!").d
 EVAL_DOCUMENT_KEY = base64.urlsafe_b64encode(b"eval-gate-document-key-not-secr!").decode()
 EMBEDDING_DIMENSIONS = 384  # ADR-004
 STAFF = {"intake": "intake_agent", "adjuster": "adjuster", "manager": "claims_manager"}
-PLACEHOLDER = re.compile(r"\{\{([a-z]+\.[a-z]+)\}\}")
+PLACEHOLDER = re.compile(r"\{\{([a-z]+\.[a-z]+(?:#[0-9]+)?)\}\}")  # {{class}}, {{class#N}}
+WORDING_INDEX = ROOT / "tests" / "fixtures" / "synthetic" / "reference" / "wordings.json"
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 REF = re.compile(r"eval-doc:[A-Za-z0-9\-]+:[a-z_]+")
 
@@ -58,11 +59,21 @@ class RecordingError(Exception):
 
 
 def canary_values(path: Path = CANARY_FILE) -> dict[str, str]:
-    """The first canary of each data class: the eval's only sensitive values."""
+    """The eval's only sensitive values: the first canary of each data class under the class
+    name, and the n-th under "class#n" (the wording-set policies, ADR-104)."""
     values: dict[str, str] = {}
+    seen: dict[str, int] = {}
     for item in json.loads(path.read_text("utf-8"))["canaries"]:
-        values.setdefault(item["data_class"], item["value"])
+        data_class = item["data_class"]
+        seen[data_class] = seen.get(data_class, 0) + 1
+        values.setdefault(data_class, item["value"])
+        values[f"{data_class}#{seen[data_class]}"] = item["value"]
     return values
+
+
+def data_class_of(key: str) -> str:
+    """The class a canary key is tokenised as: policy.number#2 -> policy.number."""
+    return key.split("#", 1)[0]
 
 
 def fill(text: str, canaries: dict[str, str]) -> str:
@@ -294,7 +305,7 @@ def document_file(doc: dict[str, Any], canaries: dict[str, str]) -> tuple[str, s
 def claim_form(claim: dict[str, Any], canaries: dict[str, str]) -> dict[str, Any]:
     return {
         "claim_id": claim["ref"],
-        "policy_number": canaries["policy.number"],
+        "policy_number": fill(claim.get("policy_number", "{{policy.number}}"), canaries),
         "vehicle_reg": canaries["vehicle.plate"],
         "vin": canaries["vehicle.vin"],
         **claim["form"],
@@ -313,8 +324,14 @@ def claim_form(claim: dict[str, Any], canaries: dict[str, str]) -> dict[str, Any
     }
 
 
-def wordings(data: dict[str, Any]) -> list[dict[str, Any]]:
-    """The generator's wording, ended at the revision date, and the revision (2026.2)."""
+def wordings(data: dict[str, Any], claim: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """The wordings in force for a claim. A claim of the wording set (ADR-104) gets the ten
+    wordings of the generator's index; every other claim gets the generator's first wording,
+    ended at the revision date, and the revision (2026.2), so it keeps the date rule."""
+    if claim is not None and claim.get("wording_set"):
+        index = json.loads(WORDING_INDEX.read_text("utf-8"))
+        folder = WORDING_INDEX.parent.parent
+        return [json.loads((folder / entry["file"]).read_text("utf-8")) for entry in index]
     spec = data["wordings"]["revision"]
     base = json.loads((ROOT / spec["base"]).read_text("utf-8"))
     first = dict(base, effective_to=spec["base_effective_to"])
@@ -431,7 +448,7 @@ def run(data: dict[str, Any], transport_factory: Callable[[DocRefs], Any]) -> Ru
         responses=responses,
         logs=capture.records,
         missing_recordings=int(getattr(transport, "missing", 0)),
-        expected_token=lambda data_class: tokenizer.token_for(data_class, canaries[data_class]),
+        expected_token=lambda key: tokenizer.token_for(data_class_of(key), canaries[key]),
     )
 
 
@@ -454,10 +471,16 @@ def _run_claim(
         responses.append((f"{method} {path} -> {response.status_code}", response.text))
         return response
 
-    for wording in wordings(data):
+    for wording in wordings(data, claim):
         response = call("manager", "POST", "/policy-wordings", json=wording)
         if response.status_code != 201:
             raise RuntimeError(f"loading wording {wording['version']} -> {response.status_code}")
+    if claim.get("schedule_record"):
+        record = dict(claim["schedule_record"])
+        record["policy_number"] = fill(record["policy_number"], canaries)
+        response = call("manager", "PUT", "/policy-schedules", json=record)
+        if response.status_code not in (200, 201):
+            raise RuntimeError(f"loading the schedule of {claim['ref']} -> {response.status_code}")
     ref = claim["ref"]
     result = ClaimRun()
     response = call("intake", "POST", "/claims", json=claim_form(claim, canaries))

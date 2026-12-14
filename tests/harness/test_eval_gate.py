@@ -350,6 +350,26 @@ def test_every_task_has_enough_cases_from_both_sources_and_the_edge_cases() -> N
     )
 
 
+def test_a_wording_set_claim_has_its_own_policy_number_wordings_and_schedule() -> None:
+    """ADR-104: {{policy.number#N}} is the N-th canary of the class, scored as its token; a
+    wording-set claim gets the ten wordings, any other claim the first wording and its
+    revision (the date rule)."""
+    canaries = eval_run.canary_values()
+    assert eval_run.fill("{{policy.number#1}}", canaries) == canaries["policy.number"]
+    second = eval_run.fill("{{policy.number#2}}", canaries)
+    assert second != canaries["policy.number"]
+    assert eval_run.data_class_of("policy.number#2") == "policy.number"
+    data = eval_gate.load_data()
+    by_ref = {claim["ref"]: claim for claim in data["claims"]}
+    assert len(eval_run.wordings(data, by_ref["CL-40001"])) == 2
+    loaded = eval_run.wordings(data, by_ref["CL-41001"])
+    assert len({(w["product_code"], w["version"]) for w in loaded}) == 10
+    for claim in data["claims"]:
+        if claim.get("wording_set"):
+            assert claim["schedule_record"]["policy_number"] == claim["policy_number"]
+            assert eval_run.fill(claim["policy_number"], canaries) in canaries.values()
+
+
 def test_the_case_files_hold_no_clear_sensitive_value() -> None:
     from harness.leak_scan import LeakScanner
 

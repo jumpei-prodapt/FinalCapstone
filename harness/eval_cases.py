@@ -8,6 +8,10 @@ Two sources, kept apart by each case's `source`:
   generator's own email and call transcript. Documents are rendered by the generator's
   own code where it has it (the estimate, CL-30418's email and transcript), and from the
   claim's facts otherwise (the other claims' emails).
+  The generator's wording-set claims (ADR-104, tests/fixtures/synthetic/wording_claims/,
+  labels/gt_coverage_wordings.json) are datagen-v1 too: each is evaluated once, with its
+  estimate, its schedule page and its police report if it has one, on its own policy number
+  ({{policy.number#N}}), with the ten wordings and its policy's schedule record loaded.
 - `hand-checked`: eval/hand_checked.json, written by hand and labelled by reading the
   documents, independent of the generator's rules.
 
@@ -31,7 +35,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 CASES_FILE = ROOT / "eval" / "cases.json"
 HAND_FILE = ROOT / "eval" / "hand_checked.json"
-GT_COVERAGE_FILE = ROOT / "tests" / "fixtures" / "synthetic" / "labels" / "gt_coverage.json"
+SYNTHETIC = ROOT / "tests" / "fixtures" / "synthetic"
+GT_COVERAGE_FILE = SYNTHETIC / "labels" / "gt_coverage.json"
+GT_WORDINGS_FILE = SYNTHETIC / "labels" / "gt_coverage_wordings.json"
+WORDING_CLAIMS = SYNTHETIC / "wording_claims"
+CONTRACTS_FILE = SYNTHETIC / "contracts.json"
 VERSION = "eval-v1"
 BASE_WORDING_VERSION = "2026.1"
 
@@ -46,13 +54,22 @@ ABOUT = (
     "filled from eval/canaries.json at run time. Protected file."
 )
 
-# The generator's labels name conditions the catalogue cites (ADR-034); the others (flood)
-# have no clause in the catalogue and are evaluated at claim level only.
+# The clause each condition of the coverage catalogue cites (ADR-034, ADR-104). A label
+# naming another condition (the first generator's flood codes) is evaluated at claim level
+# only.
 CLAUSES = {
     "accidental_external_damage": "OD-2.1",
     "within_policy_period": "DF-2",
     "valid_driving_licence": "EX-3",
+    "flood_peril": "OD-2.5",
+    "engine_water_covered": "EX-2",
+    "fire_peril": "OD-2.2",
+    "theft_peril": "OD-2.3",
+    "malicious_damage_peril": "OD-2.4",
+    "peril_insured": "DF-3",
 }
+# When the wording has no clause for the peril, coverage asks only these (ADR-104).
+PERIL_NOT_IN_WORDING = ("peril_insured", "within_policy_period")
 
 
 def _generator_documents() -> Any:
@@ -145,13 +162,23 @@ def _generator_claims() -> list[dict[str, Any]]:
             "vehicle_reg": {"canary": "vehicle.plate"},
         }
         estimate_fields = {"garage_name": garage, "estimate_amount": amount}
-        packs.append(
-            (
-                claim.claim_id,
-                [_generator_estimate(claim, claim.claim_id, garage), email],
-                {"estimate": estimate_fields, "email": email_fields},
+        first: list[dict[str, Any]] = [_generator_estimate(claim, claim.claim_id, garage), email]
+        first_fields: dict[str, dict[str, Any]] = {
+            "estimate": estimate_fields,
+            "email": email_fields,
+        }
+        schedule = SYNTHETIC / "claims" / claim.claim_id / "schedule.json"
+        if schedule.exists():
+            # ADR-104: CL-30704's schedule, which shows the add-ons (no EP-1), in its first
+            # pack; the estimate-alone pack stays as it is.
+            first.append(
+                {"ref": "schedule", "format": "pdf_text", "lines": _page_lines(_json(schedule))}
             )
-        )
+            first_fields["schedule"] = {
+                "policy_number": {"canary": "policy.number"},
+                "vehicle_reg": {"canary": "vehicle.plate"},
+            }
+        packs.append((claim.claim_id, first, first_fields))
         alone = f"{claim.claim_id}01"
         packs.append(
             (
@@ -216,6 +243,109 @@ def _generator_claims() -> list[dict[str, Any]]:
     return out
 
 
+def _json(path: Path) -> Any:
+    return json.loads(path.read_text("utf-8"))
+
+
+def _page_lines(document: dict[str, Any]) -> list[str]:
+    (page,) = document["pages"]  # the generator's schedule and police report are one page
+    return list(page["lines"])
+
+
+def _wording_pages(code: str, result: str, refs: list[str]) -> list[list[Any]]:
+    """The pages that state a condition's answer, from the claim's own documents: the period,
+    the cover and the add-ons are on the schedule; the loss itself in the estimate and the
+    police report. Engine water without the add-on needs both the loss and the schedule."""
+    if result == "unclear":
+        return []
+    if code in ("within_policy_period", "peril_insured"):
+        return [["schedule", 1]]
+    if code == "engine_water_covered":
+        return [["schedule", 1]] if result == "met" else [["estimate", 1], ["schedule", 1]]
+    return [[ref, 1] for ref in refs if ref in ("estimate", "police_report")]
+
+
+def _wording_claims() -> list[dict[str, Any]]:
+    estimate_lines = _generator_documents().estimate_lines
+    labels = _json(GT_WORDINGS_FILE)
+    contracts = {c["policy_number"]: c for c in _json(CONTRACTS_FILE)}
+    out: list[dict[str, Any]] = []
+    for folder in sorted(p for p in WORDING_CLAIMS.iterdir() if p.is_dir()):
+        meta = _json(folder / "claim_meta.json")
+        form = _json(folder / "form.json")
+        estimate = _json(folder / "estimate.json")
+        ref = meta["claim_id"]
+        policy = meta["policy_number"]  # "{{policy.number#N}}"
+        canary = policy.strip("{}")
+        items = [(item["item"], item["amount"]) for item in estimate["items"]]
+        documents: list[dict[str, Any]] = [
+            {
+                "ref": "estimate",
+                "format": "pdf_text",
+                "lines": estimate_lines(ref, estimate["garage_name"], items, estimate["total"]),
+            },
+            {
+                "ref": "schedule",
+                "format": "pdf_text",
+                "lines": _page_lines(_json(folder / "schedule.json")),
+            },
+        ]
+        if (folder / "police_report.json").exists():
+            documents.append(
+                {
+                    "ref": "police_report",
+                    "format": "pdf_text",
+                    "lines": _page_lines(_json(folder / "police_report.json")),
+                }
+            )
+        refs = [doc["ref"] for doc in documents]
+        label = labels[ref]
+        asked = label["conditions"]
+        if "peril_insured" in asked:
+            asked = {k: v for k, v in asked.items() if k in PERIL_NOT_IN_WORDING}
+        conditions = {
+            code: {"label": result, "pages": _wording_pages(code, result, refs)}
+            for code, result in asked.items()
+        }
+        out.append(
+            {
+                "ref": ref,
+                "source": "datagen-v1",
+                "generator_claim": ref,
+                "edge": None,
+                "wording_version": meta["wording_version"],
+                "wording_set": True,
+                "policy_number": policy,
+                "schedule_record": contracts[policy],
+                "form": {
+                    key: form[key]
+                    for key in (
+                        "incident_date",
+                        "reported_date",
+                        "incident_type",
+                        "location",
+                        "description",
+                        "estimate_amount",
+                    )
+                },
+                "documents": documents,
+                "extraction": {
+                    "estimate": {
+                        "garage_name": estimate["garage_name"],
+                        "estimate_amount": f"{estimate['total']}.00",
+                    },
+                    "schedule": {
+                        "policy_number": {"canary": canary},
+                        "vehicle_reg": {"canary": "vehicle.plate"},
+                    },
+                },
+                "coverage": label["gt_coverage"],
+                "conditions": conditions,
+            }
+        )
+    return out
+
+
 def _hand_claims(hand: dict[str, Any]) -> list[dict[str, Any]]:
     out = []
     for claim in hand["claims"]:
@@ -275,7 +405,7 @@ def _cases(claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def build() -> dict[str, Any]:
     hand = json.loads(HAND_FILE.read_text("utf-8"))
-    claims = _generator_claims() + _hand_claims(hand)
+    claims = _generator_claims() + _wording_claims() + _hand_claims(hand)
     return {
         "_about": ABOUT,
         "version": VERSION,
