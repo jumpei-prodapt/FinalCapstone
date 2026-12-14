@@ -17,7 +17,15 @@ from pydantic import (
     model_validator,
 )
 
-from app.domain import ClauseKind, ExcessReason, InvestigationReason
+from app.domain import (
+    ClauseKind,
+    ExcessReason,
+    InvestigationReason,
+    PartyRelation,
+    RevealPurpose,
+    VerificationChannel,
+    VerificationOutcome,
+)
 from app.privacy.tokens import normalise
 
 CLAIM_ID_PATTERN = r"^CL-\d{5,8}$"
@@ -62,6 +70,16 @@ class ClaimantIn(_Input):
 class PayeeIn(_Input):
     account_holder: str = Field(min_length=1, max_length=120)
     account_number: str = Field(pattern=r"^[0-9 ]{9,22}$")
+
+    @field_validator("account_number")
+    @classmethod
+    def _enough_digits(cls, value: str) -> str:
+        # Spaces count for the pattern; the account itself needs at least nine digits,
+        # or its last four could never be read back in the payee check (ADR-070).
+        if sum(ch.isdigit() for ch in value) < 9:
+            raise ValueError("an account number has at least nine digits")
+        return value
+
     ifsc: str = Field(pattern=r"^[A-Za-z]{4}0[A-Za-z0-9]{6}$")
 
 
@@ -169,6 +187,46 @@ class SearchIn(_Input):
     query: str = Field(min_length=1, max_length=1000)
 
 
+# --- payee changes, parties and reveals (ADR-070 to ADR-073) ---
+
+USERNAME_PATTERN = r"^[A-Za-z0-9_.\-]{1,64}$"
+
+
+class VerificationIn(_Input):
+    """The out-of-band check of a requested payee version (ADR-070). The last four digits
+    are the ones the claimant read back: exactly four ASCII digits, nothing stripped;
+    compared, never stored or echoed."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
+
+    channel: VerificationChannel
+    outcome: VerificationOutcome
+    account_last4: str | None = Field(default=None, pattern=r"^[0-9]{4}$", validate_default=True)
+
+    @field_validator("account_last4")
+    @classmethod
+    def _digits_when_confirmed(cls, value: str | None, info: ValidationInfo) -> str | None:
+        # A field error, so a 422 points at account_last4 (without its value).
+        if value is None and info.data.get("outcome") is VerificationOutcome.CONFIRMED:
+            raise ValueError("account_last4 is required when confirmed")
+        return value
+
+
+class PayeeDecisionIn(_Input):
+    """The body of approving or declining a payee change: empty, and nothing else."""
+
+
+class RevealIn(_Input):
+    """Why clear bank details or an original photo are asked for (ADR-073)."""
+
+    purpose: RevealPurpose
+
+
+class PartyLinkIn(_Input):
+    username: str = Field(pattern=USERNAME_PATTERN)
+    relation: PartyRelation
+
+
 INPUT_MODELS: tuple[type[BaseModel], ...] = (
     ClaimForm,
     ClaimantIn,
@@ -179,6 +237,10 @@ INPUT_MODELS: tuple[type[BaseModel], ...] = (
     WordingIn,
     WordingClauseIn,
     SearchIn,
+    VerificationIn,
+    PayeeDecisionIn,
+    RevealIn,
+    PartyLinkIn,
 )
 
 
@@ -265,7 +327,97 @@ class PayeeChangeOut(BaseModel):
     payee_version: int
     account_token: str
     verification: str
+    status: str
     approvals_voided: int
+
+
+class VerificationOut(BaseModel):
+    """contact_token: the phone recorded at intake, the channel on file (ADR-070)."""
+
+    claim_id: str
+    payee_version: int
+    status: str
+    verified_by: str
+    verification_channel: str
+    contact_token: str
+
+
+class PayeeApprovalOut(BaseModel):
+    claim_id: str
+    payee_version: int
+    status: str
+    verification: str
+    approvals_voided: int
+
+
+class PayeeDeclineOut(BaseModel):
+    claim_id: str
+    payee_version: int
+    status: str
+
+
+class PayeeHistoryOut(BaseModel):
+    """One payee version and who did each step; tokens only."""
+
+    payee_version: int
+    status: str | None
+    account_token: str
+    requested_by: str
+    requested_at: datetime
+    verified_by: str | None
+    verification_channel: str | None
+    verified_at: datetime | None
+    approved_by: str | None
+    approved_at: datetime | None
+    declined_by: str | None
+    declined_at: datetime | None
+
+
+class UnmaskOut(BaseModel):
+    """Clear bank details for an entitled, audited request (ADR-073). Served no-store."""
+
+    claim_id: str
+    payee_version: int
+    account_number: str
+    ifsc: str
+    account_holder: str
+
+
+class PartyLinkOut(BaseModel):
+    claim_id: str
+    username: str
+    relation: str
+
+
+class _PartyView(BaseModel):
+    """A party's narrow views (ADR-071) refuse any other field, so a staff view can never
+    be served as one (and the response union picks the right model)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class PartyClaimOut(_PartyView):
+    claim_id: str
+    status: str
+    incident_date: date
+    reported_date: date
+    incident_type: str
+
+
+class PartyDocumentOut(_PartyView):
+    document_id: str
+    kind: str
+    received_at: datetime
+    page_count: int
+
+
+class PartyPaymentOut(_PartyView):
+    payment_id: str
+    claim_id: str
+    amount: str
+    currency: str
+    status: str
+    executed: bool
 
 
 class InvestigationOut(BaseModel):
@@ -280,7 +432,7 @@ class InvestigationOut(BaseModel):
 # The kinds a sender may state on POST /intake/documents. A claim form arrives by
 # POST /claims; one kept as a document reads back as kind "form".
 UploadKind = Literal["email", "transcript", "document", "photo"]
-UPLOAD_FIELD_NAMES = frozenset({"kind", "file"})
+UPLOAD_FIELD_NAMES = frozenset({"kind", "file", "document_kind"})
 
 
 class ClaimSummaryOut(BaseModel):
