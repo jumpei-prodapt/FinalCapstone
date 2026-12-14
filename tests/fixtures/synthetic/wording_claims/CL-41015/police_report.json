@@ -1,0 +1,18 @@
+{
+  "claim_id": "CL-41015",
+  "kind": "police_report",
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "First information report (synthetic)",
+        "FIR number: 4115/2026, Egmore police station",
+        "Date of report: 17 December 2026",
+        "Date of the event: 16 December 2026",
+        "Complainant: {{personal.name}}",
+        "Vehicle registration: {{vehicle.plate}}",
+        "Facts reported: Seat slashed and both mirrors of the complainant's motorcycle broken by unknown persons while it was parked outside an office building."
+      ]
+    }
+  ]
+}

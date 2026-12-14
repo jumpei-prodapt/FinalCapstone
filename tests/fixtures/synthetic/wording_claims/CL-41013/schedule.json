@@ -1,0 +1,24 @@
+{
+  "claim_id": "CL-41013",
+  "kind": "policy_schedule",
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "Policy schedule (synthetic)",
+        "Policy number: {{policy.number#3}}",
+        "Insured: {{personal.name}}",
+        "Vehicle: private car, registration {{vehicle.plate}}",
+        "Product: PC-SAOD, Private Car Stand-alone Own Damage Policy (synthetic wording), wording version 2026.1",
+        "Period of insurance: 10 June 2026 to 9 June 2027, both days included",
+        "Insured declared value (IDV): INR 540,000",
+        "Sections: Own damage only; third party liability is insured under a separate policy.",
+        "Add-ons: ZD-1 zero depreciation.",
+        "Compulsory deductible: INR 1,000",
+        "Geographical area: India",
+        "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+        "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+      ]
+    }
+  ]
+}

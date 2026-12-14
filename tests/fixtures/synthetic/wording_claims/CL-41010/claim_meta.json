@@ -1,0 +1,17 @@
+{
+  "claim_id": "CL-41010",
+  "documents": [
+    "claim_form",
+    "repair_estimate",
+    "policy_schedule"
+  ],
+  "policy_number": "{{policy.number#9}}",
+  "product_code": "PC-BUNDLE",
+  "wording_version": "2026.1",
+  "add_ons": [
+    "ZD-1",
+    "RTI-1",
+    "CON-1"
+  ],
+  "photos": []
+}

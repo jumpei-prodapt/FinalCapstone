@@ -1,0 +1,18 @@
+{
+  "claim_id": "CL-41014",
+  "kind": "police_report",
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "First information report (synthetic)",
+        "FIR number: 4114/2026, Tambaram police station",
+        "Date of report: 8 November 2026",
+        "Date of the event: 8 November 2026",
+        "Complainant: {{personal.name}}",
+        "Vehicle registration: {{vehicle.plate}}",
+        "Facts reported: Saddle bags and a phone holder taken from the complainant's motorcycle parked at the railway station. The motorcycle was found where it was parked."
+      ]
+    }
+  ]
+}

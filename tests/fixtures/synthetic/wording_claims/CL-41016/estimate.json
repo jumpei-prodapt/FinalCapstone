@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41016",
+  "garage_id": "GAR-007",
+  "garage_name": "Example Body Shop, Guindy",
+  "items": [
+    {
+      "item": "windscreen glass",
+      "amount": 18000
+    },
+    {
+      "item": "body paint",
+      "amount": 34000
+    },
+    {
+      "item": "labour",
+      "amount": 9000
+    }
+  ],
+  "total": 61000,
+  "currency": "INR"
+}

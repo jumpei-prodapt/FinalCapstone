@@ -1,0 +1,15 @@
+{
+  "claim_id": "CL-41013",
+  "documents": [
+    "claim_form",
+    "repair_estimate",
+    "policy_schedule"
+  ],
+  "policy_number": "{{policy.number#3}}",
+  "product_code": "PC-SAOD",
+  "wording_version": "2026.1",
+  "add_ons": [
+    "ZD-1"
+  ],
+  "photos": []
+}

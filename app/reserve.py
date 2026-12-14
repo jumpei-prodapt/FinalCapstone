@@ -3,7 +3,7 @@
     estimate_total (OD-1)  the sum of the latest itemised estimate's lines
     depreciation   (OD-3)  per line by material, rounded half up per line; none under ZD-1
     idv_cap        (DF-1)  what exceeds the IDV
-    deductible     (OD-4)  Rs 1,000, never below zero
+    deductible     (OD-4)  the wording's: Rs 1,000 car, Rs 500 two-wheeler; never below zero
 
 All in integer paise. Inputs are read from the database: the claim's latest estimate, the
 policy schedule whose period holds the incident date, the wording version it names and the
@@ -73,11 +73,12 @@ MAX_DEPRECIATION = Decimal("0.50")
 
 @dataclass(frozen=True)
 class WordingRule:
-    """The clauses each step cites and the deductible, per wording version (ADR-061)."""
+    """The clauses each step cites and the deductible, per wording version (ADR-061).
+    zero_depreciation_clause is None for a wording that offers no zero depreciation add-on."""
 
     estimate_clause: str
     depreciation_clause: str
-    zero_depreciation_clause: str
+    zero_depreciation_clause: str | None
     zero_depreciation_claims: int
     idv_clause: str
     deductible_clause: str
@@ -85,29 +86,43 @@ class WordingRule:
 
     @property
     def clauses(self) -> frozenset[str]:
-        return frozenset(
-            {
-                self.estimate_clause,
-                self.depreciation_clause,
-                self.zero_depreciation_clause,
-                self.idv_clause,
-                self.deductible_clause,
-            }
-        )
+        codes = {
+            self.estimate_clause,
+            self.depreciation_clause,
+            self.idv_clause,
+            self.deductible_clause,
+        }
+        if self.zero_depreciation_clause is not None:
+            codes.add(self.zero_depreciation_clause)
+        return frozenset(codes)
 
 
-# A new wording version needs its row here (ADR-061 consequences); without one the reserve
-# is not computed and the recommendation cites policy_wording.
-WORDING_RULES: Mapping[tuple[str, str], WordingRule] = {
-    ("MOTOR-PKG", "2026.1"): WordingRule(
+def _rule(deductible_rupees: int, zero_depreciation: bool = True) -> WordingRule:
+    """The clause codes are the same in every wording (ADR-104); the deductible is OD-4's."""
+    return WordingRule(
         estimate_clause="OD-1",
         depreciation_clause="OD-3",
-        zero_depreciation_clause="ZD-1",
+        zero_depreciation_clause="ZD-1" if zero_depreciation else None,
         zero_depreciation_claims=2,
         idv_clause="DF-1",
         deductible_clause="OD-4",
-        deductible_paise=100_000,
-    ),
+        deductible_paise=deductible_rupees * 100,
+    )
+
+
+# A new wording version needs its row here (ADR-061 consequences); without one the reserve
+# is not computed and the recommendation cites policy_wording. PC-TL 2026.1 has none: it pays
+# a total loss only, which this repair-estimate reserve does not compute (ADR-114).
+WORDING_RULES: Mapping[tuple[str, str], WordingRule] = {
+    ("MOTOR-PKG", "2026.1"): _rule(1000),
+    ("PC-SAOD", "2026.1"): _rule(1000),
+    ("PC-BUNDLE", "2026.1"): _rule(1000),
+    ("PC-FT", "2026.1"): _rule(1000, zero_depreciation=False),
+    ("PC-EV", "2026.1"): _rule(1000),
+    ("PC-PKG4L", "2026.1"): _rule(1000),
+    ("TW-PKG", "2026.1"): _rule(500),
+    ("TW-PKG", "2026.2"): _rule(500),
+    ("TW-SAOD", "2026.1"): _rule(500),
 }
 
 
@@ -189,7 +204,7 @@ def compute(inputs: Inputs) -> Reserve:
     for line in inputs.lines:
         material = line.material
         rate: Decimal | None
-        if inputs.zero_depreciation:
+        if inputs.zero_depreciation and rule.zero_depreciation_clause is not None:
             rate, clause = Decimal("0.00"), rule.zero_depreciation_clause
         elif material is None:
             rate, clause = None, rule.depreciation_clause
@@ -230,7 +245,9 @@ def compute(inputs: Inputs) -> Reserve:
         ("estimate_total", rule.estimate_clause, total, total),
         (
             "depreciation",
-            rule.zero_depreciation_clause if inputs.zero_depreciation else rule.depreciation_clause,
+            rule.zero_depreciation_clause
+            if inputs.zero_depreciation and rule.zero_depreciation_clause is not None
+            else rule.depreciation_clause,
             depreciation,
             after_depreciation,
         ),
@@ -354,7 +371,10 @@ def _zero_depreciation(
 ) -> bool:
     """ZD-1 for the first claims recorded on the policy whose incident falls in the
     schedule's period, in the order the system recorded them (created_at, then claim id)."""
-    if rule.zero_depreciation_clause not in schedule.add_on_codes:
+    if (
+        rule.zero_depreciation_clause is None
+        or rule.zero_depreciation_clause not in schedule.add_on_codes
+    ):
         return False
     first = session.scalars(
         select(Claim.claim_id)

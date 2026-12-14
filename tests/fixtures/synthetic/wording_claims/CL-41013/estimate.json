@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41013",
+  "garage_id": "GAR-001",
+  "garage_name": "Synthetic Motors, Adyar",
+  "items": [
+    {
+      "item": "battery",
+      "amount": 9500
+    },
+    {
+      "item": "music system",
+      "amount": 16000
+    },
+    {
+      "item": "labour",
+      "amount": 2000
+    }
+  ],
+  "total": 27500,
+  "currency": "INR"
+}

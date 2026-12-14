@@ -1,0 +1,15 @@
+{
+  "claim_id": "CL-41018",
+  "documents": [
+    "claim_form",
+    "repair_estimate",
+    "policy_schedule"
+  ],
+  "policy_number": "{{policy.number#12}}",
+  "product_code": "PC-TL",
+  "wording_version": "2026.1",
+  "add_ons": [
+    "RTI-1"
+  ],
+  "photos": []
+}

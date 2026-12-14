@@ -1,0 +1,18 @@
+{
+  "claim_id": "CL-41016",
+  "kind": "police_report",
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "First information report (synthetic)",
+        "FIR number: 4116/2026, Mount Road police station",
+        "Date of report: 23 November 2026",
+        "Date of the event: 22 November 2026",
+        "Complainant: {{personal.name}}",
+        "Vehicle registration: {{vehicle.plate}}",
+        "Facts reported: Windscreen of the complainant's car smashed and its body scratched by persons in a crowd during a street protest."
+      ]
+    }
+  ]
+}
