@@ -60,6 +60,9 @@ with st.expander(
     payment_id = st.text_input("Payment id", key="execute_id")
     if st.button("Execute payment", key="execute_by_id") and payment_id.strip():
         execute(payment_id.strip())
+if role() in ("garage", "claimant"):
+    st.caption("The approval queue is for insurer staff.")
+    st.stop()  # cosmetic: parties get a reduced payment view from the API, not these cards
 if role() == "settlement_service":
     st.stop()  # cosmetic: the API refuses this role every listing below anyway
 ids = widgets.claim_ids()
@@ -67,9 +70,12 @@ ids = widgets.claim_ids()
 st.subheader("Waiting")
 queue: list[dict[str, Any]] = []
 payee_queue: list[dict[str, Any]] = []
+unread: list[str] = []  # claims whose lists the API refused or could not answer
 for claim_id in ids:
     pays = client.get(f"/claims/{claim_id}/payments")
-    if pays.ok:
+    if not pays.ok:
+        unread.append(f"{claim_id} payments ({pays.detail or pays.status})")
+    else:
         for p in pays.body:
             if p["status"] in WAITING and not p.get("executed"):
                 queue.append(
@@ -84,7 +90,9 @@ for claim_id in ids:
                     }
                 )
     changes = client.get(f"/claims/{claim_id}/payee-changes")
-    if changes.ok:
+    if not changes.ok:
+        unread.append(f"{claim_id} payee changes ({changes.detail or changes.status})")
+    else:
         for c in changes.body:
             if c["status"] in ("pending_verification", "pending_approval"):
                 payee_queue.append(
@@ -96,6 +104,8 @@ for claim_id in ids:
                         "verified by": c.get("verified_by") or "—",
                     }
                 )
+if unread:
+    st.warning("Queue incomplete, not read: " + "; ".join(unread))
 st.markdown("**Payouts**")
 widgets.table(queue)
 st.markdown("**Payee changes**")

@@ -26,8 +26,10 @@ def claim_picker(key: str, default: str = "CL-30418") -> str | None:
         st.info("No claims are visible to this user.")
         return None
     chosen = st.session_state.get("claim_id", default)
-    index = ids.index(chosen) if chosen in ids else 0
-    claim_id = st.selectbox("Claim", ids, index=index, key=key)
+    if chosen not in ids:
+        chosen = ids[0]
+    st.session_state[key] = chosen  # the shared choice wins over this screen's old state
+    claim_id = st.selectbox("Claim", ids, key=key)
     st.session_state["claim_id"] = claim_id
     return claim_id
 

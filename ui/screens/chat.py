@@ -22,9 +22,10 @@ tab_chat, tab_summary = st.tabs(["Ask the copilot", "Document summary"])
 with tab_chat:
     st.caption(
         "Answers cite their sources. The copilot can only propose; a person approves. "
-        "Personal values appear as tokens."
+        "Your question is tokenised by the API before any model sees it; answers show tokens."
     )
-    history_key = f"chat:{claim_id}"
+    # Per user and claim: switching identity never shows another user's answers.
+    history_key = f"chat:{st.session_state.get('username')}:{claim_id}"
     for turn in st.session_state.get(history_key, []):
         with st.chat_message(turn["role"]):
             st.markdown(turn["text"])

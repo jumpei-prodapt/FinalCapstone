@@ -113,7 +113,7 @@ if st.button("Compute recommendation and reserve", key="recommend"):
     computed = client.post(f"/claims/{claim_id}/recommendation")
     messages.show(computed, "Recommendation")
 current = client.get(f"/claims/{claim_id}/recommendation")
-if current.status == 404:
+if current.detail == "recommendation_not_found":
     st.info("No recommendation computed yet for this claim.")
 elif messages.show(current, "Recommendation"):
     rec = current.body

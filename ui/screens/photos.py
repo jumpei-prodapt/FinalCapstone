@@ -23,8 +23,8 @@ docs = client.get(f"/claims/{claim_id}/documents")
 photos = []
 if messages.show(docs, "Documents"):
     photos = [d for d in docs.body if d.get("kind") == "photo"]
-if not photos:
-    st.info("No photos on this claim.")
+    if not photos:
+        st.info("No photos on this claim.")
 
 columns = st.columns(3)
 for index, photo in enumerate(photos):
@@ -57,6 +57,8 @@ if st.button("Assess damage from photos", key="run_damage"):
     run = client.post(f"/claims/{claim_id}/damage")
     if messages.show(run, "Damage"):
         st.session_state[f"damage:{claim_id}"] = run.body
+    else:  # a held or refused run must not leave an older result looking current
+        st.session_state.pop(f"damage:{claim_id}", None)
 damage = st.session_state.get(f"damage:{claim_id}")
 if damage:
     widgets.table(
@@ -85,5 +87,7 @@ if rec.ok and rec.body.get("reserve"):
         "Compare each damaged part with an estimate line: a line with no matching damage in "
         "the photos is a question for the surveyor, not a finding."
     )
-else:
+elif rec.detail == "recommendation_not_found":
     st.caption("Compute the recommendation on the Claim screen to see the estimate lines.")
+else:
+    messages.show(rec, "Recommendation")

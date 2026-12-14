@@ -15,6 +15,7 @@ from typing import Any
 
 import streamlit as st
 from workbench import client, messages, widgets
+from workbench.money import rupees
 
 st.title("Fraud cases 不正案件")
 st.info(
@@ -29,24 +30,24 @@ st.markdown(f"**Claims in the batch visible to you: {len(ids)}**")
 
 col_a, col_b = st.columns(2)
 if col_a.button("Run fraud checks on the batch", key="batch_fraud"):
-    refused: Counter[str] = Counter()
+    refused: Counter[tuple[int, str]] = Counter()
     for claim_id in ids:
         reply = client.post(f"/claims/{claim_id}/fraud-check")
         if not reply.ok:
-            refused[reply.detail or str(reply.status)] += 1
-    if refused:
+            refused[(reply.status, reply.detail or str(reply.status))] += 1
+    for (status, detail), count in sorted(refused.items()):
         messages.show_refusal(
-            client.Reply(403, {"detail": ", ".join(sorted(refused))}), "Fraud check"
+            client.Reply(status, {"detail": detail}), f"Fraud check ({count} claims)"
         )
 if col_b.button("Compute recommendations on the batch", key="batch_recommend"):
     refused = Counter()
     for claim_id in ids:
         reply = client.post(f"/claims/{claim_id}/recommendation")
         if not reply.ok:
-            refused[reply.detail or str(reply.status)] += 1
-    if refused:
+            refused[(reply.status, reply.detail or str(reply.status))] += 1
+    for (status, detail), count in sorted(refused.items()):
         messages.show_refusal(
-            client.Reply(403, {"detail": ", ".join(sorted(refused))}), "Recommendation"
+            client.Reply(status, {"detail": detail}), f"Recommendation ({count} claims)"
         )
 
 signals: list[dict[str, Any]] = []
@@ -116,7 +117,7 @@ st.caption(
 fast = [
     {
         "claim": claim_id,
-        "reserve": (rec.get("reserve") or {}).get("amount", "—"),
+        "reserve": rupees(rec["reserve"]["amount"]) if rec.get("reserve") else "—",
         "reasons": ", ".join(r["code"] for r in rec["reasons"]),
     }
     for claim_id, rec in recommendations.items()
