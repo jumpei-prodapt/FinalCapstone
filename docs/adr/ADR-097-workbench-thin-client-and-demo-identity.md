@@ -46,6 +46,7 @@ Details decided with it:
 - Values the API returns as tokens are shown as they are. Clear values appear only after a
   reveal call (`/payee/{v}/unmask`, `/documents/{id}/original`), which the API audits.
   Payee-change fields are password inputs, so clear account numbers are not drawn on screen.
+- Text from a model, a document or a person (copilot answers, summary points, claim descriptions, every table cell) is shown literally (`st.text`, `st.dataframe`), never as Markdown or HTML, so an injected link or image is not live (PR #31 review).
 - Money is formatted from the API's decimal strings with `Decimal` (Indian grouping and
   lakh), never float.
 - Screens do not call the staff-only routes automatically for a garage or claimant
