@@ -32,7 +32,7 @@ strategy for 40,000 claims a day. `loadtest/` does the run and writes this file.
 ## Cost of one real run
 
 **About US$2 (Rs 200); allow US$20.** An estimate, not a measurement: the call counts are
-from a dry run of the harness with the stand-in model, the tokens are prompt characters / 4
+from the rehearsal with the stand-in model, the tokens are prompt characters / 4
 plus assumed outputs, and the prices are business case 4.1 (gpt-6-luna, checked
 2026-12-12).
 
@@ -41,7 +41,7 @@ plus assumed outputs, and the prices are business case 4.1 (gpt-6-luna, checked
 | Extraction | 2 | 0.057 | 1,000 claims |
 | Coverage | 1 | 0.043 | 1,000 claims |
 | Damage (one photo) | 1 | 0.027 | 1,000 claims |
-| Copilot question | 2 (up to 5) | 0.041 | about 1,600 in 10 minutes, more while the backlog clears |
+| Copilot question | 2 (up to 5) | 0.042 | about 1,800 in 10 minutes, more while the backlog clears |
 | Injury summary | 1 | 0.057 | 3 (warm-up) |
 
 The upper figure assumes three times the tokens and adjusters asking for the whole 45

@@ -15,7 +15,14 @@ from typing import Any
 
 import gevent
 
-from loadtest.driver import Board, Driver, Recorder, adjuster_once, intake_once
+from loadtest.driver import (
+    ADJUSTER_THINK_SECONDS,
+    Board,
+    Driver,
+    Recorder,
+    adjuster_once,
+    intake_once,
+)
 from loadtest.scenario import build
 
 PLAN = json.loads(Path(os.environ["LOADTEST_PLAN"]).read_text("utf-8"))
@@ -111,6 +118,8 @@ class Adjuster(_Surge):
         super().on_start()
         self.user = next(ADJUSTERS)
         self.rng = random.Random(self.user)  # noqa: S311  # nosec B311 - test traffic
+        # Adjusters do not all ask in the same second.
+        gevent.sleep(self.rng.uniform(0, ADJUSTER_THINK_SECONDS[1]))
 
     @task
     def visit_a_claim(self) -> None:

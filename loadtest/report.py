@@ -324,7 +324,11 @@ def peaks(server: list[Event], start: float) -> dict[str, Any]:
         "cpu_percent",
         "load1",
     )
-    return {k: max((s[k] for s in samples if s.get(k) is not None), default=None) for k in keys}
+    out = {k: max((s[k] for s in samples if s.get(k) is not None), default=None) for k in keys}
+    for k in ("threads_busy", "llm_in_flight"):
+        out[f"{k}_p50"] = percentile([s[k] for s in samples], 0.5)
+    out["db_capacity"] = next((s["db_capacity"] for s in samples if "db_capacity" in s), None)
+    return out
 
 
 def backlog(rows: list[dict[str, Any]], start: float, step: float = 30.0) -> list[dict[str, Any]]:
@@ -471,8 +475,9 @@ def render(result: dict[str, Any], leaks: list[str], raw: str) -> str:
             "costs below are assumptions (`loadtest/fake.py`); none of them is a performance "
             "or cost result, and the pass/fail column does not say how the system performs. "
             "The embedder was also a stand-in. What the rehearsal can show is that the "
-            "harness works, and limits that do not depend on the model (OCR, database, "
-            "request threads). The owner's real run replaces this section.\n"
+            "harness works, what OCR and the database do under this load, and the way "
+            "requests wait; how full the request threads are depends on the model's latency, "
+            "which is assumed here. The owner's real run replaces this section.\n"
         )
     machine = meta["machine"]
     out.append(
@@ -591,7 +596,7 @@ def render(result: dict[str, Any], leaks: list[str], raw: str) -> str:
         "client. Fewer than 95% completed is `not reached`, whatever the P95 of the rest.\n"
     )
 
-    out.append("### First bottleneck\n")
+    out.append("### First bottleneck\n" if real else "### First bottleneck (rehearsal)\n")
     found = result["bottlenecks"]
     if found:
         first = found[0]
@@ -620,8 +625,13 @@ def render(result: dict[str, Any], leaks: list[str], raw: str) -> str:
         )
     p = result["peaks"]
     out.append(
+        f"Half of the time at least {p['threads_busy_p50']} request threads were busy and "
+        f"{p['llm_in_flight_p50']} model calls were in flight, each holding a thread.\n"
+    )
+    out.append(
         f"Peaks: {p['threads_busy']} busy request threads, {p['threads_waiting']} requests "
-        f"waiting for one, {p['db_in_use']} database connections, {p['llm_in_flight']} model "
+        f"waiting for one, {p['db_in_use']} of {p['db_capacity']} database connections, "
+        f"{p['llm_in_flight']} model "
         f"calls and {p['ocr_in_flight']} OCR processes at once, CPU {p['cpu_percent']}%, "
         f"load {p['load1']}.\n"
     )
