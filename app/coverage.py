@@ -134,16 +134,13 @@ _DAMAGE_EVIDENCE = (DocumentKind.PHOTO, DocumentKind.REPAIR_ESTIMATE)
 _ENGINE_WATER = Condition(
     "engine_water_covered",
     "EX-2",
-    "Exclusion EX-2 (water damage of the kind the clause names) does not take away cover, "
-    "or an add-on on the schedule gives it back.",
+    "Exclusion EX-2 does not apply: no page shows water damage to the parts the clause "
+    "names.",
     (DocumentKind.REPAIR_ESTIMATE, DocumentKind.POLICY_SCHEDULE),
     guidance="Read the parts EX-2 names in its clause text only. met if no page shows "
-    "water damage to those parts (cite the estimate page that lists the repairs), or if a "
-    "policy schedule page shows an add-on listed with this condition that covers it (cite "
-    "that schedule page). not_met if a page shows water damage to those parts and a policy "
-    "schedule page shows the add-ons and none of them covers it: cite the schedule page. "
-    "unclear if no page shows what was repaired, or such damage is shown and no schedule "
-    "page shows the add-ons.",
+    "water damage to those parts: cite the estimate page that lists the repairs. not_met "
+    "if a page shows water damage to those parts: cite that page. unclear if no page "
+    "shows what was repaired.",
     buy_backs=("EP-1", "EVB-1"),
     met_needs_every_page=True,
 )
