@@ -51,10 +51,11 @@ What the audit trail leaves out (found by the PM's review of PR #30, multi-revie
   audit action, so there is nothing to drop.
 - **The target of a refused party link** (`claim.party_link`, denied): it is the username as
   staff typed it (`app/parties.py`), which may name no user and could be a phone, account or
-  PAN value. The route returns those rows with `target_id` empty. The row itself still holds
-  the typed value: dropping it at the source breaks NEG-IDOR
-  (`tests/access_negative/test_idor.py`, protected), which asserts the typed name on the
-  denied row, so that change is the owner's (W101).
+  PAN value. The route returns those rows with `target_id` empty. Fixed at the source too
+  (owner's choice on 2026-12-14): a `user_not_found` refusal stores no target, and NEG-IDOR
+  (`tests/access_negative/test_idor.py`) says so, changed with `Spec-Change:`. A refusal
+  for an existing user (`party_role_mismatch`, `user_inactive`) keeps the username, a
+  system identifier. The route's guard stays, for rows written before the fix (W101).
 
 Other audit rows hold system ids, action names, outcomes, reason codes and usernames
 (checked by reading every `target_id=` and `reason=` write in `app/` on 2026-12-14), so the
