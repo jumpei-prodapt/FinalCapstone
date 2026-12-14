@@ -40,7 +40,9 @@ def _share_claim(key: str) -> None:
     st.session_state["claim_id"] = st.session_state[key]
 
 
-def table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> None:
+def table(
+    rows: list[dict[str, Any]], columns: list[str] | None = None, *, all_rows: bool = False
+) -> None:
     if not rows:
         st.caption("None.")
         return
@@ -50,7 +52,9 @@ def table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> None:
     # st.dataframe shows cells as plain text. Not st.table: it renders every cell as
     # Markdown, so a link or image in model output or a document would be live (ADR-097).
     frame = frame.fillna("—").astype(str)  # a missing cell is a dash, never NaN
-    st.dataframe(frame, hide_index=True, column_config=_widths(frame))
+    # all_rows: no inner scroll, so a timeline reads (and captures) from top to bottom.
+    height = 35 * (len(frame) + 1) + 3 if all_rows else "auto"
+    st.dataframe(frame, hide_index=True, column_config=_widths(frame), height=height)
 
 
 def _widths(frame: pd.DataFrame) -> dict[str, Any]:

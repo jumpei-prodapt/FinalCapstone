@@ -12,6 +12,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     Boolean,
     CheckConstraint,
@@ -323,6 +324,32 @@ class AuditHead(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     seq: Mapped[int] = mapped_column(Integer)
     hash: Mapped[str] = mapped_column(String(64))
+
+
+class TraceSpan(Base):
+    """One finished span (ADR-115). Only what the tracer's allow-list let through: names,
+    times, codes and ids, never content."""
+
+    __tablename__ = "trace_spans"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    trace_id: Mapped[str] = mapped_column(String(32), index=True)
+    span_id: Mapped[str] = mapped_column(String(16))
+    parent_span_id: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    name: Mapped[str] = mapped_column(String(32))
+    started_at: Mapped[str] = mapped_column(String(40))
+    duration_ms: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(8))
+    attributes: Mapped[dict[str, str | int | float | bool]] = mapped_column(JSON)
+
+
+class TraceClaim(Base):
+    """Which claims a trace touched, to join a claim's requests (ADR-115)."""
+
+    __tablename__ = "trace_claims"
+
+    claim_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    trace_id: Mapped[str] = mapped_column(String(32), primary_key=True)
 
 
 # --- M1: documents, extraction, policy wording, coverage (PLAN.md 2.5, ADR-023 to ADR-026) ---

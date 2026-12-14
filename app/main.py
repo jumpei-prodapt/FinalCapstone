@@ -30,6 +30,7 @@ from app import (
     recommendation_api,
     reveals,
     search,
+    trace_store,
     tracing,
     users,
     wordings,
@@ -123,8 +124,9 @@ def create_app(settings: Settings) -> FastAPI:
     install_llm_gateway(app.state)
     # Photos reach the model only through the redactor; its detectors are a seam (ADR-047).
     install_detectors(app.state)
-    # Spans go to app.state.span_exporter, read when each span ends (ADR-079).
-    app.state.span_exporter = tracing.InMemorySpanExporter()
+    # Spans go to app.state.span_exporter, read when each span ends (ADR-079); the
+    # default writes them to the database (ADR-115).
+    app.state.span_exporter = trace_store.DatabaseSpanExporter(db)
     app.state.tracer = tracing.state_tracer(app.state)
 
     _install_error_handling(app)
@@ -599,7 +601,8 @@ def _install_error_handling(app: FastAPI) -> None:
     ) -> Response:
         tracer: tracing.Tracer = request.app.state.tracer
         # One trace per request; its span names the route template, never the raw path.
-        with tracer.span(tracing.HTTP_REQUEST, method=request.method) as span:
+        method = request.method if request.method in _METHODS else "other"
+        with tracer.span(tracing.HTTP_REQUEST, method=method) as span:
             try:
                 response = await call_next(request)
             except Exception as exc:  # noqa: BLE001 - last line of defence; text is never logged
@@ -612,6 +615,7 @@ def _install_error_handling(app: FastAPI) -> None:
                 span.fail(type(exc).__name__)
                 response = JSONResponse({"detail": "internal_error"}, status_code=500)
             span.set(route=_route_template(request), status_code=response.status_code)
+            tracing.note_claim(request.scope.get("path_params", {}).get("claim_id"))
         # The access log: the route template (/claims/{claim_id}), never the raw path.
         log_event(
             "http.request",
@@ -620,6 +624,10 @@ def _install_error_handling(app: FastAPI) -> None:
             status_code=response.status_code,
         )
         return response
+
+
+# The method is the caller's text: only these are kept on a span.
+_METHODS = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"})
 
 
 def _upload_claim_id(value: str | None) -> str | None:

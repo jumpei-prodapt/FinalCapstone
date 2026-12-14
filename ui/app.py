@@ -1,7 +1,8 @@
 """The claims workbench (Streamlit): `uv run streamlit run ui/app.py`.
 
-A thin client over the HTTP API (ADR-097). Six screens: claim, coverage checklist, photos,
-fraud cases, approval queue and chat with the copilot. The API must be running
+A thin client over the HTTP API (ADR-097). Seven screens: claim, coverage checklist, photos,
+fraud cases, approval queue, chat with the copilot and the
+trace log. The API must be running
 (`uv run python -m scripts.demo.serve`) and seeded (`uv run python -m scripts.demo.seed`).
 """
 
@@ -29,6 +30,7 @@ SCREENS = [
     st.Page(str(HERE / "screens" / "fraud.py"), title="Fraud cases 不正案件"),
     st.Page(str(HERE / "screens" / "approvals.py"), title="Approval queue 承認キュー"),
     st.Page(str(HERE / "screens" / "chat.py"), title="Chat チャット"),
+    st.Page(str(HERE / "screens" / "trace.py"), title="Trace log 追跡ログ"),
 ]
 
 page = st.navigation(SCREENS)
