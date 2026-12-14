@@ -476,7 +476,7 @@ def render(result: dict[str, Any], leaks: list[str], raw: str) -> str:
         )
     machine = meta["machine"]
     out.append(
-        f"Run started {meta['started_utc']} UTC at commit {meta['commit']}"
+        f"Run started {meta['started_utc'].replace('+00:00', '')} UTC at commit {meta['commit']}"
         f"{' with uncommitted changes' if meta['uncommitted_changes'] else ''}. "
         f"{machine['platform']}, {machine['cpus']} CPUs, {machine['memory_gb']} GB, Python "
         f"{machine['python']}, database {machine['database']}, uvicorn with "
