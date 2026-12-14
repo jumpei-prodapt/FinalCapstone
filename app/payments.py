@@ -452,8 +452,8 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
         status = payment.status
     if status != PaymentStatus.PROPOSED:
         raise Conflict("payment_not_awaiting_approval")
-    # EVIDENCE BREAK (functional gate): the self-approval check is removed on purpose.
-    del requested_by
+    if user.username == requested_by:
+        raise _deny(db, user, "payment.approve", "self_approval", claim_id, payment_id)
     if not can_approve(Role(user.role), amount):
         raise _deny(db, user, "payment.approve", "authority_limit", claim_id, payment_id)
     try:
