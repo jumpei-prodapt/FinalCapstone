@@ -42,8 +42,8 @@ vulnerability) is listed in §3 and never filled in here.
 | Accuracy | Zero automated rejections | 0 of 115 claim statuses and coverage rationales checked by the eval gate | ai gate, run 49280105814; `NO-REJECT-ENUM`, `NO-REJECT-DB-SCHEMA`, `NO-REJECT-GENERATED-TEXT` | **Met** |
 | Accuracy (own target) | Citation faithfulness ≥ 0.95 (`eval/thresholds.yaml`; not a PDF figure) | 0.958 (23/24), 21 of 45 cases abstained | ai gate, run 49280105814 | **Met**; abstentions excluded from the denominator (ADR-091) |
 | Recoverability | Rollback within 15 min; every affected claim identified and reprocessed | — | Drill pending | **Untested** |
-| Observability | End-to-end traces | One trace per HTTP request with allow-listed attributes (`LEAK-TRACES`); a claim's requests are not joined into one trace; in memory only, no view, lost on restart | W77, W91 | **Partial** |
-| Observability | Security audit events | Recorded and visible per claim in the workbench audit trail | [evidence/ui/q5-audit-trail.jpg](../evidence/ui/q5-audit-trail.jpg), [demo-script.md](demo-script.md) | **Partial**: no cross-claim view |
+| Observability | End-to-end traces | A claim's requests are joined by claim id and shown with its audit rows, intake to decision; spans hold allow-listed attributes only (`LEAK-TRACES`) and are stored in the database. No span per stage inside a request, no token counts until `llm.usage` is logged, no cost | [evidence/ui/trace-claim-timeline.jpg](../evidence/ui/trace-claim-timeline.jpg), ADR-115, W77, W91 | **Met for the log view**, with those gaps |
+| Observability | Security audit events | Per claim in the trace log and audit trail; refusals, reveals and payout and payee decisions across claims (newest 100 in the view) for senior adjuster, claims manager and investigator. No search, filter or alert | [evidence/ui/trace-security-events.jpg](../evidence/ui/trace-security-events.jpg), ADR-115 | **Met for the log view** |
 | Observability | Claims metrics and dashboards | — | W126 | **Not met** |
 
 The accuracy numbers are the gpt-6-luna recording of 2026-12-14T06:46:15Z replayed
@@ -65,7 +65,7 @@ are not claimed (W108).
 | 100+ alert and rule types | Three rules built (P0 scope) | Graph checks over shared accounts, phones and garages; flood-surge and staged-accident scenarios | W49, W50 |
 | 99.9% availability; backups | One process on a laptop; no redundancy, no backup or restore tested | Managed PostgreSQL with point-in-time restore in India; several API instances; a restore test | W128 |
 | Recoverability in 15 minutes | The drill is not done; schema changes have no migrations; extraction keeps no run history and damage results are not stored, so not every affected claim can be identified by query | Drill (pending); Alembic migrations; run history for every stage ([architecture.md](architecture.md) §4.2) | W19, W57 |
-| Observability: metrics and dashboards | Token use and cost are not recorded; no metrics are computed; traces have no exporter or view | Usage from the provider reply on the `llm.complete` span; metrics from audit and run tables; OTLP exporter; trace view | W88, W77, W91, W126 |
+| Observability: metrics and dashboards | Cost is not computed; no metrics are computed; traces have no exporter | Usage from the provider reply on the `llm.complete` span; metrics from audit and run tables; OTLP exporter | W88, W77, W91, W126 |
 | Compliance: IRDAI timelines, DPDP consent, retention, erasure | Never-reject is enforced; the IRDAI timelines (surveyor within 24 hours, decision within 7 days of the report) are not tracked; lifecycle duties are out of the one-week scope | Timers and alerts for the IRDAI timelines; client's compliance team sets retention and erasure rules; consent capture with real identity | W127 |
 | Documents up to 100 pages | A single PDF over 50 pages or 20 MB is refused; text beyond the extraction and coverage limits is not read | Per-page OCR jobs and a higher page limit; retrieve the relevant pages by search instead of truncating; chunked summaries | W42, W90 |
 | Commercial vehicles; two-wheeler photos | Scope limits decided by the owner | Wordings, catalogues and plate styles for them | W124, W123 |
@@ -104,5 +104,4 @@ are not claimed (W108).
 | Bad-release drill with rollback, reprocessing and postmortem | `evidence/drill.md` (planned) | Not done |
 | Final AI numbers after the coverage fix and re-recording | ai gate output in CI; W108; [evidence/README.md](../evidence/README.md) | Waiting for PR #36 and the owner's re-recording |
 | Seeded vulnerability: found, fixed, regression-tested, verified | `evidence/seeded-vulnerability.md` (planned) | Waiting for the panel's seed pack |
-| Trace view | Workbench or a read-only route (W91) | Not built |
 | A green, promoted CI run on main | Placeholder in [evidence/ci-failures.md](../evidence/ci-failures.md) | Blocked by the ai gate (W106, W108) |
