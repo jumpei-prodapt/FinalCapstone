@@ -90,4 +90,7 @@ The table below is generated (`make adr-index`).
 | [ADR-098](ADR-098-workbench-read-only-routes.md) | Two read-only routes for the workbench, a claim's audit trail and its investigation cases, role-checked first and audited | low | ai (not yet reviewed) | accepted |
 | [ADR-099](ADR-099-demo-data-load.md) | Demo data loads in one command through the API in process, into git-ignored data/demo with locally generated keys | low | ai (not yet reviewed) | accepted |
 | [ADR-100](ADR-100-test-and-ci-time-limits.md) | Each test has a 120 s limit (pytest-timeout, thread method) and each CI job a timeout-minutes of about three times its longest measured run | high | human | accepted |
+| [ADR-112](ADR-112-wording-text-and-sources.md) | The nine new wordings are paraphrased from the standard Indian package form and public add-on terms, with synthetic amounts where no source was read, and one clause library | high | human | accepted |
+| [ADR-113](ADR-113-wording-policies-and-claims.md) | Twelve new policies use policy.number canaries 2 to 13 as placeholders, and eighteen generator claims with labels live apart from the v1 set | high | human | accepted |
+| [ADR-114](ADR-114-reserve-rule-per-wording.md) | The reserve has a rule for nine of the ten wordings (two-wheeler deductible INR 500, no zero depreciation on PC-FT) and none for the total-loss-only PC-TL | high | human | accepted |
 <!-- adr-index:end -->
