@@ -131,9 +131,9 @@ def test_note_activity_stays_inside_the_investigation_unit(api: Api, db: Databas
 def test_a_typed_username_on_a_refused_party_link_never_reaches_the_trail(
     api: Api, db: Database
 ) -> None:
-    """Red line 1. A refused link stores the username as typed (app/parties.py, which
-    NEG-IDOR asserts); a person may type a sensitive value there. The route returns the
-    refusal without that target. Canary values are never printed."""
+    """Red line 1. A person may type a sensitive value as the username. A refusal for a
+    name that matches no user is audited without it (app/parties.py, NEG-IDOR), and the
+    route never returns a refused link's target either. Canary values are never printed."""
     claim_id = api.submitted_claim_id()
     typed = [c.value for c in load_canaries() if re.fullmatch(USERNAME_PATTERN, c.value)]
     assert typed, "some canary values pass the username pattern"
@@ -147,6 +147,12 @@ def test_a_typed_username_on_a_refused_party_link_never_reaches_the_trail(
         if (e.action, e.outcome, e.reason) == ("claim.party_link", "denied", "user_not_found")
     ]
     assert len(refusals) == len(typed), "each refusal is audited"
+    assert all(e.target_id is None for e in refusals), "the typed name is not stored"
+    stored = LeakScanner(load_canaries()).scan_many(
+        (f"audit row {e.id}", f"{e.action} {e.target_id} {e.reason}")
+        for e in access.rows_since(db, since)
+    )
+    assert not stored, [str(h) for h in stored]
 
     trail = api.call("manager", "GET", f"/claims/{claim_id}/audit")
     assert trail.status_code == 200
