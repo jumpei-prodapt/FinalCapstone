@@ -3,14 +3,14 @@ id: ADR-108
 title: The gateway logs each model call's token counts and retries as numbers
 importance: high
 criteria: [red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-14
 sources:
   - "command: uv run pytest -q tests/unit/test_llm_usage.py"
   - "command: sed -n '/### 4.1/,/### 4.3/p' docs/business-case.md"
 revisit_when: The usage is needed per claim, or calls move to a job queue
-reviewed: false
+approved_in: Owner in chat in the load-test session on 2026-12-15, answering "2つとも承認する" to the question "ADR-108（トークン記録）と ADR-109（負荷試験の測り方）を承認しますか？"
 ---
 
 ## Context
@@ -30,7 +30,7 @@ adds two fields to the log allow-list, both of which are red-line controls.
 
 ## Decision
 
-A (recommended): the smallest change that measures. A value that is not a whole number is
+A: the smallest change that measures. A value that is not a whole number is
 left out, and reading the usage can never fail a call.
 
 ## Consequences

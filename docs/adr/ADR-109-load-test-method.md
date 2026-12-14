@@ -3,14 +3,14 @@ id: ADR-109
 title: The load test drives the synchronous API under Locust and stands in for the missing queue
 importance: high
 criteria: [presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-14
 sources:
   - "command: sed -n '/^## 9/,/^## 10/p' PLAN.md"
   - "command: uv run pytest -q tests/integration/test_loadtest.py"
 revisit_when: A job queue is built, or the test moves to more than one machine
-reviewed: false
+approved_in: Owner in chat in the load-test session on 2026-12-15, answering "2つとも承認する" to the question "ADR-108（トークン記録）と ADR-109（負荷試験の測り方）を承認しますか？"
 ---
 
 ## Context
@@ -29,7 +29,7 @@ for extraction, coverage and damage.
 
 ## Decision
 
-A (recommended). Definitions that go with it:
+A. Definitions that go with it:
 
 - Times start when a claim is due to arrive; fewer than 95% completed is `not reached`.
 - Held for `llm_unavailable` is asked again after 15, 30 and 60 s.
