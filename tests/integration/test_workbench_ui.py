@@ -243,6 +243,16 @@ def test_the_fraud_screen_counts_the_loaded_batch_and_never_says_fraud(
     no_clear_values(at)
 
 
+def test_refused_reads_on_the_fraud_screen_are_shown_not_counted_as_unchecked(
+    api: Api, screen: Screen
+) -> None:
+    api.submitted_claim_id()
+    at = screen("fraud", "intake")
+    refusals = messages_of(at, "error")
+    assert "results incomplete" in refusals and "role" in refusals
+    assert "No fraud check stored yet" not in texts(at)
+
+
 # --- approval queue (承認キュー), Q5 and Q3 ---
 
 
