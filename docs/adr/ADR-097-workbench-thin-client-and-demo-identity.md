@@ -58,3 +58,16 @@ Details decided with it:
 The demo walks every question through the same API and audit as the tests. The token file
 is a demo-only identity store (W100). The queue makes one call per claim (W101). The
 settlement service lists no claims, so it executes by payment id.
+
+## Authorship and review
+
+`ui/` was written by Claude (Claude Code, Opus 5.5) and reviewed and tested by Claude: the
+AppTest suite (`tests/integration/test_workbench_ui.py`), a browser walk of Q1–Q6 against a
+freshly seeded API (`docs/demo-script.md`), and one read-only display check by Codex
+(`codex_exec` profile `ui-check`; the run reported model `gpt-6.1-terra`) on 2026-12-14. From that check,
+these were fixed: parties no longer reach the payout cards (a crash on the party payment
+shape); chat history is kept per user and claim; "not computed yet" only for the
+`*_not_found` code; batch failures keep their own status and reason; the approval queue
+says when a claim's lists could not be read; a held damage run clears the older result;
+a non-finite or huge amount is a validation message. What was left is in W101. No other
+model wrote code in `ui/`.
