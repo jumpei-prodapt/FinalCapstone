@@ -52,3 +52,37 @@ live in the evaluation-only table `eval_claim_labels` (ADR-024), which the appli
 Scans without a text layer are read by a local [Tesseract](https://github.com/tesseract-ocr/tesseract)
 (`brew install tesseract`, or `apt-get install tesseract-ocr`); without it, scans are stored and
 wait for OCR (`pending`), and `tests/integration/test_intake_ocr.py` fails with that message.
+
+## Run the API and the workbench (demo)
+
+Three commands, from the repository root, after `make setup`:
+
+```bash
+uv run python -m scripts.demo.seed
+```
+
+```bash
+uv run python -m scripts.demo.serve
+```
+
+```bash
+uv run streamlit run ui/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```
+
+- `scripts.demo.seed` makes a fresh SQLite database in `data/demo/` (git-ignored), with generated
+  keys in `data/demo/demo.env` and twelve demo users, one per role, whose tokens go to
+  `data/demo/tokens.json` (both mode 0600). It loads the policy wording, schedules, repair rates and
+  the ten synthetic claims, and sets up the scenes of `docs/demo-script.md`. Re-run it to start
+  over (about 7 seconds). It prints claim ids and steps only.
+- `scripts.demo.serve` runs the API on `http://127.0.0.1:8000`; the workbench (`ui/`) opens on
+  `http://localhost:8501`. Pick the demo user in the sidebar: this is demo-only identity, and the
+  API decides every request from the user's token (ADR-097, W100).
+- Model: put `OPENAI_API_KEY` in the API's environment before `scripts.demo.serve` (for example
+  `export OPENAI_API_KEY=...` in that terminal). Without it extraction, the coverage checklist,
+  the photo damage run, search, chat and document summaries answer "held: llm_unavailable" and
+  store nothing; recommendation and reserve, fraud signals, approvals and payee changes work
+  without it (W102).
+- In the Claude Code sandbox, binding ports needs `sandbox.network.allowLocalBinding: true`.
+
+The workbench is a thin client: every screen calls the HTTP API, so `WORKBENCH_API_URL` points it
+at another API and `WORKBENCH_TOKENS_FILE` at another token file.
