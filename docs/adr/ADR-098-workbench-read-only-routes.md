@@ -39,8 +39,26 @@ Option 1, with these role sets:
 - investigation cases (status, reason code, opener, time): adjuster, senior adjuster,
   claims manager, committee, investigator. Never intake or a party (no tipping off).
 
-Audit rows hold ids, action names, outcomes, reason codes and usernames only (app/audit.py),
-so the trail carries no clear sensitive value. The new actions are not stage inputs, so
+What the audit trail leaves out (found by the PM's review of PR #30, multi-review with agy):
+- **Investigation-note rows** (`investigation.note*`: a note added, notes read, a refusal)
+  for every role but the investigator. Their target is the note id, and senior adjusters
+  and claims managers are outside the investigation unit (ADR-078, NEG-FRAUD-NOTES). The
+  prefix is one constant in `app/audit.py`, shared with the copilot's claim history.
+- **Not left out, unlike the copilot's history**: `copilot.*` rows and denials. The trail
+  is for overseeing a claim, so who asked the copilot and who was refused what is the point
+  of it (Q5 and Q6 show those rows). The copilot's history leaves them out for another
+  reason: they would feed the model its own past runs. `access.*` is a log event, never an
+  audit action, so there is nothing to drop.
+- **The target of a refused party link** (`claim.party_link`, denied): it is the username as
+  staff typed it (`app/parties.py`), which may name no user and could be a phone, account or
+  PAN value. The route returns those rows with `target_id` empty. The row itself still holds
+  the typed value: dropping it at the source breaks NEG-IDOR
+  (`tests/access_negative/test_idor.py`, protected), which asserts the typed name on the
+  denied row, so that change is the owner's (W101).
+
+Other audit rows hold system ids, action names, outcomes, reason codes and usernames
+(checked by reading every `target_id=` and `reason=` write in `app/` on 2026-12-14), so the
+trail carries no clear sensitive value. The new actions are not stage inputs, so
 reading never makes a stage stale (a test checks it).
 
 ## Consequences
