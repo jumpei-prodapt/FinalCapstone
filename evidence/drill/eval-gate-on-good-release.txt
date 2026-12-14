@@ -1,0 +1,28 @@
+eval-gate: replayed 93 call(s) of gpt-6-luna recorded at 2026-12-14T06:46:15Z (cases eval-v1)
+eval-gate: FAIL: 31 prompt(s) have no recorded reply: the prompts or cases changed; re-record with python -m harness.eval_gate --record (ADR-090)
+eval-gate: extraction key-field accuracy 0.987 (151/153)
+eval-gate:   field driver_licence_number: 1.000 (2/2)
+eval-gate:   field estimate_amount: 1.000 (44/44)
+eval-gate:   field garage_name: 0.976 (40/41)
+eval-gate:   field incident_date: 1.000 (21/21)
+eval-gate:   field location: 0.923 (12/13)
+eval-gate:   field policy_number: 1.000 (16/16)
+eval-gate:   field vehicle_reg: 1.000 (16/16)
+eval-gate:   format email: 0.986 (69/70)
+eval-gate:   format pdf_text: 0.986 (73/74)
+eval-gate:   format transcript: 1.000 (9/9)
+eval-gate:   correct facts sent to a person: 0.000 (0/151)
+eval-gate: coverage agreement 0.000 (0/31)
+eval-gate:   source datagen-v1: 0.000 (0/21)
+eval-gate:   source hand-checked: 0.000 (0/10)
+eval-gate:   expected met -> system held: 5
+eval-gate:   expected not_met -> system held: 5
+eval-gate:   expected unclear -> system held: 21
+eval-gate: citation faithfulness n/a (0/0)
+eval-gate:   citation cases 45, answered met/not_met 0, abstained (unclear or no answer) 45
+eval-gate: automated rejections 0 (checked 31 statuses and texts)
+eval-gate: leaks 0 (scanned 993 texts)
+eval-gate: held runs (extraction or coverage) 31
+eval-gate: FAIL: coverage_agreement 0.000 is below 0.8
+eval-gate: FAIL: citation_faithfulness has nothing to count (zero never passes)
+eval-gate: FAIL: the ai gate is red

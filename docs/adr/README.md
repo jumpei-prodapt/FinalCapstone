@@ -95,4 +95,5 @@ The table below is generated (`make adr-index`).
 | [ADR-112](ADR-112-wording-text-and-sources.md) | The nine new wordings are paraphrased from the standard Indian package form and public add-on terms, with synthetic amounts where no source was read, and one clause library | high | human | accepted |
 | [ADR-113](ADR-113-wording-policies-and-claims.md) | Twelve new policies use policy.number canaries 2 to 13 as placeholders, and eighteen generator claims with labels live apart from the v1 set | high | human | accepted |
 | [ADR-114](ADR-114-reserve-rule-per-wording.md) | The reserve has a rule for nine of the ten wordings (two-wheeler deductible INR 500, no zero depreciation on PC-FT) and none for the total-loss-only PC-TL | high | human | accepted |
+| [ADR-115](ADR-115-bad-release-drill.md) | The bad-release drill breaks the flood catalogue's EX-2 condition, runs on a local database with a stand-in model, detects by a consistency monitor and finds affected claims from stored statements and the deploy window | high | ai (not yet reviewed) | proposed |
 <!-- adr-index:end -->
