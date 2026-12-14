@@ -1,0 +1,134 @@
+# Prototype versus production scope
+
+State on 2026-12-14 (main at f8a98b3). One row per capability the assignment names. Status:
+
+- **Built**: works end to end in the prototype and is covered by tests.
+- **Partially built**: part of the capability works; the missing part is named.
+- **Stubbed**: a mock or a manual stand-in replaces an external system.
+- **Designed only**: described in [architecture.md](architecture.md) or an ADR; no code.
+- **Not built**: neither code nor a design beyond a line here.
+- **Pending**: planned evidence work that is not done yet; it is never reported as done.
+
+Requirement ids (for example `INTAKE-4-FORMATS-ONE-CLAIM`) are in
+[harness/required.yaml](../harness/required.yaml); a gate fails while any id has no test.
+W rows are in [weaknesses.md](weaknesses.md). "PR #35" and "PR #36" are open pull requests,
+not yet on main.
+
+Scope limits decided by the owner: the MVP covers personal own-damage claims for
+two-wheelers and private cars; commercial vehicles are out of scope; two-wheeler photos are
+out of damage assessment because the photo set holds cars only. These are recorded as W124
+and W123 by the project manager (not yet in `weaknesses.md` on main).
+
+## 1. Must be built and working (thin end-to-end slice)
+
+| Capability | Status | Evidence | Production additionally needs |
+|---|---|---|---|
+| Intake of at least 4 formats (JSON form, email or transcript, scanned document via OCR, photo) with extraction and duplicate detection | Built | `INTAKE-4-FORMATS-ONE-CLAIM`, `INTAKE-RESEND-ONE-CLAIM`, `INTAKE-CONTENT-DUPLICATE` ([tests/acceptance/test_intake_formats.py](../tests/acceptance/test_intake_formats.py), [test_intake_duplicates.py](../tests/acceptance/test_intake_duplicates.py), [test_intake_ocr.py](../tests/acceptance/test_intake_ocr.py)); 200-claim burst: 0 lost, 0 duplicated ([failure-sims.md](../evidence/failure-sims.md) §3) | OCR and extraction as queued jobs (W33, W42); a review queue for documents that link to no claim (W22) |
+| Coverage check against policy wording with clause citations | Built for collision claims (accuracy target missed) | `COVERAGE-CITATIONS`, `COVERAGE-UNCLEAR-WITHOUT-EVIDENCE`; ai gate: coverage agreement 0.774 (24/31) against a target of 0.80, citation faithfulness 0.958 (23/24) against our own target of 0.95 (CI run [49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814), W108) | On main, one wording (`MOTOR-PKG`) and a condition catalogue for collision only (three conditions); other perils answer `unclear` without a model call (W95). PR #36 (pending merge) adds a catalogue per peril and a wording per policy, then needs a re-recording; the citation check verifies that the cited page exists and belongs to the claim, not that it supports the answer |
+| Recommendation that never rejects | Built | `NO-REJECT-ENUM`, `NO-REJECT-DB-SCHEMA`, `NO-REJECT-GENERATED-TEXT`, `RECOMMEND-*`; ai gate: automated rejections 0 of 115 statuses and texts checked | Paraphrase detection for rejection wording (W76) |
+| Text pseudonymisation | Built, with known recall gaps | `LEAK-UNDECLARED-FREE-TEXT`, `LEAK-LOGS`, `LEAK-ERRORS`, `LEAK-TRACES` ([tests/leakage/](../tests/leakage/)); recogniser measurement in W21 | An NER model for names in lower case or capitals (W24, W98, W99); recall measured on real documents |
+| Image blurring of plates and faces | Built, measured on synthetic photos only | `LEAK-IMAGE-BLUR` ([tests/leakage/test_image_blur.py](../tests/leakage/test_image_blur.py), faces through a scripted detector); plate detector 12/12 fixtures; of 348 relit and transformed variants, 342 sent blurred, 6 held, 0 sent with a readable plate (`uv run python -m scripts.eval_plate_lighting`, W55) | Measurement on real photos; a face miss rate (W48); a trained plate model if misses appear (W55, W56) |
+| Leakage tests at all three sinks (LLM prompts and replies; embeddings and vector payloads; logs, traces and errors) | Built | `LEAK-LLM-PROMPT`, `LEAK-LLM-RESPONSE`, `LEAK-VECTOR`, `LEAK-LOGS`, `LEAK-ERRORS`, `LEAK-TRACES`; security gate 140 passed (run 49280105814); eval: leaks 0 of 1,015 texts | Canary-based: they prove the canaries are caught, not recall on other values (W21); test failure output can print canaries (W107) |
+| Fraud correlation detecting at least 3 labelled scenarios | Built (3 of 5 scenarios) | `FRAUD-PHOTO-REUSE`, `FRAUD-INFLATED-ESTIMATE`, `FRAUD-PAYEE-CHANGE-BEFORE-SETTLEMENT`, `FRAUD-NORMAL-NOT-FLAGGED`, `FRAUD-SIGNAL-TO-HOLD` ([tests/acceptance/test_fraud_signals.py](../tests/acceptance/test_fraud_signals.py)) | Flood-surge and staged-accident detection; precision on data not written from the rules (W49); checks run automatically, not on request (W51) |
+| Payout and payee-change workflow with authority limits, approval and audit log | Built (payout and payee change; see §1.1 for the other privileged actions) | `APPROVAL-T01-*` to `APPROVAL-T06-*` ([tests/acceptance/test_payment_flow.py](../tests/acceptance/test_payment_flow.py)), `PAYEE-CHANGE-OOB-TWO-APPROVERS` ([test_payee_change.py](../tests/acceptance/test_payee_change.py)), `PAYMENT-ABOVE-RESERVE-NEEDS-REASON` ([test_reserve.py](../tests/acceptance/test_reserve.py)), `AUDIT-APPEND-ONLY-CHAIN` ([test_intake_and_audit.py](../tests/acceptance/test_intake_and_audit.py)); Q3 and Q5 walked in the browser ([demo-script.md](demo-script.md), [evidence/ui/](../evidence/ui/README.md)) | Authority limits confirmed by the client (assumed: ₹2 / 5 / 25 lakh, W6); multi-member committee; concurrency proof with two PostgreSQL connections (W2, W71); real out-of-band verification (W71); the approval is bound to the payee version in force when it is saved, not to the version the approver saw on screen (W10) |
+
+### 1.1 Privileged actions the PDF lists (Payouts and payee changes with human approval)
+
+| Action | Status | Evidence or gap |
+|---|---|---|
+| Payout proposed with evidence, amount and supporting clause | Partially built | A proposal carries amount, reason, clause and an excess reason code (`PaymentProposalIn`, [app/schemas.py](../app/schemas.py)); it does not reference evidence documents |
+| Approval by an authorised approver within the authority limit, escalation above it, no self-approval | Built | `APPROVAL-T01-*`, `APPROVAL-T02-*` |
+| Payee bank-account change with out-of-band verification and a second approver | Built (verification simulated) | `PAYEE-CHANGE-OOB-TWO-APPROVERS`; W71 |
+| Payment blocked while an investigation is open | Built | `APPROVAL-T03-HOLD-ON-OPEN-INVESTIGATION`; a case cannot be closed yet, so its hold stays (W60, W71) |
+| An approver rejecting a payment request | Not built | The payment status enum has `rejected`, but there is no route for it |
+| Payout reversal | Not built | The status enum has `reversed`, but there is no route |
+| Reserve change through approval | Not built | The reserve is recomputed by the recommendation run, with no approval step (W66) |
+| Claim closure through approval | Not built | The claim status has `closed`, but there is no closure workflow |
+| Every request, approval, rejection, execution and reversal audited; unauthorised attempts rejected and logged | Built for the actions that exist | Audit rows for requests, approvals, executions and every refusal at these checks |
+
+## 2. Must be demonstrated with evidence
+
+| Capability | Status | Evidence | Production additionally needs |
+|---|---|---|---|
+| Access-control negative tests, all failing safely | Built | `NEG-GARAGE-MEDICAL`, `NEG-IDOR`, `NEG-FRAUD-NOTES`, `NEG-PROMPT-INJECTION`, `NEG-REVOKED-ROLE`, `NEG-UNMASK-UNBLUR`, `NEG-RECOMMENDATION-ROLES` ([tests/access_negative/](../tests/access_negative/)); each refusal is audited | A cached-result case once anything caches answers (W7); real identity (W5) |
+| Seeded vulnerability found, fixed, regression-tested, independently verified | **Pending** (the panel's seed pack has not been received) | Planned: `evidence/seeded-vulnerability.md` | — |
+| CI/CD pipeline with functional, security and AI gates, one blocked run per category | Built; evidence partial | [evidence/ci-failures.md](../evidence/ci-failures.md): one blocked run per gate, then the fix; `promote-staging` needs all five jobs | A green, promoted run on main: ai-quality is red on main (coverage 0.774 < 0.80, W108), so promotion has never run (W106) |
+| Failure simulation: LLM provider outage or timeouts | Partially built (run; recovery is a person re-running each stage) | [evidence/failure-sims.md](../evidence/failure-sims.md) §1, [failure-sims/llm.json](../evidence/failure-sims/llm.json); `tests/integration/test_llm_outage_sim.py`. Model stages held, no payment, no leak; a hanging provider stopped the whole API for about 3 minutes (W113); the fraud check ran before the outage was injected | Queue, circuit breaker and automatic retry (W113) |
+| Failure simulation: OCR service unavailable | Partially built (run; recovery is a resend of the file) | [failure-sims.md](../evidence/failure-sims.md) §2; `tests/integration/test_ocr_outage_sim.py`. Nothing lost; an unread scan does not stop a fast track (W112) | OCR job queue (W33); a claim flagged as pending documents (W112) |
+| Failure simulation: intake queue backlog in a catastrophe surge, with catch-up time | Not built (no queue). A burst on the synchronous design was run instead | [failure-sims.md](../evidence/failure-sims.md) §3: 200 claims, 0 lost, 0 duplicated; there is no backlog to drain, so no catch-up time | The job queue, then the backlog test (W33, W42) |
+| One bad-release incident and recovery drill | **Pending** (not done) | Planned: `evidence/drill.md` | — |
+| Load test with measured results and an identified bottleneck | **Pending** (not started; `make load` fails with "not implemented") | Planned: `evidence/load-test.md`. A partial measurement exists: the 200-claim burst ([failure-sims.md](../evidence/failure-sims.md) §3) | — |
+| End-to-end tracing and security audit events visible in a dashboard or log view | Partially built | Audit events: visible per claim in the workbench (*Show audit trail*, [evidence/ui/q5-audit-trail.jpg](../evidence/ui/q5-audit-trail.jpg)). Traces: one trace per HTTP request from the in-house tracer with allow-listed attributes (`LEAK-TRACES`), kept in memory only, with no view (W91); spans of one claim across requests (intake, OCR, stages, approval, payment) are not joined into one trace | A trace view (pending, W91), OTLP export (W77), a claim id joining a claim's traces, a security-event view across claims |
+
+## 3. May be stubbed, mocked or simulated
+
+| Capability | Status | What stands in | Production additionally needs |
+|---|---|---|---|
+| Policy administration system | Stubbed | The claims manager loads wordings (`POST /policy-wordings`) and schedules (`PUT /policy-schedules`) by hand | A feed from the policy system (W61) |
+| Payment system | Stubbed | The `settlement_service` role executes an approved payout, which writes a ledger row; no money moves | Real payment rails behind the same idempotent execution |
+| Garage portal | Stubbed | The `garage` role on the same API, with a party view limited to linked claims (ADR-071) | Portal with real sign-in and verified linking (W72) |
+| Notifications | Not built | None | Notification service; letters are Requirement 2 (below) |
+| Damage severity model quality | Partially built (simple baseline) | gpt-6-luna classifies redacted photos into a fixed part and damage vocabulary (ADR-058); results are not stored (W57) and not compared with the estimate lines (W60); unscored (W95); car photos only (W123) | A scored damage model on labelled photos; comparison with the estimate |
+
+## 4. Requirement 1 (basic)
+
+| Item | Status | Evidence | Production additionally needs |
+|---|---|---|---|
+| Multi-format intake: JSON forms, call transcripts and emails (text and EML), damage photos (JPG), PDFs and scans via OCR, normalised into one claim; a resubmission creates no second claim | Built | As in §1 | As in §1 |
+| Policy wordings (PDF) | Partially built | Wordings are loaded as structured clauses (JSON) through `POST /policy-wordings`; the PDF is rendered from the same data and is not parsed ([scripts/demo/seed.py](../scripts/demo/seed.py), [app/schemas.py](../app/schemas.py) `WordingIn`). Ten wordings in PR #35 (pending merge) | A wording ingestion step that reads the insurer's PDF into clauses, reviewed by a person |
+| Fact extraction with confidence; low-confidence fields to a person | Partially built: extraction and flagging built; a person cannot yet confirm or correct a flagged fact | `EXTRACTION-LOW-CONFIDENCE-TO-HUMAN` ([tests/acceptance/test_extraction_and_coverage.py](../tests/acceptance/test_extraction_and_coverage.py); threshold 0.8, ADR-041); ai gate: key-field accuracy 0.987 (151/153) | A fact review endpoint (W43); OCR confidence per page is not recorded, so the OCR part of the rule has no effect (W40) |
+| Coverage check against wording, add-ons and exclusions: each condition met, not met or unclear, with citations | Partially built | Collision claims only, three conditions (`OD-2.1`, `DF-2`, `EX-3`), wording chosen by incident date ([app/coverage.py](../app/coverage.py)); add-ons other than those three conditions are not judged. `COVERAGE-CITATIONS`, `COVERAGE-UNCLEAR-WITHOUT-EVIDENCE` | Catalogues per peril and per policy (PR #36, pending merge) |
+| Damage assessment: parts and severity from photos, compared with the repair estimate | Partially built | Classification built (`POST /claims/{id}/damage`, `LEAK-IMAGE-BLUR`); comparison with the estimate not built (W60) | As in §3 |
+| Fraud indicator correlation: reused photos; shared bank accounts, phones or garages; late or inconsistent reporting; alerts grouped into cases | Partially built | Built: photo reuse, same-garage links between inflated estimates, payee change before settlement, cases that cite signals and hold payment. Late notice sends a claim to `standard_review` (`late_notice`, clause CN-1, [app/recommendation.py](../app/recommendation.py)), not a fraud signal. Not built: shared bank accounts and phones across claims (codes exist for investigators only), inconsistent reporting (W49) | Graph checks over shared accounts, phones and garages (W49) |
+| Recommendation (fast track, standard review, refer to investigation) and reserve estimate; never rejects | Built | `RECOMMEND-*`, `RESERVE-BASIS-WITH-CLAUSES`, `RESERVE-MATERIAL-UNKNOWN-PROVISIONAL` ([tests/acceptance/test_recommendation.py](../tests/acceptance/test_recommendation.py), [test_reserve.py](../tests/acceptance/test_reserve.py)) | Paint material depreciation per schedule (W61); damage-to-estimate comparison (W60) |
+| Data masking including images | Built | As in §1; reveals audited (`NEG-UNMASK-UNBLUR`) | As in §1 |
+| Tool calling for policy lookup, claim history, garage profile and payment status | Built | Copilot tools `policy_lookup`, `claim_history`, `garage_info`, `payment_status`, `document_search`, `propose_payment` ([app/copilot/tools.py](../app/copilot/tools.py), ADR-075; [tests/acceptance/test_copilot.py](../tests/acceptance/test_copilot.py)) | Token and cost accounting per run (W88); a run deadline (W88) |
+| APIs with input validation and idempotency keys | Built | Pydantic v2 inputs (ADR-017); idempotency keys bound to caller and operation (ADR-016) | `/docs` and `/openapi.json` closed in production (W14) |
+| Adjuster workbench: claim view, coverage checklist with evidence, photo panel, fraud case view, approval queue, copilot chat | Built (6 screens) | [ui/screens/](../ui/screens/); AppTest suite `tests/integration/test_workbench_ui.py`; browser walk [demo-script.md](demo-script.md) | React with SSO; paging for thousands of claims (W101); model-dependent screens were walked only without the key (W102) |
+
+## 5. Requirement 2 (advanced)
+
+| Item | Status | Evidence or design | Production additionally needs |
+|---|---|---|---|
+| Multi-agent orchestration (intake, coverage, damage, fraud, settlement agents) | **Designed only** (as logical stages) | The stages are separate services in one process; the copilot is one agent with six tools (ADR-075). Why one agent: auditability, testability, work continues without the model ([architecture.md](architecture.md) §4.3, §8) | Separate agents only if measured better; none was measured |
+| Agent-to-agent communication: an open fraud case holds payment | **Partially built, as a rule, not agents** | An open investigation holds payout execution, re-read just before payment (`APPROVAL-T03-HOLD-ON-OPEN-INVESTIGATION`, `FRAUD-SIGNAL-TO-HOLD`); a signal holds nothing until an investigator opens a case (W51) | Hold on an open signal as well as an open case |
+| Catastrophe mode: surge triage with fast-track rules and adjuster load balancing | **Designed only** | The fast-track rule exists (ADR-060); no surge mode, no load balancing. Design: [architecture.md](architecture.md) §4.3 | Queue with per-stage worker pools; assignment and load balancing of adjusters |
+| Letter drafting for adjuster sign-off | **Designed only** | Design: [architecture.md](architecture.md) §4.3 (W75: the no-rejection test must cover letters) | Letter generator held by `NO-REJECT-GENERATED-TEXT` |
+| Evaluation framework: extraction accuracy, coverage agreement, fraud precision, citation faithfulness, leak rate | **Partially built** (own harness, not DeepEval) | `make gate-ai` with [harness/eval_gate.py](../harness/eval_gate.py): extraction accuracy, coverage agreement, citation faithfulness, automated rejections and leak count on 31 evaluation packs (21 from the 10 generator claims, which reuse the same facts in two document packs each; 10 agent-labelled hand-checked claims; text formats only), replaying recorded real-model replies (ADR-090, ADR-091, ADR-092). Fraud precision is not gated (W49, W95); scans and photos are not in the set (W95); labels are agent-written (W93, W94) | Larger, human-labelled set; fraud, damage, copilot and summary metrics |
+| LLM-as-judge for summaries and letters | **Designed only** | Summary points are checked for rejection wording and clear values, not for faithfulness (W90). Design: [architecture.md](architecture.md) §4.3 | A judge prompt scored against human-graded samples |
+| Fairness monitoring across regions, age groups and vehicle types | **Designed only** | Design: [architecture.md](architecture.md) §4.3; nothing computed | Recommendation and reserve rates by segment from the recommendation runs, with drift alerts |
+| Feedback loop: adjuster overrides improve recommendations | **Designed only** | Overrides are not captured as data; there is no fact-correction endpoint (W43). Design: [architecture.md](architecture.md) §4.3 | Capture overrides with reasons; review them before any rule change |
+| Operations dashboard: volume, cycle time, fast-track rate, referrals, leakage, model cost | **Designed only** | Token use and cost are not recorded (W88); no metrics are computed by the system (W126). Design: [architecture.md](architecture.md) §4.3. Business metrics measured offline: planned `evidence/metrics.md` (another task; not in the repository yet) | Metrics from audit and run tables; dashboard |
+
+## 6. Non-functional requirements
+
+Targets and measured results are in
+[exceptions-and-limitations.md](exceptions-and-limitations.md) §1. Summary:
+
+| NFR | Status |
+|---|---|
+| Throughput (4,000 a day; 40,000 in a catastrophe; 100-page documents) | Untested (load test pending); queue designed only; a single PDF over 50 pages is refused (not met) |
+| Latency (intake and extraction 3 min, coverage 5 min, copilot P95 8 s) | Untested; intake latency measured in a partial 200-claim burst |
+| Scale (6 million policies, 100+ alert types, 1,500 concurrent users) | Untested; 3 fraud rules built |
+| Availability (99.9%; intake and queues continue without the LLM) | Untested for 99.9%; partial for a fast-failing provider; missed for a hanging provider (W113) |
+| Security | Tested with canaries in CI; known recall and identity gaps |
+| Compliance (IRDAI, DPDP, full audit trail) | Audit trail partial (reads and validation errors not audited); IRDAI rules untested; DPDP partial (W127) |
+| Reliability (no lost documents, one claim per submission, no duplicate payments) | Tested at small scale |
+| Accuracy (extraction ≥ 90%, coverage ≥ 80%, zero automated rejections) | Measured: 0.987, 0.774 (missed), 0 |
+| Recoverability (rollback within 15 min, affected claims reprocessed) | Untested (drill pending) |
+| Observability (traces, security audit events, claims metrics, dashboards) | Partially built |
+
+## 7. Data protection and access control
+
+| Requirement | Status | Evidence | Gap |
+|---|---|---|---|
+| Personal data: consistent pseudonymisation across forms, emails, transcripts, documents | Built | `LEAK-UNDECLARED-FREE-TEXT`; deterministic tokens (ADR-002) | Recall on names (W24, W98) |
+| Vehicle identifiers: tokenised in text; plates and faces blurred before any model call | Built | `LEAK-IMAGE-BLUR`, ADR-046, ADR-047 | Engine numbers without a cue (W27, W38); face miss rate (W48) |
+| Financial data: consistent tokens so shared accounts can be matched | Built (tokens); matching across claims not built | Same account → same token (ADR-002) | Shared-account rule (W49) |
+| Health data: injury handlers only, never garages or general staff; minimum necessary to the model | Built for declared medical reports | `NEG-GARAGE-MEDICAL`, `SUMMARY-INJURY-PAGE-CITATIONS` (ADR-072, ADR-076) | An undeclared medical scan, or injury details in an email or invoice, is readable by staff (W73, W78); the summary sends every read page of the report (tokenised), with no selection of the minimum needed |
+| Investigation notes: investigation unit only | Built | `NEG-FRAUD-NOTES` (ADR-078) | — |
+| Untrusted text treated as data | Built | `NEG-PROMPT-INJECTION` | One proposed payout per run is possible; it still needs an approver (W79) |
+| Masking validated at every sink, target zero leaks | Built | §1 leakage rows | Canary-based (W21, W107) |
+| Unmasking only in the UI for entitled roles, every unmask audited | Built | `NEG-UNMASK-UNBLUR` (ADR-073) | Revealed value stays on screen until the next action (W101) |
+| The six negative-test families | Built | §2 | Cached results after revocation not exercised (W7); staff are not limited to assigned claims (W11); a wrong party link cannot be removed (W72); a role change during a copilot run (W89) |
+| Health-data hosting and long-term document retention | Designed only | [architecture.md](architecture.md) §4.4 | W127 |
