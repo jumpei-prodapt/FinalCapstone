@@ -64,7 +64,8 @@ def test_coverage_needs_a_wording_in_force_on_the_incident_date(
 def test_a_claim_type_without_a_catalogue_gets_every_condition_unclear_without_a_model_call(
     api: Api, fake_llm: FakeLLM
 ) -> None:
-    claim_id = api.submitted_claim_id(cl_30418_form(incident_type="theft"))
+    # "other" is the one incident type left without a catalogue (ADR-104).
+    claim_id = api.submitted_claim_id(cl_30418_form(incident_type="other"))
     api.load_wording()
 
     assessment = api.assessed(claim_id)

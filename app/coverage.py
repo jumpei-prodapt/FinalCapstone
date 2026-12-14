@@ -1,10 +1,15 @@
-"""The coverage check with two citations per condition (ADR-034, ADR-023, ADR-025).
+"""The coverage check with two citations per condition (ADR-034, ADR-023, ADR-103, ADR-104).
 
-The system, not the model, decides which conditions are checked and which clause each one
-cites: a catalogue per incident type. The model judges each condition and points to
-evidence. What it returns is then checked here:
+The system, not the model, decides which wording is used (the policy's schedule record,
+else the only wording in force on the incident date: `app.claim_wording`), which conditions
+are checked and which clause each one cites: a catalogue per peril, or "is this peril
+insured" on DF-3 for a cover without the peril's clause. The model judges each condition
+and points to evidence. What it returns is then checked here:
 
-- evidence counts only if it is an existing page of a document attached to this claim;
+- evidence counts only if it is an existing page of a document attached to this claim
+  that names no other claim reference;
+- a `met` that rests on no page showing an exclusion is `unclear` when pages were left out
+  of the prompt;
 - `met` or `not_met` without valid evidence becomes `unclear` (the database refuses it too);
 - a catalogue condition the model left out is `unclear`; a code not in the catalogue is
   dropped; a result word other than met, not_met or unclear is `unclear`;
@@ -18,6 +23,7 @@ A held run (ADR-003) stores nothing and makes up nothing: no assessment, no resu
 
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass
 
@@ -25,6 +31,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import audit, claims, wordings
+from app.claim_wording import wording_for
 from app.db import Database
 from app.domain import CoverageOutcome, DocumentKind, DocumentLink, ReviewStatus
 from app.errors import Conflict, NotFound
@@ -56,69 +63,204 @@ from app.schemas import (
     CoverageResultOut,
     CoverageRunOut,
     EvidenceOut,
+    IncidentType,
     PolicyCitationOut,
     WordingRefOut,
 )
 from app.vectors import truncate_at_whitespace
 
-PRODUCT_CODE = "MOTOR-PKG"  # the one product of the prototype (synthetic wording)
-PROMPT_VERSION = "coverage-v1"
+PROMPT_VERSION = "coverage-v2"  # ADR-103, ADR-104
 MAX_PROMPT_TEXT_CHARS = 60_000  # documents' text in one coverage prompt
 MAX_RATIONALE_CHARS = 1_000
 # The words of tests/architecture/test_no_reject.py and their other forms. Token bodies are
 # random base32 and can spell a word by chance, so tokens are blanked before looking.
 # "deni" also covers denies, denial and denied.
 REJECT_WORDS = ("reject", "deny", "deni", "declin", "repudiat", "refus")
+# The clause that names the perils a cover insures (ADR-104). A wording without the peril's
+# own clause (fire-and-theft-only, total-loss-only covers) is judged on it instead.
+PERILS_INSURED_CLAUSE = "DF-3"
 
 
 @dataclass(frozen=True)
 class Condition:
     code: str
     clause_code: str
+    # What a person reads in the checklist and what is stored (at most 300 characters).
     statement: str
     evidence_kinds: tuple[DocumentKind, ...]
+    # How the model answers and what it cites: sent in the prompt only, never stored.
+    guidance: str = ""
+    # Add-on clauses that can give back what this exclusion takes away (EP-1 for EX-2). Only
+    # those the wording has are sent; whether the policy has one is read from the schedule.
+    buy_backs: tuple[str, ...] = ()
+    # met rests on no page showing the exclusion applying: with pages left out of the
+    # prompt, that cannot be known, so a met becomes unclear (ADR-103).
+    met_needs_every_page: bool = False
+
+
+@dataclass(frozen=True)
+class Peril:
+    """The catalogue of one incident type: its peril condition, then the others."""
+
+    name: str
+    peril: Condition
+    others: tuple[Condition, ...]
 
 
 _PERIOD = Condition(
     "within_policy_period",
     "DF-2",
-    "The loss happened within the period of insurance shown in the schedule.",
+    "The incident date falls within the period of insurance shown in the policy schedule.",
     (DocumentKind.POLICY_SCHEDULE,),
+    guidance="Combine the incident date of the claim record with the period on a policy "
+    "schedule page and cite that page. not_met if the period shown does not include the "
+    "incident date; unclear if no schedule page shows the period.",
 )
 _LICENCE = Condition(
     "valid_driving_licence",
     "EX-3",
-    "The person driving held a valid driving licence and was not under the influence.",
+    "Exclusion EX-3 does not apply: the driver held a valid licence for the vehicle on the "
+    "incident date and was not under the influence of alcohol or drugs.",
     (DocumentKind.DRIVING_LICENCE,),
+    guidance="First, not_met if any page shows the driver held no valid licence for the "
+    "vehicle on the incident date (none, expired, wrong class) or was under the influence: "
+    "cite that page. Else met if a driving licence copy page whose number is the one "
+    "declared in the claim record shows a licence valid on the incident date for the class "
+    "of vehicle: cite the licence page. Else unclear (no licence copy, or its number is not "
+    "the declared one).",
+    met_needs_every_page=True,
 )
-# Condition codes as the evaluation labels name them (ADR-034); the app never reads them.
-CATALOGUE: dict[str, tuple[Condition, ...]] = {
-    "collision": (
-        Condition(
+_DAMAGE_EVIDENCE = (DocumentKind.PHOTO, DocumentKind.REPAIR_ESTIMATE)
+_ENGINE_WATER = Condition(
+    "engine_water_covered",
+    "EX-2",
+    "Exclusion EX-2 (water damage of the kind the clause names) does not take away cover, "
+    "or an add-on on the schedule gives it back.",
+    (DocumentKind.REPAIR_ESTIMATE, DocumentKind.POLICY_SCHEDULE),
+    guidance="Read the parts EX-2 names in its clause text only. met if no page shows "
+    "water damage to those parts (cite the estimate page that lists the repairs), or if a "
+    "policy schedule page shows an add-on listed with this condition that covers it (cite "
+    "that schedule page). not_met if a page shows water damage to those parts and a policy "
+    "schedule page shows the add-ons and none of them covers it: cite the schedule page. "
+    "unclear if no page shows what was repaired, or such damage is shown and no schedule "
+    "page shows the add-ons.",
+    buy_backs=("EP-1", "EVB-1"),
+    met_needs_every_page=True,
+)
+
+
+def _peril(code: str, clause_code: str, statement: str, *kinds: DocumentKind) -> Condition:
+    return Condition(
+        code,
+        clause_code,
+        statement,
+        kinds or _DAMAGE_EVIDENCE,
+        guidance=f"met if a page shows it, citing that page; not_met if a page shows the "
+        f"damage had another cause that clause {clause_code} does not name (wear, tear or "
+        "breakdown included): cite that page; unclear otherwise.",
+    )
+
+
+# Condition codes as the evaluation labels name them (ADR-034, ADR-104); the app never reads
+# them. Wear and tear (EX-1) is judged inside the peril condition (ADR-104). A peril
+# statement names the peril as its clause does, so a wording's own list decides.
+CATALOGUE: dict[IncidentType, Peril] = {
+    IncidentType.COLLISION: Peril(
+        "damage by accidental external means (collision)",
+        _peril(
             "accidental_external_damage",
             "OD-2.1",
             "The damage to the insured vehicle was caused by accidental external means.",
-            (DocumentKind.PHOTO, DocumentKind.REPAIR_ESTIMATE),
         ),
-        _PERIOD,
-        _LICENCE,
+        (_PERIOD, _LICENCE),
+    ),
+    IncidentType.FLOOD: Peril(
+        "flood and the other natural perils clause OD-2.5 names",
+        _peril(
+            "flood_peril",
+            "OD-2.5",
+            "The damage was caused by flood or another natural peril that clause OD-2.5 names.",
+        ),
+        (_ENGINE_WATER, _PERIOD),
+    ),
+    IncidentType.FIRE: Peril(
+        "fire and the related perils clause OD-2.2 names",
+        _peril(
+            "fire_peril",
+            "OD-2.2",
+            "The damage was caused by fire or another peril that clause OD-2.2 names.",
+        ),
+        (_PERIOD,),
+    ),
+    IncidentType.THEFT: Peril(
+        "theft and the related perils clause OD-2.3 names",
+        _peril(
+            "theft_peril",
+            "OD-2.3",
+            "The vehicle, or parts of it, were stolen as clause OD-2.3 describes, as a "
+            "police report states.",
+            DocumentKind.POLICE_REPORT,
+        ),
+        (_PERIOD,),
+    ),
+    IncidentType.VANDALISM: Peril(
+        "riot, strike, malicious act and any other cause clause OD-2.4 names",
+        _peril(
+            "malicious_damage_peril",
+            "OD-2.4",
+            "The damage was caused by riot, strike, a malicious act or another cause that "
+            "clause OD-2.4 names.",
+        ),
+        (_PERIOD,),
     ),
 }
-# Incident types without a catalogue yet: the general conditions, all unclear, no model
-# call (ADR-034 consequences, docs/weaknesses.md).
+# Incident types without a catalogue: the general conditions, all unclear, no model call
+# (ADR-034 consequences, docs/weaknesses.md).
 GENERAL_CONDITIONS: tuple[Condition, ...] = (_PERIOD, _LICENCE)
+# A claim reference as the claims of this prototype write it. A page that names another
+# one is about another claim and never evidences this one (W108, CL-40005).
+CLAIM_REFERENCE = re.compile(r"\bCL-\d{4,}\b")
 
 COVERAGE_INSTRUCTIONS = (
     "You check the conditions of a motor insurance policy against the documents of one "
-    "claim in India. For each condition listed in the task, answer met, not_met or unclear. "
-    "Answer met or not_met only when a document page states it, and give that page as "
-    "evidence: the document_id and the page number from the label of the block. If no page "
-    "states it, answer unclear with evidence null. A finding on one condition is not a "
-    "decision on the claim: never say what should happen to the claim. Keep each rationale "
-    "to one or two short sentences. Answer with one JSON object only: "
+    "claim in India. For each condition listed in the task, answer met, not_met or unclear "
+    "as its statement and guidance say. Give as evidence the one document page that states "
+    "the deciding fact: the document_id and the page number from the label of the block. "
+    "You may combine that page with the claim record (its claim reference, incident date "
+    "and declared licence), for example the incident date with the period on a schedule "
+    "page. A document that names another claim reference, or an incident on another date, "
+    "is not evidence for this claim: never cite it. If no page shows what a condition "
+    "needs, answer unclear with evidence null. A finding on one condition is not a decision "
+    "on the claim: never say what should happen to the claim. Keep each rationale to one or "
+    "two short sentences. Answer with one JSON object only: "
     '{"conditions": [{"condition_code": str, "result": "met" | "not_met" | "unclear", '
     '"evidence": {"document_id": str, "page": int} | null, "rationale": str}]}.'
 )
+
+
+def conditions_for(
+    incident_type: str, clauses: dict[str, PolicyClause]
+) -> tuple[tuple[Condition, ...], bool]:
+    """(the conditions checked, whether the model is asked). A cover without the peril's own
+    clause but with DF-3 is judged on whether it insures the peril at all (ADR-104)."""
+    try:
+        peril = CATALOGUE.get(IncidentType(incident_type))
+    except ValueError:
+        peril = None
+    if peril is None:
+        return GENERAL_CONDITIONS, False
+    if peril.peril.clause_code not in clauses and PERILS_INSURED_CLAUSE in clauses:
+        insured = Condition(
+            "peril_insured",
+            PERILS_INSURED_CLAUSE,
+            f"The cover shown in the policy schedule insures this peril: {peril.name}.",
+            (DocumentKind.POLICY_SCHEDULE,),
+            guidance="met if a policy schedule page shows a cover that insures it, read with "
+            "clause DF-3; not_met if a schedule page shows a cover that leaves it out; cite "
+            "that schedule page either way. unclear if no schedule page shows the cover.",
+        )
+        return (insured, _PERIOD), True
+    return (peril.peril, *peril.others), True
 
 
 def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> CoverageRunOut:
@@ -127,17 +269,18 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Coverag
         # is not covered by this run (ADR-060, ADR-066).
         read_seq = audit.head_seq(session)
         claim = claims.get_claim(session, claim_id)
-        wording = wordings.in_force(session, PRODUCT_CODE, claim.incident_date)
+        wording, missing = wording_for(session, claim)
         if wording is None:
-            raise Conflict("no_wording_in_force")
-        catalogue = CATALOGUE.get(claim.incident_type)
+            raise Conflict(missing or "no_wording_in_force")
         clauses = wordings.clauses_by_code(session, wording.id)
-        conditions = catalogue or GENERAL_CONDITIONS
+        conditions, ask = conditions_for(claim.incident_type, clauses)
         if any(condition.clause_code not in clauses for condition in conditions):
             raise Conflict("wording_lacks_catalogue_clause")
         try:
             # Building the prompt can hold too (a delimiter look-alike in the text).
-            prompt = _prompt(session, claim, conditions, clauses) if catalogue else None
+            prompt, every_page = (
+                _prompt(session, claim, conditions, clauses) if ask else (None, True)
+            )
         except LLMHeld as held:
             prompt_held: str | None = held.reason
         else:
@@ -158,7 +301,14 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Coverag
     with db.session() as session:
         claims.get_claim(session, claim_id)
         assessment = _store(
-            session, claim_id, wording, conditions, clauses, replies, asked=prompt is not None
+            session,
+            claim_id,
+            wording,
+            conditions,
+            clauses,
+            replies,
+            asked=prompt is not None,
+            every_page=every_page,
         )
         audit.record(
             session,
@@ -194,38 +344,49 @@ def _prompt(
     claim: Claim,
     conditions: tuple[Condition, ...],
     clauses: dict[str, PolicyClause],
-) -> list[dict[str, str]]:
-    listed = "\n".join(
-        f"- {condition.code} (clause {condition.clause_code}): {condition.statement}"
-        for condition in conditions
-    )
-    task = f"Check these conditions for the claim:\n{listed}"
+) -> tuple[list[dict[str, str]], bool]:
+    """The messages, and whether every page of the claim's documents is in them whole."""
+    lines = []
+    cited = []
+    for condition in conditions:
+        add_ons = [code for code in condition.buy_backs if code in clauses]
+        line = f"- {condition.code} (clause {condition.clause_code}): {condition.statement}"
+        if condition.guidance:
+            line += f" {condition.guidance}"
+        if add_ons:
+            line += f" Add-ons of this wording that can give it back: {', '.join(add_ons)}."
+        lines.append(line)
+        cited += [condition.clause_code, *add_ons]
+    task = "Check these conditions for the claim:\n" + "\n".join(lines)
     data = [
-        ThirdPartyText(
-            f"policy clause {condition.clause_code}",
-            f"{clauses[condition.clause_code].title}. {clauses[condition.clause_code].text}",
-        )
-        for condition in conditions
+        ThirdPartyText(f"policy clause {code}", f"{clauses[code].title}. {clauses[code].text}")
+        for code in dict.fromkeys(cited)
     ]
     data.append(
         ThirdPartyText(
             "claim record",
+            f"Claim reference: {claim.claim_id}\n"
             f"Incident type: {claim.incident_type}\nIncident date: {claim.incident_date}\n"
             f"Reported date: {claim.reported_date}\nLocation: {claim.location}\n"
-            f"Description: {claim.description}",
+            f"Description: {claim.description}\n"
+            f"Driving licence declared on the claim form: {claim.claimant_licence}",
         )
     )
     facts = _facts_text(session, claim.claim_id)
     if facts:
         data.append(ThirdPartyText("extracted facts", facts))
     budget = MAX_PROMPT_TEXT_CHARS
+    every_page = True
     for page in text_pages(session, claim.claim_id):
         text = truncate_at_whitespace(page.text, budget)
+        if len(text) < len(page.text):
+            every_page = False  # cut, or left out from here on
         if not text:
             break
         budget -= len(text)
         data.append(ThirdPartyText(f"document {page.document_id} page {page.page_no}", text))
-    return build_messages(instructions=COVERAGE_INSTRUCTIONS, task=task, data=data)
+    messages = build_messages(instructions=COVERAGE_INSTRUCTIONS, task=task, data=data)
+    return messages, every_page
 
 
 def _facts_text(session: Session, claim_id: str) -> str:
@@ -251,6 +412,7 @@ def _store(
     replies: dict[str, ConditionReply],
     *,
     asked: bool,
+    every_page: bool,
 ) -> CoverageAssessment:
     assessment = CoverageAssessment(
         id=str(uuid.uuid4()),
@@ -272,7 +434,7 @@ def _store(
     )
     for condition in conditions:
         reply = replies.get(condition.code)
-        result, evidence = _judged(session, claim_id, reply)
+        result, evidence = _judged(session, claim_id, reply, condition, every_page=every_page)
         row = CoverageResult(
             assessment_id=assessment.id,
             claim_id=claim_id,
@@ -296,7 +458,12 @@ def _store(
 
 
 def _judged(
-    session: Session, claim_id: str, reply: ConditionReply | None
+    session: Session,
+    claim_id: str,
+    reply: ConditionReply | None,
+    condition: Condition,
+    *,
+    every_page: bool,
 ) -> tuple[CoverageOutcome, tuple[str, int] | None]:
     """The result and evidence the system accepts from the model's answer."""
     if reply is None:
@@ -312,17 +479,20 @@ def _judged(
         )
     if evidence is None:
         return CoverageOutcome.UNCLEAR, None
+    if result is CoverageOutcome.MET and condition.met_needs_every_page and not every_page:
+        return CoverageOutcome.UNCLEAR, None  # a page left out could show the exclusion
     return result, evidence
 
 
 def _valid_evidence(
     session: Session, claim_id: str, document_id: str | None, page: int | None
 ) -> tuple[str, int] | None:
-    """(document_id, page) if it is an existing page of a document attached to this claim."""
+    """(document_id, page) if it is an existing page of a document attached to this claim
+    that names no other claim reference."""
     if not isinstance(document_id, str) or not isinstance(page, int) or page < 1:
         return None
     found = session.execute(
-        select(DocumentPage.document_id)
+        select(DocumentPage.text_tokenised)
         .join(Document, Document.document_id == DocumentPage.document_id)
         .where(
             DocumentPage.document_id == document_id,
@@ -332,7 +502,12 @@ def _valid_evidence(
             Document.kind != DocumentKind.MEDICAL_REPORT,  # never cited (ADR-072)
         )
     ).first()
-    return None if found is None else (document_id, page)
+    if found is None:
+        return None
+    named = set(CLAIM_REFERENCE.findall(found.text_tokenised or ""))
+    if named - {claim_id}:
+        return None  # a page about another claim (W108)
+    return document_id, page
 
 
 def _shown_rationale(reply: ConditionReply | None, result: CoverageOutcome) -> str | None:
