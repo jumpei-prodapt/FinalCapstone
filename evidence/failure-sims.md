@@ -193,7 +193,7 @@ claim form sent twice at the same moment with the same Idempotency-Key. Client t
   `app/intake/documents.py`, the event is logged inside the write transaction, so a first
   attempt rolled back by a constraint race (then retried, F04) leaves a log line without a
   row. Logs therefore cannot be reconciled one to one with rows under concurrency; the
-  audit rows can.
+  audit rows can (W122).
 
 **What it proves.** At this size the synchronous intake loses and duplicates nothing,
 idempotency holds under racing duplicates, and a scan's OCR cost lands on the upload
@@ -222,5 +222,5 @@ PostgreSQL instead of SQLite. Designed, not built (W33, W42).
 - **W113 (new):** a hanging model provider holds each request thread for 181 s; 40 hung
   calls stop the whole API for about 3 minutes.
 - **W33, W42 (updated)** with the measurements above.
-- Not given a W number (left for the PM): the `document.received` log line logged before
-  commit (section 3).
+- **W122 (new):** `document.received` is logged before commit, so a rolled-back attempt
+  leaves a log line with no row (section 3).
