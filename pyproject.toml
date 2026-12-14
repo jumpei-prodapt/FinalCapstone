@@ -31,6 +31,7 @@ dev = [
     "pyyaml>=6.0",
     "types-PyYAML>=6.0",
     "reportlab>=4.2",
+    "pytest-timeout>=2.3",
 ]
 
 [tool.uv]
@@ -42,6 +43,11 @@ pythonpath = ["."]
 # harness.pytest_plugin: a skipped test fails the run, and --require-gate checks
 # that every requirement id of a gate has at least one test (harness/required.yaml).
 addopts = "-q --strict-markers -rs -p harness.pytest_plugin -p pytester"
+# W97: a hung test fails the run instead of stalling it. The slowest test measured 19.3 s
+# locally (2026-12-14); 120 s leaves room for slower CI runners. "thread" prints the stack of
+# every thread and ends pytest with exit code 1, so the run fails (ADR-100).
+timeout = 120
+timeout_method = "thread"
 markers = [
     "postgres: needs PostgreSQL; run by make check-pg and in CI, deselected by make check",
 ]
