@@ -576,7 +576,10 @@ def test_the_openai_transport_maps_an_empty_completion_to_an_invalid_reply() -> 
     empty = SimpleNamespace(choices=[])
     refusal = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=None))])
     for completion in (empty, refusal):
-        create = SimpleNamespace(create=lambda **_kw: completion)  # noqa: B023
+        raw = SimpleNamespace(parse=lambda: completion, retries_taken=0)  # noqa: B023
+        create = SimpleNamespace(
+            with_raw_response=SimpleNamespace(create=lambda **_kw: raw)  # noqa: B023
+        )
         transport._client = SimpleNamespace(chat=SimpleNamespace(completions=create))
         with pytest.raises(gw.InvalidReply):
             transport.complete(purpose="extraction", model="m", messages=[], response_format=None)
