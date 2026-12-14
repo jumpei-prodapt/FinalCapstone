@@ -88,4 +88,5 @@ The table below is generated (`make adr-index`).
 | [ADR-097](ADR-097-workbench-thin-client-and-demo-identity.md) | The Streamlit workbench is a thin HTTP client; the demo identity is a picker over seeded bearer tokens kept server-side | low | ai (not yet reviewed) | accepted |
 | [ADR-098](ADR-098-workbench-read-only-routes.md) | Two read-only routes for the workbench, a claim's audit trail and its investigation cases, role-checked first and audited | low | ai (not yet reviewed) | accepted |
 | [ADR-099](ADR-099-demo-data-load.md) | Demo data loads in one command through the API in process, into git-ignored data/demo with locally generated keys | low | ai (not yet reviewed) | accepted |
+| [ADR-100](ADR-100-test-and-ci-time-limits.md) | Each test has a 120 s limit (pytest-timeout, thread method) and each CI job a timeout-minutes of about three times its longest measured run | high | human | accepted |
 <!-- adr-index:end -->
