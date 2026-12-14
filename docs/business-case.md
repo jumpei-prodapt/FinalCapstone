@@ -44,7 +44,7 @@ test any product. Source ids S1–S28 are listed in section 10.
 5. **ROI is shown as a formula plus an assumption table, not as a result.** Under our
    assumptions, one minute saved per claim is worth about ₹0.97 crore a year of freed
    capacity [calculated]. That is capacity, not cash. What we can say with confidence
-   is how many minutes must be saved to break even (section 5.5). Human review and
+   is how many minutes must be saved to break even (section 6.3 ②). Human review and
    operations probably cost more than LLM tokens [hypothesis].
 
 ## 2. Market fit
@@ -96,7 +96,7 @@ Commercial vehicles are excluded.
 
 The brief says adjusters spend most of their time reading documents and checking policy
 wording (S1). **The time benefit comes from there.** We found no source for how many
-minutes per claim that is (section 4.4).
+minutes per claim that is (assumption A4 in section 6.2; W117).
 
 ### 2.2 Who the alternatives are (four categories)
 
@@ -184,8 +184,8 @@ Information Bureau's platform [secondary, S26; original not read].
 **Core claims systems.**
 Guidewire ClaimCenter manages the whole claim lifecycle and is used by "270+ insurers in
 30+ countries" (self-reported) [primary, S20]. Its Concierge agents (announced
-2026-12-07) take first notice by voice and chat [primary press release, research.md
-§1]. Duck Creek signed HDFC ERGO for a full suite; personal motor was to follow the first
+2026-12-07) take first notice by voice and chat [primary press release,
+S30]. Duck Creek signed HDFC ERGO for a full suite; personal motor was to follow the first
 line of business (release of 2024-07-12) [primary, S21]. Its current motor status is
 [unconfirmed]. Roadzen sells claims management to Indian insurers [secondary].
 
