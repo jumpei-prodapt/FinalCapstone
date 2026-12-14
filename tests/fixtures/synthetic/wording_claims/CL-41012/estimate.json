@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41012",
+  "garage_id": "GAR-002",
+  "garage_name": "Sample Auto Works, Velachery",
+  "items": [
+    {
+      "item": "alloy wheel with tyre, front left",
+      "amount": 21000
+    },
+    {
+      "item": "alloy wheel with tyre, front right",
+      "amount": 21000
+    },
+    {
+      "item": "labour",
+      "amount": 2500
+    }
+  ],
+  "total": 44500,
+  "currency": "INR"
+}

@@ -1,0 +1,17 @@
+{
+  "claim_id": "CL-41014",
+  "garage_id": "GAR-002",
+  "garage_name": "Sample Auto Works, Velachery",
+  "items": [
+    {
+      "item": "saddle bags",
+      "amount": 6500
+    },
+    {
+      "item": "phone holder",
+      "amount": 1800
+    }
+  ],
+  "total": 8300,
+  "currency": "INR"
+}

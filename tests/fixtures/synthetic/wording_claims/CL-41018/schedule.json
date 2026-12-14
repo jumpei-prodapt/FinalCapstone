@@ -1,0 +1,24 @@
+{
+  "claim_id": "CL-41018",
+  "kind": "policy_schedule",
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "Policy schedule (synthetic)",
+        "Policy number: {{policy.number#12}}",
+        "Insured: {{personal.name}}",
+        "Vehicle: private car, registration {{vehicle.plate}}",
+        "Product: PC-TL, Private Car Total Loss and Liability Policy (synthetic wording), wording version 2026.1",
+        "Period of insurance: 1 August 2026 to 31 July 2027, both days included",
+        "Insured declared value (IDV): INR 450,000",
+        "Sections: Third party liability; personal accident to the owner-driver; own damage for total loss only.",
+        "Add-ons: RTI-1 return to invoice.",
+        "Compulsory deductible: INR 1,000",
+        "Geographical area: India",
+        "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+        "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+      ]
+    }
+  ]
+}

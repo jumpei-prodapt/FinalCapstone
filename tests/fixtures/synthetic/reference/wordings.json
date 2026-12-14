@@ -1,0 +1,72 @@
+[
+  {
+    "file": "policy/motor_package_2026_1.json",
+    "product_code": "MOTOR-PKG",
+    "version": "2026.1",
+    "effective_from": "2026-04-01",
+    "effective_to": null
+  },
+  {
+    "file": "policy/pc_saod_2026_1.json",
+    "product_code": "PC-SAOD",
+    "version": "2026.1",
+    "effective_from": "2026-04-01",
+    "effective_to": null
+  },
+  {
+    "file": "policy/pc_bundle_2026_1.json",
+    "product_code": "PC-BUNDLE",
+    "version": "2026.1",
+    "effective_from": "2026-04-01",
+    "effective_to": null
+  },
+  {
+    "file": "policy/pc_ft_2026_1.json",
+    "product_code": "PC-FT",
+    "version": "2026.1",
+    "effective_from": "2026-04-01",
+    "effective_to": null
+  },
+  {
+    "file": "policy/pc_ev_2026_1.json",
+    "product_code": "PC-EV",
+    "version": "2026.1",
+    "effective_from": "2026-04-01",
+    "effective_to": null
+  },
+  {
+    "file": "policy/pc_pkg4l_2026_1.json",
+    "product_code": "PC-PKG4L",
+    "version": "2026.1",
+    "effective_from": "2026-12-15",
+    "effective_to": null
+  },
+  {
+    "file": "policy/tw_pkg_2026_1.json",
+    "product_code": "TW-PKG",
+    "version": "2026.1",
+    "effective_from": "2026-04-01",
+    "effective_to": "2026-12-15"
+  },
+  {
+    "file": "policy/tw_pkg_2026_2.json",
+    "product_code": "TW-PKG",
+    "version": "2026.2",
+    "effective_from": "2026-12-15",
+    "effective_to": null
+  },
+  {
+    "file": "policy/tw_saod_2026_1.json",
+    "product_code": "TW-SAOD",
+    "version": "2026.1",
+    "effective_from": "2026-04-01",
+    "effective_to": null
+  },
+  {
+    "file": "policy/pc_tl_2026_1.json",
+    "product_code": "PC-TL",
+    "version": "2026.1",
+    "effective_from": "2026-04-01",
+    "effective_to": null
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41002",
+  "garage_id": "GAR-002",
+  "garage_name": "Sample Auto Works, Velachery",
+  "items": [
+    {
+      "item": "engine overhaul after water ingress",
+      "amount": 145000
+    },
+    {
+      "item": "interior cleaning and drying",
+      "amount": 18000
+    },
+    {
+      "item": "labour",
+      "amount": 22000
+    }
+  ],
+  "total": 185000,
+  "currency": "INR"
+}

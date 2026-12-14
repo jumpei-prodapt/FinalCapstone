@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41007",
+  "garage_id": "GAR-001",
+  "garage_name": "Synthetic Motors, Adyar",
+  "items": [
+    {
+      "item": "seat and carpet replacement",
+      "amount": 38000
+    },
+    {
+      "item": "wiring harness repair",
+      "amount": 24000
+    },
+    {
+      "item": "labour",
+      "amount": 15000
+    }
+  ],
+  "total": 77000,
+  "currency": "INR"
+}

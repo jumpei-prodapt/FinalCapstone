@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from scripts.datagen import claims, documents, photos, policy
+from scripts.datagen import claims, documents, photos, policy, wording_claims, wordings
 from scripts.datagen.common import load_canaries, write_json, write_text
 
 MANIFEST = "manifest.json"
@@ -44,6 +44,98 @@ def _payee(c: dict[str, list[str]], nth: int) -> dict[str, str]:
         "account_number": c["financial.account"][nth],
         "ifsc": c["financial.ifsc"][nth],
     }
+
+
+def _wording_form(claim: wording_claims.WordingClaim, c: dict[str, list[str]]) -> dict[str, object]:
+    """As _form, on the claim's own policy: its number is a placeholder (wording_claims)."""
+    form = _form(
+        claims.Claim(
+            claim.claim_id,
+            claim.incident_date,
+            claim.reported_date,
+            claim.incident_type,
+            claim.location,
+            claim.description,
+            claim.garage_id,
+            (0, 0, 0, 0),
+            (),
+        ),
+        c,
+    )
+    form["policy_number"] = wording_claims.policy(claim.policy_n).number
+    form["estimate_amount"] = f"{claim.total}.00"
+    return form
+
+
+def _wording_estimate(claim: wording_claims.WordingClaim) -> dict[str, object]:
+    return {
+        "claim_id": claim.claim_id,
+        "garage_id": claim.garage_id,
+        "garage_name": claims.GARAGES[claim.garage_id],
+        "items": [{"item": item, "amount": amount} for item, amount in claim.items],
+        "total": claim.total,
+        "currency": "INR",
+    }
+
+
+def _contract(p: wording_claims.Policy) -> dict[str, object]:
+    return {
+        "policy_number": p.number,
+        "product_code": p.product_code,
+        "wording_version": p.version,
+        "period_from": p.period_from,
+        "period_to": p.period_to,
+        "add_ons": list(p.add_ons),
+        "idv": f"{p.idv}.00",
+        "vehicle_first_registered": p.first_registered,
+    }
+
+
+def _wording_set(out: Path, c: dict[str, list[str]]) -> None:
+    """The nine further wordings, their claims and labels (ADR-104)."""
+    index = [
+        {
+            "file": "policy/motor_package_2026_1.json",
+            "product_code": policy.PRODUCT_CODE,
+            "version": policy.VERSION,
+            "effective_from": "2026-04-01",
+            "effective_to": None,
+        },
+        *wordings.build(out),
+    ]
+    write_json(out, "reference/wordings.json", index)
+    for number, claim in enumerate(wording_claims.WORDING_CLAIMS, start=1):
+        folder = f"wording_claims/{claim.claim_id}"
+        p = wording_claims.policy(claim.policy_n)
+        write_json(out, f"{folder}/form.json", _wording_form(claim, c))
+        write_json(out, f"{folder}/estimate.json", _wording_estimate(claim))
+        write_json(out, f"{folder}/schedule.json", wording_claims.schedule_page(p, claim.claim_id))
+        if claim.police_report:
+            write_json(
+                out,
+                f"{folder}/police_report.json",
+                wording_claims.police_report_page(claim, 4100 + number),
+            )
+        write_json(
+            out,
+            f"{folder}/claim_meta.json",
+            {
+                "claim_id": claim.claim_id,
+                "documents": list(claim.documents),
+                "policy_number": p.number,
+                "product_code": p.product_code,
+                "wording_version": p.version,
+                "add_ons": list(p.add_ons),
+                "photos": [],
+            },
+        )
+    # CL-30704 (flood, engine) gets the page that shows its policy has no EP-1 (ADR-104).
+    write_json(
+        out,
+        "claims/CL-30704/schedule.json",
+        wording_claims.schedule_page(wording_claims.FIRST, "CL-30704"),
+    )
+    write_json(out, "labels/gt_coverage_wordings.json", wording_claims.GT_COVERAGE)
 
 
 def _estimate(claim: claims.Claim) -> dict[str, object]:
@@ -107,9 +199,11 @@ def build(out: Path, source_dir: Path) -> dict[str, str]:
                 "period_to": "2027-03-31",
                 "add_ons": ["ZD-1"],
                 "idv": "650000.00",
-            }
+            },
+            *(_contract(p) for p in wording_claims.POLICIES),
         ],
     )
+    _wording_set(out, c)
     write_json(out, "reference/market_rates.json", claims.MARKET_REFERENCE)
     for claim in claims.CLAIMS:
         folder = f"claims/{claim.claim_id}"

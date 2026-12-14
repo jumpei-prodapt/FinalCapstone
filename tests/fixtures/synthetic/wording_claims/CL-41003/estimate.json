@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41003",
+  "garage_id": "GAR-001",
+  "garage_name": "Synthetic Motors, Adyar",
+  "items": [
+    {
+      "item": "engine overhaul after water ingress",
+      "amount": 145000
+    },
+    {
+      "item": "interior cleaning and drying",
+      "amount": 18000
+    },
+    {
+      "item": "labour",
+      "amount": 22000
+    }
+  ],
+  "total": 185000,
+  "currency": "INR"
+}

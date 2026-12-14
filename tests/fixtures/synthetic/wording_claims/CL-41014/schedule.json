@@ -1,0 +1,24 @@
+{
+  "claim_id": "CL-41014",
+  "kind": "policy_schedule",
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "Policy schedule (synthetic)",
+        "Policy number: {{policy.number#7}}",
+        "Insured: {{personal.name}}",
+        "Vehicle: two-wheeler, registration {{vehicle.plate}}",
+        "Product: TW-PKG, Two-wheeler Package Policy (synthetic wording), wording version 2026.1",
+        "Period of insurance: 1 July 2026 to 30 June 2027, both days included",
+        "Insured declared value (IDV): INR 82,000",
+        "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+        "Add-ons: ZD-1 zero depreciation; CON-1 consumables.",
+        "Compulsory deductible: INR 500",
+        "Geographical area: India",
+        "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+        "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+      ]
+    }
+  ]
+}
