@@ -565,7 +565,7 @@ def _log_usage(purpose: str, model: str, completion: object, raw: object) -> Non
     never fails the call."""
     usage = _read(completion, "usage")
     details = _read(usage, "prompt_tokens_details")
-    counts = {
+    counts: dict[str, Any] = {
         field: value
         for field, value in (
             ("tokens_in", _read(usage, "prompt_tokens")),
