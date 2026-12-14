@@ -21,8 +21,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 from sqlalchemy import select
 
 from app import audit, payments, search
+from app.claim_wording import wording_for
 from app.claims import get_claim
-from app.coverage import PRODUCT_CODE
 from app.db import Database
 from app.domain import (
     ANALYSIS_ROLES,
@@ -46,7 +46,7 @@ from app.observability import log_event
 from app.privacy.free_text import RecognitionFailed
 from app.privacy.tokens import Tokenizer
 from app.schemas import POLICY_CLAUSE_PATTERN, PaymentProposalIn
-from app.wordings import clauses_by_code, in_force
+from app.wordings import clauses_by_code
 
 PROPOSE_PAYMENT = "propose_payment"
 
@@ -144,14 +144,14 @@ def _require(ctx: ToolContext, user: User, allowed: frozenset[Role], action: str
 
 
 def policy_lookup(ctx: ToolContext, user: User, args: BaseModel) -> dict[str, Any]:
-    """The wording in force on the incident date: one clause, or every clause."""
+    """The claim's wording (ADR-104): one clause, or every clause."""
     _require(ctx, user, STAFF_ROLES, "policy_wording.view")
     clause_code = cast(_PolicyLookupArgs, args).clause_code
     with ctx.db.session() as session:
         claim = get_claim(session, ctx.claim_id)
-        wording = in_force(session, PRODUCT_CODE, claim.incident_date)
+        wording, missing = wording_for(session, claim)
         if wording is None:
-            return {"wording": None, "clauses": []}
+            return {"wording": None, "reason": missing, "clauses": []}
         clauses = clauses_by_code(session, wording.id)
         wanted = [clause_code] if clause_code else sorted(clauses)
         return {

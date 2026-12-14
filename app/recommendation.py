@@ -6,11 +6,13 @@ that did not run, was held or is out of date never counts as "no problem": it gi
 standard_review with a reason naming it. Every reason that applies is listed, each citing
 the evidence it rests on.
 
-Stage state comes from audit rows only: the latest `*.completed` or `*.held` row of
+Stage state comes from audit rows: the latest `*.completed` or `*.held` row of
 extraction, coverage and damage, and the latest `fraud.checked`. A completed stage is stale
 when an input it reads arrived after the run read the claim: extraction and coverage keep
 that point on their completion row (audit.READ_MARK, ADR-066), and so does damage; the
 fraud check, which reads and writes under the claim lock, is judged from its own row.
+Coverage is stale too when its assessment was made on another wording than the one the
+claim uses now (a schedule record loaded or changed since, ADR-104).
 
 Nothing here imports a stage runner, the gateway, search or a model SDK
 (RECOMMEND-DETERMINISTIC-NO-LLM); it reads stored results and audit rows.
@@ -28,6 +30,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import audit, reserve
+from app.claim_wording import wording_for
 from app.claims import get_claim, lock_claim
 from app.db import Database
 from app.domain import (
@@ -47,6 +50,7 @@ from app.fraud.models import FraudCheck, FraudSignal, InvestigationCitation
 from app.models import (
     AuditEvent,
     Claim,
+    CoverageAssessment,
     CoverageMissingDocument,
     CoverageResult,
     Document,
@@ -169,9 +173,21 @@ def stage_states(session: Session, claim_id: str) -> dict[str, Stage]:
         else:
             read = _read_point(latest, kept.get(str(latest.target_id)))
             arrived = any(seq > read and kind in STALE_BY[stage] for seq, kind in inputs)
+            if stage == "coverage" and not arrived:
+                arrived = _coverage_wording_moved(session, claim_id, latest.target_id)
             state = STALE if arrived else COMPLETED
         stages[stage] = Stage(state, completed)
     return stages
+
+
+def _coverage_wording_moved(session: Session, claim_id: str, assessment_id: str | None) -> bool:
+    """The coverage assessment was made on another wording than the claim uses now: a
+    schedule record or a wording was loaded or replaced since (ADR-104)."""
+    assessment = session.get(CoverageAssessment, assessment_id) if assessment_id else None
+    if assessment is None:
+        return True
+    wording, _ = wording_for(session, get_claim(session, claim_id))
+    return wording is None or wording.id != assessment.wording_id
 
 
 def _input_kinds(session: Session, events: list[AuditEvent]) -> list[tuple[int, str]]:
