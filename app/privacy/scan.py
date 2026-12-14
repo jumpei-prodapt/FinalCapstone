@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from dataclasses import dataclass
 
 from app.privacy.free_text import MAX_TEXT_CHARS, TOKEN, residue
 from app.privacy.name_words import NAME_WORDS
@@ -163,7 +164,13 @@ def without_system_ids(view: str, original: str) -> str:
 _WORD = re.compile(r"[A-Za-z]+")
 
 
-def _checked_view(text: str) -> str | None:
+@dataclass(frozen=True)
+class _View:
+    blanked: str  # the visible text with tokens and system ids blanked
+    tokens: list[tuple[int, int]]  # where the tokens were, in blanked
+
+
+def _checked_view(text: str) -> _View | None:
     """The visible text with tokens and system ids blanked, or None when it is over the
     size limit."""
     if len(text) > MAX_TEXT_CHARS:
@@ -171,39 +178,42 @@ def _checked_view(text: str) -> str | None:
     view = visible_text(text)
     if len(view) > MAX_TEXT_CHARS:
         return None
-    return without_system_ids(without_tokens(view), text)
+    return _View(without_system_ids(without_tokens(view), text), token_ranges(view))
 
 
-def _findings_in(blanked: str, text: str) -> list[str]:
-    found = {span.data_class for span in find_spans(blanked)}
+def _findings_in(view: _View, text: str) -> list[str]:
+    # Tokens are protected, not only blank: a business name right after a token is left
+    # to the name rule, as at intake after a declared value (ADR-094).
+    blanked = view.blanked
+    found = {span.data_class for span in find_spans(blanked, view.tokens)}
     found.update(residue(blanked))
     if mixed_script(text):
         found.add("mixed_script")
     return sorted(found)
 
 
-def _name_words_in(blanked: str) -> int:
-    return sum(1 for word in _WORD.findall(blanked) if word.lower() in NAME_WORDS)
+def _name_words_in(view: _View) -> int:
+    return sum(1 for word in _WORD.findall(view.blanked) if word.lower() in NAME_WORDS)
 
 
 def clear_value_findings(text: str) -> list[str]:
     """Data classes the recognisers find, and self-check shapes that match, outside the
     tokens of text, sorted. Empty when the text holds tokens and ordinary words only.
     Text the rules were not written for (over the size limit) is reported as `too_long`."""
-    blanked = _checked_view(text)
-    return ["too_long"] if blanked is None else _findings_in(blanked, text)
+    view = _checked_view(text)
+    return ["too_long"] if view is None else _findings_in(view, text)
 
 
 def listed_name_words(text: str) -> int:
     """How many words of text, outside tokens and in any case, are common Indian given
     names or surnames (app/privacy/name_words.py, ADR-040). A count, never the words.
     Text over the size limit counts as one, so it is never passed as clean."""
-    blanked = _checked_view(text)
-    return 1 if blanked is None else _name_words_in(blanked)
+    view = _checked_view(text)
+    return 1 if view is None else _name_words_in(view)
 
 
 def holds_clear_value(text: str) -> bool:
     """The gateway's check in one pass over one view: a recogniser finding, a self-check
     shape, a listed name word, or text over the size limit."""
-    blanked = _checked_view(text)
-    return blanked is None or bool(_findings_in(blanked, text)) or _name_words_in(blanked) > 0
+    view = _checked_view(text)
+    return view is None or bool(_findings_in(view, text)) or _name_words_in(view) > 0

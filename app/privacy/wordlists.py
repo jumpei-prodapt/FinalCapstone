@@ -6,6 +6,13 @@ capitalised words is masked as a name unless every word in it is listed here, so
 word here can only make the name rule mask less: add one only when it is never part of a
 person's name.
 
+PLACE_NAMES: localities and cities that are never part of a person's name. They count as
+common words only in a run of capitalised words with no cue (ADR-094), never after a name
+cue or an initial, so "Driver: Thane" is still masked.
+
+BUSINESS_SUFFIXES: words that end a motor-trade business name ("Sample Auto Works"), so the
+name rule leaves the business readable (ADR-094).
+
 MEDICAL_TERMS: words that make a phrase a diagnosis. Generic words (injury, hurt, pain,
 hospital), body parts on their own (shoulder, knee: "the hard shoulder" is a road) and
 words with an everyday motor meaning (disc, tear, cast, burn) are left out on purpose: a
@@ -85,6 +92,50 @@ COMMON_CAPITALISED = (
         "december jan feb mar apr jun jul aug sep sept oct nov dec"
     )
     | _words("north south east west new old main first second third")
+)
+
+# Localities and cities that are never part of a person's name (ADR-094), so a place
+# written next to a common capitalised word ("Velachery Date of accident" once a chunk
+# joins two lines) is not read as a name. A place that is also a name or a name word is
+# left out on purpose: Anna (Anna Nagar), Ashok (Ashok Nagar), Besant (Besant Nagar) and
+# Salem. A place not listed here is still masked when it stands next to a capitalised
+# word, as before (fail closed, W99). tests/unit checks the list shares no word with the
+# name lists.
+PLACE_NAMES = _words(
+    # Chennai localities
+    "chennai madras adyar velachery guindy mylapore saidapet tambaram porur egmore "
+    "nungambakkam kodambakkam ambattur perungudi sholinganallur thiruvanmiyur "
+    "triplicane royapettah teynampet alwarpet kilpauk chromepet pallavaram medavakkam "
+    "perambur purasawalkam vadapalani virugambakkam koyambedu thoraipakkam "
+    # cities
+    "mumbai bombay delhi bengaluru bangalore hyderabad secunderabad kolkata calcutta "
+    "pune ahmedabad coimbatore madurai tiruchirappalli trichy vellore kochi cochin "
+    "thiruvananthapuram trivandrum mysuru mysore mangaluru mangalore jaipur lucknow "
+    "noida gurugram gurgaon thane nagpur nashik visakhapatnam vijayawada bhubaneswar "
+    "chandigarh indore bhopal patna ranchi guwahati puducherry pondicherry"
+)
+
+# Words that end a motor-trade business name (ADR-094): "<1-3 capitalised words>
+# <suffix>" is an organisation, not a person, unless a head word is a title or a listed
+# name word, or the name follows a name cue (recognisers.organisations).
+BUSINESS_SUFFIXES = (
+    "Auto Works",
+    "Motor Works",
+    "Body Works",
+    "Body Shop",
+    "Auto Care",
+    "Car Care",
+    "Car Clinic",
+    "Service Centre",
+    "Service Center",
+    "Service Station",
+    "Motors",
+    "Automobiles",
+    "Automotive",
+    "Autos",
+    "Garage",
+    "Garages",
+    "Workshop",
 )
 
 # Words that introduce a person's name (the next one to four capitalised words are masked).
