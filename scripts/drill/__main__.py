@@ -1,4 +1,4 @@
-"""The bad-release drill (ADR-115), one step per command, on a local database:
+"""The bad-release drill (ADR-116), one step per command, on a local database:
 
     uv run python -m scripts.drill seed       demo data + the wording-set claims, no model run
     uv run python -m scripts.drill mark NAME  a deploy record: time, commit, catalogue prints

@@ -1,4 +1,4 @@
-"""The bad-release drill's stand-in model and its affected-claims rule (ADR-115).
+"""The bad-release drill's stand-in model and its affected-claims rule (ADR-116).
 
 The stand-in answers the coverage prompt from what the prompt says, by fixed rules, so the
 drill needs no real model: a condition whose statement lets an add-on give the cover back

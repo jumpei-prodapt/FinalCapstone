@@ -1,7 +1,7 @@
 # Bad-release incident and recovery drill
 
 Run on 2026-12-15 from 05:15 to 05:17 IST (23:45 to 23:47 UTC on 2026-12-14), on a local
-SQLite database in `data/drill/`, never on shared data. Design: [ADR-115](../docs/adr/ADR-115-bad-release-drill.md).
+SQLite database in `data/drill/`, never on shared data. Design: [ADR-116](../docs/adr/ADR-116-bad-release-drill.md).
 Raw record: [drill/drill-run.json](drill/drill-run.json) (every step, its wall-clock times
 and commit, before and after for each affected claim). Every number below comes from that
 file or from the commands in §6. No real API was called.

@@ -1,4 +1,4 @@
-"""Which stored coverage assessments a catalogue release may have changed (ADR-115).
+"""Which stored coverage assessments a catalogue release may have changed (ADR-116).
 
 Read from stored rows only. A coverage assessment stamps the model, the prompt version
 and the wording, but not the catalogue the code held, and the prompt version is a constant

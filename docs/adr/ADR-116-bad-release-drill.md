@@ -1,5 +1,5 @@
 ---
-id: ADR-115
+id: ADR-116
 title: The bad-release drill breaks the flood catalogue's EX-2 condition, runs on a local database with a stand-in model, detects by a consistency monitor and finds affected claims from stored statements and the deploy window
 importance: high
 criteria: [presented_claim]

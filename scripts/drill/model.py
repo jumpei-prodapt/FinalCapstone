@@ -1,4 +1,4 @@
-"""A stand-in for the model in the bad-release drill (ADR-115): fixed rules over the prompt.
+"""A stand-in for the model in the bad-release drill (ADR-116): fixed rules over the prompt.
 
 The drill must run without the real API, and a reply recorded for one prompt cannot answer
 another (harness/eval_run.py). So the coverage stage is answered here, from what the prompt
