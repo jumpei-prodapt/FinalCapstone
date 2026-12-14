@@ -72,8 +72,7 @@ uv run streamlit run ui/app.py --server.address 127.0.0.1 --browser.gatherUsageS
 - `scripts.demo.seed` makes a fresh SQLite database in `data/demo/` (git-ignored), with generated
   keys in `data/demo/demo.env` and twelve demo users, one per role, whose tokens go to
   `data/demo/tokens.json` (both mode 0600). It loads the policy wording, schedules, repair rates and
-  the ten synthetic claims, and sets up the scenes of PLAN.md section 8 (the payout to
-  re-approve on CL-30877, the injury report on CL-29915). Re-run it to start
+  the ten synthetic claims, and sets up the scenes of `docs/demo-script.md`. Re-run it to start
   over (about 7 seconds). It prints claim ids and steps only.
 - `scripts.demo.serve` runs the API on `http://127.0.0.1:8000`; the workbench (`ui/`) opens on
   `http://localhost:8501`. Pick the demo user in the sidebar: this is demo-only identity, and the

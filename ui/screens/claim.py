@@ -46,8 +46,9 @@ def show_claim(claim: dict[str, Any]) -> None:
         return
     left, right = st.columns(2)
     with left:
-        st.markdown(f"**Location** {claim['location']}")
-        st.markdown(f"**Description** {claim['description']}")
+        # Claim text comes from forms and emails: shown literally (ADR-097).
+        widgets.plain(f"Location: {claim['location']}")
+        widgets.plain(f"Description: {claim['description']}")
         st.markdown(f"**Garage estimate** {rupees(claim['estimate_amount'])}")
         st.markdown(f"**Reserve** {rupees(claim.get('reserve'))}")
     with right:

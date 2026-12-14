@@ -26,6 +26,9 @@ SCREENS = [
     st.Page(str(HERE / "screens" / "claim.py"), title="Claim 請求", default=True),
     st.Page(str(HERE / "screens" / "coverage.py"), title="Coverage checklist 補償チェックリスト"),
     st.Page(str(HERE / "screens" / "photos.py"), title="Photos 写真"),
+    st.Page(str(HERE / "screens" / "fraud.py"), title="Fraud cases 不正案件"),
+    st.Page(str(HERE / "screens" / "approvals.py"), title="Approval queue 承認キュー"),
+    st.Page(str(HERE / "screens" / "chat.py"), title="Chat チャット"),
 ]
 
 page = st.navigation(SCREENS)

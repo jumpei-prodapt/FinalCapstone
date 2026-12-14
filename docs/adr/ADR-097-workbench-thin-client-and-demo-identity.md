@@ -46,6 +46,7 @@ Details decided with it:
 - Values the API returns as tokens are shown as they are. Clear values appear only after a
   reveal call (`/payee/{v}/unmask`, `/documents/{id}/original`), which the API audits.
   Payee-change fields are password inputs, so clear account numbers are not drawn on screen.
+- Text from a model, a document or a person (copilot answers, summary points, claim descriptions, every table cell) is shown literally (`st.text`, `st.dataframe`), never as Markdown or HTML, so an injected link or image is not live (PR #31 review).
 - Money is formatted from the API's decimal strings with `Decimal` (Indian grouping and
   lakh), never float.
 - Screens do not call the staff-only routes automatically for a garage or claimant
@@ -69,5 +70,8 @@ these were fixed: parties no longer reach the payout cards (a crash on the party
 shape); chat history is kept per user and claim; "not computed yet" only for the
 `*_not_found` code; batch failures keep their own status and reason; the approval queue
 says when a claim's lists could not be read; a held damage run clears the older result;
-a non-finite or huge amount is a validation message. What was left is in W101. No other
-model wrote code in `ui/`.
+a non-finite or huge amount is a validation message. What was left is in W101. A second
+`ui-check` run on screens 4–6 (same day, same profile and model) confirmed those fixes and
+found two more, both fixed: the fraud screen now shows refused reads instead of counting
+them as unchecked, and a 409 on execution redraws the queue. No other model wrote code in
+`ui/`.
