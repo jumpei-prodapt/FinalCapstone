@@ -171,7 +171,7 @@ def policy_lookup(ctx: ToolContext, user: User, args: BaseModel) -> dict[str, An
 
 # Audit actions a claim's history shows. Investigation notes, the copilot's own rows and
 # denials are not part of it (ADR-078).
-_HISTORY_EXCLUDED_PREFIXES = ("investigation.note", "copilot.", "access.")
+_HISTORY_EXCLUDED_PREFIXES = (audit.INVESTIGATION_NOTE_PREFIX, "copilot.", "access.")
 
 
 def claim_history(ctx: ToolContext, user: User, args: BaseModel) -> dict[str, Any]:

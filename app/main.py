@@ -33,6 +33,7 @@ from app import (
     tracing,
     users,
     wordings,
+    workbench_api,
 )
 from app.config import Settings
 from app.copilot import api as copilot_api
@@ -483,6 +484,7 @@ def _install_routes(app: FastAPI) -> None:
     fraud_api.install(app, current_user)
     recommendation_api.install(app, current_user)
     copilot_api.install(app, current_user)
+    workbench_api.install(app, current_user)
 
     # --- extraction, coverage and search (ADR-034). No Idempotency-Key: a re-run makes
     # a new run and moves no money. Sync handlers run in the thread pool, so a model

@@ -28,6 +28,16 @@ ALLOWED = "allowed"
 DENIED = "denied"
 _HEAD_ID = 1
 
+# Investigation-note activity (a note added or read, or refused) stays inside the
+# investigation unit (ADR-078): a view of the log for anyone else leaves these rows out,
+# since a row's target is the note id. Shared by the copilot's claim history and the
+# workbench's audit trail (ADR-098).
+INVESTIGATION_NOTE_PREFIX = "investigation.note"
+
+
+def is_note_activity(action: str) -> bool:
+    return action.startswith(INVESTIGATION_NOTE_PREFIX)
+
 
 def _digest(prev_hash: str, event: AuditEvent) -> str:
     content = json.dumps(

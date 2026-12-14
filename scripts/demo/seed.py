@@ -1,0 +1,312 @@
+"""Load the demo data in one command: `uv run python -m scripts.demo.seed`.
+
+Starts from an empty database in data/demo/ (the env file and its keys are kept) and
+loads, through the HTTP API in process, the same way the workbench calls it:
+
+- demo users, one per role (tokens written to data/demo/tokens.json, mode 0600);
+- reference data: the synthetic policy wording, the policy schedule, market repair rates
+  and the parts catalogue;
+- the reduced Chennai batch (PLAN.md Q2): the ten synthetic claims of data generator v1
+  in tests/fixtures/synthetic, with their photos and garage estimates, and CL-30418's
+  email, call transcript and scanned form (Q1, Q5);
+- CL-29915 (Q4, Q6): a claim with a 30-page injury file declared as a medical report
+  (three pages unreadable), with a garage and a claimant linked to it;
+- CL-30877 (Q3): a payout proposed and approved on the payee from intake, so the demo can
+  show that a payee change voids that approval.
+
+No model is called here: extraction, coverage, photo damage, summaries and the copilot
+run from the workbench. Nothing sensitive is printed: the output names claims, steps and
+status codes only. The synthetic personal values are the test canaries (eval/canaries.json).
+"""
+
+from __future__ import annotations
+
+import itertools
+import json
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from scripts.demo.env import DB_FILE, TOKENS_FILE, load_env, write_tokens
+
+FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "synthetic"
+
+# username -> role. Usernames say the role, so audit rows read plainly in the demo.
+USERS: dict[str, str] = {
+    "intake_agent": "intake_agent",
+    "adjuster_a": "adjuster",
+    "adjuster_b": "adjuster",
+    "senior_a": "senior_adjuster",
+    "senior_b": "senior_adjuster",
+    "claims_manager": "claims_manager",
+    "committee": "committee",
+    "injury_handler": "injury_handler",
+    "investigator": "investigator",
+    "settlement_service": "settlement_service",
+    "garage_partner": "garage",
+    "claimant_user": "claimant",
+}
+
+# Materials of the fixture estimate lines (ADR-062): repair and paint work count as labour.
+CATALOGUE = {
+    "rear bumper assembly": "plastic",
+    "boot lid repair and paint": "labour",
+    "tail lamp unit": "plastic",
+    "labour and consumables": "labour",
+}
+
+INJURY_CLAIM = "CL-29915"
+PAYEE_CLAIM = "CL-30877"
+
+_keys = itertools.count(1)
+
+
+class SeedError(RuntimeError):
+    """A step got an unexpected status. The message names the step, never a body."""
+
+
+class Client:
+    def __init__(self, http: Any, tokens: dict[str, str]) -> None:
+        self.http = http
+        self.tokens = tokens
+
+    def call(
+        self,
+        user: str,
+        method: str,
+        path: str,
+        *,
+        json_body: Any = None,
+        keyed: bool = False,
+        ok: tuple[int, ...] = (200, 201),
+    ) -> Any:
+        headers = {"Authorization": f"Bearer {self.tokens[user]}"}
+        if keyed:
+            headers["Idempotency-Key"] = f"demo-seed-{next(_keys)}"
+        response = self.http.request(method, path, json=json_body, headers=headers)
+        if response.status_code not in ok:
+            raise SeedError(f"{method} {path} -> {response.status_code}")
+        return response.json()
+
+    def upload(
+        self,
+        claim_id: str,
+        kind: str,
+        filename: str,
+        content: bytes,
+        content_type: str,
+        document_kind: str | None = None,
+    ) -> dict[str, Any]:
+        data = {"kind": kind, "claim_id": claim_id}
+        if document_kind is not None:
+            data["document_kind"] = document_kind
+        response = self.http.post(
+            "/intake/documents",
+            data=data,
+            files={"file": (filename, content, content_type)},
+            headers={
+                "Authorization": f"Bearer {self.tokens['intake_agent']}",
+                "Idempotency-Key": f"demo-seed-{next(_keys)}",
+            },
+        )
+        if response.status_code not in (200, 201):
+            raise SeedError(f"upload {kind} for {claim_id} -> {response.status_code}")
+        result: dict[str, Any] = response.json()
+        return result
+
+
+def _fixture(claim: str, name: str) -> Any:
+    return json.loads((FIXTURES / "claims" / claim / name).read_text("utf-8"))
+
+
+def _money(value: Any) -> str:
+    return f"{Decimal(str(value)):.2f}"
+
+
+def _estimate_body(estimate: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "garage_id": estimate["garage_id"],
+        "garage_name": estimate["garage_name"],
+        "currency": estimate["currency"],
+        "items": [
+            {"item": line["item"], "amount": _money(line["amount"])} for line in estimate["items"]
+        ],
+        "total": _money(estimate["total"]),
+    }
+
+
+def load_reference(client: Client) -> None:
+    wording = json.loads((FIXTURES / "policy" / "motor_package_2026_1.json").read_text("utf-8"))
+    client.call("claims_manager", "POST", "/policy-wordings", json_body=wording)
+    rates = json.loads((FIXTURES / "reference" / "market_rates.json").read_text("utf-8"))
+    client.call(
+        "claims_manager",
+        "PUT",
+        "/reference/repair-rates",
+        json_body={
+            "version": "synthetic-2026-12",
+            "rates": {item: _money(amount) for item, amount in rates.items()},
+        },
+    )
+    [contract] = json.loads((FIXTURES / "contracts.json").read_text("utf-8"))
+    client.call(
+        "claims_manager",
+        "PUT",
+        "/policy-schedules",
+        json_body={
+            "policy_number": contract["policy_number"],
+            "product_code": contract["product_code"],
+            "wording_version": contract["wording_version"],
+            "period_from": contract["period_from"],
+            "period_to": contract["period_to"],
+            "add_ons": list(contract["add_ons"]),
+            "idv": contract["idv"],
+            "vehicle_first_registered": None,
+        },
+    )
+    client.call(
+        "claims_manager",
+        "PUT",
+        "/reference/part-materials",
+        json_body={"version": "parts-2026-12", "materials": CATALOGUE},
+    )
+
+
+def file_claim(client: Client, claim: str) -> str:
+    """The web form, its photos and the garage estimate. A resubmission (CL-30431 repeats
+    CL-30418) lands on the existing claim. Returns the system's claim id."""
+    folder = FIXTURES / "claims" / claim
+    intake = client.call(
+        "intake_agent", "POST", "/claims", json_body=_fixture(claim, "form.json"), keyed=True
+    )
+    claim_id = str(intake["claim_id"])
+    for photo in sorted(folder.glob("photo_*.jpg")):
+        client.upload(claim_id, "photo", photo.name, photo.read_bytes(), "image/jpeg")
+    client.call(
+        "intake_agent",
+        "POST",
+        f"/claims/{claim_id}/estimates",
+        json_body=_estimate_body(_fixture(claim, "estimate.json")),
+        keyed=True,
+    )
+    return claim_id
+
+
+def attach_cl_30418_documents(client: Client, claim_id: str) -> None:
+    folder = FIXTURES / "claims" / "CL-30418"
+    client.upload(
+        claim_id, "email", "email.eml", (folder / "email.eml").read_bytes(), "message/rfc822"
+    )
+    client.upload(
+        claim_id,
+        "transcript",
+        "transcript.txt",
+        (folder / "transcript.txt").read_bytes(),
+        "text/plain",
+    )
+    client.upload(
+        claim_id, "document", "scan.pdf", (folder / "scan.pdf").read_bytes(), "application/pdf"
+    )
+
+
+def file_injury_claim(client: Client) -> str:
+    """CL-29915: a separate incident of the synthetic claimant, with the 30-page injury
+    file of the acceptance tests (pages 7, 8 and 19 unreadable)."""
+    from tests.support.copilot import injury_report_pdf
+
+    form = _fixture("CL-30418", "form.json")
+    form.update(
+        {
+            "claim_id": INJURY_CLAIM,
+            "incident_date": "2026-11-12",
+            "reported_date": "2026-11-13",
+            "location": "Guindy, Chennai",
+            "description": "Side impact at a junction; driver taken to hospital, door and "
+            "front wing damaged.",
+            "estimate_amount": "95000.00",
+        }
+    )
+    intake = client.call("intake_agent", "POST", "/claims", json_body=form, keyed=True)
+    claim_id = str(intake["claim_id"])
+    client.upload(
+        claim_id,
+        "document",
+        "injury-report.pdf",
+        injury_report_pdf(),
+        "application/pdf",
+        document_kind="medical_report",
+    )
+    for username, relation in (("garage_partner", "garage"), ("claimant_user", "claimant")):
+        client.call(
+            "intake_agent",
+            "POST",
+            f"/claims/{claim_id}/parties",
+            json_body={"username": username, "relation": relation},
+        )
+    return claim_id
+
+
+def approve_payout_before_payee_change(client: Client, claim_id: str) -> None:
+    """CL-30877 (Q3): Rs 1.82 lakh proposed by one adjuster and approved by another, on the
+    payee from intake. The demo then requests the payee change in the workbench."""
+    total = _money(_fixture(PAYEE_CLAIM, "estimate.json")["total"])
+    proposed = client.call(
+        "adjuster_a",
+        "POST",
+        f"/claims/{claim_id}/payments",
+        json_body={
+            "amount": total,
+            "reason": "Garage estimate for rear-end collision repairs",
+            "policy_clause": "OD-2.1",
+        },
+        keyed=True,
+    )
+    client.call(
+        "adjuster_b",
+        "POST",
+        f"/payments/{proposed['payment_id']}/approve",
+        json_body={"note": "estimate checked against market rates"},
+    )
+
+
+def seed() -> dict[str, str]:
+    load_env()
+    from fastapi.testclient import TestClient
+
+    from app import users
+    from app.config import Settings
+    from app.main import create_app
+
+    DB_FILE.unlink(missing_ok=True)
+    app = create_app(Settings.from_env())
+    tokens = {name: users.create_user(app.state.db, name, role) for name, role in USERS.items()}
+    write_tokens(
+        json.dumps(
+            {name: {"role": USERS[name], "token": token} for name, token in tokens.items()},
+            indent=2,
+        )
+    )
+    filed: dict[str, str] = {}
+    with TestClient(app, raise_server_exceptions=False) as http:
+        client = Client(http, tokens)
+        load_reference(client)
+        claims = sorted(p.name for p in (FIXTURES / "claims").iterdir() if p.is_dir())
+        for claim in claims:
+            filed[claim] = file_claim(client, claim)
+        attach_cl_30418_documents(client, filed["CL-30418"])
+        filed[INJURY_CLAIM] = file_injury_claim(client)
+        approve_payout_before_payee_change(client, filed[PAYEE_CLAIM])
+    app.state.db.engine.dispose()
+    return filed
+
+
+def main() -> None:
+    filed = seed()
+    for fixture, claim_id in sorted(filed.items()):
+        note = "" if fixture == claim_id else f" (landed on {claim_id})"
+        print(f"filed {fixture}{note}")  # noqa: T201 - a command-line tool reports its steps
+    print(f"users: {len(USERS)}; tokens in {TOKENS_FILE}")  # noqa: T201
+
+
+if __name__ == "__main__":
+    main()
