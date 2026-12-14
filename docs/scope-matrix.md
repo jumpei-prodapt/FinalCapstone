@@ -11,13 +11,11 @@ State on 2026-12-14 (main at f8a98b3). One row per capability the assignment nam
 
 Requirement ids (for example `INTAKE-4-FORMATS-ONE-CLAIM`) are in
 [harness/required.yaml](../harness/required.yaml); a gate fails while any id has no test.
-W rows are in [weaknesses.md](weaknesses.md). "PR #35" and "PR #36" are open pull requests,
-not yet on main.
+W rows are in [weaknesses.md](weaknesses.md).
 
 Scope limits decided by the owner: the MVP covers personal own-damage claims for
 two-wheelers and private cars; commercial vehicles are out of scope; two-wheeler photos are
-out of damage assessment because the photo set holds cars only. These are recorded as W124
-and W123 by the project manager (not yet in `weaknesses.md` on main).
+out of damage assessment because the photo set holds cars only. See W124 and W123.
 
 ## 1. Must be built and working (thin end-to-end slice)
 
@@ -94,11 +92,11 @@ and W123 by the project manager (not yet in `weaknesses.md` on main).
 | Agent-to-agent communication: an open fraud case holds payment | **Partially built, as a rule, not agents** | An open investigation holds payout execution, re-read just before payment (`APPROVAL-T03-HOLD-ON-OPEN-INVESTIGATION`, `FRAUD-SIGNAL-TO-HOLD`); a signal holds nothing until an investigator opens a case (W51) | Hold on an open signal as well as an open case |
 | Catastrophe mode: surge triage with fast-track rules and adjuster load balancing | **Designed only** | The fast-track rule exists (ADR-060); no surge mode, no load balancing. Design: [architecture.md](architecture.md) §4.3 | Queue with per-stage worker pools; assignment and load balancing of adjusters |
 | Letter drafting for adjuster sign-off | **Designed only** | Design: [architecture.md](architecture.md) §4.3 (W75: the no-rejection test must cover letters) | Letter generator held by `NO-REJECT-GENERATED-TEXT` |
-| Evaluation framework: extraction accuracy, coverage agreement, fraud precision, citation faithfulness, leak rate | **Partially built** (own harness, not DeepEval) | `make gate-ai` with [harness/eval_gate.py](../harness/eval_gate.py): extraction accuracy, coverage agreement, citation faithfulness, automated rejections and leak count on 31 evaluation packs (21 from the 10 generator claims, which reuse the same facts in two document packs each; 10 agent-labelled hand-checked claims; text formats only), replaying recorded real-model replies (ADR-090, ADR-091, ADR-092). Fraud precision is not gated (W49, W95); scans and photos are not in the set (W95); labels are agent-written (W93, W94) | Larger, human-labelled set; fraud, damage, copilot and summary metrics |
+| Evaluation framework: extraction accuracy, coverage agreement, fraud precision, citation faithfulness, leak rate | **Partially built** (own harness, not DeepEval) | `make gate-ai` with [harness/eval_gate.py](../harness/eval_gate.py): extraction accuracy, coverage agreement, citation faithfulness, automated rejections and leak count on 31 evaluation packs (21 from the 10 generator claims, which reuse the same facts in two document packs each; 10 agent-labelled hand-checked claims; text formats only), replaying recorded real-model replies (ADR-090, ADR-091, ADR-092). Fraud precision and recall are measured outside the gate (`tests/integration/test_fraud_measure.py`, [evidence/metrics.md](../evidence/metrics.md): 1.000 per scenario on 9 synthetic claims, an upper bound, W118), not gated (W49, W95); scans and photos are not in the set (W95); labels are agent-written (W93, W94) | Larger, human-labelled set; fraud, damage, copilot and summary metrics |
 | LLM-as-judge for summaries and letters | **Designed only** | Summary points are checked for rejection wording and clear values, not for faithfulness (W90). Design: [architecture.md](architecture.md) §4.3 | A judge prompt scored against human-graded samples |
 | Fairness monitoring across regions, age groups and vehicle types | **Designed only** | Design: [architecture.md](architecture.md) §4.3; nothing computed | Recommendation and reserve rates by segment from the recommendation runs, with drift alerts |
 | Feedback loop: adjuster overrides improve recommendations | **Designed only** | Overrides are not captured as data; there is no fact-correction endpoint (W43). Design: [architecture.md](architecture.md) §4.3 | Capture overrides with reasons; review them before any rule change |
-| Operations dashboard: volume, cycle time, fast-track rate, referrals, leakage, model cost | **Designed only** | Token use and cost are not recorded (W88); no metrics are computed by the system (W126). Design: [architecture.md](architecture.md) §4.3. Business metrics measured offline: planned `evidence/metrics.md` (another task; not in the repository yet) | Metrics from audit and run tables; dashboard |
+| Operations dashboard: volume, cycle time, fast-track rate, referrals, leakage, model cost | **Designed only** | Token use and cost are not recorded (W88); no metrics are computed by the system (W126). Design: [architecture.md](architecture.md) §4.3. Business metrics measured offline: [evidence/metrics.md](../evidence/metrics.md) | Metrics from audit and run tables; dashboard |
 
 ## 6. Non-functional requirements
 
@@ -112,7 +110,7 @@ Targets and measured results are in
 | Scale (6 million policies, 100+ alert types, 1,500 concurrent users) | Untested; 3 fraud rules built |
 | Availability (99.9%; intake and queues continue without the LLM) | Untested for 99.9%; partial for a fast-failing provider; missed for a hanging provider (W113) |
 | Security | Tested with canaries in CI; known recall and identity gaps |
-| Compliance (IRDAI, DPDP, full audit trail) | Audit trail partial (reads and validation errors not audited); IRDAI rules untested; DPDP partial (W127) |
+| Compliance (IRDAI, DPDP, full audit trail) | Audit trail partial (reads and validation errors not audited); IRDAI partial: never-reject enforced (Master Circular 2024, [business-case.md](business-case.md) §2.5), timelines not implemented or monitored; DPDP partial (W127) |
 | Reliability (no lost documents, one claim per submission, no duplicate payments) | Tested at small scale |
 | Accuracy (extraction ≥ 90%, coverage ≥ 80%, zero automated rejections) | Measured: 0.987, 0.774 (missed), 0 |
 | Recoverability (rollback within 15 min, affected claims reprocessed) | Untested (drill pending) |

@@ -61,7 +61,7 @@ the results seen on 2026-12-14: [demo-script.md](demo-script.md).
 | Negative access tests | `uv run pytest tests/access_negative` | pass |
 | Payout workflow T01–T06 | `uv run pytest tests/acceptance/test_payment_flow.py`; workbench Q5, after Q1 step 1 (the reserve must be computed first) | pass; Q5 as in the demo script |
 | Payee change | `uv run pytest tests/acceptance/test_payee_change.py`; workbench Q3 | pass; earlier approval voided `payee_changed` |
-| Fraud signals | `uv run pytest tests/acceptance/test_fraud_signals.py`; workbench Q2 (reduced scale) | 4 signals on the 10 demo claims; fast-track candidates need the key |
+| Fraud signals | `uv run pytest tests/acceptance/test_fraud_signals.py tests/integration/test_fraud_measure.py`; workbench Q2 (reduced scale) | 4 signals on the 10 demo claims; fast-track candidates need the key |
 | Garage refused the medical report | workbench Q6 | `restricted_document`, pointed to `injury_desk`, audited |
 | Injury summary | workbench Q4 | adjuster refused `medical_restricted`; injury handler gets the summary (needs `OPENAI_API_KEY`) |
 | Coverage, extraction, damage, copilot | workbench Q1 and chat, with `OPENAI_API_KEY` set | without the key each is held `llm_unavailable` and stores nothing (W102) |
@@ -74,7 +74,7 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 [risk-register.md](risk-register.md). The ones a user of this release meets first:
 
 1. **The ai gate is red, so nothing has been promoted to staging.** Coverage agreement
-   0.774 against 0.80 (W108). The fix is in PR #36 and needs the owner's re-recording.
+   0.774 against 0.80 (W108). The fix (PR #36) needs the owner's re-recording.
 2. **Model stages run inside the request.** A hanging provider blocks the whole API for
    about 3 minutes (W113); scan latency grows with load (W33).
 3. **An unread scan does not stop a fast track** (W112).
@@ -96,8 +96,13 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 14. **A single PDF over 50 pages is refused,** so a 100-page document must be split
     (`app/intake/readers.py`).
 15. **Coverage judges collision claims only** on main (three conditions); other perils are
-    `unclear` (W95; PR #36 pending).
+    `unclear` (W95). PR #36 adds catalogues for other perils; its numbers are pending the re-recording.
 16. **Reads of claim data and request-validation errors are not audit rows.**
+17. **Wording text can be held as a person name** (W114, being fixed): the vector chunker
+    joins lines with spaces, so extraction is held for the 19 wording-set claims and for
+    CL-30418 with its invoice scan.
+18. **IRDAI timelines are not tracked** (surveyor within 24 hours, decision within 7 days);
+    never-reject is enforced.
 
 ## 4. Test evidence summary
 
@@ -110,6 +115,7 @@ Numbers are from CI run
 | Functional | check job (SQLite): 1,442 passed; functional job (PostgreSQL 16): 1,442 passed; every functional requirement id has a test. Workbench Q1–Q6 walked in the browser: Q3, Q5, Q6 passed; Q2 passed at reduced scale; Q1 and Q4 partial without the key | run 49280105814; [demo-script.md](demo-script.md); [evidence/ui/](../evidence/ui/README.md) |
 | Security | security job: bandit, pip-audit ("No known vulnerabilities found"), leakage and negative tests 140 passed; gitleaks scans pull requests only (W17). One intentionally failed run per gate, then the fix; no fix run could be promoted, as ai-quality is red (W106) | run 49280105814; [evidence/ci-failures.md](../evidence/ci-failures.md) |
 | AI quality | Recorded gpt-6-luna replies replayed: extraction 0.987 (151/153), coverage agreement 0.774 (24/31, below 0.80), citation faithfulness 0.958 (23/24, 21 abstained), automated rejections 0 of 115, leaks 0 of 1,015 texts, held runs 0. **Final numbers after the coverage fix: pending** (PR #36 and re-recording) | run 49280105814; W92, W108 |
+| Fraud | Precision and recall 1.000 per scenario on 9 synthetic claims, an upper bound (W118) | [evidence/metrics.md](../evidence/metrics.md); `tests/integration/test_fraud_measure.py` |
 | Load | **Pending** (not started). A partial burst of 200 claims is in the failure evidence; it is not a load test | planned `evidence/load-test.md` |
 | Failure | LLM outage, OCR outage and an intake burst on the synchronous design simulated: nothing lost, no canary leaked, no payment, no rejection; recovery needs a person; gaps W112, W113, W122 found. The queue-backlog simulation needs a queue, which is not built | [evidence/failure-sims.md](../evidence/failure-sims.md) |
 | Recovery | OCR outage recovery by resend measured. **Bad-release drill: pending** (not done) | [evidence/failure-sims.md](../evidence/failure-sims.md) §2; planned `evidence/drill.md` |

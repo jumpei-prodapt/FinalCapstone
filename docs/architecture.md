@@ -183,9 +183,9 @@ on stated assumptions, with the one measured input marked.
   million during the PDF's load test (100 claims a minute). ADR-010 cites the Launch
   tier's 10 million tokens a minute for Luna-class models; whether residency projects
   share these limits, and whether gpt-6-luna accepts images, are open in ADR-010. Token
-  use is not recorded by the prototype (W88). Business case and measured metrics are being
-  written by another task (planned `docs/business-case.md` and `evidence/metrics.md`; not
-  in the repository yet).
+  use is not recorded by the prototype (W88). Cost, capacity and ROI are in
+  [business-case.md](business-case.md); measured metrics in
+  [evidence/metrics.md](../evidence/metrics.md).
 - **Rule-based work does not need the model:** fraud rules, the recommendation and the
   reserve import nothing that reaches a model (RECOMMEND-DETERMINISTIC-NO-LLM). In the LLM
   outage simulation the recommendation answered `standard_review` with `stage_not_checked`

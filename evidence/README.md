@@ -27,7 +27,8 @@ for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/ru
 | E14 | Trace view | W91 | — | **Pending** (not built) |
 | E15 | Recogniser and gateway measurements | `uv run python -m tests.integration.recogniser_measure`; `uv run python -m tests.integration.gateway_measure` (add `--name-check` for the name word list); results as recorded on their dates in W21, W37, W39, W96 | Leak and hold rates on our own templates (upper bound). Re-running on today's code gives different over-masking and hold counts (the W96 fix changed the recognisers); the W rows state the run each number came from | Done |
 | E16 | Plate redaction under lighting and transforms | `uv run python -m scripts.eval_plate_lighting`; W55, W62 | 0 sharp plates in 348 synthetic variants | Done |
-| E17 | Business case and measured metrics | Planned `docs/business-case.md` and `evidence/metrics.md` | — | **Pending** (another task; not in the repository yet) |
+| E17 | Business case (cost, capacity, ROI) and measured metrics | [docs/business-case.md](../docs/business-case.md), [metrics.md](metrics.md) | AI and fraud metrics as measured | Done |
+| E18 | Fraud measure | `tests/integration/test_fraud_measure.py`; results in [metrics.md](metrics.md) | Precision and recall 1.000 per scenario on 9 synthetic claims: an upper bound (W118) | Done |
 
 Key decisions to read first (context, options, decision and trade-offs in each):
 [ADR-002](../docs/adr/ADR-002-deterministic-tokens.md) tokens and vault,
@@ -45,7 +46,7 @@ Key decisions to read first (context, options, decision and trade-offs in each):
 
 | PDF item | Evidence |
 |---|---|
-| Test reports | E1, E3, E5, E6 |
+| Test reports | E1, E3, E5, E6, E18 |
 | CI/CD pipeline runs, including the blocked runs | E1, E2 |
 | Vulnerability remediation write-up | E10 (**pending**), E11 |
 | Negative test results | E6 |

@@ -96,7 +96,7 @@ its `ATTRIBUTION.md`).
 
 The committed set is small (ten claims, W103): it is the set the tests, the eval gate and
 the demo use, not the PDF's volume of about 100,000 records (for example 2,000 emails:
-W121, in PR #35, pending merge).
+W121).
 
 ### Schema extensions
 
