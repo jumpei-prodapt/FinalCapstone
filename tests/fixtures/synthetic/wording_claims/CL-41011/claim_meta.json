@@ -1,0 +1,15 @@
+{
+  "claim_id": "CL-41011",
+  "documents": [
+    "claim_form",
+    "repair_estimate",
+    "policy_schedule"
+  ],
+  "policy_number": "{{policy.number#6}}",
+  "product_code": "PC-EV",
+  "wording_version": "2026.1",
+  "add_ons": [
+    "RSA-1"
+  ],
+  "photos": []
+}

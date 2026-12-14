@@ -1,0 +1,16 @@
+{
+  "claim_id": "CL-41003",
+  "documents": [
+    "claim_form",
+    "repair_estimate",
+    "policy_schedule"
+  ],
+  "policy_number": "{{policy.number#13}}",
+  "product_code": "MOTOR-PKG",
+  "wording_version": "2026.1",
+  "add_ons": [
+    "ZD-1",
+    "EP-1"
+  ],
+  "photos": []
+}

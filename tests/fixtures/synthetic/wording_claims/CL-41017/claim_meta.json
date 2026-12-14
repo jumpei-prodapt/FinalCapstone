@@ -1,0 +1,16 @@
+{
+  "claim_id": "CL-41017",
+  "documents": [
+    "claim_form",
+    "repair_estimate",
+    "policy_schedule"
+  ],
+  "policy_number": "{{policy.number#5}}",
+  "product_code": "PC-EV",
+  "wording_version": "2026.1",
+  "add_ons": [
+    "ZD-1",
+    "EVB-1"
+  ],
+  "photos": []
+}

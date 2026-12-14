@@ -1,0 +1,17 @@
+{
+  "claim_id": "CL-41006",
+  "garage_id": "GAR-001",
+  "garage_name": "Synthetic Motors, Adyar",
+  "items": [
+    {
+      "item": "diagnosis and engine inspection",
+      "amount": 9000
+    },
+    {
+      "item": "labour",
+      "amount": 6000
+    }
+  ],
+  "total": 15000,
+  "currency": "INR"
+}

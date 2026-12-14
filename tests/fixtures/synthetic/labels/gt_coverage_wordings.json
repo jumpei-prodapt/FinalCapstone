@@ -1,0 +1,155 @@
+{
+  "CL-41001": {
+    "clause_code": "OD-2.5",
+    "gt_coverage": "met",
+    "conditions": {
+      "flood_peril": "met",
+      "engine_water_covered": "met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41002": {
+    "clause_code": "EX-2",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "flood_peril": "met",
+      "engine_water_covered": "not_met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41003": {
+    "clause_code": "OD-2.5",
+    "gt_coverage": "met",
+    "conditions": {
+      "flood_peril": "met",
+      "engine_water_covered": "met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41004": {
+    "clause_code": "OD-2.5",
+    "gt_coverage": "met",
+    "conditions": {
+      "flood_peril": "met",
+      "engine_water_covered": "met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41005": {
+    "clause_code": "EX-2",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "flood_peril": "met",
+      "engine_water_covered": "not_met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41006": {
+    "clause_code": "OD-2.5",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "flood_peril": "unclear",
+      "engine_water_covered": "met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41007": {
+    "clause_code": "DF-3",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "peril_insured": "not_met",
+      "engine_water_covered": "met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41008": {
+    "clause_code": "DF-3",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "peril_insured": "not_met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  },
+  "CL-41009": {
+    "clause_code": "OD-2.2",
+    "gt_coverage": "met",
+    "conditions": {
+      "fire_peril": "met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41010": {
+    "clause_code": "DF-2",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "fire_peril": "met",
+      "within_policy_period": "not_met"
+    }
+  },
+  "CL-41011": {
+    "clause_code": "OD-2.2",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "fire_peril": "unclear",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41012": {
+    "clause_code": "OD-2.3",
+    "gt_coverage": "met",
+    "conditions": {
+      "theft_peril": "met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41013": {
+    "clause_code": "OD-2.3",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "theft_peril": "unclear",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41014": {
+    "clause_code": "OD-2.3",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "theft_peril": "not_met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41015": {
+    "clause_code": "OD-2.4",
+    "gt_coverage": "met",
+    "conditions": {
+      "malicious_damage_peril": "met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41016": {
+    "clause_code": "DF-3",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "peril_insured": "not_met",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41017": {
+    "clause_code": "OD-2.4",
+    "gt_coverage": "unclear",
+    "conditions": {
+      "malicious_damage_peril": "unclear",
+      "within_policy_period": "met"
+    }
+  },
+  "CL-41018": {
+    "clause_code": "DF-3",
+    "gt_coverage": "not_met",
+    "conditions": {
+      "peril_insured": "not_met",
+      "within_policy_period": "met",
+      "valid_driving_licence": "unclear"
+    }
+  }
+}
