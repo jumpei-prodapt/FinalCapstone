@@ -2,8 +2,9 @@
 real API in process (FastAPI's TestClient is the workbench's HTTP client here).
 
 A smoke test per screen (claim, coverage, photos), the role difference on one claim
-(PLAN.md section 8) and the garage's refusal (Q6) as the claim screen shows it. Every rendered text is
-scanned for the canary values: the workbench shows tokens, never clear values.
+(PLAN.md section 8) and the garage's refusal (Q6) as the claim screen shows it. Every
+rendered text is scanned for the canary values: the workbench shows tokens, never clear
+values.
 """
 
 from __future__ import annotations
