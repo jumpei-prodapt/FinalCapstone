@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Any
 
@@ -161,3 +162,26 @@ def _period(record: str, schedule: tuple[str, int, str] | None) -> dict[str, Any
     inside = start <= date.fromisoformat(incident.group(1)) <= end
     result = "met" if inside else "not_met"
     return _reply(code, result, schedule, "The schedule period read against the date.")
+
+
+class Recording:
+    """The real transport, for the owner's run (DRILL_MODEL=real): every prompt is kept
+    so the step's leak scan reads exactly what left the system."""
+
+    def __init__(self, inner: Any) -> None:
+        self.inner = inner
+        self.prompts: list[str] = []
+
+    def complete(self, **kwargs: Any) -> str:
+        messages = kwargs.get("messages") or []
+        self.prompts.append("\n".join(str(m.get("content", "")) for m in messages))
+        reply: str = self.inner.complete(**kwargs)
+        return reply
+
+
+def transport(default: Any, environ: Mapping[str, str]) -> StandInModel | Recording:
+    """The stand-in, unless DRILL_MODEL=real: then the app's own transport (OpenAI when
+    OPENAI_API_KEY is set in the owner's shell; the drill never reads the key)."""
+    if environ.get("DRILL_MODEL") == "real":
+        return Recording(default)
+    return StandInModel()

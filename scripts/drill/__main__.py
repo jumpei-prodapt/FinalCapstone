@@ -168,13 +168,13 @@ def running() -> Iterator[tuple[Any, Http, Any, Any]]:
     from app.config import Settings
     from app.main import create_app
     from harness.eval_run import StandInEmbedder
-    from scripts.drill.model import StandInModel
+    from scripts.drill.model import transport
     from scripts.sim.env import captured_logs
 
     tokens = {name: entry["token"] for name, entry in json.loads(TOKENS_FILE.read_text()).items()}
     with captured_logs() as logs:
         app = create_app(Settings.from_env())
-        model = StandInModel()
+        model = transport(app.state.llm_transport, os.environ)
         app.state.llm_transport = model
         app.state.embedder = StandInEmbedder()
         try:
