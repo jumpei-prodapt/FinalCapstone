@@ -9,5 +9,156 @@
       "ZD-1"
     ],
     "idv": "650000.00"
+  },
+  {
+    "policy_number": "{{policy.number#2}}",
+    "product_code": "PC-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-05-01",
+    "period_to": "2027-04-30",
+    "add_ons": [
+      "ZD-1",
+      "EP-1",
+      "CON-1",
+      "RSA-1"
+    ],
+    "idv": "720000.00",
+    "vehicle_first_registered": "2023-03-15"
+  },
+  {
+    "policy_number": "{{policy.number#3}}",
+    "product_code": "PC-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-06-10",
+    "period_to": "2027-06-09",
+    "add_ons": [
+      "ZD-1"
+    ],
+    "idv": "540000.00",
+    "vehicle_first_registered": "2021-07-02"
+  },
+  {
+    "policy_number": "{{policy.number#4}}",
+    "product_code": "PC-FT",
+    "wording_version": "2026.1",
+    "period_from": "2026-04-20",
+    "period_to": "2027-04-19",
+    "add_ons": [],
+    "idv": "310000.00",
+    "vehicle_first_registered": "2016-01-10"
+  },
+  {
+    "policy_number": "{{policy.number#5}}",
+    "product_code": "PC-EV",
+    "wording_version": "2026.1",
+    "period_from": "2026-07-01",
+    "period_to": "2027-06-30",
+    "add_ons": [
+      "ZD-1",
+      "EVB-1"
+    ],
+    "idv": "1450000.00",
+    "vehicle_first_registered": "2025-06-20"
+  },
+  {
+    "policy_number": "{{policy.number#6}}",
+    "product_code": "PC-EV",
+    "wording_version": "2026.1",
+    "period_from": "2026-05-15",
+    "period_to": "2027-05-14",
+    "add_ons": [
+      "RSA-1"
+    ],
+    "idv": "1180000.00",
+    "vehicle_first_registered": "2024-02-11"
+  },
+  {
+    "policy_number": "{{policy.number#7}}",
+    "product_code": "TW-PKG",
+    "wording_version": "2026.1",
+    "period_from": "2026-07-01",
+    "period_to": "2027-06-30",
+    "add_ons": [
+      "ZD-1",
+      "CON-1"
+    ],
+    "idv": "82000.00",
+    "vehicle_first_registered": "2024-08-05"
+  },
+  {
+    "policy_number": "{{policy.number#8}}",
+    "product_code": "TW-PKG",
+    "wording_version": "2026.2",
+    "period_from": "2026-12-15",
+    "period_to": "2027-12-14",
+    "add_ons": [
+      "RSA-1"
+    ],
+    "idv": "95000.00",
+    "vehicle_first_registered": "2026-12-10"
+  },
+  {
+    "policy_number": "{{policy.number#9}}",
+    "product_code": "PC-BUNDLE",
+    "wording_version": "2026.1",
+    "period_from": "2026-09-01",
+    "period_to": "2027-08-31",
+    "add_ons": [
+      "ZD-1",
+      "RTI-1",
+      "CON-1"
+    ],
+    "idv": "980000.00",
+    "vehicle_first_registered": "2026-08-28"
+  },
+  {
+    "policy_number": "{{policy.number#10}}",
+    "product_code": "PC-PKG4L",
+    "wording_version": "2026.1",
+    "period_from": "2026-12-15",
+    "period_to": "2027-12-14",
+    "add_ons": [
+      "ZD-1",
+      "EP-1"
+    ],
+    "idv": "610000.00",
+    "vehicle_first_registered": "2022-11-30"
+  },
+  {
+    "policy_number": "{{policy.number#11}}",
+    "product_code": "TW-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-04-25",
+    "period_to": "2027-04-24",
+    "add_ons": [
+      "ZD-1"
+    ],
+    "idv": "64000.00",
+    "vehicle_first_registered": "2022-05-09"
+  },
+  {
+    "policy_number": "{{policy.number#12}}",
+    "product_code": "PC-TL",
+    "wording_version": "2026.1",
+    "period_from": "2026-08-01",
+    "period_to": "2027-07-31",
+    "add_ons": [
+      "RTI-1"
+    ],
+    "idv": "450000.00",
+    "vehicle_first_registered": "2019-09-14"
+  },
+  {
+    "policy_number": "{{policy.number#13}}",
+    "product_code": "MOTOR-PKG",
+    "wording_version": "2026.1",
+    "period_from": "2026-06-01",
+    "period_to": "2027-05-31",
+    "add_ons": [
+      "ZD-1",
+      "EP-1"
+    ],
+    "idv": "690000.00",
+    "vehicle_first_registered": "2022-04-18"
   }
 ]

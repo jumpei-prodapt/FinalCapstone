@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41004",
+  "garage_id": "GAR-007",
+  "garage_name": "Example Body Shop, Guindy",
+  "items": [
+    {
+      "item": "traction battery pack inspection and module replacement",
+      "amount": 410000
+    },
+    {
+      "item": "interior cleaning and drying",
+      "amount": 21000
+    },
+    {
+      "item": "labour",
+      "amount": 26000
+    }
+  ],
+  "total": 457000,
+  "currency": "INR"
+}

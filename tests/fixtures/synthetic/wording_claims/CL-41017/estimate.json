@@ -1,0 +1,17 @@
+{
+  "claim_id": "CL-41017",
+  "garage_id": "GAR-001",
+  "garage_name": "Synthetic Motors, Adyar",
+  "items": [
+    {
+      "item": "left side panels paint",
+      "amount": 46000
+    },
+    {
+      "item": "labour",
+      "amount": 8000
+    }
+  ],
+  "total": 54000,
+  "currency": "INR"
+}

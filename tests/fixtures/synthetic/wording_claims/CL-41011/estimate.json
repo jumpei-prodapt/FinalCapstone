@@ -1,0 +1,17 @@
+{
+  "claim_id": "CL-41011",
+  "garage_id": "GAR-001",
+  "garage_name": "Synthetic Motors, Adyar",
+  "items": [
+    {
+      "item": "dashboard wiring repair",
+      "amount": 28000
+    },
+    {
+      "item": "labour",
+      "amount": 9000
+    }
+  ],
+  "total": 37000,
+  "currency": "INR"
+}

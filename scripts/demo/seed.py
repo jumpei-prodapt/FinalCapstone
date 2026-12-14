@@ -4,7 +4,8 @@ Starts from an empty database in data/demo/ (the env file and its keys are kept)
 loads, through the HTTP API in process, the same way the workbench calls it:
 
 - demo users, one per role (tokens written to data/demo/tokens.json, mode 0600);
-- reference data: the synthetic policy wording, the policy schedule, market repair rates
+- reference data: the ten synthetic policy wordings (ADR-104), the policy schedules whose
+  numbers have a canary, market repair rates
   and the parts catalogue;
 - the reduced Chennai batch (PLAN.md Q2): the ten synthetic claims of data generator v1
   in tests/fixtures/synthetic, with their photos and garage estimates, and CL-30418's
@@ -27,6 +28,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from scripts.datagen.common import fill, load_canaries
 from scripts.demo.env import DB_FILE, TOKENS_FILE, load_env, write_tokens
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "synthetic"
@@ -136,8 +138,9 @@ def _estimate_body(estimate: dict[str, Any]) -> dict[str, Any]:
 
 
 def load_reference(client: Client) -> None:
-    wording = json.loads((FIXTURES / "policy" / "motor_package_2026_1.json").read_text("utf-8"))
-    client.call("claims_manager", "POST", "/policy-wordings", json_body=wording)
+    for entry in json.loads((FIXTURES / "reference" / "wordings.json").read_text("utf-8")):
+        wording = json.loads((FIXTURES / entry["file"]).read_text("utf-8"))
+        client.call("claims_manager", "POST", "/policy-wordings", json_body=wording)
     rates = json.loads((FIXTURES / "reference" / "market_rates.json").read_text("utf-8"))
     client.call(
         "claims_manager",
@@ -148,22 +151,27 @@ def load_reference(client: Client) -> None:
             "rates": {item: _money(amount) for item, amount in rates.items()},
         },
     )
-    [contract] = json.loads((FIXTURES / "contracts.json").read_text("utf-8"))
-    client.call(
-        "claims_manager",
-        "PUT",
-        "/policy-schedules",
-        json_body={
-            "policy_number": contract["policy_number"],
-            "product_code": contract["product_code"],
-            "wording_version": contract["wording_version"],
-            "period_from": contract["period_from"],
-            "period_to": contract["period_to"],
-            "add_ons": list(contract["add_ons"]),
-            "idv": contract["idv"],
-            "vehicle_first_registered": None,
-        },
-    )
+    canaries = load_canaries()
+    for contract in json.loads((FIXTURES / "contracts.json").read_text("utf-8")):
+        # Policies 2.. use {{policy.number#N}} (ADR-113): loaded once that canary exists.
+        number = fill(contract["policy_number"], canaries)
+        if number is None:
+            continue
+        client.call(
+            "claims_manager",
+            "PUT",
+            "/policy-schedules",
+            json_body={
+                "policy_number": number,
+                "product_code": contract["product_code"],
+                "wording_version": contract["wording_version"],
+                "period_from": contract["period_from"],
+                "period_to": contract["period_to"],
+                "add_ons": list(contract["add_ons"]),
+                "idv": contract["idv"],
+                "vehicle_first_registered": contract.get("vehicle_first_registered"),
+            },
+        )
     client.call(
         "claims_manager",
         "PUT",

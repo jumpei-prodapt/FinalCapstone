@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41010",
+  "garage_id": "GAR-007",
+  "garage_name": "Example Body Shop, Guindy",
+  "items": [
+    {
+      "item": "front section panels",
+      "amount": 88000
+    },
+    {
+      "item": "wiring harness",
+      "amount": 41000
+    },
+    {
+      "item": "labour",
+      "amount": 24000
+    }
+  ],
+  "total": 153000,
+  "currency": "INR"
+}
