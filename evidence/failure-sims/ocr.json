@@ -1,0 +1,245 @@
+{
+  "simulation": "ocr",
+  "started_utc": "2026-12-14T08:18:04+00:00",
+  "commit": "e343a3a",
+  "python": "3.13.13",
+  "result": {
+    "tesseract_found": true,
+    "ocr_timeout_seconds_per_image": 60,
+    "ocr_budget_seconds_per_document": 180,
+    "missing": {
+      "during_outage": {
+        "upload_http": 201,
+        "upload_seconds": 0.02,
+        "upload_ocr_status": "pending",
+        "link": "attached",
+        "adjuster_sees": {
+          "in_claim_list": true,
+          "list_ocr_status": "pending",
+          "ocr_status": "pending",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "extraction": {
+          "http": 200,
+          "status": "completed",
+          "reason": null
+        },
+        "model_calls_with_scan_text": 0,
+        "recommendation": {
+          "value": "standard_review",
+          "reason_codes": [
+            "reserve_not_computed",
+            "stage_not_checked"
+          ]
+        }
+      },
+      "after_tesseract_is_back": {
+        "nobody_acts": {
+          "in_claim_list": true,
+          "list_ocr_status": "pending",
+          "ocr_status": "pending",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "replay_same_key": {
+          "http": 200,
+          "in_claim_list": true,
+          "list_ocr_status": "pending",
+          "ocr_status": "pending",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "resend_new_key": {
+          "http": 200,
+          "seconds": 0.15,
+          "same_document": true,
+          "in_claim_list": true,
+          "list_ocr_status": "done",
+          "ocr_status": "done",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": true
+        },
+        "documents_on_claim": 1,
+        "reread_audit_rows": 1
+      },
+      "leaks": [],
+      "texts_scanned": 54
+    },
+    "crash": {
+      "during_outage": {
+        "upload_http": 201,
+        "upload_seconds": 3.21,
+        "upload_ocr_status": "failed",
+        "link": "attached",
+        "adjuster_sees": {
+          "in_claim_list": true,
+          "list_ocr_status": "failed",
+          "ocr_status": "failed",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "extraction": {
+          "http": 200,
+          "status": "completed",
+          "reason": null
+        },
+        "model_calls_with_scan_text": 0,
+        "recommendation": {
+          "value": "standard_review",
+          "reason_codes": [
+            "reserve_not_computed",
+            "stage_not_checked"
+          ]
+        }
+      },
+      "after_tesseract_is_back": {
+        "nobody_acts": {
+          "in_claim_list": true,
+          "list_ocr_status": "failed",
+          "ocr_status": "failed",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "replay_same_key": {
+          "http": 200,
+          "in_claim_list": true,
+          "list_ocr_status": "failed",
+          "ocr_status": "failed",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "resend_new_key": {
+          "http": 200,
+          "seconds": 0.16,
+          "same_document": true,
+          "in_claim_list": true,
+          "list_ocr_status": "done",
+          "ocr_status": "done",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": true
+        },
+        "documents_on_claim": 1,
+        "reread_audit_rows": 1
+      },
+      "leaks": [],
+      "texts_scanned": 54
+    },
+    "hang": {
+      "during_outage": {
+        "upload_http": 201,
+        "upload_seconds": 60.05,
+        "upload_ocr_status": "failed",
+        "link": "attached",
+        "adjuster_sees": {
+          "in_claim_list": true,
+          "list_ocr_status": "failed",
+          "ocr_status": "failed",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "extraction": {
+          "http": 200,
+          "status": "completed",
+          "reason": null
+        },
+        "model_calls_with_scan_text": 0,
+        "recommendation": {
+          "value": "standard_review",
+          "reason_codes": [
+            "reserve_not_computed",
+            "stage_not_checked"
+          ]
+        }
+      },
+      "after_tesseract_is_back": {
+        "nobody_acts": {
+          "in_claim_list": true,
+          "list_ocr_status": "failed",
+          "ocr_status": "failed",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "replay_same_key": {
+          "http": 200,
+          "in_claim_list": true,
+          "list_ocr_status": "failed",
+          "ocr_status": "failed",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": false
+        },
+        "resend_new_key": {
+          "http": 200,
+          "seconds": 0.17,
+          "same_document": true,
+          "in_claim_list": true,
+          "list_ocr_status": "done",
+          "ocr_status": "done",
+          "page_count": 1,
+          "warnings": [],
+          "text_available": true
+        },
+        "documents_on_claim": 1,
+        "reread_audit_rows": 1
+      },
+      "leaks": [],
+      "texts_scanned": 54
+    },
+    "unread_scan_on_a_clear_claim": {
+      "before_scan": {
+        "value": "fast_track",
+        "stages": {
+          "coverage": "completed",
+          "extraction": "completed",
+          "damage": "completed",
+          "fraud": "completed"
+        },
+        "reason_codes": [
+          "all_checks_clear"
+        ]
+      },
+      "scan_ocr_status": "pending",
+      "after_scan_upload": {
+        "value": "standard_review",
+        "stages": {
+          "coverage": "stale",
+          "extraction": "stale",
+          "damage": "completed",
+          "fraud": "stale"
+        },
+        "reason_codes": [
+          "stage_not_checked"
+        ]
+      },
+      "rerun_http": [
+        200,
+        200,
+        200
+      ],
+      "after_rerun": {
+        "value": "fast_track",
+        "stages": {
+          "coverage": "completed",
+          "extraction": "completed",
+          "damage": "completed",
+          "fraud": "completed"
+        },
+        "reason_codes": [
+          "all_checks_clear"
+        ]
+      },
+      "scan_still_unread": true
+    }
+  }
+}
