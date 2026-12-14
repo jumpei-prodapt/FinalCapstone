@@ -115,12 +115,21 @@ def users(adjusters: int) -> dict[str, str]:
 def setup_database(url: str, adjusters: int) -> dict[str, str]:
     if not disposable(url):
         raise SystemExit("The database name must contain 'loadtest': every table is dropped.")
+    from sqlalchemy import text
+    from sqlalchemy.engine import make_url
+
     from app import users as app_users
     from app.db import Database
     from app.models import Base
 
+    # Emptied whole, not table by table: rows of an earlier run stop SQLite's DROP TABLE.
+    if make_url(url).get_backend_name() == "sqlite":
+        Path(make_url(url).database or "").unlink(missing_ok=True)
     db = Database(url)
-    Base.metadata.drop_all(db.engine)
+    if db.is_postgres:
+        with db.engine.begin() as connection:
+            connection.execute(text("DROP SCHEMA public CASCADE"))
+            connection.execute(text("CREATE SCHEMA public"))
     Base.metadata.create_all(db.engine)
     tokens = {
         name: app_users.create_user(db, name, role) for name, role in users(adjusters).items()

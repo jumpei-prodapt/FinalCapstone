@@ -154,3 +154,12 @@ def test_only_a_load_test_database_is_ever_emptied() -> None:
     assert run.disposable("postgresql+psycopg://claims:x@127.0.0.1:5432/claims_loadtest")
     assert not run.disposable("postgresql+psycopg://claims:x@127.0.0.1:5432/claims")
     assert not run.disposable("sqlite:////tmp/loadtest/demo.db")
+
+
+def test_an_earlier_runs_database_is_replaced(tmp_path: Path) -> None:
+    stale = tmp_path / "loadtest.db"
+    stale.write_bytes(b"left over from an earlier run")
+
+    tokens = run.setup_database(f"sqlite:///{stale}", adjusters=1)
+
+    assert "adjuster_001" in tokens
