@@ -1,0 +1,24 @@
+{
+  "claim_id": "CL-41017",
+  "policy_number": "{{policy.number#5}}",
+  "incident_date": "2026-12-03",
+  "reported_date": "2026-12-04",
+  "incident_type": "vandalism",
+  "location": "Nungambakkam, Chennai",
+  "description": "Long scratches were found along the left side of the car in the morning; how they were made is not known.",
+  "vehicle_reg": "TN 09 CA 4321",
+  "vin": "MA3CANARY9K123456",
+  "estimate_amount": "54000.00",
+  "claimant": {
+    "name": "Ravikumar Canaryswamy",
+    "phone": "+91 98450 13579",
+    "email": "canary.claimant@example.in",
+    "address": "17 Canary Lane, Adyar, Chennai 600020",
+    "licence_number": "TN09 20190012345"
+  },
+  "payee": {
+    "account_holder": "Ravikumar Canaryswamy",
+    "account_number": "50100987654321",
+    "ifsc": "HDFC0CANARY"
+  }
+}

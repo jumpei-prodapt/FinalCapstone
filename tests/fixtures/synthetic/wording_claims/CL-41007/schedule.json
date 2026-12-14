@@ -1,0 +1,24 @@
+{
+  "claim_id": "CL-41007",
+  "kind": "policy_schedule",
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "Policy schedule (synthetic)",
+        "Policy number: {{policy.number#4}}",
+        "Insured: {{personal.name}}",
+        "Vehicle: private car, registration {{vehicle.plate}}",
+        "Product: PC-FT, Private Car Liability, Fire and Theft Policy (synthetic wording), wording version 2026.1",
+        "Period of insurance: 20 April 2026 to 19 April 2027, both days included",
+        "Insured declared value (IDV): INR 310,000",
+        "Sections: Third party liability; personal accident to the owner-driver; own damage by fire and by theft only.",
+        "Add-ons: none.",
+        "Compulsory deductible: INR 1,000",
+        "Geographical area: India",
+        "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+        "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+      ]
+    }
+  ]
+}

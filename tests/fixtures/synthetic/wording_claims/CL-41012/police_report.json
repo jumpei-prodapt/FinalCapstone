@@ -1,0 +1,18 @@
+{
+  "claim_id": "CL-41012",
+  "kind": "police_report",
+  "pages": [
+    {
+      "page": 1,
+      "lines": [
+        "First information report (synthetic)",
+        "FIR number: 4112/2026, Besant Nagar police station",
+        "Date of report: 14 October 2026",
+        "Date of the event: 14 October 2026",
+        "Complainant: {{personal.name}}",
+        "Vehicle registration: {{vehicle.plate}}",
+        "Facts reported: Both front wheels with alloy rims taken from the car parked outside the complainant's house between 23:00 and 06:00. No suspect identified."
+      ]
+    }
+  ]
+}

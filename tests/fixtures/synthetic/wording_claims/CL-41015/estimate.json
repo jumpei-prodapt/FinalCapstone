@@ -1,0 +1,21 @@
+{
+  "claim_id": "CL-41015",
+  "garage_id": "GAR-002",
+  "garage_name": "Sample Auto Works, Velachery",
+  "items": [
+    {
+      "item": "seat cover and foam",
+      "amount": 3200
+    },
+    {
+      "item": "rear view mirrors, pair",
+      "amount": 1900
+    },
+    {
+      "item": "labour",
+      "amount": 800
+    }
+  ],
+  "total": 5900,
+  "currency": "INR"
+}

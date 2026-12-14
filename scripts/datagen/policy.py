@@ -1,5 +1,8 @@
 """Synthetic private-car package policy wording: structured clauses and a paged PDF.
 
+MOTOR-PKG 2026.1, the first of the ten wordings (ADR-104): its bytes stay as they are, so
+the claims and eval prompts that cite it do not change. The other nine are in wordings.py.
+
 The wording is written for this prototype. It is not an insurer's or a regulator's text.
 """
 
@@ -7,11 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.utils import simpleSplit
-from reportlab.pdfgen.canvas import Canvas
-
 from scripts.datagen.common import write_json
+from scripts.datagen.wordings import render_pdf
 
 PRODUCT_CODE = "MOTOR-PKG"
 VERSION = "2026.1"
@@ -195,23 +195,4 @@ def wording() -> dict[str, object]:
 
 def build(out: Path) -> None:
     write_json(out, "policy/motor_package_2026_1.json", wording())
-    path = out / "policy/motor_package_2026_1.pdf"
-    width, height = A4
-    pdf = Canvas(str(path), pagesize=A4, invariant=1)
-    pdf.setTitle(TITLE)
-    for page, clauses in enumerate(PAGES, start=1):
-        pdf.setFont("Helvetica", 9)
-        pdf.drawString(56, height - 40, f"{TITLE} - version {VERSION}")
-        pdf.drawRightString(width - 56, 32, f"Page {page} of {len(PAGES)}")
-        y = height - 80
-        for code, _kind, title, text in clauses:
-            pdf.setFont("Helvetica-Bold", 12)
-            pdf.drawString(56, y, f"{code}  {title}")
-            y -= 18
-            pdf.setFont("Helvetica", 11)
-            for line in simpleSplit(text, "Helvetica", 11, width - 112):
-                pdf.drawString(56, y, line)
-                y -= 15
-            y -= 16
-        pdf.showPage()
-    pdf.save()
+    render_pdf(out / "policy/motor_package_2026_1.pdf", TITLE, VERSION, PAGES)

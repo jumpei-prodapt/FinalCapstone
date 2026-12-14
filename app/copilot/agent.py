@@ -30,6 +30,7 @@ from typing import Any
 from sqlalchemy import select
 
 from app import audit
+from app.claim_wording import wording_for
 from app.claims import get_claim, known_values
 from app.copilot.schemas import Citation, CopilotOut, ProposalOut, ToolCallOut, ToolOutcome
 from app.copilot.tools import (
@@ -40,7 +41,6 @@ from app.copilot.tools import (
     parse_args,
 )
 from app.copilot.wording import WORDING_WITHHELD, says_rejected
-from app.coverage import PRODUCT_CODE
 from app.db import Database
 from app.domain import STAFF_ROLES, DocumentKind, DocumentLink, Role
 from app.errors import Forbidden
@@ -58,7 +58,7 @@ from app.observability import log_event
 from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
 from app.tracing import COPILOT_RUN, COPILOT_TOOL, Tracer
-from app.wordings import clauses_by_code, in_force
+from app.wordings import clauses_by_code
 
 PROMPT_VERSION = "copilot-v1"
 MAX_TURNS = 5
@@ -314,12 +314,12 @@ def _answered(ctx: ToolContext, run: _Run, answer: _Answer) -> CopilotOut:
 
 def _checked_citations(ctx: ToolContext, citations: list[Any]) -> list[Citation]:
     """Pages of this claim's attached documents (never a medical report, which the
-    copilot cannot read) and clauses of the wording in force. Anything else, an
+    copilot cannot read) and clauses of the claim's wording (ADR-104). Anything else, an
     investigation note's id included, is dropped."""
     kept: list[Citation] = []
     with ctx.db.session() as session:
         claim = get_claim(session, ctx.claim_id)
-        wording = in_force(session, PRODUCT_CODE, claim.incident_date)
+        wording, _ = wording_for(session, claim)
         clauses = set(clauses_by_code(session, wording.id)) if wording is not None else set()
         for item in citations:
             if not isinstance(item, dict):

@@ -1,0 +1,25 @@
+{
+  "claim_id": "CL-41008",
+  "garage_id": "GAR-002",
+  "garage_name": "Sample Auto Works, Velachery",
+  "items": [
+    {
+      "item": "front bumper assembly",
+      "amount": 26000
+    },
+    {
+      "item": "bonnet repair and paint",
+      "amount": 31000
+    },
+    {
+      "item": "headlamp unit",
+      "amount": 14000
+    },
+    {
+      "item": "labour",
+      "amount": 12000
+    }
+  ],
+  "total": 83000,
+  "currency": "INR"
+}

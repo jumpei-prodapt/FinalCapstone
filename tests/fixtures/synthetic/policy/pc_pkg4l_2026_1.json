@@ -1,0 +1,258 @@
+{
+  "product_code": "PC-PKG4L",
+  "version": "2026.1",
+  "title": "Private Car Policy in Four Sections (synthetic wording)",
+  "effective_from": "2026-12-15",
+  "effective_to": null,
+  "pages": 7,
+  "clauses": [
+    {
+      "clause_code": "DF-1",
+      "kind": "definition",
+      "title": "Insured vehicle and IDV",
+      "text": "The insured vehicle is the private car named in the schedule. The insured declared value (IDV) is the manufacturer's listed price adjusted for the age of the vehicle, and is the most we pay for a total loss. The vehicle is a constructive total loss when the cost of retrieving and repairing it would exceed 75 percent of the IDV.",
+      "page_start": 1,
+      "page_end": 1
+    },
+    {
+      "clause_code": "DF-2",
+      "kind": "definition",
+      "title": "Period of insurance",
+      "text": "Cover applies only to loss, damage or liability that happens within the period of insurance shown in the schedule.",
+      "page_start": 1,
+      "page_end": 1
+    },
+    {
+      "clause_code": "DF-3",
+      "kind": "definition",
+      "title": "Sections and perils insured",
+      "text": "This policy has four sections: Section I third party liability (TP-1), Section II liability to occupants where the schedule shows it (TP-2), Section III personal accident (PA-1) and Section IV own damage where the schedule shows it. For the private car itself, it insures loss or damage by accidental external means such as a collision, overturning or a skid; fire, explosion, self-ignition or lightning; burglary, housebreaking or theft; riot, strike, a malicious act or terrorist activity; flood, inundation, storm, cyclone, hailstorm and other natural perils; earthquake, landslide or rockslide; and transit by road, rail, inland waterway, lift, elevator or air (clauses OD-2.1 to OD-2.7).",
+      "page_start": 1,
+      "page_end": 1
+    },
+    {
+      "clause_code": "TP-1",
+      "kind": "cover",
+      "title": "Section I: third party liability",
+      "text": "We pay compensation the insured is legally liable for after death of or injury to a third party, or damage to third party property, arising from use of the vehicle, as the motor vehicles law of 1988 requires.",
+      "page_start": 2,
+      "page_end": 2
+    },
+    {
+      "clause_code": "TP-2",
+      "kind": "cover",
+      "title": "Section II: liability to occupants",
+      "text": "Where the schedule shows this section, we pay the insured's legal liability for death of or injury to occupants of the car, including employees of the insured.",
+      "page_start": 2,
+      "page_end": 2
+    },
+    {
+      "clause_code": "PA-1",
+      "kind": "cover",
+      "title": "Section III: personal accident for the owner-driver",
+      "text": "We pay the capital sum shown in the schedule for death or permanent total disablement of the owner-driver in an accident involving the insured vehicle, if the owner-driver is the registered owner and holds an effective driving licence.",
+      "page_start": 2,
+      "page_end": 2
+    },
+    {
+      "clause_code": "OD-1",
+      "kind": "cover",
+      "title": "Section IV: own damage: what we pay",
+      "text": "We pay the reasonable cost of repairing or replacing parts of the insured vehicle lost or damaged by a peril listed in clauses OD-2.1 to OD-2.7, and the reasonable cost of moving the disabled vehicle to the nearest repairer, up to INR 1,500 for any one accident.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-2.1",
+      "kind": "cover",
+      "title": "Accidental external means",
+      "text": "Loss or damage caused by accidental external means, such as a collision with another vehicle or object, overturning or a skid, is covered.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-2.2",
+      "kind": "cover",
+      "title": "Fire, explosion, self-ignition and lightning",
+      "text": "Loss or damage caused by fire, explosion, self-ignition or lightning is covered.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-2.3",
+      "kind": "cover",
+      "title": "Burglary, housebreaking and theft",
+      "text": "Loss of the vehicle or its parts by burglary, housebreaking or theft is covered. A police first information report is required.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-2.4",
+      "kind": "cover",
+      "title": "Riot, strike, malicious act and terrorism",
+      "text": "Damage caused by riot, strike, a malicious act or terrorist activity is covered.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-2.5",
+      "kind": "cover",
+      "title": "Flood and natural perils",
+      "text": "Loss or damage caused by flood, inundation, storm, tempest, typhoon, hurricane, cyclone, hailstorm or frost is covered. Damage caused by water entering the engine is subject to exclusion EX-2.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-2.6",
+      "kind": "cover",
+      "title": "Earthquake, landslide and rockslide",
+      "text": "Loss or damage caused by earthquake, by fire or shock, or by landslide or rockslide is covered.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-2.7",
+      "kind": "cover",
+      "title": "Transit",
+      "text": "Loss or damage while the vehicle is carried by road, rail, inland waterway, lift, elevator or air is covered.",
+      "page_start": 3,
+      "page_end": 3
+    },
+    {
+      "clause_code": "OD-3",
+      "kind": "condition",
+      "title": "Depreciation on replaced parts",
+      "text": "Without the zero depreciation add-on, we deduct depreciation from the cost of replaced parts: 50 percent for rubber, nylon and plastic parts, tyres, tubes, batteries and air bags; 30 percent for fibre glass parts; nothing for glass; and for metal and other parts a rate by the age of the vehicle, from nil up to six months to 50 percent over ten years. On painting, 50 percent is deducted from the material cost, taken as a quarter of the painting bill when it is not shown apart.",
+      "page_start": 4,
+      "page_end": 4
+    },
+    {
+      "clause_code": "OD-4",
+      "kind": "condition",
+      "title": "Compulsory deductible",
+      "text": "The insured bears the first INR 1,000 of each own damage claim, including a total loss.",
+      "page_start": 4,
+      "page_end": 4
+    },
+    {
+      "clause_code": "EX-1",
+      "kind": "exclusion",
+      "title": "Wear, tear, breakdown and consequential loss",
+      "text": "We do not pay for wear and tear, mechanical or electrical breakdown, failure or breakage, or consequential loss.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "EX-2",
+      "kind": "exclusion",
+      "title": "Water ingression",
+      "text": "We do not pay for damage to the engine caused by water entering it, including when the vehicle is started or cranked in water, unless the engine protection add-on EP-1 applies.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "EX-3",
+      "kind": "exclusion",
+      "title": "Driving without a licence or under the influence",
+      "text": "We do not pay for loss or damage while the vehicle is driven by a person who does not hold an effective driving licence for it, or who is under the influence of alcohol or drugs. A holder of a learner's licence may drive within the conditions of the central motor vehicle rules of 1989.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "EX-4",
+      "kind": "exclusion",
+      "title": "Use outside the limitations as to use",
+      "text": "We do not pay for loss, damage or liability while the vehicle is used for hire or reward, to carry goods other than samples or personal luggage, for organised racing, pace making, speed testing or reliability trials, or for any purpose of the motor trade.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "EX-5",
+      "kind": "exclusion",
+      "title": "Outside the geographical area",
+      "text": "We do not pay for loss, damage or liability outside the geographical area, India, unless the schedule extends it.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "EX-6",
+      "kind": "exclusion",
+      "title": "War, nuclear risks and contractual liability",
+      "text": "We do not pay for loss, damage or liability caused by war, invasion, hostilities, civil war, rebellion or military power, by ionising radiation, radioactive contamination or nuclear weapons material, or arising only from a contract.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "EX-7",
+      "kind": "exclusion",
+      "title": "Tyres and tubes",
+      "text": "We do not pay for damage to tyres and tubes unless the vehicle is damaged at the same time; then we pay half the cost of replacing them.",
+      "page_start": 5,
+      "page_end": 5
+    },
+    {
+      "clause_code": "CN-1",
+      "kind": "condition",
+      "title": "Notice of loss",
+      "text": "The insured must tell us about a loss within 7 days. Late notice needs a written explanation and is reviewed by a person.",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_code": "CN-2",
+      "kind": "condition",
+      "title": "Documents",
+      "text": "A claim needs the claim form, the driving licence, the registration certificate, a repair estimate and photographs of the damage. Theft, malicious damage and third party injury also need a police report.",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_code": "CN-3",
+      "kind": "condition",
+      "title": "No claim bonus",
+      "text": "A no claim bonus on the own damage premium is earned at renewal after a full year without a claim: 20, 25, 35, 45 and 50 percent after one to five such years. A claim in the year ends it, unless the no claim bonus protection add-on NCB-1 applies.",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_code": "CN-5",
+      "kind": "condition",
+      "title": "Option form and sections",
+      "text": "The option form the insured completed at purchase forms part of this policy. The schedule shows the cover and premium of each section separately.",
+      "page_start": 6,
+      "page_end": 6
+    },
+    {
+      "clause_code": "ZD-1",
+      "kind": "add_on",
+      "title": "Zero depreciation add-on",
+      "text": "Where the schedule shows this add-on, no depreciation is deducted under clause OD-3 from parts replaced, for at most two claims in a period of insurance. Tyres and batteries keep their depreciation.",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "clause_code": "EP-1",
+      "kind": "add_on",
+      "title": "Engine protection add-on",
+      "text": "Where the schedule shows this add-on, we pay for damage to the engine and gear box caused by water entering the engine during flood or inundation, or by leakage of lubricant after accidental damage to the underside, despite exclusion EX-2. We do not pay for corrosion caused by delay in reporting the loss or retrieving the vehicle.",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "clause_code": "CON-1",
+      "kind": "add_on",
+      "title": "Consumables add-on",
+      "text": "Where the schedule shows this add-on, we pay for consumable items used up in repairing damage we cover, such as nuts, bolts, clips, oils, coolant, grease, air conditioning gas and filters. Fuel is not covered.",
+      "page_start": 7,
+      "page_end": 7
+    },
+    {
+      "clause_code": "RSA-1",
+      "kind": "add_on",
+      "title": "Roadside assistance add-on",
+      "text": "Where the schedule shows this add-on, we arrange help when the vehicle breaks down or is disabled: towing within 50 km to the nearest authorised workshop, a battery jump-start, flat tyre help, up to 5 litres of fuel and help with lost keys.",
+      "page_start": 7,
+      "page_end": 7
+    }
+  ]
+}
