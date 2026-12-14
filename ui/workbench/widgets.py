@@ -28,10 +28,16 @@ def claim_picker(key: str, default: str = "CL-30418") -> str | None:
     chosen = st.session_state.get("claim_id", default)
     if chosen not in ids:
         chosen = ids[0]
-    st.session_state[key] = chosen  # the shared choice wins over this screen's old state
-    claim_id = st.selectbox("Claim", ids, key=key)
+    # The shared choice wins over this screen's older state. A pick here updates the
+    # shared choice first (the callback runs before the rerun), so it is never undone.
+    st.session_state[key] = chosen
+    claim_id = st.selectbox("Claim", ids, key=key, on_change=_share_claim, args=(key,))
     st.session_state["claim_id"] = claim_id
     return claim_id
+
+
+def _share_claim(key: str) -> None:
+    st.session_state["claim_id"] = st.session_state[key]
 
 
 def table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> None:
@@ -43,7 +49,19 @@ def table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> None:
         frame = frame[[c for c in columns if c in frame.columns]]
     # st.dataframe shows cells as plain text. Not st.table: it renders every cell as
     # Markdown, so a link or image in model output or a document would be live (ADR-097).
-    st.dataframe(frame.astype(str), hide_index=True)
+    frame = frame.astype(str)
+    st.dataframe(frame, hide_index=True, column_config=_widths(frame))
+
+
+def _widths(frame: pd.DataFrame) -> dict[str, Any]:
+    """Size a long column to its longest value (at most 640 px), so a reason such as
+    `route:senior_adjuster;excess:supplementary_estimate` is not cut off."""
+    config: dict[str, Any] = {}
+    for column in frame.columns:
+        longest = max([len(str(column)), *(len(v) for v in frame[column])])
+        if longest > 20:
+            config[column] = st.column_config.TextColumn(width=min(640, 8 * longest + 24))
+    return config
 
 
 def plain(text: str) -> None:
