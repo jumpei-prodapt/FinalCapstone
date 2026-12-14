@@ -108,8 +108,12 @@ db-down:
 
 # --- Evidence (not built yet: fail until they exist) ---
 
+# Failure simulations (M3, evidence/failure-sims.md): LLM outage, OCR outage, intake burst.
+# About 8 minutes; binds 127.0.0.1 only and never calls OpenAI. SIM_ARGS=--skip-hang skips
+# the hangs (about 7 of the 8 minutes).
+SIM_ARGS ?=
 sim:
-	@echo "sim: not implemented yet (failure simulations: LLM outage, OCR outage, queue backlog)"; exit 1
+	$(RUN) python -m scripts.sim all --out evidence/failure-sims $(SIM_ARGS)
 
 load:
 	@echo "load: not implemented yet (surge: 1,000 claims in 10 min + 50 concurrent adjusters)"; exit 1
