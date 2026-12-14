@@ -41,8 +41,15 @@ def table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> None:
     frame = pd.DataFrame(rows)
     if columns:
         frame = frame[[c for c in columns if c in frame.columns]]
-    # A static table: small data, readable as text (and by the evidence walk-through).
-    st.table(frame.astype(str).set_index(frame.columns[0]))
+    # st.dataframe shows cells as plain text. Not st.table: it renders every cell as
+    # Markdown, so a link or image in model output or a document would be live (ADR-097).
+    st.dataframe(frame.astype(str), hide_index=True)
+
+
+def plain(text: str) -> None:
+    """Text from a model, a document or a person, shown literally: never Markdown or HTML,
+    so an injected link or image is not live and the browser fetches nothing (ADR-097)."""
+    st.text(text)
 
 
 def masked(value: str | None) -> str:

@@ -28,16 +28,16 @@ with tab_chat:
     history_key = f"chat:{st.session_state.get('username')}:{claim_id}"
     for turn in st.session_state.get(history_key, []):
         with st.chat_message(turn["role"]):
-            st.markdown(turn["text"])
+            widgets.plain(turn["text"])
     question = st.chat_input("Ask about this claim")
     if question:
         with st.chat_message("user"):
-            st.markdown(question)
+            widgets.plain(question)
         reply = client.post(f"/claims/{claim_id}/copilot", {"question": question})
         with st.chat_message("assistant"):
             if messages.show(reply, "Copilot"):
                 body = reply.body
-                st.markdown(body.get("answer") or "(no answer)")
+                widgets.plain(body.get("answer") or "(no answer)")
                 if body.get("citations"):
                     st.markdown("**Citations**")
                     widgets.table(body["citations"])
@@ -81,7 +81,7 @@ with tab_summary:
                 if completed:
                     for point in body["points"]:
                         pages = ", ".join(f"p.{n}" for n in point["pages"])
-                        st.markdown(f"- {point['text']} ({pages})")
+                        widgets.plain(f"- {point['text']} ({pages})")
                     if body.get("dropped_points"):
                         st.caption(
                             f"{body['dropped_points']} point(s) dropped: they cited no page "
