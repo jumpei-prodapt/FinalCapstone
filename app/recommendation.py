@@ -34,6 +34,7 @@ from app.domain import (
     RECOMMEND_RUN_ROLES,
     RECOMMEND_VIEW_ROLES,
     CoverageOutcome,
+    DocumentKind,
     InvestigationStatus,
     Recommendation,
     ReviewStatus,
@@ -81,11 +82,14 @@ STAGE_ROWS: dict[str, tuple[str, str | None]] = {
 }
 # Inputs that arrive after a run, by kind, and the stages each makes stale (ADR-060).
 TEXT_DOCUMENT, PHOTO, ESTIMATE, PAYEE = "text_document", "photo", "estimate", "payee"
+# A medical report is never read by extraction (ADR-072), so it does not make extraction
+# stale; the other stages treat it as any text document.
+MEDICAL_DOCUMENT = "medical_document"
 STALE_BY: dict[str, frozenset[str]] = {
     "extraction": frozenset({TEXT_DOCUMENT}),
-    "coverage": frozenset({TEXT_DOCUMENT, PHOTO}),
+    "coverage": frozenset({TEXT_DOCUMENT, MEDICAL_DOCUMENT, PHOTO}),
     "damage": frozenset({PHOTO}),
-    "fraud": frozenset({TEXT_DOCUMENT, PHOTO, ESTIMATE, PAYEE}),
+    "fraud": frozenset({TEXT_DOCUMENT, MEDICAL_DOCUMENT, PHOTO, ESTIMATE, PAYEE}),
 }
 INPUT_ACTIONS = ("document.received", "document.reread", "estimate.received", "payee.changed")
 # The evidence type that cites a completed stage's latest completion row.
@@ -171,12 +175,13 @@ def stage_states(session: Session, claim_id: str) -> dict[str, Stage]:
 
 
 def _input_kinds(session: Session, events: list[AuditEvent]) -> list[tuple[int, str]]:
-    """Each input row's sequence number and kind; a document's kind from its format."""
+    """Each input row's sequence number and kind; a document's kind from its format (a
+    declared medical report apart)."""
     document_ids = [e.target_id for e in events if e.action.startswith("document.") and e.target_id]
     formats = {
-        str(document_id): source_format
-        for document_id, source_format in session.execute(
-            select(Document.document_id, Document.source_format).where(
+        str(document_id): (source_format, kind)
+        for document_id, source_format, kind in session.execute(
+            select(Document.document_id, Document.source_format, Document.kind).where(
                 Document.document_id.in_(document_ids)
             )
         )
@@ -188,8 +193,13 @@ def _input_kinds(session: Session, events: list[AuditEvent]) -> list[tuple[int, 
         elif event.action == "payee.changed":
             kinds.append((event.id, PAYEE))
         elif event.target_id in formats:
-            photo = formats[event.target_id] == SourceFormat.PHOTO
-            kinds.append((event.id, PHOTO if photo else TEXT_DOCUMENT))
+            source_format, kind = formats[event.target_id]
+            if source_format == SourceFormat.PHOTO:
+                kinds.append((event.id, PHOTO))
+            elif kind == DocumentKind.MEDICAL_REPORT:
+                kinds.append((event.id, MEDICAL_DOCUMENT))
+            else:
+                kinds.append((event.id, TEXT_DOCUMENT))
     return kinds
 
 

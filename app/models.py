@@ -156,10 +156,27 @@ class Claim(Base):
 
 
 class Payee(Base):
-    """Bank details for a claim, versioned: a change adds a version, never edits one."""
+    """Bank details for a claim, versioned: a change adds a version and never edits its
+    bank details. Version 1 comes from intake; a requested version moves through the
+    change workflow (status, ADR-070), whose steps record who did them and when.
+
+    `status` has no default: a row that no workflow step wrote (one inserted by hand) has
+    none, is never in force and makes execution refuse (app/claims.py payee_state). At
+    most one version per claim is open; the claim lock serialises the steps, and the
+    partial unique index refuses a second open version even from a writer that skipped
+    the lock."""
 
     __tablename__ = "payees"
-    __table_args__ = (UniqueConstraint("claim_id", "version", name="uq_payee_claim_version"),)
+    __table_args__ = (
+        UniqueConstraint("claim_id", "version", name="uq_payee_claim_version"),
+        Index(
+            "uq_payee_one_open_change",
+            "claim_id",
+            unique=True,
+            sqlite_where=sql_text("status IN ('pending_verification', 'pending_approval')"),
+            postgresql_where=sql_text("status IN ('pending_verification', 'pending_approval')"),
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
@@ -170,6 +187,32 @@ class Payee(Base):
     verification: Mapped[str] = mapped_column(String(32))
     created_by: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    verified_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    verification_channel: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    approved_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Who closed an open change without approving it (the API's declined_by/_at). Named
+    # apart from the decline itself: no column carries a refusal word (red line 2's
+    # schema test, tests/unit/test_m1_schema.py).
+    closed_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ClaimParty(Base):
+    """A claimant or garage user tied to a claim by staff (ADR-071). No link, no access:
+    a party reaches only the claims it is linked to, through narrow read-only views."""
+
+    __tablename__ = "claim_parties"
+    __table_args__ = (UniqueConstraint("claim_id", "username", name="uq_claim_party"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    username: Mapped[str] = mapped_column(String(64))
+    relation: Mapped[str] = mapped_column(String(16))
+    linked_by: Mapped[str] = mapped_column(String(64))
+    linked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class PaymentRequest(Base):

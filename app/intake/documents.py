@@ -23,13 +23,16 @@ from app.domain import (
     FORMAT_INTAKE_KIND,
     INTAKE_KIND_DOCUMENT_KIND,
     INTAKE_KIND_FORMAT,
+    MEDICAL_READ_ROLES,
+    DocumentKind,
     DocumentLink,
     DocumentWarningCode,
     IntakeKind,
     OcrStatus,
+    Role,
     SourceFormat,
 )
-from app.errors import Conflict, NotFound
+from app.errors import Conflict, Forbidden, NotFound
 from app.intake import free_text, linking, photos, readers
 from app.models import (
     Claim,
@@ -54,6 +57,8 @@ class Upload:
     filename: str | None
     claim_id: str | None
     content_type: str | None = None
+    # A kind the sender declared (ADR-072): only a medical report, only on kind=document.
+    declared_kind: DocumentKind | None = None
 
 
 @dataclass(frozen=True)
@@ -66,6 +71,11 @@ class NewDocument:
     filename: str | None
     claim_id: str | None
     known: dict[str, str] | None = None
+    declared_kind: DocumentKind | None = None
+
+    @property
+    def document_kind(self) -> DocumentKind:
+        return self.declared_kind or INTAKE_KIND_DOCUMENT_KIND[self.kind]
 
 
 def fingerprint(tokenizer: Tokenizer, content: bytes) -> str:
@@ -90,6 +100,8 @@ def upload(
             "filename": tokenizer.mac(b"document-filename\x1f" + (filename or "").encode()),
             # The media type decides how an email is read (review R14).
             "media_type": readers.media_type(item.content_type),
+            # A medical report is never stored or returned as a plain scan (ADR-072).
+            "document_kind": None if item.declared_kind is None else item.declared_kind.value,
         },
     )
     with db.session() as session:
@@ -101,7 +113,9 @@ def upload(
 
     # Read outside the write transaction: OCR can take seconds.
     reading = readers.read(item.kind, item.content, item.content_type)
-    new = NewDocument(item.kind, item.content, reading, filename, item.claim_id)
+    new = NewDocument(
+        item.kind, item.content, reading, filename, item.claim_id, declared_kind=item.declared_kind
+    )
     # A second attempt settles a race with an upload of the same file under another key
     # (review F04): the unique fingerprint per claim refuses the later insert, and the
     # retry finds the stored document and answers 200 with it.
@@ -134,7 +148,7 @@ def store(
     content_mac = fingerprint(tokenizer, new.original)
     if new.claim_id is not None:
         # Before anything is tokenised, so a refused upload leaves no vault row (R18).
-        _refuse_other_kind(session, new.claim_id, content_mac, new.kind)
+        _refuse_other_kind(session, new.claim_id, content_mac, new)
     known = new.known
     if known is None and new.claim_id is not None:
         known = claims.known_values(session, tokenizer, new.claim_id)
@@ -177,7 +191,7 @@ def store(
             )
         ).first()
         if same is not None:
-            _ensure_same_kind(same.source_format, new.kind)
+            _ensure_same_kind(same.source_format, same.kind, new)
             _refresh_if_unread(session, same, new.reading, page_texts, user)
             return same.document_id, False
 
@@ -190,7 +204,7 @@ def store(
             document_id=document_id,
             claim_id=claim_id,
             link=link,
-            kind=INTAKE_KIND_DOCUMENT_KIND[new.kind],
+            kind=new.document_kind,
             source_format=source_format,
             content_fingerprint=content_mac,
             perceptual_hash=new.reading.perceptual_hash,
@@ -258,20 +272,26 @@ def store(
     return document_id, True
 
 
-def _refuse_other_kind(session: Session, claim_id: str, content_mac: str, kind: IntakeKind) -> None:
+def _refuse_other_kind(session: Session, claim_id: str, content_mac: str, new: NewDocument) -> None:
     """The same bytes under another kind would skip that kind's checks (a photo's reuse
     check, say): refused, not silently merged (review F07)."""
-    other = session.scalars(
-        select(Document.source_format).where(
+    other = session.execute(
+        select(Document.source_format, Document.kind).where(
             Document.claim_id == claim_id, Document.content_fingerprint == content_mac
         )
     ).first()
     if other is not None:
-        _ensure_same_kind(other, kind)
+        _ensure_same_kind(other.source_format, other.kind, new)
 
 
-def _ensure_same_kind(stored: SourceFormat, kind: IntakeKind) -> None:
-    if stored is not INTAKE_KIND_FORMAT[kind]:
+def _ensure_same_kind(stored: SourceFormat, stored_kind: DocumentKind, new: NewDocument) -> None:
+    """Same format, and a medical report only as a medical report: the same bytes declared
+    the other way are refused in both directions, so a report is never downgraded to a
+    plain scan and a scan is never relabelled (ADR-072)."""
+    medical = DocumentKind.MEDICAL_REPORT
+    if stored is not INTAKE_KIND_FORMAT[new.kind] or (stored_kind is medical) != (
+        new.document_kind is medical
+    ):
         raise Conflict("document_exists_with_other_kind")
 
 
@@ -401,10 +421,17 @@ def _warnings(session: Session, document_id: str) -> list[DocumentWarningOut]:
     return [DocumentWarningOut(code=row.code.value, claim_id=row.other_claim_id) for row in rows]
 
 
+def shown_kind(document: Document) -> str:
+    """The intake kind, except a declared medical report, which shows as one (ADR-072)."""
+    if document.kind is DocumentKind.MEDICAL_REPORT:
+        return DocumentKind.MEDICAL_REPORT.value
+    return FORMAT_INTAKE_KIND[document.source_format].value
+
+
 def _summary(session: Session, document: Document) -> DocumentSummaryOut:
     return DocumentSummaryOut(
         document_id=document.document_id,
-        kind=FORMAT_INTAKE_KIND[document.source_format].value,
+        kind=shown_kind(document),
         claim_id=document.claim_id,
         link=document.link.value,
         warnings=_warnings(session, document.document_id),
@@ -423,21 +450,50 @@ def summary(db: Database, document_id: str) -> DocumentSummaryOut:
         return _summary(session, document)
 
 
+def staff_view(db: Database, document_id: str, user: User) -> DocumentOut:
+    """A document with its text for staff; a medical report's text only for the injury
+    handler (ADR-072). Everyone else is refused it, audited, and sees it only listed."""
+    with db.session() as session:
+        document = session.get(Document, document_id)
+        if document is None:
+            raise NotFound("document_not_found")
+        claim_id = document.claim_id
+        medical = document.kind is DocumentKind.MEDICAL_REPORT
+        if not medical or Role(user.role) in MEDICAL_READ_ROLES:
+            return _view(session, document)
+    audit.record_denial(
+        db,
+        actor=user.username,
+        action="document.view",
+        reason="medical_restricted",
+        claim_id=claim_id,
+        target_id=document_id,
+    )
+    log_event(
+        "access.denied", claim_id=claim_id or "", actor=user.username, reason="medical_restricted"
+    )
+    raise Forbidden("medical_restricted")
+
+
 def view(db: Database, document_id: str) -> DocumentOut:
     with db.session() as session:
         document = session.get(Document, document_id)
         if document is None:
             raise NotFound("document_not_found")
-        pages: Sequence[DocumentPage] = session.scalars(
-            select(DocumentPage)
-            .where(DocumentPage.document_id == document_id)
-            .order_by(DocumentPage.page_no)
-        ).all()
-        texts = [page.text_tokenised for page in pages if page.text_tokenised is not None]
-        return DocumentOut(
-            **_summary(session, document).model_dump(),
-            text="\n\n".join(texts) if texts else None,
-        )
+        return _view(session, document)
+
+
+def _view(session: Session, document: Document) -> DocumentOut:
+    pages: Sequence[DocumentPage] = session.scalars(
+        select(DocumentPage)
+        .where(DocumentPage.document_id == document.document_id)
+        .order_by(DocumentPage.page_no)
+    ).all()
+    texts = [page.text_tokenised for page in pages if page.text_tokenised is not None]
+    return DocumentOut(
+        **_summary(session, document).model_dump(),
+        text="\n\n".join(texts) if texts else None,
+    )
 
 
 def list_for_claim(db: Database, claim_id: str) -> list[DocumentSummaryOut]:

@@ -185,10 +185,12 @@ def test_the_report_never_reaches_the_model_the_embedder_or_search(
     report = access.medical_report_on(api, claim_id)
 
     api.extracted(claim_id)
-    found = api.search(claim_id, "Advised rest for three weeks after the hospital discharge")
+    query = "Advised rest for three weeks after the hospital discharge"
+    found = api.search(claim_id, query)
 
     prompts = " ".join(text for _where, text in fake_llm.prompts())
-    embedded = " ".join(fake_embedder.texts())
+    # Search embeds its own query, which holds the marker; leave it out (W83).
+    embedded = " ".join(t for t in fake_embedder.texts() if t != query)
     assert "Workshop job card" in prompts, "control: the plain scan was sent for extraction"
     assert "Workshop job card" in embedded, "control: the plain scan was embedded"
     assert MEDICAL_MARKER not in prompts and MEDICAL_MARKER not in embedded

@@ -20,9 +20,10 @@ from app.intake.readers import MAX_UPLOAD_BYTES, PayloadTooLarge, UnsupportedFil
 _ENVELOPE_BYTES = 64 * 1024
 MAX_BODY_BYTES = MAX_UPLOAD_BYTES + _ENVELOPE_BYTES
 _MAX_FIELD_BYTES = 256
-_FIELDS = frozenset({"kind", "claim_id"})
+_FIELDS = frozenset({"kind", "claim_id", "document_kind"})
 _FILE_FIELD = "file"
-# kind, claim_id and file; a few more only so that the refusal names the real problem.
+# kind, claim_id, document_kind and file; a few more only so that the refusal names the
+# real problem.
 _MAX_PARTS = 8
 
 __all__ = ["MAX_BODY_BYTES", "PayloadTooLarge", "UploadForm", "parse", "read_body"]
@@ -49,6 +50,8 @@ class UploadForm:
     filename: str | None
     content_type: str | None
     claim_id: str | None
+    # None when the field is absent; an empty field is "" and refused by the route.
+    document_kind: str | None = None
 
 
 async def read_body(content_length: str | None, stream: AsyncIterator[bytes]) -> bytes:
@@ -184,4 +187,5 @@ def _form(parts: list[_Part]) -> UploadForm:
         filename=filename or None,
         content_type=None if content_type is None else content_type.decode("latin-1"),
         claim_id=fields.get("claim_id") or None,
+        document_kind=fields.get("document_kind"),
     )

@@ -101,7 +101,9 @@ class _Chunk:
 
 def text_pages(session: Session, claim_id: str) -> list[TextPage]:
     """Every page of the claim's attached documents that has tokenised text, in the order
-    received. A document whose text could not be tokenised has none and is left out."""
+    received. A document whose text could not be tokenised has none and is left out. A
+    medical report is never read here (ADR-072): no prompt, fact, chunk or embedding of it,
+    so search and coverage never see it."""
     rows = session.execute(
         select(
             Document.document_id,
@@ -114,6 +116,7 @@ def text_pages(session: Session, claim_id: str) -> list[TextPage]:
         .where(
             Document.claim_id == claim_id,
             Document.link == DocumentLink.ATTACHED,
+            Document.kind != DocumentKind.MEDICAL_REPORT,
             DocumentPage.text_tokenised.is_not(None),
         )
         .order_by(Document.received_at, Document.document_id, DocumentPage.page_no)

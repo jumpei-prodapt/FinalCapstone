@@ -329,6 +329,7 @@ def _valid_evidence(
             DocumentPage.page_no == page,
             Document.claim_id == claim_id,
             Document.link == DocumentLink.ATTACHED,
+            Document.kind != DocumentKind.MEDICAL_REPORT,  # never cited (ADR-072)
         )
     ).first()
     return None if found is None else (document_id, page)

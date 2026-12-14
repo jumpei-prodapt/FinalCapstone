@@ -24,8 +24,11 @@ from app import (
     damage,
     extraction,
     investigations,
+    parties,
+    payees,
     payments,
     recommendation_api,
+    reveals,
     search,
     tracing,
     users,
@@ -35,7 +38,14 @@ from app.config import Settings
 from app.copilot import api as copilot_api
 from app.copilot import models as copilot_models
 from app.db import Database
-from app.domain import ANALYSIS_ROLES, STAFF_ROLES, WORDING_LOAD_ROLES, IntakeKind, Role
+from app.domain import (
+    ANALYSIS_ROLES,
+    STAFF_ROLES,
+    WORDING_LOAD_ROLES,
+    DocumentKind,
+    IntakeKind,
+    Role,
+)
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.fraud import api as fraud_api
 from app.idempotency import require_key
@@ -66,13 +76,26 @@ from app.schemas import (
     IntakeOut,
     InvestigationIn,
     InvestigationOut,
+    PartyClaimOut,
+    PartyDocumentOut,
+    PartyLinkIn,
+    PartyLinkOut,
+    PartyPaymentOut,
+    PayeeApprovalOut,
     PayeeChangeOut,
+    PayeeDecisionIn,
+    PayeeDeclineOut,
+    PayeeHistoryOut,
     PayeeIn,
     PaymentOut,
     PaymentProposalIn,
+    RevealIn,
     SearchIn,
     SearchOut,
+    UnmaskOut,
     UploadKind,
+    VerificationIn,
+    VerificationOut,
     WordingIn,
     WordingOut,
     input_field_names,
@@ -161,11 +184,21 @@ def current_user(
 
 
 def _require_role(
-    db: Database, user: User, allowed: frozenset[Role], action: str, claim_id: str | None = None
+    db: Database,
+    user: User,
+    allowed: frozenset[Role],
+    action: str,
+    claim_id: str | None = None,
+    target_id: str | None = None,
 ) -> None:
     if Role(user.role) not in allowed:
         audit.record_denial(
-            db, actor=user.username, action=action, reason="role", claim_id=claim_id
+            db,
+            actor=user.username,
+            action=action,
+            reason="role",
+            claim_id=claim_id,
+            target_id=target_id,
         )
         raise Forbidden("role")
 
@@ -182,6 +215,9 @@ IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
 ClaimId = Annotated[str, Path(pattern=CLAIM_ID_PATTERN)]
 PaymentId = Annotated[str, Path(pattern=PAYMENT_ID_PATTERN)]
 DocumentId = Annotated[str, Path(pattern=DOCUMENT_ID_PATTERN)]
+PayeeVersion = Annotated[int, Path(ge=1, le=1_000_000)]
+# Clear values and originals are never cached on the way (ADR-073).
+NO_STORE = {"Cache-Control": "no-store"}
 
 _SAFE_LOCATIONS = (
     input_field_names()
@@ -197,6 +233,7 @@ _SAFE_LOCATIONS = (
         "claim_id",
         "payment_id",
         "document_id",
+        "version",
         "Idempotency-Key",
         "authorization",
     }
@@ -226,6 +263,8 @@ def _install_routes(app: FastAPI) -> None:
 
     @app.get("/claims", response_model=list[ClaimSummaryOut])
     def list_claims(db: DbDep, user: UserDep) -> list[ClaimSummaryOut]:
+        if parties.is_party(user):
+            return parties.claims_of(db, user)
         _require_role(db, user, STAFF_ROLES, "claim.list")
         return documents.list_claims(db)
 
@@ -239,7 +278,8 @@ def _install_routes(app: FastAPI) -> None:
         user: UserDep,
         idempotency_key: IdempotencyKey = None,
     ) -> DocumentSummaryOut:
-        """multipart/form-data: kind, file, optional claim_id (ADR-027). The body is read
+        """multipart/form-data: kind, file, optional claim_id (ADR-027) and optional
+        document_kind=medical_report with kind=document (ADR-072). The body is read
         only now, after authentication, the role and the key are checked, and only into
         memory (ADR-037): no part of an upload is ever written to disk in clear."""
         await run_in_threadpool(_require_role, db, user, INTAKE_ROLES, "document.upload")
@@ -254,6 +294,7 @@ def _install_routes(app: FastAPI) -> None:
             form.filename,
             _upload_claim_id(form.claim_id),
             form.content_type,
+            declared_kind=_declared_kind(form.kind, form.document_kind),
         )
         document_id, created = await run_in_threadpool(
             documents.upload, db, tokenizer, cipher, item, key, user
@@ -262,23 +303,81 @@ def _install_routes(app: FastAPI) -> None:
             response.status_code = 200
         return await run_in_threadpool(documents.summary, db, document_id)
 
-    @app.get("/claims/{claim_id}/documents", response_model=list[DocumentSummaryOut])
-    def list_documents(claim_id: ClaimId, db: DbDep, user: UserDep) -> list[DocumentSummaryOut]:
+    @app.get(
+        "/claims/{claim_id}/documents",
+        response_model=list[DocumentSummaryOut] | list[PartyDocumentOut],
+    )
+    def list_documents(
+        claim_id: ClaimId, db: DbDep, user: UserDep
+    ) -> list[DocumentSummaryOut] | list[PartyDocumentOut]:
+        if parties.is_party(user):
+            return parties.documents_of(db, user, claim_id)
         _require_role(db, user, STAFF_ROLES, "document.view", claim_id)
         return documents.list_for_claim(db, claim_id)
 
-    @app.get("/documents/{document_id}", response_model=DocumentOut)
-    def get_document(document_id: DocumentId, db: DbDep, user: UserDep) -> DocumentOut:
-        _require_role(db, user, STAFF_ROLES, "document.view")
-        return documents.view(db, document_id)
+    @app.get("/documents/{document_id}", response_model=DocumentOut | PartyDocumentOut)
+    def get_document(
+        document_id: DocumentId, db: DbDep, user: UserDep
+    ) -> DocumentOut | PartyDocumentOut:
+        if parties.is_party(user):
+            return parties.document_view(db, user, document_id)
+        _require_role(db, user, STAFF_ROLES, "document.view", target_id=document_id)
+        return documents.staff_view(db, document_id, user)
 
-    @app.get("/claims/{claim_id}", response_model=ClaimOut)
-    def get_claim(claim_id: ClaimId, db: DbDep, user: UserDep) -> ClaimOut:
+    @app.get(
+        "/documents/{document_id}/image",
+        response_class=Response,
+        responses={200: {"content": {"image/jpeg": {}}}},
+    )
+    def get_image(
+        document_id: DocumentId,
+        db: DbDep,
+        cipher: CipherDep,
+        detectors: DetectorsDep,
+        user: UserDep,
+    ) -> Response:
+        """The photo blurred by the redactor (ADR-073); the original is never served here."""
+        if parties.is_party(user):
+            parties.document(db, user, document_id, "photo.view", photo_only=True)
+        else:
+            _require_role(db, user, STAFF_ROLES, "photo.view", target_id=document_id)
+        picture = reveals.blurred(db, cipher, detectors, document_id)
+        return Response(picture.content, media_type=picture.media_type, headers=NO_STORE)
+
+    @app.post(
+        "/documents/{document_id}/original",
+        response_class=Response,
+        responses={200: {"content": {"image/jpeg": {}, "image/png": {}}}},
+    )
+    def get_original(
+        document_id: DocumentId, body: RevealIn, db: DbDep, cipher: CipherDep, user: UserDep
+    ) -> Response:
+        """The photo as uploaded, for an entitled user with a purpose (ADR-073)."""
+        picture = reveals.original(db, cipher, document_id, body.purpose, user)
+        return Response(picture.content, media_type=picture.media_type, headers=NO_STORE)
+
+    @app.get("/claims/{claim_id}", response_model=ClaimOut | PartyClaimOut)
+    def get_claim(claim_id: ClaimId, db: DbDep, user: UserDep) -> ClaimOut | PartyClaimOut:
+        if parties.is_party(user):
+            return parties.claim_view(db, user, claim_id)
         _require_role(db, user, STAFF_ROLES, "claim.view", claim_id)
         return claims.view(db, claim_id)
 
-    @app.get("/claims/{claim_id}/payments", response_model=list[PaymentOut])
-    def list_payments(claim_id: ClaimId, db: DbDep, user: UserDep) -> list[PaymentOut]:
+    @app.post("/claims/{claim_id}/parties", response_model=PartyLinkOut, status_code=201)
+    def link_party(
+        claim_id: ClaimId, body: PartyLinkIn, response: Response, db: DbDep, user: UserDep
+    ) -> PartyLinkOut:
+        link, created = parties.link(db, claim_id, body, user)
+        if not created:
+            response.status_code = 200
+        return link
+
+    @app.get("/claims/{claim_id}/payments", response_model=list[PaymentOut] | list[PartyPaymentOut])
+    def list_payments(
+        claim_id: ClaimId, db: DbDep, user: UserDep
+    ) -> list[PaymentOut] | list[PartyPaymentOut]:
+        if Role(user.role) is Role.CLAIMANT:
+            return parties.payments_of(db, user, claim_id)
         _require_role(db, user, STAFF_ROLES, "payment.view", claim_id)
         return payments.list_for_claim(db, claim_id)
 
@@ -298,9 +397,13 @@ def _install_routes(app: FastAPI) -> None:
             response.status_code = 200
         return payments.view(db, payment_id)
 
-    @app.get("/payments/{payment_id}", response_model=PaymentOut)
-    def get_payment(payment_id: PaymentId, db: DbDep, user: UserDep) -> PaymentOut:
-        _require_role(db, user, STAFF_ROLES, "payment.view")
+    @app.get("/payments/{payment_id}", response_model=PaymentOut | PartyPaymentOut)
+    def get_payment(
+        payment_id: PaymentId, db: DbDep, user: UserDep
+    ) -> PaymentOut | PartyPaymentOut:
+        if Role(user.role) is Role.CLAIMANT:
+            return parties.payment_view(db, user, payment_id)
+        _require_role(db, user, STAFF_ROLES, "payment.view", target_id=payment_id)
         return payments.view(db, payment_id)
 
     @app.post("/payments/{payment_id}/approve", response_model=PaymentOut)
@@ -321,11 +424,55 @@ def _install_routes(app: FastAPI) -> None:
             payment_id=result.payment_id, status=result.status.value, reason=result.reason
         )
 
+    # --- the payee change workflow (ADR-070) and unmasking (ADR-073) ---
+
     @app.post("/claims/{claim_id}/payee", response_model=PayeeChangeOut, status_code=201)
     def change_payee(
         claim_id: ClaimId, payee: PayeeIn, db: DbDep, tokenizer: TokenizerDep, user: UserDep
     ) -> PayeeChangeOut:
-        return payments.change_payee(db, tokenizer, claim_id, payee, user)
+        return payees.request_change(db, tokenizer, claim_id, payee, user)
+
+    @app.post("/claims/{claim_id}/payee/{version}/verification", response_model=VerificationOut)
+    def verify_payee(
+        claim_id: ClaimId,
+        version: PayeeVersion,
+        body: VerificationIn,
+        db: DbDep,
+        tokenizer: TokenizerDep,
+        user: UserDep,
+    ) -> VerificationOut:
+        return payees.verify(db, tokenizer, claim_id, version, body, user)
+
+    @app.post("/claims/{claim_id}/payee/{version}/approve", response_model=PayeeApprovalOut)
+    def approve_payee(
+        claim_id: ClaimId, version: PayeeVersion, body: PayeeDecisionIn, db: DbDep, user: UserDep
+    ) -> PayeeApprovalOut:
+        return payees.approve(db, claim_id, version, user)
+
+    @app.post("/claims/{claim_id}/payee/{version}/decline", response_model=PayeeDeclineOut)
+    def decline_payee(
+        claim_id: ClaimId, version: PayeeVersion, body: PayeeDecisionIn, db: DbDep, user: UserDep
+    ) -> PayeeDeclineOut:
+        return payees.decline(db, claim_id, version, user)
+
+    @app.get("/claims/{claim_id}/payee-changes", response_model=list[PayeeHistoryOut])
+    def payee_history(claim_id: ClaimId, db: DbDep, user: UserDep) -> list[PayeeHistoryOut]:
+        _require_role(db, user, STAFF_ROLES, "payee.history", claim_id)
+        return payees.history(db, claim_id)
+
+    @app.post("/claims/{claim_id}/payee/{version}/unmask", response_model=UnmaskOut)
+    def unmask_payee(
+        claim_id: ClaimId,
+        version: PayeeVersion,
+        body: RevealIn,
+        response: Response,
+        db: DbDep,
+        tokenizer: TokenizerDep,
+        user: UserDep,
+    ) -> UnmaskOut:
+        out = reveals.unmask(db, tokenizer, claim_id, version, body.purpose, user)
+        response.headers.update(NO_STORE)
+        return out
 
     @app.post("/claims/{claim_id}/investigations", response_model=InvestigationOut, status_code=201)
     def open_investigation(
@@ -431,7 +578,7 @@ def _install_routes(app: FastAPI) -> None:
 def _install_error_handling(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def domain_error(_request: Request, exc: DomainError) -> JSONResponse:
-        return JSONResponse({"detail": exc.code}, status_code=exc.status_code)
+        return JSONResponse(exc.body(), status_code=exc.status_code)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -482,6 +629,16 @@ def _upload_claim_id(value: str | None) -> str | None:
     if not re.fullmatch(CLAIM_ID_PATTERN, value):
         raise UnsupportedFile("invalid_claim_id")
     return value
+
+
+def _declared_kind(kind: str, value: str | None) -> DocumentKind | None:
+    """The optional document_kind of an upload (ADR-072): only medical_report, only with
+    kind=document. Anything else is 422 and the value is not echoed."""
+    if value is None:
+        return None
+    if kind != IntakeKind.DOCUMENT.value or value != DocumentKind.MEDICAL_REPORT.value:
+        raise UnsupportedFile("invalid_document_kind")
+    return DocumentKind.MEDICAL_REPORT
 
 
 def _route_template(request: Request) -> str:

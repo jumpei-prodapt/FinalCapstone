@@ -54,7 +54,9 @@ def log_event(event: str, level: int = logging.INFO, **fields: object) -> None:
             )
         else:
             dropped.append(name)
-    extra = {"event": event, "fields": safe, "dropped_fields": sorted(dropped)}
+    # The allow-listed fields also sit on the record itself (record.reason), so handlers
+    # and tests read them directly; none of their names is a LogRecord attribute.
+    extra = {**safe, "event": event, "fields": safe, "dropped_fields": sorted(dropped)}
     # A record built here, not a logger.info(...) call: the message is the constant event
     # name and data travels only in the filtered fields above.
     record = _logger.makeRecord(_logger.name, level, __file__, 0, event, (), None, extra=extra)
