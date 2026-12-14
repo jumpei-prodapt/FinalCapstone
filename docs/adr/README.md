@@ -90,4 +90,6 @@ The table below is generated (`make adr-index`).
 | [ADR-098](ADR-098-workbench-read-only-routes.md) | Two read-only routes for the workbench, a claim's audit trail and its investigation cases, role-checked first and audited | low | ai (not yet reviewed) | accepted |
 | [ADR-099](ADR-099-demo-data-load.md) | Demo data loads in one command through the API in process, into git-ignored data/demo with locally generated keys | low | ai (not yet reviewed) | accepted |
 | [ADR-100](ADR-100-test-and-ci-time-limits.md) | Each test has a 120 s limit (pytest-timeout, thread method) and each CI job a timeout-minutes of about three times its longest measured run | high | human | accepted |
+| [ADR-103](ADR-103-coverage-conditions-as-the-model-can-cite.md) | The coverage prompt states each condition as something a page can show (licence as the exclusion it is, period from the claim record's date plus the schedule, the claim reference given), and the owner re-records | high | human | accepted |
+| [ADR-104](ADR-104-wording-set-and-peril-catalogue.md) | Ten synthetic wordings, one clause-code convention across them, the wording taken from the claim's policy schedule record, and a coverage catalogue per peril that judges perils insured, add-ons and exclusions | high | human | accepted |
 <!-- adr-index:end -->
