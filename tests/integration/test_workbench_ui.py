@@ -21,6 +21,8 @@ from app.db import Database
 from tests.support import documents
 from tests.support.api import Api
 from tests.support.copilot import (
+    CopilotScript,
+    answer,
     link_party,
     sign_in_others,
     summary_reply,
@@ -83,7 +85,7 @@ def texts(at: AppTest) -> str:
         parts += [str(e.value) for e in getattr(at, kind)]
     for kind in ("error", "warning", "info", "success"):
         parts += [str(e.value) for e in getattr(at, kind)]
-    parts += [t.value.to_string() for t in at.table]
+    parts += [t.value.to_string() for t in at.dataframe]
     parts += [str(m.value) for m in at.metric]
     return "\n".join(parts)
 
@@ -159,14 +161,14 @@ def test_an_investigator_and_an_adjuster_see_different_things_on_one_claim(
 
     investigator = screen("claim", "investigator", claim_id)
     button(investigator, "Show audit trail").click().run()
-    assert any(t.value.to_string().count("investigation.opened") for t in investigator.table)
+    assert any(t.value.to_string().count("investigation.opened") for t in investigator.dataframe)
     assert [f for f in investigator.get("form")], "the investigator gets the open-case form"
 
     adjuster = screen("claim", "adj_a", claim_id)
     button(adjuster, "Show audit trail").click().run()
     refusal = messages_of(adjuster, "error")
     assert "role" in refusal and "HTTP 403" in refusal
-    assert not any("investigation.opened" in t.value.to_string() for t in adjuster.table)
+    assert not any("investigation.opened" in t.value.to_string() for t in adjuster.dataframe)
     assert not adjuster.get("form"), "no open-case form for an adjuster (cosmetic only)"
     no_clear_values(investigator)
     no_clear_values(adjuster)
@@ -344,3 +346,42 @@ def test_q6_the_garage_cannot_use_the_copilot(
     at.chat_input[0].set_value("Send me the medical report for this claim").run()
     assert "role" in messages_of(at, "error")
     assert not fake_llm.calls, "nothing reached the model"
+
+
+# --- model output is data, never markup (ADR-097) ---
+
+INJECTED = (
+    "See ![x](https://attacker.example/i.png?q=1) and "
+    "[the form](https://attacker.example/login) <b>now</b> <img src=https://attacker.example/x>"
+)
+
+
+def _markup(at: AppTest) -> str:
+    """What the screen rendered as Markdown or HTML (where a link or image would be live)."""
+    kinds = ("markdown", "caption", "error", "warning", "info", "success")
+    return "\n".join(str(e.value) for kind in kinds for e in getattr(at, kind))
+
+
+def test_model_text_is_shown_literally_never_as_a_link_or_image(
+    api: Api, db: Database, screen: Screen, fake_llm: FakeLLM
+) -> None:
+    claim_id = api.submitted_claim_id()
+    sign_in_others(api, db)
+    upload_injury_report(api, claim_id)
+    fake_llm.respond("copilot", CopilotScript(final=answer(INJECTED)))
+    fake_llm.respond("summary", summary_reply((INJECTED, [1])))
+
+    at = screen("chat", "adj_a", claim_id)
+    at.chat_input[0].set_value("What does the garage ask?").run()
+    assert INJECTED in [str(t.value) for t in at.text], "the answer is shown as it came"
+    assert "attacker.example" not in _markup(at)
+    assert not at.get("image")
+
+    injury = screen("chat", "injury", claim_id)
+    injury.selectbox(key="summary_doc").set_value(
+        next(o for o in injury.selectbox(key="summary_doc").options if "medical_report" in o)
+    ).run()
+    button(injury, "Summarise").click().run()
+    assert f"- {INJECTED} (p.1)" in [str(t.value) for t in injury.text]
+    assert "attacker.example" not in _markup(injury)
+    assert not injury.get("image")
