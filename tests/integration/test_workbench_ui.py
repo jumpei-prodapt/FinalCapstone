@@ -135,6 +135,22 @@ def test_with_no_demo_users_the_sidebar_says_how_to_seed(api: Api, tmp_path: Pat
 # --- claim (請求) ---
 
 
+def test_picking_another_claim_sticks_and_follows_to_the_next_screen(
+    api: Api, screen: Screen
+) -> None:
+    from tests.support.fraud import file_all
+
+    file_all(api)
+    at = screen("claim", "adj_a", "CL-30418")
+    picker = at.selectbox(key="claim_screen_claim")
+    other = next(o for o in picker.options if o != "CL-30418")
+    picker.set_value(other).run()
+    assert at.selectbox(key="claim_screen_claim").value == other, "the pick is not undone"
+    at.run()
+    assert at.selectbox(key="claim_screen_claim").value == other
+    assert at.session_state["claim_id"] == other, "the next screen opens on it"
+
+
 def test_the_claim_screen_shows_tokens_and_the_reserve_basis(
     api: Api, app: FastAPI, fake_llm: FakeLLM, screen: Screen
 ) -> None:
