@@ -169,7 +169,10 @@ def link(db: Database, claim_id: str, body: PartyLinkIn, user: User) -> tuple[Pa
             )
     except _Refused as refused:
         code = refused.error.code
-        _deny(db, user, "claim.party_link", code, claim_id=claim_id, target_id=body.username)
+        # A name that matches no user is only what was typed (it could be a phone or account
+        # number): not stored (red line 1). An existing user's name is a system identifier.
+        target = None if code == "user_not_found" else body.username
+        _deny(db, user, "claim.party_link", code, claim_id=claim_id, target_id=target)
         raise refused.error from None
     except IntegrityError:
         # Only the same link, made by a racing request, counts as done; anything else is

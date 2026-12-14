@@ -86,4 +86,8 @@ The table below is generated (`make adr-index`).
 | [ADR-092](ADR-092-eval-set-composition.md) | What the gated evaluation set holds - one database per claim, two document packs per generator claim, text formats only (no scans, no photos) | high | human | accepted |
 | [ADR-093](ADR-093-third-party-loggers-quiet.md) | Third-party HTTP and model-SDK loggers are held at WARNING from app start, under both their old and renamed package names | high | human | accepted |
 | [ADR-094](ADR-094-business-names-places-and-clause-end.md) | The recognisers leave motor-trade business names and listed places readable, and a cued address without a PIN code ends at a new clause | high | human | accepted |
+| [ADR-097](ADR-097-workbench-thin-client-and-demo-identity.md) | The Streamlit workbench is a thin HTTP client; the demo identity is a picker over seeded bearer tokens kept server-side | low | ai (not yet reviewed) | accepted |
+| [ADR-098](ADR-098-workbench-read-only-routes.md) | Two read-only routes for the workbench, a claim's audit trail and its investigation cases, role-checked first and audited | low | ai (not yet reviewed) | accepted |
+| [ADR-099](ADR-099-demo-data-load.md) | Demo data loads in one command through the API in process, into git-ignored data/demo with locally generated keys | low | ai (not yet reviewed) | accepted |
+| [ADR-100](ADR-100-test-and-ci-time-limits.md) | Each test has a 120 s limit (pytest-timeout, thread method) and each CI job a timeout-minutes of about three times its longest measured run | high | human | accepted |
 <!-- adr-index:end -->
