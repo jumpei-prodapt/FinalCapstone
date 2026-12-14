@@ -21,12 +21,14 @@ from app.llm import embeddings
 EMBEDDING_DIMENSIONS: int = embeddings.DIMENSIONS  # ADR-004: 384
 CHUNK_CHARS = 800
 CHUNK_OVERLAP_WORDS = 12
-# Where a line of the text ended. Intake tokenises line by line; a chunk that joined two lines
-# with a space made one phrase of them that the gateway check had never seen ("India" +
+# Where a line of the text ended. Most recognisers stop at a line break; a chunk that joined
+# two lines with a space made one phrase of them that intake had not seen ("India" +
 # "Limitations" read as a name, W108). A newline would survive as "\n" inside JSON tool
-# results and glue onto the token before it, so the mark is a separator every check reads
-# as a boundary.
-LINE_BREAK = " | "
+# results and glue onto the token before it, and " | " does not end a cued address
+# ("Address: <token> | Driving licence" read the next line as part of the address, CL-30418's
+# invoice scan, W114). A semicolon ends a clause; the address rule's PIN search still
+# reads past it (W130).
+LINE_BREAK = " ; "
 
 
 class PgVector(UserDefinedType[list[float]]):
