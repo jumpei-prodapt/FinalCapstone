@@ -53,15 +53,26 @@ if col_b.button("Compute recommendations on the batch", key="batch_recommend"):
 signals: list[dict[str, Any]] = []
 checked = 0
 recommendations: dict[str, dict[str, Any]] = {}
+unread: Counter[tuple[str, int, str]] = Counter()  # reads refused or not answered
 for claim_id in ids:
     reply = client.get(f"/claims/{claim_id}/fraud-signals")
     if reply.ok:
         checked += 1
         for signal in reply.body["signals"]:
             signals.append({"claim": claim_id, **signal})
+    elif reply.detail != "fraud_check_not_found":  # not checked yet is expected
+        unread[("fraud signals", reply.status, reply.detail or str(reply.status))] += 1
     rec = client.get(f"/claims/{claim_id}/recommendation")
     if rec.ok:
         recommendations[claim_id] = rec.body
+    elif rec.detail != "recommendation_not_found":
+        unread[("recommendations", rec.status, rec.detail or str(rec.status))] += 1
+
+for (what, status, detail), count in sorted(unread.items()):
+    messages.show_refusal(
+        client.Reply(status, {"detail": detail}),
+        f"Read {what} ({count} claims, results incomplete)",
+    )
 
 flagged = sorted({s["claim"] for s in signals})
 cols = st.columns(4)
@@ -69,7 +80,7 @@ cols[0].metric("Claims checked", f"{checked} / {len(ids)}")
 cols[1].metric("Signals (leads)", len(signals))
 cols[2].metric("Claims with a signal", len(flagged))
 cols[3].metric("Claims with no signal", checked - len(flagged))
-if checked == 0:
+if checked == 0 and not unread:
     st.caption(
         "No fraud check stored yet: run the checks (adjuster, senior, manager or investigator)."
     )

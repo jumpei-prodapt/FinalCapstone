@@ -29,9 +29,9 @@ SCENARIO_PAYEE = (
 WAITING = {"proposed", "held", "approved"}
 
 
-def flash(text: str) -> None:
+def flash(text: str, refusal: client.Reply | None = None) -> None:
     """Keep the outcome and redraw, so the queue and the cards show the new state."""
-    st.session_state["approvals_flash"] = text
+    st.session_state["approvals_flash"] = (text, refusal)
     st.rerun()
 
 
@@ -41,14 +41,19 @@ def execute(payment_id: str) -> None:
     done = client.post(f"/payments/{payment_id}/execute")
     if done.status == 409 and isinstance(done.body, dict):
         reason = done.body.get("reason") or done.body.get("detail") or "held"
-        messages.show_refusal(client.Reply(409, {"detail": reason}), "Execute (not paid)")
+        # Execution may have put the payment on hold: redraw so the cards show it.
+        flash("Execute (not paid)", client.Reply(409, {"detail": reason}))
     elif messages.show(done, "Execute"):
         flash(f"Executed: status {done.body['status']}.")
 
 
 st.title("Approval queue 承認キュー")
 if "approvals_flash" in st.session_state:
-    st.success(st.session_state.pop("approvals_flash"))
+    flashed, refusal = st.session_state.pop("approvals_flash")
+    if refusal is None:
+        st.success(flashed)
+    else:
+        messages.show_refusal(refusal, flashed)
 with st.expander(
     "Execute a payment by id (the settlement service, which lists no claims)",
     expanded=role() == "settlement_service",
