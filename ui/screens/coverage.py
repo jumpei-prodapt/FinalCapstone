@@ -52,7 +52,7 @@ if messages.show(facts, "Facts"):
 
 st.subheader("Coverage")
 latest = client.get(f"/claims/{claim_id}/coverage")
-if latest.status == 404:
+if latest.detail == "coverage_not_found":
     st.info(
         "No completed coverage check yet. Coverage is not assumed: run the check (it needs "
         "the model) or treat every condition as unclear."

@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 
 LAKH = Decimal("100000")
+MAX_AMOUNT = Decimal("1e12")  # ₹1 lakh crore: no motor payout comes near it
 
 
 def rupees(value: str | None) -> str:
@@ -34,8 +35,10 @@ def valid_amount(text: str) -> str | None:
     """A user-typed amount as the API's decimal string, or None."""
     try:
         amount = Decimal(text.replace(",", "").strip())
+        if not amount.is_finite() or amount <= 0 or amount >= MAX_AMOUNT:
+            return None
+        if amount != amount.quantize(Decimal("0.01")):
+            return None
     except InvalidOperation:
-        return None
-    if amount <= 0 or amount != amount.quantize(Decimal("0.01")):
         return None
     return f"{amount:.2f}"
