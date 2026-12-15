@@ -1,16 +1,17 @@
 # Exceptions and limitations
 
-State on 2026-12-14 (main at f8a98b3). Every place where the prototype does not meet a
+State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e). Every place where the prototype does not meet a
 stated NFR or security requirement, with the reason and the plan. An NFR that was not
 measured is written **untested**. A partial measurement is labelled **partial** and is not
 a result for the target.
 
 Sources of every number here: [evidence/failure-sims.md](../evidence/failure-sims.md)
-(merged in PR #34), [evidence/ci-failures.md](../evidence/ci-failures.md), the ai gate's
-output in CI run [49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814)
-(main at f8a98b3) and the W rows of [weaknesses.md](weaknesses.md). No other number is
-claimed. Pending work (load test, final AI numbers after the re-recording, seeded
-vulnerability) is listed in §3 and never filled in here.
+(merged in PR #34), [evidence/ci-failures.md](../evidence/ci-failures.md), CI run
+[49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814)
+(main at f8a98b3), CI run [49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213)
+(main at 1cbea7e, every job green) and the eval gate replay on main at 1cbea7e for the AI
+numbers ([evidence/metrics.md](../evidence/metrics.md)) and the W rows of [weaknesses.md](weaknesses.md). No other number is
+claimed. Pending work (load test, seeded vulnerability) is listed in §3 and never filled in here.
 
 ## 1. NFR results
 
@@ -29,7 +30,7 @@ vulnerability) is listed in §3 and never filled in here.
 | Scale | 1,500 concurrent adjusters and partners | — | — | **Untested** |
 | Availability | 99.9% | — | Single process, no redundancy | **Untested** |
 | Availability | Intake and work queues continue without the LLM | There are no work queues. Fast-failing provider: model stages held, the recommendation still answered, no payment, no rejection; the fraud check had run before the outage, and intake was not probed during it. Hanging provider: 45 extraction requests stopped the whole API, intake included, for about 3 minutes | [failure-sims.md](../evidence/failure-sims.md) §1; W113 | **Partial** for a fast failure; **not met** for a hang |
-| Security | No clear personal, financial or health data, or unblurred plates and faces, in prompts, embeddings or logs | Canaries: 0 hits in every leakage test (security gate: 140 passed in run 49280105814); ai gate: 0 of 1,015 texts; failure simulations: 0 in 98 texts (LLM), 54 per OCR case, 622 log records (surge). Other values, on our own templates (recogniser alone, W21): 80 of 160 hard-row names, 40 of 40 engine numbers without a cue and 2 of 2 unlisted diagnoses left in clear. Plates: 0 readable in 348 synthetic variants (6 held). Faces: miss rate unmeasured | [tests/leakage/](../tests/leakage/), [failure-sims.md](../evidence/failure-sims.md), W21, W55, W48 | **Met for canaries only**; **not met** for names, engine numbers and diagnoses outside the rules; faces **untested** |
+| Security | No clear personal, financial or health data, or unblurred plates and faces, in prompts, embeddings or logs | Canaries: 0 hits in every leakage test (security job: 141 passed in run 49448626213, main at 1cbea7e); eval gate: 0 of 2,299 texts (2026-12-15); failure simulations: 0 in 98 texts (LLM), 54 per OCR case, 622 log records (surge). Other values, on our own templates (recogniser alone, W21): 80 of 160 hard-row names, 40 of 40 engine numbers without a cue and 2 of 2 unlisted diagnoses left in clear. Plates: 0 readable in 348 synthetic variants (6 held). Faces: miss rate unmeasured | [tests/leakage/](../tests/leakage/), [failure-sims.md](../evidence/failure-sims.md), W21, W55, W48 | **Met for canaries only**; **not met** for names, engine numbers and diagnoses outside the rules; faces **untested** |
 | Security | RBAC; approved and audited payouts | Negative tests and approval tests pass; one blocked CI run per gate | [tests/access_negative/](../tests/access_negative/), [ci-failures.md](../evidence/ci-failures.md) | **Met in tests**; identity is a stub (W5, W100) |
 | Compliance | IRDAI claim-handling rules | — | The IRDAI Master Circular 2024 (primary source, cited in [business-case.md](business-case.md) §1 item 4 and §2.5) forbids rejecting or closing a claim because documents are missing or it was notified late; the system never rejects (red line 2, `NO-REJECT-*`, 0 of 115 measured). The circular's timelines (surveyor within 24 hours, decision within 7 days of the survey report; pilot KPIs in business-case §7) are not implemented or monitored | **Partial**: never-reject met; timelines not built |
 | Compliance | DPDP Act 2023 | Masking, minimum-necessary access to health data and audited reveals are built; consent, erasure and retention are not | W127 | **Partial** |
@@ -37,19 +38,18 @@ vulnerability) is listed in §3 and never filled in here.
 | Reliability | No lost documents | 200 claims and 100 scans: 0 missing; OCR outage: original kept, document attached, recovered by a resend | [failure-sims.md](../evidence/failure-sims.md) §2, §3 | **Met at small scale** |
 | Reliability | One claim per submission | 20 racing duplicates in the burst: 20 replays, 200 claims stored for 200 ids | `INTAKE-RESEND-ONE-CLAIM`; [failure-sims.md](../evidence/failure-sims.md) §3 | **Met at small scale** |
 | Reliability | No duplicate payments | A re-sent execution of the same payment pays once. Two separate proposals for the same money (different payment ids, for example a retried copilot question) are not de-duplicated; each still needs its own approval (W80) | `APPROVAL-T05-RESEND-PAYS-ONCE`; concurrency on PostgreSQL with two connections unproven (W2, W71) | **Met** for one payment in tests; **not met** across proposals |
-| Accuracy | Key-field extraction ≥ 90% | 0.987 (151/153 fields) | ai gate, run 49280105814 | **Met** on 31 synthetic text packs, 21 of them reusing the facts of 10 generator claims (W93, W94, W95) |
-| Accuracy | Coverage agreement ≥ 80% with labelled claims | 0.774 (24/31) | ai gate, run 49280105814; W108 | **Not met** |
-| Accuracy | Zero automated rejections | 0 of 115 claim statuses and coverage rationales checked by the eval gate | ai gate, run 49280105814; `NO-REJECT-ENUM`, `NO-REJECT-DB-SCHEMA`, `NO-REJECT-GENERATED-TEXT` | **Met** |
-| Accuracy (own target) | Citation faithfulness ≥ 0.95 (`eval/thresholds.yaml`; not a PDF figure) | 0.958 (23/24), 21 of 45 cases abstained | ai gate, run 49280105814 | **Met**; abstentions excluded from the denominator (ADR-091) |
+| Accuracy | Key-field extraction ≥ 90% | 0.971 (238/245 fields) | eval gate replay on main 1cbea7e and CI run 49448626213, owner's recording of 2026-12-15 ([evidence/metrics.md](../evidence/metrics.md) §1.1); W130 | **Met** on 53 synthetic claim runs (112 documents), many reusing the facts of the generator claims (W93, W94, W95); scans and photos not scored |
+| Accuracy | Coverage agreement ≥ 80% with labelled claims | 0.887 (47/53); the six misses are all `unclear` | eval gate replay on main 1cbea7e and CI run 49448626213 ([evidence/metrics.md](../evidence/metrics.md) §1.2); W108 | **Met** on synthetic, agent-written labels (W94) |
+| Accuracy | Zero automated rejections | 0 of 197 claim statuses and coverage rationales checked by the eval gate | eval gate replay on main 1cbea7e and CI run 49448626213; `NO-REJECT-ENUM`, `NO-REJECT-DB-SCHEMA`, `NO-REJECT-GENERATED-TEXT` | **Met** |
+| Accuracy (own target) | Citation faithfulness ≥ 0.95 (`eval/thresholds.yaml`; not a PDF figure) | 1.000 (75/75), 17 of 92 cases abstained | eval gate replay on main 1cbea7e and CI run 49448626213 ([evidence/metrics.md](../evidence/metrics.md) §1.3) | **Met**; abstentions excluded from the denominator (ADR-091) |
 | Recoverability | Rollback within 15 min; every affected claim identified and reprocessed | Rollback 10 s; 7 of 7 affected claims identified from stored rows, reprocessed and verified | [evidence/drill.md](../evidence/drill.md) (one local drill, stand-in model) | **Met in the drill**; production recovery time not measured (W133, W135) |
 | Observability | End-to-end traces | A claim's requests are joined by claim id and shown with its audit rows, intake to decision; spans hold allow-listed attributes only (`LEAK-TRACES`) and are stored in the database. Model-call spans carry token counts (tested with a stand-in client; no real run shown). No span per stage inside a request, no cost | [evidence/ui/trace-claim-timeline.jpg](../evidence/ui/trace-claim-timeline.jpg), ADR-115, W77, W91 | **Met for the log view**, with those gaps |
 | Observability | Security audit events | Per claim in the trace log and audit trail; refusals, reveals and payout and payee decisions across claims (newest 100 in the view) for senior adjuster, claims manager and investigator. No search, filter or alert | [evidence/ui/trace-security-events.jpg](../evidence/ui/trace-security-events.jpg), ADR-115 | **Met for the log view** |
 | Observability | Claims metrics and dashboards | — | W126 | **Not met** |
 
-The accuracy numbers are the gpt-6-luna recording of 2026-12-14T06:46:15Z replayed
-offline. PR #36 changes the coverage prompt (ADR-103), which makes that recording stale for
-every coverage call; the numbers after the fix are **pending** the owner's re-recording and
-are not claimed (W108).
+The accuracy numbers are the gpt-6-luna recording of 2026-12-15T01:55:27Z, replayed offline
+on main at 1cbea7e. The first recording (2026-12-14, 0.774 coverage) is kept for comparison
+in [evidence/metrics.md](../evidence/metrics.md) §5.
 
 ## 2. Requirements the prototype misses
 
@@ -61,7 +61,7 @@ are not claimed (W108).
 | Intake continues without the LLM | A hanging provider holds a worker thread for 181 s; 40 such calls take every thread | Model calls as jobs with their own concurrency limit; per-call deadline well below 60 s; circuit breaker | W113 |
 | OCR outage: documents queued and processed on recovery | Nothing re-reads a `pending` or `failed` scan on its own; a person must resend the file | OCR job per stored scan with backoff and a dead-letter list | W33 |
 | OCR outage: claim flagged as pending documents | An unread scan does not stop extraction, coverage or a `fast_track` recommendation | Treat a document with unread pages as an unchecked input | W112 |
-| Coverage agreement ≥ 80% | The model abstained on every claim expected `met`; diagnosed as the catalogue and prompt (ADR-103) and the missing flood catalogue (ADR-104) | PR #36, then the owner re-records; the threshold is not lowered | W108, W95 |
+| Coverage agreement ≥ 80% | Closed on 2026-12-15: 0.887 (47/53) after the prompt fix (ADR-103) and a catalogue per peril (ADR-104), on the owner's re-recording. It was 0.774 (24/31) before | — (met; moved to §1). Remaining gap: the labels are synthetic and agent-written, so the number is agreement with them, not with a claims expert | W108, W94 |
 | 100+ alert and rule types | Three rules built (P0 scope) | Graph checks over shared accounts, phones and garages; flood-surge and staged-accident scenarios | W49, W50 |
 | 99.9% availability; backups | One process on a laptop; no redundancy, no backup or restore tested | Managed PostgreSQL with point-in-time restore in India; several API instances; a restore test | W128 |
 | Recoverability in 15 minutes | Met in one drill of a code release on coverage ([evidence/drill.md](../evidence/drill.md): rollback 10 s, 7 affected claims found and reprocessed). Not shown for production: assessments carry no catalogue stamp, so affected claims were found by stored statement and deploy window (W133); the monitor and rollback are a runbook, not automated (W135); schema changes have no migrations; extraction keeps no run history and damage results are not stored, so a bad release of those stages could not be traced by query | Stamp each assessment with a prompt and catalogue hash; scheduled monitor with automated rollback; Alembic migrations; run history for every stage ([architecture.md](architecture.md) §4.2) | W19, W57, W133, W135 |
@@ -102,6 +102,6 @@ are not claimed (W108).
 |---|---|---|
 | Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users; throughput, P50/P95, error rate, first bottleneck | `evidence/load-test.md` (planned), `make load` | Not started |
 | Bad-release drill with rollback, reprocessing and postmortem | [evidence/drill.md](../evidence/drill.md) | Done 2026-12-15 (stand-in model; the real-model re-run is optional, the owner's) |
-| Final AI numbers after the coverage fix and re-recording | ai gate output in CI; W108; [evidence/README.md](../evidence/README.md) | Waiting for PR #36 and the owner's re-recording |
+| Final AI numbers after the coverage fix and re-recording | [evidence/metrics.md](../evidence/metrics.md) §1; W108 | Done 2026-12-15 (main at 1cbea7e): extraction 0.971, coverage 0.887, citation 1.000, rejections 0, leaks 0; the eval gate passes |
 | Seeded vulnerability: found, fixed, regression-tested, verified | `evidence/seeded-vulnerability.md` (planned) | Waiting for the panel's seed pack |
-| A green, promoted CI run on main | Placeholder in [evidence/ci-failures.md](../evidence/ci-failures.md) | Blocked by the ai gate (W106, W108) |
+| A green, promoted CI run on main | [evidence/ci-failures.md](../evidence/ci-failures.md) | See that file |

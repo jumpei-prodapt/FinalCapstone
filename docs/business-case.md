@@ -1,6 +1,6 @@
 # Business case: market fit, ROI, capacity and cost
 
-Status: **draft for the M3 panel, 2026-12-14.** It is built from the owner's own research
+Status: **draft for the M3 panel, 2026-12-14; AI numbers refreshed 2026-12-15 (main at 1cbea7e).** It is built from the owner's own research
 (sources checked on 2026-12-12 unless a row says otherwise; S31 on 2026-12-14) and from what this repository
 measured. Where a number depends on the load test, this file gives the formula and a
 marked placeholder: **⟨to be filled from evidence/load-test.md⟩**. We have not put a
@@ -40,7 +40,7 @@ test any product. Source ids S1–S28 are listed in section 10.
 4. **The design fits the regulation.** IRDAI's Master Circular (2024) says a claim must
    not be rejected or closed because documents are missing or the claim was notified late
    [primary, S3]. The system never rejects a claim (red line 2). Measured: 0 automated
-   rejections in 115 checked statuses and texts ([evidence/metrics.md](../evidence/metrics.md) §3.3).
+   rejections in 197 checked statuses and texts ([evidence/metrics.md](../evidence/metrics.md) §3.3).
 5. **ROI is shown as a formula plus an assumption table, not as a result.** Under our
    assumptions, one minute saved per claim is worth about ₹0.97 crore a year of freed
    capacity [calculated]. That is capacity, not cash. What we can say with confidence
@@ -134,7 +134,7 @@ in the official material** (this does not mean "cannot"); ? = not researched.
 | Capability | Photo AI | Fraud SaaS | Core claims system | In-house LLM rollout | This copilot |
 |---|---|---|---|---|---|
 | Intake of several formats, one claim | △ photos and video | △ document extraction (Shift) | ◎ intake to close (Guidewire) | △ build it yourself | ◎ built: JSON, email, transcript, scan, photo ([tests/acceptance](../tests/acceptance), INTAKE-4-FORMATS-ONE-CLAIM) |
-| **Coverage decision citing clauses** | – | – | – (ProNavigator gives guidance, S20) | △ Q&A yes; verifying citations is up to you | built and measured: agreement 0.774, citation faithfulness 0.958 ([metrics](../evidence/metrics.md) §1) |
+| **Coverage decision citing clauses** | – | – | – (ProNavigator gives guidance, S20) | △ Q&A yes; verifying citations is up to you | built and measured: agreement 0.887, citation faithfulness 1.000 ([metrics](../evidence/metrics.md) §1) |
 | Photo damage assessment | ◎ | – | – | △ image input exists (S6) | △ an LLM baseline, unscored (W95) |
 | Fraud correlation | △ image fraud (Inspektlabs, S15) | ◎ scores, document tampering, networks (S18, S19) | – (connects to partners, S19) | – | △ three rules (ADR-049), measured on 9 synthetic claims ([metrics](../evidence/metrics.md) §2) |
 | **Approved payouts, payee-change control** | – | – (returns a score; something else stops the payment) | △ has workflow; payee-change control not described | – | ◎ built: authority limits, no self-approval, hold on investigation, payee change voids approval (APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS) |
@@ -229,9 +229,9 @@ estimated what that costs [unconfirmed].
 
 | Claim | Why we think so | Strength | What backs it in this repository |
 |---|---|---|---|
-| Clause-cited coverage decisions that can be audited | No feature page we read mentions clause citations (ProNavigator is guidance). We did not try the products | **Medium** [hypothesis] | Citation faithfulness 0.958 (23/24); agreement 0.774, below target and being fixed (W108). [metrics §1](../evidence/metrics.md) |
+| Clause-cited coverage decisions that can be audited | No feature page we read mentions clause citations (ProNavigator is guidance). We did not try the products | **Medium** [hypothesis] | Citation faithfulness 1.000 (75/75, 17 abstained); agreement 0.887 (47/53), misses all `unclear` (W108). [metrics §1](../evidence/metrics.md) |
 | Stopping payee-change fraud just before settlement through the approval flow | Shift and FRISS pages describe scores, tampering and networks, not approval control (S18, S19). The core system's payment side may do it [unconfirmed] | **Medium to weak** [hypothesis] | APPROVAL-T06 (a payee change voids the approval), PAYEE-CHANGE-OOB-TWO-APPROVERS, FRAUD-PAYEE-CHANGE-BEFORE-SETTLEMENT; demo Q3 ([evidence/ui](../evidence/ui/README.md)) |
-| DPDP-ready masking from the start | Obligations phase in over 18 months (S24). **We did not research other vendors' masking** | Regulation [primary]/[secondary]; the difference is [hypothesis] | 59 leakage tests, 0 hits in 1,015 eval texts ([metrics §3](../evidence/metrics.md)) |
+| DPDP-ready masking from the start | Obligations phase in over 18 months (S24). **We did not research other vendors' masking** | Regulation [primary]/[secondary]; the difference is [hypothesis] | 60 leakage tests, 0 hits in 2,299 eval texts ([metrics §3](../evidence/metrics.md)) |
 | One flow (intake → coverage → fraud → approved payout) | The four categories each own part of the flow. **But core systems own intake to close**, so "one flow" alone is not a difference | **Weak** [hypothesis] | The demo script ([docs/demo-script.md](demo-script.md)) |
 
 **Do not say:** "more accurate than X", "X cannot do Y", "ROI is N%". **Do say:** what we
@@ -246,9 +246,9 @@ market study done].
 
 | Claim | Evidence |
 |---|---|
-| Key-field extraction 0.987 on text documents | [evidence/metrics.md §1.1](../evidence/metrics.md) (scans and photos not scored, W95) |
-| Coverage agreement 0.774 (below the 0.80 target; safe direction: misses are `unclear`). **Today's number:** PRs #35 and #36 and an eval change are in flight, and the recording is being redone, so it will be refreshed | [evidence/metrics.md §1.2](../evidence/metrics.md), W108 |
-| Citation faithfulness 0.958 | [evidence/metrics.md §1.3](../evidence/metrics.md) |
+| Key-field extraction 0.971 (238/245) on text documents | [evidence/metrics.md §1.1](../evidence/metrics.md) (scans and photos not scored, W95) |
+| Coverage agreement 0.887 (47/53), above the 0.80 target; the six misses are all `unclear`, so they go to a person (first measurement 0.774 on 31 cases, before the fix) | [evidence/metrics.md §1.2](../evidence/metrics.md), W108 |
+| Citation faithfulness 1.000 (75/75; 17 abstained) | [evidence/metrics.md §1.3](../evidence/metrics.md) |
 | Fraud rules: each scenario found, no normal claim flagged, on 9 synthetic claims (upper bound) | [evidence/metrics.md §2](../evidence/metrics.md), `tests/integration/test_fraud_measure.py` |
 | No sensitive value in prompts, replies, responses, logs, vectors, traces | [evidence/metrics.md §3](../evidence/metrics.md), `tests/leakage` |
 | Never rejects a claim | [evidence/metrics.md §3.3](../evidence/metrics.md), `tests/architecture/test_no_reject.py` |
@@ -297,8 +297,8 @@ disaster-day LLM cost = 40,000 × L
 | C_llm | Annual LLM cost | **⟨to be filled: V × L⟩** |
 | Disaster-day LLM cost | | **⟨to be filled: 40,000 × L⟩** |
 
-What we know today [measured]: replaying the evaluation made **90 model calls for 31
-claim runs** (extraction per document, coverage per claim). The recording keeps no token
+What we know today [measured]: replaying the evaluation made **165 model calls for 53
+claim runs** (112 extraction calls, one per document; 53 coverage calls, one per claim). The recording keeps no token
 counts, so it gives no cost ([evidence/metrics.md §1](../evidence/metrics.md)).
 
 Also to add: image tokens (counted as input), the cost of evaluation runs, and OCR and
@@ -480,8 +480,9 @@ The full list, with impact and the production fix for each item, is
 [exceptions and limitations](exceptions-and-limitations.md) and the
 [evidence index](../evidence/README.md). The ones that matter most for this case:
 
-- **Coverage agreement is below target** (0.774 against 0.80; W108). Misses are `unclear`,
-  so they go to a person, but every coverable claim in the set went to a person.
+- **Coverage agreement meets the target only on synthetic labels** (0.887 against 0.80;
+  W108, W94). The six misses are `unclear` and go to a person; the labels were written by
+  agents, not claims experts.
 - **Fraud is three rules on 9 synthetic claims.** No trained model, no cross-insurer
   network, no inflation check for non-collision claims (W50), and no measure on claims
   we did not build ourselves (W118).

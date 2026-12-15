@@ -1,8 +1,9 @@
 # Release notes: motor claims copilot prototype
 
-Release state: main at f8a98b3 (2026-12-14), plus these documents. Open pull requests
-that are **not** in this release until merged: #35 (ten synthetic policy wordings) and
-#36 (coverage fix for W108, a catalogue per peril). This is a prototype: it runs on one
+Release state: written on main at f8a98b3 (2026-12-14); AI numbers refreshed on main at
+1cbea7e (2026-12-15), which includes #35 (ten synthetic policy wordings), #36 (coverage
+fix for W108, a catalogue per peril) and #42 (the eval cases for them and the owner's
+re-recording). This is a prototype: it runs on one
 machine with synthetic data and must not process real claims.
 
 Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md),
@@ -55,7 +56,7 @@ the results seen on 2026-12-14: [demo-script.md](demo-script.md).
 | Everything (dev loop) | `make check` | lint, types, harness self-test, ADR check, all tests on SQLite pass (needs Tesseract) |
 | Functional gate | `make db-up`, then `TEST_DATABASE_URL=... make gate-functional` | all tests on PostgreSQL pass; every functional requirement id has a test |
 | Security gate | `make gate-security` | gitleaks, bandit, pip-audit, leakage and negative tests pass (gitleaks must be installed, W17) |
-| AI gate | `make gate-ai` | the no-rejection tests pass; the eval gate prints its metrics and is **red** today (coverage 0.774 < 0.80, W108) |
+| AI gate | `make gate-ai` | the no-rejection tests pass; the eval gate prints its metrics and passes (extraction 0.971, coverage 0.887, citation 1.000 on main at 1cbea7e) |
 | Intake, four formats | `uv run pytest tests/acceptance/test_intake_formats.py tests/acceptance/test_intake_ocr.py` | pass |
 | Leakage at all sinks | `uv run pytest tests/leakage` | pass |
 | Negative access tests | `uv run pytest tests/access_negative` | pass |
@@ -73,8 +74,10 @@ the results seen on 2026-12-14: [demo-script.md](demo-script.md).
 The full list is [weaknesses.md](weaknesses.md); the risk view is
 [risk-register.md](risk-register.md). The ones a user of this release meets first:
 
-1. **The ai gate is red, so nothing has been promoted to staging.** Coverage agreement
-   0.774 against 0.80 (W108). The fix (PR #36) needs the owner's re-recording.
+1. **The AI numbers are agreement with synthetic, agent-written labels** (W94). Coverage
+   agreement is 0.887 (47/53) against 0.80 since the fix and the re-recording (W108); the
+   six misses go to a person as `unclear`. Promotion to staging: see
+   [evidence/ci-failures.md](../evidence/ci-failures.md).
 2. **Model stages run inside the request.** A hanging provider blocks the whole API for
    about 3 minutes (W113); scan latency grows with load (W33).
 3. **An unread scan does not stop a fast track** (W112).
@@ -107,14 +110,14 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 ## 4. Test evidence summary
 
 Numbers are from CI run
-[49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814)
-(main at f8a98b3) unless stated.
+[49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213)
+(main at 1cbea7e, 2026-12-15, every job green) unless stated.
 
 | Category | Result | Evidence |
 |---|---|---|
-| Functional | check job (SQLite): 1,442 passed; functional job (PostgreSQL 16): 1,442 passed; every functional requirement id has a test. Workbench Q1–Q6 walked in the browser: Q3, Q5, Q6 passed; Q2 passed at reduced scale; Q1 and Q4 partial without the key | run 49280105814; [demo-script.md](demo-script.md); [evidence/ui/](../evidence/ui/README.md) |
-| Security | security job: bandit, pip-audit ("No known vulnerabilities found"), leakage and negative tests 140 passed; gitleaks scans pull requests only (W17). One intentionally failed run per gate, then the fix; no fix run could be promoted, as ai-quality is red (W106) | run 49280105814; [evidence/ci-failures.md](../evidence/ci-failures.md) |
-| AI quality | Recorded gpt-6-luna replies replayed: extraction 0.987 (151/153), coverage agreement 0.774 (24/31, below 0.80), citation faithfulness 0.958 (23/24, 21 abstained), automated rejections 0 of 115, leaks 0 of 1,015 texts, held runs 0. **Final numbers after the coverage fix: pending** (PR #36 and re-recording) | run 49280105814; W92, W108 |
+| Functional | check job (SQLite): 1,604 passed; functional job (PostgreSQL): 1,604 passed; every functional requirement id has a test. Workbench Q1–Q6 walked in the browser: Q3, Q5, Q6 passed; Q2 passed at reduced scale; Q1 and Q4 partial without the key (walked on 2026-12-14) | run 49448626213; [demo-script.md](demo-script.md); [evidence/ui/](../evidence/ui/README.md) |
+| Security | security job: bandit, pip-audit ("No known vulnerabilities found"), leakage and negative tests 141 passed; gitleaks scans pull requests only (W17). One intentionally failed run per gate, then the fix; promotion: see ci-failures.md | run 49448626213; [evidence/ci-failures.md](../evidence/ci-failures.md) |
+| AI quality | Recorded gpt-6-luna replies (owner's recording of 2026-12-15 01:55Z) replayed on main at 1cbea7e: extraction 0.971 (238/245), coverage agreement 0.887 (47/53; all six misses `unclear`), citation faithfulness 1.000 (75/75, 17 abstained), automated rejections 0 of 197, leaks 0 of 2,299 texts, held runs 0; the eval gate passes. The first recording gave coverage 0.774 (24/31) | run 49448626213 (ai-quality job, same numbers); [evidence/metrics.md](../evidence/metrics.md); W108, W130 |
 | Fraud | Precision and recall 1.000 per scenario on 9 synthetic claims, an upper bound (W118) | [evidence/metrics.md](../evidence/metrics.md); `tests/integration/test_fraud_measure.py` |
 | Load | **Pending** (not started). A partial burst of 200 claims is in the failure evidence; it is not a load test | planned `evidence/load-test.md` |
 | Failure | LLM outage, OCR outage and an intake burst on the synchronous design simulated: nothing lost, no canary leaked, no payment, no rejection; recovery needs a person; gaps W112, W113, W122 found. The queue-backlog simulation needs a queue, which is not built | [evidence/failure-sims.md](../evidence/failure-sims.md) |
