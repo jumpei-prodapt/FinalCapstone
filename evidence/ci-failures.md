@@ -58,7 +58,7 @@ answers (red line 2: the system never rejects a claim). The ai gate's test step 
    (the eval gate counts rejections with the same word list). In the functional and
    security runs, ai-quality's test step passed (30 passed) and the job was red only at
    the eval-gate step (note 3).
-3. **ai-quality is red on main** until the real model's replies are recorded (W92). So in
+3. **ai-quality was red on main** until the real model's replies were recorded (W92; recorded again after the coverage fix in PR #42, see the last section). So in
    every run here, the fixed ones included, ai-quality fails at the eval-gate step and
    `promote-staging` is skipped. The runs show that a gate failure stops promotion; they
    cannot yet show promotion running after a fix.
@@ -72,11 +72,27 @@ answers (red line 2: the system never rejects a claim). The ai gate's test step 
 5. The throwaway branches stay on GitHub so the run links keep their commits (W106). Delete
    them only with the owner's OK.
 
-## Placeholder: full green and promoted run on main
+## Full green and promoted run on main
 
-To be filled after the model replies are recorded on main (W92): the run on main where all
-five jobs are green and `promote-staging` succeeds, with its `release-manifest` artifact.
+After the owner re-recorded the model's replies (PR #42, merged 2026-12-15), the push to
+main ran all five jobs green and `promote-staging` succeeded. This closes W106 (1): the
+break runs above show promotion stopping, and this run shows it running.
 
 | Run | Commit | Jobs | promote-staging |
 |---|---|---|---|
-| (pending) | | | |
+| [49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213) (2026-12-15 02:39–02:46 UTC) | `1cbea7e` (merge of PR #42) | protected-paths, check, functional, security, ai-quality: all success | success; artifact `release-manifest` (kept until 2027-03-15) |
+
+The eval gate's summary in that run's ai-quality job:
+
+```
+eval-gate: extraction key-field accuracy 0.971 (238/245)
+eval-gate: coverage agreement 0.887 (47/53)
+eval-gate: citation faithfulness 1.000 (75/75)
+eval-gate: automated rejections 0 (checked 197 statuses and texts)
+eval-gate: leaks 0 (scanned 2299 texts)
+eval-gate: held runs (extraction or coverage) 0
+eval-gate: PASS: every metric meets its threshold
+```
+
+This is a replay of the recording of 2026-12-15 01:55 UTC (gpt-6-luna), not a live call.
+The labels are synthetic (W94); the six coverage misses are in W108.
