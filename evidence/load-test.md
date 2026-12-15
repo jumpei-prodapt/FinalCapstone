@@ -48,11 +48,11 @@ The upper figure assumes three times the tokens and adjusters asking for the who
 minutes. At 100 claims a minute the same estimate gives about 700 requests and 1.1 million
 tokens a minute, under the lowest published tier for gpt-6-luna (5,000 and 2,000,000).
 
-## Results: REHEARSAL, NOT A MEASUREMENT
+## Results
 
-**The model was a stand-in that only waits.** Model latencies, token counts and costs below are assumptions (`loadtest/fake.py`); none of them is a performance or cost result, and the pass/fail column does not say how the system performs. The embedder was also a stand-in. What the rehearsal can show is that the harness works, what OCR and the database do under this load, and the way requests wait; how full the request threads are depends on the model's latency, which is assumed here. The owner's real run replaces this section.
+Measured against the OpenAI API (gpt-6-luna).
 
-Run started 2026-12-14T19:49:34 UTC at commit aa57833. Darwin 25.5.0 arm64, 8 CPUs, 16 GB, Python 3.13.13, database sqlite, uvicorn with 1 process(es); the load generator ran on the same machine. Raw numbers: `evidence/load-test/fake`.
+Run started 2026-12-15T05:11:50 UTC at commit 14357e9. Darwin 25.5.0 arm64, 8 CPUs, 16 GB, Python 3.13.13, database postgresql, uvicorn with 1 process(es); the load generator ran on the same machine. Raw numbers: `evidence/load-test/real`.
 
 Plan: 1,000 claims in 600 s, each with an email, a photo, a two-page scan and an estimate; 50 adjusters; 60 pipeline clients; damage on 100% of claims.
 
@@ -61,56 +61,61 @@ Plan: 1,000 claims in 600 s, each with an email, a photo, a two-page scan and an
 | Measure | Value |
 |---|---|
 | Claims planned / arrived | 1,000 / 1,000 |
-| Accepted by intake (within the window) | 1,000 (1,000) |
-| Fully processed (within the window) | 1,000 (976) |
-| Processed claims a minute | 98.0 |
-| Requests a second | 22.0 |
-| Backlog catch-up after the window, s | 12.2 |
-| Error rate (4xx, 5xx, no answer) | 0.00% |
-| Held rate (202, nothing stored) | 0.00% |
+| Accepted by intake (within the window) | 1,000 (891) |
+| Fully processed (within the window) | 1,000 (801) |
+| Processed claims a minute | 83.4 |
+| Requests a second | 16.6 |
+| Backlog catch-up after the window, s | 119.8 |
+| Error rate (4xx, 5xx, no answer) | 0.02% |
+| Held rate (202, nothing stored) | 0.05% |
 
 Open claims over time:
 
 | Second | Arrived | Processed | Open |
 |---|---|---|---|
-| 30 | 51 | 25 | 26 |
-| 60 | 101 | 80 | 21 |
-| 90 | 151 | 126 | 25 |
-| 120 | 201 | 179 | 22 |
-| 150 | 251 | 228 | 23 |
-| 180 | 301 | 277 | 24 |
-| 210 | 351 | 327 | 24 |
-| 240 | 401 | 378 | 23 |
-| 270 | 451 | 428 | 23 |
-| 300 | 501 | 476 | 25 |
-| 330 | 551 | 528 | 23 |
-| 360 | 601 | 579 | 22 |
-| 390 | 651 | 629 | 22 |
-| 420 | 701 | 676 | 25 |
-| 450 | 751 | 729 | 22 |
-| 480 | 801 | 777 | 24 |
-| 510 | 851 | 826 | 25 |
-| 540 | 901 | 879 | 22 |
-| 570 | 951 | 928 | 23 |
-| 600 | 1,000 | 976 | 24 |
-| 630 | 1,000 | 1,000 | 0 |
+| 30 | 51 | 12 | 39 |
+| 60 | 101 | 56 | 45 |
+| 90 | 151 | 105 | 46 |
+| 120 | 201 | 157 | 44 |
+| 150 | 251 | 205 | 46 |
+| 180 | 301 | 252 | 49 |
+| 210 | 351 | 302 | 49 |
+| 240 | 401 | 340 | 61 |
+| 270 | 451 | 376 | 75 |
+| 300 | 501 | 419 | 82 |
+| 330 | 551 | 454 | 97 |
+| 360 | 601 | 493 | 108 |
+| 390 | 651 | 536 | 115 |
+| 420 | 701 | 580 | 121 |
+| 450 | 751 | 625 | 126 |
+| 480 | 801 | 663 | 138 |
+| 510 | 851 | 696 | 155 |
+| 540 | 901 | 728 | 173 |
+| 570 | 951 | 764 | 187 |
+| 600 | 1,000 | 801 | 199 |
+| 630 | 1,000 | 841 | 159 |
+| 660 | 1,000 | 882 | 118 |
+| 690 | 1,000 | 926 | 74 |
+| 720 | 1,000 | 1,000 | 0 |
 
 ### Latency per request, s
 
 | Step | Requests | P50 | P95 | Max | Held | Errors |
 |---|---|---|---|---|---|---|
-| copilot | 1,751 | 4.64 | 5.95 | 6.40 | 0 | 0 |
-| coverage | 1,000 | 4.58 | 6.26 | 6.59 | 0 | 0 |
-| damage | 1,000 | 3.66 | 4.86 | 5.24 | 0 | 0 |
-| estimate | 1,000 | 0.01 | 0.04 | 0.48 | 0 | 0 |
-| extraction | 1,000 | 4.58 | 5.84 | 6.39 | 0 | 0 |
-| intake | 1,000 | 0.01 | 0.14 | 0.49 | 0 | 0 |
-| list_claims | 184 | 0.01 | 0.10 | 0.24 | 0 | 0 |
-| open_claim | 1,767 | 0.00 | 0.09 | 0.60 | 0 | 0 |
-| open_coverage | 1,767 | 0.00 | 0.04 | 0.52 | 0 | 0 |
-| upload_email | 1,000 | 0.01 | 0.08 | 0.56 | 0 | 0 |
-| upload_photo | 1,000 | 0.01 | 0.10 | 0.68 | 0 | 0 |
-| upload_scan | 1,000 | 0.68 | 0.81 | 1.45 | 0 | 0 |
+| copilot | 1,260 | 10.86 | 17.43 | 30.40 | 4 | 0 |
+| coverage | 1,000 | 6.48 | 9.17 | 10.86 | 0 | 0 |
+| damage | 1,000 | 9.68 | 14.93 | 22.08 | 0 | 0 |
+| estimate | 1,000 | 4.73 | 7.65 | 9.25 | 0 | 0 |
+| extraction | 1,000 | 13.08 | 19.90 | 32.73 | 2 | 0 |
+| intake | 1,000 | 4.67 | 7.69 | 9.57 | 0 | 0 |
+| list_claims | 136 | 2.27 | 5.04 | 5.97 | 0 | 0 |
+| open_claim | 1,270 | 2.29 | 5.28 | 6.91 | 0 | 2 |
+| open_coverage | 1,270 | 2.31 | 5.31 | 7.03 | 0 | 0 |
+| upload_email | 1,000 | 5.54 | 9.12 | 11.11 | 0 | 0 |
+| upload_photo | 1,000 | 5.58 | 8.94 | 10.59 | 0 | 0 |
+| upload_scan | 1,000 | 7.51 | 13.50 | 18.17 | 0 | 0 |
+
+Held reasons: `{"copilot": {"llm_response_blocked": 4}, "extraction": {"llm_response_blocked": 2}}`.
 
 `upload_scan` is OCR inside the upload request (W33).
 
@@ -118,36 +123,38 @@ Open claims over time:
 
 | Stage | Claims | P50 | P95 | Max |
 |---|---|---|---|---|
-| Intake answered | 1,000 | 0.02 | 0.14 | 0.49 |
-| Scan read (OCR done) | 1,000 | 0.74 | 1.09 | 2.03 |
-| Wait for a pipeline client (the missing queue) | 1,000 | 0.05 | 0.15 | 0.56 |
-| Extraction done | 1,000 | 5.42 | 6.78 | 7.91 |
-| Coverage done | 1,000 | 10.04 | 12.14 | 13.33 |
-| Damage done | 1,000 | 13.69 | 16.15 | 18.25 |
-| First copilot answer | 990 | 18.96 | 21.97 | 25.15 |
-| All stages done | 1,000 | 13.69 | 16.15 | 18.25 |
+| Intake answered | 1,000 | 4.87 | 75.71 | 80.07 |
+| Scan read (OCR done) | 1,000 | 25.52 | 96.94 | 99.89 |
+| Wait for a pipeline client (the missing queue) | 1,000 | 4.77 | 7.69 | 9.38 |
+| Extraction done | 998 | 46.47 | 114.86 | 119.06 |
+| Coverage done | 1,000 | 53.20 | 121.34 | 126.17 |
+| Damage done | 1,000 | 64.81 | 131.37 | 135.84 |
+| First copilot answer | 964 | 86.39 | 152.26 | 164.24 |
+| All stages done | 1,000 | 64.81 | 131.37 | 135.84 |
 
-### Targets (rehearsal: not a verdict)
+### Targets
 
 | Target | Limit, s | P95, s | Completed | Within limit | Verdict |
 |---|---|---|---|---|---|
-| Intake and extraction done, from claim arrival | 180 | 6.78 | 1,000 of 1,000 | 100.0% | (pass) |
-| Coverage check done, from claim arrival | 300 | 12.14 | 1,000 of 1,000 | 100.0% | (pass) |
-| Copilot answer (P95 target) | 8 | 5.95 | 1,751 of 1,751 | - | (pass) |
+| Intake and extraction done, from claim arrival | 180 | 114.86 | 998 of 1,000 | 99.8% | pass |
+| Coverage check done, from claim arrival | 300 | 121.34 | 1,000 of 1,000 | 100.0% | pass |
+| Copilot answer (P95 target) | 8 | 17.43 | 1,256 of 1,260 | - | fail |
 
 Each time starts when the claim was due to arrive, so it includes any wait for a client. Fewer than 95% completed is `not reached`, whatever the P95 of the rest.
 
-### First bottleneck (rehearsal)
+### First bottleneck
 
-**request threads**, full from 164 s into the run. Every request but the upload's body read runs on Starlette's worker threads (40), and OCR (W33) and model calls (W42, W113) run inside the request. A thread waiting for Tesseract or the provider serves nobody else, so intake, reads and copilot questions queue behind it.
+**request threads**, full from 14 s into the run. Every request but the upload's body read runs on Starlette's worker threads (40), and OCR (W33) and model calls (W42, W113) run inside the request. A thread waiting for Tesseract or the provider serves nobody else, so intake, reads and copilot questions queue behind it.
 
 | Resource | First full at, s | Share of the run full | Calls refused |
 |---|---|---|---|
-| request threads | 164 | 15% | 0 |
+| request threads | 14 | 96% | 0 |
+| CPU | 268 | 62% | 0 |
+| OCR (one Tesseract per core or more) | 479 | 6% | 0 |
 
-Half of the time at least 36 request threads were busy and 35 model calls were in flight, each holding a thread.
+Half of the time at least 40 request threads were busy and 29 model calls were in flight, each holding a thread.
 
-Peaks: 40 busy request threads, 8 requests waiting for one, 2 of 15 database connections, 40 model calls and 3 OCR processes at once, CPU 71.3%, load 4.51.
+Peaks: 40 busy request threads, 98 requests waiting for one, 13 of 15 database connections, 40 model calls and 12 OCR processes at once, CPU 100.0%, load 48.53.
 
 ### OCR
 
@@ -155,46 +162,46 @@ Peaks: 40 busy request threads, 8 requests waiting for one, 2 of 15 database con
 |---|---|
 | Pages read by OCR (failed) | 2,000 (0) |
 | OCR pages per claim | 2.00 |
-| Seconds a page, nothing else running | 0.30 |
-| Seconds a page under load, P50 / P95 | 0.33 / 0.40 |
+| Seconds a page, nothing else running | 0.29 |
+| Seconds a page under load, P50 / P95 | 1.00 / 2.61 |
 
-OCR workers = ceil(claims a second x pages a claim x seconds a page / 0.7), with the P50 under load and 0.7 utilisation [assumption]: **2** at this test's 1.67 claims/s and **1** at the 40,000-a-day average of 0.463 claims/s. A worker here is one Tesseract process with the cores it used.
+OCR workers = ceil(claims a second x pages a claim x seconds a page / 0.7), with the P50 under load and 0.7 utilisation [assumption]: **5** at this test's 1.67 claims/s, **1** at the normal average of 0.046 claims/s and **2** at the 40,000-a-day average of 0.463 claims/s. A worker here is one Tesseract process with the cores it used.
 
 ### Tokens, calls and cost
 
-Per run of a stage (warm-up included) (ESTIMATED, not measured):
+Per run of a stage (warm-up included):
 
 | Stage | Runs | Calls | Input | Cached | Output | Rs per run |
 |---|---|---|---|---|---|---|
-| copilot | 1,754 | 2.02 | 1,479 | 0 | 605 | 0.0418 |
-| coverage | 1,003 | 1.00 | 1,494 | 0 | 700 | 0.0463 |
-| damage | 1,003 | 1.00 | 1,918 | 0 | 200 | 0.0270 |
-| extraction | 1,003 | 2.00 | 1,130 | 0 | 1,000 | 0.0568 |
-| summary | 3 | 1.00 | 2,096 | 0 | 800 | 0.0565 |
+| copilot | 1,259 | 2.72 | 3,526 | 1,028 | 348 | 0.0402 |
+| coverage | 1,003 | 1.00 | 2,129 | 0 | 250 | 0.0313 |
+| damage | 1,003 | 1.00 | 890 | 0 | 319 | 0.0231 |
+| extraction | 1,001 | 2.00 | 1,212 | 0 | 781 | 0.0474 |
+| summary | 3 | 1.00 | 2,757 | 0 | 476 | 0.0476 |
 
 One claim = extraction + coverage + damage + 2 copilot questions + 5% of a summary [assumption].
 
 | Measure | Value |
 |---|---|
-| Model calls a claim | 8.09 |
-| Tokens a claim (input + output) | 10,755 |
+| Model calls a claim | 9.49 |
+| Tokens a claim (input + output) | 13,491 |
 | Share of calls retried | 0.00% |
-| LLM cost a claim, Rs | 0.2165 |
-| A year (1,460,000 claims), Rs | 316,148 |
-| A disaster day (40,000 claims), Rs | 8,662 |
-| This run, Rs | 204.00 |
-| Rate needed at 100 claims a minute | 809 requests and 1,075,537 tokens a minute |
+| LLM cost a claim, Rs | 0.1846 |
+| A year (1,460,000 claims), Rs | 269,578 |
+| A disaster day (40,000 claims), Rs | 7,386 |
+| This run, Rs | 152.81 |
+| Rate needed at 100 claims a minute | 949 requests and 1,349,107 tokens a minute |
 
 Prices: gpt-6-luna, Rs 9.27 input, 0.93 cached, 46.35 output per million tokens (business case 4.1, checked 2026-12-12). Add 10% if regional processing applies [unconfirmed]. Copilot turns are counted per question.
 
-Model call time, s (ESTIMATED, not measured):
+Model call time, s:
 
 | Stage | Calls | P50 | P95 | Errors |
 |---|---|---|---|---|
-| copilot | 3,534 | 2.30 | 3.12 | 0 |
-| coverage | 1,000 | 4.55 | 6.23 | 0 |
-| damage | 1,000 | 3.45 | 4.66 | 0 |
-| extraction | 2,000 | 2.26 | 3.11 | 0 |
+| copilot | 3,417 | 1.67 | 4.04 | 0 |
+| coverage | 1,000 | 2.50 | 3.25 | 0 |
+| damage | 1,000 | 3.43 | 4.97 | 0 |
+| extraction | 1,998 | 3.52 | 7.89 | 0 |
 
 ### Strategy for 40,000 claims a day after a catastrophe (designed, not built)
 
