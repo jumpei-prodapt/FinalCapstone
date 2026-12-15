@@ -1,148 +1,89 @@
-# CI on the owner's self-hosted runner
+# The self-hosted CI runner (retired) and the steps before going public
 
-Decision: ADR-122. Weak spots: W157 (availability, what main no longer runs), W158 (a
-different, persistent environment and what the VM still exposes).
+Status: retired by ADR-125, which supersedes ADR-122. CI runs on GitHub-hosted
+`ubuntu-latest`, free once the repository is public. From 2026-12-15 (PR #55) until ADR-125,
+CI ran on two runners (`capstone-ci-1`, `capstone-ci-2`) in a Lima VM on the owner's Mac
+(W157, W158). This page keeps the steps that remove it and the checks before the visibility
+change. Everything runs on the Mac or on github.com; no token is needed.
 
-CI jobs run on GitHub's runner software inside a Linux VM on the owner's Mac (Apple
-silicon), made with [Lima](https://lima-vm.io). The VM has no host folders, no port
-forwarding and no secrets; a firewall rule in the VM rejects new connections to the Mac
-(except Lima's DNS).
-Docker inside the VM starts the `pgvector/pgvector:pg16` service container that the
-`functional` job needs (service containers need a Linux runner with Docker). Two runners
-(`capstone-ci-1`, `capstone-ci-2`) share the VM, so two jobs run at a time.
+## 1. Before making the repository public, in this order
 
-Everything below runs on the Mac, in a terminal, from the repository root. The registration
-token is pasted only into the hidden prompt of `register`; never into a chat, a file or a
-command line.
+1. **Unregister the runners.** On GitHub, open the repository → **Settings → Actions →
+   Runners**, open `capstone-ci-1` → **Remove** (choose the forced removal; no removal
+   token is needed), and the same for `capstone-ci-2`. Check that no runner is listed:
 
-## 1. Install Lima
+   ```bash
+   gh api repos/jumpei-prodapt/FinalCapstone/actions/runners --jq '.total_count'
+   ```
 
-```bash
-brew install lima
-```
+   Expect `0`. A registered runner on a public repository can be targeted by the workflow
+   file of any fork's pull request, whatever this repository's workflow says.
 
-About 6 GiB of RAM must be free for the VM. Docker Desktop also reserves memory; quit it
-while CI runs if the Mac swaps (16 GiB in all).
+2. **Stop and delete the VM** (removes the runners' credentials, the checkouts and
+   everything jobs left in it):
 
-## 2. Create and provision the VM
+   ```bash
+   limactl stop capstone-ci
+   ```
 
-```bash
-scripts/ci-runner/runner.sh create
-```
+   ```bash
+   limactl delete capstone-ci
+   ```
 
-Downloads the Ubuntu 24.04 arm64 cloud image once and starts the VM `capstone-ci`
-(4 CPUs, 6 GiB, 30 GiB disk; override with `CI_VM_CPUS`, `CI_VM_MEMORY_GIB`, `CI_VM_DISK_GIB`).
-`--plain --mount-none` means no Mac folder is mounted and no VM port appears on the Mac.
+   `limactl list` must no longer show `capstone-ci`. If Lima is not used for anything else:
+   `brew uninstall lima`.
 
-```bash
-scripts/ci-runner/runner.sh provision
-```
+3. **Cancel the runs still queued for the runner** (they would wait 24 hours and fail):
 
-Installs Docker, Tesseract, git and make, creates the user `runner` (no sudo, in the docker
-group), unpacks GitHub's runner v2.339.0 after checking its published SHA-256, and installs
-the firewall unit `ci-block-mac-host`.
+   ```bash
+   gh run list -R jumpei-prodapt/FinalCapstone --status queued --json databaseId --jq '.[].databaseId' | xargs -n1 gh run cancel -R jumpei-prodapt/FinalCapstone
+   ```
 
-## 3. Check the isolation
+4. **Change the visibility:** **Settings → General → Danger Zone → Change repository
+   visibility → Public.** After this, past pull requests (`refs/pull/*`), their comments and
+   the Actions run history are visible to anyone, like the code.
 
-```bash
-scripts/ci-runner/runner.sh verify
-```
+5. **Require approval for fork pull requests:** **Settings → Actions → General →
+   "Approval for running fork pull request workflows from contributors"** → choose
+   **"Require approval for all external contributors"** and save. The setting applies to
+   public repositories, which is why it comes after step 4. GitHub's default asks only
+   first-time contributors, and the first two options stop asking anyone who has had a pull
+   request merged.
 
-Expect: host mounts `none`; `/Users` visible `no`; `0` secret-like variables; in each of
-`OUTPUT` and `DOCKER-USER` two `ACCEPT … --dport 53` lines and one `REJECT` line; the VM's
-curl to the Mac exits 7 (refused) and the container's `nc` exits 1; GitHub reachable
-(`200`); `aarch64`.
+## 2. After the visibility change
 
-Lima's DNS answers on the Mac-side address 192.168.5.2, which is why port 53 is let through.
-Without the rule the VM does reach a server listening on the Mac's `127.0.0.1`: on
-2026-12-15 a test server on the Mac answered `200` to the VM until the rule was in place,
-then the VM and a container were refused.
+- Merge the pull request that brings ADR-125 (its CI runs on `ubuntu-latest` once the
+  repository is public).
+- Every open pull request whose branch still carries the self-hosted workflow asks for the
+  removed runner until main is in its branch: press **Update branch**, or
+  `git merge origin/main` on the branch and push. Re-running an old run or closing and
+  reopening the pull request does not help: the run uses the workflow of the commit it was
+  started for (on 2026-12-15, reopening #50 and #52 still ran the old workflow; a pull request
+  with a merge conflict, such as #53 then, gets no run at all).
 
-## 4. Register the runners
+## 3. History check before going public (2026-12-15)
 
-1. On GitHub: the repository → **Settings → Actions → Runners → New self-hosted runner**,
-   choose **Linux** and **ARM64**. The page shows a `./config.sh --url … --token XXXX` line.
-   Copy only the token value. It is valid for one hour and only registers runners.
-2. Run the command below and paste the token at the hidden prompt:
+Over a mirror of every ref on GitHub (13 branches, 67 `refs/pull/*`, 431 commits):
 
-```bash
-scripts/ci-runner/runner.sh register
-```
+- `gitleaks git --log-opts=--all --redact` (gitleaks 8.24.3): one finding, rule
+  `generic-api-key` in `tests/unit/test_extraction_coverage_checks.py`, line 16, commit
+  `f6d62ae`. It is the synthetic token-shaped literal listed in `.gitleaksignore` (W17); no
+  other finding.
+- `.env` and `data/` were never committed in any ref; only `.env.example` was, and every
+  version of it has empty secret values and placeholder database passwords.
+- The PDFs in history are synthetic fixtures (`tests/fixtures/synthetic/…`) and one
+  generated sample (`evidence/datagen-v2/sample/documents/D00769_police_report.pdf`); the
+  assignment PDF was never committed.
 
-It registers `capstone-ci-1` and `capstone-ci-2` with the label `capstone-ci` and installs
-each as a systemd service in the VM (they start again whenever the VM starts).
+Re-run it the same way before the switch if commits landed after this check.
 
-## 5. Check that the runners are idle
+## 4. What the self-hosted period taught (kept for the record)
 
-On GitHub, **Settings → Actions → Runners** lists both runners as **Idle**. Or:
-
-```bash
-gh api repos/jumpei-prodapt/FinalCapstone/actions/runners --jq '.runners[] | [.name, .status, .busy] | @tsv'
-```
-
-Expect `online` and `false` for both.
-
-## 6. Re-run the open pull requests
-
-A pull request run uses the workflow file of its test merge commit. **Re-run jobs** reuses
-the old commit, so it would still ask for `ubuntu-latest` and stay blocked. After the pull
-request that brings this change is merged, give each open pull request a new run that
-includes it, by closing and reopening it:
-
-```bash
-for pr in 50 52 53 54; do gh pr close "$pr" -R jumpei-prodapt/FinalCapstone && gh pr reopen "$pr" -R jumpei-prodapt/FinalCapstone; done
-```
-
-(Or press **Update branch** on each pull request.) The jobs then show the runner name
-`capstone-ci-1` or `capstone-ci-2` in their log header.
-
-## 7. Day to day
-
-- The Mac must be on, awake and online, and the VM running, for CI to run (W157). Jobs
-  wait in the queue while the runner is offline and fail after 24 hours.
-- After a Mac restart: `scripts/ci-runner/runner.sh start`. To keep the Mac awake while
-  CI runs: `caffeinate -i` in a spare terminal.
-- `scripts/ci-runner/runner.sh status` shows the VM and the runner services.
-- A push to main (a merge) runs only `protected-paths`; the heavy jobs ran on the pull
-  request. To record a release run on main: **Actions → ci → Run workflow** on `main`.
-
-## 8. Fallback to GitHub-hosted runners
-
-When the Mac cannot run CI, either:
-
-- add the label `ci-github-hosted` to the pull request, then push to it or close and
-  reopen it (the label is read when the run starts); remove the label to go back, or
-- **Actions → ci → Run workflow**, pick the branch and `runner: github-hosted`.
-
-Hosted runs use the account's Actions minutes, so they run only after the billing issue is
-fixed or the monthly minutes reset.
-
-## 9. Stop or remove
-
-- Stop for now: `scripts/ci-runner/runner.sh stop` (jobs queue until `start`).
-- Remove for good: on GitHub, **Settings → Actions → Runners**, open each `capstone-ci-*`
-  runner and **Remove** it (force remove: the token-based removal is not needed). Then:
-
-```bash
-scripts/ci-runner/runner.sh delete
-```
-
-and, if Lima is not used for anything else, `brew uninstall lima`.
-
-- After a job you do not trust ran on it, delete and recreate the VM (steps 2 to 5): the VM
-  is not reset between jobs (W158).
-
-## What the VM can see, and what it cannot
-
-Cannot: the Mac's home folder, `.env` (with the shared OpenAI key), SSH keys, browser data,
-the keychain, Docker Desktop's containers, or services listening on the Mac (rejected by
-`ci-block-mac-host`). No repository secret is passed to the jobs: the repository has none,
-and the workflow passes no `OPENAI_API_KEY` (the eval gate replays recordings).
-
-Still exposed (W158): code from any pull request branch runs in the VM with internet access
-and can reach other devices on the Mac's local network; it can read the runners'
-registration credentials in `/home/runner/runner-*/` (and so take jobs as that runner), the
-job's short-lived `GITHUB_TOKEN` (read-only), the repository checkout, and whatever an
-earlier job left in the VM. As the `docker` group member it is root inside the VM. A
-hypervisor escape would run as the owner's macOS user. Only the owner's two accounts can
-open pull requests on this private repository; never use this runner for a public one.
+- A job in the VM could reach services on the Mac's `127.0.0.1` through Lima's host
+  address until a firewall rule rejected it; Lima's DNS shares that address.
+- Tesseract's OpenMP threads swamp a small VM when several OCR calls run at once
+  (`OMP_THREAD_LIMIT=1` took a test from 103 s to 6 s); the app itself still runs Tesseract
+  without the limit.
+- Actions written for fresh VMs use fixed `/tmp` paths (gitleaks-action failed on a file an
+  earlier job left), and `setup-uv` kept no cache between jobs, so every job downloaded all
+  wheels again.
