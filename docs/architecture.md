@@ -8,7 +8,8 @@ Weak spots are numbered W rows in [weaknesses.md](weaknesses.md); decisions are 
 
 Related documents: [scope-matrix.md](scope-matrix.md) (what is built),
 [exceptions-and-limitations.md](exceptions-and-limitations.md) (NFRs missed or untested),
-[risk-register.md](risk-register.md), [release-notes.md](release-notes.md).
+[risk-register.md](risk-register.md), [release-notes.md](release-notes.md),
+[threat-model.md](threat-model.md) (STRIDE per component, OWASP LLM Top 10, red-line attack paths).
 
 ## 1. Design in one paragraph
 
@@ -37,6 +38,8 @@ Untrusted text (emails, transcripts, OCR, estimates) is data, never instructions
 output never triggers a privileged action, and the copilot's only write is a *proposed*
 payout that still needs a different approver (ADR-007, ADR-075; NEG-PROMPT-INJECTION in
 `tests/access_negative/test_prompt_injection.py` and `test_copilot_injection.py`).
+The threats considered at each boundary, the control and test for each, and what is left
+are in [threat-model.md](threat-model.md).
 
 ## 3. Where sensitive data exists in clear form
 

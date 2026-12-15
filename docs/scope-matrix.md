@@ -130,3 +130,4 @@ Targets and measured results are in
 | Unmasking only in the UI for entitled roles, every unmask audited | Built | `NEG-UNMASK-UNBLUR` (ADR-073) | Revealed value stays on screen until the next action (W101) |
 | The six negative-test families | Built | §2 | Cached results after revocation not exercised (W7); staff are not limited to assigned claims (W11); a wrong party link cannot be removed (W72); a role change during a copilot run (W89) |
 | Health-data hosting and long-term document retention | Designed only | [architecture.md](architecture.md) §4.4 | W127 |
+| Threat model: attacks considered, controls, tests, residual risk | Built (document) | [threat-model.md](threat-model.md) | Desk review by an AI agent; no specialist review or penetration test; live-model red-team pending (W156) |
