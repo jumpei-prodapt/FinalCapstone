@@ -1,0 +1,71 @@
+# Evidence pack index
+
+State on 2026-12-14 (main at f8a98b3). Every evidence item, where it is, and which part of
+the assignment it answers. Items marked **pending** do not exist yet; nothing is claimed
+for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/<id>`.
+
+## 1. Items
+
+| # | Item | Where | What it shows | Status |
+|---|---|---|---|---|
+| E1 | Test reports of the CI pipeline on main | Run [49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814) (main at f8a98b3) | check (SQLite) 1,442 passed; functional (PostgreSQL 16) 1,442 passed; security: bandit, pip-audit "No known vulnerabilities found", leakage and negative tests 140 passed (gitleaks scans pull requests only, W17); ai-quality: 30 tests passed, eval gate red (coverage 0.774) | Done |
+| E2 | Intentionally failed CI runs, one per gate, with the fix | [ci-failures.md](ci-failures.md) | Each gate's break fails that gate and `promote-staging` is skipped; after each revert the gate's tests pass, but ai-quality stays red, so no fix run was promoted; the evidence runs' logs were searched for canaries (none found) | Partial: a green, promoted run is pending (W106, W108). Promotion is a simulated step that uploads a release manifest, not a deployment |
+| E3 | AI quality: eval gate output | ai-quality job of E1; recorded replies [eval/recordings/replies.json](../eval/recordings/replies.json); cases [eval/cases.json](../eval/cases.json), [eval/hand_checked.json](../eval/hand_checked.json); thresholds [eval/thresholds.yaml](../eval/thresholds.yaml) | Extraction 0.987 (151/153), coverage 0.774 (24/31), citation 0.958 (23/24), rejections 0, leaks 0 of 1,015 | Done for the first recording (W92, W108) |
+| E4 | AI quality after the coverage fix | ai-quality job after PR #36 and the owner's re-recording; W108 | — | **Pending** |
+| E5 | Leakage tests (prompts and replies, embeddings and vectors, logs, traces, errors, images) | [tests/leakage/](../tests/leakage/), run in the security job of E1 | 0 canary hits at every sink | Done (canary-based, W21) |
+| E6 | Access-control negative tests | [tests/access_negative/](../tests/access_negative/), run in the security job of E1 | The six PDF families plus recommendation roles refused, audited, nothing exposed | Done |
+| E7a | Failure simulation: LLM outage | [failure-sims.md](failure-sims.md) §1, [failure-sims/llm.json](failure-sims/llm.json); `tests/integration/test_llm_outage_sim.py` | Model stages held, no payment, no rejection, no canary; a hang stopped the API for about 3 minutes (W113); recovery is manual | Done (merged in PR #34) |
+| E7b | Failure simulation: OCR outage | [failure-sims.md](failure-sims.md) §2, [failure-sims/ocr.json](failure-sims/ocr.json); `tests/integration/test_ocr_outage_sim.py` | Nothing lost; recovery by resending the file; an unread scan does not stop a fast track (W112) | Done (merged in PR #34) |
+| E7c | Intake burst on the synchronous design | [failure-sims.md](failure-sims.md) §3, [failure-sims/surge.json](failure-sims/surge.json); `tests/integration/test_surge_sim.py` | 200 claims, 0 lost, 0 duplicated; leak scan over 622 log records | Done (merged in PR #34) |
+| E7d | Intake queue backlog and catch-up time | — | Needs the job queue, which is not built (W33, W42) | **Not possible yet** |
+| E8 | Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users | Planned `evidence/load-test.md`, `make load` | — | **Pending** (not started). E7c is a partial burst only |
+| E9 | Bad-release incident and recovery drill, with postmortem | [drill.md](drill.md), [drill/drill-run.json](drill/drill-run.json); `scripts/drill`, ADR-116 | A catalogue release that wrongly excluded flood engine and battery damage under EP-1/EVB-1: detected by a consistency monitor 6 s after release, rolled back in 10 s (target 15 min), 7 affected claims identified from stored rows, reprocessed and verified (3 results corrected); no rejection, no payout moved, 0 canary hits. One operator, local database, stand-in model (W137) | Done (2026-12-15) |
+| E10 | Seeded vulnerability: finding, severity, root cause, fix, regression test, independent verification | Planned `evidence/seeded-vulnerability.md` | — | **Pending** (seed pack not received) |
+| E11 | Our own vulnerability and review remediation | Independent reviews' findings fixed with regression tests: [tests/integration/test_review_findings.py](../tests/integration/test_review_findings.py), [test_review2_findings.py](../tests/integration/test_review2_findings.py), [test_intake_review_fixes.py](../tests/integration/test_intake_review_fixes.py), [test_intake_second_review.py](../tests/integration/test_intake_second_review.py), [test_fraud_review_fixes.py](../tests/integration/test_fraud_review_fixes.py); W8, W13 | Defects found by independent reviews, each fixed with a regression test | Done (not the seeded vulnerability) |
+| E12 | Workbench walk of Q1–Q6 | [ui/README.md](ui/README.md) (masked screenshots), [docs/demo-script.md](../docs/demo-script.md) | Q3, Q5, Q6 passed; Q2 passed at reduced scale; Q1 and Q4 partial without the model key (W102) | Done |
+| E13 | Security audit events visible | [ui/q5-audit-trail.jpg](ui/q5-audit-trail.jpg), [ui/trace-security-events.jpg](ui/trace-security-events.jpg); `GET /claims/{id}/audit` (ADR-098), `GET /audit/security-events` (ADR-115) | Refusals, routing, execution refusal per claim; refusals and payout decisions across claims | Done |
+| E14 | Trace view | [ui/trace-claim-timeline.jpg](ui/trace-claim-timeline.jpg); `GET /claims/{id}/trace` (ADR-115) | CL-30418 from intake to an executed payout; model stages held, as no key was set | Done (W91) |
+| E15 | Recogniser and gateway measurements | `uv run python -m tests.integration.recogniser_measure`; `uv run python -m tests.integration.gateway_measure` (add `--name-check` for the name word list); results as recorded on their dates in W21, W37, W39, W96 | Leak and hold rates on our own templates (upper bound). Re-running on today's code gives different over-masking and hold counts (the W96 fix changed the recognisers); the W rows state the run each number came from | Done |
+| E16 | Plate redaction under lighting and transforms | `uv run python -m scripts.eval_plate_lighting`; W55, W62 | 0 sharp plates in 348 synthetic variants | Done |
+| E17 | Business case (cost, capacity, ROI) and measured metrics | [docs/business-case.md](../docs/business-case.md), [metrics.md](metrics.md) | AI and fraud metrics as measured | Done |
+| E18 | Fraud measure | `tests/integration/test_fraud_measure.py`; results in [metrics.md](metrics.md) | Precision and recall 1.000 per scenario on 9 synthetic claims: an upper bound (W118) | Done |
+
+Key decisions to read first (context, options, decision and trade-offs in each):
+[ADR-002](../docs/adr/ADR-002-deterministic-tokens.md) tokens and vault,
+[ADR-003](../docs/adr/ADR-003-llm-gateway-boundary.md) LLM gateway,
+[ADR-008](../docs/adr/ADR-008-no-claim-rejection.md) no claim rejection,
+[ADR-009](../docs/adr/ADR-009-approval-binding.md) approval binding,
+[ADR-010](../docs/adr/ADR-010-llm-gpt-6-luna.md) model choice,
+[ADR-015](../docs/adr/ADR-015-audit-hash-chain.md) audit hash chain,
+[ADR-019](../docs/adr/ADR-019-production-platform-azure.md) hosting,
+[ADR-047](../docs/adr/ADR-047-image-redaction.md) image redaction,
+[ADR-060](../docs/adr/ADR-060-recommendation-rules.md) recommendation rules,
+[ADR-090](../docs/adr/ADR-090-eval-gate-model-outputs.md) evaluation by recorded replies.
+
+## 2. Map to the assignment's evidence-pack list
+
+| PDF item | Evidence |
+|---|---|
+| Test reports | E1, E3, E5, E6, E18 |
+| CI/CD pipeline runs, including the blocked runs | E1, E2 |
+| Vulnerability remediation write-up | E10 (**pending**), E11 |
+| Negative test results | E6 |
+| Load test results | E8 (**pending**); partial burst in E7c |
+| Failure test results | E7a, E7b, E7c; E7d not possible without a queue |
+| Recovery drill record | E9 |
+
+The other documents the assignment asks for: [architecture](../docs/architecture.md),
+[ADRs](../docs/adr/README.md), [scope matrix](../docs/scope-matrix.md),
+[release notes](../docs/release-notes.md), [risk register](../docs/risk-register.md),
+[exceptions and limitations](../docs/exceptions-and-limitations.md), [README](../README.md).
+
+## 3. Map to the rubric
+
+| Criterion | Evidence |
+|---|---|
+| 1. Architecture and design | [architecture.md](../docs/architecture.md), [ADRs](../docs/adr/README.md), capacity arithmetic and NFR design (architecture §4.1 and §4.2, inputs marked as assumed or measured) |
+| 2. Working implementation | E1, E12, [README](../README.md), [demo-script.md](../docs/demo-script.md) |
+| 3. Security, privacy and access control | E5, E6, E11, E13; E10 **pending**; approval and audit tests in E1 |
+| 4. AI quality and evaluation | E3; E4 **pending**; [scope-matrix.md](../docs/scope-matrix.md) §5 for what the evaluation does not cover |
+| 5. Production readiness | E2, E7a–E7c; E8, E9, E14 **pending**; [release-notes.md](../docs/release-notes.md), [risk-register.md](../docs/risk-register.md), [exceptions-and-limitations.md](../docs/exceptions-and-limitations.md) |
+| 6. Presentation and communication | Slides are submitted separately; [demo-script.md](../docs/demo-script.md) |
