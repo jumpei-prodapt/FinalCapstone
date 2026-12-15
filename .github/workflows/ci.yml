@@ -3,33 +3,21 @@
 # Every job has timeout-minutes (W97, ADR-100): about 3x the longest run measured on
 # 2026-12-13/14, so a hang fails the job instead of holding the runner for 6 hours.
 #
-# Where jobs run (ADR-122): on the owner's self-hosted runner, an isolated Linux VM on their
-# Mac with the label capstone-ci (docs/ci-self-hosted-runner.md). Fallback to GitHub's
-# ubuntu-latest when that runner is offline: the pull request label ci-github-hosted (read at
-# the next push or reopen), or workflow_dispatch with runner=github-hosted. Hosted runs use
-# the account's Actions minutes.
+# Jobs run on GitHub-hosted ubuntu-latest (ADR-125, which supersedes the self-hosted runner
+# of ADR-122). The repository is public, so standard hosted runners use no Actions minutes.
 name: ci
 
 on:
-  # A push to main runs protected-paths only: main changes through merge commits of pull
-  # requests that already passed every gate, and this check is the backstop for a commit
-  # that reaches main some other way (W16). The heavy jobs skip on push.
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      runner:
-        description: Where the jobs run
-        type: choice
-        options: [self-hosted, github-hosted]
-        default: self-hosted
 
 permissions:
   contents: read
 
 # A newer push to the same pull request cancels the older run. Runs on main are never
-# cancelled, so each pushed range gets its protected-paths check.
+# cancelled, so each merge gets its full run.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
@@ -37,7 +25,7 @@ concurrency:
 jobs:
   protected-paths:
     timeout-minutes: 5
-    runs-on: ${{ (inputs.runner == 'github-hosted' || contains(github.event.pull_request.labels.*.name, 'ci-github-hosted')) && 'ubuntu-latest' || fromJSON('["self-hosted","capstone-ci"]') }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +39,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
         run: |
-          # A manual run on a task branch (the hosted fallback) checks the whole branch.
+          # A manual run on a task branch checks the whole branch.
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$REF" != "refs/heads/main" ]; then
             BASE=$(git merge-base origin/main "$HEAD")
           fi
@@ -65,23 +53,24 @@ jobs:
   # The pull request verdict while the product is being built: the gates below stay red by
   # design until every required test exists (harness/required.yaml).
   check:
-    if: github.event_name != 'push'
     timeout-minutes: 15
-    runs-on: ${{ (inputs.runner == 'github-hosted' || contains(github.event.pull_request.labels.*.name, 'ci-github-hosted')) && 'ubuntu-latest' || fromJSON('["self-hosted","capstone-ci"]') }}
+    runs-on: ubuntu-latest
+    # Tesseract starts an OpenMP thread per CPU in every process; the tests run several OCR
+    # calls at once and timed out on hosted runners (run 49545925532, test_surge_sim.py).
+    # One thread per process took that test from 103 s to 6 s in a 4-CPU VM (2026-12-15, W158).
+    env:
+      OMP_THREAD_LIMIT: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      # The self-hosted VM has Tesseract preinstalled (same Ubuntu 24.04 package); hosted
-      # runners install it here.
       - name: Install Tesseract (OCR runs locally, ADR-004)
-        run: command -v tesseract >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr; }
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
       - run: uv sync --frozen
       - run: make check
 
   functional:
-    if: github.event_name != 'push'
     timeout-minutes: 20
-    runs-on: ${{ (inputs.runner == 'github-hosted' || contains(github.event.pull_request.labels.*.name, 'ci-github-hosted')) && 'ubuntu-latest' || fromJSON('["self-hosted","capstone-ci"]') }}
+    runs-on: ubuntu-latest
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -89,38 +78,41 @@ jobs:
           POSTGRES_USER: claims
           POSTGRES_PASSWORD: ci-throwaway-not-a-secret  # gitleaks:allow (ephemeral CI container)
           POSTGRES_DB: claims_test
-        # A free host port, so two runners on one machine never collide on 5432.
-        ports: ["5432"]
+        ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U claims" --health-interval 5s
           --health-timeout 5s --health-retries 10
+    # One OpenMP thread per Tesseract process, as in check.
+    env:
+      OMP_THREAD_LIMIT: "1"
+      TEST_DATABASE_URL: postgresql+psycopg://claims:ci-throwaway-not-a-secret@127.0.0.1:5432/claims_test  # gitleaks:allow
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - name: Install Tesseract (OCR runs locally, ADR-004)
-        run: command -v tesseract >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr; }
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
       - run: uv sync --frozen
       - run: make gate-functional
-        env:
-          TEST_DATABASE_URL: postgresql+psycopg://claims:ci-throwaway-not-a-secret@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/claims_test  # gitleaks:allow
 
   security:
-    if: github.event_name != 'push'
     timeout-minutes: 10
-    runs-on: ${{ (inputs.runner == 'github-hosted' || contains(github.event.pull_request.labels.*.name, 'ci-github-hosted')) && 'ubuntu-latest' || fromJSON('["self-hosted","capstone-ci"]') }}
+    runs-on: ubuntu-latest
     # The secrets scan lists a pull request's commits through the API; without this it gets
     # 403 and the leakage and access tests after it never run. Job permissions replace the
     # workflow's, so contents: read is repeated.
     permissions:
       contents: read
       pull-requests: read
+    # One OpenMP thread per Tesseract process, as in check.
+    env:
+      OMP_THREAD_LIMIT: "1"
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
       - name: Install Tesseract (OCR runs locally, ADR-004)
-        run: command -v tesseract >/dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr; }
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
       - run: uv sync --frozen
       - name: Secrets scan
         uses: gitleaks/gitleaks-action@v2
@@ -130,11 +122,10 @@ jobs:
         run: make security-core
 
   # The eval gate replays recorded model replies (ADR-090) and needs no API key in CI, so no
-  # key is passed: none can reach the self-hosted runner (ADR-122).
+  # key is passed (ADR-122, kept by ADR-125).
   ai-quality:
-    if: github.event_name != 'push'
     timeout-minutes: 15
-    runs-on: ${{ (inputs.runner == 'github-hosted' || contains(github.event.pull_request.labels.*.name, 'ci-github-hosted')) && 'ubuntu-latest' || fromJSON('["self-hosted","capstone-ci"]') }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -144,7 +135,7 @@ jobs:
   promote-staging:
     timeout-minutes: 5
     needs: [protected-paths, check, functional, security, ai-quality]
-    runs-on: ${{ (inputs.runner == 'github-hosted' || contains(github.event.pull_request.labels.*.name, 'ci-github-hosted')) && 'ubuntu-latest' || fromJSON('["self-hosted","capstone-ci"]') }}
+    runs-on: ubuntu-latest
     steps:
       - name: Record the promoted release (simulated staging deploy)
         run: |
