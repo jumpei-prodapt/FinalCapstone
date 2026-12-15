@@ -3,8 +3,8 @@ id: ADR-116
 title: The bad-release drill breaks the flood catalogue's EX-2 condition, runs on a local database with a stand-in model, detects by a consistency monitor and finds affected claims from stored statements and the deploy window
 importance: high
 criteria: [presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-15
 sources:
   - "The assignment PDF (kept locally): must demonstrate one bad-release incident and recovery drill with reprocessing and verification; NFR rollback within 15 minutes, every affected claim identified and reprocessed; evidence pack: the drill record"
@@ -15,6 +15,7 @@ sources:
   - app/wordings.py (wordings are immutable rows chosen by the schedule record, so a wording release cannot be rolled back in place)
 revisit_when: The catalogue gets a version stamped on each assessment; the eval gate is green and enforced before deploy; the owner re-records the eval with the real model
 reviewed: false
+approved_in: "Owner in chat in the release-drill session on 2026-12-15, answering 「ADR-116 を承認」 to the question 「ADR-116 を承認しますか？」"
 ---
 ## Context
 
