@@ -1,16 +1,16 @@
 ---
-id: ADR-117
+id: ADR-118
 title: Measure the damage stage on Roboflow's labelled photos, sending plate-less photos for the evaluation only
 importance: high
 criteria: [red_line_control, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-15
 sources:
   - https://universe.roboflow.com/ai-proyect/car-damages-kaggle (CC BY 4.0, checked 2026-12-15)
   - "command: uv run python -m scripts.eval_damage_public --fake --accept-no-plate (prints the strict hold counts; no key, no network)"
 revisit_when: The redactor stops holding photos without a plate, or a labelled set with plates visible is available
-reviewed: false
+approved_in: owner in the damage-public-eval session chat, 2026-12-15 ("B（--accept-no-plate、種類の対応表を含む）を承認する")
 ---
 
 ## Context
@@ -45,7 +45,7 @@ Part and severity are not labelled, so they are not scored.
 
 ## Decision
 
-Proposed: option 2 with the mapping above. Awaiting the owner.
+Option 2 with the mapping above, approved by the owner on 2026-12-15. A strict run alone would send 2 of 157 photos and measure nothing about damage quality. Running both keeps the app's real hold rate measured, and it lets the model's damage types be scored on public CC BY photos that hold no claimant data.
 
 ## Consequences
 

@@ -99,5 +99,5 @@ The table below is generated (`make adr-index`).
 | [ADR-114](ADR-114-reserve-rule-per-wording.md) | The reserve has a rule for nine of the ten wordings (two-wheeler deductible INR 500, no zero depreciation on PC-FT) and none for the total-loss-only PC-TL | high | human | accepted |
 | [ADR-115](ADR-115-trace-store-and-log-view.md) | Spans are kept in two database tables joined by claim id, and the roles that read a claim's audit trail read its trace and a cross-claim list of security events | high | human | accepted |
 | [ADR-116](ADR-116-bad-release-drill.md) | The bad-release drill breaks the flood catalogue's EX-2 condition, runs on a local database with a stand-in model, detects by a consistency monitor and finds affected claims from stored statements and the deploy window | high | human | accepted |
-| [ADR-117](ADR-117-damage-public-eval.md) | Measure the damage stage on Roboflow's labelled photos, sending plate-less photos for the evaluation only | high | ai (not yet reviewed) | proposed |
+| [ADR-118](ADR-118-damage-public-eval.md) | Measure the damage stage on Roboflow's labelled photos, sending plate-less photos for the evaluation only | high | human | accepted |
 <!-- adr-index:end -->
