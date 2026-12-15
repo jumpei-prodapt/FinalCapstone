@@ -4,7 +4,7 @@ title: CI runs on a self-hosted runner in an isolated Lima VM on the owner's Mac
 importance: high
 criteria: [spec_change]
 decided_by: human
-status: accepted
+status: superseded
 date: 2026-12-15
 sources:
   - "command: gh run list -R jumpei-prodapt/FinalCapstone -L 15 (every job since 07:30 UTC on 2026-12-15 fails within 2 seconds: the account's Actions minutes are spent and the spending limit blocks the jobs)"
@@ -21,6 +21,7 @@ sources:
   - "command: gh api 'repos/gitleaks/gitleaks-action/contents/src/gitleaks.js?ref=v2' (downloads gitleaks for process.platform and process.arch, so linux arm64 is supported)"
 revisit_when: The billing issue is fixed or the monthly minutes reset and hosted runs are affordable again; GitHub starts charging for self-hosted minutes; anyone but the owner can open pull requests, or the repository becomes public; after the evaluation
 approved_in: "Owner in chat in the self-hosted-ci session on 2026-12-15, answering 「承認、VM構築も任せる」 to the question 「ADR-122（Lima VM 上のセルフホストランナー）を承認しますか？」"
+superseded_by: ADR-125
 ---
 
 ## Context
