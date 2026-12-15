@@ -12,7 +12,7 @@ from app import audit, idempotency
 from app.db import Database
 from app.domain import PAYEE_OPEN_STATUSES, ClaimStatus, PayeeStatus, PayeeVerification
 from app.errors import Conflict, NotFound
-from app.models import Claim, Payee, User, paise_to_rupees, rupees_to_paise
+from app.models import Claim, Payee, PolicySchedule, User, paise_to_rupees, rupees_to_paise
 from app.observability import log_event
 from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
@@ -258,6 +258,23 @@ def known_values(session: Session, tokenizer: Tokenizer, claim_id: str) -> dict[
     return {tokenizer.reveal(session, token): token for token in dict.fromkeys(tokens)}
 
 
+def policy_age_days(session: Session, claim: Claim) -> int | None:
+    """Days from the start of the policy period that holds the incident date to the
+    incident; None when no schedule of the claim's policy covers that date. Information for
+    the adjuster only: no rule reads it (ADR-123 option 4)."""
+    period_from = session.scalars(
+        select(PolicySchedule.period_from)
+        .where(
+            PolicySchedule.policy_number == claim.policy_number,
+            PolicySchedule.period_from <= claim.incident_date,
+            PolicySchedule.period_to >= claim.incident_date,
+        )
+        .order_by(PolicySchedule.period_from.desc())
+        .limit(1)
+    ).first()
+    return None if period_from is None else (claim.incident_date - period_from).days
+
+
 def view(db: Database, claim_id: str) -> ClaimOut:
     with db.session() as session:
         claim = get_claim(session, claim_id)
@@ -291,4 +308,6 @@ def view(db: Database, claim_id: str) -> ClaimOut:
                 holder_token=payee.holder_token,
                 verification=payee.verification,
             ),
+            days_to_report=(claim.reported_date - claim.incident_date).days,
+            policy_age_days=policy_age_days(session, claim),
         )

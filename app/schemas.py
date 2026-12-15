@@ -286,6 +286,11 @@ class ClaimOut(BaseModel):
     reserve: str | None
     claimant: ClaimantOut
     payee: PayeeOut
+    # Shown to the adjuster, never a fraud signal (ADR-123 option 4): days from the incident
+    # to the report, and from the start of the policy period that holds the incident date
+    # to the incident (None when no such schedule is loaded).
+    days_to_report: int
+    policy_age_days: int | None
 
 
 class ApprovalOut(BaseModel):
