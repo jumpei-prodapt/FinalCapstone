@@ -609,7 +609,7 @@ def _install_error_handling(app: FastAPI) -> None:
                 log_event(
                     "unhandled_error",
                     error_type=type(exc).__name__,
-                    method=request.method,
+                    method=method,
                     route=_route_template(request),
                 )
                 span.fail(type(exc).__name__)
@@ -619,7 +619,7 @@ def _install_error_handling(app: FastAPI) -> None:
         # The access log: the route template (/claims/{claim_id}), never the raw path.
         log_event(
             "http.request",
-            method=request.method,
+            method=method,
             route=_route_template(request),
             status_code=response.status_code,
         )
