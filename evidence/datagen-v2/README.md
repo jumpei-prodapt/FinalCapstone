@@ -53,7 +53,7 @@ generated `claims.jsonl` finds 200,653, so the scan sees what it looks for.
 | Garage inflation | 130 | 130 | the 60 honest estimates at the same garages: 0 |
 | Payee change | 110 | 110 | |
 | Chennai flood surge (2,600 claims) | 140 | 140 (photo reuse 70, inflation 45, payee change 25) | no other flood claim alerted; the 30 claims sharing 6 bank accounts: 0 (no rule) |
-| Staged accident | 120 | **0** | no rule on reporting delay, shared phones or young policies (ADR-123 proposed) |
+| Staged accident | 120 | **0** | no rule on reporting delay, shared phones or young policies (ADR-123: the delay is shown, no signal) |
 
 Recall on the injected scenarios is by construction: the generator wrote what the rules
 look for. It shows the rules and the workflow at volume, not detection power.
@@ -83,6 +83,6 @@ vehicles at 39% and Sport at 25% (ratio 1.6). Groups are US categories (W159).
 ## 3. Not done
 
 - The model stages on the volume set (needs the owner's key; W162).
-- A rule for shared accounts or phones, and the staged-accident signal (ADR-123 waits for the owner).
+- A rule for shared accounts or phones, and a staged-accident signal: ADR-123 chose to show the days to report and the policy age on the claim (`tests/integration/test_claim_timing.py`) and raise no signal, so the 120 staged claims still raise no alert.
 - Seeding the demo from the v2 set: the demo and tests still use the committed v1 set (W103).
 - PostgreSQL: the run used SQLite.

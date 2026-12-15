@@ -1,6 +1,6 @@
 ---
 id: ADR-123
-title: Late reporting as a fraud signal only together with a young policy (late over 14 days and policy under 31 days old), not on its own
+title: Late reporting is shown to the adjuster (days to report, policy age) and raises no fraud signal
 importance: high
 criteria: [spec_change, presented_claim]
 decided_by: human
@@ -11,6 +11,7 @@ sources:
   - "command: grep -n fraud_signal_open app/recommendation.py (an open signal makes the recommendation refer_to_investigation)"
   - "command: grep -n LATE_REPORTING app/domain.py (the reason code exists for cases opened by hand; no rule raises it)"
   - docs/exceptions-and-limitations.md section 4 (the staged-accident scenario raises no alert without such a rule)
+  - "command: uv run pytest -q tests/integration/test_claim_timing.py (the two fields, and no signal for a late report on a young policy)"
 revisit_when: Real claims with investigation outcomes and exact report dates are available, or the owner wants staged-accident alerts in the demo
 ---
 
@@ -41,32 +42,39 @@ month and weekday, so it is exact only to about a week (W160).
 2. **Late over N days on its own.** Simple and explainable, but on the public labels it is
    barely better than chance (lift 1.13 at 14 days) and would refer 29% of all claims to
    investigation: an alert load no team could work, worse than the naive fault baseline.
-3. **Late over 14 days and a policy under 31 days old** (proposed). The classic staged
+3. **Late over 14 days and a policy under 31 days old.** The classic staged
    pattern: a new policy, then a late report. It alerts on 0.4% of claims at 14.3% precision
    (lift 2.4) and catches the 120 staged claims, which were built with exactly these traits,
    so that recall is by construction. The evidence is thin: 9 true alerts out of 63 (a 95%
    interval of roughly 8% to 25% precision).
-4. **Show the delay, raise nothing.** The workbench shows days to report and policy age;
-   no signal, no change to recommendations (a low-importance change). Staged rings still
-   raise no alert.
+4. **Show the delay, raise nothing** (chosen). The workbench shows days to report and
+   policy age; no signal, no change to recommendations. Staged rings still raise no alert.
 
 ## Decision
 
-Proposed, waiting for the owner: option 3, as a fourth rule beside the three of ADR-049,
-with the two thresholds as constants in `app/fraud/rules.py`, raising `late_reporting`
-with no linked claims. Option 2 is rejected on the measured lift. If the owner finds 9 true
-alerts too little evidence, option 4 is the fallback.
+Option 4. `GET /claims/{id}` gives staff two fields, `days_to_report` (reported date minus
+incident date) and `policy_age_days` (incident date minus the start of the loaded schedule
+period that holds it; `null` without one), and the claim screen shows them as context with
+the existing CN-1 note (notice over 7 days means standard review). No rule reads them; the
+party view does not carry them.
 
-Nothing is built until the owner approves; the measure in `scripts/datagen/v2/measure.py`
-computes the candidate from the dates only and is not an application rule.
+Option 3 was the first recommendation: it is the only candidate with a useful lift, but on
+9 true alerts out of 63 the evidence is too thin to send claims to investigation on it.
+Option 2 is rejected on the measured lift.
+
+The owner chose option 4 ("案 4 で承認", 2026-12-15) in the PM session's chat, relayed to
+this session. Under AGENTS.md the decision stays `proposed` until the owner confirms it in
+this session's chat; option 4 is built meanwhile because it changes no recommendation.
 
 ## Consequences
 
-- Recommendations change for about 0.4% of claims (more in a portfolio with many new
-  policies). Every such claim goes to a person; the system still rejects nothing.
-- The rule needs the policy start date at check time: the schedule's `period_from`, which
-  only claims with a loaded schedule have. Claims without one get no judgement, like
-  unpriced estimates today.
-- The thresholds are a spec change: tests in `tests/acceptance/` would pin them.
+- No recommendation changes: the late notice of CN-1 (ADR-060) stays the only effect of a
+  late report, and `tests/integration/test_claim_timing.py` pins that a report 19 days late
+  on a 6-day-old policy raises no fraud signal.
+- The 120 staged-accident claims of the v2 set still raise no alert (W161); the scenario
+  table in docs/exceptions-and-limitations.md section 4 keeps it as not met.
+- The policy age needs a loaded schedule; claims without one show "schedule not loaded".
+- The measure in `scripts/datagen/v2/measure.py` keeps the option 3 candidate as a
+  measurement only, so the owner can revisit it with more data.
 - Left open: other staged-ring traits (one phone or account across claims, W49, W161) are
   stronger in principle and need a cross-claim rule of their own.

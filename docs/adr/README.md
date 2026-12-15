@@ -102,6 +102,6 @@ The table below is generated (`make adr-index`).
 | [ADR-117](ADR-117-copilot-unknown-tool-audit.md) | A copilot request for a tool it does not have is a refused copilot.tool audit row with reason unknown_tool and no tool name, one per call up to the run's tool-call limit | low | ai (not yet reviewed) | accepted |
 | [ADR-118](ADR-118-damage-public-eval.md) | Measure the damage stage on Roboflow's labelled photos, sending plate-less photos for the evaluation only | high | human | accepted |
 | [ADR-122](ADR-122-self-hosted-ci-runner.md) | CI runs on a self-hosted runner in an isolated Lima VM on the owner's Mac, a push to main runs only protected-paths, and GitHub-hosted runners stay as a fallback | high | human | accepted |
-| [ADR-123](ADR-123-late-reporting-signal.md) | Late reporting as a fraud signal only together with a young policy (late over 14 days and policy under 31 days old), not on its own | high | human | proposed |
+| [ADR-123](ADR-123-late-reporting-signal.md) | Late reporting is shown to the adjuster (days to report, policy age) and raises no fraud signal | high | human | proposed |
 | [ADR-124](ADR-124-datagen-v2-public-mapping.md) | Generator v2: one claim on its own policy per Kaggle row, the Mendeley rows as the 1,000 detailed policies, scenarios drawn without the public label, templates instead of an LLM | high | human | proposed |
 <!-- adr-index:end -->
