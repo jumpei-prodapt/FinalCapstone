@@ -1,5 +1,7 @@
 # Synthetic data generator (v1)
 
+The volume set built from the public CSVs is generator v2: [v2/README.md](v2/README.md).
+
 Needs the Roboflow dataset (see the top-level README). Everything is synthetic except the photos.
 
 ```bash

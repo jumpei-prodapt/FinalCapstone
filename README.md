@@ -97,12 +97,20 @@ its `ATTRIBUTION.md`).
    `--photos-source DIR` points at the Roboflow folder when it is not under `data/`. Every
    file's SHA-256 is in the output's `manifest.json`.
 3. Re-seed the demo from the committed fixtures with `uv run python -m scripts.demo.seed`.
+4. The volume set (generator v2, [scripts/datagen/v2](scripts/datagen/v2/README.md)) needs all
+   three datasets: `uv run python -m scripts.datagen.v2` writes `data/synthetic_v2/` (about
+   35 s, 200 MB, seed 20261215), `uv run python -m scripts.datagen.v2.load` runs it through the
+   API offline into `data/volume_v2/` (fake model, about 17 minutes) and
+   `uv run python -m scripts.datagen.v2.measure` writes the fraud and fairness numbers to
+   `evidence/datagen-v2/`.
 
 The committed set is small (ten claims from generator v1 plus 18 claims on the new wordings,
-W103): it is the set the tests, the eval gate and the demo use, not the PDF's volume of about
-100,000 records (for example 2,000 emails: W121). The generator reads only the Roboflow photos;
-the two CSVs are not used yet (W142). The comparison row by row is in
-[docs/exceptions-and-limitations.md](docs/exceptions-and-limitations.md) §4.
+W103): it is the set the tests, the eval gate and the demo use. The volume set of generator v2
+maps the 15,420 Kaggle claims and the 1,000 Mendeley policies to Indian claims with synthetic
+identities and adds the 2,600-claim Chennai flood, 1,500 photos, 1,000 documents, 2,000 emails
+and five labelled scenarios (W142, W159-W162); only its manifest, metrics and a 12-claim
+canary sample are committed ([evidence/datagen-v2/](evidence/datagen-v2/README.md)). The
+comparison row by row is in [docs/exceptions-and-limitations.md](docs/exceptions-and-limitations.md) §4.
 
 ### Schema extensions
 
