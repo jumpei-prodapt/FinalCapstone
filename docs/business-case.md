@@ -336,7 +336,10 @@ required RPM = peak claims per minute × model calls per claim
   Launch 10,000 RPM and 10,000,000 TPM; Grow 30,000 RPM and 180,000,000 TPM.
 - At 100 claims a minute, TPM binds on Luna when a claim uses more than **20,000 tokens
   (Build), 100,000 (Launch) or 1,800,000 (Grow)** [calculated: TPM ÷ 100].
-- Measured: **13,491 tokens and 9.49 calls a claim** (section 4.2), so at 100 claims a
+- Measured: **13,491 tokens and 9.49 calls a claim** in the load test (section 4.2; that
+  figure was measured on the fixture photos; with the damage tokens measured on public
+  photos a claim uses about 13,776 tokens and costs ₹0.1978,
+  [evidence/damage-public.md](../evidence/damage-public.md)), so at 100 claims a
   minute and ε_retry = 0: **949 requests and 1,349,107 tokens a minute** [calculated].
   Against the published tiers above that is 19% of the Build RPM limit and 67% of its TPM
   limit, and 13% of Launch TPM. The 13,491 is below the 20,000 tokens a claim at which Build

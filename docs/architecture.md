@@ -191,7 +191,9 @@ are arithmetic on stated assumptions.
   share these limits is open in ADR-010; gpt-6-luna accepted the blurred photos in the real
   load test (1,003 damage calls). Token
   use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
-  test measured 13,491 tokens and 9.49 calls a claim (₹0.1846), under a third of ADR-010's
+  test measured 13,491 tokens and 9.49 calls a claim (₹0.1846, on the fixture photos; with the
+  damage tokens measured on public photos the cost is ₹0.1978 a claim,
+  [evidence/damage-public.md](../evidence/damage-public.md)), under a third of ADR-010's
   assumed 45,600 tokens, and 949 requests and about 1.35 million tokens a minute at 100
   claims a minute [measured, calculated]. The account's limits, read on 2026-12-15, are
   30,000 requests and 180 million tokens a minute (shared with other users of the key,
