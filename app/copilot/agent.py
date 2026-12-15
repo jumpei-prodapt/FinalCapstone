@@ -6,7 +6,8 @@ One question, one run, no history kept between questions:
 2. The model (purpose `copilot`) answers each turn with JSON: tool calls, or the answer
    with citations. At most MAX_TURNS turns; then the answer is held.
 3. Each tool call is checked by the system, not the model: a name outside the six is not
-   run and is reported as `unknown`; the user is read again (a revoked user gets
+   run, is reported as `unknown` and is audited as a refused `copilot.tool` (reason
+   `unknown_tool`, no tool name; W143); the user is read again (a revoked user gets
    `forbidden`, audited as `access.denied` reason `revoked`, and the run stops); the
    arguments must fit the tool's schema; the tool runs as that user with the route's
    role check. Results go back as third_party_data blocks, so a document cannot speak as
@@ -66,6 +67,7 @@ MAX_TOOL_CALLS = 20  # per run; calls beyond it are refused without running
 MAX_ANSWER_CHARS = 20_000
 MAX_CITATIONS = 50
 UNKNOWN_TOOL = "unknown"
+UNKNOWN_TOOL_REASON = "unknown_tool"  # reason code of the refused `copilot.tool` audit row
 COPILOT_ROLES = STAFF_ROLES
 STEP_LIMIT = "copilot_step_limit"
 ACCESS_REVOKED = "access_revoked"
@@ -245,6 +247,8 @@ def _call_tool(
         span.set(outcome=outcome, reason=reason or "")
     run.calls.append(ToolCallOut(tool=reported, outcome=outcome))
     log_event("copilot.tool", claim_id=ctx.claim_id, actor=user.username, outcome=outcome)
+    if outcome == "unknown_tool" and index <= MAX_TOOL_CALLS:
+        _record_unknown_tool(ctx, user)
     body: dict[str, Any] = {"tool": reported, "outcome": outcome}
     if reason is not None:
         body["reason"] = reason  # an allow-listed code (REFUSAL_REASONS)
@@ -252,6 +256,29 @@ def _call_tool(
         body["result"] = data
     return ThirdPartyText(
         f"tool result {index} {reported}", json.dumps(body, ensure_ascii=False, indent=1)
+    )
+
+
+def _record_unknown_tool(ctx: ToolContext, user: User) -> None:
+    """A tool the copilot does not have (an injected `approve_payment`, say) is a refused
+    attempt: a `copilot.tool` row, outcome denied, reason `unknown_tool`, on the claim, so
+    it shows in the claim's audit trail and the security events (W143). The row holds no
+    tool name: the model's text never reaches the audit. A tool of the six that the role
+    may not use is already audited by its route (ToolForbidden). At most MAX_TOOL_CALLS
+    rows per run; the run itself goes on as before."""
+    audit.record_denial(
+        ctx.db,
+        actor=user.username,
+        action="copilot.tool",
+        reason=UNKNOWN_TOOL_REASON,
+        claim_id=ctx.claim_id,
+    )
+    log_event(
+        "access.denied",
+        claim_id=ctx.claim_id,
+        actor=user.username,
+        reason=UNKNOWN_TOOL_REASON,
+        stage="copilot.tool",
     )
 
 
