@@ -62,7 +62,7 @@ Plan: 1,000 claims in 600 s, each with an email, a photo, a two-page scan and an
 |---|---|
 | Claims planned / arrived | 1,000 / 1,000 |
 | Accepted by intake (within the window) | 1,000 (891) |
-| Fully processed (within the window) | 1,000 (801) |
+| All stages handled, a held stage included (within the window) | 1,000 (801); 998 with every stage done, the extraction of 2 held by the gateway and sent to a person (W140) |
 | Processed claims a minute | 83.4 |
 | Requests a second | 16.6 |
 | Backlog catch-up after the window, s | 119.8 |
