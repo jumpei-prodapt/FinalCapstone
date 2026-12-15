@@ -43,6 +43,18 @@ while [ "$i" -le "$RUNNERS" ]; do
 done
 /home/runner/runner-1/bin/installdependencies.sh
 
+# Tesseract is built with OpenMP and starts a thread per CPU in every process. The tests run
+# several OCR calls at once and the VM runs two jobs at once, so the threads swamp the CPUs:
+# tests/integration/test_surge_sim.py took 103 s alone in this VM and 6 s with one thread
+# (measured 2026-12-15), against a 120 s test timeout. Every service in the VM, the runners
+# included, gets one OpenMP thread per process (W158).
+install -d /etc/systemd/system.conf.d
+printf '[Manager]\nDefaultEnvironment=OMP_THREAD_LIMIT=1\n' > /etc/systemd/system.conf.d/ci-openmp.conf
+systemctl daemon-reexec
+for unit in $(systemctl list-units --plain --no-legend 'actions.runner.*' | awk '{print $1}'); do
+  systemctl restart "$unit"
+done
+
 # Jobs must not reach the Mac: reject new connections from the VM and from its containers to
 # the host address Lima gives the guest. Lima's DNS answers on the same address (port 53,
 # served by Lima's network process, not by the Mac), so DNS is let through first.
