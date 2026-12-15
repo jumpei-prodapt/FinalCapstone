@@ -84,17 +84,28 @@ Expect `online` and `false` for both.
 
 ## 6. Re-run the open pull requests
 
-A pull request run uses the workflow file of its test merge commit. **Re-run jobs** reuses
-the old commit, so it would still ask for `ubuntu-latest` and stay blocked. After the pull
-request that brings this change is merged, give each open pull request a new run that
-includes it, by closing and reopening it:
+A pull request opened before the self-hosted workflow reached main keeps asking for
+`ubuntu-latest` (and stays blocked) until **its branch contains main**. Bring main into each
+such branch: press **Update branch** on the pull request, or
 
 ```bash
-for pr in 50 52 53 54; do gh pr close "$pr" -R jumpei-prodapt/FinalCapstone && gh pr reopen "$pr" -R jumpei-prodapt/FinalCapstone; done
+git switch <branch> && git fetch origin && git merge origin/main && git push
 ```
 
-(Or press **Update branch** on each pull request.) The jobs then show the runner name
-`capstone-ci-1` or `capstone-ci-2` in their log header.
+The push starts a run with the new workflow; its jobs show the runner name `capstone-ci-1` or
+`capstone-ci-2` in their log header.
+
+What does not work:
+
+- **Re-run jobs** re-runs the old commit with the old workflow.
+- **Closing and reopening** did not switch the runner. On 2026-12-15, two minutes after the
+  merge, pull requests #50 and #52 were closed and reopened. The new runs (49534025362,
+  49534038655) carried the new base commit in their event but still requested
+  `ubuntu-latest`, which only the old workflow does. Inferred: the run read the workflow
+  from the test merge commit computed before main changed, and GitHub rebuilt that commit
+  only during the reopen. Merging main into the branch does not depend on that timing.
+- A pull request with a **merge conflict** gets no `pull_request` run at all (#53 on
+  2026-12-15): resolve the conflict in the merge above first.
 
 ## 7. Day to day
 
@@ -110,8 +121,8 @@ for pr in 50 52 53 54; do gh pr close "$pr" -R jumpei-prodapt/FinalCapstone && g
 
 When the Mac cannot run CI, either:
 
-- add the label `ci-github-hosted` to the pull request, then push to it or close and
-  reopen it (the label is read when the run starts); remove the label to go back, or
+- add the label `ci-github-hosted` to the pull request, then push to it (the label is read
+  when the run starts); remove the label to go back, or
 - **Actions → ci → Run workflow**, pick the branch and `runner: github-hosted`.
 
 Hosted runs use the account's Actions minutes, so they run only after the billing issue is
