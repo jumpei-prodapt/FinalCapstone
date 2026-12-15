@@ -1,4 +1,4 @@
-# Damage stage on public labelled photos (W57, W95, W142; ADR-117)
+# Damage stage on public labelled photos (W57, W95, W142; ADR-118)
 
 **Status: real results pending the owner's run.** This page will be updated with the
 measured numbers once `evidence/damage-public/results.json` and `summary.json` are
@@ -16,7 +16,7 @@ committed. Until then, no model-quality number appears here.
   stage's vocabulary. The script has no prompt of its own and calls OpenAI only through the gateway.
 - **Strict outcome:** for every photo, whether the app as it is would send it or hold it,
   and why.
-- **Evaluated outcome (`--accept-no-plate`, ADR-117):** a photo held only because no plate
+- **Evaluated outcome (`--accept-no-plate`, ADR-118):** a photo held only because no plate
   was found is still sent, for this evaluation only. Everything else in `redact` stays the
   same, and an uncertain or failed detection stays held.
 - **Ground truth:** the set of damage types in an image's COCO annotations.

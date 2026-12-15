@@ -1,4 +1,4 @@
-"""Damage stage measured on public labelled photos (W57, W95, W142; ADR-117).
+"""Damage stage measured on public labelled photos (W57, W95, W142; ADR-118).
 
     uv run --env-file .env python -m scripts.eval_damage_public            # real model
     uv run python -m scripts.eval_damage_public --fake                      # no key, no network
@@ -15,7 +15,7 @@ OpenAI call.
 
 The redactor holds a photo in which it finds no plate (`image_plate_not_found`). The
 dataset's photos are damage close-ups and most show no plate, so a strict run would send
-almost none. With `--accept-no-plate` (ADR-117) a photo whose only problem is that no
+almost none. With `--accept-no-plate` (ADR-118) a photo whose only problem is that no
 plate was found is still sent, for this evaluation only: the plate detector's answer
 "ok, no boxes" is replaced by one 1-pixel box in the corner, so `redact` runs every other
 step unchanged (faces and any plate found blurred, Exif removed). Each image records its
@@ -62,7 +62,7 @@ DEFAULT_OUT = ROOT / "evidence" / "damage-public"
 SPLITS = ("test", "valid")
 ANNOTATIONS = "_annotations.coco.json"
 
-# Dataset class -> the stage's damage type (ADR-117).
+# Dataset class -> the stage's damage type (ADR-118).
 TYPE_MAP: dict[str, str] = {
     "Scratch": "scratch",
     "Dent": "dent",
@@ -170,7 +170,7 @@ def load(dataset: Path, splits: Iterable[str] = SPLITS) -> tuple[list[Item], int
 
 class _AcceptNoPlate:
     """The plate detector, except that "ok, no plate" becomes one 1-pixel box in the
-    corner, so `redact` carries on (ADR-117, evaluation only). Every other answer
+    corner, so `redact` carries on (ADR-118, evaluation only). Every other answer
     (boxes found, uncertain, failure) is passed on as it is."""
 
     def __init__(self, inner: Detector) -> None:
@@ -435,7 +435,7 @@ def write(out: Path, run: Run, summary_doc: dict[str, Any]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--fake", action="store_true", help="the tests' stand-in model")
-    parser.add_argument("--accept-no-plate", action="store_true", help="ADR-117, see above")
+    parser.add_argument("--accept-no-plate", action="store_true", help="ADR-118, see above")
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--limit", type=int, default=None, help="first N photos only")

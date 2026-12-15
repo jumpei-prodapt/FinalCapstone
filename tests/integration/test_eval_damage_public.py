@@ -1,4 +1,4 @@
-"""scripts/eval_damage_public.py (ADR-117) on a tiny COCO set built from fixture photos.
+"""scripts/eval_damage_public.py (ADR-118) on a tiny COCO set built from fixture photos.
 
 CI has no `data/`, so the set is made here: two splits, five images, one of them named
 like a fixture source photo (left out). Checks the type mapping, the metric arithmetic,
