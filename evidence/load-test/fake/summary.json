@@ -1,0 +1,553 @@
+{
+ "meta": {
+  "mode": "fake",
+  "started_utc": "2026-12-14T19:49:34+00:00",
+  "commit": "aa57833",
+  "uncommitted_changes": false,
+  "machine": {
+   "platform": "Darwin 25.5.0 arm64",
+   "cpus": 8,
+   "memory_gb": 16,
+   "python": "3.13.13",
+   "database": "sqlite"
+  },
+  "server_processes": 1,
+  "ocr_alone": {
+   "pages": 2,
+   "seconds_per_page": 0.302
+  },
+  "settings": {
+   "claims": 1000,
+   "window_seconds": 600.0,
+   "damage_share": 1.0,
+   "intake_clients": 50,
+   "pipeline_clients": 60,
+   "adjusters": 50,
+   "max_seconds": 1800.0
+  }
+ },
+ "drained": true,
+ "run_seconds": 612.2880580425262,
+ "claims": {
+  "planned": 1000,
+  "arrived": 1000,
+  "accepted": 1000,
+  "accepted_within_window": 1000,
+  "processed": 1000,
+  "processed_within_window": 976
+ },
+ "throughput": {
+  "accepted_per_minute": 100.0,
+  "processed_per_minute": 98.00730134810581,
+  "requests_per_second": 21.997815934970458
+ },
+ "catch_up_seconds": 12.199286937713623,
+ "requests": {
+  "copilot": {
+   "n": 1751,
+   "p50": 4.636776924133301,
+   "p95": 5.949892997741699,
+   "max": 6.402415990829468,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "200": 1751
+   },
+   "held_reasons": {}
+  },
+  "coverage": {
+   "n": 1000,
+   "p50": 4.579013109207153,
+   "p95": 6.260851860046387,
+   "max": 6.589289903640747,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "200": 1000
+   },
+   "held_reasons": {}
+  },
+  "damage": {
+   "n": 1000,
+   "p50": 3.661454200744629,
+   "p95": 4.862436056137085,
+   "max": 5.2352821826934814,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "200": 1000
+   },
+   "held_reasons": {}
+  },
+  "estimate": {
+   "n": 1000,
+   "p50": 0.007147073745727539,
+   "p95": 0.035980224609375,
+   "max": 0.47509121894836426,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "201": 1000
+   },
+   "held_reasons": {}
+  },
+  "extraction": {
+   "n": 1000,
+   "p50": 4.582885026931763,
+   "p95": 5.843599081039429,
+   "max": 6.385175943374634,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "200": 1000
+   },
+   "held_reasons": {}
+  },
+  "intake": {
+   "n": 1000,
+   "p50": 0.01069188117980957,
+   "p95": 0.1351609230041504,
+   "max": 0.4918098449707031,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "201": 1000
+   },
+   "held_reasons": {}
+  },
+  "list_claims": {
+   "n": 184,
+   "p50": 0.012665987014770508,
+   "p95": 0.10361814498901367,
+   "max": 0.23595809936523438,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "200": 184
+   },
+   "held_reasons": {}
+  },
+  "open_claim": {
+   "n": 1767,
+   "p50": 0.004296064376831055,
+   "p95": 0.0922248363494873,
+   "max": 0.5992920398712158,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "200": 1767
+   },
+   "held_reasons": {}
+  },
+  "open_coverage": {
+   "n": 1767,
+   "p50": 0.003264904022216797,
+   "p95": 0.03996706008911133,
+   "max": 0.518744945526123,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "200": 1767
+   },
+   "held_reasons": {}
+  },
+  "upload_email": {
+   "n": 1000,
+   "p50": 0.011158943176269531,
+   "p95": 0.08094096183776855,
+   "max": 0.5615267753601074,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "201": 1000
+   },
+   "held_reasons": {}
+  },
+  "upload_photo": {
+   "n": 1000,
+   "p50": 0.010324954986572266,
+   "p95": 0.09928703308105469,
+   "max": 0.6768448352813721,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "201": 1000
+   },
+   "held_reasons": {}
+  },
+  "upload_scan": {
+   "n": 1000,
+   "p50": 0.6849322319030762,
+   "p95": 0.8052620887756348,
+   "max": 1.4491956233978271,
+   "held": 0,
+   "errors": 0,
+   "statuses": {
+    "201": 1000
+   },
+   "held_reasons": {}
+  }
+ },
+ "error_rate": 0.0,
+ "held_rate": 0.0,
+ "timeline": {
+  "intake": {
+   "n": 1000,
+   "p50": 0.018711090087890625,
+   "p95": 0.14055228233337402,
+   "max": 0.4946939945220947
+  },
+  "ocr_done": {
+   "n": 1000,
+   "p50": 0.7357239723205566,
+   "p95": 1.0901851654052734,
+   "max": 2.0282440185546875
+  },
+  "wait": {
+   "n": 1000,
+   "p50": 0.04721879959106445,
+   "p95": 0.14756393432617188,
+   "max": 0.5638320446014404
+  },
+  "extraction": {
+   "n": 1000,
+   "p50": 5.4178290367126465,
+   "p95": 6.778591156005859,
+   "max": 7.91251802444458
+  },
+  "coverage": {
+   "n": 1000,
+   "p50": 10.037084102630615,
+   "p95": 12.138423919677734,
+   "max": 13.33089804649353
+  },
+  "damage": {
+   "n": 1000,
+   "p50": 13.687615871429443,
+   "p95": 16.15157914161682,
+   "max": 18.250547170639038
+  },
+  "answer": {
+   "n": 990,
+   "p50": 18.955568075180054,
+   "p95": 21.96885395050049,
+   "max": 25.15297508239746
+  },
+  "processed": {
+   "n": 1000,
+   "p50": 13.687640905380249,
+   "p95": 16.151605129241943,
+   "max": 18.250567197799683
+  }
+ },
+ "nfr": [
+  {
+   "target": "Intake and extraction done, from claim arrival",
+   "seconds": 180.0,
+   "p95": 6.778591156005859,
+   "completed": 1000,
+   "of": 1000,
+   "within_share": 1.0,
+   "verdict": "pass"
+  },
+  {
+   "target": "Coverage check done, from claim arrival",
+   "seconds": 300.0,
+   "p95": 12.138423919677734,
+   "completed": 1000,
+   "of": 1000,
+   "within_share": 1.0,
+   "verdict": "pass"
+  },
+  {
+   "target": "Copilot answer (P95 target)",
+   "seconds": 8.0,
+   "p95": 5.949892997741699,
+   "completed": 1751,
+   "of": 1751,
+   "within_share": null,
+   "verdict": "pass"
+  }
+ ],
+ "model_calls": {
+  "copilot": {
+   "n": 3534,
+   "p50": 2.3039,
+   "p95": 3.125,
+   "max": 3.2126,
+   "errors": {}
+  },
+  "coverage": {
+   "n": 1000,
+   "p50": 4.5525,
+   "p95": 6.229,
+   "max": 6.4012,
+   "errors": {}
+  },
+  "damage": {
+   "n": 1000,
+   "p50": 3.4514,
+   "p95": 4.6588,
+   "max": 4.8122,
+   "errors": {}
+  },
+  "extraction": {
+   "n": 2000,
+   "p50": 2.2632,
+   "p95": 3.113,
+   "max": 3.2077,
+   "errors": {}
+  }
+ },
+ "tokens": {
+  "extraction": {
+   "calls": 2006,
+   "tokens_in": 1133390,
+   "tokens_cached": 0,
+   "tokens_out": 1003000,
+   "uncounted": 0,
+   "retried": 0,
+   "estimated": true,
+   "runs": 1003,
+   "calls_per_run": 2.0,
+   "tokens_in_per_run": 1130.0,
+   "tokens_cached_per_run": 0.0,
+   "tokens_out_per_run": 1000.0,
+   "rupees": 56.9955753,
+   "rupees_per_run": 0.056825099999999996
+  },
+  "coverage": {
+   "calls": 1003,
+   "tokens_in": 1498482,
+   "tokens_cached": 0,
+   "tokens_out": 702100,
+   "uncounted": 0,
+   "retried": 0,
+   "estimated": true,
+   "runs": 1003,
+   "calls_per_run": 1.0,
+   "tokens_in_per_run": 1494.0,
+   "tokens_cached_per_run": 0.0,
+   "tokens_out_per_run": 700.0,
+   "rupees": 46.43326314,
+   "rupees_per_run": 0.04629438
+  },
+  "damage": {
+   "calls": 1003,
+   "tokens_in": 1923754,
+   "tokens_cached": 0,
+   "tokens_out": 200600,
+   "uncounted": 0,
+   "retried": 0,
+   "estimated": true,
+   "runs": 1003,
+   "calls_per_run": 1.0,
+   "tokens_in_per_run": 1918.0,
+   "tokens_cached_per_run": 0.0,
+   "tokens_out_per_run": 200.0,
+   "rupees": 27.131009579999997,
+   "rupees_per_run": 0.02704986
+  },
+  "copilot": {
+   "calls": 3540,
+   "tokens_in": 2593840,
+   "tokens_cached": 0,
+   "tokens_out": 1062000,
+   "uncounted": 0,
+   "retried": 0,
+   "estimated": true,
+   "runs": 1754,
+   "calls_per_run": 2.0182440136830104,
+   "tokens_in_per_run": 1478.8141391106044,
+   "tokens_cached_per_run": 0.0,
+   "tokens_out_per_run": 605.4732041049031,
+   "rupees": 73.2685968,
+   "rupees_per_run": 0.04177229007981756
+  },
+  "summary": {
+   "calls": 3,
+   "tokens_in": 6288,
+   "tokens_cached": 0,
+   "tokens_out": 2400,
+   "uncounted": 0,
+   "retried": 0,
+   "estimated": true,
+   "runs": 3,
+   "calls_per_run": 1.0,
+   "tokens_in_per_run": 2096.0,
+   "tokens_cached_per_run": 0.0,
+   "tokens_out_per_run": 800.0,
+   "rupees": 0.16952976,
+   "rupees_per_run": 0.05650992
+  }
+ },
+ "cost": {
+  "missing_stages": [],
+  "uncounted_calls": 0,
+  "rupees_per_claim": 0.21653941615963512,
+  "tokens_per_claim": 10755.374686431014,
+  "calls_per_claim": 8.086488027366022,
+  "retry_share": 0.0,
+  "rupees_per_year": 316147.5475930673,
+  "rupees_per_disaster_day": 8661.576646385405,
+  "rupees_this_run": 203.99797458
+ },
+ "ocr": {
+  "pages": 2000,
+  "errors": 0,
+  "pages_per_claim": 2.0,
+  "seconds_alone": 0.302,
+  "seconds_under_load_p50": 0.3251,
+  "seconds_under_load_p95": 0.4015,
+  "workers_disaster_average": 1,
+  "workers_test_peak": 2
+ },
+ "bottlenecks": [
+  {
+   "resource": "request threads",
+   "after_seconds": 164.31246709823608,
+   "share": 0.1525974025974026
+  }
+ ],
+ "peaks": {
+  "threads_busy": 40,
+  "threads_waiting": 8,
+  "db_in_use": 2,
+  "llm_in_flight": 40,
+  "ocr_in_flight": 3,
+  "cpu_percent": 71.3,
+  "load1": 4.51,
+  "threads_busy_p50": 36,
+  "llm_in_flight_p50": 35,
+  "db_capacity": 15
+ },
+ "backlog": [
+  {
+   "seconds": 30.0,
+   "arrived": 51,
+   "processed": 25,
+   "open": 26
+  },
+  {
+   "seconds": 60.0,
+   "arrived": 101,
+   "processed": 80,
+   "open": 21
+  },
+  {
+   "seconds": 90.0,
+   "arrived": 151,
+   "processed": 126,
+   "open": 25
+  },
+  {
+   "seconds": 120.0,
+   "arrived": 201,
+   "processed": 179,
+   "open": 22
+  },
+  {
+   "seconds": 150.0,
+   "arrived": 251,
+   "processed": 228,
+   "open": 23
+  },
+  {
+   "seconds": 180.0,
+   "arrived": 301,
+   "processed": 277,
+   "open": 24
+  },
+  {
+   "seconds": 210.0,
+   "arrived": 351,
+   "processed": 327,
+   "open": 24
+  },
+  {
+   "seconds": 240.0,
+   "arrived": 401,
+   "processed": 378,
+   "open": 23
+  },
+  {
+   "seconds": 270.0,
+   "arrived": 451,
+   "processed": 428,
+   "open": 23
+  },
+  {
+   "seconds": 300.0,
+   "arrived": 501,
+   "processed": 476,
+   "open": 25
+  },
+  {
+   "seconds": 330.0,
+   "arrived": 551,
+   "processed": 528,
+   "open": 23
+  },
+  {
+   "seconds": 360.0,
+   "arrived": 601,
+   "processed": 579,
+   "open": 22
+  },
+  {
+   "seconds": 390.0,
+   "arrived": 651,
+   "processed": 629,
+   "open": 22
+  },
+  {
+   "seconds": 420.0,
+   "arrived": 701,
+   "processed": 676,
+   "open": 25
+  },
+  {
+   "seconds": 450.0,
+   "arrived": 751,
+   "processed": 729,
+   "open": 22
+  },
+  {
+   "seconds": 480.0,
+   "arrived": 801,
+   "processed": 777,
+   "open": 24
+  },
+  {
+   "seconds": 510.0,
+   "arrived": 851,
+   "processed": 826,
+   "open": 25
+  },
+  {
+   "seconds": 540.0,
+   "arrived": 901,
+   "processed": 879,
+   "open": 22
+  },
+  {
+   "seconds": 570.0,
+   "arrived": 951,
+   "processed": 928,
+   "open": 23
+  },
+  {
+   "seconds": 600.0,
+   "arrived": 1000,
+   "processed": 976,
+   "open": 24
+  },
+  {
+   "seconds": 630.0,
+   "arrived": 1000,
+   "processed": 1000,
+   "open": 0
+  }
+ ],
+ "leaks": []
+}
