@@ -1,6 +1,6 @@
 # Evidence pack index
 
-State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e). Every evidence item, where it is, and which part of
+State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9). Every evidence item, where it is, and which part of
 the assignment it answers. Items marked **pending** do not exist yet; nothing is claimed
 for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/<id>`.
 
@@ -18,7 +18,7 @@ for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/ru
 | E7b | Failure simulation: OCR outage | [failure-sims.md](failure-sims.md) §2, [failure-sims/ocr.json](failure-sims/ocr.json); `tests/integration/test_ocr_outage_sim.py` | Nothing lost; recovery by resending the file; an unread scan does not stop a fast track (W112) | Done (merged in PR #34) |
 | E7c | Intake burst on the synchronous design | [failure-sims.md](failure-sims.md) §3, [failure-sims/surge.json](failure-sims/surge.json); `tests/integration/test_surge_sim.py` | 200 claims, 0 lost, 0 duplicated; leak scan over 622 log records | Done (merged in PR #34) |
 | E7d | Intake queue backlog and catch-up time | — | Needs the job queue, which is not built (W33, W42) | **Not possible yet** |
-| E8 | Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users | Planned `evidence/load-test.md`, `make load` | — | **Pending** (not started). E7c is a partial burst only |
+| E8 | Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users | [load-test.md](load-test.md), [load-test/real/](load-test/real/) (raw CSV and JSON); `uv run python -m loadtest.run --real`, ADR-108, ADR-109 | Real run 2026-12-15 05:11 UTC on main 14357e9: all 1,000 processed, 83.4 claims a minute, errors 0.02%, copilot P95 17.43 s (**fail**), first bottleneck request threads | **Done** (one run; copilot target failed). E7c is a partial burst |
 | E9 | Bad-release incident and recovery drill, with postmortem | [drill.md](drill.md), [drill/drill-run.json](drill/drill-run.json); `scripts/drill`, ADR-116 | A catalogue release that wrongly excluded flood engine and battery damage under EP-1/EVB-1: detected by a consistency monitor 6 s after release, rolled back in 10 s (target 15 min), 7 affected claims identified from stored rows, reprocessed and verified (3 results corrected); no rejection, no payout moved, 0 canary hits. One operator, local database, stand-in model (W137) | Done (2026-12-15) |
 | E10 | Seeded vulnerability: finding, severity, root cause, fix, regression test, independent verification | Planned `evidence/seeded-vulnerability.md` | — | **Pending** (seed pack not received) |
 | E11 | Our own vulnerability and review remediation | Independent reviews' findings fixed with regression tests: [tests/integration/test_review_findings.py](../tests/integration/test_review_findings.py), [test_review2_findings.py](../tests/integration/test_review2_findings.py), [test_intake_review_fixes.py](../tests/integration/test_intake_review_fixes.py), [test_intake_second_review.py](../tests/integration/test_intake_second_review.py), [test_fraud_review_fixes.py](../tests/integration/test_fraud_review_fixes.py); W8, W13 | Defects found by independent reviews, each fixed with a regression test | Done (not the seeded vulnerability) |
@@ -50,7 +50,7 @@ Key decisions to read first (context, options, decision and trade-offs in each):
 | CI/CD pipeline runs, including the blocked runs | E1, E2 |
 | Vulnerability remediation write-up | E10 (**pending**), E11 |
 | Negative test results | E6 |
-| Load test results | E8 (**pending**); partial burst in E7c |
+| Load test results | E8 (measured; copilot P95 target failed) |
 | Failure test results | E7a, E7b, E7c; E7d not possible without a queue |
 | Recovery drill record | E9 |
 

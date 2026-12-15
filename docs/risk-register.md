@@ -1,6 +1,6 @@
 # Residual risk register
 
-State on 2026-12-14. Open risks that remain if this design went to a pilot, drawn from
+State on 2026-12-14; load-test figures from the real run of 2026-12-15 (main at 14357e9). Open risks that remain if this design went to a pilot, drawn from
 [weaknesses.md](weaknesses.md). Likelihood and impact are our judgement (High / Medium /
 Low), not measurements; the measured facts behind each risk are in the W row it cites.
 Owners are roles in the insurer's delivery team.
@@ -18,7 +18,7 @@ decisions that a person catches; Low = cost or inconvenience.
 | R2 | A face the detector misses reaches the model | Medium | High | Haar cascades; a failing detector holds the run | Labelled face set and a measured miss rate; a stronger detector if needed | ML lead | W48 |
 | R3 | A plate of another style, at night or with glare is sent readable, or many photos are held | Medium | High | A photo with no plate candidate, or an unsure detector, is held; on 348 synthetic variants 342 were sent blurred, 6 held, 0 readable. A plate missed while another region is taken for a plate is still sent sharp | Measure on labelled real photos; trained plate model or text detector | ML lead | W55, W56 |
 | R4 | A hanging model provider blocks intake, reads and approvals for everyone | High (in an outage) | Medium | 60 s timeout, 2 retries; nothing lost or paid | Model calls as queued jobs with their own concurrency, a short deadline and a circuit breaker | Platform lead | W113, W42 |
-| R5 | A surge overwhelms OCR inside the request; scans queue up as slow requests | High (in a catastrophe) | Medium | Burst of 200 claims lost and duplicated nothing | OCR job queue with retry and dead letter; OCR worker sizing from the load test | Platform lead | W33 |
+| R5 | A surge overwhelms OCR inside the request; scans queue up as slow requests | High (in a catastrophe) | Medium | Burst of 200 claims lost and duplicated nothing | OCR job queue with retry and dead letter; OCR worker sizing from the load test (measured: 5 workers at 1.67 claims/s, 2 at 0.463; the request threads filled first, W139) | Platform lead | W33 |
 | R6 | A claim is fast-tracked while one of its scans was never read | Medium | Medium | Payouts still need approval | An unread document counts as an unchecked input (`standard_review`) | Engineering lead | W112 |
 | R7 | Coverage sends every coverable claim to a person, removing most of the time saving | High | Medium | On the evaluation set no claim was answered `met` wrongly and none was rejected (not a general guarantee) | PR #36 fix, re-record, keep the 0.80 threshold; a human-labelled evaluation set | ML lead | W108, W94 |
 | R8 | Evaluation numbers overstate quality on real claims (small synthetic set, agent-written labels, text formats only) | High | Medium | Generator and hand-checked cases scored separately; abstention counted | Claims reviewers label a real-like set; add scans, photos, copilot and fraud metrics | ML lead | W93, W94, W95 |

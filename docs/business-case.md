@@ -1,10 +1,10 @@
 # Business case: market fit, ROI, capacity and cost
 
-Status: **draft for the M3 panel, 2026-12-14; AI numbers refreshed 2026-12-15 (main at 1cbea7e).** It is built from the owner's own research
+Status: **draft for the M3 panel, 2026-12-14; AI numbers refreshed 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9).** It is built from the owner's own research
 (sources checked on 2026-12-12 unless a row says otherwise; S31 on 2026-12-14) and from what this repository
-measured. Where a number depends on the load test, this file gives the formula and a
-marked placeholder: **⟨to be filled from evidence/load-test.md⟩**. We have not put a
-guess in its place.
+measured. Numbers that depend on the load test come from [evidence/load-test.md](../evidence/load-test.md), the real run against the OpenAI API on
+2026-12-15. Where that run did not measure something (the account's usage tier, regional
+processing) this file says so and puts no guess in its place.
 
 ## 0. How to read the numbers
 
@@ -255,7 +255,7 @@ market study done].
 | No payout without the right approval | APPROVAL-T01…T06 in `tests/acceptance`, demo screenshots in [evidence/ui](../evidence/ui/README.md) |
 | CI stops a release on a failing gate | [evidence/ci-failures.md](../evidence/ci-failures.md) |
 | Behaviour under LLM outage, OCR outage, intake burst | [evidence/failure-sims.md](../evidence/failure-sims.md) |
-| Throughput, latency, tokens and cost at 1,000 claims / 10 min | ⟨to be filled from evidence/load-test.md⟩ |
+| Throughput, latency, tokens and cost at 1,000 claims / 10 min, 50 adjusters, real API: all 1,000 processed (801 inside the window), 83.4 claims a minute, errors 0.02%, backlog cleared 120 s after the window; intake and extraction P95 114.9 s and coverage P95 121.3 s (pass); copilot P95 17.4 s against 8 s (**fail**); first bottleneck the 40 request threads; cost ₹0.1846 a claim | [evidence/load-test.md](../evidence/load-test.md), W115, W139, W140 |
 
 ## 4. Cost per claim
 
@@ -290,12 +290,32 @@ disaster-day LLM cost = 40,000 × L
 | Symbol | Meaning | Value |
 |---|---|---|
 | V | Claims a year | 1,460,000 [calculated]. Add 36,000 × D for D disaster days a year; D is an [assumption] (base case: D = 0) |
-| t_in,s, t_cache,s, t_out,s | Tokens per claim for each stage: extraction, coverage, damage, summary, copilot | **⟨to be filled from evidence/load-test.md⟩** |
-| ε_retry | Share of calls retried | **⟨to be filled from evidence/load-test.md⟩** |
+| t_in,s, t_cache,s, t_out,s | Tokens per claim for each stage: extraction, coverage, damage, summary, copilot | Table below [measured: the provider's usage field, ADR-108] |
+| ε_retry | Share of calls retried | **0.00%** [measured: no call needed a retry in 1,000 claims; six replies were held, which is not a retry] |
 | p_in, p_cache, p_out | Prices | Table 4.1, gpt-6-luna |
-| **L** | Cost per claim | **⟨to be filled from evidence/load-test.md⟩** |
-| C_llm | Annual LLM cost | **⟨to be filled: V × L⟩** |
-| Disaster-day LLM cost | | **⟨to be filled: 40,000 × L⟩** |
+| **L** | Cost per claim | **₹0.1846** with k_res = 1.0 [calculated from measured tokens]; ₹0.2031 with k_res = 1.1 |
+| C_llm | Annual LLM cost | **₹2,69,578 (₹2.70 lakh, ₹0.027 crore)** at k_res = 1.0; ₹2,96,536 at 1.1 [calculated: 1,460,000 × L] |
+| Disaster-day LLM cost | | **₹7,386** at k_res = 1.0; ₹8,125 at 1.1 [calculated: 40,000 × L] |
+
+Tokens per run of a stage, from the real run ([load-test.md](../evidence/load-test.md),
+"Tokens, calls and cost") [measured]. Input includes the cached tokens. One claim = extraction
++ coverage + damage + 2 copilot questions + 5% of an injury summary; the two questions and
+the 5% are [assumption]:
+
+| Stage | Calls per run | Input | of which cached | Output | ₹ per run |
+|---|---|---|---|---|---|
+| Extraction | 2.00 | 1,212 | 0 | 781 | 0.0474 |
+| Coverage | 1.00 | 2,129 | 0 | 250 | 0.0313 |
+| Damage | 1.00 | 890 | 0 | 319 | 0.0231 |
+| Copilot question | 2.72 | 3,526 | 1,028 | 348 | 0.0402 |
+| Injury summary | 1.00 | 2,757 | 0 | 476 | 0.0476 |
+| **One claim** | **9.49** | **about 11,421** | **about 2,056** | **about 2,070** | **0.1846** |
+
+13,491 tokens and 9.49 model calls a claim. The cost uses the Table 4.1 prices for
+gpt-6-luna and covers the model only: the local embedder, OCR and the database are in C_ops.
+The run's own bill, estimated from the same tokens, was ₹152.81. The copilot is 44% of
+the cost because of the assumed two questions a claim; a different usage changes it in
+proportion.
 
 What we know today [measured]: replaying the evaluation made **165 model calls for 53
 claim runs** (112 extraction calls, one per document; 53 coverage calls, one per claim). The recording keeps no token
@@ -316,9 +336,17 @@ required RPM = peak claims per minute × model calls per claim
   Launch 10,000 RPM and 10,000,000 TPM; Grow 30,000 RPM and 180,000,000 TPM.
 - At 100 claims a minute, TPM binds on Luna when a claim uses more than **20,000 tokens
   (Build), 100,000 (Launch) or 1,800,000 (Grow)** [calculated: TPM ÷ 100].
-- Tokens per claim and calls per claim: **⟨to be filled from evidence/load-test.md⟩**.
-  The 1,500 adjusters' copilot chats come on top of this. Whether limits are shared
-  across models, and our account's real tier, are [unconfirmed].
+- Measured: **13,491 tokens and 9.49 calls a claim** (section 4.2), so at 100 claims a
+  minute and ε_retry = 0: **949 requests and 1,349,107 tokens a minute** [calculated].
+  Against the published tiers above that is 19% of the Build RPM limit and 67% of its TPM
+  limit, and 13% of Launch TPM. The 13,491 is below the 20,000 tokens a claim at which Build
+  TPM would bind. This includes the assumed two copilot questions a claim; the 1,500
+  adjusters' real chats come on top.
+- In the real run no call needed a retry (0.00%), so the account's limits did not bind at
+  the rate it reached: 83.4 claims a minute, about 1.1 million tokens a minute [calculated:
+  83.4 × 13,491]. Whether the account's tier is Build or higher, whether limits are shared
+  across models, and whether regional processing applies are [unconfirmed]; the report
+  cannot read them.
 
 ## 5. Capacity (PLAN.md section 9)
 
@@ -332,11 +360,11 @@ OCR workers needed = ceil( peak claims/s × OCR pages per claim × seconds per p
 |---|---|---|---|
 | Average claims/s | 0.046 | 0.463 | [calculated] from S1 |
 | Peak factor | ⟨set⟩ | ⟨set⟩ | [assumption]; the load test runs at 3.6× the disaster average |
-| Peak claims/s | ⟨set⟩ | 1.67 at the load-test level | [calculated] |
-| OCR pages per claim | **⟨to be filled from evidence/load-test.md⟩** | same | measured |
-| Seconds per page per worker | **⟨to be filled from evidence/load-test.md⟩** | same | measured |
+| Peak claims/s | 0.046 (the average; no peak factor set) | 1.67 at the load-test level (0.463 at the 40,000-a-day average) | [calculated] |
+| OCR pages per claim | **2.00** | same | [measured] (two-page synthetic scan, 2,000 pages, 0 failed) |
+| Seconds per page per worker | **1.00** (P50 under load; 0.29 alone) | same | [measured] |
 | Target utilisation | 0.7 | 0.7 | [assumption] |
-| **OCR workers** | **⟨to be filled⟩** | **⟨to be filled⟩** | [calculated] |
+| **OCR workers** | **1** | **5** at 1.67 claims/s; **2** at 0.463 claims/s | [calculated] |
 
 Indication only, not a capacity input: in the intake surge simulation, the generator's
 2-page scan took **about 0.7 s** for the real Tesseract with nothing else running, on one
@@ -346,8 +374,24 @@ Capacity is proven only when the backlog clears. If intake succeeds but the OCR 
 keeps growing, the system has not shown the capacity. The load test must record, for each
 claim, separate times for intake answered, queued, OCR done, extraction done, coverage
 done and answer done, and say from which of these the 3-minute and 5-minute targets start.
-**⟨to be filled from evidence/load-test.md⟩**: p50/p95 per step at 1,000 claims in 10
-minutes, and the time to drain the backlog.
+Measured ([load-test.md](../evidence/load-test.md), real API, 1,000 claims in 10 minutes), seconds from the
+claim's due arrival:
+
+| Step | P50 | P95 |
+|---|---|---|
+| Intake answered | 4.87 | 75.71 |
+| Scan read (OCR done) | 25.52 | 96.94 |
+| Extraction done (target 180) | 46.47 | 114.86 |
+| Coverage done (target 300) | 53.20 | 121.34 |
+| All stages done | 64.81 | 131.37 |
+| First copilot answer | 86.39 | 152.26 |
+
+A copilot request answered at P50 10.86 s and P95 17.43 s (target 8 s: **fail**), while its
+model calls took P95 4.04 s each (2.72 calls a question): the rest is waiting for a request
+thread. The backlog grew to 199 open claims at 600 s and cleared **119.8 s after the window**:
+801 of 1,000 were processed inside it. Seconds a page rose from 0.29 alone to P50 1.00 under
+load because OCR, the API and the load generator share one machine with its CPU at 100%, so
+5 workers is an upper estimate for dedicated workers.
 
 ### 5.2 What breaks first (measured so far)
 
@@ -359,6 +403,11 @@ minutes, and the time to drain the backlog.
 - **OCR runs inside the upload request** (W33). At 20 parallel clients, scan p50 was 2.7 s
   and p95 3.3 s; JSON claims stayed at p50 93 ms [measured, failure-sims §3]. At disaster
   scale this needs the queue of PLAN.md 2.6.
+- **Measured in the real load test** ([load-test.md](../evidence/load-test.md)): the 40
+  request threads were full from 14 s and for 96% of the run, with up to 98 requests
+  waiting; CPU reached 100% at 268 s; OCR was last (first full at 479 s, 6% of the run).
+  The first bottleneck is therefore the request thread, not OCR: each thread is held while
+  Tesseract or the provider works (W33, W113).
 - **An unread scan does not block a fast-track** (W112, measured).
 
 ## 6. ROI
@@ -380,7 +429,7 @@ We add only **non-overlapping** benefits: each event counts towards one benefit 
 
 | Cost | Content |
 |---|---|
-| C_llm | Section 4.2: **⟨to be filled from evidence/load-test.md⟩** |
+| C_llm | Section 4.2: **₹0.1846 a claim, ₹2.70 lakh a year** [measured tokens] |
 | C_ops | Cloud (OCR, database, storage), monitoring, maintenance staff, security testing, evaluation runs |
 | C_review | Human review: V × r × m_r × c_min, where r is the share a person reviews (low-confidence facts, investigations, approvals) and m_r the minutes each takes |
 
@@ -404,7 +453,7 @@ saving. **We do not claim headcount reduction.**
 | A8 | Newly stopped share u | **0 / 1% / 3%** | [assumption] | No source. **Base case 0** |
 | A9 | Operations C_ops | ₹1 / 3 / 10 crore a year | [assumption] | Replace with a cloud estimate and a staffing plan |
 | A10 | Human review r, m_r | r = 30%, m_r = 5 min | [assumption] | Gives C_review ≈ ₹1.46 crore a year [calculated: 1,460,000 × 0.3 × 5 × ₹6.65]. Replace r with the measured share sent to a person |
-| A11 | LLM tokens per claim | **⟨to be filled from evidence/load-test.md⟩** | measured | — |
+| A11 | LLM tokens per claim | **13,491 (9.49 calls)** | [measured] | Real run; the 2 copilot questions and 5% summary a claim are [assumption] |
 | A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Update the day before the presentation |
 | A13 | Build cost C_build | **not set** | [unconfirmed] | Needed only for payback, which is shown only when N > 0 |
 
@@ -431,11 +480,12 @@ saving. **We do not claim headcount reduction.**
 | ₹3 crore | 3.1 min | 10.3 min |
 | ₹10 crore | 10.3 min | 34.3 min |
 
-- ROI is most sensitive to **ρ and K**. LLM tokens are **probably not the main cost**
-  [hypothesis, until C_llm is filled from the load test]. Human review alone is about
-  ₹1.46 crore under A10.
+- ROI is most sensitive to **ρ and K**. LLM tokens are **not the main cost**
+  [measured: C_llm is ₹0.027 crore a year, about 2% of the ₹1.46 crore of human review
+  under A10]. Even a tenfold usage would stay below ₹0.3 crore.
 - **A negative example:** m = 10, ρ = 0.3, C_ops = ₹2 crore, C_review = ₹1.46 crore, and
-  even C_llm = 0 gives B_time ≈ ₹2.91 crore and **N ≈ −₹0.55 crore** [calculated].
+  even C_llm = 0 gives B_time ≈ ₹2.91 crore and **N ≈ −₹0.55 crore** [calculated]; with the
+  measured C_llm = ₹0.027 crore it is **N ≈ −₹0.58 crore**.
   **No payback is shown in that case.**
 
 **③ Fraud benefit (an add-on, not the base case)**: B_leak = P × f × u, P = ₹4,380 crore
@@ -457,7 +507,7 @@ qualitative benefit, so it does not overlap with B_leak.
 - **Can:** the formula; that capacity and cash are separate; the break-even minutes for a
   given cost; the measured quality numbers in [evidence/metrics.md](../evidence/metrics.md).
 - **Cannot yet:** a net benefit or a payback period. m, ρ, u, C_ops and C_build are
-  assumptions or unset, and C_llm waits for the load test.
+  assumptions or unset; C_llm is measured (₹0.027 crore) and does not decide the result.
 
 ## 7. KPIs for a pilot (how the assumptions get replaced)
 
