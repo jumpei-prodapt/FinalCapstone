@@ -1,6 +1,6 @@
 # Evidence pack index
 
-State on 2026-12-14 (main at f8a98b3). Every evidence item, where it is, and which part of
+State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e). Every evidence item, where it is, and which part of
 the assignment it answers. Items marked **pending** do not exist yet; nothing is claimed
 for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/<id>`.
 
@@ -8,10 +8,10 @@ for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/ru
 
 | # | Item | Where | What it shows | Status |
 |---|---|---|---|---|
-| E1 | Test reports of the CI pipeline on main | Run [49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814) (main at f8a98b3) | check (SQLite) 1,442 passed; functional (PostgreSQL 16) 1,442 passed; security: bandit, pip-audit "No known vulnerabilities found", leakage and negative tests 140 passed (gitleaks scans pull requests only, W17); ai-quality: 30 tests passed, eval gate red (coverage 0.774) | Done |
+| E1 | Test reports of the CI pipeline on main | Run [49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213) (main at 1cbea7e, 2026-12-15; every job green). Earlier run [49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814) (main at f8a98b3) | check (SQLite) 1,604 passed; functional (PostgreSQL) 1,604 passed; security: bandit, pip-audit "No known vulnerabilities found", leakage and negative tests 141 passed (gitleaks scans pull requests only, W17); ai-quality: 30 tests passed, eval gate passes; promote-staging ran | Done |
 | E2 | Intentionally failed CI runs, one per gate, with the fix | [ci-failures.md](ci-failures.md) | Each gate's break fails that gate and `promote-staging` is skipped; after each revert the gate's tests pass, but ai-quality stays red, so no fix run was promoted; the evidence runs' logs were searched for canaries (none found) | Partial: a green, promoted run is pending (W106, W108). Promotion is a simulated step that uploads a release manifest, not a deployment |
-| E3 | AI quality: eval gate output | ai-quality job of E1; recorded replies [eval/recordings/replies.json](../eval/recordings/replies.json); cases [eval/cases.json](../eval/cases.json), [eval/hand_checked.json](../eval/hand_checked.json); thresholds [eval/thresholds.yaml](../eval/thresholds.yaml) | Extraction 0.987 (151/153), coverage 0.774 (24/31), citation 0.958 (23/24), rejections 0, leaks 0 of 1,015 | Done for the first recording (W92, W108) |
-| E4 | AI quality after the coverage fix | ai-quality job after PR #36 and the owner's re-recording; W108 | — | **Pending** |
+| E3 | AI quality: eval gate output | [metrics.md](metrics.md) §1 (replay on main at 1cbea7e) and the ai-quality job of CI run [49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213), which printed the same numbers; recorded replies [eval/recordings/replies.json](../eval/recordings/replies.json) (owner's recording of 2026-12-15 01:55Z); cases [eval/cases.json](../eval/cases.json), [eval/hand_checked.json](../eval/hand_checked.json); thresholds [eval/thresholds.yaml](../eval/thresholds.yaml) | Extraction 0.971 (238/245), coverage 0.887 (47/53), citation 1.000 (75/75, 17 abstained), rejections 0 of 197, leaks 0 of 2,299; the eval gate passes. The first recording (coverage 0.774) is in metrics.md §5 | Done (W108, W130) |
+| E4 | AI quality after the coverage fix | Merged into E3: the coverage fix (#36) and the re-recording (#42) are on main at 1cbea7e | See E3 | Done |
 | E5 | Leakage tests (prompts and replies, embeddings and vectors, logs, traces, errors, images) | [tests/leakage/](../tests/leakage/), run in the security job of E1 | 0 canary hits at every sink | Done (canary-based, W21) |
 | E6 | Access-control negative tests | [tests/access_negative/](../tests/access_negative/), run in the security job of E1 | The six PDF families plus recommendation roles refused, audited, nothing exposed | Done |
 | E7a | Failure simulation: LLM outage | [failure-sims.md](failure-sims.md) §1, [failure-sims/llm.json](failure-sims/llm.json); `tests/integration/test_llm_outage_sim.py` | Model stages held, no payment, no rejection, no canary; a hang stopped the API for about 3 minutes (W113); recovery is manual | Done (merged in PR #34) |
@@ -66,6 +66,6 @@ The other documents the assignment asks for: [architecture](../docs/architecture
 | 1. Architecture and design | [architecture.md](../docs/architecture.md), [ADRs](../docs/adr/README.md), capacity arithmetic and NFR design (architecture §4.1 and §4.2, inputs marked as assumed or measured) |
 | 2. Working implementation | E1, E12, [README](../README.md), [demo-script.md](../docs/demo-script.md) |
 | 3. Security, privacy and access control | E5, E6, E11, E13; E10 **pending**; approval and audit tests in E1 |
-| 4. AI quality and evaluation | E3; E4 **pending**; [scope-matrix.md](../docs/scope-matrix.md) §5 for what the evaluation does not cover |
+| 4. AI quality and evaluation | E3, E4; [scope-matrix.md](../docs/scope-matrix.md) §5 for what the evaluation does not cover |
 | 5. Production readiness | E2, E7a–E7c; E8, E9, E14 **pending**; [release-notes.md](../docs/release-notes.md), [risk-register.md](../docs/risk-register.md), [exceptions-and-limitations.md](../docs/exceptions-and-limitations.md) |
 | 6. Presentation and communication | Slides are submitted separately; [demo-script.md](../docs/demo-script.md) |

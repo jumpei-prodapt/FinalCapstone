@@ -355,7 +355,7 @@ rejection value (ADR-008); a recommendation that cannot see a stage's result is 
 
 | Decision | Chosen | Main alternative | Trade-off accepted |
 |---|---|---|---|
-| ADR-010 | gpt-6-luna for every stage, official OpenAI API | Stronger and smaller model per stage | In-country inference and low price over coverage-reasoning strength; a stage that misses its threshold stays `unclear` and goes to a person. Coverage agreement measured 0.774, below 0.80 (W108) |
+| ADR-010 | gpt-6-luna for every stage, official OpenAI API | Stronger and smaller model per stage | In-country inference and low price over coverage-reasoning strength; a stage that misses its threshold stays `unclear` and goes to a person. Coverage agreement measured 0.887 (47/53) on the 2026-12-15 recording, after the fix (W108); 0.774 before |
 | ADR-019 | Azure India + OpenAI India residency | AWS Bedrock India profiles | Two vendors to contract with; residency terms "as announced" (secondary source) |
 | ADR-003 | One gateway, fail closed, transport swapped in tests | Mock at HTTP level, settings flag | False-positive holds send work to people (W37, W87) |
 | ADR-004 | Local Tesseract and local embeddings, pgvector | Cloud OCR and embedding APIs | Weaker OCR on noisy scans; one database to protect |
