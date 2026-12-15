@@ -181,14 +181,15 @@ are arithmetic on stated assumptions.
   per document, so a single 100-page PDF is not accepted today. Production: raise the page
   limit together with per-page OCR jobs; at the assumed 0.35 s a page, 100 pages are about
   35 s of OCR, spread over the slots above.
-- **LLM capacity and cost (ADR-010, every input assumed, none measured):** ADR-010 assumes
+- **LLM capacity and cost (ADR-010's inputs were assumed; the load test measured them later):** ADR-010 assumed
   40,500 input and 5,100 output tokens per claim, which at its listed prices is about
   USD 0.0066 per claim, or USD 0.0073 if a 10% India-residency uplift applies: USD 264 to
   290 a day at 40,000 claims. The same assumption gives about 1.3 million tokens a minute
   on average at 40,000 a day, about 3.8 million at a peak factor of 3, and about 4.6
   million during the PDF's load test (100 claims a minute). ADR-010 cites the Launch
   tier's 10 million tokens a minute for Luna-class models; whether residency projects
-  share these limits, and whether gpt-6-luna accepts images, are open in ADR-010. Token
+  share these limits is open in ADR-010; gpt-6-luna accepted the blurred photos in the real
+  load test (1,003 damage calls). Token
   use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
   test measured 13,491 tokens and 9.49 calls a claim (₹0.1846), under a third of ADR-010's
   assumed 45,600 tokens, and 949 requests and about 1.35 million tokens a minute at 100

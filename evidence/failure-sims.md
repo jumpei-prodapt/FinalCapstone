@@ -87,8 +87,11 @@ submits a new claim every 5 s (30 s client timeout):
   than 5 s.
 - Why: sync routes run on Starlette's worker threads (40 by default). A hung model call
   holds its thread for the full 181 s, so 40 hung calls take every thread and intake,
-  reads and approvals wait behind them. Nothing was lost: the submit probe that waited
-  was stored (201).
+  reads and approvals wait behind them. The submit probe that waited (162 s) was stored
+  (201). The two submit probes that timed out at the client (32 s and 97 s) were not
+  checked against the database: they may have been stored once a thread was free, or never
+  reached the route. A client that retries with the same Idempotency-Key gets one claim
+  either way (ADR-016); the probe did not retry, so whether they were stored is unknown.
 
 **What it proves.** A model outage never turns into a decision: every model stage is held
 and stores nothing, the recommendation sends the claim to a person, no payment moves,

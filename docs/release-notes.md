@@ -19,7 +19,7 @@ Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md
 | Image redaction | Plate and face detection, blur, Exif removed; a failing or unsure detector, or no plate found, holds the run | ADR-046, ADR-047, ADR-056, ADR-057 |
 | LLM gateway | One exit to the model; prompts, replies, embedding inputs and images checked; holds on doubt; canary tripwire | ADR-003, ADR-038, ADR-040 |
 | Extraction | Facts with confidence; below 0.8 goes to a person | ADR-034, ADR-041 |
-| Coverage | Collision claims: each of three conditions met, not met or unclear, citing the clause and the evidence page; unclear lists missing documents; other perils answer unclear without a model call | ADR-023, ADR-034 |
+| Coverage | Collision, flood, fire, theft and vandalism claims (a condition catalogue per peril on ten synthetic wordings): each condition met, not met or unclear, citing the clause and the evidence page; unclear lists missing documents; an incident type outside the catalogue answers unclear without a model call | ADR-023, ADR-034, ADR-103, ADR-104 |
 | Damage | Redacted photos classified into a fixed part and damage vocabulary (car photos only) | ADR-058 |
 | Fraud signals | Photo reuse, inflated estimate (collision claims), payee change before settlement; candidates, not verdicts; cases opened by investigators hold payment | ADR-049, ADR-050, ADR-051 |
 | Recommendation and reserve | Deterministic: `fast_track`, `standard_review` or `refer_to_investigation`, never a rejection; reserve from estimate lines, depreciation, IDV cap, deductible, each step citing its clause | ADR-008, ADR-060, ADR-061, ADR-062, ADR-063, ADR-065 |
@@ -68,6 +68,9 @@ the results seen on 2026-12-14: [demo-script.md](demo-script.md).
 | Coverage, extraction, damage, copilot | workbench Q1 and chat, with `OPENAI_API_KEY` set | without the key each is held `llm_unavailable` and stores nothing (W102) |
 | Failure simulations | `make sim` (about 8 minutes) | output as in [evidence/failure-sims.md](../evidence/failure-sims.md) |
 | Plate blur on lighting variants | `uv run python -m scripts.eval_plate_lighting` | 0 sharp plates (W55) |
+| Load test | `make db-up`, then `uv run python -m loadtest.run --real` with `OPENAI_API_KEY` set (about 15 minutes, real API cost about ₹150) | a report like [evidence/load-test.md](../evidence/load-test.md); the steps are in its first section |
+| Bad-release drill | `uv run python -m scripts.drill seed`, then the steps in [evidence/drill.md](../evidence/drill.md) | the monitor finds the bad release, rollback and reprocessing as recorded there |
+| Trace and security events | `GET /claims/{claim_id}/trace` and `GET /audit/security-events` as a senior adjuster, claims manager or investigator, or the workbench's trace view | a claim's spans from intake to payout; refusals and payout decisions across claims ([evidence/ui](../evidence/ui/README.md)) |
 
 ## 3. Known issues
 
@@ -98,12 +101,13 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
     approver saw on screen (W10); staff can read every claim, not only assigned ones (W11).
 14. **A single PDF over 50 pages is refused,** so a 100-page document must be split
     (`app/intake/readers.py`).
-15. **Coverage judges collision claims only** on main (three conditions); other perils are
-    `unclear` (W95). PR #36 adds catalogues for other perils; its numbers are pending the re-recording.
+15. **Coverage judges five perils on synthetic wordings only** (collision, flood, fire,
+    theft, vandalism); other incident types answer `unclear`, and the labels behind the
+    0.887 agreement were written by agents (W94, W95).
 16. **Reads of claim data and request-validation errors are not audit rows.**
-17. **Wording text can be held as a person name** (W114, being fixed): the vector chunker
-    joins lines with spaces, so extraction is held for the 19 wording-set claims and for
-    CL-30418 with its invoice scan.
+17. **OCR can misread an identifier** (W114): an IFSC whose zero is read as the letter O
+    stays in clear in the stored page text. The chunker fault that held wording text as a
+    person name was fixed on 2026-12-15 (W130).
 18. **IRDAI timelines are not tracked** (surveyor within 24 hours, decision within 7 days);
     never-reject is enforced.
 
@@ -119,7 +123,7 @@ Numbers are from CI run
 | Security | security job: bandit, pip-audit ("No known vulnerabilities found"), leakage and negative tests 141 passed; gitleaks scans pull requests only (W17). One intentionally failed run per gate, then the fix; promotion: see ci-failures.md | run 49448626213; [evidence/ci-failures.md](../evidence/ci-failures.md) |
 | AI quality | Recorded gpt-6-luna replies (owner's recording of 2026-12-15 01:55Z) replayed on main at 1cbea7e: extraction 0.971 (238/245), coverage agreement 0.887 (47/53; all six misses `unclear`), citation faithfulness 1.000 (75/75, 17 abstained), automated rejections 0 of 197, leaks 0 of 2,299 texts, held runs 0; the eval gate passes. The first recording gave coverage 0.774 (24/31) | run 49448626213 (ai-quality job, same numbers); [evidence/metrics.md](../evidence/metrics.md); W108, W130 |
 | Fraud | Precision and recall 1.000 per scenario on 9 synthetic claims, an upper bound (W118) | [evidence/metrics.md](../evidence/metrics.md); `tests/integration/test_fraud_measure.py` |
-| Load | **Measured** on 2026-12-15 against the real API: 1,000 claims with a scan in 10 minutes and 50 adjusters, real API (gpt-6-luna), main 14357e9, 2026-12-15: all 1,000 processed (801 inside the window, the backlog cleared 120 s after it), 83.4 claims a minute, errors 0.02% (2 requests without an answer), held 0.05% (6 `llm_response_blocked`); P95 intake and extraction 114.9 s, coverage 121.3 s, copilot 17.4 s; first bottleneck the 40 request threads. Copilot P95 **fails** its 8 s target (17.43 s; the model calls took P95 4.04 s, the rest is waiting for a thread). The stand-in-model rehearsal was replaced. Run on one machine, PostgreSQL, and the owner's tier and limits were not read | [evidence/load-test.md](../evidence/load-test.md) ; W115, W139, W140 |
-| Failure | LLM outage, OCR outage and an intake burst on the synchronous design simulated: nothing lost, no canary leaked, no payment, no rejection; recovery needs a person; gaps W112, W113, W122 found. The queue-backlog simulation needs a queue, which is not built | [evidence/failure-sims.md](../evidence/failure-sims.md) |
+| Load | **Measured** on 2026-12-15 against the real API: 1,000 claims with a scan in 10 minutes and 50 adjusters, real API (gpt-6-luna), main 14357e9, 2026-12-15: all 1,000 accepted and handled: 998 with every stage done, the extraction of 2 held for a person (801 handled inside the window, the backlog cleared 120 s after it), 83.4 claims a minute, errors 0.02% (2 requests without an answer), held 0.05% (6 `llm_response_blocked`); P95 intake and extraction 114.9 s, coverage 121.3 s, copilot 17.4 s; first bottleneck the 40 request threads. Copilot P95 **fails** its 8 s target (17.43 s; the model calls took P95 4.04 s, the rest is waiting for a thread). The stand-in-model rehearsal was replaced. Run on one machine, PostgreSQL; the account's rate limits, read afterwards, were far from binding ([load-test-provider.md](../evidence/load-test-provider.md)) | [evidence/load-test.md](../evidence/load-test.md) ; W115, W139, W140 |
+| Failure | LLM outage, OCR outage and an intake burst on the synchronous design simulated: no canary leaked, no payment, no rejection; nothing lost in the OCR outage or the burst (200 of 200 claims), while two claim submissions that timed out at the client during the LLM hang were not checked against the database; recovery needs a person; gaps W112, W113, W122 found. The intake backlog of the real load test (199 claims) drained 119.8 s after the window, with the load driver standing in for the missing queue (E7d, partial) | [evidence/failure-sims.md](../evidence/failure-sims.md) |
 | Recovery | OCR outage recovery by resend measured. Bad-release drill run on 2026-12-15: rollback in 10 s from its start (15 s from detection, target 15 min), 7 of 28 claims identified as affected from stored rows, all 7 reprocessed and verified (3 results corrected), no rejection, no payout moved, 0 canary hits. One operator on a local database with a stand-in model; production recovery time not measured (W133–W137) | [evidence/failure-sims.md](../evidence/failure-sims.md) §2; [evidence/drill.md](../evidence/drill.md) |
 | Seeded vulnerability | **Pending** (waiting for the panel's seed pack) | planned `evidence/seeded-vulnerability.md` |

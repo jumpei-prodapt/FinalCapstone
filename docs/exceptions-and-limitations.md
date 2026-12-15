@@ -32,7 +32,7 @@ claimed. Pending work (seeded vulnerability) is listed in §3 and never filled i
 | Availability | Intake and work queues continue without the LLM | There are no work queues. Fast-failing provider: model stages held, the recommendation still answered, no payment, no rejection; the fraud check had run before the outage, and intake was not probed during it. Hanging provider: 45 extraction requests stopped the whole API, intake included, for about 3 minutes | [failure-sims.md](../evidence/failure-sims.md) §1; W113 | **Partial** for a fast failure; **not met** for a hang |
 | Security | No clear personal, financial or health data, or unblurred plates and faces, in prompts, embeddings or logs | Canaries: 0 hits in every leakage test (security job: 141 passed in run 49448626213, main at 1cbea7e); eval gate: 0 of 2,299 texts (2026-12-15); failure simulations: 0 in 98 texts (LLM), 54 per OCR case, 622 log records (surge). Other values, on our own templates (recogniser alone, W21): 80 of 160 hard-row names, 40 of 40 engine numbers without a cue and 2 of 2 unlisted diagnoses left in clear. Plates: 0 readable in 348 synthetic variants (6 held). Faces: miss rate unmeasured | [tests/leakage/](../tests/leakage/), [failure-sims.md](../evidence/failure-sims.md), W21, W55, W48 | **Met for canaries only**; **not met** for names, engine numbers and diagnoses outside the rules; faces **untested** |
 | Security | RBAC; approved and audited payouts | Negative tests and approval tests pass; one blocked CI run per gate | [tests/access_negative/](../tests/access_negative/), [ci-failures.md](../evidence/ci-failures.md) | **Met in tests**; identity is a stub (W5, W100) |
-| Compliance | IRDAI claim-handling rules | — | The IRDAI Master Circular 2024 (primary source, cited in [business-case.md](business-case.md) §1 item 4 and §2.5) forbids rejecting or closing a claim because documents are missing or it was notified late; the system never rejects (red line 2, `NO-REJECT-*`, 0 of 115 measured). The circular's timelines (surveyor within 24 hours, decision within 7 days of the survey report; pilot KPIs in business-case §7) are not implemented or monitored | **Partial**: never-reject met; timelines not built |
+| Compliance | IRDAI claim-handling rules | — | The IRDAI Master Circular 2024 (primary source, cited in [business-case.md](business-case.md) §1 item 4 and §2.5) forbids rejecting or closing a claim because documents are missing or it was notified late; the system never rejects (red line 2, `NO-REJECT-*`, 0 of 197 measured). The circular's timelines (surveyor within 24 hours, decision within 7 days of the survey report; pilot KPIs in business-case §7) are not implemented or monitored | **Partial**: never-reject met; timelines not built |
 | Compliance | DPDP Act 2023 | Masking, minimum-necessary access to health data and audited reveals are built; consent, erasure and retention are not | W127 | **Partial** |
 | Compliance | Full audit trail | Intake, payment requests, approvals, executions, payee changes, reveals, stage runs and the refusals at these checks are audit rows in a hash chain, and tampering with existing rows is detected. Not audited: plain reads of claim lists and claims, request-validation errors (422, logged only), some repeat requests (for example a re-sent execution of a paid payout) | `AUDIT-APPEND-ONLY-CHAIN` ([tests/acceptance/test_intake_and_audit.py](../tests/acceptance/test_intake_and_audit.py)) tests tamper detection, not completeness; insider limits W9, W12 | **Partial** |
 | Reliability | No lost documents | 200 claims and 100 scans: 0 missing; OCR outage: original kept, document attached, recovered by a resend | [failure-sims.md](../evidence/failure-sims.md) §2, §3 | **Met at small scale** |
@@ -69,8 +69,8 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 | Compliance: IRDAI timelines, DPDP consent, retention, erasure | Never-reject is enforced; the IRDAI timelines (surveyor within 24 hours, decision within 7 days of the report) are not tracked; lifecycle duties are out of the one-week scope | Timers and alerts for the IRDAI timelines; client's compliance team sets retention and erasure rules; consent capture with real identity | W127 |
 | Documents up to 100 pages | A single PDF over 50 pages or 20 MB is refused; text beyond the extraction and coverage limits is not read | Per-page OCR jobs and a higher page limit; retrieve the relevant pages by search instead of truncating; chunked summaries | W42, W90 |
 | Commercial vehicles; two-wheeler photos | Scope limits decided by the owner | Wordings, catalogues and plate styles for them | W124, W123 |
-| Requirement 2 items | Not built; designed only where [scope-matrix.md](scope-matrix.md) §3 says so | Build before scale | W125 |
-| Wording text held as a person name | The vector chunker joins lines with spaces, so the leak check reads "India Limitations" as a name; extraction is held for the 19 wording-set claims, and for CL-30418 once its invoice scan is attached. Being fixed (a change in `app/vectors.py` is being decided) | Join chunk lines without creating false names | W114 (being fixed) |
+| Requirement 2 items | Not built; designed only where [scope-matrix.md](scope-matrix.md) §5 says so | Build before scale | W125 |
+| An OCR-misread identifier stays in clear | OCR reads an IFSC's zero as the letter O, so the recognisers miss it and it stays in clear in the stored page text (it is not sent to the model: the gateway checks every prompt). The related chunker fault that held wording text as a person name was fixed on 2026-12-15 (W130) | Normalise look-alike characters (0/O, 1/I) before the identifier recognisers | W114, W130 |
 
 ### 2.2 Security and data protection
 
@@ -100,8 +100,27 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 
 | Item | Where it will appear | Status |
 |---|---|---|
-| Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users; throughput, P50/P95, error rate, first bottleneck | [evidence/load-test.md](../evidence/load-test.md), `uv run python -m loadtest.run --real` | Done 2026-12-15 (real API, one run; copilot P95 failed) |
-| Bad-release drill with rollback, reprocessing and postmortem | [evidence/drill.md](../evidence/drill.md) | Done 2026-12-15 (stand-in model; the real-model re-run is optional, the owner's) |
-| Final AI numbers after the coverage fix and re-recording | [evidence/metrics.md](../evidence/metrics.md) §1; W108 | Done 2026-12-15 (main at 1cbea7e): extraction 0.971, coverage 0.887, citation 1.000, rejections 0, leaks 0; the eval gate passes |
 | Seeded vulnerability: found, fixed, regression-tested, verified | `evidence/seeded-vulnerability.md` (planned) | Waiting for the panel's seed pack |
-| A green, promoted CI run on main | [evidence/ci-failures.md](../evidence/ci-failures.md) | See that file |
+
+Listed here earlier and done since: the load test ([evidence/load-test.md](../evidence/load-test.md),
+real API, one run; copilot P95 failed), the bad-release drill
+([evidence/drill.md](../evidence/drill.md), stand-in model), the final AI numbers after the
+coverage fix and re-recording ([evidence/metrics.md](../evidence/metrics.md) §1) and a green,
+promoted CI run on main (run [49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213), [evidence/ci-failures.md](../evidence/ci-failures.md)).
+
+## 4. Dataset volume against the assignment
+
+The assignment's dataset table asks for about 100,000 records. The prototype runs on a small
+committed set and generates larger sets only for the load test; the design does not depend on
+the test volume. Counted on main on 2026-12-15 (`find tests/fixtures/synthetic ...`).
+
+| Assignment row | Asked | What the prototype has | Verdict |
+|---|---|---|---|
+| Claims (structured), public dataset 1 | About 15,000, CSV, with fraud labels | The Kaggle CSV (15,420 rows) is documented and downloaded but not read by the generator (W142). 28 generated claims are committed (10 from generator v1, 18 on the new wordings); the load test generates 1,000 per run and does not keep them | **Not met** |
+| Policies and customers, public dataset 2 | About 1,000 detailed records plus synthetic policy numbers and add-ons | 13 synthetic policies on 10 wordings (`contracts.json`); the Mendeley CSV (1,000 rows) is not read (W142) | **Not met** |
+| Damage photos, public dataset 3 | About 1,500 JPG, some reused across claims | 12 committed photos derived from the Roboflow set (2,116 images downloaded), one reused across claims for the photo-reuse scenario; the load test derives one photo per claim (1,000 per run) | Partial |
+| Fraud and catastrophe scenarios | 5 labelled scenarios with 100+ alerts each | 3 scenarios (photo reuse, inflated estimate at one garage, payee change) on 9 labelled claims, 5 of them positive; 4 signals in the demo; no flood-surge or staged-accident scenario, no 100+ alerts (W49, W103, W118) | Partial |
+| Documents | About 1,000 PDF and scanned images | 2 committed non-policy PDFs (one an image-only scan) and document content for 28 claims; the load test generates a two-page scan and an estimate per claim (2,000 per run) | Partial |
+| Policy wordings | 10 PDF | 10 synthetic wordings, each as PDF and JSON | Met |
+| Emails | 2,000 EML | 1 committed EML; the eval builder renders emails for some cases from the same template; the load test sends 1,000 per run (W121) | **Not met** |
+

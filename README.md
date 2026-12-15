@@ -94,9 +94,11 @@ its `ATTRIBUTION.md`).
    file's SHA-256 is in the output's `manifest.json`.
 3. Re-seed the demo from the committed fixtures with `uv run python -m scripts.demo.seed`.
 
-The committed set is small (ten claims, W103): it is the set the tests, the eval gate and
-the demo use, not the PDF's volume of about 100,000 records (for example 2,000 emails:
-W121).
+The committed set is small (ten claims from generator v1 plus 18 claims on the new wordings,
+W103): it is the set the tests, the eval gate and the demo use, not the PDF's volume of about
+100,000 records (for example 2,000 emails: W121). The generator reads only the Roboflow photos;
+the two CSVs are not used yet (W142). The comparison row by row is in
+[docs/exceptions-and-limitations.md](docs/exceptions-and-limitations.md) §4.
 
 ### Schema extensions
 
