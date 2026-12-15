@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.db import Database
 from app.models import AuditEvent, AuditHead, utcnow
+from app.tracing import note_claim
 
 GENESIS = "0" * 64
 ALLOWED = "allowed"
@@ -87,6 +88,7 @@ def record(
     target_id: str | None = None,
     reason: str | None = None,
 ) -> AuditEvent:
+    note_claim(claim_id)  # the request's trace belongs to this claim (ADR-115)
     seq, prev_hash = _advance_head(session)
     event = AuditEvent(
         id=seq,

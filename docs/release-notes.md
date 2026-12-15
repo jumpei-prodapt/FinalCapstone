@@ -26,8 +26,8 @@ Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md
 | Payee change | Requested, verified out of band (simulated) by another person, approved by a third; nothing paid while open; earlier approvals voided | ADR-070 |
 | Access control | Roles checked in the API per request; parties see only linked claims; medical reports for injury handlers only; investigation notes for investigators only; audited reveals | ADR-071 to ADR-073, ADR-078 |
 | Copilot | One agent, six tools run as the calling user; its only write is a proposed payout; injury-document summaries with page citations | ADR-075, ADR-076, ADR-085 |
-| Audit and tracing | Hash-chained append-only audit log of requests, approvals, executions, reveals and refusals (plain reads are not audited); in-house tracer, one trace per request, allow-listed attributes, in memory | ADR-015, ADR-079, ADR-088 |
-| Workbench | Streamlit, six screens (claim, coverage, photos, fraud cases, approval queue, chat), thin client of the API, demo identity picker | ADR-097, ADR-098, ADR-099 |
+| Audit and tracing | Hash-chained append-only audit log of requests, approvals, executions, reveals and refusals (plain reads are not audited); in-house tracer, one trace per request, allow-listed attributes, stored and joined by claim id; trace log view | ADR-015, ADR-079, ADR-088, ADR-115 |
+| Workbench | Streamlit, seven screens (claim, coverage, photos, fraud cases, approval queue, chat, trace log), thin client of the API, demo identity picker | ADR-097, ADR-098, ADR-099 |
 | CI/CD | Five jobs (protected paths, check, functional on PostgreSQL, security, ai-quality); `promote-staging` needs all five | ADR-021, ADR-022, ADR-090, ADR-100 |
 
 ### Stubbed, mocked or simulated (declared)
@@ -86,7 +86,7 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 7. **An undeclared medical scan is readable by staff** (W73, W78).
 8. **Fraud checks run only when someone runs them,** and a signal holds payment only once
    an investigator opens a case (W51).
-9. **No trace view, no dashboard, no token or cost accounting** (W88, W91, W126).
+9. **No dashboard and no cost accounting**; the trace log has no span per stage; token counts are shown per model call, without totals (W88, W91, W126).
 10. **Demo identity:** anyone at the presenter's machine can act as any role (W100).
 11. **Demo data is the reduced synthetic set:** ten claims, one canary claimant, four
     signals, not the PDF's 2,600 claims and 140 alerts (W103).

@@ -22,6 +22,7 @@ from typing import Any
 
 import pytest
 from fastapi import FastAPI
+from sqlalchemy import text
 
 from app.db import Database
 from harness.leak_scan import LeakScanner
@@ -293,3 +294,40 @@ def test_a_span_never_holds_the_raw_path(api: Api, spans: SpanRecorder) -> None:
     routes = [spans.attributes(s).get("route") for s in requests]
     assert all(r == "unmatched" or (isinstance(r, str) and "{" in r) for r in routes), routes
     _no_hits(spans)
+
+
+@pytest.mark.req("LEAK-TRACES")
+def test_no_canary_in_the_stored_spans_or_the_trace_views(
+    api: Api, db: Database, fake_llm: FakeLLM
+) -> None:
+    """The default exporter writes spans to the database (ADR-115): neither the rows nor
+    what the trace views return hold a value."""
+    sign_in_others(api, db)
+    claim_id, document_ids = _every_canary_claim(api)
+    api.load_wording()
+    api.extract(claim_id)
+    api.assess_coverage(claim_id)
+    api.search(claim_id, f"payment to account {canary('financial.account')}")
+    _copilot_conversation(api, fake_llm, claim_id)
+    fake_llm.respond("summary", summary_reply(("A rear-end collision is reported.", [1])))
+    assert summarise(api, document_ids[2], "adj_a").status_code == 200
+    api.call("adj_a", "GET", f"/claims/{canary('financial.account')}")
+    api.call("adj_a", canary("personal.phone").replace(" ", ""), f"/claims/{claim_id}")
+
+    with db.engine.connect() as connection:
+        stored = [
+            (f"row:{table}", repr(tuple(row)))
+            for table in ("trace_spans", "trace_claims")
+            for row in connection.execute(text(f"SELECT * FROM {table}"))  # noqa: S608
+        ]
+    views = [
+        api.call("manager", "GET", f"/claims/{claim_id}/trace"),
+        api.call("manager", "GET", "/audit/security-events"),
+    ]
+    assert [v.status_code for v in views] == [200, 200]
+    names = {s["name"] for s in views[0].json()["spans"]}
+    assert {"http.request", "llm.complete", "copilot.tool", "summary.run"} <= names, names
+    assert len(stored) > len(views[0].json()["spans"]) > 0, "control: rows were written"
+
+    hits = SCANNER.scan_many([*stored, *((f"view:{v.url}", v.text) for v in views)])
+    assert hits == [], "\n".join(map(str, hits))

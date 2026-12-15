@@ -87,6 +87,12 @@ The seed leaves CL-30877 with a ₹1,82,000.00 payout proposed by `adjuster_a` a
 note. `adjuster_a` on the same claim: sees that a case is open, but *Read notes* and *Show audit
 trail* are refused `role`.
 
+## Trace log
+
+`claims_manager` → **Trace log** → `CL-30418` → *Show the claim's trace* (after Q1 and Q5):
+intake to payout, spans and audit rows in time order. *Show security events*: refusals and
+payout decisions across claims. `adjuster_a` gets `role` on both.
+
 ## Not canned
 
 `adjuster_a` → **Approval queue** → `CL-30502` → propose ₹1,50,000.00 → routed `adjuster`;

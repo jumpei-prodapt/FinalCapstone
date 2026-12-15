@@ -10,3 +10,17 @@ Click paths and per-question results: `docs/demo-script.md`.
 | `q6-garage-refused.jpg` | garage_partner refused the medical report (`restricted_document`) and pointed to `injury_desk` |
 
 Screenshots are masked: claimant and payee values appear only as tokens; no reveal was open.
+
+## Trace log (2026-12-15)
+
+Freshly seeded demo, no `OPENAI_API_KEY`, then a scripted walk of CL-30418 through the API
+(extraction, coverage, damage, recommendation, a payout refused for self-approval, approved
+and executed, and a garage refused the audit trail), viewed as `claims_manager`. Times are
+UTC; the dates in the captures are the demo machine's clock.
+
+| File | What it shows |
+|---|---|
+| `trace-claim-timeline.jpg` | CL-30418 from intake to the executed payout: request spans with duration and status, the model-call spans held `llm_unavailable`, and the audit rows between them |
+| `trace-security-events.jpg` | Refusals and payout decisions across claims |
+
+No token counts appear: no model was called.

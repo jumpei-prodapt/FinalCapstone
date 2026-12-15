@@ -323,6 +323,29 @@ def test_q3_a_payee_change_voids_the_approval_and_needs_two_other_people(
     no_clear_values(approver)
 
 
+# --- trace log (追跡ログ) ---
+
+
+def test_the_trace_screen_shows_a_claims_timeline_to_the_audit_roles_only(
+    api: Api, screen: Screen
+) -> None:
+    claim_id = api.submitted_claim_id()
+
+    manager = screen("trace", "manager", claim_id)
+    button(manager, "Show the claim's trace").click().run()
+    shown = texts(manager)
+    assert "POST /claims" in shown and "claim.received" in shown
+    no_clear_values(manager)
+    button(manager, "Show security events").click().run()
+    assert "audit.view" not in messages_of(manager, "error")
+    no_clear_values(manager)
+
+    adjuster = screen("trace", "adj_a", claim_id)
+    button(adjuster, "Show the claim's trace").click().run()
+    assert "HTTP 403" in messages_of(adjuster, "error")
+    assert "claim.received" not in texts(adjuster)
+
+
 # --- chat (チャット), Q4 and Q6 ---
 
 

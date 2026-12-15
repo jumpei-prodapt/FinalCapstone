@@ -37,18 +37,31 @@ ALLOWED_FIELDS = frozenset(
         "index_version",
         "tokens_in",
         "tokens_out",
+        "tokens_cached",
+        "retries",
         "cost_inr",
     }
 )
 _SCALARS = (str, int, float, bool, Decimal)
 _MAX_VALUE_LENGTH = 80
+# Counts take a plain whole number and nothing else (ADR-108). The limit is far above any
+# model call and below the length of a phone, account or ID number.
+_COUNT_FIELDS = frozenset({"tokens_in", "tokens_out", "tokens_cached", "retries"})
+MAX_COUNT = 10_000_000
+
+
+def _allowed(name: str, value: object) -> bool:
+    if name in _COUNT_FIELDS:
+        return type(value) is int and 0 <= value <= MAX_COUNT
+    return name in ALLOWED_FIELDS and isinstance(value, _SCALARS)
 
 
 def log_event(event: str, level: int = logging.INFO, **fields: object) -> None:
     safe: dict[str, str | int | float | bool] = {}
     dropped: list[str] = []
     for name, value in fields.items():
-        if name in ALLOWED_FIELDS and isinstance(value, _SCALARS):
+        # The second test only narrows the type: _allowed already takes scalars alone.
+        if _allowed(name, value) and isinstance(value, _SCALARS):
             safe[name] = (
                 str(value)[:_MAX_VALUE_LENGTH] if isinstance(value, str | Decimal) else value
             )
