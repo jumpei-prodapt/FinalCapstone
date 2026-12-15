@@ -192,7 +192,10 @@ are arithmetic on stated assumptions.
   use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
   test measured 13,491 tokens and 9.49 calls a claim (₹0.1846), under a third of ADR-010's
   assumed 45,600 tokens, and 949 requests and about 1.35 million tokens a minute at 100
-  claims a minute [measured, calculated]. Cost, capacity and ROI are in
+  claims a minute [measured, calculated]. The account's limits, read on 2026-12-15, are
+  30,000 requests and 180 million tokens a minute (shared with other users of the key,
+  W141); the test's busiest minute used under 3% of either
+  ([evidence/load-test-provider.md](../evidence/load-test-provider.md)). Cost, capacity and ROI are in
   [business-case.md](business-case.md); measured metrics in
   [evidence/metrics.md](../evidence/metrics.md).
 - **Rule-based work does not need the model:** fraud rules, the recommendation and the

@@ -344,9 +344,13 @@ required RPM = peak claims per minute × model calls per claim
   adjusters' real chats come on top.
 - In the real run no call needed a retry (0.00%), so the account's limits did not bind at
   the rate it reached: 83.4 claims a minute, about 1.1 million tokens a minute [calculated:
-  83.4 × 13,491]. Whether the account's tier is Build or higher, whether limits are shared
-  across models, and whether regional processing applies are [unconfirmed]; the report
-  cannot read them.
+  83.4 × 13,491]. The account's limits, read by the owner on 2026-12-15, are **30,000 RPM,
+  180,000,000 TPM and 50,000 images a minute** (the Grow row above) [primary: dashboard];
+  the run's busiest minute used 770 calls (2.6%) and about 1.09 million tokens (0.6%)
+  [measured, [evidence/load-test-provider.md](../evidence/load-test-provider.md)]. RPM
+  would bind first, at about 3,160 claims a minute [calculated: 30,000 ÷ 9.49]. The key is
+  shared with other users, so are the limits (W141). Whether limits are shared across
+  models, and whether regional processing applies, are [unconfirmed].
 
 ## 5. Capacity (PLAN.md section 9)
 
@@ -558,10 +562,10 @@ The full list, with impact and the production fix for each item, is
 | 6 | Data localisation | Whether a pseudonymised prompt is a "record"; where LLM logs must stay | Legal opinion |
 | 7 | DPDP dates | Exact core-obligation date | The Gazette |
 | 8 | Azure | Official prices; in-India GPT-6 deployment not in the regional table | Azure pricing, Microsoft |
-| 9 | OpenAI account | Real rate limits and tier; residency surcharge on Luna; long-context price | Dashboard, OpenAI |
+| 9 | OpenAI account | Residency surcharge on Luna; long-context price; whether limits are shared across models (the limits were read on 2026-12-15, section 4.3) | Dashboard, OpenAI |
 | 10 | Competitors' real performance | All figures self-reported; no demos | Demos, customer references |
 | 11 | Market size, buyers, licence prices | Not researched | A market study |
-| 12 | **Tokens, calls per claim, retries** | Waiting for the load test | evidence/load-test.md |
+| 12 | Tokens, calls per claim, retries | Filled from the real load test on 2026-12-15 (section 4.2; provider cross-check within 3.3%); the copilot share rests on two questions a claim [assumption] | evidence/load-test.md, evidence/load-test-provider.md |
 | 13 | Payee-change fraud frequency and loss | No source | Qualitative only until found |
 
 ## 10. Sources (checked 2026-12-12 unless stated)
