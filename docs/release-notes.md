@@ -86,7 +86,7 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 7. **An undeclared medical scan is readable by staff** (W73, W78).
 8. **Fraud checks run only when someone runs them,** and a signal holds payment only once
    an investigator opens a case (W51).
-9. **No dashboard and no cost accounting**; the trace log has no span per stage and no token counts until `llm.usage` is logged (W88, W91, W126).
+9. **No dashboard and no cost accounting**; the trace log has no span per stage; token counts are shown per model call, without totals (W88, W91, W126).
 10. **Demo identity:** anyone at the presenter's machine can act as any role (W100).
 11. **Demo data is the reduced synthetic set:** ten claims, one canary claimant, four
     signals, not the PDF's 2,600 claims and 140 alerts (W103).

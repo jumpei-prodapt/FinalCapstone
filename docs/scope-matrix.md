@@ -96,7 +96,7 @@ out of damage assessment because the photo set holds cars only. See W124 and W12
 | LLM-as-judge for summaries and letters | **Designed only** | Summary points are checked for rejection wording and clear values, not for faithfulness (W90). Design: [architecture.md](architecture.md) §4.3 | A judge prompt scored against human-graded samples |
 | Fairness monitoring across regions, age groups and vehicle types | **Designed only** | Design: [architecture.md](architecture.md) §4.3; nothing computed | Recommendation and reserve rates by segment from the recommendation runs, with drift alerts |
 | Feedback loop: adjuster overrides improve recommendations | **Designed only** | Overrides are not captured as data; there is no fact-correction endpoint (W43). Design: [architecture.md](architecture.md) §4.3 | Capture overrides with reasons; review them before any rule change |
-| Operations dashboard: volume, cycle time, fast-track rate, referrals, leakage, model cost | **Designed only** | Token use and cost are not recorded (W88); no metrics are computed by the system (W126). Design: [architecture.md](architecture.md) §4.3. Business metrics measured offline: [evidence/metrics.md](../evidence/metrics.md) | Metrics from audit and run tables; dashboard |
+| Operations dashboard: volume, cycle time, fast-track rate, referrals, leakage, model cost | **Designed only** | Token use is logged per call (ADR-108), with no totals or cost (W88); no metrics are computed by the system (W126). Design: [architecture.md](architecture.md) §4.3. Business metrics measured offline: [evidence/metrics.md](../evidence/metrics.md) | Metrics from audit and run tables; dashboard |
 
 ## 6. Non-functional requirements
 

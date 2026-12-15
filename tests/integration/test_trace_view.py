@@ -3,13 +3,16 @@ audit events from the API, the cross-claim list of security events, and who may 
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app import audit
 from app.config import Settings
 from app.db import Database
+from app.llm.gateway import OpenAITransport
 from app.observability import log_event
 from app.tracing import LLM_COMPLETE, Tracer
 from tests.support.api import Api
@@ -121,3 +124,32 @@ def test_an_unknown_method_is_not_stored(api: Api) -> None:
     view = _trace(api, claim_id)
     assert "9845012345" not in api.responses[-1][1]
     assert view["spans"], "control"
+
+
+def test_the_real_transports_usage_reaches_the_gateways_span(app: FastAPI) -> None:
+    usage = SimpleNamespace(
+        prompt_tokens=1200,
+        completion_tokens=80,
+        prompt_tokens_details=SimpleNamespace(cached_tokens=1000),
+    )
+    completion = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content="reply"))], usage=usage
+    )
+    raw = SimpleNamespace(parse=lambda: completion, retries_taken=0)
+    completions = SimpleNamespace(with_raw_response=SimpleNamespace(create=lambda **_kw: raw))
+    transport = OpenAITransport("sk-test-not-a-real-key")
+    transport._client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    app.state.llm_transport = transport
+    recorder = SpanRecorder()
+    app.state.span_exporter = recorder
+
+    app.state.llm_gateway.complete(
+        purpose="coverage", messages=[{"role": "user", "content": "hello"}]
+    )
+
+    [span] = recorder.named(LLM_COMPLETE)
+    assert {k: span.attributes[k] for k in ("tokens_in", "tokens_cached", "tokens_out")} == {
+        "tokens_in": 1200,
+        "tokens_cached": 1000,
+        "tokens_out": 80,
+    }

@@ -183,7 +183,7 @@ on stated assumptions, with the one measured input marked.
   million during the PDF's load test (100 claims a minute). ADR-010 cites the Launch
   tier's 10 million tokens a minute for Luna-class models; whether residency projects
   share these limits, and whether gpt-6-luna accepts images, are open in ADR-010. Token
-  use is not recorded by the prototype (W88). Cost, capacity and ROI are in
+  use is logged per call (ADR-108); cost is not computed by the prototype (W88). Cost, capacity and ROI are in
   [business-case.md](business-case.md); measured metrics in
   [evidence/metrics.md](../evidence/metrics.md).
 - **Rule-based work does not need the model:** fraud rules, the recommendation and the
