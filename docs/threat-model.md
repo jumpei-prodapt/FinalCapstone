@@ -217,6 +217,7 @@ Related: trust boundaries B1–B5 and the zones in [architecture.md](architectur
 | CI-6 | T | Model files fetched at run time (the embedding model) are replaced | none (VEC-5) | none | — | W153 | As VEC-5 | — |
 | CI-7 | I | A failing test prints canary values into the CI log | none: test code is protected | none | — | W107 | Canaries are synthetic; real data never runs in CI | — |
 | CI-8 | T | The evaluation gate passes on missing or held replies | `harness/eval_gate.py` | `tests/harness/test_eval_gate.py::test_a_prompt_without_a_recorded_reply_fails_the_gate`, `tests/harness/test_eval_gate.py::test_nothing_scanned_is_not_zero_leaks` | E3 | W92 | Replies are recorded once; the gate replays them (W92) | — |
+| CI-9 | T, I | A job leaves files or processes in the self-hosted runner VM that a later job reads or runs, or the VM is reachable from the owner's Mac | none in code: the runner is a Lima VM on the owner's Mac (ADR-122, `docs/ci-self-hosted-runner.md`, `scripts/ci-runner/provision.sh`); this review did not test its isolation | none | — | W157, W158 | The VM is not reset between jobs (W158); jobs wait while the Mac sleeps (W157); fallback to `ubuntu-latest` by label | — |
 
 ### 3.14 API key and model provider
 
@@ -297,7 +298,7 @@ page; the per-entry pages were not read).
 | An insider with a legitimate role: a claims manager loading wrong wordings or rates; two staff members colluding on a payout; an adjuster browsing claims | Controls assume roles act in good faith beyond the separation of duties built | W11, W135, W136 |
 | A compromised or dishonest model provider, and the provider's retention | Only schema, citation and clear-value checks stand between its answers and an adjuster; the prototype uses the standard API | W155, W29 |
 | Network attacks: TLS interception, WAF, DDoS at the edge | The prototype runs on 127.0.0.1; production design has an API gateway and WAF (architecture §4), not built | W155, W128 |
-| A compromised developer machine, CI runner or GitHub Action | Keys sit on the presenter's disk; actions referenced by tag | W100, W153 |
+| A compromised developer machine, CI runner or GitHub Action | Keys sit on the presenter's disk; actions referenced by tag; the CI runner is a VM on the owner's Mac, not reset between jobs | W100, W153, W157, W158 |
 | E-mail sender authentication (SPF, DKIM, DMARC) | Intake is a staff upload; headers are data | W156 |
 | Backups, restore and their leakage | None exist | W128 |
 | Retention, erasure and consent | Not built | W127 |
@@ -331,6 +332,6 @@ payee change, audit chain); the model cannot change their outcome.
 
 AUTH-6 (W14), AUTH-7 (W156), AUTH-8 (W154), INT-9 (W73, W78), TOK-5 (W9, W100), VEC-5
 (W153), DF-5 (W51), COP-11 (W156), AUD-2 (W12), UI-1 (W100), UI-4 (W101), UI-5 (W100),
-CI-3 (W17; a CI job, not a test), CI-4 (W138, W153; CI jobs), CI-5 (W153), CI-6 (W153),
+CI-3 (W17; a CI job, not a test), CI-4 (W138, W153; CI jobs), CI-5 (W153), CI-6 (W153), CI-9 (W157, W158),
 CI-7 (W107), PRV-5 (W155). PRV-1 has a fail-closed test only, not a leak test (W141). The
 OWASP rows LLM03 and LLM07 have no test (W153, W156).
