@@ -138,7 +138,7 @@ in the official material** (this does not mean "cannot"); ? = not researched.
 | Photo damage assessment | ◎ | – | – | △ image input exists (S6) | △ an LLM baseline, unscored (W95) |
 | Fraud correlation | △ image fraud (Inspektlabs, S15) | ◎ scores, document tampering, networks (S18, S19) | – (connects to partners, S19) | – | △ three rules (ADR-049), measured on 9 synthetic claims ([metrics](../evidence/metrics.md) §2) |
 | **Approved payouts, payee-change control** | – | – (returns a score; something else stops the payment) | △ has workflow; payee-change control not described | – | ◎ built: authority limits, no self-approval, hold on investigation, payee change voids approval (APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS) |
-| Pseudonymisation and image blur by design | ? | ? | ? | ? build it yourself | ◎ built and tested (59 leakage tests, [metrics](../evidence/metrics.md) §3) |
+| Pseudonymisation and image blur by design | ? | ? | ? | ? build it yourself | ◎ built and tested (60 leakage tests, [metrics](../evidence/metrics.md) §3) |
 
 The "–" and "?" cells mean **the vendor's feature pages did not describe it.** We did not
 try the products. A product may have the feature under contract.
@@ -250,12 +250,12 @@ market study done].
 | Coverage agreement 0.887 (47/53), above the 0.80 target; the six misses are all `unclear`, so they go to a person (first measurement 0.774 on 31 cases, before the fix) | [evidence/metrics.md §1.2](../evidence/metrics.md), W108 |
 | Citation faithfulness 1.000 (75/75; 17 abstained) | [evidence/metrics.md §1.3](../evidence/metrics.md) |
 | Fraud rules: each scenario found, no normal claim flagged, on 9 synthetic claims (upper bound) | [evidence/metrics.md §2](../evidence/metrics.md), `tests/integration/test_fraud_measure.py` |
-| No sensitive value in prompts, replies, responses, logs, vectors, traces | [evidence/metrics.md §3](../evidence/metrics.md), `tests/leakage` |
+| No seeded canary value in prompts, replies, responses, logs, vectors, traces (0 hits); recall on values the recognisers have not seen is not proven (W21, W39, W132) | [evidence/metrics.md §3](../evidence/metrics.md), `tests/leakage` |
 | Never rejects a claim | [evidence/metrics.md §3.3](../evidence/metrics.md), `tests/architecture/test_no_reject.py` |
 | No payout without the right approval | APPROVAL-T01…T06 in `tests/acceptance`, demo screenshots in [evidence/ui](../evidence/ui/README.md) |
 | CI stops a release on a failing gate | [evidence/ci-failures.md](../evidence/ci-failures.md) |
 | Behaviour under LLM outage, OCR outage, intake burst | [evidence/failure-sims.md](../evidence/failure-sims.md) |
-| Throughput, latency, tokens and cost at 1,000 claims / 10 min, 50 adjusters, real API: all 1,000 processed (801 inside the window), 83.4 claims a minute, errors 0.02%, backlog cleared 120 s after the window; intake and extraction P95 114.9 s and coverage P95 121.3 s (pass); copilot P95 17.4 s against 8 s (**fail**); first bottleneck the 40 request threads; cost ₹0.1846 a claim | [evidence/load-test.md](../evidence/load-test.md), W115, W139, W140 |
+| Throughput, latency, tokens and cost at 1,000 claims / 10 min, 50 adjusters, real API: all 1,000 accepted and handled, 998 with every stage done and the extraction of 2 held for a person (801 handled inside the window), 83.4 claims a minute, errors 0.02%, backlog cleared 120 s after the window; intake and extraction P95 114.9 s and coverage P95 121.3 s (pass); copilot P95 17.4 s against 8 s (**fail**); first bottleneck the 40 request threads; cost ₹0.1846 a claim | [evidence/load-test.md](../evidence/load-test.md), W115, W139, W140 |
 
 ## 4. Cost per claim
 
@@ -401,7 +401,8 @@ load because OCR, the API and the load generator share one machine with its CPU 
 
 - **A hanging LLM provider stops the whole API for about 3 minutes** when 40 extraction
   requests wait at once: model calls run inside the request thread (W113, measured in
-  [failure-sims §1](../evidence/failure-sims.md)). Nothing was lost or leaked. The fix (a
+  [failure-sims §1](../evidence/failure-sims.md)). Nothing leaked; two claim submissions that
+  timed out at the client were not checked against the database. The fix (a
   job queue with its own worker limit, short deadlines and a circuit breaker) is designed,
   not built.
 - **OCR runs inside the upload request** (W33). At 20 parallel clients, scan p50 was 2.7 s

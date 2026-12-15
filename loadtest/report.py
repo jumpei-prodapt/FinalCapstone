@@ -514,7 +514,7 @@ def render(result: dict[str, Any], leaks: list[str], raw: str) -> str:
                     f"{claims['accepted']:,} ({claims['accepted_within_window']:,})",
                 ],
                 [
-                    "Fully processed (within the window)",
+                    "All stages handled, a held stage included (within the window)",
                     f"{claims['processed']:,} ({claims['processed_within_window']:,})",
                 ],
                 ["Processed claims a minute", _n(t["processed_per_minute"])],

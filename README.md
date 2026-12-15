@@ -15,7 +15,11 @@ for scans, Tesseract (see *Data* below). Docker is needed only for PostgreSQL.
 make setup
 ```
 
-`make setup` installs the locked dependencies and the git hooks. For PostgreSQL, copy
+`make setup` installs the locked dependencies and the git hooks. **From the submission zip**
+(a folder without `.git`), run `uv sync --frozen` instead: `make setup` installs the
+dependencies and then stops at `git config` (`fatal: not in a git directory`), because the
+hooks need a git repository. The rest runs without git: in a folder unzipped from
+`git archive` on 2026-12-15, `make check` passed (1,604 tests). For PostgreSQL, copy
 `.env.example` to `.env`, fill in the keys as its comments say, then `make db-up` (Docker
 Compose reads `.env`). The Makefile does not read `.env`: export `TEST_DATABASE_URL` in the
 shell (the local URL is in `.env.example`). `make gate-security` also needs
@@ -94,9 +98,11 @@ its `ATTRIBUTION.md`).
    file's SHA-256 is in the output's `manifest.json`.
 3. Re-seed the demo from the committed fixtures with `uv run python -m scripts.demo.seed`.
 
-The committed set is small (ten claims, W103): it is the set the tests, the eval gate and
-the demo use, not the PDF's volume of about 100,000 records (for example 2,000 emails:
-W121).
+The committed set is small (ten claims from generator v1 plus 18 claims on the new wordings,
+W103): it is the set the tests, the eval gate and the demo use, not the PDF's volume of about
+100,000 records (for example 2,000 emails: W121). The generator reads only the Roboflow photos;
+the two CSVs are not used yet (W142). The comparison row by row is in
+[docs/exceptions-and-limitations.md](docs/exceptions-and-limitations.md) §4.
 
 ### Schema extensions
 
