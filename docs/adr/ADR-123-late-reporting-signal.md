@@ -4,7 +4,8 @@ title: Late reporting is shown to the adjuster (days to report, policy age) and 
 importance: high
 criteria: [spec_change, presented_claim]
 decided_by: human
-status: proposed
+status: accepted
+approved_in: "Owner in chat in the datagen-v2 session on 2026-12-15, answering 「両方承認」 to the question 「ADR-123（案4）と ADR-124（推奨案）をこのチャットで承認しますか？」 (ADR-123 option 4 had first been chosen as 「案 4 で承認」 in the PM session)"
 date: 2026-12-15
 sources:
   - "command: uv run python -m scripts.datagen.v2 && uv run python -m scripts.datagen.v2.load && uv run python -m scripts.datagen.v2.measure (evidence/datagen-v2/metrics.md, section Against the public labels: kaggle)"
@@ -62,9 +63,8 @@ Option 3 was the first recommendation: it is the only candidate with a useful li
 9 true alerts out of 63 the evidence is too thin to send claims to investigation on it.
 Option 2 is rejected on the measured lift.
 
-The owner chose option 4 ("案 4 で承認", 2026-12-15) in the PM session's chat, relayed to
-this session. Under AGENTS.md the decision stays `proposed` until the owner confirms it in
-this session's chat; option 4 is built meanwhile because it changes no recommendation.
+The owner chose option 4 ("案 4 で承認", 2026-12-15) in the PM session's chat and
+confirmed it in this session's chat the same day (see approved_in).
 
 ## Consequences
 

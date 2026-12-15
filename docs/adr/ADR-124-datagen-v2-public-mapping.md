@@ -4,7 +4,8 @@ title: "Generator v2: one claim on its own policy per Kaggle row, the Mendeley r
 importance: high
 criteria: [presented_claim]
 decided_by: human
-status: proposed
+status: accepted
+approved_in: "Owner in chat in the datagen-v2 session on 2026-12-15, answering 「両方承認」 to the question 「ADR-123（案4）と ADR-124（推奨案）をこのチャットで承認しますか？」 (ADR-123 option 4 had first been chosen as 「案 4 で承認」 in the PM session)"
 date: 2026-12-15
 sources:
   - data/.audit/assignment.txt (git-ignored copy of the assignment; its Dataset table, read 2026-12-15)
@@ -25,7 +26,7 @@ depend on how they are joined (W142).
 ## Options
 
 1. **Kaggle rows as claims on their own policies, Mendeley rows as detailed policies with
-   their customers and incidents** (proposed). Each source keeps its own grain: a Kaggle
+   their customers and incidents** (chosen). Each source keeps its own grain: a Kaggle
    row is one claim with its policy's type, deductible and age; a Mendeley row is one
    policy, its holder and one incident. 15,420 + 1,000 claims, 1,000 detailed policies,
    plus the 2,600 flood claims. Both public labels stay usable.
@@ -41,7 +42,7 @@ depend on how they are joined (W142).
 
 ## Decision
 
-Proposed, waiting for the owner: options 1, scenarios drawn by the seeded generator
+Accepted by the owner on 2026-12-15 (see approved_in): option 1, scenarios drawn by the seeded generator
 independently of the public label (not 3), and templates rather than an LLM (not 4). The
 reason that decided it: every number the evaluation shows from this set must be
 reproducible from the seed and must not be produced by our own choices of labels.

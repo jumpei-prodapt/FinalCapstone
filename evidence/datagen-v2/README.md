@@ -1,4 +1,4 @@
-# Generator v2 at the assignment's volume (W142, W159-W162; ADR-123, ADR-124 proposed)
+# Generator v2 at the assignment's volume (W142, W159-W162; ADR-123, ADR-124)
 
 Run on 2026-12-15 on the owner's Mac, branch `task/datagen-v2` (based on main at f40245f).
 Everything below is re-runnable from the public datasets and the seed:
