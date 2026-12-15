@@ -130,8 +130,8 @@ photos) scored micro precision 0.6809, recall 0.4952 and F1 0.5734.
 
 152 calls answered, 0 retries. 135,280 input tokens (0 cached) and 91,863 output tokens,
 which is 890 input and 604 output per photo. At business case 4.1 prices the run cost
-**Rs 5.51**, Rs 0.0363 per photo. The business case assumed Rs 0.0231 per damage call
-(890 in, 319 out): input matches, and output is about twice what was assumed. Wall time
+**Rs 5.51**, Rs 0.0363 per photo. The load test measured Rs 0.0231 per damage call on the fixture photos
+(890 in, 319 out): input matches, and output here is about twice that. The business case now uses this run's figure (section 4.2). Wall time
 was not recorded.
 
 ### Limits of this measurement
