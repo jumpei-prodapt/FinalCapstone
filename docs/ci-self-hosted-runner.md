@@ -5,7 +5,8 @@ different, persistent environment and what the VM still exposes).
 
 CI jobs run on GitHub's runner software inside a Linux VM on the owner's Mac (Apple
 silicon), made with [Lima](https://lima-vm.io). The VM has no host folders, no port
-forwarding and no secrets; a firewall rule in the VM rejects new connections to the Mac.
+forwarding and no secrets; a firewall rule in the VM rejects new connections to the Mac
+(except Lima's DNS).
 Docker inside the VM starts the `pgvector/pgvector:pg16` service container that the
 `functional` job needs (service containers need a Linux runner with Docker). Two runners
 (`capstone-ci-1`, `capstone-ci-2`) share the VM, so two jobs run at a time.
@@ -47,8 +48,15 @@ the firewall unit `ci-block-mac-host`.
 scripts/ci-runner/runner.sh verify
 ```
 
-Expect: host mounts `none`; `/Users` visible `no`; `0` secret-like variables; two `REJECT`
-lines (VM and containers to the Mac); GitHub reachable (`200`); `aarch64`.
+Expect: host mounts `none`; `/Users` visible `no`; `0` secret-like variables; in each of
+`OUTPUT` and `DOCKER-USER` two `ACCEPT … --dport 53` lines and one `REJECT` line; the VM's
+curl to the Mac exits 7 (refused) and the container's `nc` exits 1; GitHub reachable
+(`200`); `aarch64`.
+
+Lima's DNS answers on the Mac-side address 192.168.5.2, which is why port 53 is let through.
+Without the rule the VM does reach a server listening on the Mac's `127.0.0.1`: on
+2026-12-15 a test server on the Mac answered `200` to the VM until the rule was in place,
+then the VM and a container were refused.
 
 ## 4. Register the runners
 

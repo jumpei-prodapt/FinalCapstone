@@ -44,7 +44,8 @@ done
 /home/runner/runner-1/bin/installdependencies.sh
 
 # Jobs must not reach the Mac: reject new connections from the VM and from its containers to
-# the host address Lima gives the guest. Lima's DNS (a different address) keeps working.
+# the host address Lima gives the guest. Lima's DNS answers on the same address (port 53,
+# served by Lima's network process, not by the Mac), so DNS is let through first.
 cat > /usr/local/sbin/ci-block-mac-host <<'EOF'
 #!/bin/sh
 set -eu
@@ -54,8 +55,12 @@ for chain in OUTPUT DOCKER-USER; do
   iptables -n -L "$chain" >/dev/null 2>&1 || iptables -N "$chain"
   iptables -C "$chain" -d "$host_ip" -m conntrack --ctstate NEW -j REJECT 2>/dev/null ||
     iptables -I "$chain" -d "$host_ip" -m conntrack --ctstate NEW -j REJECT
+  for proto in udp tcp; do
+    iptables -C "$chain" -d "$host_ip" -p "$proto" --dport 53 -j ACCEPT 2>/dev/null ||
+      iptables -I "$chain" -d "$host_ip" -p "$proto" --dport 53 -j ACCEPT
+  done
 done
-echo "ci-block-mac-host: new connections to $host_ip are rejected"
+echo "ci-block-mac-host: new connections to $host_ip are rejected, except DNS"
 EOF
 chmod 755 /usr/local/sbin/ci-block-mac-host
 cat > /etc/systemd/system/ci-block-mac-host.service <<'EOF'
