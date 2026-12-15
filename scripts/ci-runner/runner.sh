@@ -79,7 +79,8 @@ case "${1:-}" in
     # token is on a config.sh command line there (a job could read it with ps).
     i=1
     while [ "$i" -le "$RUNNERS" ]; do
-      in_vm sh -c "cd /home/runner/runner-$i && sudo ./svc.sh install runner && sudo ./svc.sh start"
+      # /home/runner is not readable by the VM's login user (mode 750), so cd as root.
+      in_vm sudo sh -c "cd /home/runner/runner-$i && ./svc.sh install runner && ./svc.sh start"
       i=$((i + 1))
     done
     echo "registered $RUNNERS runner(s) with label $LABEL; check Settings -> Actions -> Runners"
