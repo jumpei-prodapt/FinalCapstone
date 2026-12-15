@@ -1,0 +1,48 @@
+{
+ "records_sent": 19020,
+ "policy_schedules": 19020,
+ "payee_changes": 135,
+ "landed_on_existing_claim": 0,
+ "database": {
+  "claims": 19020,
+  "documents_by_format": {
+   "email": 2000,
+   "photo": 1500,
+   "scan": 1000
+  },
+  "photo_reuse_warnings": 310,
+  "signals_by_code": {
+   "inflated_estimate": 622,
+   "payee_change_before_settlement": 135,
+   "photo_reuse": 190
+  }
+ },
+ "http_statuses": {
+  "approve:200": 135,
+  "claim:201": 19020,
+  "estimate:201": 19020,
+  "fraud_check:200": 19020,
+  "payee_change:201": 135,
+  "payment:201": 135,
+  "rates:201": 1,
+  "schedule:201": 19020,
+  "upload_document:201": 1000,
+  "upload_email:201": 2000,
+  "upload_photo:201": 1500,
+  "wording:201": 10
+ },
+ "timings": {
+  "reference_s": 122.9,
+  "intake_s": 705.5,
+  "payee_changes_s": 4.5,
+  "fraud_checks_s": 191.3
+ },
+ "leak_scan_hits": {
+  "app.log": 0,
+  "volume.db": 0
+ },
+ "leak_scan_positive_control": {
+  "claims.jsonl": 200653
+ },
+ "model": "loadtest.fake.FakeTransport(scale=0), tests.support.llm.FakeEmbedder"
+}

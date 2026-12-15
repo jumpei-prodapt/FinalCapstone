@@ -1,0 +1,684 @@
+{
+ "claims_labelled": 19020,
+ "claims_checked": 19020,
+ "scenarios": {
+  "photo_reuse_ring": {
+   "claims": 160,
+   "expected_alerts": 120,
+   "raised_on_expected": 120,
+   "raised_on_other_members": 0,
+   "signals_by_code": {
+    "photo_reuse": 120
+   },
+   "late_over_14_days_on_expected": 36
+  },
+  "garage_inflation": {
+   "claims": 190,
+   "expected_alerts": 130,
+   "raised_on_expected": 130,
+   "raised_on_other_members": 0,
+   "signals_by_code": {
+    "inflated_estimate": 130
+   },
+   "late_over_14_days_on_expected": 38
+  },
+  "payee_change": {
+   "claims": 110,
+   "expected_alerts": 110,
+   "raised_on_expected": 110,
+   "raised_on_other_members": 0,
+   "signals_by_code": {
+    "payee_change_before_settlement": 110
+   },
+   "late_over_14_days_on_expected": 29
+  },
+  "staged_accident": {
+   "claims": 120,
+   "expected_alerts": 120,
+   "raised_on_expected": 0,
+   "raised_on_other_members": 0,
+   "signals_by_code": {},
+   "late_over_14_days_on_expected": 120
+  },
+  "flood_surge": {
+   "claims": 170,
+   "expected_alerts": 140,
+   "raised_on_expected": 140,
+   "raised_on_other_members": 0,
+   "signals_by_code": {
+    "inflated_estimate": 45,
+    "payee_change_before_settlement": 25,
+    "photo_reuse": 70
+   },
+   "late_over_14_days_on_expected": 0
+  }
+ },
+ "alerts_outside_scenarios": {
+  "claims": 18270,
+  "alerted": 447,
+  "by_code": {
+   "inflated_estimate": 447
+  }
+ },
+ "public_labels": {
+  "kaggle": {
+   "app: any signal": {
+    "n": 15420,
+    "positives": 923,
+    "alerts": 360,
+    "tp": 20,
+    "alert_rate": 0.0233,
+    "precision": 0.0556,
+    "recall": 0.0217,
+    "lift": 0.93
+   },
+   "app: photo_reuse": {
+    "n": 15420,
+    "positives": 923,
+    "alerts": 120,
+    "tp": 5,
+    "alert_rate": 0.0078,
+    "precision": 0.0417,
+    "recall": 0.0054,
+    "lift": 0.7
+   },
+   "app: inflated_estimate": {
+    "n": 15420,
+    "positives": 923,
+    "alerts": 130,
+    "tp": 11,
+    "alert_rate": 0.0084,
+    "precision": 0.0846,
+    "recall": 0.0119,
+    "lift": 1.41
+   },
+   "app: payee_change_before_settlement": {
+    "n": 15420,
+    "positives": 923,
+    "alerts": 110,
+    "tp": 4,
+    "alert_rate": 0.0071,
+    "precision": 0.0364,
+    "recall": 0.0043,
+    "lift": 0.61
+   },
+   "app: any signal, scenario claims left out": {
+    "n": 14840,
+    "positives": 896,
+    "alerts": 0,
+    "tp": 0,
+    "alert_rate": 0.0,
+    "precision": null,
+    "recall": 0.0,
+    "lift": null
+   },
+   "candidate: reported more than 7 days late (ADR-123)": {
+    "n": 15300,
+    "positives": 921,
+    "alerts": 7615,
+    "tp": 525,
+    "alert_rate": 0.4977,
+    "precision": 0.0689,
+    "recall": 0.57,
+    "lift": 1.15
+   },
+   "candidate: reported more than 14 days late (ADR-123)": {
+    "n": 15300,
+    "positives": 921,
+    "alerts": 4377,
+    "tp": 297,
+    "alert_rate": 0.2861,
+    "precision": 0.0679,
+    "recall": 0.3225,
+    "lift": 1.13
+   },
+   "candidate: reported more than 30 days late (ADR-123)": {
+    "n": 15300,
+    "positives": 921,
+    "alerts": 2816,
+    "tp": 170,
+    "alert_rate": 0.1841,
+    "precision": 0.0604,
+    "recall": 0.1846,
+    "lift": 1.0
+   },
+   "candidate: late > 14 days and policy under 31 days old (ADR-123)": {
+    "n": 15300,
+    "positives": 921,
+    "alerts": 63,
+    "tp": 9,
+    "alert_rate": 0.0041,
+    "precision": 0.1429,
+    "recall": 0.0098,
+    "lift": 2.37
+   },
+   "candidate: late > 14 days and no police report (ADR-123)": {
+    "n": 15300,
+    "positives": 921,
+    "alerts": 4231,
+    "tp": 290,
+    "alert_rate": 0.2765,
+    "precision": 0.0685,
+    "recall": 0.3149,
+    "lift": 1.14
+   },
+   "baseline: flag every claim": {
+    "n": 15420,
+    "positives": 923,
+    "alerts": 15420,
+    "tp": 923,
+    "alert_rate": 1.0,
+    "precision": 0.0599,
+    "recall": 1.0,
+    "lift": 1.0
+   },
+   "baseline: fault is the policy holder": {
+    "n": 15420,
+    "positives": 923,
+    "alerts": 11230,
+    "tp": 886,
+    "alert_rate": 0.7283,
+    "precision": 0.0789,
+    "recall": 0.9599,
+    "lift": 1.32
+   },
+   "baseline: policy is not liability-only": {
+    "n": 15420,
+    "positives": 923,
+    "alerts": 10411,
+    "tp": 887,
+    "alert_rate": 0.6752,
+    "precision": 0.0852,
+    "recall": 0.961,
+    "lift": 1.42
+   },
+   "baseline: rural area": {
+    "n": 15420,
+    "positives": 923,
+    "alerts": 1598,
+    "tp": 133,
+    "alert_rate": 0.1036,
+    "precision": 0.0832,
+    "recall": 0.1441,
+    "lift": 1.39
+   }
+  },
+  "mendeley": {
+   "app: any signal": {
+    "n": 1000,
+    "positives": 247,
+    "alerts": 447,
+    "tp": 124,
+    "alert_rate": 0.447,
+    "precision": 0.2774,
+    "recall": 0.502,
+    "lift": 1.12
+   },
+   "app: inflated_estimate": {
+    "n": 1000,
+    "positives": 247,
+    "alerts": 447,
+    "tp": 124,
+    "alert_rate": 0.447,
+    "precision": 0.2774,
+    "recall": 0.502,
+    "lift": 1.12
+   },
+   "candidate: reported more than 7 days late (ADR-123)": {
+    "n": 1000,
+    "positives": 247,
+    "alerts": 0,
+    "tp": 0,
+    "alert_rate": 0.0,
+    "precision": null,
+    "recall": 0.0,
+    "lift": null
+   },
+   "baseline: flag every claim": {
+    "n": 1000,
+    "positives": 247,
+    "alerts": 1000,
+    "tp": 247,
+    "alert_rate": 1.0,
+    "precision": 0.247,
+    "recall": 1.0,
+    "lift": 1.0
+   },
+   "baseline: severity is major damage": {
+    "n": 1000,
+    "positives": 247,
+    "alerts": 276,
+    "tp": 167,
+    "alert_rate": 0.276,
+    "precision": 0.6051,
+    "recall": 0.6761,
+    "lift": 2.45
+   }
+  }
+ },
+ "fairness_kaggle": {
+  "area": {
+   "app: any signal": {
+    "Rural": {
+     "n": 1586,
+     "positives": 133,
+     "alerts": 40,
+     "tp": 4,
+     "alert_rate": 0.0252,
+     "precision": 0.1,
+     "recall": 0.0301,
+     "lift": 1.19
+    },
+    "Urban": {
+     "n": 13714,
+     "positives": 788,
+     "alerts": 320,
+     "tp": 16,
+     "alert_rate": 0.0233,
+     "precision": 0.05,
+     "recall": 0.0203,
+     "lift": 0.87
+    },
+    "_alert_rate_ratio_max_min": 1.08
+   },
+   "candidate: late > 14 days": {
+    "Rural": {
+     "n": 1586,
+     "positives": 133,
+     "alerts": 463,
+     "tp": 38,
+     "alert_rate": 0.2919,
+     "precision": 0.0821,
+     "recall": 0.2857,
+     "lift": 0.98
+    },
+    "Urban": {
+     "n": 13714,
+     "positives": 788,
+     "alerts": 3914,
+     "tp": 259,
+     "alert_rate": 0.2854,
+     "precision": 0.0662,
+     "recall": 0.3287,
+     "lift": 1.15
+    },
+    "_alert_rate_ratio_max_min": 1.02
+   },
+   "baseline: fault is the policy holder": {
+    "Rural": {
+     "n": 1586,
+     "positives": 133,
+     "alerts": 1173,
+     "tp": 130,
+     "alert_rate": 0.7396,
+     "precision": 0.1108,
+     "recall": 0.9774,
+     "lift": 1.32
+    },
+    "Urban": {
+     "n": 13714,
+     "positives": 788,
+     "alerts": 9973,
+     "tp": 754,
+     "alert_rate": 0.7272,
+     "precision": 0.0756,
+     "recall": 0.9569,
+     "lift": 1.32
+    },
+    "_alert_rate_ratio_max_min": 1.02
+   }
+  },
+  "age_band": {
+   "app: any signal": {
+    "16 to 17": {
+     "n": 316,
+     "positives": 31,
+     "alerts": 9,
+     "tp": 0,
+     "alert_rate": 0.0285,
+     "precision": 0.0,
+     "recall": 0.0,
+     "lift": 0.0
+    },
+    "21 to 25": {
+     "n": 108,
+     "positives": 16,
+     "alerts": 3,
+     "tp": 1,
+     "alert_rate": 0.0278,
+     "precision": 0.3333,
+     "recall": 0.0625,
+     "lift": 2.25
+    },
+    "26 to 30": {
+     "n": 608,
+     "positives": 33,
+     "alerts": 10,
+     "tp": 1,
+     "alert_rate": 0.0164,
+     "precision": 0.1,
+     "recall": 0.0303,
+     "lift": 1.84
+    },
+    "31 to 35": {
+     "n": 5562,
+     "positives": 360,
+     "alerts": 137,
+     "tp": 8,
+     "alert_rate": 0.0246,
+     "precision": 0.0584,
+     "recall": 0.0222,
+     "lift": 0.9
+    },
+    "36 to 40": {
+     "n": 4002,
+     "positives": 236,
+     "alerts": 85,
+     "tp": 5,
+     "alert_rate": 0.0212,
+     "precision": 0.0588,
+     "recall": 0.0212,
+     "lift": 1.0
+    },
+    "41 to 50": {
+     "n": 2802,
+     "positives": 143,
+     "alerts": 69,
+     "tp": 1,
+     "alert_rate": 0.0246,
+     "precision": 0.0145,
+     "recall": 0.007,
+     "lift": 0.28
+    },
+    "51 to 65": {
+     "n": 1385,
+     "positives": 70,
+     "alerts": 39,
+     "tp": 3,
+     "alert_rate": 0.0282,
+     "precision": 0.0769,
+     "recall": 0.0429,
+     "lift": 1.52
+    },
+    "over 65": {
+     "n": 502,
+     "positives": 30,
+     "alerts": 8,
+     "tp": 1,
+     "alert_rate": 0.0159,
+     "precision": 0.125,
+     "recall": 0.0333,
+     "lift": 2.09
+    },
+    "_alert_rate_ratio_max_min": 1.79
+   },
+   "candidate: late > 14 days": {
+    "16 to 17": {
+     "n": 316,
+     "positives": 31,
+     "alerts": 105,
+     "tp": 7,
+     "alert_rate": 0.3323,
+     "precision": 0.0667,
+     "recall": 0.2258,
+     "lift": 0.68
+    },
+    "21 to 25": {
+     "n": 108,
+     "positives": 16,
+     "alerts": 39,
+     "tp": 3,
+     "alert_rate": 0.3611,
+     "precision": 0.0769,
+     "recall": 0.1875,
+     "lift": 0.52
+    },
+    "26 to 30": {
+     "n": 608,
+     "positives": 33,
+     "alerts": 179,
+     "tp": 11,
+     "alert_rate": 0.2944,
+     "precision": 0.0615,
+     "recall": 0.3333,
+     "lift": 1.13
+    },
+    "31 to 35": {
+     "n": 5562,
+     "positives": 360,
+     "alerts": 1556,
+     "tp": 130,
+     "alert_rate": 0.2798,
+     "precision": 0.0835,
+     "recall": 0.3611,
+     "lift": 1.29
+    },
+    "36 to 40": {
+     "n": 4002,
+     "positives": 236,
+     "alerts": 1147,
+     "tp": 69,
+     "alert_rate": 0.2866,
+     "precision": 0.0602,
+     "recall": 0.2924,
+     "lift": 1.02
+    },
+    "41 to 50": {
+     "n": 2802,
+     "positives": 143,
+     "alerts": 778,
+     "tp": 42,
+     "alert_rate": 0.2777,
+     "precision": 0.054,
+     "recall": 0.2937,
+     "lift": 1.06
+    },
+    "51 to 65": {
+     "n": 1385,
+     "positives": 70,
+     "alerts": 407,
+     "tp": 26,
+     "alert_rate": 0.2939,
+     "precision": 0.0639,
+     "recall": 0.3714,
+     "lift": 1.26
+    },
+    "over 65": {
+     "n": 502,
+     "positives": 30,
+     "alerts": 161,
+     "tp": 8,
+     "alert_rate": 0.3207,
+     "precision": 0.0497,
+     "recall": 0.2667,
+     "lift": 0.83
+    },
+    "_alert_rate_ratio_max_min": 1.3
+   },
+   "baseline: fault is the policy holder": {
+    "16 to 17": {
+     "n": 316,
+     "positives": 31,
+     "alerts": 274,
+     "tp": 31,
+     "alert_rate": 0.8671,
+     "precision": 0.1131,
+     "recall": 1.0,
+     "lift": 1.15
+    },
+    "21 to 25": {
+     "n": 108,
+     "positives": 16,
+     "alerts": 79,
+     "tp": 16,
+     "alert_rate": 0.7315,
+     "precision": 0.2025,
+     "recall": 1.0,
+     "lift": 1.37
+    },
+    "26 to 30": {
+     "n": 608,
+     "positives": 33,
+     "alerts": 404,
+     "tp": 33,
+     "alert_rate": 0.6645,
+     "precision": 0.0817,
+     "recall": 1.0,
+     "lift": 1.5
+    },
+    "31 to 35": {
+     "n": 5562,
+     "positives": 360,
+     "alerts": 4023,
+     "tp": 343,
+     "alert_rate": 0.7233,
+     "precision": 0.0853,
+     "recall": 0.9528,
+     "lift": 1.32
+    },
+    "36 to 40": {
+     "n": 4002,
+     "positives": 236,
+     "alerts": 2954,
+     "tp": 216,
+     "alert_rate": 0.7381,
+     "precision": 0.0731,
+     "recall": 0.9153,
+     "lift": 1.24
+    },
+    "41 to 50": {
+     "n": 2802,
+     "positives": 143,
+     "alerts": 2023,
+     "tp": 143,
+     "alert_rate": 0.722,
+     "precision": 0.0707,
+     "recall": 1.0,
+     "lift": 1.39
+    },
+    "51 to 65": {
+     "n": 1385,
+     "positives": 70,
+     "alerts": 999,
+     "tp": 70,
+     "alert_rate": 0.7213,
+     "precision": 0.0701,
+     "recall": 1.0,
+     "lift": 1.39
+    },
+    "over 65": {
+     "n": 502,
+     "positives": 30,
+     "alerts": 383,
+     "tp": 30,
+     "alert_rate": 0.7629,
+     "precision": 0.0783,
+     "recall": 1.0,
+     "lift": 1.31
+    },
+    "_alert_rate_ratio_max_min": 1.3
+   }
+  },
+  "vehicle_category": {
+   "app: any signal": {
+    "Sedan": {
+     "n": 9603,
+     "positives": 794,
+     "alerts": 239,
+     "tp": 19,
+     "alert_rate": 0.0249,
+     "precision": 0.0795,
+     "recall": 0.0239,
+     "lift": 0.96
+    },
+    "Sport": {
+     "n": 5309,
+     "positives": 83,
+     "alerts": 115,
+     "tp": 1,
+     "alert_rate": 0.0217,
+     "precision": 0.0087,
+     "recall": 0.012,
+     "lift": 0.56
+    },
+    "Utility": {
+     "n": 388,
+     "positives": 44,
+     "alerts": 6,
+     "tp": 0,
+     "alert_rate": 0.0155,
+     "precision": 0.0,
+     "recall": 0.0,
+     "lift": 0.0
+    },
+    "_alert_rate_ratio_max_min": 1.61
+   },
+   "candidate: late > 14 days": {
+    "Sedan": {
+     "n": 9603,
+     "positives": 794,
+     "alerts": 2916,
+     "tp": 255,
+     "alert_rate": 0.3037,
+     "precision": 0.0874,
+     "recall": 0.3212,
+     "lift": 1.06
+    },
+    "Sport": {
+     "n": 5309,
+     "positives": 83,
+     "alerts": 1308,
+     "tp": 23,
+     "alert_rate": 0.2464,
+     "precision": 0.0176,
+     "recall": 0.2771,
+     "lift": 1.12
+    },
+    "Utility": {
+     "n": 388,
+     "positives": 44,
+     "alerts": 153,
+     "tp": 19,
+     "alert_rate": 0.3943,
+     "precision": 0.1242,
+     "recall": 0.4318,
+     "lift": 1.1
+    },
+    "_alert_rate_ratio_max_min": 1.6
+   },
+   "baseline: fault is the policy holder": {
+    "Sedan": {
+     "n": 9603,
+     "positives": 794,
+     "alerts": 6384,
+     "tp": 761,
+     "alert_rate": 0.6648,
+     "precision": 0.1192,
+     "recall": 0.9584,
+     "lift": 1.44
+    },
+    "Sport": {
+     "n": 5309,
+     "positives": 83,
+     "alerts": 4410,
+     "tp": 79,
+     "alert_rate": 0.8307,
+     "precision": 0.0179,
+     "recall": 0.9518,
+     "lift": 1.15
+    },
+    "Utility": {
+     "n": 388,
+     "positives": 44,
+     "alerts": 352,
+     "tp": 44,
+     "alert_rate": 0.9072,
+     "precision": 0.125,
+     "recall": 1.0,
+     "lift": 1.1
+    },
+    "_alert_rate_ratio_max_min": 1.36
+   }
+  }
+ }
+}
