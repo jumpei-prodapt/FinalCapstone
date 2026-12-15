@@ -1,6 +1,6 @@
 # Exceptions and limitations
 
-State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e). Every place where the prototype does not meet a
+State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9). Every place where the prototype does not meet a
 stated NFR or security requirement, with the reason and the plan. An NFR that was not
 measured is written **untested**. A partial measurement is labelled **partial** and is not
 a result for the target.
@@ -11,19 +11,19 @@ Sources of every number here: [evidence/failure-sims.md](../evidence/failure-sim
 (main at f8a98b3), CI run [49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213)
 (main at 1cbea7e, every job green) and the eval gate replay on main at 1cbea7e for the AI
 numbers ([evidence/metrics.md](../evidence/metrics.md)) and the W rows of [weaknesses.md](weaknesses.md). No other number is
-claimed. Pending work (load test, seeded vulnerability) is listed in §3 and never filled in here.
+claimed. Pending work (seeded vulnerability) is listed in §3 and never filled in here.
 
 ## 1. NFR results
 
 | NFR | Target (assignment) | Measured result | Evidence | Status |
 |---|---|---|---|---|
-| Throughput | 4,000 claims a day | — | Load test pending | **Untested** |
-| Throughput | 40,000 a day in a catastrophe | — | Queue designed only ([architecture.md](architecture.md) §4.1) | **Untested** |
+| Throughput | 4,000 claims a day | Not run as 4,000 a day. The 1,000-claim burst (10 minutes, 50 adjusters) ran at 83.4 claims a minute, about three times the 40,000-a-day average of 27.8 a minute [calculated] | [load-test.md](../evidence/load-test.md) | **Not directly tested**; the burst was processed (backlog cleared 120 s after the window) |
+| Throughput | 40,000 a day in a catastrophe | 1,000 claims in 10 minutes (1.67 a second, 3.6 times that average): 1,000 of 1,000 accepted and processed, 891 accepted and 801 processed inside the window, errors 0.02%, request threads full for 96% of the run; queue designed only ([architecture.md](architecture.md) §4.1) | [load-test.md](../evidence/load-test.md) | **Partly measured**: the burst, not a day |
 | Throughput | Documents of up to 100 pages per claim | A single PDF over 50 pages is refused (`too_many_pages`) and an upload over 20 MB is refused (`app/intake/readers.py`); 100 pages split over several uploads were not tried. OCR budget 180 s per document; extraction reads at most 20,000 characters a page and coverage 60,000 characters (W42) | Code limits | **Not met** for a single 100-page PDF; **untested** otherwise |
 | Throughput (partial) | — | 200 claims + 100 two-page scans by 20 parallel clients in 15.01 s (21.3 requests/s), one process, SQLite, one laptop | [failure-sims.md](../evidence/failure-sims.md) §3 | **Partial**: not the load test, no model stages |
-| Latency | Intake and extraction within 3 min per claim | Intake only (partial): JSON form p50 92.8 ms, p95 336.2 ms; 2-page scan upload p50 2,714.6 ms, p95 3,307.5 ms (200-claim burst, 20 clients). Extraction with the real model: not measured | [failure-sims.md](../evidence/failure-sims.md) §3 | **Partial** (intake); extraction **untested** |
-| Latency | Coverage check within 5 min | — | — | **Untested** |
-| Latency | Copilot answer within 8 s (P95) | — | 50 concurrent adjusters are part of the pending load test | **Untested** |
+| Latency | Intake and extraction within 3 min per claim | P95 114.86 s from the claim's due arrival, 998 of 1,000 completed (2 held as `llm_response_blocked`) | [load-test.md](../evidence/load-test.md) | **Met** in the test (one machine) |
+| Latency | Coverage check within 5 min | P95 121.34 s, 1,000 of 1,000 | [load-test.md](../evidence/load-test.md) | **Met** in the test (one machine) |
+| Latency | Copilot answer within 8 s (P95) | P50 10.86 s, **P95 17.43 s**, max 30.40 s over 1,260 questions with 50 adjusters (4 held); one model call took P95 4.04 s, 2.72 calls a question; the rest is waiting for a request thread | [load-test.md](../evidence/load-test.md), W139 | **Not met** |
 | Latency (failure) | — | A held model call: 1.43 s (connection refused), 1.80 s (503, 3 attempts), 181.42 s (provider hangs) | [failure-sims.md](../evidence/failure-sims.md) §1 Part B | Measured (local stub, not OpenAI) |
 | Scale | 6 million policies | — | — | **Untested** |
 | Scale | 100+ alert and rule types | 3 fraud rules built (photo reuse, inflated estimate, payee change before settlement) | [scope-matrix.md](scope-matrix.md) §1 | **Not met** |
@@ -57,7 +57,7 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 
 | Requirement | Why it is missed | Plan to close | W |
 |---|---|---|---|
-| Throughput and latency at 4,000 / 40,000 claims a day | OCR, extraction, coverage, damage and the copilot run inside the HTTP request; no queue, no worker pool | PostgreSQL job queue with lease, retry and dead letter ([architecture.md](architecture.md) §4), worker pools per stage, several API processes; then the load test | W33, W42 |
+| Throughput and latency at 4,000 / 40,000 claims a day | OCR, extraction, coverage, damage and the copilot run inside the HTTP request; no queue, no worker pool | PostgreSQL job queue with lease, retry and dead letter ([architecture.md](architecture.md) §4), worker pools per stage, several API processes; the load test of 2026-12-15 measured the current design, and the same test is the check after the queue | W33, W42 |
 | Intake continues without the LLM | A hanging provider holds a worker thread for 181 s; 40 such calls take every thread | Model calls as jobs with their own concurrency limit; per-call deadline well below 60 s; circuit breaker | W113 |
 | OCR outage: documents queued and processed on recovery | Nothing re-reads a `pending` or `failed` scan on its own; a person must resend the file | OCR job per stored scan with backoff and a dead-letter list | W33 |
 | OCR outage: claim flagged as pending documents | An unread scan does not stop extraction, coverage or a `fast_track` recommendation | Treat a document with unread pages as an unchecked input | W112 |
@@ -100,7 +100,7 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 
 | Item | Where it will appear | Status |
 |---|---|---|
-| Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users; throughput, P50/P95, error rate, first bottleneck | `evidence/load-test.md` (planned), `make load` | Not started |
+| Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users; throughput, P50/P95, error rate, first bottleneck | [evidence/load-test.md](../evidence/load-test.md), `uv run python -m loadtest.run --real` | Done 2026-12-15 (real API, one run; copilot P95 failed) |
 | Bad-release drill with rollback, reprocessing and postmortem | [evidence/drill.md](../evidence/drill.md) | Done 2026-12-15 (stand-in model; the real-model re-run is optional, the owner's) |
 | Final AI numbers after the coverage fix and re-recording | [evidence/metrics.md](../evidence/metrics.md) §1; W108 | Done 2026-12-15 (main at 1cbea7e): extraction 0.971, coverage 0.887, citation 1.000, rejections 0, leaks 0; the eval gate passes |
 | Seeded vulnerability: found, fixed, regression-tested, verified | `evidence/seeded-vulnerability.md` (planned) | Waiting for the panel's seed pack |

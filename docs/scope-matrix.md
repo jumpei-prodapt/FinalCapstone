@@ -1,6 +1,6 @@
 # Prototype versus production scope
 
-State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e). One row per capability the assignment names. Status:
+State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9). One row per capability the assignment names. Status:
 
 - **Built**: works end to end in the prototype and is covered by tests.
 - **Partially built**: part of the capability works; the missing part is named.
@@ -55,7 +55,7 @@ out of damage assessment because the photo set holds cars only. See W124 and W12
 | Failure simulation: OCR service unavailable | Partially built (run; recovery is a resend of the file) | [failure-sims.md](../evidence/failure-sims.md) §2; `tests/integration/test_ocr_outage_sim.py`. Nothing lost; an unread scan does not stop a fast track (W112) | OCR job queue (W33); a claim flagged as pending documents (W112) |
 | Failure simulation: intake queue backlog in a catastrophe surge, with catch-up time | Not built (no queue). A burst on the synchronous design was run instead | [failure-sims.md](../evidence/failure-sims.md) §3: 200 claims, 0 lost, 0 duplicated; there is no backlog to drain, so no catch-up time | The job queue, then the backlog test (W33, W42) |
 | One bad-release incident and recovery drill | Built (run once, 2026-12-15; stand-in model) | [evidence/drill.md](../evidence/drill.md), `scripts/drill`, ADR-116: rollback 10 s, 7 of 28 claims identified from stored rows, reprocessed and verified, 3 results corrected | Stamped assessments, scheduled monitor, automated rollback (W133, W135) |
-| Load test with measured results and an identified bottleneck | **Pending** (not started; `make load` fails with "not implemented") | Planned: `evidence/load-test.md`. A partial measurement exists: the 200-claim burst ([failure-sims.md](../evidence/failure-sims.md) §3) | — |
+| Load test with measured results and an identified bottleneck | **Built and run** (real API, 2026-12-15; `uv run python -m loadtest.run --real`). Bottleneck: the 40 request threads, full from 14 s. Copilot P95 17.43 s **fails** the 8 s target | [evidence/load-test.md](../evidence/load-test.md); the 40,000-a-day strategy there is designed, not built. `make load` still fails with "not implemented" (the Makefile is protected) | W115, W139 |
 | End-to-end tracing and security audit events visible in a dashboard or log view | Built as a log view | *Trace log* screen: one claim's request and model-call spans with its audit rows in time order, and security events across claims ([trace-claim-timeline.jpg](../evidence/ui/trace-claim-timeline.jpg), [trace-security-events.jpg](../evidence/ui/trace-security-events.jpg), ADR-115; `tests/integration/test_trace_view.py`, `LEAK-TRACES`). No spans for OCR or fraud checks on their own, no cost, no dashboard (W91, W126) | OTLP export (W77), a span per stage, metrics and dashboard |
 
 ## 3. May be stubbed, mocked or simulated
@@ -105,8 +105,8 @@ Targets and measured results are in
 
 | NFR | Status |
 |---|---|
-| Throughput (4,000 a day; 40,000 in a catastrophe; 100-page documents) | Untested (load test pending); queue designed only; a single PDF over 50 pages is refused (not met) |
-| Latency (intake and extraction 3 min, coverage 5 min, copilot P95 8 s) | Untested; intake latency measured in a partial 200-claim burst |
+| Throughput (4,000 a day; 40,000 in a catastrophe; 100-page documents) | Measured once, on one machine: 1,000 claims in 10 minutes all processed, 83.4 claims a minute, backlog cleared 120 s after the window; 4,000 a day and 40,000 a day were not run as such; queue designed only; a single PDF over 50 pages is refused (not met) |
+| Latency (intake and extraction 3 min, coverage 5 min, copilot P95 8 s) | Measured in the 1,000-claim run: extraction P95 114.9 s (pass), coverage P95 121.3 s (pass), copilot P95 17.4 s (**fail**) |
 | Scale (6 million policies, 100+ alert types, 1,500 concurrent users) | Untested; 3 fraud rules built |
 | Availability (99.9%; intake and queues continue without the LLM) | Untested for 99.9%; partial for a fast-failing provider; missed for a hanging provider (W113) |
 | Security | Tested with canaries in CI; known recall and identity gaps |

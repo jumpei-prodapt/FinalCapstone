@@ -1,6 +1,6 @@
 # Architecture: target production and prototype
 
-State on 2026-12-14. Two architectures are described here: the **target production**
+State on 2026-12-14; load-test figures from the real run of 2026-12-15 (main at 14357e9). Two architectures are described here: the **target production**
 system the insurer needs, and the **prototype** in this repository. Section 6 lists every
 difference. Anything in the production design that is not built is marked *designed only*.
 Weak spots are numbered W rows in [weaknesses.md](weaknesses.md); decisions are ADRs in
@@ -143,13 +143,17 @@ flowchart LR
 
 ### 4.1 Scale: 4,000 claims a day, 40,000 after a catastrophe (designed only)
 
-Nothing below has been load-tested: the load test is **pending** (see
-[exceptions-and-limitations.md](exceptions-and-limitations.md)). The figures are arithmetic
-on stated assumptions, with the one measured input marked.
+The load test ran once on 2026-12-15 against the real API
+([evidence/load-test.md](../evidence/load-test.md); 1,000 claims in 10 minutes, one machine,
+the synchronous design). Inputs it measured are marked [measured]; the rest of the figures
+are arithmetic on stated assumptions.
 
 - 40,000 claims a day is 0.46 claims a second on average; the PDF's load test (1,000
   claims in 10 minutes) is 1.67 a second, 3.6 times that average.
-- **Bottlenecks seen so far (a hypothesis until the load test):** OCR inside the upload
+- **Bottleneck [measured in the load test]:** the first to fill was the 40 request threads
+  (full from 14 s, 96% of the run, up to 98 requests waiting), then CPU (100%); OCR was
+  last (6% of the run). The copilot's P95 was 17.43 s against 8 s although one model call
+  took P95 4.04 s. Seen earlier, in the partial runs: OCR inside the upload
   request and model calls inside the stage request. In the 200-claim burst (partial, not
   the load test) a 2-page scan upload took p50 2.7 s / p95 3.3 s at 20 parallel clients,
   against about 0.7 s alone (stated in the evidence text, not in the saved raw output); a
@@ -168,7 +172,9 @@ on stated assumptions, with the one measured input marked.
   with a peak factor of 3 (assumed) is 1.39 claims/s; 10 OCR pages per claim (assumed);
   0.35 s per page (the 0.7 s 2-page synthetic scan above, an elapsed upload time on one
   laptop, not CPU time); 70% utilisation (assumed) → 1.39 × 10 × 0.35 ÷ 0.7 ≈ 7 concurrent
-  OCR slots at peak. Turning slots into CPU cores needs the load test. Real scans and
+  OCR slots at peak. The load test measured 2.00 pages a claim and 0.29 s a page alone
+  (1.00 s at P50 under load on a saturated machine): 5 OCR workers at 1.67 claims a
+  second, 2 at 0.463 [measured inputs, calculated]. Real scans and
   phone photos of documents will be slower than the synthetic page (untested).
 - **Documents of up to 100 pages:** the prototype refuses a PDF over 50 pages
   (`too_many_pages`, `app/intake/readers.py`) and an upload over 20 MB, and gives OCR 180 s
@@ -183,7 +189,10 @@ on stated assumptions, with the one measured input marked.
   million during the PDF's load test (100 claims a minute). ADR-010 cites the Launch
   tier's 10 million tokens a minute for Luna-class models; whether residency projects
   share these limits, and whether gpt-6-luna accepts images, are open in ADR-010. Token
-  use is logged per call (ADR-108); cost is not computed by the prototype (W88). Cost, capacity and ROI are in
+  use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
+  test measured 13,491 tokens and 9.49 calls a claim (₹0.1846), under a third of ADR-010's
+  assumed 45,600 tokens, and 949 requests and about 1.35 million tokens a minute at 100
+  claims a minute [measured, calculated]. Cost, capacity and ROI are in
   [business-case.md](business-case.md); measured metrics in
   [evidence/metrics.md](../evidence/metrics.md).
 - **Rule-based work does not need the model:** fraud rules, the recommendation and the
@@ -196,7 +205,7 @@ on stated assumptions, with the one measured input marked.
 
 | NFR | Design | Proof today |
 |---|---|---|
-| Latency: intake and extraction 3 min, coverage 5 min, copilot P95 8 s | Intake answers after storing the original; OCR and extraction jobs start at once; budget per claim: OCR under 1 min for a typical claim, extraction 1 min, coverage 2 min, each with its own deadline and the claim shown as waiting until done. The copilot answers from stored facts and tools, with a run deadline and at most five model calls | None (load test pending) |
+| Latency: intake and extraction 3 min, coverage 5 min, copilot P95 8 s | Intake answers after storing the original; OCR and extraction jobs start at once; budget per claim: OCR under 1 min for a typical claim, extraction 1 min, coverage 2 min, each with its own deadline and the claim shown as waiting until done. The copilot answers from stored facts and tools, with a run deadline and at most five model calls | Measured in the load test ([evidence/load-test.md](../evidence/load-test.md), one machine, synchronous design): intake and extraction P95 114.86 s and coverage P95 121.34 s, **met**; copilot P95 17.43 s, **not met** (W139) |
 | Scale: 6 million policies, 1,500 concurrent users | Policies are reference rows keyed by token, indexed; search is per claim (pgvector, an HNSW index when cross-claim search is added, W41); stateless API instances scaled out behind a load balancer; connection pooling | None |
 | Scale: 100+ alert and rule types | Each rule is a function with a code, a version and its own tests, run by the fraud-check job; rule results stored per run with the rule version (as `fraud_checks` already does for the three rules) | Three rules built |
 | Availability 99.9% | Several API instances and workers; managed PostgreSQL with a standby; the queue keeps intake independent of OCR and the model | None (W128) |

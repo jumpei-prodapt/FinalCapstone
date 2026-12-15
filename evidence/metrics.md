@@ -253,9 +253,9 @@ gate does.
 
 - **Scanned-document (OCR) extraction accuracy and the photo damage stage**: not in the
   gated set (W95).
-- **Latency, throughput, tokens per claim and cost per claim**: these come from the load
-  test (`evidence/load-test.md`, another task). `docs/business-case.md` leaves them as
-  marked placeholders until that file exists.
+- **Latency, throughput, tokens per claim and cost per claim**: measured in the load test,
+  not here: see `evidence/load-test.md` (real run of 2026-12-15) and `docs/business-case.md`
+  section 4.2.
 - **Time saved per claim** for an adjuster: not measured. No time-and-motion study has
   been done (W117).
 - **Fraud detection on claims the rule authors did not build**: not possible with the
