@@ -14,6 +14,9 @@
 /evidence/raw/
 *.log
 *.jsonl
+# The committed sample of generator v2 (canary values only)
+!/evidence/datagen-v2/sample/**/*.jsonl
+!/evidence/datagen-v2/sample/*.jsonl
 
 # Python
 __pycache__/
