@@ -9,7 +9,7 @@ Sources of every number here: [evidence/failure-sims.md](../evidence/failure-sim
 (merged in PR #34), [evidence/ci-failures.md](../evidence/ci-failures.md), the ai gate's
 output in CI run [49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814)
 (main at f8a98b3) and the W rows of [weaknesses.md](weaknesses.md). No other number is
-claimed. Pending work (load test, drill, final AI numbers after the re-recording, seeded
+claimed. Pending work (load test, final AI numbers after the re-recording, seeded
 vulnerability) is listed in §3 and never filled in here.
 
 ## 1. NFR results
@@ -41,7 +41,7 @@ vulnerability) is listed in §3 and never filled in here.
 | Accuracy | Coverage agreement ≥ 80% with labelled claims | 0.774 (24/31) | ai gate, run 49280105814; W108 | **Not met** |
 | Accuracy | Zero automated rejections | 0 of 115 claim statuses and coverage rationales checked by the eval gate | ai gate, run 49280105814; `NO-REJECT-ENUM`, `NO-REJECT-DB-SCHEMA`, `NO-REJECT-GENERATED-TEXT` | **Met** |
 | Accuracy (own target) | Citation faithfulness ≥ 0.95 (`eval/thresholds.yaml`; not a PDF figure) | 0.958 (23/24), 21 of 45 cases abstained | ai gate, run 49280105814 | **Met**; abstentions excluded from the denominator (ADR-091) |
-| Recoverability | Rollback within 15 min; every affected claim identified and reprocessed | — | Drill pending | **Untested** |
+| Recoverability | Rollback within 15 min; every affected claim identified and reprocessed | Rollback 10 s; 7 of 7 affected claims identified from stored rows, reprocessed and verified | [evidence/drill.md](../evidence/drill.md) (one local drill, stand-in model) | **Met in the drill**; production recovery time not measured (W133, W135) |
 | Observability | End-to-end traces | A claim's requests are joined by claim id and shown with its audit rows, intake to decision; spans hold allow-listed attributes only (`LEAK-TRACES`) and are stored in the database. Model-call spans carry token counts (tested with a stand-in client; no real run shown). No span per stage inside a request, no cost | [evidence/ui/trace-claim-timeline.jpg](../evidence/ui/trace-claim-timeline.jpg), ADR-115, W77, W91 | **Met for the log view**, with those gaps |
 | Observability | Security audit events | Per claim in the trace log and audit trail; refusals, reveals and payout and payee decisions across claims (newest 100 in the view) for senior adjuster, claims manager and investigator. No search, filter or alert | [evidence/ui/trace-security-events.jpg](../evidence/ui/trace-security-events.jpg), ADR-115 | **Met for the log view** |
 | Observability | Claims metrics and dashboards | — | W126 | **Not met** |
@@ -64,7 +64,7 @@ are not claimed (W108).
 | Coverage agreement ≥ 80% | The model abstained on every claim expected `met`; diagnosed as the catalogue and prompt (ADR-103) and the missing flood catalogue (ADR-104) | PR #36, then the owner re-records; the threshold is not lowered | W108, W95 |
 | 100+ alert and rule types | Three rules built (P0 scope) | Graph checks over shared accounts, phones and garages; flood-surge and staged-accident scenarios | W49, W50 |
 | 99.9% availability; backups | One process on a laptop; no redundancy, no backup or restore tested | Managed PostgreSQL with point-in-time restore in India; several API instances; a restore test | W128 |
-| Recoverability in 15 minutes | The drill is not done; schema changes have no migrations; extraction keeps no run history and damage results are not stored, so not every affected claim can be identified by query | Drill (pending); Alembic migrations; run history for every stage ([architecture.md](architecture.md) §4.2) | W19, W57 |
+| Recoverability in 15 minutes | Met in one drill of a code release on coverage ([evidence/drill.md](../evidence/drill.md): rollback 10 s, 7 affected claims found and reprocessed). Not shown for production: assessments carry no catalogue stamp, so affected claims were found by stored statement and deploy window (W133); the monitor and rollback are a runbook, not automated (W135); schema changes have no migrations; extraction keeps no run history and damage results are not stored, so a bad release of those stages could not be traced by query | Stamp each assessment with a prompt and catalogue hash; scheduled monitor with automated rollback; Alembic migrations; run history for every stage ([architecture.md](architecture.md) §4.2) | W19, W57, W133, W135 |
 | Observability: metrics and dashboards | Cost is not computed; no metrics are computed; traces have no exporter | Usage from the provider reply on the `llm.complete` span; metrics from audit and run tables; OTLP exporter | W88, W77, W91, W126 |
 | Compliance: IRDAI timelines, DPDP consent, retention, erasure | Never-reject is enforced; the IRDAI timelines (surveyor within 24 hours, decision within 7 days of the report) are not tracked; lifecycle duties are out of the one-week scope | Timers and alerts for the IRDAI timelines; client's compliance team sets retention and erasure rules; consent capture with real identity | W127 |
 | Documents up to 100 pages | A single PDF over 50 pages or 20 MB is refused; text beyond the extraction and coverage limits is not read | Per-page OCR jobs and a higher page limit; retrieve the relevant pages by search instead of truncating; chunked summaries | W42, W90 |
@@ -101,7 +101,7 @@ are not claimed (W108).
 | Item | Where it will appear | Status |
 |---|---|---|
 | Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users; throughput, P50/P95, error rate, first bottleneck | `evidence/load-test.md` (planned), `make load` | Not started |
-| Bad-release drill with rollback, reprocessing and postmortem | `evidence/drill.md` (planned) | Not done |
+| Bad-release drill with rollback, reprocessing and postmortem | [evidence/drill.md](../evidence/drill.md) | Done 2026-12-15 (stand-in model; the real-model re-run is optional, the owner's) |
 | Final AI numbers after the coverage fix and re-recording | ai gate output in CI; W108; [evidence/README.md](../evidence/README.md) | Waiting for PR #36 and the owner's re-recording |
 | Seeded vulnerability: found, fixed, regression-tested, verified | `evidence/seeded-vulnerability.md` (planned) | Waiting for the panel's seed pack |
 | A green, promoted CI run on main | Placeholder in [evidence/ci-failures.md](../evidence/ci-failures.md) | Blocked by the ai gate (W106, W108) |

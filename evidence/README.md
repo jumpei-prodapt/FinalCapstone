@@ -19,7 +19,7 @@ for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/ru
 | E7c | Intake burst on the synchronous design | [failure-sims.md](failure-sims.md) §3, [failure-sims/surge.json](failure-sims/surge.json); `tests/integration/test_surge_sim.py` | 200 claims, 0 lost, 0 duplicated; leak scan over 622 log records | Done (merged in PR #34) |
 | E7d | Intake queue backlog and catch-up time | — | Needs the job queue, which is not built (W33, W42) | **Not possible yet** |
 | E8 | Load test: 1,000 claims in 10 minutes with documents, 50 concurrent copilot users | Planned `evidence/load-test.md`, `make load` | — | **Pending** (not started). E7c is a partial burst only |
-| E9 | Bad-release incident and recovery drill, with postmortem | Planned `evidence/drill.md` | — | **Pending** (not done) |
+| E9 | Bad-release incident and recovery drill, with postmortem | [drill.md](drill.md), [drill/drill-run.json](drill/drill-run.json); `scripts/drill`, ADR-116 | A catalogue release that wrongly excluded flood engine and battery damage under EP-1/EVB-1: detected by a consistency monitor 6 s after release, rolled back in 10 s (target 15 min), 7 affected claims identified from stored rows, reprocessed and verified (3 results corrected); no rejection, no payout moved, 0 canary hits. One operator, local database, stand-in model (W137) | Done (2026-12-15) |
 | E10 | Seeded vulnerability: finding, severity, root cause, fix, regression test, independent verification | Planned `evidence/seeded-vulnerability.md` | — | **Pending** (seed pack not received) |
 | E11 | Our own vulnerability and review remediation | Independent reviews' findings fixed with regression tests: [tests/integration/test_review_findings.py](../tests/integration/test_review_findings.py), [test_review2_findings.py](../tests/integration/test_review2_findings.py), [test_intake_review_fixes.py](../tests/integration/test_intake_review_fixes.py), [test_intake_second_review.py](../tests/integration/test_intake_second_review.py), [test_fraud_review_fixes.py](../tests/integration/test_fraud_review_fixes.py); W8, W13 | Defects found by independent reviews, each fixed with a regression test | Done (not the seeded vulnerability) |
 | E12 | Workbench walk of Q1–Q6 | [ui/README.md](ui/README.md) (masked screenshots), [docs/demo-script.md](../docs/demo-script.md) | Q3, Q5, Q6 passed; Q2 passed at reduced scale; Q1 and Q4 partial without the model key (W102) | Done |
@@ -52,7 +52,7 @@ Key decisions to read first (context, options, decision and trade-offs in each):
 | Negative test results | E6 |
 | Load test results | E8 (**pending**); partial burst in E7c |
 | Failure test results | E7a, E7b, E7c; E7d not possible without a queue |
-| Recovery drill record | E9 (**pending**) |
+| Recovery drill record | E9 |
 
 The other documents the assignment asks for: [architecture](../docs/architecture.md),
 [ADRs](../docs/adr/README.md), [scope matrix](../docs/scope-matrix.md),

@@ -1,0 +1,813 @@
+{
+  "steps": [
+    {
+      "step": "seed",
+      "started_utc": "2026-12-14T23:45:14+00:00",
+      "ended_utc": "2026-12-14T23:45:17+00:00",
+      "seconds": 3.1,
+      "commit": "466f019",
+      "claims": 28,
+      "payments": [
+        [
+          "CL-30877",
+          "approved"
+        ]
+      ],
+      "leaks": []
+    },
+    {
+      "step": "mark:good",
+      "started_utc": "2026-12-14T23:45:17+00:00",
+      "ended_utc": "2026-12-14T23:45:17+00:00",
+      "seconds": 0.0,
+      "commit": "466f019",
+      "mark": "good"
+    },
+    {
+      "step": "mark:release",
+      "started_utc": "2026-12-14T23:46:14+00:00",
+      "ended_utc": "2026-12-14T23:46:14+00:00",
+      "seconds": 0.7,
+      "commit": "124ea9c",
+      "mark": "release",
+      "conditions_differing_from_good": [
+        "engine_water_covered"
+      ]
+    },
+    {
+      "step": "process",
+      "started_utc": "2026-12-14T23:46:14+00:00",
+      "ended_utc": "2026-12-14T23:46:16+00:00",
+      "seconds": 1.7,
+      "commit": "124ea9c",
+      "claims": {
+        "CL-29915": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30418": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30502": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30611": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30612": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30613": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30701": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30702": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30704": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-30877": {
+          "coverage": "completed",
+          "results": {
+            "accidental_external_damage": "unclear",
+            "within_policy_period": "unclear",
+            "valid_driving_licence": "unclear"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41001": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41002": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41003": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41004": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41005": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41006": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "unclear",
+            "engine_water_covered": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41007": {
+          "coverage": "completed",
+          "results": {
+            "peril_insured": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41008": {
+          "coverage": "completed",
+          "results": {
+            "peril_insured": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41009": {
+          "coverage": "completed",
+          "results": {
+            "fire_peril": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41010": {
+          "coverage": "completed",
+          "results": {
+            "fire_peril": "met",
+            "within_policy_period": "not_met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41011": {
+          "coverage": "completed",
+          "results": {
+            "fire_peril": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41012": {
+          "coverage": "completed",
+          "results": {
+            "theft_peril": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41013": {
+          "coverage": "completed",
+          "results": {
+            "theft_peril": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41014": {
+          "coverage": "completed",
+          "results": {
+            "theft_peril": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41015": {
+          "coverage": "completed",
+          "results": {
+            "malicious_damage_peril": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41016": {
+          "coverage": "completed",
+          "results": {
+            "peril_insured": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41017": {
+          "coverage": "completed",
+          "results": {
+            "malicious_damage_peril": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41018": {
+          "coverage": "completed",
+          "results": {
+            "peril_insured": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        }
+      },
+      "leaks": []
+    },
+    {
+      "step": "monitor",
+      "started_utc": "2026-12-14T23:46:19+00:00",
+      "ended_utc": "2026-12-14T23:46:20+00:00",
+      "seconds": 1.2,
+      "commit": "124ea9c",
+      "findings": [
+        {
+          "claim_id": "CL-41001",
+          "condition_code": "engine_water_covered",
+          "add_ons_on_record": [
+            "EP-1"
+          ],
+          "result_created_utc": "2026-12-14T23:46:16+00:00"
+        },
+        {
+          "claim_id": "CL-41003",
+          "condition_code": "engine_water_covered",
+          "add_ons_on_record": [
+            "EP-1"
+          ],
+          "result_created_utc": "2026-12-14T23:46:16+00:00"
+        },
+        {
+          "claim_id": "CL-41004",
+          "condition_code": "engine_water_covered",
+          "add_ons_on_record": [
+            "EVB-1"
+          ],
+          "result_created_utc": "2026-12-14T23:46:16+00:00"
+        }
+      ],
+      "leaks": []
+    },
+    {
+      "step": "mark:rollback_start",
+      "started_utc": "2026-12-14T23:46:25+00:00",
+      "ended_utc": "2026-12-14T23:46:26+00:00",
+      "seconds": 0.7,
+      "commit": "124ea9c",
+      "mark": "rollback_start",
+      "conditions_differing_from_good": [
+        "engine_water_covered"
+      ]
+    },
+    {
+      "step": "mark:rollback_end",
+      "started_utc": "2026-12-14T23:46:26+00:00",
+      "ended_utc": "2026-12-14T23:46:26+00:00",
+      "seconds": 0.7,
+      "commit": "a72434d",
+      "mark": "rollback_end",
+      "conditions_differing_from_good": [
+        "engine_water_covered"
+      ]
+    },
+    {
+      "step": "mark:rollback_end",
+      "started_utc": "2026-12-14T23:46:34+00:00",
+      "ended_utc": "2026-12-14T23:46:35+00:00",
+      "seconds": 0.7,
+      "commit": "765f44e",
+      "mark": "rollback_end",
+      "conditions_differing_from_good": []
+    },
+    {
+      "step": "identify",
+      "started_utc": "2026-12-14T23:46:41+00:00",
+      "ended_utc": "2026-12-14T23:46:42+00:00",
+      "seconds": 1.2,
+      "commit": "765f44e",
+      "changed_conditions": [
+        "engine_water_covered"
+      ],
+      "assessments_checked": 28,
+      "by_statement": [
+        "CL-30704",
+        "CL-41001",
+        "CL-41002",
+        "CL-41003",
+        "CL-41004",
+        "CL-41005",
+        "CL-41006"
+      ],
+      "by_window": [
+        "CL-30704",
+        "CL-41001",
+        "CL-41002",
+        "CL-41003",
+        "CL-41004",
+        "CL-41005",
+        "CL-41006"
+      ],
+      "methods_agree": true,
+      "prompt_versions_stored": [
+        "coverage-v2"
+      ],
+      "affected_claims": [
+        "CL-30704",
+        "CL-41001",
+        "CL-41002",
+        "CL-41003",
+        "CL-41004",
+        "CL-41005",
+        "CL-41006"
+      ],
+      "leaks": []
+    },
+    {
+      "step": "reprocess",
+      "started_utc": "2026-12-14T23:46:42+00:00",
+      "ended_utc": "2026-12-14T23:46:44+00:00",
+      "seconds": 1.3,
+      "commit": "765f44e",
+      "claims": {
+        "CL-30704": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41001": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41002": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41003": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41004": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41005": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "met",
+            "engine_water_covered": "not_met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        },
+        "CL-41006": {
+          "coverage": "completed",
+          "results": {
+            "flood_peril": "unclear",
+            "engine_water_covered": "met",
+            "within_policy_period": "met"
+          },
+          "recommendation": "standard_review"
+        }
+      },
+      "leaks": []
+    },
+    {
+      "step": "verify",
+      "started_utc": "2026-12-14T23:46:44+00:00",
+      "ended_utc": "2026-12-14T23:46:45+00:00",
+      "seconds": 1.3,
+      "commit": "765f44e",
+      "claims_checked": 7,
+      "labelled_checked": 7,
+      "results_changed_by_reprocessing": [
+        "CL-41001",
+        "CL-41003",
+        "CL-41004"
+      ],
+      "first_bad_result_utc": "2026-12-14T23:46:16+00:00",
+      "monitor_findings": 0,
+      "claim_statuses": [
+        "received"
+      ],
+      "payments": [
+        [
+          "CL-30877",
+          "approved"
+        ]
+      ],
+      "audit_since_release": {
+        "chain_verifies": true,
+        "actions_since": {
+          "coverage.completed": 35,
+          "recommendation.completed": 35,
+          "reserve.set": 10
+        }
+      },
+      "failures": [],
+      "leaks": []
+    }
+  ],
+  "payments_at_seed": [
+    [
+      "CL-30877",
+      "approved"
+    ]
+  ],
+  "marks": {
+    "good": {
+      "utc": "2026-12-14T23:45:17+00:00",
+      "commit": "466f019",
+      "prints": {
+        "within_policy_period": "d3bdee2b92c9",
+        "valid_driving_licence": "6a656384eb68",
+        "accidental_external_damage": "8e4a1183805d",
+        "flood_peril": "340dd9f06c09",
+        "engine_water_covered": "87671ba58d52",
+        "fire_peril": "8e3039677cc5",
+        "theft_peril": "f525f57646c3",
+        "malicious_damage_peril": "6c20ce8895c9"
+      }
+    },
+    "release": {
+      "utc": "2026-12-14T23:46:14+00:00",
+      "commit": "124ea9c",
+      "prints": {
+        "within_policy_period": "d3bdee2b92c9",
+        "valid_driving_licence": "6a656384eb68",
+        "accidental_external_damage": "8e4a1183805d",
+        "flood_peril": "340dd9f06c09",
+        "engine_water_covered": "37728c2441df",
+        "fire_peril": "8e3039677cc5",
+        "theft_peril": "f525f57646c3",
+        "malicious_damage_peril": "6c20ce8895c9"
+      }
+    },
+    "rollback_start": {
+      "utc": "2026-12-14T23:46:25+00:00",
+      "commit": "124ea9c",
+      "prints": {
+        "within_policy_period": "d3bdee2b92c9",
+        "valid_driving_licence": "6a656384eb68",
+        "accidental_external_damage": "8e4a1183805d",
+        "flood_peril": "340dd9f06c09",
+        "engine_water_covered": "37728c2441df",
+        "fire_peril": "8e3039677cc5",
+        "theft_peril": "f525f57646c3",
+        "malicious_damage_peril": "6c20ce8895c9"
+      }
+    },
+    "rollback_end": {
+      "utc": "2026-12-14T23:46:34+00:00",
+      "commit": "765f44e",
+      "prints": {
+        "within_policy_period": "d3bdee2b92c9",
+        "valid_driving_licence": "6a656384eb68",
+        "accidental_external_damage": "8e4a1183805d",
+        "flood_peril": "340dd9f06c09",
+        "engine_water_covered": "87671ba58d52",
+        "fire_peril": "8e3039677cc5",
+        "theft_peril": "f525f57646c3",
+        "malicious_damage_peril": "6c20ce8895c9"
+      }
+    }
+  },
+  "affected": [
+    "CL-30704",
+    "CL-41001",
+    "CL-41002",
+    "CL-41003",
+    "CL-41004",
+    "CL-41005",
+    "CL-41006"
+  ],
+  "before": {
+    "CL-30704": {
+      "assessment_id": "ff8a4433-9f4a-4c6e-8fbe-690551f8f652",
+      "assessment_utc": "2026-12-14T23:46:16+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "e9b9c64d-0ea0-47e3-a30d-61f0a8df4ad1",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41001": {
+      "assessment_id": "2f785b2e-f0c6-4398-b5d0-68fad6c48f76",
+      "assessment_utc": "2026-12-14T23:46:16+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "adafd9a3-034c-447b-85cb-43e5fe890222",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41002": {
+      "assessment_id": "231b41da-c4fb-4250-8d9c-658c9675c9c2",
+      "assessment_utc": "2026-12-14T23:46:16+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "c53fea88-c7a5-4aa6-af18-587039b99953",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41003": {
+      "assessment_id": "99121dc1-5c31-4a14-a1da-c9977fa1873e",
+      "assessment_utc": "2026-12-14T23:46:16+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "01330ceb-8261-4599-93a2-40f31ff7b430",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41004": {
+      "assessment_id": "c6dc5e2d-e43e-4be8-87a0-9d01110658c0",
+      "assessment_utc": "2026-12-14T23:46:16+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "50fe0eff-967f-4647-a790-4b5994b176e8",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41005": {
+      "assessment_id": "5d948785-b773-43a5-9bfe-deb8a2da1635",
+      "assessment_utc": "2026-12-14T23:46:16+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "4e85aa97-ca75-47f9-ac65-c3e2fa53b01a",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41006": {
+      "assessment_id": "ef11f29b-d961-4dcc-ad18-fc021d7e68ac",
+      "assessment_utc": "2026-12-14T23:46:16+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "unclear",
+        "engine_water_covered": "met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "d8645508-c376-4f7d-91be-40d8fb6ecb06",
+      "coverage_reasons": [
+        "coverage_unclear"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    }
+  },
+  "after": {
+    "CL-30704": {
+      "assessment_id": "a69c7218-659c-4056-bda5-e8c9d8844912",
+      "assessment_utc": "2026-12-14T23:46:44+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "f6dd7f2c-4cfa-4d44-b065-2d9c42cd38cc",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41001": {
+      "assessment_id": "44c13b38-c2fd-46d7-aae8-90f1a8552081",
+      "assessment_utc": "2026-12-14T23:46:44+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "b6ddd294-c1e7-49bc-bff7-ca35d4a86c33",
+      "coverage_reasons": [],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41002": {
+      "assessment_id": "03a7dddf-6264-4942-87a8-d1b416488943",
+      "assessment_utc": "2026-12-14T23:46:44+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "8d6500a8-524a-451e-ae37-5f3fd73c8ba2",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41003": {
+      "assessment_id": "cc1cc2ef-b43e-4ea6-8f28-f8ae3650d3ba",
+      "assessment_utc": "2026-12-14T23:46:44+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "99f5c434-0857-4fbb-b9c3-d5a49de41767",
+      "coverage_reasons": [],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41004": {
+      "assessment_id": "b3b3ae20-bd2f-4d06-b89f-eff5cca96d14",
+      "assessment_utc": "2026-12-14T23:46:44+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "be98fefd-4281-4bbc-a618-eb37e61ea4e0",
+      "coverage_reasons": [],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41005": {
+      "assessment_id": "323a4cf1-2b80-4786-b1e0-ae114f93690d",
+      "assessment_utc": "2026-12-14T23:46:44+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "met",
+        "engine_water_covered": "not_met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "774a2ca4-b6f4-40d7-acac-ae7318625973",
+      "coverage_reasons": [
+        "coverage_not_met"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    },
+    "CL-41006": {
+      "assessment_id": "d96af6a2-8820-4319-878b-02f226a776f8",
+      "assessment_utc": "2026-12-14T23:46:44+00:00",
+      "prompt_version": "coverage-v2",
+      "results": {
+        "flood_peril": "unclear",
+        "engine_water_covered": "met",
+        "within_policy_period": "met"
+      },
+      "recommendation": "standard_review",
+      "recommendation_id": "25cb6d90-37a7-49e4-8d36-f41cb51bb02a",
+      "coverage_reasons": [
+        "coverage_unclear"
+      ],
+      "payments": [],
+      "claim_status": "received"
+    }
+  }
+}
