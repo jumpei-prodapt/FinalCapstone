@@ -7,7 +7,7 @@ it; it is loaded through the API by `load.py`.
 
 ```bash
 uv run python -m scripts.datagen.v2 --sample evidence/datagen-v2/sample   # about 35 s
-uv run python -m scripts.datagen.v2.load       # into data/volume_v2/, fake model, ~30 min
+uv run python -m scripts.datagen.v2.load       # into data/volume_v2/, fake model, ~17 min
 uv run python -m scripts.datagen.v2.measure    # evidence/datagen-v2/metrics.{json,md}
 ```
 
