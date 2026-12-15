@@ -97,4 +97,5 @@ The table below is generated (`make adr-index`).
 | [ADR-112](ADR-112-wording-text-and-sources.md) | The nine new wordings are paraphrased from the standard Indian package form and public add-on terms, with synthetic amounts where no source was read, and one clause library | high | human | accepted |
 | [ADR-113](ADR-113-wording-policies-and-claims.md) | Twelve new policies use policy.number canaries 2 to 13 as placeholders, and eighteen generator claims with labels live apart from the v1 set | high | human | accepted |
 | [ADR-114](ADR-114-reserve-rule-per-wording.md) | The reserve has a rule for nine of the ten wordings (two-wheeler deductible INR 500, no zero depreciation on PC-FT) and none for the total-loss-only PC-TL | high | human | accepted |
+| [ADR-115](ADR-115-trace-store-and-log-view.md) | Spans are kept in two database tables joined by claim id, and the roles that read a claim's audit trail read its trace and a cross-claim list of security events | high | human | accepted |
 <!-- adr-index:end -->

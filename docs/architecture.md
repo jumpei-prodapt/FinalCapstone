@@ -183,7 +183,7 @@ on stated assumptions, with the one measured input marked.
   million during the PDF's load test (100 claims a minute). ADR-010 cites the Launch
   tier's 10 million tokens a minute for Luna-class models; whether residency projects
   share these limits, and whether gpt-6-luna accepts images, are open in ADR-010. Token
-  use is not recorded by the prototype (W88). Cost, capacity and ROI are in
+  use is logged per call (ADR-108); cost is not computed by the prototype (W88). Cost, capacity and ROI are in
   [business-case.md](business-case.md); measured metrics in
   [evidence/metrics.md](../evidence/metrics.md).
 - **Rule-based work does not need the model:** fraud rules, the recommendation and the
@@ -201,7 +201,7 @@ on stated assumptions, with the one measured input marked.
 | Scale: 100+ alert and rule types | Each rule is a function with a code, a version and its own tests, run by the fraud-check job; rule results stored per run with the rule version (as `fraud_checks` already does for the three rules) | Three rules built |
 | Availability 99.9% | Several API instances and workers; managed PostgreSQL with a standby; the queue keeps intake independent of OCR and the model | None (W128) |
 | Recoverability: rollback in 15 min, affected claims reprocessed | Every release is a versioned artefact (code, prompts, wording index, recogniser rules); rollback is redeploying the previous one. Coverage runs store the wording version and the prompt version, and recommendation runs the rule version, so affected claims can be found by query; extraction replaces its facts on a re-run and damage results are not stored (W57), so those stages need run history added before every affected claim can be identified | None (drill pending) |
-| Observability | OTLP traces with a claim id on every span so one claim's intake, OCR, stages, approval and payment join into one view; metrics from the audit and run tables; dashboard | Per-request traces in memory only (W91, W126) |
+| Observability | OTLP traces with a claim id on every span so one claim's intake, OCR, stages, approval and payment join into one view; metrics from the audit and run tables; dashboard | Traces in the database, joined by claim id, with a log view; no export, metrics or dashboard (W91, W126) |
 
 ### 4.3 Requirement 2 items (designed only, not built)
 
@@ -260,7 +260,7 @@ flowchart LR
         PAY[Payments and payee change]
         GW[LLM gateway]
         EMB[fastembed bge-small, local]
-        TR[In-memory tracer]
+        TR[In-house tracer, trace tables]
         LOG[Allow-listed logs]
       end
     end
@@ -310,7 +310,7 @@ flowchart LR
 | Identity | SSO (OIDC), short-lived tokens, verified party linking | Hashed bearer tokens, no expiry; demo picker | W5, W72, W100 |
 | Keys | Key Vault, rotation | Environment variables; demo keys in a 0600 file | W9, W100 |
 | Audit integrity | Hash chain plus signed WORM checkpoints | Hash chain in the same database | W12 |
-| Tracing and dashboards | OTLP export, ops dashboard, claims metrics | In-memory tracer, last 2,000 spans, no view; no dashboard | W77, W91, W126 |
+| Tracing and dashboards | OTLP export, ops dashboard, claims metrics | In-house tracer, spans in the database, trace log view; no dashboard | W77, W91, W126 |
 | Schema changes | Migrations | `create_all`, a schema change needs a fresh database | W19 |
 | Concurrency proof | Tested with concurrent PostgreSQL connections | Claim lock; race tests in one connection; full suite on PostgreSQL in CI | W2, W71 |
 | External systems | Policy admin feed, payment system, garage portal, notifications | `PUT /policy-schedules`, settlement-service role writing a ledger row, garage role on the API, no notifications | [scope-matrix.md](scope-matrix.md) |
