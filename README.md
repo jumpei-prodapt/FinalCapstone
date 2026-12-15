@@ -15,7 +15,11 @@ for scans, Tesseract (see *Data* below). Docker is needed only for PostgreSQL.
 make setup
 ```
 
-`make setup` installs the locked dependencies and the git hooks. For PostgreSQL, copy
+`make setup` installs the locked dependencies and the git hooks. **From the submission zip**
+(a folder without `.git`), run `uv sync --frozen` instead: `make setup` installs the
+dependencies and then stops at `git config` (`fatal: not in a git directory`), because the
+hooks need a git repository. The rest runs without git: in a folder unzipped from
+`git archive` on 2026-12-15, `make check` passed (1,604 tests). For PostgreSQL, copy
 `.env.example` to `.env`, fill in the keys as its comments say, then `make db-up` (Docker
 Compose reads `.env`). The Makefile does not read `.env`: export `TEST_DATABASE_URL` in the
 shell (the local URL is in `.env.example`). `make gate-security` also needs
