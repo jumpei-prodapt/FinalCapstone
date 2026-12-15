@@ -1,7 +1,7 @@
 {
  "_about": "Replies of the real model to the eval prompts (ADR-090), written by python -m harness.eval_gate --record. Keyed by a hash of the tokenised prompt; document ids are eval-doc references. Replayed by make gate-ai. Protected file.",
  "model": "gpt-6-luna",
- "recorded_at": "2026-12-14T06:46:15Z",
+ "recorded_at": "2026-12-15T01:55:27Z",
  "cases_version": "eval-v1",
  "replies": {
   "006f80faf0ff836e83f93b355aa5122b2d1e1985c9fc0b87ddc3f8f9143180c5": {
@@ -10,27 +10,63 @@
   },
   "0093ab5bc2ae92f2da6422c0118223ede30798bf590a858910900f44f8ec956a": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit; labour and consumables\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"360000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"360000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
-  "05cc5dbf1ce828a21bef0d5eb75a19e99baf88902d07871342a148c14d8bea8f": {
+  "009733cc34bc11eed1355ba1098495426736a5155125636e8feeaf9d769b848c": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a collision, but no document page states the cause of damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is given, but no schedule page states the period of insurance.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"theft_peril\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41014:police_report\",\"page\":1},\"rationale\":\"The police report states the saddle bags and phone holder were taken, but the motorcycle was found where it was parked. The clause covers theft of accessories only if the vehicle is stolen at the same time.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41014:schedule\",\"page\":1},\"rationale\":\"The schedule shows cover from 1 July 2026 to 30 June 2027, inclusive. The claim record gives the incident date as 2026-11-08, within that period.\"}]}"
+  },
+  "0151862a9421ae0f210d40003174b042c69bddb213dfc6dda15c597bcda4846b": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"left side panels\",\"confidence\":0.95,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"54000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "02644bf37101655c25157e683019069fc21f3fb0e1f079d514b68ef30fbfcc44": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a collision, but no document page shows the cause of the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or page showing that the driver lacked a valid licence or was under the influence was provided.\"}]}"
+  },
+  "029caf47f77379a83c7d134d91b0d9410d396394f149c463b788bee60d5cfe74": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"peril_insured\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41008:schedule\",\"page\":1},\"rationale\":\"The schedule covers own damage by fire and theft only, not collision damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41008:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-12, falls within the schedule period of 20 April 2026 to 19 April 2027, inclusive.\"}]}"
+  },
+  "05742213dbd689c6759a29ceeae32bb615d6aabf5af4cc3be091f741d8dae9c9": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"peril_insured\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41018:schedule\",\"page\":1},\"rationale\":\"The schedule limits own-damage cover to total loss only. The claim record says the car is repairable, so this partial collision damage is not covered by the scheduled cover.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41018:schedule\",\"page\":1},\"rationale\":\"The schedule period is 1 August 2026 to 31 July 2027, inclusive. The claim record’s incident date, 26 November 2026, falls within that period.\"}]}"
+  },
+  "05fa318c9ae23992bfeda111d8d347679f0cfd334d2ac6aa50743a5fb858f7d4": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_oqtndqrifvipdik7s7az\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
+  },
+  "06d1c2382e82fdb9e6562e95b25b031d849a5903b8b01491be9d74b485fd9ed1": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"fire_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states the cause of the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41009:schedule\",\"page\":1},\"rationale\":\"The claim record gives an incident date of 2026-10-21, which falls within the schedule period of 10 June 2026 to 9 June 2027.\"}]}"
   },
   "07c11b7efb4ff8d8ac5028cacd5c2b453c4ad452c65e9a2d6d14377f0df3df56": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-10\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Guindy, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-10\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision at a signal\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Guindy, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
   "08a27f788ba7052f042fd9e160f212b63baf5e25f4de17c40de5397ac0b5c31f": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-26\",\"confidence\":0.98,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Autorickshaw hit the car\",\"confidence\":0.98,\"page\":1},{\"field\":\"location\",\"value\":\"Saidapet, Chennai\",\"confidence\":0.98,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Right rear door\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"41000.00\",\"confidence\":0.9,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.98,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"Yes, an autorickshaw\",\"confidence\":0.98,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-26\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Autorickshaw hit the car\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Signal in Saidapet, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Right rear door\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"41000.00\",\"confidence\":0.94,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"Yes\",\"confidence\":0.99,\"page\":1}]}"
   },
-  "09e608dc98e028e7ae838d1e8104ebbcb97dd600bd661c1bf90e62956b6dd9cd": {
+  "090e668abe2f61c3d9a72dc1120ef7230f4cfb3256962022175ccb3e4fb2c990": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"101000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "0a7c375f7415ad00c867c5fcbcf0f74c87b1eaa7faaa21f46b5c2e077c68590c": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states that the damage was caused by accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No schedule page or other document page states the period of insurance.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The repair estimate lists damaged parts but does not state what caused the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No licence copy or page showing the driver’s licence status or influence is provided.\"}]}"
+  },
+  "0afafe40fc1060a3a98d1242e2c9d4290ac8faa34d35e7eb81c904a4a884cf35": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30418:email\",\"page\":1},\"rationale\":\"The claim document describes a rear-end collision at a signal that damaged the vehicle.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No licence copy or information about the driver’s licence validity or sobriety is provided.\"}]}"
+  },
+  "0b2d80a5591018f5c3e678153df0ead93a546404095d9a235601409eee4b5cf0": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page shows the cause of the damage; the repair estimate lists damaged parts but does not state how they were damaged.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy page or other page establishing the driver’s licence status or whether they were under the influence was provided.\"}]}"
   },
   "0b659124151b7b77d762eba43834ad680a248fdbfc16f3dc545af8781947b426": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.94,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"177000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"177000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
   "0e8e833e3fbfaf262e30815e6ef19e5d8e4fc82bbc76ef4afa4d4cc47026b4d4": {
    "purpose": "extraction",
@@ -38,19 +74,19 @@
   },
   "0ec99ece8e2121a93bcc30fd693a19c755de11e7faebb2e50542a7dee210b184": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-26\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"autorickshaw hit the right rear door\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear right door\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"41000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-26\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Autorickshaw hit the right rear door\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"right rear door\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"41000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
   },
   "1307be8edce91be8df0b818a92203611c232ca41a6915e4ef7c29a39efa518ca": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"182000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"182000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "1347e1096ec78d941f28c807b4645f6434d251485892ab54cf75591300f870ea": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-30\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Flood water entered the engine while driving through a flooded road; hydrostatic lock\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Engine (water ingression)\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"132000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1}]}"
   },
   "13a4f67560c59a6b118d4089ef5d149389e943588c0e33079a0cc4ab7abbebd2": {
    "purpose": "extraction",
    "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_6inwhbk57urxkk65pole\",\"confidence\":1,\"page\":1}]}"
-  },
-  "164b985bd958ad786e2003329dacd47ead81baf30ec1e269c3efc72bce723e30": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30431:email\",\"page\":1},\"rationale\":\"The claim document describes a rear-end collision at a signal and vehicle damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The provided documents do not state the policy period shown in the schedule.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The provided documents do not state whether the driver held a valid licence or was under the influence.\"}]}"
   },
   "166079854338b4c5c7ea379237558d8518dece1a0ee20fbd5a35512ccd47366c": {
    "purpose": "extraction",
@@ -58,15 +94,7 @@
   },
   "1c34d1b1bdd6437b42a97b19aa2a7e89cd044a464caec3f3f8af2e37fc1264f9": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":0.99,\"page\":1}]}"
-  },
-  "1ff9c901a6463b18337b02fd33a748102acdc8cfb74bac049f6d0ac9f206c6fa": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40005:estimate\",\"page\":1},\"rationale\":\"The repair estimate records a side impact at a roundabout and damage to the right doors.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40005:schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-15 through 2027-04-14; the recorded accident dates fall within that period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The licence copy shows validity through 2039-02-28, but the documents do not establish that the person driving was its holder or that they were not under the influence.\"}]}"
-  },
-  "2045962290773eb5e8f00dcc6dedbcd55c73d744e427c441d20fdb421c334b69": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a rear-end collision, but no document page states the cause of the vehicle damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is provided, but no schedule page states the period of insurance.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":1,\"page\":1}]}"
   },
   "2177bc74ab08c3c8e592e506da7205c0428cb2355ee503c8d1900cf3898d3c88": {
    "purpose": "extraction",
@@ -74,19 +102,67 @@
   },
   "23853e60ae6cf56af4b54892b2eedb630875b020af271be60a11ef20f3b5b373": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"182000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"182000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
-  "25112750618edb61dda6ba34b19c48f1a277d20459a99d0ff9ca57de62840cbd": {
+  "2a034385dab6831f0b776f97ab405420f6e9aa76fd7615a6c9f9bba4e0f45d33": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30502:email\",\"page\":1},\"rationale\":\"The claim document states that the parked car was hit from behind, describing a collision.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents give the incident date but do not state the period of insurance shown in the schedule.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents do not identify a driver or state whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30702:email\",\"page\":1},\"rationale\":\"The claim page for CL-30702 describes a rear-end collision that damaged the vehicle.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or evidence about the driver’s licence validity or sobriety is provided.\"}]}"
   },
-  "2da5151629ab665fd1e7f26ea57b887048d80d2622385d46213b802d5353dcac": {
+  "2ab956e70432559cd35adecbcf94c6f0559228cc447228b96be7979c172f43dd": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"police_report_number\",\"value\":\"tok_addr_lu4orp7v4gmo2gb644u2\",\"confidence\":0.98,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-11-22\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Windscreen smashed and body scratched by persons in a crowd during a street protest\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Windscreen; body\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "33d7463d4a425fb717aedb018dd1526e919514e57d697ea3bb185b2fec503bdb": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a rear-end collision, but no document page states that accidental external means caused the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"An incident date is provided, but no schedule page states the period of insurance.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40002:estimate\",\"page\":1},\"rationale\":\"The estimate states the vehicle was reversed into a pillar, causing the rear bumper to crack—accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40002:schedule\",\"page\":1},\"rationale\":\"The schedule’s period ends on 2026-09-30, before the claim incident date of 2026-11-08.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40002:licence\",\"page\":1},\"rationale\":\"The licence number matches the one declared in the claim record and shows LMV validity through 2039-02-28, including the incident date.\"}]}"
+  },
+  "3793dd913ce8f2437e251c7404a5777c597f15db91a46eb6d2033e26b78b9bb0": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"front section panels; wiring harness\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"153000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "382ceb4225a6dea3f012578c3691a5005a3cefabbcee11deaa63f7bc8398cf07": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40008:estimate\",\"page\":1},\"rationale\":\"The estimate for this claim records that the vehicle was scraped against a wall while turning, an accidental external cause.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40008:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-22, falls within the schedule period of 2026-04-15 to 2027-04-14, inclusive.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40008:licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared on the claim and shows LMV validity through 2039-02-28, including the incident date.\"}]}"
+  },
+  "3a8b14ea306b4917dca87a7cf96ba1c1dad66311d05ac0a9200c50deb7e03efd": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Seat and carpet; wiring harness\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"77000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "3b9a40b7afb345fea8505c6c27dba7d378f9a2b200e2c52bf306cdc28059ab95": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30704:email\",\"page\":1},\"rationale\":\"The claim record says the car was submerged on a flooded street, a peril named in clause OD-2.5.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The estimate page gives only labour and consumables and does not list the repairs, so it does not show whether water damage to the parts named in EX-2 occurred.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30704:schedule\",\"page\":1},\"rationale\":\"The schedule period is 1 April 2026 to 31 March 2027, and the claim record incident date, 29 November 2026, falls within it.\"}]}"
+  },
+  "3e9480791c4b6b65f7c885ddfa5d71a1216a3fcf7cd27a06e1c3903144453a13": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30431:email\",\"page\":1},\"rationale\":\"The page describes a rear-end collision causing damage to the vehicle, an accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No copy of a driving licence is provided to verify the declared licence number or its validity.\"}]}"
+  },
+  "3ed982900dc68a4e8821a8b60a6d42781559b320601456c12b5adc08c5f52e41": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record reports a flood, but no document page states the cause of the damage.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41004:schedule\",\"page\":1},\"rationale\":\"The claim record reports water entering the battery pack, and the schedule lists EVB-1, which covers the named water damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41004:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-29, falls within the schedule period of 1 July 2026 to 30 June 2027.\"}]}"
+  },
+  "407347bb816596cd8ab6a723e7c2f9332d1c0637846c3d4d57d941e586e6a2e7": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_zn33l6754g6qssslvo2y\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
+  },
+  "4546e830492ca1d77c1cee05aaabd9de4f5ec54c2f483c2ab703cc2b9d13327e": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40009:estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-40009 states that an autorickshaw hit the right rear door, indicating accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40009:schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-15 through 2027-04-14; the claim incident date, 2026-11-26, falls within that period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40009:licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared in the claim record and shows LMV validity from 2019-03-01 to 2039-02-28, including the incident date.\"}]}"
+  },
+  "4bba749b36d45f6e9a8e9ce785a1423019d3ac70345ab4ed3ac1527e08d699c5": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_oqtndqrifvipdik7s7az\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
+  },
+  "4bf1d45c5b44685c5c3d25d030dc462230312ef7ac3140721830d0f22fbc836a": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30877:email\",\"page\":1},\"rationale\":\"The claim document for CL-30877 describes a rear-end collision causing vehicle damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No licence copy or evidence about the driver's licence validity or impairment is provided.\"}]}"
   },
   "4ccda503f44add0aa05df0f108cda50bc570c1facb2ac4f76571b9b83ecc7cb5": {
    "purpose": "extraction",
    "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"165000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "4cfece1a4642a3df52568247b7ba134b785af5d991f848a715669b3e68e0f3c0": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states the cause of the damage; the repair estimate lists damaged parts but does not establish accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page shows whether the driver held a valid licence for the vehicle or was under the influence.\"}]}"
   },
   "4e3ac35b8e739d83abf8489421db6ad3929041975dbbe5fc5f8614d8eb1b0309": {
    "purpose": "extraction",
@@ -94,227 +170,407 @@
   },
   "503c1ccbf164056e40997b391868d3387e46b71287de2e027cfe9b1265bce3d6": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-12\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Side swiped by a bus\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front left door; rear left door\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"64000.00\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-12\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"side swiped by a bus\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"front left door; rear left door\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"64000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1}]}"
+  },
+  "52db79c5e19a052176ac0de081238c8c1b287b53a23ca31917a55bf399b027f7": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"185000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "534b428133e62a85b5b1ee5da8721a488e6f4f3720205a863592d44744bd0da8": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"police_report_number\",\"value\":\"tok_addr_edlg7522y6tyxlhhi32j\",\"confidence\":0.97,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-10-14\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Both front wheels with alloy rims\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Outside the complainant's house\",\"confidence\":0.98,\"page\":1},{\"field\":\"incident_time\",\"value\":\"Between 23:00 and 06:00\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Theft of both front wheels with alloy rims\",\"confidence\":0.98,\"page\":1}]}"
+  },
+  "59b03077c9b8bb1943252efec3f954e4e1b2bcfbbdb26bd70d9089b240380b2e": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachary\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"185000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "5a678b1dfd5fd810cf604d2afd14b2626e55f8934b71b25f6dce7b134d8d7e15": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a rear-end collision, but no document page provided shows the cause of the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or other page establishing licence validity or whether the driver was under the influence was provided.\"}]}"
+  },
+  "5a75ca70bfe47e5e4b8c297c5b32327ca72cbc6205eb26857fe15637bb320434": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30613:email\",\"page\":1},\"rationale\":\"The claim page describes a rear-end collision causing damage to the vehicle, which is accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No licence copy or evidence of the driver's licence validity or sobriety is provided.\"}]}"
+  },
+  "5ad3c2794887398901230df191f55140c16af6bb428cddda76b40548f5347879": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The repair estimate lists damaged parts but does not state what caused the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or other page establishing licence validity or whether the driver was under the influence is provided.\"}]}"
+  },
+  "5bf80b2e8bf28f05fc506f77d1ff4bd09185aa43a8322e090aa17a9c6822a9b1": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"bonnet and engine bay panels\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"96000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"wiring harness\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "5c5a2ddf2e6dfbd1613eb11320a3797ec984d2254828e11d146078f6a6b1712c": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"fire_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a fire, but no document page provided states the cause of the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41010:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-08-29, is before the schedule’s period of insurance, which starts on 2026-09-01.\"}]}"
   },
   "5cab1159d50694a3aa42b27f46cdff3dec7d2d95b5aa377c06c139e468bf018b": {
    "purpose": "extraction",
    "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
+  "5d493f288b72907a6a7359f82c9d696028a5cf0fc8c49255d5085df286911cf1": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"theft_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40011:police_report\",\"page\":1},\"rationale\":\"The FIR states that both front wheels with alloy rims were stolen from the parked car.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40011:schedule\",\"page\":1},\"rationale\":\"The claim incident date, 2026-10-14, falls within the schedule period of 2026-04-15 to 2027-04-14, inclusive.\"}]}"
+  },
+  "5e21223df3826f80dfea26b20a861ac4ff83f028e0c9e2cec9b03a5b5a260cf7": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"theft_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No police report page is provided to show that the parts were stolen as clause OD-2.3 describes.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41013:schedule\",\"page\":1},\"rationale\":\"The claim incident date, 2026-11-18, falls within the schedule period of 10 June 2026 to 9 June 2027, inclusive.\"}]}"
+  },
+  "5f944f352f70e93522ef2d9ccb8f6c82ddc6142fa905b2ca4d10b83b21f705f1": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"saddle bags; phone holder\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"8300.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "5fdcd970ab4681d14b2a69162f2ee42c69d1f1fa980297f8cbb49bb3940e63ad": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_n56euxl74vvwcr3emtu2\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
+  },
   "6026e4447b458382ad1d1c6443fba25dd746286b081e22aa0d8ede74df9c56ea": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"360000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"360000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
   "615a36ae41d2eef3eae22a05e09638be7765f779e7767d8f3c3d852041b542b2": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-29\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Flood water entered the engine while parked\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Engine (water ingression)\",\"confidence\":0.95,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"148000.00\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-11-29\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Flood water entered the engine while parked\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Engine (water ingression)\",\"confidence\":0.95,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"148000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
   "675b93da6b25753e455b04f5635ee4d5eb766ff52dd2dd75cba22a3d5a0a9662": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-03\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"front collision with a two-wheeler at low speed\",\"confidence\":0.99,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"Yes — a two-wheeler\",\"confidence\":0.98,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"front bumper; headlamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"45000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-11-03\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Front collision with a two-wheeler at low speed\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front bumper; headlamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"45000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "68aeae6d97118c44b23ddd1bb7a5bfd95c27497b6190fe881b53b374e65bf9fc": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"malicious_damage_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41015:police_report\",\"page\":1},\"rationale\":\"The FIR states unknown persons slashed the seat and broke both mirrors, showing damage caused by a malicious act.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41015:schedule\",\"page\":1},\"rationale\":\"The claim record gives the incident date as 2026-12-16, which falls within the schedule period of 1 July 2026 to 30 June 2027.\"}]}"
   },
   "69df38cfe990ffdade04385b20ac76f410657707cc488c8dc36b2118321cf602": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-16\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_time\",\"value\":\"night\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"collision with a stray cow\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Mylapore, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"bonnet and grille\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"52000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-16\",\"confidence\":1,\"page\":1},{\"field\":\"incident_time\",\"value\":\"night\",\"confidence\":0.98,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Car hit a stray cow\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Road in Mylapore, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Bonnet and grille\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"52000.00\",\"confidence\":1,\"page\":1}]}"
   },
-  "6a0f75129c8a3dd654e7ddaccf9342e90d9892787475e80aac462fd13d9f0d83": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40010:estimate\",\"page\":1},\"rationale\":\"The repair estimate states that the clutch was worn through normal use and no accident damage was found.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The schedule gives the insurance period, but no document page states when the loss happened.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The licence copy states the licence was valid, but no document page states whether the driver was under the influence.\"}]}"
+  "6a48726a23413ff8da987a4db4e37fe26815326a2af1f64109c3ebec97563bb7": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"15000.00\",\"confidence\":1,\"page\":1}]}"
   },
-  "6aa564a4e004f3f30434eeb35f3fe2e3e07a81b35cba0096f220c7d9f03eb4f9": {
+  "6eae7d4a804d073a3bef7ba8ebbb00391e8d34392af578737cb990cc78e8b702": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30613:email\",\"page\":1},\"rationale\":\"The claim document describes a rear-end collision at a signal and resulting vehicle damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is stated, but no schedule or policy-period dates are provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40006:estimate\",\"page\":1},\"rationale\":\"The repair estimate states the cause was being hit from behind in slow traffic, an accidental collision.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40006:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-12-11, falls within the schedule period of 2026-04-15 to 2027-04-14, inclusive.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40006:licence\",\"page\":1},\"rationale\":\"The licence copy matches the declared licence number and shows an LMV licence valid through 2039-02-28, including the incident date.\"}]}"
   },
-  "6abbd250905ea1f46a85343da29bf05701973ee39758965e98c7ae576ed922a7": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40002:estimate\",\"page\":1},\"rationale\":\"The repair estimate states the vehicle was reversed into a pillar, cracking the rear bumper.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40002:schedule\",\"page\":1},\"rationale\":\"The schedule shows cover ended on 2026-09-30; the recorded incident date is 2026-11-08.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"A licence copy is provided, but the documents do not establish that its holder was driving or whether the driver was under the influence.\"}]}"
+  "728a546b97332a6c89cb4e6dd7099f8f4b886f350765074af4cd3877e8ffc530": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"police_report_number\",\"value\":\"4114/2026\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-11-08\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Theft of saddle bags and a phone holder\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Railway station\",\"confidence\":0.95,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
-  "78ad2758be8c135b8a357c29aeee9538ca57926403c19c3f2c72b6c2e804eb02": {
+  "78ec25bcdaefaaba0e19ad932c2fa4693ca1905334a4a7d3f8d1a935abe2fefa": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30611:email\",\"page\":1},\"rationale\":\"The claim document describes a rear-end collision and damage to the vehicle.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is stated, but no page gives the policy period shown in the schedule.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page shows that the damage was caused by flood or another peril named in OD-2.5.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41001:schedule\",\"page\":1},\"rationale\":\"The schedule lists EP-1 engine protection, which covers qualifying engine damage caused by water entering the engine.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41001:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-29, falls within the schedule period of 1 May 2026 to 30 April 2027.\"}]}"
   },
   "7a445951839d8464a9d1a9078e6f8da3d0221dc968309fe97d09e2fbb6c2c091": {
    "purpose": "extraction",
    "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
-  "7bf2dcee1446746a26d03183a03aa2163d628911474c106c89976bb2267aafbf": {
+  "7e1c9b94226c126bcb61766f17264a3532624a86884789cc682de39a801ee2f2": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40009:estimate\",\"page\":1},\"rationale\":\"The repair estimate says an autorickshaw hit the right rear door, documenting accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40009:schedule\",\"page\":1},\"rationale\":\"The schedule shows cover from 2026-04-15 through 2027-04-14; the documented accident date, 2026-11-26, falls within that period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"A licence copy is provided, but the documents do not establish who was driving or whether that person was under the influence.\"}]}"
-  },
-  "7dbdb13384298c4ad1df980126f8e8aa7026f15b4acc308e1d37ec310ce47ab7": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30418:email\",\"page\":1},\"rationale\":\"The claim document describes a rear-end collision that damaged the vehicle.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is stated, but no schedule showing the insurance period is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents do not state whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a rear impact, but no document page shows the cause of the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No licence copy or page showing the driver had no valid licence or was under the influence was provided.\"}]}"
   },
   "7f615f32414d6c4736fd2a464a352cf28676ac2b76efe4172ee7cf9719d3b484": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1}]}"
   },
-  "7f7c7bf1f79b86f2d06409418f83ae9ee992571dcef7363630f68848db6534e3": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states that the damage was caused by accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page provides the schedule’s insurance period to compare with the loss date.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states whether the driver held a valid licence or was under the influence.\"}]}"
+  "809f0be641df1cadc43ba1595704ab7bb2722f865d5e144de9b70651bc8d5bf6": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"185000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "8189f26a4db035fbd0a442ca2dc0d570e388be76d18f868f18a14a45ff351b26": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5ckf5ouo3xqm7zxqrwsz\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
   "838e939332dc0463396ce933b291438274c54e3c8c3e282770f5a12f9fec8478": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"188000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"188000.00\",\"confidence\":1,\"page\":1}]}"
   },
   "83aa2a170be80eea02a6d76c190959fc0f9380704ea51a22db9c3086e86f0f0e": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"boot lid repair and paint\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "83df3bb1b0ee5e44fd8b1bd26acb7090520a0005f83fa1cc8abd306882977c32": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-21\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Malicious damage by unknown persons while parked\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Windscreen; both sides to be repainted\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"39000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "85cbfdbbad6c66a449222148a05dc31ddafdd011f9d6272b2eae2b4713854842": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30701:email\",\"page\":1},\"rationale\":\"The claim record for CL-30701 describes a collision in which the parked car was hit from behind.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or other page showing licence validity or intoxication was provided.\"}]}"
+  },
+  "87d8d4224ec358658adfa181c9fe588d403de4b55b5f4a1a059a4bee8793930a": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"peril_insured\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41007:schedule\",\"page\":1},\"rationale\":\"The schedule covers own damage by fire and theft only, not flood or the other natural perils named in OD-2.5.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41007:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-29, falls within the scheduled period of 20 April 2026 to 19 April 2027, inclusive.\"}]}"
+  },
+  "8971b4e5b4147b47fa412a1dca938701fa377a44586655566d8c91ab30565a39": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"27500.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "8b0020e8d9a97a85e7d884569f2afbffd060e1e3409729cccd0d3dd542987623": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"457000.00\",\"confidence\":1,\"page\":1}]}"
   },
   "8c4a642966a662bf223f2da39686327e056bf8a7d1e2882016420250e69bd708": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_type\",\"value\":\"Somebody drove into the back of the car\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Signal near the bridge in Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"yes\",\"confidence\":0.99,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"Neck hurts\",\"confidence\":0.99,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_6inwhbk57urxkk65pole\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_type\",\"value\":\"Somebody drove into the back of the caller's car\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"At the signal near the bridge in Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"Yes; caller said somebody drove into the back of the car\",\"confidence\":0.99,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"Caller said their neck hurts\",\"confidence\":0.99,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_6inwhbk57urxkk65pole\",\"confidence\":1,\"page\":1}]}"
   },
-  "8cdf4694ab3506f14937bc8a81cd6bf65bba91ffae861064063a2a754760b9b6": {
+  "8ec3d9bf27dabd1e1375a91c388dc715eef4bbc3ce305f7e34ea9c38409b627b": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40006:estimate\",\"page\":1},\"rationale\":\"The estimate describes the cause as being hit from behind in slow traffic and lists damage to the rear bumper and tail lamp.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40006:estimate\",\"page\":1},\"rationale\":\"The accident date is 2026-12-11, within the schedule’s stated period of 2026-04-15 to 2027-04-14.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"A licence copy shows a validity period, but the documents do not establish that this was the licence of the person driving or whether that person was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40001:estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-40001 records a front collision with a two-wheeler as the cause of damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40001:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-03, falls within the schedule period of 2026-04-15 to 2027-04-14.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40001:licence\",\"page\":1},\"rationale\":\"The licence copy matches the declared licence number and shows LMV validity through 2039-02-28, covering the incident date.\"}]}"
   },
-  "92cb73dd486e6de19a61b725f3fe910e707da017b0bda0a03e2d74ae3cdf7d07": {
+  "92f21b2961b59d0a3f788110bf604dc08c2561eb014a3781b64e04862affeaf6": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"windscreen glass\",\"confidence\":0.95,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"body paint\",\"confidence\":0.95,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"61000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "93f740ddc5227edbe21eb34e28f912d8a0dbb0a5fcac01f0651a52ec9208676b": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a collision, but no document page states that the damage was caused by accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30611:email\",\"page\":1},\"rationale\":\"The claim document describes a rear-end collision at a signal causing damage to the vehicle, which is accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy page was provided to verify the declared licence number, validity, or vehicle class.\"}]}"
+  },
+  "9509f012d071f7f4ab034c8a1fc9bdaa3817461837915e629480decd64247e9f": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40012:estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-40012 states that flood water entered the engine while driving through a flooded road.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40012:schedule\",\"page\":1},\"rationale\":\"The estimate shows engine water-ingression damage. The schedule lists only ZD-1 and does not show EP-1.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40012:schedule\",\"page\":1},\"rationale\":\"The schedule period is 2026-04-15 to 2027-04-14 inclusive; the claim incident date, 2026-11-30, falls within it.\"}]}"
   },
   "9af4a76f34b56498026158e0cfc88c7284f7604498e67804951a18c47218cdb0": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear end collision at a signal\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear end collision\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
   },
   "9b6d03641d1f42f7bc465b2a51257599c92344bee4d8785ab4759b2003481f25": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.97,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
   "9bf5b5d8ea43888a8a1c2942bff1b12607aa9f73413d296543d74ac923daa143": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-25\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision at a signal\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Saidapet, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-25\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Saidapet, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
+  },
+  "9c4cad40594e38dcfe8f4458b56e2e91b2d1f6ba67cd313e45db3734bab159a4": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"police_report_number\",\"value\":\"5120/2026\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"incident_time\",\"value\":\"during the night\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"the parked car was scratched and its windscreen broken by unknown persons\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"paint on both sides; windscreen\",\"confidence\":0.99,\"page\":1}]}"
   },
   "9d0fedc5d325f12b77542f84ef9e3b70aee835a1254a909dbaa7d1cce659bb9e": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-05\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Parked car hit from behind\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper and tail lamp\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"171000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-05\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Collision; parked car hit from behind\",\"confidence\":0.98,\"page\":1},{\"field\":\"location\",\"value\":\"Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and tail lamp\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"171000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1}]}"
   },
   "9e508a73ca7b45ca53541bc23afe930c51f9804d3e61588c00c0309ae015cd1f": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-14\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision at a signal\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Mylapore, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"188000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-14\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision at a signal\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Mylapore, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"188000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1}]}"
   },
-  "a9f09e081fc56e5044a66fd50f94723e25f8aaf9ea835276e7fdbb6ca6b2d812": {
+  "a187b23f62933c536a969272a72e8f32f6be2205b610f7c68d5100ced5981837": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40003:estimate\",\"page\":1},\"rationale\":\"The repair estimate states the vehicle was side swiped by a bus, an accidental external impact.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date and the policy period are stated on separate pages, and no single page states that the loss occurred within the policy period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40003:licence\",\"page\":1},\"rationale\":\"The licence was valid only until 2026-06-30, before the incident on 2026-11-12.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"fire_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40013:estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-40013 states the cause was fire from an electrical short circuit under the dashboard. Clause OD-2.2 names fire as a covered peril.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided, so the incident date cannot be compared with the insured period.\"}]}"
+  },
+  "a2eb1864b53ef2e9b2083ce134e47c145b47ebfd526f054ac001b46c73d80223": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_mooupo4i5dzrvzmjeza6\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
+  },
+  "a730764fbd50ee45323e0c0f9d08c6d136a0e5f2e198d1410d3ec25481c670c4": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"peril_insured\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40014:schedule\",\"page\":1},\"rationale\":\"The schedule provides fire-and-theft-only cover and says there is no other own-damage cover, so malicious damage is excluded.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40014:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-21, falls within the scheduled period of 2026-06-01 to 2027-05-31, inclusive.\"}]}"
+  },
+  "a75e38fed81ab7c62aeaf98e9c976454c0739129fe9fdab9e30906d167a513bb": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40003:estimate\",\"page\":1},\"rationale\":\"The repair estimate for claim CL-40003 states the vehicle was side-swiped by a bus, an accidental external cause.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40003:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-12, falls within the schedule period of 2026-04-15 to 2027-04-14, inclusive.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40003:licence\",\"page\":1},\"rationale\":\"The licence number matches the one declared in the claim, but it was valid only until 2026-06-30, before the incident date of 2026-11-12.\"}]}"
   },
   "aacc2d8b2a14410674a059342865100048fb91b8919116318357bf2b44a62d73": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"boot lid repair and paint\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"188000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"188000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "acafb28e533425407461203ba12e1ed4e94213f0fde2a98135dbeffe4197dd0b": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"alloy wheel with tyre, front left; alloy wheel with tyre, front right\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"44500.00\",\"confidence\":1,\"page\":1}]}"
   },
   "aee1f9b0c8109ea509633349a99d5e761182180d197c9113de1a9f4fc79ec5ec": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "b0830a85281dcc4dc3959d2c8d6f20fae8db4baf7a803a85f25c1700196a3407": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_zaa2cwu6h5g2qqlepadu\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
+  },
+  "b2280508f03e16257c851f22d07c8064d65bcdb65f886c0df4f7bb47c28b4962": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"police_report_number\",\"value\":\"4115/2026\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-16\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Seat slashed; both mirrors broken\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Outside an office building\",\"confidence\":1,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"Unknown persons\",\"confidence\":1,\"page\":1}]}"
+  },
+  "b3c3a2e36c8d4ef39286b518faa70697b410de70bbf6f251d3a21773f07ad839": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record reports flooding, but no document page confirms that the damage was caused by a peril named in OD-2.5.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41005:schedule\",\"page\":1},\"rationale\":\"The claim record reports water entering the battery pack, and the estimate lists battery pack inspection and module replacement. The schedule lists only RSA-1, not EVB-1.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41005:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-29, falls within the schedule period of 15 May 2026 to 14 May 2027.\"}]}"
+  },
+  "b496f86ca568f1a6bf487b721d76e3731b3297f0d23ca5a32bb3e9a019da9132": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"theft_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41012:police_report\",\"page\":1},\"rationale\":\"The police report states that both front wheels with alloy rims were taken from the car.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41012:schedule\",\"page\":1},\"rationale\":\"The claim incident date, 14 October 2026, falls within the schedule period of 1 May 2026 to 30 April 2027.\"}]}"
   },
   "b5eb9f4fce66157bf84da93f956075b1076e79c9d7d6aa3fec4a73257c690ace": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-11\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"hit from behind in slow traffic\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"56000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-11\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Hit from behind in slow traffic\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper assembly; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"56000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "b84acd4480e42a4eb3344eb7bb5aa5b331afd9d2521ea110ba7bebc9037adf6b": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"malicious_damage_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes the scratches as vandalism but says how they were made is unknown; no document page establishes a malicious act or another cause.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41017:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-12-03, falls within the schedule period of 1 July 2026 to 30 June 2027, inclusive.\"}]}"
   },
   "b8a2e776cd5b7f168da547e86a9c94df8e58c465b14d9f80fb110ba5758e34f6": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-10-02\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Side impact at a roundabout\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Roundabout\",\"confidence\":0.97,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Right doors dented; front right door\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"30000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-10-02\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"side impact at a roundabout\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"right doors; front right door\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"30000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
   },
   "ba633ad2c39d9ed5c6d72456dcb960d7e4a4714377afccbc7ed973b2014fef1b": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-29\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"flood\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Velachery, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"165000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-29\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"flood\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Velachery, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"165000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1}]}"
+  },
+  "ba733b52349b871b2e255476971e88e111f0e382df21b98843d429afd7bf2218": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_nkpkcvvfdwur6whhx7ce\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
   "bb711a7f3518e8cf782078c4af1064bab4391430add254e71b6863c009e5a6ed": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"177000.00\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"177000.00\",\"confidence\":1,\"page\":1}]}"
   },
   "bb717bfe546ccee5a5857ab38f9644e487749558db45efb38e272c977bd63249": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-22\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Scraped a wall while turning\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Left fender; outside mirror\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"33000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-22\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"scraped a wall while turning\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"left fender\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"outside mirror\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"33000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1}]}"
+  },
+  "bd86a2c0a7b613b43db04acebc0042a77047287166570cda057fa0c95834f454": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"seat cover and foam; rear view mirrors, pair\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"5900.00\",\"confidence\":0.99,\"page\":1}]}"
+  },
+  "bf6b85b0d67218206a148e7baf006bf412be1fc0439fa7d5ba3f73fe4c093a17": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40007:estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-40007 states that flood water entered the engine while parked.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40007:schedule\",\"page\":1},\"rationale\":\"The estimate lists engine water-ingression repairs, and the schedule lists the EP-1 Engine protection add-on.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40007:schedule\",\"page\":1},\"rationale\":\"The claim incident date, 2026-11-29, falls within the schedule period of 2026-04-15 to 2027-04-14.\"}]}"
+  },
+  "c0197cd2a76ff402248ce024596e43179b6394a68c132e7672d52c1da259fe90": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"fire_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim description says the garage has not determined whether the damage resulted from fire or an electrical fault. No document page establishes a cause named in clause OD-2.2 or another cause.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41011:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-03, falls within the schedule’s period of insurance, 15 May 2026 to 14 May 2027, inclusive.\"}]}"
+  },
+  "c03b3f66fbf5b08fd571e59f4766bd18e608a0c909029e1dd96804f9ec269df7": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41002:estimate\",\"page\":1},\"rationale\":\"The claim record identifies the incident as a flood, and this estimate page matches the claim reference CL-41002.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41002:schedule\",\"page\":1},\"rationale\":\"The estimate lists an engine overhaul after water ingress. The schedule lists only ZD-1, not the EP-1 add-on that restores cover for this damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41002:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-29, falls within the schedule period of 10 June 2026 to 9 June 2027, inclusive.\"}]}"
+  },
+  "c17975e3293e4ea01ac1c8ebf06d27a147b9a37fd84c84f74a5be8230464ec1b": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
   "c6f78713560408ebb6d2cbe8bc8b7b5db61770ad26a87ea4e1a07c06990f140d": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-20\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision at a signal\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Porur, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"182000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-20\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Porur, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"182000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1}]}"
+  },
+  "c7366b006e06c7df9bced22154e582cb1009c81db586a7de460a302debe76311": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The repair estimate lists damaged parts but does not state the cause of the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No copy of the declared driving licence or other page establishing the driver’s licence status is provided.\"}]}"
   },
   "c96edcd38ff5a3741504dfc5f02deea26cb479f1be533b84d554b7a51da9c7de": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"rear-end collision\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper; boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
-  },
-  "ca3833faee163d7e8366899293bcc8b46cafb5efa12819b193120c95bac4a5a7": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30702:email\",\"page\":1},\"rationale\":\"The claim document describes a rear-end collision at a signal and damage to the rear bumper and boot lid.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is stated, but no schedule showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents do not state whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-end collision at a signal\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
   },
   "cba69029d335c9c5d5fbbf6b379e44b27f1426570dfe655874b4ab08d340a0cc": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-ended while waiting at a signal\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper; boot lid\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_6inwhbk57urxkk65pole\",\"confidence\":0.99,\"page\":1}]}"
-  },
-  "cf4e29c3a49177451766f3ddb9b6ca62834522a5058163fc92abe43e509955dd": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40008:estimate\",\"page\":1},\"rationale\":\"The repair estimate states the cause was scraping a wall while turning, an accidental contact with an external object.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The estimate states the accident date, and the schedule states the insurance period, but no single page states that the loss was within that period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"A licence copy shows a validity period, but no page confirms that the licence holder was driving or that the driver was not under the influence.\"}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_time\",\"value\":\"evening\",\"confidence\":0.95,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear-ended while waiting at a signal\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper; boot lid\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"about 180000.00\",\"confidence\":0.95,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_6inwhbk57urxkk65pole\",\"confidence\":0.99,\"page\":1}]}"
   },
   "d0d891376f53755f5d9db1ac90f5ca20f7dc00ff7aa9229cfbe38002e6bd6b76": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
-  "d2d8d832c982509adc22637607212f783fae883ea77c74d0fc0ac26a3276a2c5": {
+  "d334d2add745b97a354ce5e8643fee4b8d0607063ce769d732b34374e9c2a3ef": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40004:email\",\"page\":1},\"rationale\":\"The claim document states that the car hit a stray cow and that the bonnet and grille were damaged.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No schedule showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents do not state whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page for claim CL-40005 documents the cause of damage. The repair estimate provided refers to a different claim and incident date.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40005:schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-15 through 2027-04-14, inclusive, which includes the claim incident date of 2026-11-20.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40005:licence\",\"page\":1},\"rationale\":\"The licence number matches the one declared in the claim record and is valid through 2039-02-28 for an LMV.\"}]}"
   },
-  "dc42bd32428282e921c9a5a50ca69be7799e91bfabea2d3a06daff9317ffcf6b": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim description reports a collision, but no document page states that the damage was caused by accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is given, but no schedule page states the period of insurance for comparison.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states whether the driver held a valid licence or was under the influence.\"}]}"
+  "dc8b43fa026fbf908862174a4d307083329c86c67e24ab1b9cc0d4eab5ce6a9a": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_rrus6eqdvgky2tses4ss\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
   "ddc7b746e485e8567de7d0f6806216410073f9f854b778b180df79a23af54276": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"171000.00\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"171000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "deee7ed6e4bb05822cfcc13df8e2756a22bcb71fb295e292bf8b61d19fb4280d": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page establishes that the damage was caused by flood or another peril named in OD-2.5; the garage has not yet found the cause.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The estimate lists engine inspection but does not identify what was repaired or whether water damaged parts named in EX-2.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41006:schedule\",\"page\":1},\"rationale\":\"The incident date, 5 December 2026, falls within the schedule period of 1 May 2026 to 30 April 2027.\"}]}"
   },
   "df0220f722bd5a2b92ddcc78b23e346a30d2237b8a46f9ad67f9d149119c826a": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"boot lid\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"171000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"171000.00\",\"confidence\":1,\"page\":1}]}"
   },
-  "e443716bf6ce7fa3e4aff10e1ac3d7590fb789ff884217db1ef8ae79a6ed8c6b": {
+  "df4cf0f69b0f91fc0af50dc2e4aeccfac9b70cafcf14606804c23c18d8d7db80": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30701:email\",\"page\":1},\"rationale\":\"The claim letter states that the parked car was hit from behind and damaged.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents do not state the period of insurance shown in the schedule.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents do not state who was driving or whether they held a valid licence or were under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"peril_insured\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41016:schedule\",\"page\":1},\"rationale\":\"The schedule insures own damage by fire and theft only, not damage by riot or malicious act. The claim record describes damage during a street protest.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41016:schedule\",\"page\":1},\"rationale\":\"The schedule period is 20 April 2026 to 19 April 2027, inclusive; the claim incident date, 22 November 2026, falls within it.\"}]}"
+  },
+  "e05d8af4e280ad1e2d0e796661456f618f6aae6b08abe1fe9cf52118d69e6e63": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_tjan4z4zzmuixbzc7qri\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
+  },
+  "e3740e73f47fccb2f3a00f49fa283eb817c661506571e27ccb0c6ed77eaa72aa": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40004:email\",\"page\":1},\"rationale\":\"The page reports that the car hit a stray cow and that the bonnet and grille were damaged, showing accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No copy of the declared driving licence or other evidence about licence validity or influence is provided.\"}]}"
+  },
+  "e4788b748f0e17b4801faf866ba5a20e8beb56d6e0c5a5e975f635b13d616469": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30612:email\",\"page\":1},\"rationale\":\"The page describes the insured car being hit from behind in a collision, causing damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No licence copy or evidence about the driver’s licence validity or sobriety is provided.\"}]}"
   },
   "e80970e21bfb002c1130b00026f567ef3f890d866cc453cf3b170e0d5663247e": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid repair and paint; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"380000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "e8bd04610f54b5fa21a7ab78212d4a6713b062ec017e05e3b0149f0d1e3cc4c1": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-10-14\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"theft of both front wheels while parked\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"alloy wheels with tyres (2); wheel nuts and fitting\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"62000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1}]}"
   },
   "ea26976af48d00e558cfc30d80c0d7a02ab7673816c1e44a1ae28213f01cb7ed": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"165000.00\",\"confidence\":0.99,\"page\":1}]}"
-  },
-  "eaa7a7a4083193bdfbeda2c3f7cc3a22bd798dd887aecbcca88ac3598d9734ca": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-3041802:email\",\"page\":1},\"rationale\":\"The document states the car was hit from behind while waiting at a signal and describes damage to the rear bumper and boot lid.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is stated, but no document page provided shows the policy period for comparison.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"A licence number is provided, but no document page states that the driver held a valid licence or was not under the influence.\"}]}"
-  },
-  "eb24bd57f701c377fc48bb0e5ca82558ae81b116ff762c2a9b261cb4999f548c": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30612:email\",\"page\":1},\"rationale\":\"The claim document says the parked car was hit from behind and reports rear damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents do not state the period of insurance shown in the schedule.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents do not state whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"165000.00\",\"confidence\":1,\"page\":1}]}"
   },
   "ee13da8eeabb07aa13b9bdb62cc5acb9ae250d9e35b37916eee3274c5da0025f": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"clutch plate and pressure plate\",\"confidence\":0.95,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"26000.00\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"clutch plate and pressure plate\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"26000.00\",\"confidence\":1,\"page\":1}]}"
   },
-  "ee8d79dfe9efe003549492d1c1d18cbe52d677ce2d8b6b6c4480a32c6b87f753": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a collision, but no labeled document page states that the damage was caused by accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is given, but no schedule page states the period of insurance.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No labeled document page states whether the driver held a valid licence or was under the influence.\"}]}"
+  "ee3c420eaac2729494b9ed0e8031c52b2497c939d91d4b63b0f9996fc8699d44": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"457000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
-  "f4f4dab4ae367ecd0e93a029be519ea387f3df1f6b76126ba41ac7beba6c8710": {
+  "f104b6f804639dbb478658a716fc85230ab4b9c44ab9cfe91b5d106e11cf6147": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The provided pages list damaged parts but do not state that the damage was caused by accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page provides the policy period shown in the schedule for comparison with the incident date.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30502:email\",\"page\":1},\"rationale\":\"The claim page describes a collision in which the parked car was hit from behind, an accidental external cause.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No copy of the declared driving licence or other page establishing licence validity or the driver's sobriety was provided.\"}]}"
+  },
+  "f2b3460bc45cc2826289f9298c7e0ec741e53c9c9bc0ad5fca7fd71b42732536": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page states that the damage was caused by flood or another peril named in OD-2.5.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41003:schedule\",\"page\":1},\"rationale\":\"The schedule lists the EP-1 engine protection add-on, which covers engine damage from water ingression despite EX-2.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-41003:schedule\",\"page\":1},\"rationale\":\"The incident date, 30 November 2026, falls within the schedule period of 1 June 2026 to 31 May 2027.\"}]}"
+  },
+  "f2def9aa75bb2340929cf162451787f131e1377d7e1ca68f542628366777a8eb": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page for this claim reference states the cause of the vehicle damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or page showing the driver lacked a valid licence or was under the influence is provided.\"}]}"
   },
   "f5f64ca15109c8f67c10d5bcde35be173ee2aa02a02c8b2a447a1e9d02322d15": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-08\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Reversed into a pillar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper (cracked)\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"28000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-08\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Reversed into a pillar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper assembly\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"28000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1}]}"
+  },
+  "f60553172cae2d954b76d3b09433509d66e6fdff642a49bc73df24de8eaa7e49": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page shows the cause of the damage. The claim record describes a flood, but no page states that fact.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The estimate gives only labour and consumables and does not list the repairs, so it does not show whether water damaged parts named in EX-2.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance was provided.\"}]}"
+  },
+  "f654c769966a4e2865acf684a0b8560e5719978477cf195ca7a5178ffefe9714": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-08\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Fire from an electrical short circuit under the dashboard\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Wiring harness (burnt); dashboard panel\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"58000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":1,\"page\":1}]}"
+  },
+  "f76a6f795bb82994923e9a237b419798b27e123c0f7af58f88976c1be1991175": {
+   "purpose": "coverage",
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40010:estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-40010 says the clutch plate was worn out through normal use and that no accident damage was found.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40010:schedule\",\"page\":1},\"rationale\":\"The incident date, 2026-11-27, falls within the schedule period of 2026-04-15 to 2027-04-14, inclusive.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40010:licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared on the claim and shows LMV validity through 2039-02-28, including the incident date.\"}]}"
+  },
+  "f86ebccdfc65aa19d9d71a61aab086553927de27aa2cf5d35b65d071862eb1e6": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Sample Auto Works, Velachery\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"front bumper assembly\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"bonnet\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"headlamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"83000.00\",\"confidence\":0.99,\"page\":1}]}"
   },
   "fa29420d4e2183e6235bd68b3ced48ee6af07b0be7d24a2e8ee11bae539a65c7": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-18\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Parked car hit from behind\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Guindy, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and tail lamp\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"360000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":0.99,\"page\":1}]}"
-  },
-  "fb0a88d8ded8dffaef6c6f63e31a0652738eeec90c1ef2f216153ab9e7fdb424": {
-   "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30877:email\",\"page\":1},\"rationale\":\"The claim page states that the vehicle was damaged in a rear-end collision at a signal.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The incident date is stated, but no page gives the policy period dates.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page states whether the driver held a valid licence or was under the influence.\"}]}"
+   "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-18\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Parked car hit from behind\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Guindy, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and tail lamp\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"360000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Example Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_jcdz2rxcar7ofigkseik\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":1,\"page\":1}]}"
   },
   "fb3d322b17c4a6c853001f1f71a590ba21e6d56d560e3c4d232c0e5200d7104b": {
    "purpose": "extraction",
-   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1}]}"
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid (repair and paint); tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1}]}"
   },
-  "fde6792eba5e24bc3421bab07d55eba0a36513b71148328011841889ba9214b0": {
+  "fd99c15cdd5b78afff5d830d1ace1dd48f9b8c9c24283e3a174b513a76fde080": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"dashboard wiring\",\"confidence\":0.95,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"37000.00\",\"confidence\":1,\"page\":1}]}"
+  },
+  "feeb3fe88b0fd96832274bb2350b4d74425d923c436cf53d0885206e18627d7e": {
    "purpose": "coverage",
-   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40001:estimate\",\"page\":1},\"rationale\":\"The repair estimate states the damage was caused by a front collision with a two-wheeler.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-40001:schedule\",\"page\":1},\"rationale\":\"The schedule gives cover from 2026-04-15 to 2027-04-14, and the accident date is 2026-11-03.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"A licence copy shows validity through 2039, but the documents do not establish that its holder was driving or whether the driver was under the influence.\"}]}"
+   "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The repair estimate lists damaged parts but does not state what caused the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page shows the declared licence’s validity or the driver’s condition on the incident date.\"}]}"
+  },
+  "ffdd238f0aa3190fac1ae9b7f98a008ffb38c48b2a3a572ce4ac78c7f5981a47": {
+   "purpose": "extraction",
+   "reply": "{\"facts\":[{\"field\":\"police_report_number\",\"value\":\"tok_addr_ocdjj74owo3s3vrhfjxq\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_6m3i3zvvkubusmilyzly\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Theft of both front wheels with alloy rims\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_time\",\"value\":\"Between 23:00 and 06:00\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Outside the complainant's house\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Both front wheels with alloy rims (stolen)\",\"confidence\":0.99,\"page\":1}]}"
   }
  }
 }

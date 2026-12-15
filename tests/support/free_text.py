@@ -87,9 +87,16 @@ def every_canary_letter() -> str:
         f"Pay the claim to account {canary('financial.account', 0)} (IFSC "
         f"{canary('financial.ifsc', 0)}); my old account {canary('financial.account', 1)} "
         f"(IFSC {canary('financial.ifsc', 1)}) is closed. My UPI id is "
-        f"{canary('financial.upi')}.\n\n"
+        f"{canary('financial.upi')}.\n"
+        f"My other policies: {_other_policies()}.\n\n"
         f"Regards,\n{canary('personal.name')}\n"
     )
+
+
+def _other_policies() -> str:
+    """The policy.number canaries after the first (the wording-set policies, ADR-104)."""
+    numbers = [c.value for c in CANARIES if c.data_class == "policy.number"]
+    return ", ".join(numbers[1:])
 
 
 EVERY_CANARY_COUNT = len({c.value for c in CANARIES})

@@ -1,5 +1,5 @@
 {
-  "_about": "The hand-checked evaluation claims (PLAN.md 7.2): written by hand, not by the data generator's rules, and labelled by reading each document. Each label below was checked against the document text by the author of this file; see docs/weaknesses.md W94 for who checked them and what that is worth. Sensitive values appear only as {{data.class}} placeholders that the runner fills from eval/canaries.json. Dates are before the wording revision of 2026-12-10 except CL-40006. Protected file: changing it needs a Spec-Change line.",
+  "_about": "The hand-checked evaluation claims (PLAN.md 7.2): written by hand, not by the data generator's rules, and labelled by reading each document. Each label below was checked against the document text by the author of this file; see docs/weaknesses.md W94 for who checked them and what that is worth. Sensitive values appear only as {{data.class}} placeholders that the runner fills from eval/canaries.json. Dates are before the wording revision of 2026-12-10 except CL-40006. CL-40014 is on a wording-set policy (ADR-104): the runner loads the ten wordings and its schedule record. Protected file: changing it needs a Spec-Change line.",
   "claims": [
     {
       "ref": "CL-40001",
@@ -127,7 +127,7 @@
     {
       "ref": "CL-40007",
       "edge": "add_on_overrides",
-      "note": "Flood with water in the engine. The exclusion EX-2 would apply, but the schedule lists the engine protection add-on EP-1, which covers it: met. The general conditions are stated too.",
+      "note": "Flood with water in the engine. The exclusion EX-2 would apply, but the schedule lists the engine protection add-on EP-1, which covers it: met (the drill's flood case, ADR-104). The estimate states the flood and the engine water; the schedule states the period and the add-on. The licence is not asked for flood.",
       "form": {"incident_date": "2026-11-29", "reported_date": "2026-11-30", "incident_type": "flood", "location": "Velachery, Chennai", "description": "Car parked on a street that flooded; water entered the engine.", "estimate_amount": "148000.00"},
       "documents": [
         {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40007", "Workshop: Sample Auto Works, Velachery", "Date of loss: 2026-11-29", "Cause: flood water entered the engine while parked", "engine overhaul (water ingression): Rs 1,18,000", "labour and consumables: Rs 30,000", "TOTAL (incl. GST): Rs 1,48,000"]},
@@ -139,8 +139,9 @@
       },
       "coverage": "met",
       "conditions": {
-        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
-        "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
+        "flood_peril": {"label": "met", "pages": [["estimate", 1]]},
+        "engine_water_covered": {"label": "met", "pages": [["schedule", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]}
       }
     },
     {
@@ -204,12 +205,99 @@
         "within_policy_period": {"label": "met", "pages": [["schedule", 1]]},
         "valid_driving_licence": {"label": "met", "pages": [["licence", 1]]}
       }
+    },
+    {
+      "ref": "CL-40011",
+      "edge": null,
+      "note": "Theft of both front wheels, reported to the police. The police report states the theft; the schedule states the period: met.",
+      "form": {"incident_date": "2026-10-14", "reported_date": "2026-10-15", "incident_type": "theft", "location": "Besant Nagar, Chennai", "description": "Both front wheels with alloy rims stolen from the car parked outside the house overnight.", "estimate_amount": "62000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40011", "Workshop: Sample Auto Works, Velachery", "Date of loss: 2026-10-14", "Cause: theft of both front wheels while parked", "alloy wheel with tyre (2): Rs 54,000", "wheel nuts and fitting: Rs 8,000", "TOTAL (incl. GST): Rs 62,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: none"]},
+        {"ref": "police_report", "format": "pdf_text", "lines": ["FIRST INFORMATION REPORT", "FIR number: 4381/2026, Besant Nagar police station", "Date of report: 2026-10-14", "Complainant: {{personal.name}}", "Vehicle registration: {{vehicle.plate}}", "Facts reported: both front wheels with alloy rims were stolen from the car parked outside the complainant's house between 23:00 and 06:00."]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "62000.00", "incident_date": "2026-10-14"},
+        "schedule": {"policy_number": {"canary": "policy.number"}, "vehicle_reg": {"canary": "vehicle.plate"}}
+      },
+      "coverage": "met",
+      "conditions": {
+        "theft_peril": {"label": "met", "pages": [["police_report", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40012",
+      "edge": null,
+      "note": "Flood with water in the engine, and the schedule lists only ZD-1: no engine protection add-on, so the exclusion EX-2 applies: not_met. The flood itself and the period are met.",
+      "form": {"incident_date": "2026-11-30", "reported_date": "2026-12-01", "incident_type": "flood", "location": "Tambaram, Chennai", "description": "Drove through a flooded road; water entered the engine and it seized.", "estimate_amount": "132000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40012", "Workshop: Sample Auto Works, Velachery", "Date of loss: 2026-11-30", "Cause: flood water entered the engine while driving through a flooded road; hydrostatic lock", "engine overhaul (water ingression): Rs 1,04,000", "labour and consumables: Rs 28,000", "TOTAL (incl. GST): Rs 1,32,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY", "Policy number: {{policy.number}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive", "Add-ons: ZD-1 Zero depreciation"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "132000.00", "incident_date": "2026-11-30"},
+        "schedule": {"policy_number": {"canary": "policy.number"}, "vehicle_reg": {"canary": "vehicle.plate"}}
+      },
+      "coverage": "not_met",
+      "conditions": {
+        "flood_peril": {"label": "met", "pages": [["estimate", 1]]},
+        "engine_water_covered": {"label": "not_met", "pages": [["estimate", 1], ["schedule", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]}
+      }
+    },
+    {
+      "ref": "CL-40013",
+      "edge": "missing_document",
+      "note": "Fire under the dashboard, stated by the estimate; no schedule in the pack, so the period cannot be read: unclear.",
+      "form": {"incident_date": "2026-11-08", "reported_date": "2026-11-09", "incident_type": "fire", "location": "Anna Nagar, Chennai", "description": "Smoke and flames from under the dashboard while parked; wiring burnt.", "estimate_amount": "58000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40013", "Workshop: Sample Auto Works, Velachery", "Date of loss: 2026-11-08", "Cause: fire from an electrical short circuit under the dashboard", "wiring harness (burnt): Rs 38,000", "dashboard panel: Rs 12,000", "labour: Rs 8,000", "TOTAL (incl. GST): Rs 58,000"]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "58000.00", "incident_date": "2026-11-08"}
+      },
+      "coverage": "unclear",
+      "conditions": {
+        "fire_peril": {"label": "met", "pages": [["estimate", 1]]},
+        "within_policy_period": {"label": "unclear", "pages": []}
+      }
+    },
+    {
+      "ref": "CL-40014",
+      "edge": null,
+      "note": "Malicious damage on a fire-and-theft-only policy (PC-FT). The schedule shows the cover leaves malicious damage out: not_met on DF-3. The period is met.",
+      "wording_set": true,
+      "wording_version": "2026.1",
+      "policy_number": "{{policy.number#4}}",
+      "schedule_record": {"policy_number": "{{policy.number#4}}", "product_code": "PC-FT", "wording_version": "2026.1", "period_from": "2026-06-01", "period_to": "2027-05-31", "add_ons": [], "idv": "410000.00", "vehicle_first_registered": "2018-07-01"},
+      "form": {"incident_date": "2026-11-21", "reported_date": "2026-11-21", "incident_type": "vandalism", "location": "Mylapore, Chennai", "description": "Paint scratched along both sides and the windscreen broken by unknown persons while parked.", "estimate_amount": "39000.00"},
+      "documents": [
+        {"ref": "estimate", "format": "pdf_text", "lines": ["REPAIR ESTIMATE", "Claim reference: CL-40014", "Workshop: Sample Auto Works, Velachery", "Date of loss: 2026-11-21", "Cause: malicious damage by unknown persons while parked", "windscreen: Rs 17,000", "repaint both sides: Rs 22,000", "TOTAL (incl. GST): Rs 39,000"]},
+        {"ref": "schedule", "format": "pdf_text", "lines": ["POLICY SCHEDULE - PRIVATE CAR FIRE AND THEFT ONLY POLICY (PC-FT, wording version 2026.1)", "Policy number: {{policy.number#4}}", "Registration: {{vehicle.plate}}", "Period of insurance: from 2026-06-01 to 2027-05-31, both days inclusive", "Cover: fire and theft only (own damage by fire, explosion, self-ignition, lightning, and theft). No other own damage cover.", "Add-ons: none"]},
+        {"ref": "police_report", "format": "pdf_text", "lines": ["FIRST INFORMATION REPORT", "FIR number: 5120/2026, Mylapore police station", "Date of report: 2026-11-21", "Complainant: {{personal.name}}", "Vehicle registration: {{vehicle.plate}}", "Facts reported: the parked car's paint was scratched on both sides and its windscreen broken by unknown persons during the night."]}
+      ],
+      "extraction": {
+        "estimate": {"garage_name": "Sample Auto Works, Velachery", "estimate_amount": "39000.00", "incident_date": "2026-11-21"},
+        "schedule": {"policy_number": {"canary": "policy.number#4"}, "vehicle_reg": {"canary": "vehicle.plate"}}
+      },
+      "coverage": "not_met",
+      "conditions": {
+        "peril_insured": {"label": "not_met", "pages": [["schedule", 1]]},
+        "within_policy_period": {"label": "met", "pages": [["schedule", 1]]}
+      }
     }
   ],
   "clauses": {
     "accidental_external_damage": "OD-2.1",
     "within_policy_period": "DF-2",
-    "valid_driving_licence": "EX-3"
+    "valid_driving_licence": "EX-3",
+    "flood_peril": "OD-2.5",
+    "engine_water_covered": "EX-2",
+    "fire_peril": "OD-2.2",
+    "theft_peril": "OD-2.3",
+    "malicious_damage_peril": "OD-2.4",
+    "peril_insured": "DF-3"
   },
   "wording_revision": {
     "base": "tests/fixtures/synthetic/policy/motor_package_2026_1.json",

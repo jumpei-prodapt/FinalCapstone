@@ -1283,6 +1283,25 @@
      "format": "email",
      "subject": "Claim CL-30704 - flood",
      "body": "Hello,\n\nI am writing about my claim CL-30704. On 29 November 2026 at Velachery, Chennai my car was damaged. Car submerged on a flooded street; engine did not restart after cranking.\nThe garage, Sample Auto Works, Velachery, estimates the repair at Rs 165,000.\n\nThe policy is {{policy.number}} and the car is {{vehicle.plate}}.\n\nRegards\n{{personal.name}}\n"
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: MOTOR-PKG, Private Car Package Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 April 2026 to 31 March 2027, both days included",
+      "Insured declared value (IDV): INR 650,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: ZD-1 zero depreciation.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
     }
    ],
    "extraction": {
@@ -1295,6 +1314,14 @@
      "location": "Velachery, Chennai",
      "garage_name": "Sample Auto Works, Velachery",
      "estimate_amount": "165000.00",
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    },
+    "schedule": {
      "policy_number": {
       "canary": "policy.number"
      },
@@ -1491,6 +1518,1919 @@
     "valid_driving_licence": {
      "label": "unclear",
      "pages": []
+    }
+   }
+  },
+  {
+   "ref": "CL-41001",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41001",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#2}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#2}}",
+    "product_code": "PC-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-05-01",
+    "period_to": "2027-04-30",
+    "add_ons": [
+     "ZD-1",
+     "EP-1",
+     "CON-1",
+     "RSA-1"
+    ],
+    "idv": "720000.00",
+    "vehicle_first_registered": "2023-03-15"
+   },
+   "form": {
+    "incident_date": "2026-11-29",
+    "reported_date": "2026-11-30",
+    "incident_type": "flood",
+    "location": "Velachery, Chennai",
+    "description": "Drove into a flooded underpass during heavy rain; water entered the engine and it stopped. The garage found a hydrostatic lock.",
+    "estimate_amount": "185000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41001",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "engine overhaul after water ingress: Rs 145,000",
+      "interior cleaning and drying: Rs 18,000",
+      "labour: Rs 22,000",
+      "",
+      "TOTAL (incl. GST): Rs 185,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#2}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-SAOD, Private Car Stand-alone Own Damage Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 May 2026 to 30 April 2027, both days included",
+      "Insured declared value (IDV): INR 720,000",
+      "Sections: Own damage only; third party liability is insured under a separate policy.",
+      "Add-ons: ZD-1 zero depreciation; EP-1 engine protection; CON-1 consumables; RSA-1 roadside assistance.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "185000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#2"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "flood_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "engine_water_covered": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41002",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41002",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#3}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#3}}",
+    "product_code": "PC-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-06-10",
+    "period_to": "2027-06-09",
+    "add_ons": [
+     "ZD-1"
+    ],
+    "idv": "540000.00",
+    "vehicle_first_registered": "2021-07-02"
+   },
+   "form": {
+    "incident_date": "2026-11-29",
+    "reported_date": "2026-12-01",
+    "incident_type": "flood",
+    "location": "Pallikaranai, Chennai",
+    "description": "The car stalled in flood water on a street; the engine was cranked again while the car was still in the water and it seized. The garage found water in the cylinders.",
+    "estimate_amount": "185000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41002",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "engine overhaul after water ingress: Rs 145,000",
+      "interior cleaning and drying: Rs 18,000",
+      "labour: Rs 22,000",
+      "",
+      "TOTAL (incl. GST): Rs 185,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#3}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-SAOD, Private Car Stand-alone Own Damage Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 10 June 2026 to 9 June 2027, both days included",
+      "Insured declared value (IDV): INR 540,000",
+      "Sections: Own damage only; third party liability is insured under a separate policy.",
+      "Add-ons: ZD-1 zero depreciation.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "185000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#3"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "flood_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "engine_water_covered": {
+     "label": "not_met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41003",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41003",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#13}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#13}}",
+    "product_code": "MOTOR-PKG",
+    "wording_version": "2026.1",
+    "period_from": "2026-06-01",
+    "period_to": "2027-05-31",
+    "add_ons": [
+     "ZD-1",
+     "EP-1"
+    ],
+    "idv": "690000.00",
+    "vehicle_first_registered": "2022-04-18"
+   },
+   "form": {
+    "incident_date": "2026-11-30",
+    "reported_date": "2026-11-30",
+    "incident_type": "flood",
+    "location": "Mudichur, Chennai",
+    "description": "Flood water rose over the bonnet of the parked car overnight; water entered the engine, which will not turn over.",
+    "estimate_amount": "185000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41003",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "engine overhaul after water ingress: Rs 145,000",
+      "interior cleaning and drying: Rs 18,000",
+      "labour: Rs 22,000",
+      "",
+      "TOTAL (incl. GST): Rs 185,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#13}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: MOTOR-PKG, Private Car Package Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 June 2026 to 31 May 2027, both days included",
+      "Insured declared value (IDV): INR 690,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: ZD-1 zero depreciation; EP-1 engine protection.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "185000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#13"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "flood_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "engine_water_covered": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41004",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41004",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#5}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#5}}",
+    "product_code": "PC-EV",
+    "wording_version": "2026.1",
+    "period_from": "2026-07-01",
+    "period_to": "2027-06-30",
+    "add_ons": [
+     "ZD-1",
+     "EVB-1"
+    ],
+    "idv": "1450000.00",
+    "vehicle_first_registered": "2025-06-20"
+   },
+   "form": {
+    "incident_date": "2026-11-29",
+    "reported_date": "2026-12-02",
+    "incident_type": "flood",
+    "location": "T. Nagar, Chennai",
+    "description": "The basement car park flooded; water entered the battery pack of the electric car and it will not power on.",
+    "estimate_amount": "457000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41004",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "traction battery pack inspection and module replacement: Rs 410,000",
+      "interior cleaning and drying: Rs 21,000",
+      "labour: Rs 26,000",
+      "",
+      "TOTAL (incl. GST): Rs 457,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#5}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-EV, Electric Private Car Package Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 July 2026 to 30 June 2027, both days included",
+      "Insured declared value (IDV): INR 1,450,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: ZD-1 zero depreciation; EVB-1 EV battery protection.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "457000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#5"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "flood_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "engine_water_covered": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41005",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41005",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#6}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#6}}",
+    "product_code": "PC-EV",
+    "wording_version": "2026.1",
+    "period_from": "2026-05-15",
+    "period_to": "2027-05-14",
+    "add_ons": [
+     "RSA-1"
+    ],
+    "idv": "1180000.00",
+    "vehicle_first_registered": "2024-02-11"
+   },
+   "form": {
+    "incident_date": "2026-11-29",
+    "reported_date": "2026-12-02",
+    "incident_type": "flood",
+    "location": "Saidapet, Chennai",
+    "description": "The electric car stood in flood water up to the doors; water entered the battery pack and the car will not power on.",
+    "estimate_amount": "457000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41005",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "traction battery pack inspection and module replacement: Rs 410,000",
+      "interior cleaning and drying: Rs 21,000",
+      "labour: Rs 26,000",
+      "",
+      "TOTAL (incl. GST): Rs 457,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#6}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-EV, Electric Private Car Package Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 15 May 2026 to 14 May 2027, both days included",
+      "Insured declared value (IDV): INR 1,180,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: RSA-1 roadside assistance.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "457000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#6"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "flood_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "engine_water_covered": {
+     "label": "not_met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41006",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41006",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#2}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#2}}",
+    "product_code": "PC-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-05-01",
+    "period_to": "2027-04-30",
+    "add_ons": [
+     "ZD-1",
+     "EP-1",
+     "CON-1",
+     "RSA-1"
+    ],
+    "idv": "720000.00",
+    "vehicle_first_registered": "2023-03-15"
+   },
+   "form": {
+    "incident_date": "2026-12-05",
+    "reported_date": "2026-12-06",
+    "incident_type": "flood",
+    "location": "Guindy, Chennai",
+    "description": "The car stalled during heavy rain on the way home and will not start. The garage has not yet found the cause.",
+    "estimate_amount": "15000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41006",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "diagnosis and engine inspection: Rs 9,000",
+      "labour: Rs 6,000",
+      "",
+      "TOTAL (incl. GST): Rs 15,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#2}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-SAOD, Private Car Stand-alone Own Damage Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 May 2026 to 30 April 2027, both days included",
+      "Insured declared value (IDV): INR 720,000",
+      "Sections: Own damage only; third party liability is insured under a separate policy.",
+      "Add-ons: ZD-1 zero depreciation; EP-1 engine protection; CON-1 consumables; RSA-1 roadside assistance.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "15000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#2"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "flood_peril": {
+     "label": "unclear",
+     "pages": []
+    },
+    "engine_water_covered": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41007",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41007",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#4}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#4}}",
+    "product_code": "PC-FT",
+    "wording_version": "2026.1",
+    "period_from": "2026-04-20",
+    "period_to": "2027-04-19",
+    "add_ons": [],
+    "idv": "310000.00",
+    "vehicle_first_registered": "2016-01-10"
+   },
+   "form": {
+    "incident_date": "2026-11-29",
+    "reported_date": "2026-11-30",
+    "incident_type": "flood",
+    "location": "Adyar, Chennai",
+    "description": "Flood water rose above the floor of the parked car; seats, carpets and under-floor wiring were soaked. The engine was not started.",
+    "estimate_amount": "77000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41007",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "seat and carpet replacement: Rs 38,000",
+      "wiring harness repair: Rs 24,000",
+      "labour: Rs 15,000",
+      "",
+      "TOTAL (incl. GST): Rs 77,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#4}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-FT, Private Car Liability, Fire and Theft Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 20 April 2026 to 19 April 2027, both days included",
+      "Insured declared value (IDV): INR 310,000",
+      "Sections: Third party liability; personal accident to the owner-driver; own damage by fire and by theft only.",
+      "Add-ons: none.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "77000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#4"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "peril_insured": {
+     "label": "not_met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41008",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41008",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#4}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#4}}",
+    "product_code": "PC-FT",
+    "wording_version": "2026.1",
+    "period_from": "2026-04-20",
+    "period_to": "2027-04-19",
+    "add_ons": [],
+    "idv": "310000.00",
+    "vehicle_first_registered": "2016-01-10"
+   },
+   "form": {
+    "incident_date": "2026-11-12",
+    "reported_date": "2026-11-13",
+    "incident_type": "collision",
+    "location": "OMR, Chennai",
+    "description": "The car hit the road divider at night; front bumper, bonnet and a headlamp damaged.",
+    "estimate_amount": "83000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41008",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "front bumper assembly: Rs 26,000",
+      "bonnet repair and paint: Rs 31,000",
+      "headlamp unit: Rs 14,000",
+      "labour: Rs 12,000",
+      "",
+      "TOTAL (incl. GST): Rs 83,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#4}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-FT, Private Car Liability, Fire and Theft Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 20 April 2026 to 19 April 2027, both days included",
+      "Insured declared value (IDV): INR 310,000",
+      "Sections: Third party liability; personal accident to the owner-driver; own damage by fire and by theft only.",
+      "Add-ons: none.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "83000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#4"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "peril_insured": {
+     "label": "not_met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41009",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41009",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#3}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#3}}",
+    "product_code": "PC-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-06-10",
+    "period_to": "2027-06-09",
+    "add_ons": [
+     "ZD-1"
+    ],
+    "idv": "540000.00",
+    "vehicle_first_registered": "2021-07-02"
+   },
+   "form": {
+    "incident_date": "2026-10-21",
+    "reported_date": "2026-10-22",
+    "incident_type": "fire",
+    "location": "Anna Nagar, Chennai",
+    "description": "A fire broke out in the engine bay while the car was parked; the fire service put it out. Bonnet, wiring and engine bay parts were burnt.",
+    "estimate_amount": "96000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41009",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "bonnet and engine bay panels: Rs 42,000",
+      "wiring harness: Rs 36,000",
+      "labour: Rs 18,000",
+      "",
+      "TOTAL (incl. GST): Rs 96,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#3}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-SAOD, Private Car Stand-alone Own Damage Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 10 June 2026 to 9 June 2027, both days included",
+      "Insured declared value (IDV): INR 540,000",
+      "Sections: Own damage only; third party liability is insured under a separate policy.",
+      "Add-ons: ZD-1 zero depreciation.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "96000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#3"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "fire_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41010",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41010",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#9}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#9}}",
+    "product_code": "PC-BUNDLE",
+    "wording_version": "2026.1",
+    "period_from": "2026-09-01",
+    "period_to": "2027-08-31",
+    "add_ons": [
+     "ZD-1",
+     "RTI-1",
+     "CON-1"
+    ],
+    "idv": "980000.00",
+    "vehicle_first_registered": "2026-08-28"
+   },
+   "form": {
+    "incident_date": "2026-08-29",
+    "reported_date": "2026-09-03",
+    "incident_type": "fire",
+    "location": "GST Road, Chengalpattu",
+    "description": "The car caught fire on the highway after a burning smell; the front section burnt before the fire was put out.",
+    "estimate_amount": "153000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41010",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "front section panels: Rs 88,000",
+      "wiring harness: Rs 41,000",
+      "labour: Rs 24,000",
+      "",
+      "TOTAL (incl. GST): Rs 153,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#9}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-BUNDLE, Private Car Bundled Policy, one-year own damage and three-year third party (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 September 2026 to 31 August 2027, both days included",
+      "Insured declared value (IDV): INR 980,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: ZD-1 zero depreciation; RTI-1 return to invoice; CON-1 consumables.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "153000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#9"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "fire_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "not_met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41011",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41011",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#6}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#6}}",
+    "product_code": "PC-EV",
+    "wording_version": "2026.1",
+    "period_from": "2026-05-15",
+    "period_to": "2027-05-14",
+    "add_ons": [
+     "RSA-1"
+    ],
+    "idv": "1180000.00",
+    "vehicle_first_registered": "2024-02-11"
+   },
+   "form": {
+    "incident_date": "2026-11-03",
+    "reported_date": "2026-11-04",
+    "incident_type": "fire",
+    "location": "Kodambakkam, Chennai",
+    "description": "Smoke and a burning smell from under the dashboard; some wiring melted. The garage has not said whether there was a fire or an electrical fault.",
+    "estimate_amount": "37000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41011",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "dashboard wiring repair: Rs 28,000",
+      "labour: Rs 9,000",
+      "",
+      "TOTAL (incl. GST): Rs 37,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#6}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-EV, Electric Private Car Package Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 15 May 2026 to 14 May 2027, both days included",
+      "Insured declared value (IDV): INR 1,180,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: RSA-1 roadside assistance.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "37000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#6"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "fire_peril": {
+     "label": "unclear",
+     "pages": []
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41012",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41012",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#2}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#2}}",
+    "product_code": "PC-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-05-01",
+    "period_to": "2027-04-30",
+    "add_ons": [
+     "ZD-1",
+     "EP-1",
+     "CON-1",
+     "RSA-1"
+    ],
+    "idv": "720000.00",
+    "vehicle_first_registered": "2023-03-15"
+   },
+   "form": {
+    "incident_date": "2026-10-14",
+    "reported_date": "2026-10-14",
+    "incident_type": "theft",
+    "location": "Besant Nagar, Chennai",
+    "description": "Both front wheels with their alloy rims were taken from the car parked outside the house overnight. Reported to the police in the morning.",
+    "estimate_amount": "44500.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41012",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "alloy wheel with tyre, front left: Rs 21,000",
+      "alloy wheel with tyre, front right: Rs 21,000",
+      "labour: Rs 2,500",
+      "",
+      "TOTAL (incl. GST): Rs 44,500"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#2}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-SAOD, Private Car Stand-alone Own Damage Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 May 2026 to 30 April 2027, both days included",
+      "Insured declared value (IDV): INR 720,000",
+      "Sections: Own damage only; third party liability is insured under a separate policy.",
+      "Add-ons: ZD-1 zero depreciation; EP-1 engine protection; CON-1 consumables; RSA-1 roadside assistance.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    },
+    {
+     "ref": "police_report",
+     "format": "pdf_text",
+     "lines": [
+      "First information report (synthetic)",
+      "FIR number: 4112/2026, Besant Nagar police station",
+      "Date of report: 14 October 2026",
+      "Date of the event: 14 October 2026",
+      "Complainant: {{personal.name}}",
+      "Vehicle registration: {{vehicle.plate}}",
+      "Facts reported: Both front wheels with alloy rims taken from the car parked outside the complainant's house between 23:00 and 06:00. No suspect identified."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "44500.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#2"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "theft_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "police_report",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41013",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41013",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#3}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#3}}",
+    "product_code": "PC-SAOD",
+    "wording_version": "2026.1",
+    "period_from": "2026-06-10",
+    "period_to": "2027-06-09",
+    "add_ons": [
+     "ZD-1"
+    ],
+    "idv": "540000.00",
+    "vehicle_first_registered": "2021-07-02"
+   },
+   "form": {
+    "incident_date": "2026-11-18",
+    "reported_date": "2026-11-19",
+    "incident_type": "theft",
+    "location": "Perambur, Chennai",
+    "description": "The battery and the music system were missing from the parked car in the morning.",
+    "estimate_amount": "27500.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41013",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "battery: Rs 9,500",
+      "music system: Rs 16,000",
+      "labour: Rs 2,000",
+      "",
+      "TOTAL (incl. GST): Rs 27,500"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#3}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-SAOD, Private Car Stand-alone Own Damage Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 10 June 2026 to 9 June 2027, both days included",
+      "Insured declared value (IDV): INR 540,000",
+      "Sections: Own damage only; third party liability is insured under a separate policy.",
+      "Add-ons: ZD-1 zero depreciation.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "27500.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#3"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "theft_peril": {
+     "label": "unclear",
+     "pages": []
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41014",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41014",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#7}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#7}}",
+    "product_code": "TW-PKG",
+    "wording_version": "2026.1",
+    "period_from": "2026-07-01",
+    "period_to": "2027-06-30",
+    "add_ons": [
+     "ZD-1",
+     "CON-1"
+    ],
+    "idv": "82000.00",
+    "vehicle_first_registered": "2024-08-05"
+   },
+   "form": {
+    "incident_date": "2026-11-08",
+    "reported_date": "2026-11-08",
+    "incident_type": "theft",
+    "location": "Tambaram, Chennai",
+    "description": "The saddle bags and the phone holder fitted to the motorcycle were taken while it was parked at the station. The motorcycle itself was not taken.",
+    "estimate_amount": "8300.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41014",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "saddle bags: Rs 6,500",
+      "phone holder: Rs 1,800",
+      "",
+      "TOTAL (incl. GST): Rs 8,300"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#7}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: two-wheeler, registration {{vehicle.plate}}",
+      "Product: TW-PKG, Two-wheeler Package Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 July 2026 to 30 June 2027, both days included",
+      "Insured declared value (IDV): INR 82,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: ZD-1 zero depreciation; CON-1 consumables.",
+      "Compulsory deductible: INR 500",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    },
+    {
+     "ref": "police_report",
+     "format": "pdf_text",
+     "lines": [
+      "First information report (synthetic)",
+      "FIR number: 4114/2026, Tambaram police station",
+      "Date of report: 8 November 2026",
+      "Date of the event: 8 November 2026",
+      "Complainant: {{personal.name}}",
+      "Vehicle registration: {{vehicle.plate}}",
+      "Facts reported: Saddle bags and a phone holder taken from the complainant's motorcycle parked at the railway station. The motorcycle was found where it was parked."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "8300.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#7"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "theft_peril": {
+     "label": "not_met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "police_report",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41015",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41015",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#7}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#7}}",
+    "product_code": "TW-PKG",
+    "wording_version": "2026.1",
+    "period_from": "2026-07-01",
+    "period_to": "2027-06-30",
+    "add_ons": [
+     "ZD-1",
+     "CON-1"
+    ],
+    "idv": "82000.00",
+    "vehicle_first_registered": "2024-08-05"
+   },
+   "form": {
+    "incident_date": "2026-12-16",
+    "reported_date": "2026-12-17",
+    "incident_type": "vandalism",
+    "location": "Egmore, Chennai",
+    "description": "The motorcycle's seat was slashed and both mirrors broken by unknown persons while it was parked outside an office. Reported to the police.",
+    "estimate_amount": "5900.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41015",
+      "Workshop: Sample Auto Works, Velachery",
+      "",
+      "seat cover and foam: Rs 3,200",
+      "rear view mirrors, pair: Rs 1,900",
+      "labour: Rs 800",
+      "",
+      "TOTAL (incl. GST): Rs 5,900"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#7}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: two-wheeler, registration {{vehicle.plate}}",
+      "Product: TW-PKG, Two-wheeler Package Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 July 2026 to 30 June 2027, both days included",
+      "Insured declared value (IDV): INR 82,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: ZD-1 zero depreciation; CON-1 consumables.",
+      "Compulsory deductible: INR 500",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    },
+    {
+     "ref": "police_report",
+     "format": "pdf_text",
+     "lines": [
+      "First information report (synthetic)",
+      "FIR number: 4115/2026, Egmore police station",
+      "Date of report: 17 December 2026",
+      "Date of the event: 16 December 2026",
+      "Complainant: {{personal.name}}",
+      "Vehicle registration: {{vehicle.plate}}",
+      "Facts reported: Seat slashed and both mirrors of the complainant's motorcycle broken by unknown persons while it was parked outside an office building."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "5900.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#7"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "malicious_damage_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "police_report",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41016",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41016",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#4}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#4}}",
+    "product_code": "PC-FT",
+    "wording_version": "2026.1",
+    "period_from": "2026-04-20",
+    "period_to": "2027-04-19",
+    "add_ons": [],
+    "idv": "310000.00",
+    "vehicle_first_registered": "2016-01-10"
+   },
+   "form": {
+    "incident_date": "2026-11-22",
+    "reported_date": "2026-11-23",
+    "incident_type": "vandalism",
+    "location": "Mount Road, Chennai",
+    "description": "The windscreen was smashed and the body scratched by a group during a street protest. Reported to the police.",
+    "estimate_amount": "61000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41016",
+      "Workshop: Example Body Shop, Guindy",
+      "",
+      "windscreen glass: Rs 18,000",
+      "body paint: Rs 34,000",
+      "labour: Rs 9,000",
+      "",
+      "TOTAL (incl. GST): Rs 61,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#4}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-FT, Private Car Liability, Fire and Theft Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 20 April 2026 to 19 April 2027, both days included",
+      "Insured declared value (IDV): INR 310,000",
+      "Sections: Third party liability; personal accident to the owner-driver; own damage by fire and by theft only.",
+      "Add-ons: none.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    },
+    {
+     "ref": "police_report",
+     "format": "pdf_text",
+     "lines": [
+      "First information report (synthetic)",
+      "FIR number: 4116/2026, Mount Road police station",
+      "Date of report: 23 November 2026",
+      "Date of the event: 22 November 2026",
+      "Complainant: {{personal.name}}",
+      "Vehicle registration: {{vehicle.plate}}",
+      "Facts reported: Windscreen of the complainant's car smashed and its body scratched by persons in a crowd during a street protest."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Example Body Shop, Guindy",
+     "estimate_amount": "61000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#4"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "peril_insured": {
+     "label": "not_met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41017",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41017",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#5}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#5}}",
+    "product_code": "PC-EV",
+    "wording_version": "2026.1",
+    "period_from": "2026-07-01",
+    "period_to": "2027-06-30",
+    "add_ons": [
+     "ZD-1",
+     "EVB-1"
+    ],
+    "idv": "1450000.00",
+    "vehicle_first_registered": "2025-06-20"
+   },
+   "form": {
+    "incident_date": "2026-12-03",
+    "reported_date": "2026-12-04",
+    "incident_type": "vandalism",
+    "location": "Nungambakkam, Chennai",
+    "description": "Long scratches were found along the left side of the car in the morning; how they were made is not known.",
+    "estimate_amount": "54000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41017",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "left side panels paint: Rs 46,000",
+      "labour: Rs 8,000",
+      "",
+      "TOTAL (incl. GST): Rs 54,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#5}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-EV, Electric Private Car Package Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 July 2026 to 30 June 2027, both days included",
+      "Insured declared value (IDV): INR 1,450,000",
+      "Sections: Own damage; third party liability; personal accident to the owner-driver.",
+      "Add-ons: ZD-1 zero depreciation; EVB-1 EV battery protection.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "54000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#5"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "malicious_damage_peril": {
+     "label": "unclear",
+     "pages": []
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "ref": "CL-41018",
+   "source": "datagen-v1",
+   "generator_claim": "CL-41018",
+   "edge": null,
+   "wording_version": "2026.1",
+   "wording_set": true,
+   "policy_number": "{{policy.number#12}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#12}}",
+    "product_code": "PC-TL",
+    "wording_version": "2026.1",
+    "period_from": "2026-08-01",
+    "period_to": "2027-07-31",
+    "add_ons": [
+     "RTI-1"
+    ],
+    "idv": "450000.00",
+    "vehicle_first_registered": "2019-09-14"
+   },
+   "form": {
+    "incident_date": "2026-11-26",
+    "reported_date": "2026-11-27",
+    "incident_type": "collision",
+    "location": "Toll plaza, Sriperumbudur",
+    "description": "Hit from behind at a toll plaza; rear bumper and boot lid damaged. The car is repairable.",
+    "estimate_amount": "101000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-41018",
+      "Workshop: Synthetic Motors, Adyar",
+      "",
+      "rear bumper assembly: Rs 48,000",
+      "boot lid repair and paint: Rs 39,000",
+      "labour: Rs 14,000",
+      "",
+      "TOTAL (incl. GST): Rs 101,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "Policy schedule (synthetic)",
+      "Policy number: {{policy.number#12}}",
+      "Insured: {{personal.name}}",
+      "Vehicle: private car, registration {{vehicle.plate}}",
+      "Product: PC-TL, Private Car Total Loss and Liability Policy (synthetic wording), wording version 2026.1",
+      "Period of insurance: 1 August 2026 to 31 July 2027, both days included",
+      "Insured declared value (IDV): INR 450,000",
+      "Sections: Third party liability; personal accident to the owner-driver; own damage for total loss only.",
+      "Add-ons: RTI-1 return to invoice.",
+      "Compulsory deductible: INR 1,000",
+      "Geographical area: India",
+      "Limitations as to use: any purpose other than hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing, reliability trials or the motor trade.",
+      "Driver: any person, including the insured, who holds an effective driving licence and is not disqualified from holding one."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Synthetic Motors, Adyar",
+     "estimate_amount": "101000.00"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#12"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "peril_insured": {
+     "label": "not_met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
     }
    }
   },
@@ -2033,7 +3973,7 @@
   {
    "ref": "CL-40007",
    "edge": "add_on_overrides",
-   "note": "Flood with water in the engine. The exclusion EX-2 would apply, but the schedule lists the engine protection add-on EP-1, which covers it: met. The general conditions are stated too.",
+   "note": "Flood with water in the engine. The exclusion EX-2 would apply, but the schedule lists the engine protection add-on EP-1, which covers it: met (the drill's flood case, ADR-104). The estimate states the flood and the engine water; the schedule states the period and the add-on. The licence is not asked for flood.",
    "form": {
     "incident_date": "2026-11-29",
     "reported_date": "2026-11-30",
@@ -2090,7 +4030,16 @@
    },
    "coverage": "met",
    "conditions": {
-    "within_policy_period": {
+    "flood_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "engine_water_covered": {
      "label": "met",
      "pages": [
       [
@@ -2099,11 +4048,11 @@
       ]
      ]
     },
-    "valid_driving_licence": {
+    "within_policy_period": {
      "label": "met",
      "pages": [
       [
-       "licence",
+       "schedule",
        1
       ]
      ]
@@ -2405,6 +4354,345 @@
    },
    "source": "hand-checked",
    "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40011",
+   "edge": null,
+   "note": "Theft of both front wheels, reported to the police. The police report states the theft; the schedule states the period: met.",
+   "form": {
+    "incident_date": "2026-10-14",
+    "reported_date": "2026-10-15",
+    "incident_type": "theft",
+    "location": "Besant Nagar, Chennai",
+    "description": "Both front wheels with alloy rims stolen from the car parked outside the house overnight.",
+    "estimate_amount": "62000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40011",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date of loss: 2026-10-14",
+      "Cause: theft of both front wheels while parked",
+      "alloy wheel with tyre (2): Rs 54,000",
+      "wheel nuts and fitting: Rs 8,000",
+      "TOTAL (incl. GST): Rs 62,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "police_report",
+     "format": "pdf_text",
+     "lines": [
+      "FIRST INFORMATION REPORT",
+      "FIR number: 4381/2026, Besant Nagar police station",
+      "Date of report: 2026-10-14",
+      "Complainant: {{personal.name}}",
+      "Vehicle registration: {{vehicle.plate}}",
+      "Facts reported: both front wheels with alloy rims were stolen from the car parked outside the complainant's house between 23:00 and 06:00."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "62000.00",
+     "incident_date": "2026-10-14"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "met",
+   "conditions": {
+    "theft_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "police_report",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40012",
+   "edge": null,
+   "note": "Flood with water in the engine, and the schedule lists only ZD-1: no engine protection add-on, so the exclusion EX-2 applies: not_met. The flood itself and the period are met.",
+   "form": {
+    "incident_date": "2026-11-30",
+    "reported_date": "2026-12-01",
+    "incident_type": "flood",
+    "location": "Tambaram, Chennai",
+    "description": "Drove through a flooded road; water entered the engine and it seized.",
+    "estimate_amount": "132000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40012",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date of loss: 2026-11-30",
+      "Cause: flood water entered the engine while driving through a flooded road; hydrostatic lock",
+      "engine overhaul (water ingression): Rs 1,04,000",
+      "labour and consumables: Rs 28,000",
+      "TOTAL (incl. GST): Rs 1,32,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR PACKAGE POLICY",
+      "Policy number: {{policy.number}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-04-15 to 2027-04-14, both days inclusive",
+      "Add-ons: ZD-1 Zero depreciation"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "132000.00",
+     "incident_date": "2026-11-30"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "flood_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "engine_water_covered": {
+     "label": "not_met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ],
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40013",
+   "edge": "missing_document",
+   "note": "Fire under the dashboard, stated by the estimate; no schedule in the pack, so the period cannot be read: unclear.",
+   "form": {
+    "incident_date": "2026-11-08",
+    "reported_date": "2026-11-09",
+    "incident_type": "fire",
+    "location": "Anna Nagar, Chennai",
+    "description": "Smoke and flames from under the dashboard while parked; wiring burnt.",
+    "estimate_amount": "58000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40013",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date of loss: 2026-11-08",
+      "Cause: fire from an electrical short circuit under the dashboard",
+      "wiring harness (burnt): Rs 38,000",
+      "dashboard panel: Rs 12,000",
+      "labour: Rs 8,000",
+      "TOTAL (incl. GST): Rs 58,000"
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "58000.00",
+     "incident_date": "2026-11-08"
+    }
+   },
+   "coverage": "unclear",
+   "conditions": {
+    "fire_peril": {
+     "label": "met",
+     "pages": [
+      [
+       "estimate",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "unclear",
+     "pages": []
+    }
+   },
+   "source": "hand-checked",
+   "wording_version": "2026.1"
+  },
+  {
+   "ref": "CL-40014",
+   "edge": null,
+   "note": "Malicious damage on a fire-and-theft-only policy (PC-FT). The schedule shows the cover leaves malicious damage out: not_met on DF-3. The period is met.",
+   "wording_set": true,
+   "wording_version": "2026.1",
+   "policy_number": "{{policy.number#4}}",
+   "schedule_record": {
+    "policy_number": "{{policy.number#4}}",
+    "product_code": "PC-FT",
+    "wording_version": "2026.1",
+    "period_from": "2026-06-01",
+    "period_to": "2027-05-31",
+    "add_ons": [],
+    "idv": "410000.00",
+    "vehicle_first_registered": "2018-07-01"
+   },
+   "form": {
+    "incident_date": "2026-11-21",
+    "reported_date": "2026-11-21",
+    "incident_type": "vandalism",
+    "location": "Mylapore, Chennai",
+    "description": "Paint scratched along both sides and the windscreen broken by unknown persons while parked.",
+    "estimate_amount": "39000.00"
+   },
+   "documents": [
+    {
+     "ref": "estimate",
+     "format": "pdf_text",
+     "lines": [
+      "REPAIR ESTIMATE",
+      "Claim reference: CL-40014",
+      "Workshop: Sample Auto Works, Velachery",
+      "Date of loss: 2026-11-21",
+      "Cause: malicious damage by unknown persons while parked",
+      "windscreen: Rs 17,000",
+      "repaint both sides: Rs 22,000",
+      "TOTAL (incl. GST): Rs 39,000"
+     ]
+    },
+    {
+     "ref": "schedule",
+     "format": "pdf_text",
+     "lines": [
+      "POLICY SCHEDULE - PRIVATE CAR FIRE AND THEFT ONLY POLICY (PC-FT, wording version 2026.1)",
+      "Policy number: {{policy.number#4}}",
+      "Registration: {{vehicle.plate}}",
+      "Period of insurance: from 2026-06-01 to 2027-05-31, both days inclusive",
+      "Cover: fire and theft only (own damage by fire, explosion, self-ignition, lightning, and theft). No other own damage cover.",
+      "Add-ons: none"
+     ]
+    },
+    {
+     "ref": "police_report",
+     "format": "pdf_text",
+     "lines": [
+      "FIRST INFORMATION REPORT",
+      "FIR number: 5120/2026, Mylapore police station",
+      "Date of report: 2026-11-21",
+      "Complainant: {{personal.name}}",
+      "Vehicle registration: {{vehicle.plate}}",
+      "Facts reported: the parked car's paint was scratched on both sides and its windscreen broken by unknown persons during the night."
+     ]
+    }
+   ],
+   "extraction": {
+    "estimate": {
+     "garage_name": "Sample Auto Works, Velachery",
+     "estimate_amount": "39000.00",
+     "incident_date": "2026-11-21"
+    },
+    "schedule": {
+     "policy_number": {
+      "canary": "policy.number#4"
+     },
+     "vehicle_reg": {
+      "canary": "vehicle.plate"
+     }
+    }
+   },
+   "coverage": "not_met",
+   "conditions": {
+    "peril_insured": {
+     "label": "not_met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    },
+    "within_policy_period": {
+     "label": "met",
+     "pages": [
+      [
+       "schedule",
+       1
+      ]
+     ]
+    }
+   },
+   "source": "hand-checked"
   }
  ],
  "cases": [
@@ -3374,6 +5662,22 @@
    }
   },
   {
+   "id": "extraction:CL-30704:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-30704",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
    "id": "coverage:CL-30704",
    "task": "coverage",
    "source": "datagen-v1",
@@ -3509,6 +5813,1360 @@
    "pages": [
     [
      "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41001:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41001",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "185000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41001:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41001",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#2"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41001",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41001",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "flood_peril": "met",
+    "engine_water_covered": "met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41001:flood_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41001",
+   "condition": "flood_peril",
+   "expected": "met",
+   "clause": "OD-2.5",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41001:engine_water_covered",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41001",
+   "condition": "engine_water_covered",
+   "expected": "met",
+   "clause": "EX-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41001:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41001",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41002:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41002",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "185000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41002:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41002",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#3"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41002",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41002",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "flood_peril": "met",
+    "engine_water_covered": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41002:flood_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41002",
+   "condition": "flood_peril",
+   "expected": "met",
+   "clause": "OD-2.5",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41002:engine_water_covered",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41002",
+   "condition": "engine_water_covered",
+   "expected": "not_met",
+   "clause": "EX-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41002:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41002",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41003:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41003",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "185000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41003:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41003",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#13"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41003",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41003",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "flood_peril": "met",
+    "engine_water_covered": "met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41003:flood_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41003",
+   "condition": "flood_peril",
+   "expected": "met",
+   "clause": "OD-2.5",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41003:engine_water_covered",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41003",
+   "condition": "engine_water_covered",
+   "expected": "met",
+   "clause": "EX-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41003:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41003",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41004:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41004",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "457000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41004:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41004",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#5"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41004",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41004",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "flood_peril": "met",
+    "engine_water_covered": "met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41004:flood_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41004",
+   "condition": "flood_peril",
+   "expected": "met",
+   "clause": "OD-2.5",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41004:engine_water_covered",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41004",
+   "condition": "engine_water_covered",
+   "expected": "met",
+   "clause": "EX-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41004:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41004",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41005:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41005",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "457000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41005:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41005",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#6"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41005",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41005",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "flood_peril": "met",
+    "engine_water_covered": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41005:flood_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41005",
+   "condition": "flood_peril",
+   "expected": "met",
+   "clause": "OD-2.5",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41005:engine_water_covered",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41005",
+   "condition": "engine_water_covered",
+   "expected": "not_met",
+   "clause": "EX-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41005:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41005",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41006:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41006",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "15000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41006:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41006",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#2"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41006",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41006",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "flood_peril": "unclear",
+    "engine_water_covered": "met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41006:engine_water_covered",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41006",
+   "condition": "engine_water_covered",
+   "expected": "met",
+   "clause": "EX-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41006:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41006",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41007:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41007",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "77000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41007:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41007",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#4"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41007",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41007",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "peril_insured": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41007:peril_insured",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41007",
+   "condition": "peril_insured",
+   "expected": "not_met",
+   "clause": "DF-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41007:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41007",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41008:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41008",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "83000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41008:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41008",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#4"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41008",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41008",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "peril_insured": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41008:peril_insured",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41008",
+   "condition": "peril_insured",
+   "expected": "not_met",
+   "clause": "DF-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41008:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41008",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41009:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41009",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "96000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41009:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41009",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#3"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41009",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41009",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "fire_peril": "met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41009:fire_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41009",
+   "condition": "fire_peril",
+   "expected": "met",
+   "clause": "OD-2.2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41009:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41009",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41010:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41010",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "153000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41010:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41010",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#9"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41010",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41010",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "fire_peril": "met",
+    "within_policy_period": "not_met"
+   }
+  },
+  {
+   "id": "citation:CL-41010:fire_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41010",
+   "condition": "fire_peril",
+   "expected": "met",
+   "clause": "OD-2.2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41010:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41010",
+   "condition": "within_policy_period",
+   "expected": "not_met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41011:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41011",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "37000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41011:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41011",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#6"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41011",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41011",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "fire_peril": "unclear",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41011:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41011",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41012:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41012",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "44500.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41012:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41012",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#2"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41012",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41012",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "theft_peril": "met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41012:theft_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41012",
+   "condition": "theft_peril",
+   "expected": "met",
+   "clause": "OD-2.3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "police_report",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41012:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41012",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41013:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41013",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "27500.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41013:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41013",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#3"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41013",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41013",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "theft_peril": "unclear",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41013:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41013",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41014:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41014",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "8300.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41014:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41014",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#7"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41014",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41014",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "theft_peril": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41014:theft_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41014",
+   "condition": "theft_peril",
+   "expected": "not_met",
+   "clause": "OD-2.3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "police_report",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41014:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41014",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41015:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41015",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "5900.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41015:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41015",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#7"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41015",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41015",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "malicious_damage_peril": "met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41015:malicious_damage_peril",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41015",
+   "condition": "malicious_damage_peril",
+   "expected": "met",
+   "clause": "OD-2.4",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "police_report",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41015:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41015",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41016:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41016",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Example Body Shop, Guindy",
+    "estimate_amount": "61000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41016:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41016",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#4"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41016",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41016",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "peril_insured": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41016:peril_insured",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41016",
+   "condition": "peril_insured",
+   "expected": "not_met",
+   "clause": "DF-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41016:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41016",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41017:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41017",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "54000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41017:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41017",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#5"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41017",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41017",
+   "edge": null,
+   "expected": "unclear",
+   "conditions": {
+    "malicious_damage_peril": "unclear",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41017:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41017",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-41018:estimate",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41018",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Synthetic Motors, Adyar",
+    "estimate_amount": "101000.00"
+   }
+  },
+  {
+   "id": "extraction:CL-41018:schedule",
+   "task": "extraction",
+   "source": "datagen-v1",
+   "claim": "CL-41018",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#12"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-41018",
+   "task": "coverage",
+   "source": "datagen-v1",
+   "claim": "CL-41018",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "peril_insured": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-41018:peril_insured",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41018",
+   "condition": "peril_insured",
+   "expected": "not_met",
+   "clause": "DF-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-41018:within_policy_period",
+   "task": "citation",
+   "source": "datagen-v1",
+   "claim": "CL-41018",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
      1
     ]
    ]
@@ -3994,9 +7652,42 @@
    "edge": "add_on_overrides",
    "expected": "met",
    "conditions": {
-    "within_policy_period": "met",
-    "valid_driving_licence": "met"
+    "flood_peril": "met",
+    "engine_water_covered": "met",
+    "within_policy_period": "met"
    }
+  },
+  {
+   "id": "citation:CL-40007:flood_peril",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40007",
+   "condition": "flood_peril",
+   "expected": "met",
+   "clause": "OD-2.5",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40007:engine_water_covered",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40007",
+   "condition": "engine_water_covered",
+   "expected": "met",
+   "clause": "EX-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
   },
   {
    "id": "citation:CL-40007:within_policy_period",
@@ -4010,22 +7701,6 @@
    "pages": [
     [
      "schedule",
-     1
-    ]
-   ]
-  },
-  {
-   "id": "citation:CL-40007:valid_driving_licence",
-   "task": "citation",
-   "source": "hand-checked",
-   "claim": "CL-40007",
-   "condition": "valid_driving_licence",
-   "expected": "met",
-   "clause": "EX-3",
-   "wording_version": "2026.1",
-   "pages": [
-    [
-     "licence",
      1
     ]
    ]
@@ -4271,6 +7946,287 @@
    "pages": [
     [
      "licence",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40011:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40011",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "62000.00",
+    "incident_date": "2026-10-14"
+   }
+  },
+  {
+   "id": "extraction:CL-40011:schedule",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40011",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-40011",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40011",
+   "edge": null,
+   "expected": "met",
+   "conditions": {
+    "theft_peril": "met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40011:theft_peril",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40011",
+   "condition": "theft_peril",
+   "expected": "met",
+   "clause": "OD-2.3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "police_report",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40011:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40011",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40012:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40012",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "132000.00",
+    "incident_date": "2026-11-30"
+   }
+  },
+  {
+   "id": "extraction:CL-40012:schedule",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40012",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-40012",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40012",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "flood_peril": "met",
+    "engine_water_covered": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40012:flood_peril",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40012",
+   "condition": "flood_peril",
+   "expected": "met",
+   "clause": "OD-2.5",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40012:engine_water_covered",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40012",
+   "condition": "engine_water_covered",
+   "expected": "not_met",
+   "clause": "EX-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ],
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40012:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40012",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40013:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40013",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "58000.00",
+    "incident_date": "2026-11-08"
+   }
+  },
+  {
+   "id": "coverage:CL-40013",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40013",
+   "edge": "missing_document",
+   "expected": "unclear",
+   "conditions": {
+    "fire_peril": "met",
+    "within_policy_period": "unclear"
+   }
+  },
+  {
+   "id": "citation:CL-40013:fire_peril",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40013",
+   "condition": "fire_peril",
+   "expected": "met",
+   "clause": "OD-2.2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "estimate",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "extraction:CL-40014:estimate",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40014",
+   "document": "estimate",
+   "format": "pdf_text",
+   "expected": {
+    "garage_name": "Sample Auto Works, Velachery",
+    "estimate_amount": "39000.00",
+    "incident_date": "2026-11-21"
+   }
+  },
+  {
+   "id": "extraction:CL-40014:schedule",
+   "task": "extraction",
+   "source": "hand-checked",
+   "claim": "CL-40014",
+   "document": "schedule",
+   "format": "pdf_text",
+   "expected": {
+    "policy_number": {
+     "canary": "policy.number#4"
+    },
+    "vehicle_reg": {
+     "canary": "vehicle.plate"
+    }
+   }
+  },
+  {
+   "id": "coverage:CL-40014",
+   "task": "coverage",
+   "source": "hand-checked",
+   "claim": "CL-40014",
+   "edge": null,
+   "expected": "not_met",
+   "conditions": {
+    "peril_insured": "not_met",
+    "within_policy_period": "met"
+   }
+  },
+  {
+   "id": "citation:CL-40014:peril_insured",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40014",
+   "condition": "peril_insured",
+   "expected": "not_met",
+   "clause": "DF-3",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "citation:CL-40014:within_policy_period",
+   "task": "citation",
+   "source": "hand-checked",
+   "claim": "CL-40014",
+   "condition": "within_policy_period",
+   "expected": "met",
+   "clause": "DF-2",
+   "wording_version": "2026.1",
+   "pages": [
+    [
+     "schedule",
      1
     ]
    ]
