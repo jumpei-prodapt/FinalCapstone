@@ -48,6 +48,25 @@ done
 # tests/integration/test_surge_sim.py took 103 s alone in this VM and 6 s with one thread
 # (measured 2026-12-15), against a 120 s test timeout. Every service in the VM, the runners
 # included, gets one OpenMP thread per process (W158).
+# Each runner's jobs get their own temporary folder, the runner's _work/_temp, which the runner
+# empties before every job. GitHub's hosted VMs are fresh per job, so actions may use fixed
+# paths in /tmp: gitleaks-action downloads to /tmp/gitleaks.tmp and failed on all retries
+# when an earlier job had left that file (run 49534605363). Also keeps the two runners apart.
+# Applied to runners that are already registered (.runner exists); register applies it too.
+i=1
+while [ "$i" -le "$RUNNERS" ]; do
+  dir="/home/runner/runner-$i"
+  if [ -f "$dir/.runner" ]; then
+    touch "$dir/.env"
+    grep -v '^TMPDIR=' "$dir/.env" > "$dir/.env.new" || true
+    echo "TMPDIR=$dir/_work/_temp" >> "$dir/.env.new"
+    mv "$dir/.env.new" "$dir/.env"
+    chown runner:runner "$dir/.env"
+  fi
+  i=$((i + 1))
+done
+rm -f /tmp/gitleaks.tmp
+
 install -d /etc/systemd/system.conf.d
 printf '[Manager]\nDefaultEnvironment=OMP_THREAD_LIMIT=1\n' > /etc/systemd/system.conf.d/ci-openmp.conf
 systemctl daemon-reexec

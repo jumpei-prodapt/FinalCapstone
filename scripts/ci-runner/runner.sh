@@ -75,6 +75,8 @@ case "${1:-}" in
       i=$((i + 1))
     done
     token=""
+    # Per-runner TMPDIR (see provision.sh) needs the .env that config.sh just wrote.
+    in_vm sudo env RUNNERS="$RUNNERS" sh -s < "$here/provision.sh" >/dev/null
     # Services start only after every runner is configured: no job runs in the VM while the
     # token is on a config.sh command line there (a job could read it with ps).
     i=1
