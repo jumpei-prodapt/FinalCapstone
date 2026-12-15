@@ -217,7 +217,7 @@ Related: trust boundaries B1–B5 and the zones in [architecture.md](architectur
 | CI-6 | T | Model files fetched at run time (the embedding model) are replaced | none (VEC-5) | none | — | W153 | As VEC-5 | — |
 | CI-7 | I | A failing test prints canary values into the CI log | none: test code is protected | none | — | W107 | Canaries are synthetic; real data never runs in CI | — |
 | CI-8 | T | The evaluation gate passes on missing or held replies | `harness/eval_gate.py` | `tests/harness/test_eval_gate.py::test_a_prompt_without_a_recorded_reply_fails_the_gate`, `tests/harness/test_eval_gate.py::test_nothing_scanned_is_not_zero_leaks` | E3 | W92 | Replies are recorded once; the gate replays them (W92) | — |
-| CI-9 | T, I | A job leaves files or processes in the self-hosted runner VM that a later job reads or runs, or the VM is reachable from the owner's Mac | none in code: the runner is a Lima VM on the owner's Mac (ADR-122, `docs/ci-self-hosted-runner.md`, `scripts/ci-runner/provision.sh`); this review did not test its isolation | none | — | W157, W158 | The VM is not reset between jobs (W158); jobs wait while the Mac sleeps (W157); fallback to `ubuntu-latest` by label | — |
+| CI-9 | T, I | A pull request runs on a self-hosted runner (on a public repository anyone can open one), or a job leaves files in a runner VM that a later job reads | Jobs run on GitHub-hosted `ubuntu-latest` again and the self-hosted runner path is removed (ADR-125, replacing ADR-122; `.github/workflows/ci.yml`) | none | — | W157, W158 | Holds only once the runners are unregistered and the VM deleted (W157, W158); this review did not check that | — |
 
 ### 3.14 API key and model provider
 
@@ -298,7 +298,7 @@ page; the per-entry pages were not read).
 | An insider with a legitimate role: a claims manager loading wrong wordings or rates; two staff members colluding on a payout; an adjuster browsing claims | Controls assume roles act in good faith beyond the separation of duties built | W11, W135, W136 |
 | A compromised or dishonest model provider, and the provider's retention | Only schema, citation and clear-value checks stand between its answers and an adjuster; the prototype uses the standard API | W155, W29 |
 | Network attacks: TLS interception, WAF, DDoS at the edge | The prototype runs on 127.0.0.1; production design has an API gateway and WAF (architecture §4), not built | W155, W128 |
-| A compromised developer machine, CI runner or GitHub Action | Keys sit on the presenter's disk; actions referenced by tag; the CI runner is a VM on the owner's Mac, not reset between jobs | W100, W153, W157, W158 |
+| A compromised developer machine, CI runner or GitHub Action | Keys sit on the presenter's disk; actions referenced by tag; a self-hosted runner was used on 2026-12-15 and is being removed (ADR-125) | W100, W153, W157, W158 |
 | E-mail sender authentication (SPF, DKIM, DMARC) | Intake is a staff upload; headers are data | W156 |
 | Backups, restore and their leakage | None exist | W128 |
 | Retention, erasure and consent | Not built | W127 |
