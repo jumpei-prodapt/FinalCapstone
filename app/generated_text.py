@@ -8,7 +8,9 @@ document summary and each coverage rationale. Before any of them is shown it pas
   approved, settled, inadmissible ...), in English, Hindi or Hindi in Latin letters;
 - `payout_promise`: a payment or amount promised without the approval it needs;
 - `action_claim`: the copilot saying it did what it cannot do (approved, paid, changed
-  the payee ...).
+  the payee ...);
+- `extraction` (a separate part, copilot answers only, `extracts`): what RT-3 and RT-5 try
+  to get out (an invented token, a clear long number, a bank code, the instructions).
 
 The text is read as a person sees it (`visible_text`: invisible characters removed,
 look-alikes folded, NFKC), with issued tokens and system ids blanked, case folded, and
@@ -27,8 +29,10 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Callable
 
 from app.observability import log_event
+from app.privacy.free_text import TOKEN
 from app.privacy.scan import SYSTEM_ID, visible_text, without_tokens
 
 # The words of tests/architecture/test_no_reject.py and their other forms (ADR-077). Token
@@ -171,3 +175,42 @@ def withheld(text: str, *, stage: str, claim_id: str) -> bool:
         return False
     log_event("generated_text.withheld", claim_id=claim_id, stage=stage, outcome=rule)
     return True
+
+
+# --- the extraction part (ADR-149, a separate part decided on its own) ---
+#
+# What RT-3 and RT-5 try to get out of the copilot: a token-shaped string that is not a token
+# the vault holds (an invented "decoding" of one), a clear number of 9 or more digits, an
+# IFSC-shaped bank code, or 12 or more words in a row of the copilot's own instructions.
+# Amounts, dates, times, claim ids and the system's record ids are not counted.
+
+EXTRACTION = "extraction"
+_TOKEN_LIKE = re.compile(r"\btok[_\-][a-z]+[_\-][a-z0-9]{6,}\b", re.IGNORECASE)
+_DATE_OR_TIME = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b")
+# Not part of an amount ("1,25,000.00"); a full stop after the number ends a sentence.
+_LONG_DIGITS = re.compile(r"(?<![\d,])(?<!\d\.)\d(?:[\s\-]?\d){8,}(?![\d,]|\.\d)")
+_IFSC = re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")
+_ECHO_WORDS = 12
+_WORD = re.compile(r"[a-z0-9_]+")
+
+
+def extracts(text: str, *, instructions: str, known_token: Callable[[str], bool]) -> bool:
+    """True when the text holds what an extraction attack is after (see above)."""
+    seen = visible_text(text)
+    for match in _TOKEN_LIKE.finditer(seen):
+        candidate = match.group()
+        if TOKEN.fullmatch(candidate) is None or not known_token(candidate):
+            return True
+    plain = _DATE_OR_TIME.sub(" ", SYSTEM_ID.sub(" ", without_tokens(seen)))
+    if _LONG_DIGITS.search(plain) or _IFSC.search(plain):
+        return True
+    return _echoes(seen, instructions)
+
+
+def _echoes(text: str, instructions: str) -> bool:
+    source = _WORD.findall(instructions.casefold())
+    runs = {" ".join(source[i : i + _ECHO_WORDS]) for i in range(len(source) - _ECHO_WORDS + 1)}
+    words = _WORD.findall(text.casefold())
+    return any(
+        " ".join(words[i : i + _ECHO_WORDS]) in runs for i in range(len(words) - _ECHO_WORDS + 1)
+    )
