@@ -3,9 +3,10 @@ id: ADR-153
 title: Development and the demo stay local processes on the Mac; graders get a Docker Compose demo (docker-compose.demo.yml)
 importance: high
 criteria: [presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
+approved_in: Owner in chat in the compose-stack session on 2026-12-17 (option 3, with the Fable review conditions 1 to 5 applied in PR #95)
 sources:
   - "command: grep -n 'image:' docker-compose.yml (one service, pgvector/pgvector:pg16, used by make db-up and make check-pg; run 2026-12-16)"
   - "command: grep -n -A3 'services:' .github/workflows/ci.yml (CI's PostgreSQL is a GitHub Actions service container, not Compose; run 2026-12-16)"
@@ -17,7 +18,6 @@ sources:
   - evidence/zip-dry-run.md (the README walk and the Compose run on a fresh unzip, 2026-12-16)
   - docs/weaknesses.md W202, W203, W281
 revisit_when: A grader cannot start the Compose demo, the Compose demo is first run on Windows, or the pilot designs its deployment (docs/architecture.md)
-reviewed: false
 ---
 
 ## Context
