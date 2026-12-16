@@ -62,3 +62,5 @@ times the tokens); the cap of 1,000 calls bounds it at about Rs 70 even then.
 - The run records counts and reason codes only (no prompt, value or model text in
   evidence). Prompts with OCR-misread values may reach OpenAI; they are synthetic.
 - One owner run per sample; a changed sample or prompt needs a new run.
+- Measured in the owner's run of 2026-12-16 (E25, evidence/near-real-data.md section 4.2):
+  607 calls, 608,728 input and 215,673 output tokens, Rs 15.64, none refused by the cap.
