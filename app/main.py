@@ -57,6 +57,7 @@ from app.intake.readers import UnsupportedFile
 from app.llm.gateway import LLMGateway
 from app.llm.gateway import install as install_llm_gateway
 from app.models import Base, User
+from app.monitoring import api as monitoring_api
 from app.observability import configure_logging, log_event
 from app.privacy.tokens import Tokenizer
 from app.schemas import (
@@ -487,6 +488,7 @@ def _install_routes(app: FastAPI) -> None:
     recommendation_api.install(app, current_user)
     copilot_api.install(app, current_user)
     workbench_api.install(app, current_user)
+    monitoring_api.install(app, current_user)
 
     # --- extraction, coverage and search (ADR-034). No Idempotency-Key: a re-run makes
     # a new run and moves no money. Sync handlers run in the thread pool, so a model

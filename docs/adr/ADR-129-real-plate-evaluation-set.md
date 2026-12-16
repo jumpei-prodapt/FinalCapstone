@@ -3,8 +3,8 @@ id: ADR-129
 title: Measure plate detection and blur on Roboflow's Vehicle Registration Plates test split (CC BY 4.0), with no model call
 importance: high
 criteria: [external_commitment, presented_claim, red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - https://huggingface.co/datasets/keremberke/license-plate-object-detection (README.dataset.txt states the licence as CC BY 4.0; Roboflow export "Vehicle Registration Plates v1, original-images", no augmentation; revision a51194c; data/test.zip sha256 8fbc65b333765e9883ba0a86a767c87875c6e1a420ff9eb6c411ed9e58155026; checked 2026-12-16)
@@ -14,7 +14,7 @@ sources:
   - https://huggingface.co/datasets/witvix/indian-truck-license-plates-sample (cc-by-nc-4.0, gated; checked 2026-12-16)
   - "command: uv run python -m scripts.eval_plate_real (882 photos, 902 labelled plates; counts only; no model call)"
 revisit_when: The owner downloads NPDS (or another Indian set with a usable licence), the plate detector changes, or a photo is found sent with a readable plate
-reviewed: false
+approved_in: owner in the real-image-eval session chat, 2026-12-16 ("両方承認する", ADR-128 and ADR-129)
 ---
 
 ## Context
@@ -40,7 +40,7 @@ anything to a model.
 
 ## Decision
 
-Proposed: option 1 now, and option 2 if the owner downloads NPDS. Option 1 is the only
+Owner, 2026-12-16: option 1 now, and option 2 if the owner downloads NPDS. Option 1 is the only
 set that is real, licensed for the use and reachable without an account or a challenge.
 Only aggregate counts are committed (`evidence/plates-real/summary.json`); no image,
 file name, box or plate text. Attribution: Augmented Startups, Roboflow Universe, CC BY 4.0.
