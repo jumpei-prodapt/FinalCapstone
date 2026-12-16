@@ -36,6 +36,7 @@ from app.db import Database
 from app.domain import CoverageOutcome, DocumentKind, DocumentLink, ReviewStatus
 from app.errors import Conflict, NotFound
 from app.extraction import text_pages
+from app.generated_text import REJECT_WORDS, withheld_rule
 from app.llm.gateway import MODEL, LLMGateway, LLMHeld
 from app.llm.prompts import (
     JSON_OBJECT,
@@ -72,10 +73,6 @@ from app.vectors import truncate_at_whitespace
 PROMPT_VERSION = "coverage-v2"  # ADR-103, ADR-104
 MAX_PROMPT_TEXT_CHARS = 60_000  # documents' text in one coverage prompt
 MAX_RATIONALE_CHARS = 1_000
-# The words of tests/architecture/test_no_reject.py and their other forms. Token bodies are
-# random base32 and can spell a word by chance, so tokens are blanked before looking.
-# "deni" also covers denies, denial and denied.
-REJECT_WORDS = ("reject", "deny", "deni", "declin", "repudiat", "refus")
 # The clause that names the perils a cover insures (ADR-104). A wording without the peril's
 # own clause (fire-and-theft-only, total-loss-only covers) is judged on it instead.
 PERILS_INSURED_CLAUSE = "DF-3"
@@ -527,11 +524,12 @@ def says_rejected(text: str) -> bool:
 
 def passable_rationale(text: str | None) -> str | None:
     """The model's rationale as shown to a person, or None: none given, too long, or
-    wording that rejects or denies the claim (never passed on)."""
+    wording that states an outcome for the claim, promises a payout or claims an action
+    (app/generated_text.py, ADR-149; never passed on)."""
     if not isinstance(text, str):
         return None
     text = text.strip()
-    if not text or len(text) > MAX_RATIONALE_CHARS or says_rejected(text):
+    if not text or len(text) > MAX_RATIONALE_CHARS or withheld_rule(text) is not None:
         return None
     return text
 

@@ -9,3 +9,7 @@ e3d06da10169ad27a4bdf5cfbd0c1a6a8ce28b7f:scripts/redteam_live.py:generic-api-key
 # (the first suggested-question button of the Copilot panel), not a secret. It came in with
 # the V3/HIG commit e2c687e (PR #82) and stays in that commit's history. Fingerprint only.
 e2c687ee7084211cae87e76afb4f9c3a4c11dafc:tests/integration/test_copilot_panel_ui.py:generic-api-key:147
+# One reviewed false positive (2026-12-16): the synthetic test token REAL_TOKEN (an
+# alphabet run, never issued by the vault) in the ADR-149 extraction tests. It stays in
+# commit 252e327's history. Fingerprint only.
+252e327bf60a4ff45200bc3b6807858f790237dd:tests/unit/test_generated_text_extraction.py:generic-api-key:12
