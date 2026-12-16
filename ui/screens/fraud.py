@@ -25,6 +25,23 @@ st.info(
     icon="ℹ️",
 )
 
+
+def reasons(rec: dict[str, Any]) -> str:
+    """Each reason code once, with the stages it came from: `stage_not_checked` is one
+    reason per stage in the API, which made the cell long and cut off."""
+    stages: dict[str, list[str]] = {}
+    for reason in rec["reasons"]:
+        found = stages.setdefault(reason["code"], [])
+        if reason.get("stage") and reason["stage"] not in found:
+            found.append(reason["stage"])
+    return (
+        "; ".join(
+            f"{code} ({', '.join(where)})" if where else code for code, where in stages.items()
+        )
+        or "—"
+    )
+
+
 ids = widgets.claim_ids()
 st.markdown(f"**Claims in the batch visible to you: {len(ids)}**")
 
@@ -114,7 +131,7 @@ for claim_id in ids:
                 "claim": claim_id,
                 "signals": ", ".join(codes) or "—",
                 "recommendation": rec["recommendation"] if rec else "not computed",
-                "reasons": ", ".join(r["code"] for r in rec["reasons"]) if rec else "—",
+                "reasons": reasons(rec) if rec else "—",
             }
         )
 widgets.table(candidates)
@@ -129,7 +146,7 @@ fast = [
     {
         "claim": claim_id,
         "reserve": rupees(rec["reserve"]["amount"]) if rec.get("reserve") else "—",
-        "reasons": ", ".join(r["code"] for r in rec["reasons"]),
+        "reasons": reasons(rec),
     }
     for claim_id, rec in recommendations.items()
     if rec["recommendation"] == "fast_track"
@@ -139,7 +156,7 @@ widgets.table(fast)
 st.subheader("Standard review")
 widgets.table(
     [
-        {"claim": claim_id, "reasons": ", ".join(r["code"] for r in rec["reasons"])}
+        {"claim": claim_id, "reasons": reasons(rec)}
         for claim_id, rec in recommendations.items()
         if rec["recommendation"] == "standard_review" and claim_id not in flagged
     ]

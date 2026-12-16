@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import streamlit as st
 from workbench import client, damage_estimate, messages, widgets
+from workbench.identity import NO_REVEAL, may_reveal
 from workbench.money import rupees
 
 PURPOSES = ["fraud_investigation", "payment_dispute", "regulatory_request"]
@@ -37,7 +38,9 @@ for index, photo in enumerate(photos):
             messages.show(image, "Blurred photo")
 
 with st.expander("Reveal an original photo (entitled roles, audited)"):
-    if photos:
+    if not may_reveal():
+        st.caption(NO_REVEAL)
+    elif photos:
         chosen = st.selectbox("Photo", [p["document_id"] for p in photos], key="reveal_photo")
         purpose = st.selectbox("Purpose", PURPOSES, key="reveal_purpose")
         if st.button("Reveal original", key="reveal_original"):
