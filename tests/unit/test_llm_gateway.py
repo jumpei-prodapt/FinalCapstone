@@ -504,9 +504,20 @@ def test_a_name_word_inside_a_token_or_another_word_is_not_a_hit() -> None:
     assert listed_name_words(f"{surname.upper()}") == 1
 
 
-def test_a_lower_case_name_outside_the_list_still_passes_without_the_tripwire() -> None:
-    """The gap that stays (W24, ADR-040): a name in neither the list nor the rules."""
+def test_a_lower_case_name_after_a_cue_is_held_without_the_tripwire() -> None:
+    """Closed by ADR-154: the recognisers read a lower-case name after "spoke to", and the
+    gateway runs the same recognisers."""
     text = f"caller: i spoke to {canary('personal.name').lower()} yesterday."
+    gateway, model, _ = _gateway(Tripwire.off())
+
+    assert _held(lambda: gateway.complete(purpose="extraction", messages=_user(text)))
+    assert model.calls == []
+
+
+def test_a_lower_case_name_outside_the_list_still_passes_without_the_tripwire() -> None:
+    """The gap that stays (W24, W206, ADR-040): a name with no cue, no listed word and no
+    capital, in neither the list nor the rules."""
+    text = f"the car of {canary('personal.name').lower()} was parked outside."
     gateway, model, _ = _gateway(Tripwire.off())
 
     gateway.complete(purpose="extraction", messages=_user(text))
