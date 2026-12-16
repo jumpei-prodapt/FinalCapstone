@@ -20,7 +20,7 @@ Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md
 | LLM gateway | One exit to the model; prompts, replies, embedding inputs and images checked; holds on doubt; canary tripwire | ADR-003, ADR-038, ADR-040 |
 | Extraction | Facts with confidence; below 0.8 goes to a person | ADR-034, ADR-041 |
 | Coverage | Collision, flood, fire, theft and vandalism claims (a condition catalogue per peril on ten synthetic wordings): each condition met, not met or unclear, citing the clause and the evidence page; unclear lists missing documents; an incident type outside the catalogue answers unclear without a model call | ADR-023, ADR-034, ADR-103, ADR-104 |
-| Damage | Redacted photos classified into a fixed part and damage vocabulary (car photos only) | ADR-058 |
+| Damage | Redacted photos classified into a fixed part and damage vocabulary (car photos only); damage types measured on 152 public photos: micro precision 0.81, recall 0.30 ([evidence](../evidence/damage-public.md)) | ADR-058, ADR-118 |
 | Fraud signals | Photo reuse, inflated estimate (collision claims), payee change before settlement; candidates, not verdicts; cases opened by investigators hold payment | ADR-049, ADR-050, ADR-051 |
 | Recommendation and reserve | Deterministic: `fast_track`, `standard_review` or `refer_to_investigation`, never a rejection; reserve from estimate lines, depreciation, IDV cap, deductible, each step citing its clause | ADR-008, ADR-060, ADR-061, ADR-062, ADR-063, ADR-065 |
 | Payouts | Propose, approve, execute; authority ladder (assumed ₹2 / 5 / 25 lakh, then committee); no self-approval; hold on open investigation; approval bound to the amount and the payee version in force when it is saved; re-check before execution; idempotent per payment; audited. Not built: an approver rejecting a payment, reversal, reserve change and claim closure through approval | ADR-007, ADR-009, ADR-063 |
@@ -44,7 +44,7 @@ Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md
 - **Identity:** hashed bearer tokens; the workbench's sidebar picks a seeded demo user
   (W5, W100).
 - **Notifications and letters:** not built.
-- **Damage severity:** a simple baseline (the LLM on redacted photos), unscored.
+- **Damage severity:** a simple baseline (the LLM on redacted photos). Damage types are measured on public photos (micro recall 0.30, below a naive baseline on F1); part and severity are unscored. A close-up photo without a visible number plate is held, so a person assesses it (W150).
 
 ## 2. How to verify each feature
 
