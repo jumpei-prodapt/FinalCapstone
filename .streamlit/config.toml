@@ -30,7 +30,7 @@ borderColor = "#C7C7CC"
 paddingTop = "1rem"
 
 [theme.dark]
-primaryColor = "#8BC0FF"
+primaryColor = "#1769CC"
 backgroundColor = "#1C1C1E"
 secondaryBackgroundColor = "#2C2C2E"
 textColor = "#F5F5F7"

@@ -19,3 +19,12 @@ present the mock's intake as a live feature.
 
 Authorization, privacy controls, financial rules, the claim lifecycle, and all API
 routes are unchanged. The panel uses existing role/claim isolation and citations.
+
+## Browser checks
+
+Checked in Chrome at 1440 and 390 CSS pixels. The primary Copilot entry control
+measured 45 CSS pixels high; its label-to-background contrast was 6.67:1 in light
+and 5.34:1 in dark. The 390 px viewport had no page-level horizontal overflow.
+Arrow keys moved between claim tabs and a suggested question did not submit until
+Ask was pressed. This is a check of the demo path, not a complete accessibility
+audit; VoiceOver and native Apple behaviors were not tested.
