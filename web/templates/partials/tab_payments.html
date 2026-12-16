@@ -17,7 +17,7 @@
   <div class="card pay" data-testid="payout">
     <div class="between">
       <strong class="num">{{ rupees(p.amount) }}</strong>
-      <span><span class="badge p-{{ p.status }}">{{ p.status }}</span> · executed <strong>{{ "yes" if p.executed else "no" }}</strong></span>
+      <span><span class="badge p-{{ p.status }}">{{ label(p.status) }}</span> · executed <strong>{{ "yes" if p.executed else "no" }}</strong></span>
     </div>
     {% if p.required_approver_role is defined %}
     <p>Needs <strong>{{ p.required_approver_role }}</strong> · clause <code>{{ p.policy_clause }}</code> · requested by {{ p.requested_by }}</p>
