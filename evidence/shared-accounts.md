@@ -17,7 +17,9 @@ below say the rule finds what the generator injected, not that it finds real fra
 "Another person's claim" differs in policy **and** licence; the name is not used (anyone
 can type it, and it is not checked, W211). Tokens are compared, never clear values. `linked_claims` lists those claims; the signal holds no
 payment and rejects nothing, and like every open signal it makes the recommendation
-`refer_to_investigation` (with no way back today, W226).
+`refer_to_investigation` until an investigator dismisses it with a reason code
+(`known_relationship` for a family or a joint account; ADR-155, 2026-12-16). A third
+person naming the same account opens it again (section 4).
 
 ## 1. Tests (the requirement id)
 
@@ -118,3 +120,17 @@ What this cannot show:
   injection, not the rule. It is not reported.
 - How many honest claims real sharing would refer (families, joint accounts, household
   phones, cashless garages: W225, W226).
+
+## 4. Dismissal (ADR-155, 2026-12-16)
+
+The honest family of "The rule" is cleared by an investigator, not by changing the rule:
+`POST /claims/{id}/fraud-signals/{signal_id}/dismissal` with `known_relationship`.
+[tests/acceptance/test_fraud_dismissal.py](../tests/acceptance/test_fraud_dismissal.py)
+walks it: CL-30418 and another person's claim share one account; after the dismissal a
+fully checked claim is `fast_track` again. A later check stores the same candidate again
+and it stays dismissed; a third person naming the same account links a claim the
+dismissal never saw, and the new signal is open again. Only an investigator who took no
+step of the claim's payouts or payee changes may dismiss
+([tests/access_negative/test_fraud_dismissal.py](../tests/access_negative/test_fraud_dismissal.py)).
+Not measured: how many honest claims real sharing would send to an investigator, or how
+long they wait (W226, W292).

@@ -1,10 +1,11 @@
 ---
 id: ADR-155
-title: The fraud check runs on its own before a recommendation and inside payout execution, an open signal holds execution, and an investigator can dismiss a signal or close a case with a fixed reason code
+title: An investigator can dismiss a fraud signal or close a case as cleared with a fixed reason code; the fraud check runs inside every payout execution and an open signal (not a payee-change one) holds it
 importance: high
 criteria: [red_line_control, spec_change, narrows_high_decision, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the fraud-lifecycle session on 2026-12-17 ("推奨案で承認"; a payee-change signal does not hold, no run before a recommendation, a check at every execution, two pull requests)'
 date: 2026-12-16
 sources:
   - docs/adr/ADR-049-fraud-signals.md (option 1, accepted; a signal is a candidate, an investigator's case holds payment; revisit_when "a signal should hold payment on its own")
@@ -14,6 +15,8 @@ sources:
   - "command: grep -n 'fraud-check\\|run_check' app/*.py app/*/*.py (the check runs only from POST /claims/{id}/fraud-check)"
   - "command: grep -rn 'InvestigationStatus.CLOSED' app (no code path closes a case)"
   - "command: sed -n 225,260p app/recommendation.py (every uncited signal of every check counts as open)"
+  - "command: uv run pytest tests/acceptance/test_payee_change.py tests/acceptance/test_recommendation.py (with the first proposal, holding on every code and running before a recommendation, 4 and 5 of these failed on 2026-12-16; with the decision below all pass)"
+  - "Independent review of the first proposal (6a94bca) by the PM's decision advisor (Fable), relayed by the PM on 2026-12-16: advice, not approval"
 revisit_when: An investigator queue or SLA exists (time from signal to decision is measured), a workbench screen for dismissal is built, real claims show how often a dismissal is reopened by unrelated new documents, or a case outcome other than "cleared" must be recorded in the system
 ---
 
@@ -34,92 +37,83 @@ claim, and the recommendation stays one of the three values.
 
 ### 1. Where the check runs on its own
 
-- **A. Inside payout execution, plus before a recommendation (recommended).** Execution
-  already locks the claim and re-reads state right before money moves (T03); the check runs
-  there in the same transaction, so the hold decision reads signals computed on the state
-  that is about to be paid. Before `POST /claims/{id}/recommendation` it runs too, so a
-  recommendation is computed on fresh signals and `fast_track` no longer needs a manual
-  check. A payee change is covered because it voids the approval (T06) and the next
-  execution re-runs the check. Cost: execution does more work; the check runs as the
-  calling user's step, not on a schedule.
-- B. On every input (document, estimate, payee change, new claim). Signals appear sooner,
-  but the hooks sit in intake and payee code that other sessions own, and a new claim
-  would have to re-check every claim it might share a value with.
-- C. A background job. Closest to production, but nothing in this prototype schedules
-  work, and a job that has not run yet is the same gap as today at the moment of payment.
-
-Idempotent: an automatic run is skipped when the claim's latest check is current, that is,
-no audit row that can change a rule's answer (`claim.received`, `document.received`,
-`document.reread`, `estimate.received`, `payee.changed`, `repair_rates.loaded`, on any
-claim) has arrived after the read point that check kept (`read_seq`, ADR-066). The manual
-route still always runs. Each automatic run writes `fraud.checked` with
-`reason=signals:N;trigger:<recommendation|execution>`, actor = the user whose step ran it.
+- **A. Inside every payout execution (decided).** Execution already locks the claim and
+  re-reads state right before money moves (T03). After the open-case check, the open payee
+  change check and the approval check, the rules run in the same transaction and the hold
+  decision reads what they found on the state about to be paid. The check runs every time,
+  so there is one rule and no "is it current" logic; its audit rows come last, after the
+  approval and its approver were read (lock order). A check that raises is rolled back to a
+  savepoint and the payment is held with `fraud_check_failed`, audited, no exception text.
+- B. Also before a recommendation. Rejected after review: a missing or stale check already
+  keeps a claim off `fast_track` (ADR-060), and running it first would hide that state; five
+  protected tests of RECOMMEND-UNCHECKED-NOT-FAST-TRACK failed with it.
+- C. On every input, or a background job. Sooner signals, but hooks in code other sessions
+  own, and a job not yet run is the same gap at the moment of payment.
 
 ### 2. What an open signal holds
 
-- **A. Execution only, as an open case does (recommended).** Right before execution, under
-  the claim lock: an open case holds with `open_investigation` (as today), else an open
-  signal holds with the new reason `open_fraud_signal` (payment goes to `held`, audited
-  `payment.held`). Approval is not refused: an open case does not refuse it either, the
-  approval binds terms and payee, and the hold at execution is the control. A held payment
-  is paid on the next execution once the signal is dismissed (the approval still has to
-  stand).
-- B. Also refuse approval while a signal is open (409 `open_fraud_signal`). Earlier
-  feedback for the approver, but it changes the approval step, the protected acceptance
-  test `FRAUD-SIGNAL-TO-HOLD` (which approves on a claim with a signal), and still needs
-  the execution hold for signals raised after approval.
+- **A. Execution only, as an open case does (decided), and not for a payee-change signal.**
+  An open signal of any other code holds with `open_fraud_signal` (payment `held`, audited
+  `payment.held`). Approval is not refused (an open case does not refuse it either). A
+  `payee_change_before_settlement` signal holds nothing: its control is the payee workflow
+  (ADR-070: out-of-band check, a second approver, the voided payout approved again), and
+  holding on it stopped every verified change from paying (four protected tests of
+  PAYEE-CHANGE-OOB-TWO-APPROVERS and Q3 failed). It still refers the claim to investigation.
+- B. Also refuse approval while a signal is open. Earlier feedback, but it changes the
+  approval step and the protected FRAUD-SIGNAL-TO-HOLD test.
 
 ### 3. What a dismissal covers, and when a signal opens again
 
-A signal is **open** when no case cites it and no dismissal covers it. Signals are stored
-per check (a later check stores the same candidate again with a new id), so a dismissal
-must cover the copies, and must not cover new evidence.
+A signal is **open** when no case cites it and no dismissal covers it, whichever check
+stored it (owner, 2026-12-13: a candidate a later check no longer raises stays open). Each
+check stores its candidates again, so a dismissal must cover the copies and must not cover
+new evidence.
 
 - **A. Same code, no new linked claim, no new own input of the kind the rule reads
-  (recommended).** A dismissal of signal S covers a signal T on the same claim when T has
-  S's code, every claim T links to is one S linked to, and between the two checks' read
-  points no input arrived on this claim of the kind T's rule reads: a document for
-  `photo_reuse`, an estimate for `inflated_estimate`, a payee change for
-  `payee_change_before_settlement` and `shared_bank_account`, nothing for `shared_phone`
-  (the phone is fixed at intake); any input for other codes. So a third claim on the same
-  account links a new claim and opens again; a new estimate opens an inflation signal
-  again; the same family re-checked with nothing new stays dismissed.
-- B. Same code and same links only. Simpler, but a second payee change or a new inflated
-  estimate on the same claim would stay dismissed.
-- C. A dismissal covers only the signal row dismissed. Every automatic re-run would open
-  the candidate again; W226 stays.
+  (decided).** A dismissal of signal S covers a signal T on the same claim when T has S's
+  code, every claim T links to is one S linked to, and between the two checks' read points
+  no input arrived on this claim of the kind T's rule reads: a document for `photo_reuse`,
+  an estimate for `inflated_estimate`, a payee change for `payee_change_before_settlement`
+  and `shared_bank_account`, nothing for `shared_phone`; any input for other codes. A third
+  claim on the same account opens it again; the same family re-checked stays dismissed.
+- B. Same code and links only: a second payee change or a new estimate would stay dismissed.
+- C. Only the row dismissed: every re-run opens it again; W226 stays.
 
 ### 4. Who dismisses, and how
 
-- **Recommended:** `POST /claims/{claim_id}/fraud-signals/{signal_id}/dismissal` and
-  `POST /claims/{claim_id}/investigations/{case_id}/closure`, body `{reason_code}` from a
-  fixed list (`known_relationship`, `verified_with_claimant`, `evidence_explained`,
-  `insufficient_evidence`; no free text, red line 1). Investigator role only. Separation
-  of duties: refused if the caller proposed or approved any payout on the claim. A signal
-  a case cites is closed with its case, not dismissed (409 `signal_cited`); a signal
-  already covered gives 409 `signal_not_open`. Closing a case writes a dismissal of the
-  signal it cites (so its copies stay covered by the same rule), and the claim goes back
-  to `in_review` when no other case is open. Every step and every refusal is audited
-  (`fraud.signal_dismissed`, `investigation.closed`, denials with the reason).
-  Closing means "cleared": a case that finds fraud stays open, so its payouts stay held,
-  and what happens next is a human decision outside the system (red line 2).
-- Alternative: a second person confirms a dismissal (four eyes). Stronger, but no second
-  investigator exists in the seed and it doubles the steps; recorded as a weakness.
+`POST /claims/{claim_id}/fraud-signals/{signal_id}/dismissal` and
+`POST /claims/{claim_id}/investigations/{case_id}/closure`, body `{reason_code}` from a
+fixed list (`known_relationship`, `verified_with_claimant`, `evidence_explained`,
+`insufficient_evidence`; no free text, red line 1). Investigator role only (403 `role`,
+audited, before the claim is read). Separation of duties, read under the claim lock: refused
+(403 `separation_of_duties`, audited) if the caller requested or approved a payout on the
+claim, or requested, verified or approved a payee change on it. A signal a case cites is
+closed with its case (409 `signal_cited`); a signal already covered gives 409
+`signal_not_open`. Closing a case writes a dismissal of the signal it cites, and the claim
+goes back to `in_review` when no other case is open. Closing means "cleared": a case that
+finds fraud stays open, its payouts stay held, and the next step is a person's (red line 2).
+A second person confirming a dismissal (four eyes) is not built (W292).
+
+### 5. Delivery
+
+Two pull requests: first dismissal and closure (W226, no change to `app/payments.py`), then
+the execution hold (W51). If the first is not green by Thu 2026-12-17 10:00 IST, the hold is
+left out and W51 stays open.
 
 ## Decision
 
-Proposed: 1A, 2A, 3A, 4 as recommended. Awaiting the owner.
+1A, 2A, 3A, 4 and 5 as above (revised after the review). The owner approved them in this
+session's chat on 2026-12-17. The first pull request ships 3A and 4 (W226); the second ships
+1A and 2A (W51).
 
 ## Consequences
 
-- W51: an execution never pays past a candidate the rules would raise on the state being
-  paid; a recommendation always reads fresh signals. Signals still hold only execution, not
-  approval or a payee approval.
-- W226: an investigator can clear an honest family with a reason code; the claim can reach
-  `fast_track` again on the next recommendation; a new linked claim opens it again.
-- `app/recommendation.py` reads open signals through one function of `app/fraud/service.py`
-  instead of its own query, so both places use one definition of "open".
-- A dismissal can be reopened by an unrelated new document on a `photo_reuse` claim
-  (conservative); there is no four-eyes check on a dismissal, no reverse separation of
-  duties (an investigator who dismissed and later gets an approver role), and no workbench
-  button yet (API only).
+- W226: an investigator clears an honest family with a reason code; the claim can reach
+  `fast_track` again; a new linked claim opens it again. `app/recommendation.py` reads open
+  signals through `app/fraud/lifecycle.py`, one definition of open for both pull requests.
+- W51 (second pull request): no execution pays past a holding candidate the rules raise on
+  the state being paid; a recommendation still reads stored checks only.
+- Left open: no four eyes on a dismissal (W292); approval is not refused and a payee-change
+  signal never holds (W293); the duty check is one way (W294); no check at intake, no
+  screen for dismissal, noisy reopening of `photo_reuse`, rates do not reopen inflation
+  (W295); the cost of a check inside every execution is unmeasured (W296).
