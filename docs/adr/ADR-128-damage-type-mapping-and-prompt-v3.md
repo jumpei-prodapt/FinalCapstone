@@ -3,15 +3,15 @@ id: ADR-128
 title: Score the damage stage's deformation as the dataset's Dent, and ask the model for every distinct damage with each type defined (prompt damage-v3)
 importance: high
 criteria: [presented_claim, narrows_high_decision]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - https://universe.roboflow.com/ai-proyect/car-damages-kaggle (CC BY 4.0, eight classes, none for deformation; checked 2026-12-16)
   - "command: uv run python -m scripts.eval_damage_public --rescore evidence/damage-public/results.json (the damage-v2 run of 2026-12-15 scored under both mappings and the baseline; no model call)"
   - "command: train split of data/Car Damages Kaggle.v1i.coco-segmentation, _annotations.coco.json: 3.45 damage classes and 11.3 regions per photo; 375 Dent regions cover over 5% of the photo, 46 over 15% (whole crumpled panels); Missing part regions have a median of 1% of the photo (small pieces). Counted 2026-12-16 with a one-off script over the train annotations; no test or valid photo was looked at for this decision"
 revisit_when: The owner's damage-v3 run is in, a labelled set with a deformation class or Indian claim photos is available, or the reserve or recommendation starts reading damage types
-reviewed: false
+approved_in: owner in the real-image-eval session chat, 2026-12-16 ("両方承認する", ADR-128 and ADR-129)
 ---
 
 ## Context
@@ -50,7 +50,7 @@ photo" answer (F1 0.5734). Two causes, found without tuning on the evaluated pho
 
 ## Decision
 
-Proposed: option 2. Recall is low for two reasons, and only the prompt addresses the
+Owner, 2026-12-16: option 2. Recall is low for two reasons, and only the prompt addresses the
 second; the mapping alone still leaves the model below a baseline that does not look at
 the photo. Every summary keeps the ADR-118 scores and the baseline beside the ADR-128
 scores, so the mapping's effect is visible apart from the prompt's.

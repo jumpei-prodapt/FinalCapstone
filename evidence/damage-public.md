@@ -5,7 +5,7 @@
 [damage-public/summary.json](damage-public/summary.json). Every number below is read from
 them, or computed from `results.json` where marked.
 
-**Update 2026-12-16 (ADR-128, proposed):** the low recall has two causes, a mapping and a
+**Update 2026-12-16 (ADR-128, accepted by the owner):** the low recall has two causes, a mapping and a
 prompt; see [Recall diagnosis and damage-v3](#recall-diagnosis-and-damage-v3-adr-128). Under
 the new mapping the same run scores recall 0.4354 and F1 0.5626 (an evaluation change, not a
 better model), still below the baseline's 0.5734. The prompt fix (damage-v3) is waiting for
