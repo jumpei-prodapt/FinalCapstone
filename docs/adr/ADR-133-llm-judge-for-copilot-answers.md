@@ -1,10 +1,10 @@
 ---
 id: ADR-133
-title: Copilot answer quality is scored by an in-house G-Eval-style judge that calls the model through the gateway (purpose `judge`), with no evaluation library added
+title: Copilot answer quality is scored by an in-house G-Eval-style judge that calls the model through the gateway (purpose `judge`), with no evaluation library added; the offline evaluation judges with gpt-6.1-terra, any always-on judging stays on gpt-6-luna
 importance: high
 criteria: [red_line_control, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - "command: in a copy of pyproject.toml and uv.lock, uv add <package> (uv 0.11.6, Python 3.13.13), then count [[package]] entries and diff versions against the base lock. deepeval 4.3.7: +46 packages, lowers click 8.5.1→8.3.3, huggingface-hub 1.33.0→1.16.1, rich 15.0.0→14.3.4. ragas 0.4.4: +48, jiter 0.19.0→0.18.0. arize-phoenix-evals 5.0.0: +8, no change. mlflow 3.18.1: +49, cryptography 51.0.1→50.0.2, python-dateutil 4.0.0→2.9.0.post0. evals 3.0.1.post1 (OpenAI Evals): +136, pandas 3.1.2→2.3.3, protobuf 7.37.0→5.29.6 (run 2026-12-16)"
@@ -21,8 +21,9 @@ sources:
   - https://www.npmjs.com/package/promptfoo (checked 2026-12-16)
   - "Liu et al., G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment, EMNLP 2023, https://arxiv.org/abs/2303.16634 (rubric steps, then a score; checked 2026-12-16)"
   - "Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena, NeurIPS 2023, https://arxiv.org/abs/2306.05685 (position, verbosity and self-preference bias of model judges; checked 2026-12-16)"
-  - docs/business-case.md section 4.1 (gpt-6-luna USD 0.10 / 0.50 per 1M input / output tokens, ₹92.7024 per USD)
-revisit_when: The judge's agreement with the hand labels is below 0.8 on any metric; the copilot gets a question set of its own in eval/ (a spec change); an evaluation library passes red line 1 with telemetry off by default and no change to the lock; the judge model changes
+  - docs/business-case.md section 4.1 (gpt-6-luna USD 0.10 / 0.50 and gpt-6.1-terra USD 1.00 / 5.00 per 1M input / output tokens, ₹92.7024 per USD)
+revisit_when: The production phase chooses result management (run history, dataset versions, dashboards, regression alerts), for which the JSON results are kept loadable; always-on sampling of production answers is built; the judge's agreement with the hand labels is below 0.8 on any metric; the copilot gets a question set of its own in eval/ (a spec change); an evaluation library passes red line 1 with telemetry off by default and no change to the lock; the judge model changes
+approved_in: "Owner in chat in the eval-tool session on 2026-12-16: choosing 「内製ジャッジ (推奨)」 on ADR-133 and writing 「以下の方針で / 評価方式：内製 / ジャッジのモデル：評価用は terra、常時利用は Luna」"
 ---
 
 ## Context
@@ -50,8 +51,9 @@ Each library was installed next to our uv.lock (Python 3.13, pandas 3.1.2) and r
 | **In-house G-Eval-style judge** | every judge call is `gateway.complete(purpose="judge")`: prompt and reply checked, held on any clear value; no telemetry exists | nothing to install | ours | **0** | none | 2 | yes |
 
 Judge cost (in-house, estimated before building: rubric and cited pages about 2,200 input and
-420 output tokens per answer): ₹0.04 per answer, **about ₹4 per 100 answers**; the figure
-from measured prompt sizes is in evidence/llm-judge.md. A library would
+420 output tokens per answer): ₹0.04 per answer on gpt-6-luna, **about ₹4 per 100 answers**;
+about ₹40 per 100 on gpt-6.1-terra. The figure from measured prompt sizes is in
+evidence/llm-judge.md. A library would
 spend 2–4 calls per metric for the same rubric.
 
 ## Decision
@@ -84,8 +86,23 @@ thresholds.yaml are not changed.
 
 - The gateway gains one purpose, `judge`. Its checks, holds, logs and usage counts apply
   unchanged; usage is logged under stage `judge`, so judge spend is separable.
-- The judge is the same model as the copilot (ADR-010): self-preference bias is likely
-  (W185). A different judge model is a flag, not a code change.
+- Judge model, by use (owner, 2026-12-16). **Offline evaluation** of the synthetic eval set
+  and the near-real sample judges with `gpt-6.1-terra`, a different model from the copilot's
+  `gpt-6-luna`, to reduce self-preference bias: the judge receives only gateway-tokenised
+  text of synthetic claims, so where the model runs does not change what data leaves. This
+  is an evaluation-only exception to ADR-010's one model for every stage. **Always-on
+  judging** of production answers (not built) would read real claims and stays on
+  `gpt-6-luna` or another model that keeps data in India. `--judge-model` switches it; the
+  evaluation command defaults to terra. Bias remains (W185): terra is from the same
+  provider and family.
+- Result management (run history, dataset versions, dashboards, regression alerts) is what
+  the libraries add over the metrics themselves; most of it needs a server or a cloud
+  (Langfuse 7 containers, Phoenix 88 packages, ADR-127). It is chosen in the production
+  phase; the judge writes one JSON file per run in a flat per-answer form that Phoenix or
+  MLflow can load later, so this decision does not narrow that choice.
+- The judge is not on the answer path: tests run it with a stand-in model on every CI run
+  (no cost, plumbing only); a real run is one owner command over the eval set with a hard
+  ₹ cap.
 - The calibration set is small and labelled by the agent from the rubric, not yet by a
   person (W186, W187); agreement on it says the rubric is applied consistently, not that
   the judge matches an adjuster.
