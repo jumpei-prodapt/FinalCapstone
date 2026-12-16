@@ -32,6 +32,7 @@ How to read the numbers:
 | Automated rejections | **0** in **197** statuses and generated texts | 0 | pass | eval gate |
 | Held runs (extraction or coverage) | 0 | — | — | eval gate |
 | Damage types from photos (public set, not gated) | micro precision **0.807**, recall **0.299** (152 photos) | none set | measured, below a naive baseline on F1 | [damage-public.md](damage-public.md) |
+| Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | **not measured with a real model yet**; pipeline run offline with the stand-in (198 answers) | none set (judge scores are estimates) | built, real run pending | [llm-judge.md](llm-judge.md) |
 
 The eval gate **passes** on this recording (every metric meets its threshold). We have not
 changed the thresholds (`eval/thresholds.yaml`).
@@ -291,6 +292,12 @@ details in [plates-real.md](plates-real.md)).
 | Miss rate, dark photos (mean grey under 70) | 0.9900 (1 of 100 found) |
 
 ## 4. Not measured
+
+- **Copilot answer quality** (faithfulness, answer relevancy, citation correctness,
+  abstain correctness): the LLM judge of ADR-133 is built and runs offline with the stand-in
+  model ([llm-judge.md](llm-judge.md)); the real-model run, the judge's agreement with the
+  hand labels and the measured cost wait for the owner's run (W185–W189). Judge scores are
+  estimates and are not gate thresholds.
 
 - **Scanned-document (OCR) extraction accuracy**: not in the gated set (W95). The photo
   damage stage is measured outside the gate, on public photos (§3.4); part and severity are
