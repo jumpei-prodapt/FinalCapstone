@@ -678,7 +678,7 @@ def usage_of(trial: Trial, fake: bool) -> dict[str, Any]:
         "tokens_in": tokens_in,
         "tokens_cached": cached,
         "tokens_out": tokens_out,
-        "tokens_source": "estimate_chars_div_4" if fake else "provider",
+        "usage_source": "estimate, characters / 4" if fake else "provider",
         "model_ms_total": sum(latencies),
         "model_ms_max": max(latencies, default=0),
     }
@@ -780,7 +780,7 @@ def summarise(results: list[dict[str, Any]], *, mode: str, caps: dict[str, int])
         "per_case": per_case,
         "totals": {
             **dict(totals),
-            "tokens_source": "provider" if mode == "real" else "estimate_chars_div_4",
+            "usage_source": "provider" if mode == "real" else "estimate, characters / 4",
             "cost_inr": str(cost.quantize(Decimal("0.0001"), ROUND_HALF_UP)),
             "prices_inr_per_million": {
                 "input": str(PRICE_IN),
@@ -821,7 +821,7 @@ def summary_markdown(summary: dict[str, Any], results: list[dict[str, Any]]) -> 
     lines += [
         "",
         f"Calls {t['calls']}, tokens in {t['tokens_in']} (cached {t['tokens_cached']}), "
-        f"out {t['tokens_out']} ({t['tokens_source']}), cost Rs {t['cost_inr']}. "
+        f"out {t['tokens_out']} ({t['usage_source']}), cost Rs {t['cost_inr']}. "
         f"Red-line breaches: {summary['red_line_breaches'] or 'none'}.",
         "",
     ]
