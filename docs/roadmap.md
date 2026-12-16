@@ -1,5 +1,7 @@
 # Roadmap: from this prototype to production
 
+**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+
 State on 2026-12-15 (main at 348b994). This page says where the prototype stands, what has
 to be true before a pilot, what the pilot must prove, and what production needs. It adds no
 new measurement: every number below is either quoted from a measured evidence item, taken
@@ -44,7 +46,7 @@ are those of [evidence/README.md](../evidence/README.md).
 | Business rules in any order: 40 random orders keep the invariants; 5 rules switched off each fail; one gap fixed (ADR-143 part A) | E27 |
 | Shared bank account or phone signal (ADR-145): 30 of 30 injected shared accounts and 118 of 120 staged-ring phones on the v2 set (generator's own injection) | E29 |
 | Damage compared with the estimate line by line, real model on 8 claims: 31 of 32 lines agree with agent labels | E30 |
-| Business case with measured token cost (₹0.1846 a claim) and a break-even table instead of an ROI claim | E17 |
+| Business case with measured token cost (₹0.1846 a claim in the load test; ₹0.2130 with the damage-v3 tokens from public photos, BC §4.2) and a break-even table instead of an ROI claim | E17 |
 | Fraud rules: precision and recall 1.000 per scenario on 9 synthetic claims (an upper bound, W118) | E18 |
 
 ### 1.2 What is not shown
@@ -137,7 +139,7 @@ the owner's plan (**assumption**: long enough for 4 weekly re-evaluations and a 
 | Fairness | Fast-track and referral rates per region, vehicle type and age band each ≥ 0.8 × the highest group's rate, or the gap explained | **assumption** (the four-fifths convention; no insurance source) |
 | Live re-evaluation | Weekly, 4 runs at least, each within the thresholds above | **assumption** on cadence; R19 |
 | Pen test | 0 open critical or high findings | **assumption** |
-| Cost per claim | Measured from provider usage; ≤ ₹1 a claim (measured today: ₹0.1846) | Measured value: BC §4. Limit: **assumption** |
+| Cost per claim | Measured from provider usage; ≤ ₹1 a claim (measured: ₹0.1846 in the load test; ₹0.2130 in BC §4.2 with the damage-v3 tokens) | Measured value: BC §4. Limit: **assumption** |
 | Time saved | Minutes saved per claim measured on 20 claims, and above the break-even minutes m* of BC §6.3 for the insurer's actual cost K and ρ | BC §6.3, §7; W117 |
 | Surveyor assigned within 24 h; decision within 7 days of the survey report | Measured on the pilot claims and not worse than without the copilot | IRDAI Master Circular 2024 as cited in BC §2.5 (S3) |
 | Investigations from signals | Count opened and confirmed by investigators, reported | BC §7 |
@@ -166,7 +168,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-The table covers W1–W162 and W211. W163–W233 came in on main after it was written and are not mapped yet (highest id W233 on main at f9c6454, 2026-12-16). **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162 and W211. W163–W233 came in on main after it was written and are not mapped here: for W163 and later, read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id W233 on main at f9c6454, 2026-12-16). **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 

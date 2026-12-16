@@ -1,5 +1,7 @@
 # Release notes: motor claims copilot prototype
 
+**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+
 Release state: written on main at f8a98b3 (2026-12-14); AI numbers refreshed on main at
 1cbea7e (2026-12-15), which includes #35 (ten synthetic policy wordings), #36 (coverage
 fix for W108, a catalogue per peril) and #42 (the eval cases for them and the owner's

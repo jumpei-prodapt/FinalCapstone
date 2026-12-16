@@ -1,5 +1,7 @@
 # Presentation outline: 10-minute design talk and live demo
 
+**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+
 For the panel on Friday 2026-12-18 (Teams, recorded). The owner builds the slides; this
 page is the content. Talk in English. Each slide: key message, bullets, evidence, speaker
 notes (about 40–60 seconds read aloud).
@@ -8,10 +10,10 @@ notes (about 40–60 seconds read aloud).
 2026-12-16 from `main` at `f9c6454` (after #73–#81), each re-read from the source
 named beside it. The live red team (#61), real-photo damage and plates (#62), AI monitoring
 (#63), the near-real data run (#66) and the plate-leak fix (#71) are all on main now.
-Numbers marked **[refresh Thu]** can still change before the freeze (Thu 2026-12-17 20:00
-IST): the open workbench pull request [#82](https://github.com/jumpei-prodapt/FinalCapstone/pull/82)
-(test and ADR counts) and the owner's real-model judge run. The checklist at the end of this
-page lists each number, its value on `f9c6454` and where to re-read it.
+Two things can still change before the freeze (Thu 2026-12-17 20:00 IST): the open
+workbench pull request [#82](https://github.com/jumpei-prodapt/FinalCapstone/pull/82) (test
+and ADR counts, slide 2) and the owner's real-model judge run (slide 5). The checklist at
+the end of this page lists each number, its value on `f9c6454` and where to re-read it.
 
 **Rules for every number on a slide:** say where it was measured (synthetic data, recorded
 replies, one laptop) in the same breath. Never say "more accurate than X", "X cannot do Y"
@@ -85,9 +87,10 @@ every capability is labelled built, partial, stubbed or designed only.
 - Test suite: **2,124 passed** on SQLite and on PostgreSQL in CI run
   [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337)
   (main at f9c6454, 2026-12-16, every job green); 2,124 passed in `make check` on the same
-  commit **[refresh Thu: #82]** ([evidence/README.md](../../evidence/README.md) E1);
-  **110 ADRs, 88 decided by the owner** (90 high, 20 low; 107 accepted, 2 proposed,
-  1 superseded) **[refresh Thu: #82 adds ADR-147]** ([docs/adr/README.md](../adr/README.md)).
+  commit ([evidence/README.md](../../evidence/README.md) E1); **110 ADRs, 88 decided by
+  the owner** (90 high, 20 low; 107 accepted, 2 proposed, 1 superseded)
+  ([docs/adr/README.md](../adr/README.md)). Open pull request #82 would add ADR-147 and
+  tests: re-read both counts after the last merge before the freeze.
 
 **Evidence:** [docs/scope-matrix.md](../scope-matrix.md); [evidence/README.md](../../evidence/README.md) E1.
 
@@ -96,9 +99,12 @@ email or call transcript, a scanned PDF or a photo, and it becomes one claim. Co
 checked condition by condition with the clause and the page cited. The recommendation is
 fast track, standard review or refer to investigation, never reject. Payouts and payee
 changes go through approval. What is stubbed is what the brief allowed to stub: policy
-admin, payment rails, the garage portal. What I did not build is listed just as clearly:
-there is no job queue, and the Requirement 2 items are designed, not built. The scope
-matrix has one row per capability the assignment names, with the test id that proves it.
+admin, payment rails, the garage portal. Fraud has four rules now, the newest linking
+claims that share a bank account or a phone. What I did not build is listed just as
+clearly: there is no job queue, and of the Requirement 2 items the judge, the AI monitoring
+view and the investigation hold are partly built, the rest designed only. Two thousand one
+hundred and twenty-four tests pass in CI on SQLite and PostgreSQL. The scope matrix has one
+row per capability the assignment names, with the test id that proves it.
 
 ---
 
@@ -137,8 +143,9 @@ is Azure India with in-country inference, and that part is a design, not a deplo
 
 ## Slide 4. The three red lines: enforced and evidenced
 
-**Key message:** Each red line is enforced in code at a single choke point and proven by
-tests that CI runs on every change; one red line has a real-photo gap we found this week.
+**Key message:** Each red line is enforced in code at a single choke point, proven by
+tests that CI runs on every change and attacked once with the real model; real photos
+found a plate gap this week, now down from 18 photos to 2 and still open.
 
 | Red line | Enforced by | Evidence |
 |---|---|---|
@@ -163,8 +170,9 @@ tests that CI runs on every change; one red line has a real-photo gap we found t
   impostor's first claim is stopped only by the approvers, who have no policyholder record
   to compare with, or by an investigation (W211;
   [threat-model.md](../threat-model.md) INT-10; fix decided in ADR-140, not built).
-- Canary-based tests prove canaries are caught, not recall on unseen names: on our own
-  templates 80 of 160 hard-row names were missed by the recognisers ([exceptions-and-limitations.md §1](../exceptions-and-limitations.md); W21, W24).
+- Canary-based tests prove canaries are caught, not recall on unseen names: on synthetic
+  values made realistic, 7.7% of undeclared names as written and 26.3% with one OCR-style
+  misread are left in clear and pass the gateway ([pii-recall.md](../../evidence/pii-recall.md) §1; W21, W24, W206).
 
 **Evidence:** [evidence/metrics.md](../../evidence/metrics.md) §3; [docs/threat-model.md](../threat-model.md) §5; [evidence/ci-failures.md](../../evidence/ci-failures.md).
 
@@ -175,7 +183,10 @@ two: the system never rejects. That is not a prompt instruction; the enums and t
 database simply have no rejection value, and generated text that says "rejected" is
 withheld. Red line three: no payout without the right approval, with authority limits, no
 self-approval, holds on open investigations and a hash-chained audit log. To show the gates
-work, I broke each one on purpose in CI and the release was blocked. And here is the gap:
+work, I broke each one on purpose in CI and the release was blocked. I also attacked the
+real model once with forty injection, exfiltration and rejection-wording variants through
+the app's own routes: no red line broke and no canary came out. One run is a floor, not a
+guarantee. And here is the gap:
 this week we ran the plate detector on real photos and found photos that would have gone to
 the model with a readable plate. I treat that as a red-line finding, not a footnote: the
 fix brought it from eighteen photos to two, and the last two small plates are still open. There is
@@ -225,16 +236,20 @@ coverage agreement 89 percent, citation faithfulness 100 percent. The most impor
 is the direction of the errors: all six coverage misses are "unclear", so they go to a
 person; none said "covered" when it was not. Now the honest part. The labels are synthetic
 and written by agents, so these are upper bounds. Where I tested on public data the numbers
-drop: the photo damage stage only beat a naive baseline after a prompt change, and recall is
-still about one half; and the fraud rules, which look
-perfect on my own scenarios, are no better than chance on the public Kaggle labels. I show
-these because they tell you exactly what a pilot must measure.
+drop: the photo damage stage beat a naive baseline only after a prompt change, and recall
+is still about one half. Comparing the photos with the repair estimate line by line, the
+real model agreed with our labels on thirty-one of thirty-two lines, but one agent wrote
+those labels. The three older fraud rules, perfect on my own scenarios, are no better than
+chance on the public Kaggle labels, and the new shared-account rule has only been tested
+on data I injected. The judge for copilot answers is built and calibrated on a hundred
+items, but it has not yet run on the real model. I show these because they tell you
+exactly what a pilot must measure.
 
 ---
 
 ## Slide 6. Capacity and cost
 
-**Key message:** The model costs about ₹0.18–0.20 a claim; the binding constraint is the
+**Key message:** The model costs about ₹0.21 a claim; the binding constraint is the
 synchronous design, which held the coverage and extraction targets but failed the copilot
 latency target.
 
@@ -244,9 +259,11 @@ latency target.
 - Latency: extraction P95 **114.86 s** (target 180, pass), coverage P95 **121.34 s** (target
   300, pass), copilot P95 **17.43 s (target 8, fail)**; first bottleneck: the 40 request
   threads, full from 14 s ([business-case.md §5.1–§5.2](../business-case.md); W139).
-- Cost per claim: **₹0.1846** measured in the load test; **₹0.1978** with damage tokens from
-  public photos; about 13,500–13,800 tokens and 9.49 calls a claim → **₹2.89 lakh a year**
-  at 4,000 claims a day, **₹7,914 for a 40,000-claim day** ([business-case.md §4.2](../business-case.md)).
+- Cost per claim: **₹0.2130** with the damage stage's tokens measured on 152 public photos
+  (prompt damage-v3); ₹0.1846 measured in the load test on the fixture photos; about 14,235
+  tokens and 9.49 calls a claim → **₹3.11 lakh a year** at 4,000 claims a day, **₹8,519 for a
+  40,000-claim day** (k_res = 1.0; ₹0.2343 a claim if the 10% residency uplift applies)
+  ([business-case.md §4.2](../business-case.md)).
 - Rate limits: RPM binds first at about 3,160 claims a minute on the account's tier
   ([business-case.md §4.3](../business-case.md)).
 - ROI is a formula, not a claim: **₹0.97 crore of freed capacity per minute saved per
@@ -261,8 +278,8 @@ thousand were accepted and processed, and extraction and coverage stayed well in
 and five minutes. The copilot did not: its P95 was seventeen seconds against a target of
 eight. The model itself answered in about four seconds per call; the rest was waiting for
 a request thread, because everything runs inside the HTTP request. That is the first thing
-the job queue fixes. Cost is small: about twenty paise a claim, under three lakh rupees a
-year. So tokens are not the business problem. The business case depends on minutes saved
+the job queue fixes. Cost is small: about twenty-one paise a claim, about three lakh rupees
+a year. So tokens are not the business problem. The business case depends on minutes saved
 per adjuster, and I have not measured that; I show a break-even table instead of an ROI.
 
 ---
@@ -333,11 +350,14 @@ model provider hangs, the API stops for about three minutes, because model calls
 the request thread; nothing was paid and nothing leaked, but intake stopped too, which
 misses the requirement. If OCR is down, nothing is lost, but a person must resend. In the
 bad-release drill I shipped a wrong coverage catalogue, a monitor found it in six seconds,
-and rollback took ten. And the most important finding of the week: on real photos with
-real plates, the plate detector misses most plates. Most of those photos are held, which
-is safe, but some were released with a readable plate. That is a red-line one failure on
-real data, it is recorded as a weakness, and the fix brought it from eighteen photos to two;
-the last two are small plates no detector sees.
+and rollback took ten. Running payout, payee and case steps in forty random orders found
+one gap, a payout attempt that left no audit row, and it is fixed. And the most important
+finding of the week: on real photos with real plates, the first plate detector missed most
+plates, and eighteen photos would have gone to the model with a readable plate. That is a
+red-line one failure on real data. With two trained plate models added, it is down to two
+photos, both with plates too small for any detector, so it stays open as a weakness. The
+live red team against the real model found no breach, but some of those passes rest on the
+model behaving, not on our code, and I say so.
 
 ---
 

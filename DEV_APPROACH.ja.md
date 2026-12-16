@@ -55,7 +55,7 @@
 | 責任 | 担当 | 持ち物 | 実装 AI が変えてよいか |
 |---|---|---|---|
 | 仕様（何が正しいか） | 自分＋Opus | PLAN.md、受入テスト `tests/acceptance/`、構造テスト `tests/architecture/`、評価の閾値 `eval/thresholds.yaml`、カナリア `eval/canaries.json` | **不可** |
-| 実装（どう作るか） | 実装 AI | `app/` `workers/` `ui/` `scripts/` と単体テスト | 可 |
+| 実装（どう作るか） | 実装 AI | `app/` `ui/` `scripts/` `loadtest/` と単体テスト（当初の案の `workers/` は作っていない。ジョブキューは未構築） | 可 |
 | 検証（満たしたか） | Makefile、CI、独立レビュー | `Makefile`、`.github/workflows/`、評価の実行スクリプト | **不可** |
 
 実装 AI が、自分のコードとテストと合格基準をすべて変えられると、ハーネスは信用できない。守り方は3段にする。
@@ -84,11 +84,13 @@
 
 ### 4.2 コマンドと関門
 
+当初の案の表。実在するターゲットは `make help` と AGENTS.md の Commands にある。当初の `make security` は `make gate-security`（gitleaks を除く版は `make security-core`）に、`make eval` は `make gate-ai`（評価ゲート `harness/eval_gate.py`）になった。負荷試験は `make load`、障害シミュレーションは `make sim`。
+
 | コマンド | 中身 | CI の関門 |
 |---|---|---|
 | `make check` | ruff、型チェック、unit、integration、acceptance、architecture（LLM は模擬） | Functional |
-| `make security` | bandit/semgrep、pip-audit、gitleaks、漏洩テスト（3か所、画像を含む）、拒否テスト6種 | Security |
-| `make eval` | 評価データで抽出・補償判定・引用の忠実性を測り、閾値と比べる。否認の経路がないことの検査 | AI quality and safety |
+| `make gate-security`（当初の案では `make security`） | bandit、pip-audit、gitleaks、漏洩テスト（3か所、画像を含む）、拒否テスト6種。gitleaks なしは `make security-core` | Security |
+| `make gate-ai`（当初の案では `make eval`） | 評価データで抽出・補償判定・引用の忠実性を測り、閾値と比べる。否認の経路がないことの検査 | AI quality and safety |
 | `make harness-selftest` | 各関門に、わざと壊した入力を流し、失敗することを確かめる | （第4.4節） |
 | `make sim` / `make load` | 障害シミュレーション3種、負荷試験 | （証跡用） |
 

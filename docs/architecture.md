@@ -1,5 +1,7 @@
 # Architecture: target production and prototype
 
+**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+
 State on 2026-12-14; load-test figures from the real run of 2026-12-15 (main at 14357e9). Two architectures are described here: the **target production**
 system the insurer needs, and the **prototype** in this repository. Section 6 lists every
 difference. Anything in the production design that is not built is marked *designed only*.
@@ -310,8 +312,10 @@ flowchart LR
   ENV -.-> API
 ```
 
-- **Runs as:** `scripts.demo.seed`, `scripts.demo.serve` and `streamlit run ui/app.py`
-  (README). Stages run synchronously inside the HTTP request when a person presses the
+- **Runs as:** `make demo` (ADR-142): one command that re-seeds the demo data, starts the API
+  and the workbench on 127.0.0.1 and prints the URL; underneath it runs `scripts.demo.seed`,
+  `scripts.demo.serve` and `streamlit run ui/app.py`, which can also be started by hand
+  (README). `make demo-check` walks the demo scenes over HTTP (E26). Stages run synchronously inside the HTTP request when a person presses the
   button (ADR-034); there is no queue and no worker.
 - **Model:** the gateway calls the standard OpenAI API with synthetic, pseudonymised data
   when `OPENAI_API_KEY` is set; without it every model stage is held `llm_unavailable` and

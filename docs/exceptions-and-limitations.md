@@ -1,5 +1,7 @@
 # Exceptions and limitations
 
+**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+
 State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9); rows on observability, name recall, OCR misreads and the copilot panel corrected on 2026-12-16 (main at 06a7d67). Every place where the prototype does not meet a
 stated NFR or security requirement, with the reason and the plan. An NFR that was not
 measured is written **untested**. A partial measurement is labelled **partial** and is not
@@ -26,7 +28,7 @@ claimed. Pending work (seeded vulnerability) is listed in §3 and never filled i
 | Latency | Copilot answer within 8 s (P95) | P50 10.86 s, **P95 17.43 s**, max 30.40 s over 1,260 questions with 50 adjusters (4 held); one model call took P95 4.04 s, 2.72 calls a question; the rest is waiting for a request thread | [load-test.md](../evidence/load-test.md), W139 | **Not met** |
 | Latency (failure) | — | A held model call: 1.43 s (connection refused), 1.80 s (503, 3 attempts), 181.42 s (provider hangs) | [failure-sims.md](../evidence/failure-sims.md) §1 Part B | Measured (local stub, not OpenAI) |
 | Scale | 6 million policies | — | — | **Untested** |
-| Scale | 100+ alert and rule types | 3 fraud rules built (photo reuse, inflated estimate, payee change before settlement) | [scope-matrix.md](scope-matrix.md) §1 | **Not met** |
+| Scale | 100+ alert and rule types | 4 fraud rules built (photo reuse, inflated estimate, payee change before settlement, accounts or phones shared across claims, ADR-145) | [scope-matrix.md](scope-matrix.md) §1 | **Not met** |
 | Scale | 1,500 concurrent adjusters and partners | — | — | **Untested** |
 | Availability | 99.9% | — | Single process, no redundancy | **Untested** |
 | Availability | Intake and work queues continue without the LLM | There are no work queues. Fast-failing provider: model stages held, the recommendation still answered, no payment, no rejection; the fraud check had run before the outage, and intake was not probed during it. Hanging provider: 45 extraction requests stopped the whole API, intake included, for about 3 minutes | [failure-sims.md](../evidence/failure-sims.md) §1; W113 | **Partial** for a fast failure; **not met** for a hang |

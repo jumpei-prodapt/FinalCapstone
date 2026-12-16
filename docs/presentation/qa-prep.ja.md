@@ -1,12 +1,14 @@
 # 想定問答（パネル Q&A 準備）
 
+**数字は 2026-12-16、main `f9c6454` の時点。** 数字はすべて `evidence/` が正（[索引](../../evidence/README.md)）。この文書と食い違ったら `evidence/` に従う。
+
 2026-12-18（金）の発表用。2026-12-16 時点の `main`（`f19cd20`）から作成し、同日 `main`
 （`f9c6454`、#73〜#81 のマージ後）で数字を出典から読み直した。回答は日本語で
 要点を、**English** に本番で口にする英語フレーズを置く。数字は必ず出典と一緒に言う。
 #61（ライブ・レッドチーム）、#62（実写真の損傷とナンバープレート）、#63（AI 監視）、
-#66（ニアリアルデータ）、#71（プレート漏洩の修正）はすべて main に入った。**[refresh Thu]**
-の付いた数字は、未マージの #82（テスト数と ADR 数）と、オーナーが実モデルで回す判定器で
-変わる可能性がある。木曜に出典ファイルを読み直して差し替える。
+#66（ニアリアルデータ）、#71（プレート漏洩の修正）はすべて main に入った。凍結（12/17 20:00 IST）
+までに変わりうるのは、未マージの #82（テスト数と ADR 数）と、オーナーが実モデルで回す判定器の
+結果だけ。木曜に出典ファイルを読み直す。
 
 答え方の原則（[business-case.md §2.6](../business-case.md)）:
 
@@ -67,11 +69,12 @@
 
 ### Q6. 1 件あたりのコストは？ 年間では？
 
-- **回答:** LLM コストは計測値で ₹0.1846/件（負荷試験の実トークン）。損傷ステージを公開写真で
-  計測したトークンに置き換えると ₹0.1978/件。年 146 万件で約 ₹2.89 lakh、災害日（4 万件）で
-  ₹7,914。1 件あたり約 13,500〜13,800 トークン、9.49 回の呼び出し。コパイロットへの質問を
-  1 件 2 問と仮定した値。
-- **English:** "About twenty paise a claim in model cost, measured from provider usage." / "Under three lakh rupees a year at four thousand claims a day." / "Tokens are not the main cost."
+- **回答:** LLM コストは ₹0.2130/件（実測トークンからの計算。損傷ステージは公開写真 152 枚で
+  プロンプト damage-v3 を回したときの実測トークン）。負荷試験そのもの（手元の写真）では
+  ₹0.1846/件だった。年 146 万件で約 ₹3.11 lakh、災害日（4 万件）で ₹8,519。1 件あたり約
+  14,235 トークン、9.49 回の呼び出し。コパイロットへの質問を 1 件 2 問と仮定した値。地域処理の
+  10% 加算がかかれば ₹0.2343/件。
+- **English:** "About twenty-one paise a claim in model cost, computed from measured provider usage." / "About three lakh rupees a year at four thousand claims a day." / "Tokens are not the main cost."
 - **根拠:** [business-case.md §4.2](../business-case.md)、[load-test.md](../../evidence/load-test.md)「Tokens, calls and cost」
 
 ### Q7. トークン以外のコスト（人のレビュー、運用）は？
@@ -242,13 +245,13 @@
 
 ### Q23. 不正検知の精度は？
 
-- **回答:** 以前からのルールは 3 本。自前の 9 件ではシナリオごとに 1.000 だが、同じ生成器がラベルも
+- **回答:** ルールは 4 本。以前からの 3 本（写真の使い回し、見積の水増し、精算直前の受取人変更）は、自前の 9 件ではシナリオごとに 1.000 だが、同じ生成器がラベルも
   作っているので上限値（W118）。公開データ（Kaggle 15,420 件）では、ルールのリフトは 0.93 で
   ベースラインと変わらない（W161）。12/16 に口座・電話の共有ルール（ADR-145）を足した:
   v2 データで共有口座を仕込んだ 30 件中 30 件、偽装事故グループの 120 件中 118 件（電話の共有）を
   検出。ただし生成器が仕込んだものを見つけただけで、閾値は実データでは決められない（W225、W226）。
   偽装事故は電話の共有以外の特徴ではシグナルが出ない。学習モデルも業界横断のネットワークもない。
-- **English:** "Three rules; perfect on our own nine claims, which is an upper bound." / "On the public Kaggle labels, the rules score at the base rate." / "Signals are leads for an investigator, never findings."
+- **English:** "Four rules; the first three are perfect on our own nine claims, which is an upper bound." / "On the public Kaggle labels, those three score at the base rate." / "The shared account or phone rule finds what our generator injected; real thresholds need real data." / "Signals are leads for an investigator, never findings."
 - **根拠:** [metrics.md §2](../../evidence/metrics.md)、[datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md)、[shared-accounts.md](../../evidence/shared-accounts.md)、W118、W161、W225、W226
 
 ### Q24. 写真からの損傷判定は使えるのか？

@@ -1,5 +1,7 @@
 # Prototype versus production scope
 
+**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+
 State on 2026-12-16 (main at f9c6454, after PRs #73–#81; CI run [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337), 2,124 tests, every job green); AI gate numbers from 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9). One row per capability the assignment names. Status:
 
 - **Built**: works end to end in the prototype and is covered by tests.
@@ -108,7 +110,7 @@ Targets and measured results are in
 |---|---|
 | Throughput (4,000 a day; 40,000 in a catastrophe; 100-page documents) | Measured once, on one machine: 1,000 claims in 10 minutes all processed, 83.4 claims a minute, backlog cleared 120 s after the window; 4,000 a day and 40,000 a day were not run as such; queue designed only; a single PDF over 50 pages is refused (not met) |
 | Latency (intake and extraction 3 min, coverage 5 min, copilot P95 8 s) | Measured in the 1,000-claim run: extraction P95 114.9 s (pass), coverage P95 121.3 s (pass), copilot P95 17.4 s (**fail**) |
-| Scale (6 million policies, 100+ alert types, 1,500 concurrent users) | Untested; 3 fraud rules built |
+| Scale (6 million policies, 100+ alert types, 1,500 concurrent users) | Untested; 4 fraud rules built (photo reuse, inflated estimate, payee change before settlement, accounts or phones shared across claims) |
 | Availability (99.9%; intake and queues continue without the LLM) | Untested for 99.9%; partial for a fast-failing provider; missed for a hanging provider (W113) |
 | Security | Tested with canaries in CI; known recall and identity gaps |
 | Compliance (IRDAI, DPDP, full audit trail) | Audit trail partial (reads and validation errors not audited); IRDAI partial: never-reject enforced (Master Circular 2024, [business-case.md](business-case.md) §2.5), timelines not implemented or monitored; DPDP partial (W127) |

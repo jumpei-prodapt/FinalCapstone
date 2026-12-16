@@ -1,5 +1,7 @@
 # AI and safety metrics, measured (PLAN.md 7.2)
 
+**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](README.md)); where this page and `evidence/` differ, `evidence/` is right.
+
 Every number below was produced by a command shown next to it, on **2026-12-15 at about
 08:10 IST**, on commit **`1cbea7e`** (main after PR #42, the coverage fix and the owner's
 re-recording). The summary table was brought up to date on **2026-12-16** on commit
