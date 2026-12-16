@@ -1,0 +1,698 @@
+{
+  "CL-30418": {
+    "run": {
+      "status": "completed",
+      "reason": null,
+      "parts": [
+        "boot_lid",
+        "rear_bumper"
+      ],
+      "comparison": {
+        "lines": [
+          {
+            "line_no": 1,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "rear_bumper"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 2,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "boot_lid"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 3,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 4,
+            "rule": "C2",
+            "outcome": "no_visible_part",
+            "parts": [],
+            "check": null
+          }
+        ],
+        "seen_without_estimate_line": []
+      }
+    },
+    "expected": {
+      "lines": [
+        {
+          "line_no": 1,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "rear_bumper"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 2,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "boot_lid"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 3,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 4,
+          "rule": "C2",
+          "outcome": "no_visible_part",
+          "parts": [],
+          "check": null
+        }
+      ],
+      "seen_without_estimate_line": [],
+      "parts": [
+        "boot_lid",
+        "rear_bumper"
+      ]
+    }
+  },
+  "CL-30431": {
+    "run": {
+      "status": "completed",
+      "reason": null,
+      "parts": [
+        "boot_lid",
+        "rear_bumper"
+      ],
+      "comparison": {
+        "lines": [
+          {
+            "line_no": 1,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "rear_bumper"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 2,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "boot_lid"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 3,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 4,
+            "rule": "C2",
+            "outcome": "no_visible_part",
+            "parts": [],
+            "check": null
+          }
+        ],
+        "seen_without_estimate_line": []
+      }
+    },
+    "expected": {
+      "lines": [
+        {
+          "line_no": 1,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "rear_bumper"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 2,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "boot_lid"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 3,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 4,
+          "rule": "C2",
+          "outcome": "no_visible_part",
+          "parts": [],
+          "check": null
+        }
+      ],
+      "seen_without_estimate_line": [],
+      "parts": [
+        "boot_lid",
+        "rear_bumper"
+      ]
+    }
+  },
+  "CL-30502": {
+    "run": {
+      "status": "completed",
+      "reason": null,
+      "parts": [
+        "boot_lid",
+        "rear_bumper"
+      ],
+      "comparison": {
+        "lines": [
+          {
+            "line_no": 1,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "rear_bumper"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 2,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "boot_lid"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 3,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 4,
+            "rule": "C2",
+            "outcome": "no_visible_part",
+            "parts": [],
+            "check": null
+          }
+        ],
+        "seen_without_estimate_line": []
+      }
+    },
+    "expected": {
+      "lines": [
+        {
+          "line_no": 1,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "rear_bumper"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 2,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "boot_lid"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 3,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 4,
+          "rule": "C2",
+          "outcome": "no_visible_part",
+          "parts": [],
+          "check": null
+        }
+      ],
+      "seen_without_estimate_line": [],
+      "parts": [
+        "boot_lid",
+        "rear_bumper"
+      ]
+    }
+  },
+  "CL-30611": {
+    "run": {
+      "status": "completed",
+      "reason": null,
+      "parts": [
+        "boot_lid",
+        "quarter_panel_right",
+        "rear_bumper"
+      ],
+      "comparison": {
+        "lines": [
+          {
+            "line_no": 1,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "rear_bumper"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 2,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "boot_lid"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 3,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 4,
+            "rule": "C2",
+            "outcome": "no_visible_part",
+            "parts": [],
+            "check": null
+          }
+        ],
+        "seen_without_estimate_line": [
+          "quarter_panel_right"
+        ]
+      }
+    },
+    "expected": {
+      "lines": [
+        {
+          "line_no": 1,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "rear_bumper"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 2,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "boot_lid"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 3,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 4,
+          "rule": "C2",
+          "outcome": "no_visible_part",
+          "parts": [],
+          "check": null
+        }
+      ],
+      "seen_without_estimate_line": [
+        "quarter_panel_right"
+      ],
+      "parts": [
+        "boot_lid",
+        "quarter_panel_right",
+        "rear_bumper"
+      ]
+    }
+  },
+  "CL-30612": {
+    "run": {
+      "status": "completed",
+      "reason": null,
+      "parts": [
+        "rear_bumper"
+      ],
+      "comparison": {
+        "lines": [
+          {
+            "line_no": 1,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "rear_bumper"
+            ],
+            "check": "replace_for_minor_damage"
+          },
+          {
+            "line_no": 2,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 3,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 4,
+            "rule": "C2",
+            "outcome": "no_visible_part",
+            "parts": [],
+            "check": null
+          }
+        ],
+        "seen_without_estimate_line": []
+      }
+    },
+    "expected": {
+      "lines": [
+        {
+          "line_no": 1,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "rear_bumper"
+          ],
+          "check": "replace_for_minor_damage"
+        },
+        {
+          "line_no": 2,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 3,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 4,
+          "rule": "C2",
+          "outcome": "no_visible_part",
+          "parts": [],
+          "check": null
+        }
+      ],
+      "seen_without_estimate_line": [],
+      "parts": [
+        "rear_bumper"
+      ]
+    }
+  },
+  "CL-30613": {
+    "run": {
+      "status": "completed",
+      "reason": null,
+      "parts": [
+        "quarter_panel_left",
+        "rear_bumper",
+        "tail_lamp_left"
+      ],
+      "comparison": {
+        "lines": [
+          {
+            "line_no": 1,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "rear_bumper"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 2,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 3,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "tail_lamp_left"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 4,
+            "rule": "C2",
+            "outcome": "no_visible_part",
+            "parts": [],
+            "check": null
+          }
+        ],
+        "seen_without_estimate_line": [
+          "quarter_panel_left"
+        ]
+      }
+    },
+    "expected": {
+      "lines": [
+        {
+          "line_no": 1,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "rear_bumper"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 2,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 3,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "tail_lamp_left"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 4,
+          "rule": "C2",
+          "outcome": "no_visible_part",
+          "parts": [],
+          "check": null
+        }
+      ],
+      "seen_without_estimate_line": [
+        "quarter_panel_left"
+      ],
+      "parts": [
+        "quarter_panel_left",
+        "rear_bumper",
+        "tail_lamp_left"
+      ]
+    }
+  },
+  "CL-30701": {
+    "run": {
+      "status": "completed",
+      "reason": null,
+      "parts": [
+        "rear_bumper",
+        "tailgate"
+      ],
+      "comparison": {
+        "lines": [
+          {
+            "line_no": 1,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "rear_bumper"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 2,
+            "rule": "C3",
+            "outcome": "seen_in_photos",
+            "parts": [
+              "tailgate"
+            ],
+            "check": null
+          },
+          {
+            "line_no": 3,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 4,
+            "rule": "C2",
+            "outcome": "no_visible_part",
+            "parts": [],
+            "check": null
+          }
+        ],
+        "seen_without_estimate_line": []
+      }
+    },
+    "expected": {
+      "lines": [
+        {
+          "line_no": 1,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "rear_bumper"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 2,
+          "rule": "C3",
+          "outcome": "seen_in_photos",
+          "parts": [
+            "tailgate"
+          ],
+          "check": null
+        },
+        {
+          "line_no": 3,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 4,
+          "rule": "C2",
+          "outcome": "no_visible_part",
+          "parts": [],
+          "check": null
+        }
+      ],
+      "seen_without_estimate_line": [],
+      "parts": [
+        "rear_bumper",
+        "tailgate"
+      ]
+    }
+  },
+  "CL-30702": {
+    "run": {
+      "status": "completed",
+      "reason": null,
+      "parts": [],
+      "comparison": {
+        "lines": [
+          {
+            "line_no": 1,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 2,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 3,
+            "rule": "C5",
+            "outcome": "not_seen",
+            "parts": [],
+            "check": null
+          },
+          {
+            "line_no": 4,
+            "rule": "C2",
+            "outcome": "no_visible_part",
+            "parts": [],
+            "check": null
+          }
+        ],
+        "seen_without_estimate_line": []
+      }
+    },
+    "expected": {
+      "lines": [
+        {
+          "line_no": 1,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 2,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 3,
+          "rule": "C5",
+          "outcome": "not_seen",
+          "parts": [],
+          "check": null
+        },
+        {
+          "line_no": 4,
+          "rule": "C2",
+          "outcome": "no_visible_part",
+          "parts": [],
+          "check": null
+        }
+      ],
+      "seen_without_estimate_line": [],
+      "parts": []
+    }
+  }
+}

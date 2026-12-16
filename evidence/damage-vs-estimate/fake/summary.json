@@ -1,0 +1,29 @@
+{
+  "mode": "fake",
+  "model": "fake (tests.support.llm.FakeLLM answering the labels)",
+  "date": "2026-12-16T08:05:33+00:00",
+  "commit": "0ea8ef3",
+  "claims": 8,
+  "runs": {
+    "completed": 8
+  },
+  "held_reasons": {},
+  "against_labels": {
+    "lines_compared": 32,
+    "line_outcomes_agreeing": 32,
+    "line_agreement": 1.0,
+    "outcome_label_to_run": {
+      "no_visible_part->no_visible_part": 8,
+      "not_seen->not_seen": 11,
+      "seen_in_photos->seen_in_photos": 13
+    },
+    "parts_per_claim": {
+      "labelled": 15,
+      "named_by_run": 15,
+      "both": 15,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "labels": "agent-made, one annotator, unreviewed (labels.json)"
+}
