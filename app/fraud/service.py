@@ -1,5 +1,5 @@
 """Market rates, estimates, the fraud check and citing a signal (ADR-049, ADR-050,
-ADR-051).
+ADR-051, ADR-145).
 
 Authorisation is decided here, on every call, before anything else is read; every allowed
 step is audited in its business transaction and every refusal in a separate one
@@ -12,14 +12,14 @@ import uuid
 from collections.abc import Sequence
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import audit, idempotency
 from app.claims import get_claim, known_values, lock_claim
 from app.db import Database
-from app.domain import DocumentWarningCode, InvestigationReason, Role
+from app.domain import PAYEE_CLOSED_STATUSES, DocumentWarningCode, InvestigationReason, Role
 from app.errors import Conflict, DomainError, Forbidden, NotFound
 from app.fraud import rules
 from app.fraud.models import (
@@ -46,6 +46,7 @@ from app.models import (
     Claim,
     Document,
     DocumentWarning,
+    Payee,
     PaymentRequest,
     User,
     rupees_to_paise,
@@ -341,7 +342,7 @@ def _facts(session: Session, rows: Sequence[Any]) -> list[rules.EstimateFacts]:
 
 
 def run_check(db: Database, tokenizer: Tokenizer, claim_id: str, user: User) -> FraudCheckOut:
-    """Run the three rules on the claim as it is now and keep the result. Changes no
+    """Run the rules on the claim as it is now and keep the result. Changes no
     claim status, opens no case, rejects nothing (red line 2): candidates only.
 
     The claim lock is taken first: runs on one claim, its estimates and its payee changes
@@ -443,7 +444,64 @@ def _signals(
     ).all()
     if rules.payee_changed_before_settlement(voided):
         found.append((InvestigationReason.PAYEE_CHANGE_BEFORE_SETTLEMENT, []))
+
+    found.extend(_shared_values(session, claim_id))
     return (own[0] if own else None), found
+
+
+# --- shared accounts and phones (ADR-145) ---
+
+# Payee versions that name an account: every version except change requests that were
+# closed without taking effect (a refused redirect must not mark the victim's claim).
+_NAMED_PAYEE = or_(
+    Payee.status.is_(None),
+    Payee.status.not_in([status.value for status in PAYEE_CLOSED_STATUSES]),
+)
+
+
+def _holder(claim: Claim) -> rules.Holder:
+    return rules.Holder(
+        claim_id=claim.claim_id,
+        policy=claim.policy_number,
+        licence=claim.claimant_licence,
+    )
+
+
+def _shared_values(session: Session, claim_id: str) -> list[tuple[InvestigationReason, list[str]]]:
+    """Other people's claims that name one of this claim's payee accounts, or give its
+    claimant phone. Tokens are compared in the database and never leave this function."""
+    own_claim = get_claim(session, claim_id)
+    own = _holder(own_claim)
+    found: list[tuple[InvestigationReason, list[str]]] = []
+
+    accounts = (
+        select(Payee.account_token)
+        .where(Payee.claim_id == claim_id, _NAMED_PAYEE)
+        .scalar_subquery()
+    )
+    account_sharers = session.scalars(
+        select(Claim)
+        .join(Payee, Payee.claim_id == Claim.claim_id)
+        .where(Payee.account_token.in_(accounts), Claim.claim_id != claim_id, _NAMED_PAYEE)
+        .distinct()
+    ).all()
+    linked = rules.shared_with_others(
+        own, map(_holder, account_sharers), rules.SHARED_ACCOUNT_MIN_PEOPLE
+    )
+    if linked:
+        found.append((InvestigationReason.SHARED_BANK_ACCOUNT, linked))
+
+    phone_sharers = session.scalars(
+        select(Claim).where(
+            Claim.claimant_phone == own_claim.claimant_phone, Claim.claim_id != claim_id
+        )
+    ).all()
+    linked = rules.shared_with_others(
+        own, map(_holder, phone_sharers), rules.SHARED_PHONE_MIN_PEOPLE
+    )
+    if linked:
+        found.append((InvestigationReason.SHARED_PHONE, linked))
+    return found
 
 
 def latest_check(db: Database, claim_id: str, user: User) -> FraudCheckOut:
