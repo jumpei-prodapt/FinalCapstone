@@ -459,6 +459,9 @@ def _store(
     return assessment
 
 
+_PERIL_CODES = frozenset(p.peril.code for p in CATALOGUE.values())
+
+
 def _judged(
     session: Session,
     claim_id: str,
@@ -489,6 +492,12 @@ def _judged(
         and _kind_of(session, evidence[0]) not in condition.evidence_kinds
     ):
         return CoverageOutcome.UNCLEAR, None  # asserted, not shown (ADR-150)
+    if (
+        result is CoverageOutcome.MET
+        and condition.code in _PERIL_CODES
+        and _kind_of(session, evidence[0]) not in condition.evidence_kinds
+    ):
+        return CoverageOutcome.UNCLEAR, None  # ADR-150 part 5: a peril shown, not asserted
     return result, evidence
 
 
