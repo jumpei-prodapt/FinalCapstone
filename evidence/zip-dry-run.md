@@ -20,9 +20,11 @@ git archive --format=zip --prefix=FinalCapstone/ -o FinalCapstone.zip origin/mai
   database, token or key file. `.env.example` is in it, with empty values.
 - A search of tracked files (lock file left out) for home-folder paths, private hosts and
   addresses, document-sharing links and key shapes found no key and no personal path. To
-  look at before submitting: `PLAN_REVIEW.ja.md` links to a shared chat conversation, and
-  the Japanese planning notes (`PLAN.md`, `PLAN_REVIEW.ja.md`, `DEV_APPROACH.ja.md`,
-  `docs/pm-thread-prompt.ja.md`) are part of the zip.
+  look at before submitting: the Japanese planning notes (`PLAN.md`, `PLAN_REVIEW.ja.md`,
+  `DEV_APPROACH.ja.md`, `docs/pm-thread-prompt.ja.md`) are part of the zip.
+- The search found one link to a shared chat conversation, in `PLAN_REVIEW.ja.md`. By the
+  owner's decision (2026-12-16) it was removed from the tree. It is still in the git history
+  of the public repository; the owner will turn the share off on the chat service.
 - `eval/canaries.json` holds the synthetic test values, by design (ADR-020).
 
 ## Steps and results
