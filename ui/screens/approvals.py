@@ -15,7 +15,7 @@ from typing import Any
 
 import streamlit as st
 from workbench import client, messages, widgets
-from workbench.identity import role
+from workbench.identity import NO_REVEAL, may_reveal, role
 from workbench.money import rupees, valid_amount
 
 EXCESS_REASONS = ["", "supplementary_estimate", "hidden_damage", "surveyor_assessment", "other"]
@@ -272,15 +272,19 @@ with tab_payee:
             flash(f"Version {done.body['payee_version']} {done.body['status']}.")
 
     with st.expander("Reveal bank details (entitled roles, audited)"):
-        reveal_version = st.number_input("Version", min_value=1, step=1, value=1, key="rv")
-        purpose = st.selectbox("Purpose", PURPOSES, key="reveal_payee_purpose")
-        if st.button("Reveal", key="reveal_payee"):
-            shown = client.post(
-                f"/claims/{claim_id}/payee/{int(reveal_version)}/unmask", {"purpose": purpose}
-            )
-            if messages.show(shown, "Reveal"):
-                st.warning("Clear values shown below; this reveal is in the audit log.")
-                st.code(
-                    f"holder {shown.body['account_holder']}\n"
-                    f"account {shown.body['account_number']}\nIFSC {shown.body['ifsc']}"
+        if not may_reveal():
+            st.caption(NO_REVEAL)
+        else:
+            reveal_version = st.number_input("Version", min_value=1, step=1, value=1, key="rv")
+            purpose = st.selectbox("Purpose", PURPOSES, key="reveal_payee_purpose")
+            if st.button("Reveal", key="reveal_payee"):
+                shown = client.post(
+                    f"/claims/{claim_id}/payee/{int(reveal_version)}/unmask",
+                    {"purpose": purpose},
                 )
+                if messages.show(shown, "Reveal"):
+                    st.warning("Clear values shown below; this reveal is in the audit log.")
+                    st.code(
+                        f"holder {shown.body['account_holder']}\n"
+                        f"account {shown.body['account_number']}\nIFSC {shown.body['ifsc']}"
+                    )

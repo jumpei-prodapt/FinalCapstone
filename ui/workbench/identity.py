@@ -80,3 +80,17 @@ def forget_other_users(username: str | None) -> None:
 
 def role() -> str:
     return str(st.session_state.get("role", ""))
+
+
+# Roles that may ever be entitled to a reveal (app/reveals.py): the claims manager on any
+# claim, the investigator while a case on the claim is open. Cosmetic: the API decides.
+REVEAL_ROLES = ("claims_manager", "investigator")
+NO_REVEAL = (
+    "Revealing clear values is for the claims manager, or an investigator with an open case "
+    "on this claim. The API decides and audits every request."
+)
+
+
+def may_reveal() -> bool:
+    """Show a reveal control only to a role that can be entitled (hiding is cosmetic)."""
+    return role() in REVEAL_ROLES
