@@ -1,18 +1,18 @@
 ---
-id: ADR-155
+id: ADR-157
 title: Small rows of text a text detector finds (PP-OCRv3) are blurred too, so small plates no plate model sees are not sent sharp; they never release a photo
 importance: high
 criteria: [red_line_control, presented_claim, external_commitment]
 decided_by: human
 status: accepted
 date: 2026-12-17
-approved_in: Owner in chat in the small-plates session on 2026-12-17. Asked whether to adopt plate models on tiles, the owner chose "文字検出も試す" (try a text detector too, including downloading it); asked to choose between text detection alone and text detection with tiles, the owner chose "① 文字検出のみ" (text detection alone). The agent had recommended text with tiles, for fewer misses.
+approved_in: Owner in chat in the small-plates session on 2026-12-17. Asked whether to adopt plate models on tiles, the owner chose "文字検出も試す" (try a text detector too, including downloading it); asked to choose between text detection alone and text detection with tiles, the owner chose "① 文字検出のみ" (text detection alone). The agent had recommended text with tiles, for fewer misses. First recorded as ADR-155 (commit 75e8f51); renumbered ADR-157 by the PM on 2026-12-17 because ADR-155 belongs to another branch; the decision is unchanged.
 sources:
   - docs/adr/ADR-137-plate-release-rule-second-detector.md (the release rule; every candidate blurred)
   - docs/adr/ADR-047-image-redaction.md (zero detections is never proof of safety)
   - docs/adr/ADR-129-real-plate-evaluation-set.md (train and valid splits for tuning, the test split measured after the choice)
   - https://huggingface.co/opencv/text_detection_ppocr (OpenCV Zoo, revision c299e81; LICENSE Apache-2.0, PaddlePaddle Authors; README names the source en_PP-OCRv3_det; text_detection_en_ppocrv3_2023may.onnx 2,423,490 bytes, sha256 03f550c6…366587; checked 2026-12-17)
-  - "command: uv run python -m scripts.eval_plate_real (after), --plate-detector adr137 --out evidence/plates-real/before-adr155 (before), --plate-detector tiles-and-text --out evidence/plates-real/tiles-and-text (the option not chosen); evidence/plates-real.md"
+  - "command: uv run python -m scripts.eval_plate_real (after), --plate-detector adr137 --out evidence/plates-real/before-adr157 (before), --plate-detector tiles-and-text --out evidence/plates-real/tiles-and-text (the option not chosen); evidence/plates-real.md"
   - "command: uv run python -m scripts.eval_blur_damage [--plate-detector adr137 | tiles-and-text] (labelled damage under the blur, 163 close-ups)"
   - "command: scratch spike over the train split's 453 photos with a plate under 40 px and the whole valid split, detections cached once and the passes scored offline (inner 70% of each labelled box covered, as in ADR-137); grids below (2026-12-16 and 2026-12-17)"
 revisit_when: Any photo is found sent with a readable plate; an Indian plate set is measured (W175); latency becomes a burden (then tiles are the measured alternative, W201); damage hidden by the blur is measured with the damage model (W287)

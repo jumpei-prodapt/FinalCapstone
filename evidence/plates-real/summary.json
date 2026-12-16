@@ -3,7 +3,7 @@
  "dataset_url": "https://huggingface.co/datasets/keremberke/license-plate-object-detection",
  "date": "2026-12-16",
  "model_calls": 0,
- "detectors": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with LPD-YuNet and YOLOv9-t, release rule; ADR-155: small-plate pass, PP-OCRv3 text rows), via app.imaging.redact",
+ "detectors": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with LPD-YuNet and YOLOv9-t, release rule; ADR-157: small-plate pass, PP-OCRv3 text rows), via app.imaging.redact",
  "found_coverage": 0.9,
  "dark_mean_grey_below": 70.0,
  "photos": {

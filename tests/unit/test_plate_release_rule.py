@@ -60,7 +60,7 @@ def _detector(
     shape_status: str = "ok",
 ) -> VouchedPlateDetector:
     """The rule of ADR-137 alone. The scripted models answer the same boxes for any image
-    they get, tiles included, so ADR-155's small-plate pass is tested apart
+    they get, tiles included, so ADR-157's small-plate pass is tested apart
     (tests/unit/test_small_plate_pass.py)."""
     return VouchedPlateDetector(
         shape=ScriptedDetector(boxes=list(shape or []), status=shape_status),

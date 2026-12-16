@@ -1,4 +1,4 @@
-"""The small-plate pass of ADR-155 (W199): small rows of text, and optionally tiles.
+"""The small-plate pass of ADR-157 (W199): small rows of text, and optionally tiles.
 
 W199: after ADR-137, plates under 40 px wide could still be sent sharp: neither plate
 model sees them. The pass runs a text detector on the whole photo and blurs the rows of
@@ -142,7 +142,7 @@ def test_rows_of_text_never_release_a_photo() -> None:
 
 
 def test_by_default_the_models_see_the_whole_photo_only() -> None:
-    """Tiles are an option measured for ADR-155, not the default (the owner's choice)."""
+    """Tiles are an option measured for ADR-157, not the default (the owner's choice)."""
     lpd = _Model(whole=[(PLATE, 0.9)], tile=[(SMALL, 0.9)])
     assert _boxes(_detector(lpd).detect(_photo())) == [[60, 470, 280, 519]]
     assert lpd.shapes == [(640, 640)]

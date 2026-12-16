@@ -1,4 +1,4 @@
-"""scripts/eval_blur_damage.py (ADR-155): the share of labelled damage the redactor blurs.
+"""scripts/eval_blur_damage.py (ADR-157): the share of labelled damage the redactor blurs.
 
 CI has no `data/`, so the arithmetic is checked on hand-made masks and a scripted detector.
 """

@@ -2,7 +2,7 @@
 
 The default plate detector is `VouchedPlateDetector` (ADR-137, end of this module): the
 shape detector described below, plus two trained plate detectors, and a rule that releases
-a photo only when a plate is vouched for. Since ADR-155 a text detector runs as well and
+a photo only when a plate is vouched for. Since ADR-157 a text detector runs as well and
 small rows of text are blurred, so small plates no plate model sees are blurred (W199).
 The shape detector alone (`PlateDetector`) took stickers for plates and let real plates go
 sharp on real photos (W174).
@@ -85,9 +85,9 @@ AGREE_MIN = 0.2  # a model box from this score vouches for a shape box it overla
 MODEL_BOX_ASPECT = (0.5, 10.0)  # width over height of a model box that can be a plate
 MODEL_BOX_MAX_AREA_SHARE = 0.25  # of the photo
 
-# The small-plate pass (ADR-155, W199), chosen on the train and valid splits. Its boxes
+# The small-plate pass (ADR-157, W199), chosen on the train and valid splits. Its boxes
 # are only blurred; they never vouch for a plate.
-# (1) Optional (`tiles=True`, off by default, ADR-155): both plate models again on a
+# (1) Optional (`tiles=True`, off by default, ADR-157): both plate models again on a
 # 2 x 2 grid of overlapping tiles, each TILE_SHARE of the photo's width and height, so
 # each tile reaches the model about 1.6 times larger. The floors are the whole photo's.
 TILE_SHARE = 0.625  # tiles overlap by a quarter of the photo: a plate narrower fits one
@@ -358,11 +358,11 @@ class VouchedPlateDetector:
     - the shape detector unsure (one-level candidate, or a photo it cannot judge):
       "uncertain", as before (ADR-056).
 
-    The small-plate pass (ADR-155, W199; `small_plates=False` turns it off) blurs the rows
+    The small-plate pass (ADR-157, W199; `small_plates=False` turns it off) blurs the rows
     of text the text detector finds that are at most SMALL_BOX_MAX_WIDTH_SHARE of the
     photo's width. With `tiles=True` it also blurs plate-like boxes both models find on a
     2 x 2 grid of overlapping tiles (from TILE_LPD_BLUR_MIN / TILE_YOLO_BLUR_MIN): measured
-    for ADR-155 (fewer misses, about 0.5 s more a photo) and not the default, the owner's
+    for ADR-157 (fewer misses, about 0.5 s more a photo) and not the default, the owner's
     choice. These boxes never vouch for a plate: the pass adds blur, and cannot release a
     photo the rule above would hold.
 
@@ -420,7 +420,7 @@ class VouchedPlateDetector:
         return _answer("ok" if vouched else "uncertain", boxes)
 
     def _small(self, rgb: NDArray[np.uint8]) -> list[Detection]:
-        """The small-plate pass (ADR-155, W199), in the photo's pixels: rows of text, and
+        """The small-plate pass (ADR-157, W199), in the photo's pixels: rows of text, and
         plate-like boxes both models find on a 2 x 2 grid of overlapping tiles. They are
         blurred only; the release rule above never counts them."""
         import numpy as np

@@ -3,15 +3,15 @@
     uv run python -m scripts.eval_plate_real                       # default set, see below
     uv run python -m scripts.eval_plate_real --dataset PATH/test   # any COCO split
     uv run python -m scripts.eval_plate_real --plate-detector shape --out DIR  # before ADR-137
-    uv run python -m scripts.eval_plate_real --plate-detector adr137 --out DIR # before ADR-155
+    uv run python -m scripts.eval_plate_real --plate-detector adr137 --out DIR # before ADR-157
     uv run python -m scripts.eval_plate_real --plate-detector tiles-and-text --out DIR
 
 No call to a language model. Each photo goes through the application's redactor,
 `app.imaging.redact`, with the default plate and face detectors (ADR-137), exactly as a
 claim photo would. `--plate-detector shape` uses the shape detector of ADR-056 alone, the
 default before ADR-137, to reproduce the "before" numbers; `--plate-detector adr137` is
-the default without the small-plate pass of ADR-155, and `tiles-and-text` that pass with
-its optional tiles (measured for ADR-155, not chosen). Both detectors are wrapped only to
+the default without the small-plate pass of ADR-157, and `tiles-and-text` that pass with
+its optional tiles (measured for ADR-157, not chosen). Both detectors are wrapped only to
 record their answers, which the redactor uses unchanged.
 
 Input: one split of a COCO export with plate boxes: `_annotations.coco.json` and the
@@ -373,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
         "--plate-detector",
         choices=("default", "tiles-and-text", "adr137", "shape"),
         default="default",
-        help="default: ADR-137 with ADR-155's small-plate pass (text rows); tiles-and-text: "
+        help="default: ADR-137 with ADR-157's small-plate pass (text rows); tiles-and-text: "
         "that pass with its optional tiles; adr137: without the pass; shape: the ADR-056 "
         "shape detector alone",
     )
@@ -399,12 +399,12 @@ def main(argv: list[str] | None = None) -> int:
         plate = PlateDetector()
     described = {
         "default": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with "
-        "LPD-YuNet and YOLOv9-t, release rule; ADR-155: small-plate pass, PP-OCRv3 text "
+        "LPD-YuNet and YOLOv9-t, release rule; ADR-157: small-plate pass, PP-OCRv3 text "
         "rows), via app.imaging.redact",
-        "tiles-and-text": "ADR-137 with ADR-155's small-plate pass and its optional tiles "
+        "tiles-and-text": "ADR-137 with ADR-157's small-plate pass and its optional tiles "
         "(both plate models on 2 x 2 tiles, PP-OCRv3 text rows) and the default face "
         "detector, via app.imaging.redact",
-        "adr137": "ADR-137 without ADR-155's small-plate pass (the default before ADR-155) "
+        "adr137": "ADR-137 without ADR-157's small-plate pass (the default before ADR-157) "
         "and the default face detector, via app.imaging.redact",
         "shape": "ADR-056 shape detector alone (the default before ADR-137) and the default "
         "face detector, via app.imaging.redact",

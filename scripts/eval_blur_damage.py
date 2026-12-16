@@ -1,7 +1,7 @@
-"""How much labelled damage the redactor's blur covers (W57, W201; ADR-137, ADR-155).
+"""How much labelled damage the redactor's blur covers (W57, W201; ADR-137, ADR-157).
 
     uv run python -m scripts.eval_blur_damage                          # the default detector
-    uv run python -m scripts.eval_blur_damage --plate-detector adr137  # before ADR-155
+    uv run python -m scripts.eval_blur_damage --plate-detector adr137  # before ADR-157
     uv run python -m scripts.eval_blur_damage --plate-detector tiles-and-text  # not chosen
 
 No call to a language model. Each photo goes to the application's default plate and face

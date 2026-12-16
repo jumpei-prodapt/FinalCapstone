@@ -1,5 +1,5 @@
 """The two trained plate detectors behind the release rule of ADR-137, and the text
-detector of ADR-155's small-plate pass.
+detector of ADR-157's small-plate pass.
 
 - **LPD-YuNet** (OpenCV Zoo, Apache-2.0, trained on Chinese plates), run through OpenCV's
   `cv2.dnn` (ADR-055). Its outputs (`loc`, `conf`, `iou` per prior box) are decoded here:
@@ -52,7 +52,7 @@ _LPD_STEPS = (8, 16, 32, 64)
 _LPD_VARIANCE = 0.1
 # YOLOv9 letterbox padding grey, as the model was trained.
 YOLO_PAD = 114
-# PP-OCRv3: the photo's long side for the text detector (ADR-155, chosen on the train and
+# PP-OCRv3: the photo's long side for the text detector (ADR-157, chosen on the train and
 # valid splits; 736, the model card's size, found fewer small plates). Sides are rounded
 # to a multiple of 32, as the network needs.
 TEXT_SIDE_PX = 1024
