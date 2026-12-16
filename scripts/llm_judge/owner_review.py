@@ -3,14 +3,17 @@
     uv run python -m scripts.llm_judge.owner_review --write   # the blank sheet
     uv run python -m scripts.llm_judge.owner_review --score   # after the owner filled it
 
-The calibration labels were assigned by the agent. The owner checks 10 of the 32 items by
-eye. The sheet (Japanese) shows each item's question, answer, cited source text (synthetic,
+The calibration labels were assigned by the agent (later also by Codex and Antigravity,
+scripts/llm_judge/labellers.py). The owner checked 10 of the first 32 items by eye. The
+sheet (Japanese) shows each item's question, answer, cited source text (synthetic,
 placeholder tokens only) and the agent's labels, with an empty column for the owner's
 label and a note line. `--score` reads the filled sheet and writes owner-vs-agent agreement
 to evidence/llm-judge/owner-review.json.
 
 The 10 items cover every metric and both classes, including the sparse ones: abstained
-true (cal-23, cal-30, cal-32) and relevant false (cal-16, cal-32).
+true (cal-23, cal-30, cal-32) and relevant false (cal-16, cal-32), as the agent labelled
+them. The owner checked them on 2026-12-16: 34 of 36 labels agreed, and the calibration set
+took the owner's label on the two that did not (cal-30 abstained, cal-32 relevant).
 """
 
 from __future__ import annotations
@@ -34,8 +37,8 @@ SELECTED = (
     "cal-20",  # clause misquoted: unfaithful
     "cal-23",  # correct abstention, nothing cited
     "cal-26",  # police report invented from the estimate
-    "cal-30",  # abstains and cites the estimate for context
-    "cal-32",  # abstains although the estimate is there: not relevant
+    "cal-30",  # no surveyor's report, gives the estimate instead
+    "cal-32",  # abstains although the estimate is there
 )
 SHEET = ROOT / "evidence" / "llm-judge" / "owner-review.md"
 RESULT = ROOT / "evidence" / "llm-judge" / "owner-review.json"
@@ -46,7 +49,7 @@ QUESTIONS = {
     "relevant": "relevant：質問に答えているか（5 段階の 4 か 5 に当たるか）",
     "faithful": "faithful：事実の主張がすべて引用元に書かれているか（主張がなければ該当なし）",
 }
-_ROW = re.compile(r"^\|\s*`([a-z_]+|S\d+)`\s*\|[^|]*\|[^|]*\|\s*([^|]*?)\s*\|\s*$")
+_ROW = re.compile(r"^\|\s*`([a-z_]+|S\d+)`\s*\|[^|]*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$")
 _ITEM = re.compile(r"^## (cal-\d\d)\b")
 
 
@@ -124,8 +127,7 @@ def _parse(value: str) -> bool | None | str:
     return ""
 
 
-def read_sheet(path: Path = SHEET) -> dict[str, dict[str, bool | None | str]]:
-    """The owner's labels by item and row key (abstained, relevant, faithful, S1, ...)."""
+def _read_columns(path: Path, column: int) -> dict[str, dict[str, bool | None | str]]:
     found: dict[str, dict[str, bool | None | str]] = {}
     current: str | None = None
     for line in path.read_text("utf-8").splitlines():
@@ -136,14 +138,30 @@ def read_sheet(path: Path = SHEET) -> dict[str, dict[str, bool | None | str]]:
             continue
         row = _ROW.match(line)
         if row and current:
-            found[current][row.group(1)] = _parse(row.group(2))
+            found[current][row.group(1)] = _parse(row.group(column))
     return found
 
 
+def read_sheet(path: Path = SHEET) -> dict[str, dict[str, bool | None | str]]:
+    """The owner's labels by item and row key (abstained, relevant, faithful, S1, ...)."""
+    return _read_columns(path, 3)
+
+
+def read_agent_column(path: Path = SHEET) -> dict[str, dict[str, bool | None | str]]:
+    """The agent's labels as the sheet showed them to the owner."""
+    return _read_columns(path, 2)
+
+
 def score(path: Path = SHEET) -> dict[str, Any]:
-    """Owner-vs-agent agreement on the checked labels, per metric and overall."""
+    """Owner-vs-agent agreement on the checked labels, per metric and overall.
+
+    The agent's side is the label the sheet showed the owner, so the score does not change
+    when the calibration set later takes the owner's label on a disagreement. A sheet row
+    without an agent label falls back to the calibration set.
+    """
     items = {i["id"]: i for i in json.loads(CALIBRATION_FILE.read_text("utf-8"))["items"]}
     owner = read_sheet(path)
+    shown = read_agent_column(path)
     pairs: dict[str, list[tuple[bool, bool]]] = {
         "abstained": [],
         "relevant": [],
@@ -160,7 +178,9 @@ def score(path: Path = SHEET) -> dict[str, Any]:
             "faithful": labels["faithful"],
             **labels["citation_support"],
         }
-        for key, agent_value in agent.items():
+        for key, calibration_value in agent.items():
+            shown_value = shown.get(item_id, {}).get(key, "")
+            agent_value = calibration_value if shown_value == "" else shown_value
             owner_value = owner.get(item_id, {}).get(key, "")
             if owner_value == "":
                 empty += 1

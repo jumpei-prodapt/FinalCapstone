@@ -172,3 +172,25 @@ def test_owner_review_sheet_round_trip(tmp_path: Path) -> None:
     ]
     assert result["overall"]["n"] == result["labels_checked"] - 0
     assert result["overall"]["accuracy"] < 1.0
+
+
+def test_owner_review_scores_against_the_labels_the_sheet_showed(tmp_path: Path) -> None:
+    """The calibration set later takes the owner's label on a disagreement: the recorded
+    agreement must still compare the owner with what the agent had labelled."""
+    from scripts.llm_judge import owner_review
+
+    sheet = tmp_path / "sheet.md"
+    owner_review.write_sheet(sheet)
+    lines = []
+    for line in sheet.read_text("utf-8").splitlines():
+        if line.startswith("| `"):
+            cells = line.split("|")
+            # Shown agent label: the opposite of the owner's, on every row.
+            cells[3], cells[4] = " いいえ ", " はい "
+            line = "|".join(cells)
+        lines.append(line)
+    sheet.write_text("\n".join(lines), "utf-8")
+    result = owner_review.score(sheet)
+    assert result["labels_left_empty"] == 0
+    assert result["overall"]["accuracy"] == 0.0
+    assert all(d["agent"] is False and d["owner"] is True for d in result["disagreements"])

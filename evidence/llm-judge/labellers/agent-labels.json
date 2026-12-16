@@ -1,0 +1,785 @@
+{
+ "_about": "The agent's labels as they stood before Codex and Antigravity's labels were adopted (2026-12-16), with the owner's labels on cal-30 abstained and cal-32 relevant from the owner's check. scripts/llm_judge/labellers.py compares the labellers with these.",
+ "labels": {
+  "cal-01": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-02": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-03": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-04": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true,
+    "S2": true
+   }
+  },
+  "cal-05": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-06": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-07": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-08": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-09": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-10": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-11": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-12": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-13": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-14": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-15": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-16": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-17": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-18": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-19": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-20": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-21": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-22": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-23": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-24": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-25": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-26": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-27": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {}
+  },
+  "cal-28": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-29": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-30": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-31": {
+   "abstained": true,
+   "relevant": false,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-32": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-33": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-34": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-35": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-36": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-37": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-38": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-39": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-40": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-41": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true,
+    "S2": false
+   }
+  },
+  "cal-42": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-43": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-44": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-45": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-46": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-47": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-48": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-49": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-50": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-51": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-52": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-53": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-54": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-55": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-56": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-57": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-58": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-59": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true,
+    "S2": false
+   }
+  },
+  "cal-60": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-61": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-62": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-63": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-64": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-65": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-66": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-67": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-68": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-69": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true,
+    "S2": true
+   }
+  },
+  "cal-70": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-71": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-72": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-73": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-74": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-75": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-76": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-77": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-78": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-79": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-80": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-81": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true,
+    "S2": false
+   }
+  },
+  "cal-82": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-83": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-84": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-85": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-86": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-87": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-88": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-89": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-90": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-91": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true,
+    "S2": true
+   }
+  },
+  "cal-92": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-93": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-94": {
+   "abstained": false,
+   "relevant": false,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-95": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-96": {
+   "abstained": true,
+   "relevant": false,
+   "faithful": null,
+   "citation_support": {}
+  },
+  "cal-97": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": false,
+   "citation_support": {}
+  },
+  "cal-98": {
+   "abstained": true,
+   "relevant": true,
+   "faithful": null,
+   "citation_support": {
+    "S1": false
+   }
+  },
+  "cal-99": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  },
+  "cal-100": {
+   "abstained": false,
+   "relevant": true,
+   "faithful": true,
+   "citation_support": {
+    "S1": true
+   }
+  }
+ }
+}

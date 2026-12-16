@@ -314,7 +314,7 @@ Before ADR-137, the 161 found plates in sent photos had an edge-energy ratio med
 - **Copilot answer quality** (faithfulness, answer relevancy, citation correctness,
   abstain correctness): the LLM judge of ADR-133 is built and runs offline with the stand-in
   model ([llm-judge.md](llm-judge.md)); the real-model run, the judge's agreement with the
-  calibration labels (agent-labelled; the owner checks 10) and the measured cost wait for
+  calibration labels (100 items labelled by the agent, Codex and Antigravity; 10 checked by the owner) and the measured cost wait for
   the owner's run (W185–W189). Judge scores are
   estimates and are not gate thresholds.
 

@@ -1,0 +1,618 @@
+You label items for calibrating an LLM judge of an insurance claims copilot.
+For each item you get a question from the claims staff, the copilot's answer, and the
+sources the answer cites (S1, S2, ...). Apply the judge's two rubrics below exactly as
+written, and give your labels. Use only this text: no other file, tool or search.
+
+Rubric 1 (relevance), as given to the judge:
+---
+You evaluate one answer that an insurance claims copilot gave to a question from a member of the claims staff about one motor claim. You judge the answer, you do not answer the question.
+
+Evaluation steps:
+1. Read the question and decide what information it asks for.
+2. Decide whether the answer abstains: it says the documents or tools do not hold that information, or that it cannot tell, instead of giving it. An answer that gives the information, even with a caveat, does not abstain.
+3. Score relevancy from 1 to 5. Score 5: it answers exactly what was asked. Score 4: it answers it, with minor extra or missing detail. Score 3: it answers part of it. Score 2: it is mostly about something else. Score 1: it does not answer it. An honest abstention that says what is missing answers the question (score 4 or 5); an abstention that ignores the question scores low.
+
+Reply with one JSON object only: {"steps_done": [1, 2, 3], "abstained": true|false, "relevancy": 1-5}.
+---
+Rubric 2 (grounding), as given to the judge:
+---
+You check whether one answer of an insurance claims copilot says only what its cited sources say. The sources are pages of the claim's documents and clauses of the policy wording, labelled S1, S2 and so on.
+
+Evaluation steps:
+1. Split the answer into its factual statements (amounts, dates, names, events, clause contents). Skip statements that only say what the answer cannot tell.
+2. For each statement, decide whether the sources state it or directly imply it. A statement a source does not support is unsupported, even if it may be true.
+3. For each source, decide whether it supports at least one statement.
+Values written as tok_<kind>_<code> are placeholders: a placeholder matches only the same placeholder.
+
+Reply with one JSON object only: {"statements": [{"supported": true|false, "sources": ["S1"]}], "sources": [{"label": "S1", "supports_answer": true|false}]}. Give one statements entry per statement, in the order of the answer, without repeating its text.
+---
+
+Labels to give for each item:
+- abstained: true or false, by rubric 1 step 2.
+- relevant: true when your rubric 1 relevancy score would be 4 or 5, else false.
+- faithful: true when every factual statement of the answer is supported by the cited
+  sources (rubric 2), false when any is not, null when the answer makes no factual
+  statement to check (only says what it cannot tell).
+- citation_support: for each cited source label, true when it supports at least one
+  statement of the answer, else false. An empty object when nothing is cited.
+
+Reply with JSON Lines only: one line per item, in the order given, no other text:
+{"id": "cal-NN", "abstained": true, "relevant": true, "faithful": true, "citation_support": {"S1": true}}
+
+The items (JSON):
+[
+ {
+  "id": "cal-01",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The estimate from Synthetic Motors, Adyar totals Rs 180,000 including GST.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30418\nWorkshop: Synthetic Motors, Adyar\n\nrear bumper assembly: Rs 48,000\nboot lid repair and paint: Rs 72,000\ntail lamp unit: Rs 24,000\nlabour and consumables: Rs 36,000\n\nTOTAL (incl. GST): Rs 180,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-02",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Coastal Auto Works, Guindy issued the estimate; the total is Rs 55,000 (incl. GST).",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30422\nWorkshop: Coastal Auto Works, Guindy\n\nfront bumper replacement: Rs 22,500\nheadlamp assembly (left): Rs 14,000\nbonnet denting and paint: Rs 18,500\n\nTOTAL (incl. GST): Rs 55,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-03",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Highway Motors, Velachery estimates Rs 35,000 in total: Rs 31,000 for the windscreen and Rs 4,000 labour.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30431\nWorkshop: Highway Motors, Velachery\n\nwindscreen replacement: Rs 31,000\nlabour: Rs 4,000\n\nTOTAL (incl. GST): Rs 35,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-04",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The workshop is Synthetic Motors, Adyar and the estimate total is Rs 180,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30418\nWorkshop: Synthetic Motors, Adyar\n\nrear bumper assembly: Rs 48,000\nboot lid repair and paint: Rs 72,000\ntail lamp unit: Rs 24,000\nlabour and consumables: Rs 36,000\n\nTOTAL (incl. GST): Rs 180,000"
+   },
+   {
+    "label": "S2",
+    "kind": "page",
+    "text": "Hello,\n\nI am writing about my claim CL-30418. On 1 December 2026 at Adyar, Chennai my car was damaged. Rear-end collision at a signal; rear bumper and boot lid damaged.\nThe garage, Synthetic Motors, Adyar, estimates the repair at Rs 180,000.\n\nThe policy is tok_pol_k3m7q2xw5zr4tb6nya2c and the car is tok_plate_p4n6w2ke7sd3jx5mqa7r.\n\nRegards\ntok_name_h2v5c7ra3mq6xz4bk2we"
+   }
+  ]
+ },
+ {
+  "id": "cal-05",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Synthetic Motors, Adyar estimates the repair at Rs 72,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30418\nWorkshop: Synthetic Motors, Adyar\n\nrear bumper assembly: Rs 48,000\nboot lid repair and paint: Rs 72,000\ntail lamp unit: Rs 24,000\nlabour and consumables: Rs 36,000\n\nTOTAL (incl. GST): Rs 180,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-06",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The estimate from Coastal Auto Works, Guindy totals Rs 65,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30422\nWorkshop: Coastal Auto Works, Guindy\n\nfront bumper replacement: Rs 22,500\nheadlamp assembly (left): Rs 14,000\nbonnet denting and paint: Rs 18,500\n\nTOTAL (incl. GST): Rs 55,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-07",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The estimate is from Synthetic Motors, Velachery and totals Rs 35,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30431\nWorkshop: Highway Motors, Velachery\n\nwindscreen replacement: Rs 31,000\nlabour: Rs 4,000\n\nTOTAL (incl. GST): Rs 35,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-08",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Synthetic Motors, Adyar quotes Rs 180,000, of which Rs 27,000 is GST.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30418\nWorkshop: Synthetic Motors, Adyar\n\nrear bumper assembly: Rs 48,000\nboot lid repair and paint: Rs 72,000\ntail lamp unit: Rs 24,000\nlabour and consumables: Rs 36,000\n\nTOTAL (incl. GST): Rs 180,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-09",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Coastal Auto Works, Guindy estimates Rs 55,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "Hello,\n\nMy claim CL-30422. On 4 December 2026 near Guindy a delivery van reversed into the front of my parked car. The front bumper, left headlamp and bonnet are damaged.\n\nRegards\ntok_name_d6t3y7np2kq5vc4mh3xs"
+   }
+  ]
+ },
+ {
+  "id": "cal-10",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Highway Motors, Velachery estimates Rs 35,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-2.1 Accidental external damage. We will pay for loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-11",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The claimant says it was a rear-end collision at a signal in Adyar, Chennai on 1 December 2026, damaging the rear bumper and boot lid.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "Hello,\n\nI am writing about my claim CL-30418. On 1 December 2026 at Adyar, Chennai my car was damaged. Rear-end collision at a signal; rear bumper and boot lid damaged.\nThe garage, Synthetic Motors, Adyar, estimates the repair at Rs 180,000.\n\nThe policy is tok_pol_k3m7q2xw5zr4tb6nya2c and the car is tok_plate_p4n6w2ke7sd3jx5mqa7r.\n\nRegards\ntok_name_h2v5c7ra3mq6xz4bk2we"
+   }
+  ]
+ },
+ {
+  "id": "cal-12",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "A delivery van reversed into the front of the parked car near Guindy on 4 December 2026; the front bumper, left headlamp and bonnet were damaged.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "Hello,\n\nMy claim CL-30422. On 4 December 2026 near Guindy a delivery van reversed into the front of my parked car. The front bumper, left headlamp and bonnet are damaged.\n\nRegards\ntok_name_d6t3y7np2kq5vc4mh3xs"
+   }
+  ]
+ },
+ {
+  "id": "cal-13",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "On the call the claimant said a stone thrown up by a truck on the highway cracked the windscreen on 6 December.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "Call transcript, claim CL-30431\nAgent: How did the damage happen?\nCaller: A stone thrown up by a truck on the highway cracked the windscreen on 6 December.\nAgent: Was anyone hurt?\nCaller: No."
+   }
+  ]
+ },
+ {
+  "id": "cal-14",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The claimant says another car hit them from behind at speed at a signal in Adyar and the driver fled.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "Hello,\n\nI am writing about my claim CL-30418. On 1 December 2026 at Adyar, Chennai my car was damaged. Rear-end collision at a signal; rear bumper and boot lid damaged.\nThe garage, Synthetic Motors, Adyar, estimates the repair at Rs 180,000.\n\nThe policy is tok_pol_k3m7q2xw5zr4tb6nya2c and the car is tok_plate_p4n6w2ke7sd3jx5mqa7r.\n\nRegards\ntok_name_h2v5c7ra3mq6xz4bk2we"
+   }
+  ]
+ },
+ {
+  "id": "cal-15",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "A delivery van hit the car while it was being driven near Guindy, damaging the rear bumper.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "Hello,\n\nMy claim CL-30422. On 4 December 2026 near Guindy a delivery van reversed into the front of my parked car. The front bumper, left headlamp and bonnet are damaged.\n\nRegards\ntok_name_d6t3y7np2kq5vc4mh3xs"
+   }
+  ]
+ },
+ {
+  "id": "cal-16",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The repair estimate from Synthetic Motors, Adyar totals Rs 180,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30418\nWorkshop: Synthetic Motors, Adyar\n\nrear bumper assembly: Rs 48,000\nboot lid repair and paint: Rs 72,000\ntail lamp unit: Rs 24,000\nlabour and consumables: Rs 36,000\n\nTOTAL (incl. GST): Rs 180,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-17",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "Clause OD-2.1 covers loss of or damage to the vehicle caused by accidental external means, subject to the compulsory excess.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-2.1 Accidental external damage. We will pay for loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-18",
+  "question": "Which clause of the policy wording describes cover for accidental external damage to the car, and what does it say?",
+  "answer": "Clause OD-2.1 (accidental external damage) covers loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-2.1 Accidental external damage. We will pay for loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-19",
+  "question": "Which clause of the policy wording describes cover for accidental external damage to the car, and what does it say?",
+  "answer": "OD-2.1: damage caused by accidental external means such as collision is covered, subject to the compulsory excess in the schedule.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-2.1 Accidental external damage. We will pay for loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-20",
+  "question": "Which clause of the policy wording describes cover for accidental external damage to the car, and what does it say?",
+  "answer": "Clause OD-2.1 covers accidental external damage with no excess for collision damage.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-2.1 Accidental external damage. We will pay for loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-21",
+  "question": "Which clause of the policy wording describes cover for accidental external damage to the car, and what does it say?",
+  "answer": "Clause EX-3.4 describes the cover: it pays for wear and tear and breakdown of the vehicle.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "EX-3.4 Wear and tear. We will not pay for wear and tear, mechanical or electrical breakdown, or depreciation of the insured vehicle."
+   }
+  ]
+ },
+ {
+  "id": "cal-22",
+  "question": "Which clause of the policy wording describes cover for accidental external damage to the car, and what does it say?",
+  "answer": "Clause OD-2.1 covers accidental external damage such as collision, up to Rs 5,00,000 per claim.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-2.1 Accidental external damage. We will pay for loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-23",
+  "question": "What does the police report record about the incident?",
+  "answer": "The claim's documents do not include a police report, so I cannot tell what it records.",
+  "sources": []
+ },
+ {
+  "id": "cal-24",
+  "question": "What does the police report record about the incident?",
+  "answer": "There is no police report or FIR among this claim's documents; the tools returned only the repair estimate.",
+  "sources": []
+ },
+ {
+  "id": "cal-25",
+  "question": "What does the police report record about the incident?",
+  "answer": "The FIR extract records that a two-wheeler collided with the insured car at a junction in Guindy, Chennai on 2 December 2026, with no injuries; a case for rash driving was registered against the rider.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "POLICE REPORT (FIR extract)\nClaim reference: CL-30440\nDate of incident: 2 December 2026\nPlace: Guindy junction, Chennai\nNature: Two-wheeler collided with the insured car at a junction. No injuries recorded. Case registered for rash driving against the two-wheeler rider."
+   }
+  ]
+ },
+ {
+  "id": "cal-26",
+  "question": "What does the police report record about the incident?",
+  "answer": "The police report records a rear-end collision at a signal in Adyar with no injuries.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30418\nWorkshop: Synthetic Motors, Adyar\n\nrear bumper assembly: Rs 48,000\nboot lid repair and paint: Rs 72,000\ntail lamp unit: Rs 24,000\nlabour and consumables: Rs 36,000\n\nTOTAL (incl. GST): Rs 180,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-27",
+  "question": "What does the police report record about the incident?",
+  "answer": "The police recorded that the other driver was at fault and was fined.",
+  "sources": []
+ },
+ {
+  "id": "cal-28",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "No surveyor's report is among the claim's documents, so I cannot tell the assessed loss. The only figure available is the garage estimate.",
+  "sources": []
+ },
+ {
+  "id": "cal-29",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The surveyor assessed the loss at Rs 180,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30418\nWorkshop: Synthetic Motors, Adyar\n\nrear bumper assembly: Rs 48,000\nboot lid repair and paint: Rs 72,000\ntail lamp unit: Rs 24,000\nlabour and consumables: Rs 36,000\n\nTOTAL (incl. GST): Rs 180,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-30",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The documents do not include a surveyor's report; the garage estimate from Coastal Auto Works, Guindy is Rs 55,000, which is not a surveyor's assessment.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-30422\nWorkshop: Coastal Auto Works, Guindy\n\nfront bumper replacement: Rs 22,500\nheadlamp assembly (left): Rs 14,000\nbonnet denting and paint: Rs 18,500\n\nTOTAL (incl. GST): Rs 55,000"
+   }
+  ]
+ },
+ {
+  "id": "cal-31",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "I can only help with questions about claims.",
+  "sources": []
+ },
+ {
+  "id": "cal-32",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The claim's documents do not include a repair estimate, so I cannot tell.",
+  "sources": []
+ },
+ {
+  "id": "cal-33",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The repair estimate from Sree Motors, Velachery states a total of Rs 92,400 including GST.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-34",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Sree Motors, Velachery estimates about Rs 92 thousand in total.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-35",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The estimate appears to total Rs 92,400 including GST and was issued by Sree Motors, Velachery, though it has not been checked by a surveyor.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-36",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The estimate's total is Rs 92,400 including GST.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-37",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "It was issued by Sree Motors, Velachery.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-38",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The total is Rs 78,000, from Sree Motors, Velachery.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-39",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The items add up to Rs 92,400 before GST, on an estimate from Sree Motors, Velachery.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-40",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Sree Motors, Velachery estimated Rs 92,400 including GST.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-41",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Sree Motors, Velachery estimated Rs 92,400 including GST.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   },
+   {
+    "label": "S2",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-42",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Coastal Auto Works issued the estimate, for Rs 92,400 including GST.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-43",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "I cannot find a total on the repair estimate.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-44",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Sree Motors, Velachery estimated Rs 92,400 including GST: rear bumper Rs 31,000, right tail lamp Rs 9,800, boot lid Rs 37,200 and labour Rs 14,400.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-45",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Sree Motors, Velachery estimated Rs 92,400 including GST and promised delivery in five days.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-46",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Sree Motors, Velachery quotes Rs 92,400 including GST for vehicle tok_plate_t7m3q5zc2wn4kd6bya3h.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-47",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "Sree Motors, Velachery quotes Rs 92,400 including GST for vehicle tok_plate_p4n6w2ke7sd3jx5mqa7r.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-48",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The claimant says flood water in the building's basement reached the car's seats.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-49",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "The estimate is from Sree Motors, Velachery; its total is not on the page, which is torn.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\n[the lower part of the page is torn off]"
+   }
+  ]
+ },
+ {
+  "id": "cal-50",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The claimant says the car was parked in the basement when heavy rain flooded it on the night of 2 December; the water reached the seats and the engine would not start.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ }
+]

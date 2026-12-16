@@ -22,8 +22,8 @@ sources:
   - "Liu et al., G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment, EMNLP 2023, https://arxiv.org/abs/2303.16634 (rubric steps, then a score; checked 2026-12-16)"
   - "Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena, NeurIPS 2023, https://arxiv.org/abs/2306.05685 (position, verbosity and self-preference bias of model judges; checked 2026-12-16)"
   - docs/business-case.md section 4.1 (gpt-6-luna USD 0.10 / 0.50 and gpt-6.1-terra USD 1.00 / 5.00 per 1M input / output tokens, ₹92.7024 per USD)
-revisit_when: The production phase chooses result management (run history, dataset versions, dashboards, regression alerts), for which the JSON results are kept loadable; always-on sampling of production answers is built; the judge's agreement with the hand labels is below 0.8 on any metric; the copilot gets a question set of its own in eval/ (a spec change); an evaluation library passes red line 1 with telemetry off by default and no change to the lock; the judge model changes
-approved_in: "Owner in chat in the eval-tool session on 2026-12-16: choosing 「内製ジャッジ (推奨)」 on ADR-133 and writing 「以下の方針で / 評価方式：内製 / ジャッジのモデル：評価用は terra、常時利用は Luna」"
+revisit_when: The production phase chooses result management (run history, dataset versions, dashboards, regression alerts), for which the JSON results are kept loadable; always-on sampling of production answers is built; the judge's agreement with the calibration labels is below 0.8 on any metric; the copilot gets a question set of its own in eval/ (a spec change); an evaluation library passes red line 1 with telemetry off by default and no change to the lock; the judge model changes
+approved_in: "Owner in chat in the eval-tool session on 2026-12-16: choosing 「内製ジャッジ (推奨)」 on ADR-133 and writing 「以下の方針で / 評価方式：内製 / ジャッジのモデル：評価用は terra、常時利用は Luna」; wording of the calibration labels (agent-labelled, 10 checked by the owner) and of the spending stop (not a hard cap) approved by the owner in the same session on 2026-12-16 with 「文言修正を承認」; calibration grown to 100 items labelled by Codex and Antigravity, decided by the owner in the same session on 2026-12-16: 「100件をCodexやAntigravityに評価を実施させてデータ量を増やす方針をとってください。オーナーの回答として一致しているか確認をとります」"
 ---
 
 ## Context
@@ -77,8 +77,10 @@ Metrics, per copilot answer to a question about one claim:
   the claim's documents hold no evidence (the judge classifies abstained or not; the label
   decides correct).
 
-The judge is calibrated on a small hand-labelled set (`scripts/llm_judge/calibration.json`)
-and its agreement (accuracy and Cohen's kappa per metric) is reported next to every score.
+The judge is calibrated on a set of 100 synthetic items (`scripts/llm_judge/calibration.json`)
+labelled from the rubric by the agent and, blind, by Codex and Antigravity (owner,
+2026-12-16); the owner checks 10 items and decides where Codex and Antigravity differ. Its
+agreement (accuracy and Cohen's kappa per metric) is reported next to every score.
 Judge scores are estimates, not ground truth, and are not gate thresholds: eval/ and
 thresholds.yaml are not changed.
 
@@ -101,11 +103,17 @@ thresholds.yaml are not changed.
   phase; the judge writes one JSON file per run in a flat per-answer form that Phoenix or
   MLflow can load later, so this decision does not narrow that choice.
 - The judge is not on the answer path: tests run it with a stand-in model on every CI run
-  (no cost, plumbing only); a real run is one owner command over the eval set with a hard
-  ₹ cap.
-- The calibration set is small and labelled by the agent from the rubric, not yet by a
-  person (W186, W187); agreement on it says the rubric is applied consistently, not that
-  the judge matches an adjuster.
-- A real run costs money on the owner's key: one command with a hard ₹ cap (W188).
+  (no cost, plumbing only); a real run is one owner command over the eval set with a
+  spending stop on measured tokens (not a hard cap: no output limit is sent to the API).
+- Calibration labels, by who (owner, 2026-12-16). The set grows to 100 items; Codex
+  (`gpt-6.3-astra`, high) and Antigravity (`gemini-4-neon-high`) label every item from the
+  judge's own rubric without seeing other labels, and their agreed label is adopted; the
+  owner's check of 10 items and the owner's decision where they differ come first
+  (`scripts/llm_judge/labellers.py`). This sends the synthetic items to OpenAI and Google
+  through the two CLIs, not through the gateway: they hold placeholder tokens only, and the
+  prompt is refused if it holds a canary or a value the gateway would hold. Agreement among
+  models says the rubric is read the same way, not that the judge matches an adjuster
+  (W186, W187); Codex is from the judge's provider (W185).
+- A real run costs money on the owner's key: one command with a spending stop on measured tokens; the last call can pass it (W188).
 - No dashboard or experiment tracking comes with it; results are a JSON file and a
   markdown table in evidence/.
