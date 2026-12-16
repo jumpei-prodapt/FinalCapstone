@@ -153,6 +153,17 @@ def load_reference(client: Client) -> None:
         },
     )
     canaries = load_canaries()
+    # The policyholder's registered phone and account (ADR-154). Every v1 demo claim is
+    # filed on the first policy by its holder, CL-30418's claimant: the schedule carries
+    # that claimant's phone and intake account, so the identity check passes for them.
+    # Policies 2.. have no holder contact here, so their claims are never fast-tracked.
+    holder = _fixture("CL-30418", "form.json")
+    holders = {
+        holder["policy_number"]: {
+            "holder_phone": holder["claimant"]["phone"],
+            "holder_account": holder["payee"]["account_number"],
+        }
+    }
     for contract in json.loads((FIXTURES / "contracts.json").read_text("utf-8")):
         # Policies 2.. use {{policy.number#N}} (ADR-113): loaded once that canary exists.
         number = fill(contract["policy_number"], canaries)
@@ -171,6 +182,7 @@ def load_reference(client: Client) -> None:
                 "add_ons": list(contract["add_ons"]),
                 "idv": contract["idv"],
                 "vehicle_first_registered": contract.get("vehicle_first_registered"),
+                **holders.get(number, {}),
             },
         )
     client.call(
