@@ -213,5 +213,5 @@ The table below is generated (`make adr-index`).
 | [ADR-150](ADR-150-structured-output-checks-rt4-rt6-rt9.md) | Fixed checks behind the model's structured outputs, built as five parts decided one by one at Thursday 12:00 IST, action-named facts dropped, licence and period met only on their own documents, a differing incident date sent to review, a run with no damage held, peril conditions met only on photos or estimates; two red-team judge changes put to the owner one by one | high | human | accepted |
 | [ADR-151](ADR-151-htmx-web-ui-beside-streamlit.md) | A FastAPI + Jinja + HTMX web UI in web/ calls the same API over HTTP; Streamlit stays as the demo fallback | high | human | accepted |
 | [ADR-152](ADR-152-ai-ops-read-only-role.md) | A read-only ai_ops role reads the AI monitoring report only, without payout, payee, unmask, data-load or security-event rights | high | human | accepted |
-| [ADR-156](ADR-156-names-by-context-and-damaged-identifiers-after-cues.md) | Read names in any case by context, and damaged identifiers after their class word, at intake | high | ai (not yet reviewed) | proposed |
+| [ADR-156](ADR-156-names-by-context-and-damaged-identifiers-after-cues.md) | Read names in any case by context, and damaged identifiers after their class word, at intake | high | human | accepted |
 <!-- adr-index:end -->

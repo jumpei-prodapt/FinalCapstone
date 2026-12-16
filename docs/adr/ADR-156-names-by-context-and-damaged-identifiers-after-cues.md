@@ -3,9 +3,10 @@ id: ADR-156
 title: Read names in any case by context, and damaged identifiers after their class word, at intake
 importance: high
 criteria: [red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
+approved_in: 'Owner in chat in the pii-names-misreads session on 2026-12-17, asked "ADR-156（文脈で名前を読み、類の語の後の壊れた識別子をマスクする）を承認しますか？" after the Fable re-run on 264a005 relayed by the PM (harmless sentences masked 15 of 58 before the fix, 2 after), answered "承認する"; the real-model extraction and coverage quality stays unmeasured'
 sources:
   - "command: uv run python -m scripts.datagen.nearreal.measure_recall --out <file> (300 values a class, seed 20261217; before and after in evidence/pii-recall.md section 7)"
   - "command: uv run python -m scripts.datagen.nearreal.measure_names --out <file> (names and identifiers, the official and a held-out sentence set, gateway pass count, over-masking)"
@@ -105,7 +106,10 @@ real model is not measured**; whether to measure it in the sandbox is the owner'
 
 ## Decision
 
-Pending the owner's approval in the pii-names-misreads session.
+Accepted by the owner on 2026-12-17 in the pii-names-misreads session, as recommended above:
+names in any case by context, and damaged identifiers after their class word, read at intake.
+The two harmless words still masked after a cue ("bosch", "sai") stay open in W283, and the
+real model's extraction and coverage quality under the wider masking is not measured.
 
 ## Consequences
 

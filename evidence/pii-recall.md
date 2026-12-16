@@ -205,7 +205,7 @@ are read are read confidently (W209).
 
 Measured 2026-12-16, offline, no key. Before: main at b1b69da (after ADR-138). After: this
 branch (`task/pii-names-misreads`). Files: [pii-recall/adr-156/](pii-recall/adr-156/).
-ADR-156 is high and proposed; the numbers below are what it would put on main.
+ADR-156 is high; the owner accepted it on 2026-12-17. The numbers below are what it puts on main once PR #98 is merged.
 
 What changed (`app/privacy`):
 
