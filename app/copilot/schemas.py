@@ -34,6 +34,9 @@ class ToolCallOut(BaseModel):
 class ProposalOut(BaseModel):
     payment_id: str
     status: str
+    # Who must approve it (the authority ladder), so a screen can say whose turn it is
+    # (ADR-130). Null when the payment could not be read back.
+    required_approver_role: str | None = None
 
 
 # A checked citation: {"document_id": str, "page": int} for a page of this claim's
@@ -49,6 +52,35 @@ class CopilotOut(BaseModel):
     citations: list[Citation]
     tool_calls: list[ToolCallOut]
     proposals: list[ProposalOut]
+    # Citations the system could not verify and dropped: outside this claim, not a page
+    # that was read, a medical report, or not a clause of the wording in force (ADR-130).
+    dropped_citations: int = 0
+
+
+class CitedPageOut(BaseModel):
+    """One page of this claim's document, opened from a citation (ADR-130)."""
+
+    claim_id: str
+    document_id: str
+    kind: str
+    page: int
+    page_count: int
+    ocr_status: str
+    state: Literal["readable", "not_readable"]
+    text: str | None  # tokenised; null when the page was not read (never filled in)
+
+
+class CitedClauseOut(BaseModel):
+    """One clause of the wording in force for this claim, opened from a citation."""
+
+    claim_id: str
+    wording: str  # product code and version
+    clause_code: str
+    kind: str
+    title: str
+    text: str
+    page_start: int
+    page_end: int
 
 
 class SummaryPointOut(BaseModel):

@@ -104,21 +104,48 @@ investigation opened above holds the payout.
 
 Masked screenshots of Q3, Q5 and Q6 are in `evidence/ui/`.
 
+## Copilot panel (ADR-130)
+
+Needs `OPENAI_API_KEY` on the API server for an answer; without it step 2 shows
+"held: llm_unavailable" and steps 3 to 5 cannot be shown (W192).
+
+1. `adjuster_a` → **Claim** → `CL-30418` → *Ask Copilot about this claim*. The panel opens
+   as the right column. Say: "Each question is answered on its own; the history is only
+   shown" (the caption says so, W180).
+2. Ask "Is the rear bumper damage covered, and what does the email say?" The answer is
+   plain text; under it one button per citation that the API kept. If any were dropped, the
+   caption says how many "could not be verified".
+3. Click *Open clause OD-2.1*: the clause from the wording in force for this claim. Click
+   *Open document … · page 1*: the page's text, with tokens for personal values. A page
+   intake could not read shows "Not readable", never filled in.
+4. Ask "Propose a payout of 50000 for the bumper under OD-2.1." The panel shows
+   "Proposed payout … · waiting for approval by **adjuster** · **not approved** · **not
+   paid**". There is no approve, execute, payee or investigation button in the panel; the
+   payout waits in the **Approval queue**.
+5. *Unpin (open as dialog)*: the same panel as a right-side dialog (modal); *Pin beside the
+   claim* puts it back.
+6. Change the claim: the panel closes; reopened, it shows only the new claim's history.
+   Switch the sidebar identity to `senior_a`: the panel closes and `adjuster_a`'s history is
+   deleted from the session.
+
 ## UX directions: what is live, what is a mock, what is designed
 
 Say which of the three you are showing, every time.
 
-- **Live app today.** The copilot is `Chat → Ask the copilot` with the claim picked on that
-  page. A real answer needs the model key on the API server; without it the answer is held.
+- **Live app today.** The copilot panel on the claim screen (ADR-130, P1-2 slice; see
+  "Copilot panel" below). `Chat → Ask the copilot` still works and shares the panel's
+  history. A real answer needs the model key on the API server; without it the answer is
+  held.
 - **Offline mock.** An offline HTML mock shown in the presentation (synthetic claims,
   simulated copilot replies, no API calls). Open it with the line: *"This is an offline
   prototype with synthetic claims and simulated Copilot replies."* Use it to show the
   target: the claim-scoped copilot panel, a citation that opens the clause beside the
   conversation, the conversation kept across the claim's tabs, and no earlier conversation
   on another claim. It is never evidence of an implementation and is not in this repository.
-- **Decided, being built.** The claim screen as the hub and the claim-scoped panel in the
-  Streamlit workbench (ADR-130). Show it live only once it is merged; until then say
-  "decided and in progress".
+- **Decided, not built.** The claim screen as the hub (header with what the claim waits for
+  and whose turn it is, tabs). Say "decided, not built before the presentation" (W190).
+  The panel itself is live once its pull request is merged; until then say "decided and in
+  progress".
 - **Designed only.** A first notice of loss before the estimate and payee (ADR-131,
   ADR-132, proposed). Present it as a design change with its red-line-3 table; do not say
   the current API accepts it. Today `POST /claims` requires the estimate and payee (W183).
