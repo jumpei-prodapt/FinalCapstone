@@ -8,7 +8,7 @@ a purpose code. The damage run calls the model and is held without OPENAI_API_KE
 from __future__ import annotations
 
 import streamlit as st
-from workbench import client, messages, widgets
+from workbench import client, damage_estimate, messages, widgets
 from workbench.money import rupees
 
 PURPOSES = ["fraud_investigation", "payment_dispute", "regulatory_request"]
@@ -67,6 +67,8 @@ if damage:
     )
 else:
     st.caption("Not assessed in this session yet (the damage run needs the model).")
+
+damage_estimate.show(damage)  # ADR-146: the damage compared with the estimate lines
 
 st.subheader("Garage estimate lines (from the reserve basis)")
 rec = client.get(f"/claims/{claim_id}/recommendation")
