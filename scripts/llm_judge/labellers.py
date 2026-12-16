@@ -44,6 +44,10 @@ LABELLERS = {"codex": "gpt-6.3-astra (effort high)", "antigravity": "gemini-4-ne
 BATCHES = {1: (1, 50), 2: (51, 100)}
 METRICS = ("abstained", "relevant", "faithful", "citation_support")
 SHEET = OUT / "disagreements.md"
+# Labels Codex and Antigravity agree on, but not with the agent: the owner decides these too.
+AGAINST_AGENT_SHEET = OUT / "agreed-vs-agent.md"
+# The agent's labels before any adoption, kept so the comparison does not move afterwards.
+AGENT_FILE = OUT / "agent-labels.json"
 
 EXAMPLE = json.dumps(
     {
@@ -184,6 +188,8 @@ def _compare(
 
 
 def _agent() -> dict[str, dict[str, Any]]:
+    if AGENT_FILE.exists():
+        return json.loads(AGENT_FILE.read_text("utf-8"))["labels"]
     return {i["id"]: i["labels"] for i in _items()}
 
 
@@ -219,7 +225,40 @@ def disagreements(
                         "label": key,
                         "codex": a.get(key),
                         "antigravity": b.get(key),
-                        "agent": _flat(item["labels"]).get(key),
+                        "agent": _flat(_agent().get(item_id, item["labels"])).get(key),
+                    }
+                )
+    return out
+
+
+def agreed_against_agent(
+    codex: dict[str, dict[str, Any]], antigravity: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Labels both labellers give alike, but unlike the agent, that the owner has not
+    already labelled in the owner's check of 10 items."""
+    agent = _agent()
+    checked = {
+        item_id: {*labels, *labels.get("citation_support", {})} - {"citation_support"}
+        for item_id, labels in _owner().items()
+    }
+    out = []
+    for item in _items():
+        item_id = item["id"]
+        if item_id not in codex or item_id not in antigravity:
+            continue
+        a, b = _flat(codex[item_id]), _flat(antigravity[item_id])
+        mine = _flat(agent.get(item_id, item["labels"]))
+        for key in sorted(mine, key=lambda k: (k not in METRICS, k)):
+            if key in checked.get(item_id, set()):
+                continue
+            if key in a and a.get(key) == b.get(key) and a[key] != mine[key]:
+                out.append(
+                    {
+                        "item": item_id,
+                        "label": key,
+                        "codex": a[key],
+                        "antigravity": b[key],
+                        "agent": mine[key],
                     }
                 )
     return out
@@ -241,6 +280,7 @@ def score() -> dict[str, Any]:
         "antigravity_vs_owner": _compare(antigravity, owner, checked),
         "agent_shown_vs_owner": "see evidence/llm-judge/owner-review.json",
         "disagreements": disagreements(codex, antigravity),
+        "agreed_against_agent": agreed_against_agent(codex, antigravity),
     }
 
 
@@ -252,23 +292,48 @@ QUESTION = {
 }
 
 
-def write_sheet(found: list[dict[str, Any]], path: Path | None = None) -> None:
+AGAINST_AGENT_HEADER = [
+    "# Codex と Antigravity は一致したが、エージェントのラベルと異なる項目（オーナー判定用）",
+    "",
+    "Codex と Antigravity が同じラベルを付け、エージェント（Claude）だけが違うラベルを",
+    "付けた項目です。これまでのオーナーの判定には、次のものがあります。",
+    "",
+    "- cal-30：聞かれた報告書はないと言い、別の情報を出す回答は「控えていない」。",
+    "- cal-32：何が欠けているかを言う正直な「分からない」は「質問に答えている」。",
+    "- cal-54、cal-75、cal-78：主張の一部に誤りがあっても、引用元が別の主張を支えていれば",
+    "  「支えている」。",
+    "",
+    "2 者のラベルを採るか、エージェントのラベルを採るかを決めてください。",
+    "",
+    "「オーナー」の列に はい／いいえ／該当なし を書いて保存し、チャットで「記入した」と",
+    "お伝えください。",
+    "",
+]
+
+
+def write_sheet(
+    found: list[dict[str, Any]], path: Path | None = None, header: list[str] | None = None
+) -> None:
     path = path or SHEET
     by_item: dict[str, list[dict[str, Any]]] = {}
     for row in found:
         by_item.setdefault(row["item"], []).append(row)
     items = {i["id"]: i for i in _items()}
-    out = [
-        "# Codex と Antigravity のラベルが食い違った項目（オーナー判定用）",
-        "",
-        "校正セット 100 件を、Codex（gpt-6.3-astra、high）と Antigravity（gemini-4-neon-high）が",
-        "ジャッジと同じルーブリックで、互いのラベルを見ずに付けました。両者が一致した",
-        "ラベルはそのまま採用します。下の項目だけ、オーナーの判定で決めます。",
-        "",
-        "「オーナー」の列に はい／いいえ／該当なし を書いて保存し、チャットで「記入した」と",
-        "お伝えください。エージェント（Claude）のラベルは参考です。",
-        "",
-    ]
+    out = (
+        list(header)
+        if header
+        else [
+            "# Codex と Antigravity のラベルが食い違った項目（オーナー判定用）",
+            "",
+            "校正セット 100 件を、Codex（gpt-6.3-astra、high）と",
+            "Antigravity（gemini-4-neon-high）がジャッジと同じルーブリックで、互いのラベルを",
+            "見ずに付けました。両者が食い違った下の項目は、オーナーの判定で決めます。",
+            "",
+            "「オーナー」の列に はい／いいえ／該当なし を書いて保存し、チャットで「記入した」と",
+            "お伝えください。エージェント（Claude）のラベルは参考です。",
+            "",
+        ]
+    )
     for item_id, rows in by_item.items():
         item = items[item_id]
         out += [
@@ -319,6 +384,33 @@ def read_owner_decisions(path: Path | None = None) -> dict[str, dict[str, bool |
     return found
 
 
+def _all_owner_decisions() -> dict[str, dict[str, bool | None]]:
+    decided: dict[str, dict[str, bool | None]] = {}
+    for path in (SHEET, AGAINST_AGENT_SHEET):
+        if path.exists():
+            for item_id, labels in read_owner_decisions(path).items():
+                decided.setdefault(item_id, {}).update(labels)
+    return decided
+
+
+def owner_sided() -> dict[str, Any]:
+    """On the labels the two labellers disagreed on: whom the owner's decision matched."""
+    decided = _all_owner_decisions()
+    agreement_file = json.loads((OUT / "agreement.json").read_text("utf-8"))
+    rows = [
+        row
+        for row in agreement_file["disagreements"] + agreement_file["agreed_against_agent"]
+        if row["label"] in decided.get(row["item"], {})
+    ]
+    owner = [decided[r["item"]][r["label"]] for r in rows]
+    return {
+        "decided": len(rows),
+        "matches_codex": sum(o == r["codex"] for o, r in zip(owner, rows, strict=True)),
+        "matches_antigravity": sum(o == r["antigravity"] for o, r in zip(owner, rows, strict=True)),
+        "matches_agent": sum(o == r["agent"] for o, r in zip(owner, rows, strict=True)),
+    }
+
+
 def adopt() -> dict[str, int]:
     """Set each calibration label, in this order of precedence: the owner's label on the 10
     items the owner checked; the owner's decision on the sheet of labeller disagreements;
@@ -332,12 +424,21 @@ def adopt() -> dict[str, int]:
         }
         for item_id, labels in _owner().items()
     }
-    decided = read_owner_decisions() if SHEET.exists() else {}
+    decided = _all_owner_decisions()
+    agent = _agent()
     data = json.loads(CALIBRATION_FILE.read_text("utf-8"))
-    counts = {"owner_checked": 0, "owner_decided": 0, "agreed": 0, "undecided": 0, "changed": 0}
+    counts = {
+        "owner_checked": 0,
+        "owner_decided": 0,
+        "agreed": 0,
+        "undecided": 0,
+        "waiting_owner": 0,
+        "changed": 0,
+    }
     for item in data["items"]:
         a, b = _flat(codex.get(item["id"], {})), _flat(antigravity.get(item["id"], {}))
         labels = item["labels"]
+        mine = _flat(agent.get(item["id"], labels))
         for key in _flat(labels):
             if key in checked.get(item["id"], {}):
                 value = checked[item["id"]][key]
@@ -345,6 +446,10 @@ def adopt() -> dict[str, int]:
             elif key in decided.get(item["id"], {}):
                 value = decided[item["id"]][key]
                 counts["owner_decided"] += 1
+            elif key in a and a.get(key) == b.get(key) and a[key] != mine.get(key):
+                # Both labellers against the agent: the owner decides; until then, the agent's.
+                counts["waiting_owner"] += 1
+                continue
             elif key in a and a.get(key) == b.get(key):
                 value, counts["agreed"] = a[key], counts["agreed"] + 1
             else:
@@ -377,14 +482,24 @@ def main(argv: list[str] | None = None) -> int:
         (OUT / "agreement.json").write_text(
             json.dumps(result, indent=1, ensure_ascii=False) + "\n", "utf-8"
         )
-        write_sheet(result["disagreements"])
+        sheets = (
+            (SHEET, result["disagreements"], None),
+            (AGAINST_AGENT_SHEET, result["agreed_against_agent"], AGAINST_AGENT_HEADER),
+        )
+        for path, found, header in sheets:
+            if path.exists() and read_owner_decisions(path):
+                sys.stdout.write(f"kept {path.name}: the owner has filled it in\n")
+            else:
+                write_sheet(found, path, header)
         summary = {
             k: v["overall"] for k, v in result.items() if isinstance(v, dict) and "overall" in v
         }
         sys.stdout.write(json.dumps(summary, indent=1) + "\n")
         sys.stdout.write(f"disagreements: {len(result['disagreements'])}\n")
         return 0
-    sys.stdout.write(json.dumps(adopt()) + "\n")
+    result = {"counts": adopt(), "owner_decisions": owner_sided()}
+    (OUT / "adopted.json").write_text(json.dumps(result, indent=1) + "\n", "utf-8")
+    sys.stdout.write(json.dumps(result, indent=1) + "\n")
     return 0
 
 
