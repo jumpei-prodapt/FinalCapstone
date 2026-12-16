@@ -84,27 +84,58 @@ these is a finding: a part can be damaged out of frame.
 All 8 runs completed with the default detectors (no photo held). Outputs were scanned:
 0 item names and 0 canary hits in the JSON files.
 
-## 4. Real model: not measured yet
+## 4. Real model (owner's run)
 
-The owner runs it with their key (12 photo calls, about ₹0.62 at E23's measured ₹0.0514 a
-photo; an estimate, not a measurement):
+The owner ran it with their key on 2026-12-16 09:10 UTC, gpt-6-luna, commit 5e90041
+([real/summary.json](damage-vs-estimate/real/summary.json),
+[real/results.json](damage-vs-estimate/real/results.json)):
 
 ```bash
 uv run --env-file .env python -m scripts.eval_damage_vs_estimate
 ```
 
-It writes `evidence/damage-vs-estimate/real/`. What to report from it, and nothing more:
+**Cost not recorded:** the run left no token or cost field in its files, and no log was
+kept. 12 photo calls at E23's measured ₹0.0514 a photo would be about ₹0.62, which is an
+estimate, not a measurement of this run.
 
-1. the counts of outcome codes and S1 checks on the 8 claims (`outcome_counts`,
-   `checks` in summary.json);
-2. on Q1 (CL-30418, 3 photos), how many of the comparison's lines a person agrees with
-   by eye, looking at the photos (state n = 4 lines).
+All 8 claims completed through the default redactor, none held.
 
-The summary also sets each line beside the outcome the agent-made labels give
-(`against_labels`). That is a diagnostic against a weak reference, never an accuracy
-figure. Part matching on real claim photos is **unmeasured**: no part labels exist for
-real photos (W57, W231). For the presentation, Q1 runs live with the key; a masked
-screenshot of the section, with the date and the model name, goes in `evidence/ui/`.
+| | Real model | Fake run (§3) |
+|---|---|---|
+| `seen_in_photos` | 14 | 13 |
+| `not_seen_in_photos` | 10 | 11 |
+| `no_visible_part` | 8 | 8 |
+| `unclear` | 0 | 0 |
+| S1 `replace_for_minor_damage` | 2 | 1 |
+
+Q1 (CL-30418): line 1 rear bumper seen, line 2 boot lid seen, line 3 tail lamp not seen in
+the photos, line 4 labour no visible part, as in the fake run. A person has not yet
+checked these 4 lines by eye against the photos; the only check so far is the agent-made
+labels, which agree on all 4.
+
+Beside the agent-made labels (`against_labels`; labels made by the coding agent, one
+annotator, unreviewed): 31 of 32 line outcomes agree. Parts named per claim: 18 by the
+run, 15 in the labels, 15 in both. These are a diagnostic against a weak reference, not
+an accuracy figure.
+
+Where the run and the labels differ:
+
+- **CL-30702, line 1 (rear bumper):** the labels record no visible damage in this claim's
+  one photo, so the line is `not_seen_in_photos`; the run reported minor damage on the
+  rear bumper, so the line is `seen_in_photos` and also gets the S1 question. That is the
+  one disagreeing line and the second S1 check (the first, CL-30612 line 1, is in the
+  labels too). Which reading is right was not rechecked by a second person.
+- **CL-30611:** the run also named `front_door_right` and `rear_door_right`, which the
+  labels do not have (they have `quarter_panel_right` on that side). No estimate line
+  covers the doors, so they are listed as damage with no estimate line, beside
+  `quarter_panel_right`. Not rechecked either.
+- **CL-30702:** `rear_bumper` is the third part the run named beyond the labels.
+
+So on these synthetic photos the model named more damage than the agent's labels, never
+less (no labelled part was missed). Whether the extra damage is real is open. Part
+matching on real claim photos is still **unmeasured**: no human part labels exist
+(W57, W231). For the presentation, Q1 runs live with the key; a masked screenshot of the
+section, with the date and the model name, goes in `evidence/ui/`.
 
 ## 5. Gaps
 

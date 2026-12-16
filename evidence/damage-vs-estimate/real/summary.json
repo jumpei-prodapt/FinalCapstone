@@ -1,0 +1,38 @@
+{
+  "mode": "real",
+  "model": "gpt-6-luna",
+  "date": "2026-12-16T09:10:25+00:00",
+  "commit": "5e90041",
+  "claims": 8,
+  "runs": {
+    "completed": 8
+  },
+  "held_reasons": {},
+  "outcome_counts": {
+    "no_visible_part": 8,
+    "not_seen_in_photos": 10,
+    "seen_in_photos": 14
+  },
+  "checks": {
+    "replace_for_minor_damage": 2
+  },
+  "against_labels": {
+    "lines_compared": 32,
+    "line_outcomes_agreeing": 31,
+    "line_agreement": 0.9688,
+    "outcome_label_to_run": {
+      "no_visible_part->no_visible_part": 8,
+      "not_seen_in_photos->not_seen_in_photos": 10,
+      "not_seen_in_photos->seen_in_photos": 1,
+      "seen_in_photos->seen_in_photos": 13
+    },
+    "parts_per_claim": {
+      "labelled": 15,
+      "named_by_run": 18,
+      "both": 15,
+      "precision": 0.8333,
+      "recall": 1.0
+    }
+  },
+  "labels": "agent-made, one annotator, unreviewed (labels.json)"
+}
