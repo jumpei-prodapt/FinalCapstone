@@ -156,11 +156,11 @@
    "masked": 256
   },
   "personal.name|undeclared|ocr_1": {
-   "partly_masked": 83,
+   "partly_masked": 84,
    "passed_gateway": 13,
    "context_chars": 5435,
    "context_masked": 532,
-   "masked": 203,
+   "masked": 202,
    "leaked": 14
   },
   "personal.name|undeclared|ocr_2": {
@@ -467,11 +467,11 @@
    "masked": 246
   },
   "personal.name|undeclared|ocr_1": {
-   "partly_masked": 84,
+   "partly_masked": 85,
    "passed_gateway": 25,
    "context_chars": 5644,
    "context_masked": 168,
-   "masked": 190,
+   "masked": 189,
    "leaked": 26
   },
   "personal.name|undeclared|ocr_2": {
@@ -697,6 +697,12 @@
   },
   "motor_words_capitalised": {
    "texts": 15,
+   "refused": 0,
+   "spans_by_class": {},
+   "texts_with_any_span": 0
+  },
+  "after_a_cue": {
+   "texts": 60,
    "refused": 0,
    "spans_by_class": {},
    "texts_with_any_span": 0

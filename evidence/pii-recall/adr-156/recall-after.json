@@ -220,14 +220,14 @@
    "leaked": 4
   },
   "personal.name|undeclared|ocr_1": {
-   "partly_masked": 97,
+   "partly_masked": 96,
    "masked": 188,
-   "leaked": 15
+   "leaked": 16
   },
   "personal.name|undeclared|ocr_2": {
    "partly_masked": 88,
-   "masked": 177,
-   "leaked": 35
+   "masked": 175,
+   "leaked": 37
   },
   "personal.pan|undeclared|as_written": {
    "masked": 300
@@ -1382,20 +1382,20 @@
   },
   "personal.name|undeclared|ocr_1": {
    "total": 300,
-   "partly_masked": 97,
+   "partly_masked": 96,
    "masked": 188,
-   "leaked": 15,
-   "leak_rate": 0.05,
+   "leaked": 16,
+   "leak_rate": 0.0533,
    "any_left_rate": 0.3733,
    "refused_rate": 0.0
   },
   "personal.name|undeclared|ocr_2": {
    "total": 300,
    "partly_masked": 88,
-   "masked": 177,
-   "leaked": 35,
-   "leak_rate": 0.1167,
-   "any_left_rate": 0.41,
+   "masked": 175,
+   "leaked": 37,
+   "leak_rate": 0.1233,
+   "any_left_rate": 0.4167,
    "refused_rate": 0.0
   },
   "personal.pan|undeclared|as_written": {

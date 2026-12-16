@@ -11,6 +11,7 @@ sources:
   - "command: uv run python -m scripts.datagen.nearreal.measure_names --out <file> (names and identifiers, the official and a held-out sentence set, gateway pass count, over-masking)"
   - "command: uv run python -m harness.eval_gate (offline replay: output identical to main b1b69da)"
   - "command: uv run python -m scripts.eval_near_real --fake (160 near-real claims, stand-in model)"
+  - "Fable decision advisor's review and the PM's acceptance check of PR #98, relayed by the PM on 2026-12-16: advice, not approval (quadratic role-word path, over-masking after cues, how the figures are shown)"
   - docs/adr/ADR-138-ocr-misreads-and-near-values.md (options 1 to 5; "これ以上は広げない")
   - docs/adr/ADR-040-gateway-name-word-list.md
   - docs/adr/ADR-031-free-text-recognition-method.md (cue, shape and word-list rules; no NER)
@@ -59,29 +60,46 @@ red line 1 masks, so it is high.
    training; not possible to evaluate well before the freeze.
 7. **Do nothing**: keep the gateway holding what it can, and present the leak rates.
 
-Every rule that reads names in any case stops at an ordinary word: a new list of 687
-ordinary English and claim words (`wordlists.ORDINARY_WORDS`, written from general
-English and claim vocabulary, sharing no word with the name lists), the function words,
-the common capitalised words, the titles, and lower-case words ending in -ing or -ly.
+Every rule that reads names in any case stops at an ordinary word: a new list of
+ordinary English and claim words, insurers and authorities (`wordlists.ORDINARY_WORDS`,
+sharing no word with the name lists), lower-case Hinglish words
+(`wordlists.HINGLISH_WORDS`), the function words, the common capitalised words, the
+titles, and lower-case words ending in -ing or -ly. Four lower-case words in a row after a
+cue are read as a sentence, not a name.
 
 ## Recommendation
 
 Options 1 to 5, masking; option 6 after the freeze (W206). Measured on 2026-12-16
 (evidence/pii-recall.md section 7):
 
-- undeclared names, on held-out sentences not used to change the rules: 24.7% → 3.3%
-  as written, 44.7% → 8.7% with one misread (on measure_recall's own sentences, which the
-  rules were written against: 27.0% → 0.3% and 41.0% → 5.0%, W284);
-- identifiers with one character dropped, undeclared: PAN 99.0% → 0.0%, IFSC 69.7% →
-  17.7%, plate 43.7% → 19.0%, phone 14.3% → 3.7%;
-- near-real sample (stand-in model): held runs 37 → 23, prompts held only by the
-  tripwire (sent in production) 6 → 4, and the 4 left hold a locality that contains a
-  planted name, not a person's name;
+- undeclared names left in clear (half or more of the letters), on the held-out
+  sentences: 24.7% → 3.3% as written, 44.7% → 8.7% with one misread. Names with some
+  letters left (also partly masked): 46.3% → 20.0% as written (60 of 300, 50 of them
+  partly), 73.3% → 37.0% with one misread. On measure_recall's own sentences: 27.0% →
+  0.3% and 41.0% → 5.3%. **The held-out set is not independent**: same author, same
+  commit as the rules, and its cues are the rules' cues (W284). It is a second
+  development set;
+- identifiers with one character dropped, undeclared, on measure_recall's sentences
+  (which the cue rule was written against): PAN 99.0% → 0.0%, IFSC 69.7% → 17.7%, plate
+  43.7% → 19.0%, phone 14.3% → 3.7%. On the held-out sentences: PAN 99.7% → 0.0%, IFSC
+  70.7% → 3.3%, plate 42.3% → 8.3%, phone 11.0% → 9.0% (hardly better, W282);
+- near-real sample (stand-in model): held runs 37 → 23. They fell because intake now
+  tokenises names the gateway used to hold (rightly), not because fewer runs were held
+  by mistake. Prompts held only by the tripwire (sent in production) 6 → 4, and the 4
+  left hold a locality that contains a planted name, not a person's name; holding them
+  is right;
 - the eval gate's output is byte-for-byte the same as on main, so the recording (ADR-090)
   stays valid and no re-recording with the owner's key is needed.
 
-The cost is over-masking: on held-out sentences 3.0% of the letters around a name are now
-masked (0% before, W283); 450 texts with no personal data are masked exactly as before.
+The cost is over-masking (W283). On the held-out name sentences 3.0% of the letters
+around a name are now masked (0% before). The 450 texts with no personal data are masked
+exactly as before, but they held no cue followed by an unknown word, so they could not
+show the largest case: the review's 60 harmless sentences found 13 with ordinary words
+masked as a name (main 0), such as "driver ne bola brake fail ho gaya" and "Spoke to
+ICICI Lombard". After the fix a set of 60 such sentences written while fixing has 0 (28
+before the fix); the reviewer's own sentences are the check. A word missing from the
+lists is still masked after a cue. **The effect on extraction and coverage quality with a
+real model is not measured**; whether to measure it in the sandbox is the owner's call.
 
 ## Decision
 
@@ -90,9 +108,9 @@ Pending the owner's approval in the pii-names-misreads session.
 ## Consequences
 
 - Fewer prompts are held at the gateway (a stage done by hand) and fewer names reach it.
-- An ordinary word missing from the list is masked when it follows a cue, which can hide a
-  word extraction needs (W283). The list is a fixed English list, not tuned to the test
-  sentences; adding a word only makes masking narrower.
+- An ordinary word missing from the lists is masked when it follows a cue, which can hide
+  a word extraction needs (W283). Adding a word only makes masking narrower; the lists
+  can never be complete, and code-mixed text (Hinglish) is the likeliest to miss.
 - Intake tokenisation changes, so tokenised texts stored before this change differ from
   ones stored after (the vault keeps the clear values; nothing is lost).
 - Names with no cue, no listed word and no capital ("{name} parked outside") still leak
