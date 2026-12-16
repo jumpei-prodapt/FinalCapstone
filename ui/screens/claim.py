@@ -31,10 +31,24 @@ INVESTIGATION_REASONS = [
 ]
 
 
+CLAIM_LABELS = {
+    "received": "Received",
+    "pending_docs": "Waiting for documents",
+    "in_review": "In review",
+    "investigation": "Under investigation",
+    "approved": "Approved",
+    "paid": "Paid",
+    "closed": "Closed",
+}
+
+
 def show_claim(claim: dict[str, Any]) -> None:
-    st.markdown(
-        f"Status **{claim.get('status', '—')}** · incident **{claim.get('incident_type', '—')}**"
-        f" on {claim.get('incident_date', '—')} · reported {claim.get('reported_date', '—')}"
+    st.subheader(str(claim["claim_id"]), anchor=False)
+    label = CLAIM_LABELS.get(claim.get("status"), "Status unavailable")
+    st.badge(label, color="gray")
+    st.caption(
+        f"Incident: {claim.get('incident_type', '—')} on {claim.get('incident_date', '—')}"
+        f" · Reported: {claim.get('reported_date', '—')}"
     )
     if "estimate_amount" not in claim:
         st.caption(
@@ -45,20 +59,23 @@ def show_claim(claim: dict[str, Any]) -> None:
     # Information for the adjuster, never a fraud signal (ADR-123 option 4).
     age = claim.get("policy_age_days")
     policy = "schedule not loaded" if age is None else f"{age} days old at the incident"
+    days = claim.get("days_to_report")
+    elapsed = (
+        "1 day" if days == 1 else f"{days} days" if days is not None else "an unknown interval"
+    )
     st.caption(
-        f"Reported {claim.get('days_to_report', '—')} days after the incident"
+        f"Reported {elapsed} after the incident"
         f" (notice over 7 days means standard review, CN-1) · policy {policy}."
         " Shown for context only; it does not change the recommendation."
     )
+    # Claim text comes from forms and emails: shown literally (ADR-097).
+    widgets.plain(f"Location: {claim['location']}")
+    widgets.plain(f"Description: {claim['description']}")
     left, right = st.columns(2)
-    with left:
-        # Claim text comes from forms and emails: shown literally (ADR-097).
-        widgets.plain(f"Location: {claim['location']}")
-        widgets.plain(f"Description: {claim['description']}")
-        st.markdown(f"**Garage estimate** {rupees(claim['estimate_amount'])}")
-        st.markdown(f"**Reserve** {rupees(claim.get('reserve'))}")
-    with right:
-        st.markdown("**Masked identifiers** (tokens; the clear values stay in the vault)")
+    left.markdown(f"**Garage estimate** {rupees(claim['estimate_amount'])}")
+    right.markdown(f"**Reserve** {rupees(claim.get('reserve'))}")
+    with st.expander("Masked identifiers"):
+        st.caption("Tokens only; the clear values stay in the vault.")
         claimant = claim.get("claimant", {})
         payee = claim.get("payee", {})
         widgets.table(
@@ -78,11 +95,42 @@ def show_claim(claim: dict[str, Any]) -> None:
 
 
 def claim_sections(claim_id: str) -> None:
-    """Everything below the claim choice; beside the panel when it is pinned."""
+    """Keep the claim identity visible above each section of the V3 workbench."""
     reply = client.get(f"/claims/{claim_id}")
     if messages.show(reply, "Claim"):
-        show_claim(reply.body)
+        with st.container(border=True):
+            st.caption("CLAIM OVERVIEW")
+            show_claim(reply.body)
 
+    if role() in ("garage", "claimant"):
+        # The API is still authoritative. Do not request insurer-only data for parties.
+        show_documents(claim_id)
+        st.caption("The rest of this screen is for insurer staff.")
+        return
+
+    # Use native tabs, preserving the widgets and API requests of the existing screen.
+    # Opening a tab itself never sends a write request. Keyed and state-tracked, so Pin/
+    # Unpin (which moves these sections into or out of a column) and an action's redraw
+    # keep the chosen tab (same fix as approvals_tab, PR #75).
+    overview, evidence, investigation, audit = st.tabs(
+        ["Assessment", "Evidence", "Investigation", "Audit"],
+        key="claim_sections",
+        on_change="rerun",
+    )
+    with overview:
+        show_assessment(claim_id)
+    with evidence:
+        show_documents(claim_id)
+        st.caption(
+            "For policy checks or damage photos, use Coverage checklist or Photos in the sidebar."
+        )
+    with investigation:
+        show_investigations(claim_id)
+    with audit:
+        show_audit(claim_id)
+
+
+def show_documents(claim_id: str) -> None:
     st.subheader("Documents")
     docs = client.get(f"/claims/{claim_id}/documents")
     if messages.show(docs, "Documents"):
@@ -107,12 +155,8 @@ def claim_sections(claim_id: str) -> None:
                 if body.get("text"):
                     st.text_area("Text (tokenised)", body["text"], height=240, disabled=True)
 
-    if role() in ("garage", "claimant"):
-        # Cosmetic: the API refuses parties everything below (and audits each refusal), so
-        # the screen does not ask on every redraw.
-        st.caption("The rest of this screen is for insurer staff.")
-        return
 
+def show_assessment(claim_id: str) -> None:
     st.subheader("Recommendation and reserve")
     st.caption(
         "The recommendation is fast_track, standard_review or refer_to_investigation. The "
@@ -177,6 +221,8 @@ def claim_sections(claim_id: str) -> None:
         else:
             st.info("No reserve: see the reserve reason above (for example a missing input).")
 
+
+def show_investigations(claim_id: str) -> None:
     st.subheader("Investigation cases")
     if st.button("Show investigation cases", key="show_cases"):
         cases = client.get(f"/claims/{claim_id}/investigations")
@@ -211,6 +257,8 @@ def claim_sections(claim_id: str) -> None:
             if messages.show(added, "Add note"):
                 st.success("Note added (stored tokenised).")
 
+
+def show_audit(claim_id: str) -> None:
     st.subheader("Audit trail")
     st.caption("Ids, actions, outcomes and reason codes only; rows never hold personal values.")
     if st.button("Show audit trail", key="show_audit"):
@@ -233,12 +281,17 @@ def claim_sections(claim_id: str) -> None:
             )
 
 
+st.caption("MOTOR CLAIMS WORKBENCH")
 st.title("Claim 請求")
-claim_id = widgets.claim_picker("claim_screen_claim")
-if claim_id is None:
-    st.stop()
-copilot_panel.sync(claim_id)  # a new claim or user closes the panel (ADR-130)
-copilot_panel.open_button()
+with st.container(border=True):
+    selector, action = st.columns([3, 2], vertical_alignment="bottom")
+    with selector:
+        claim_id = widgets.claim_picker("claim_screen_claim")
+    if claim_id is None:
+        st.stop()
+    copilot_panel.sync(claim_id)  # a new claim or user closes the panel (ADR-130)
+    with action:
+        copilot_panel.open_button()
 if copilot_panel.is_open() and copilot_panel.is_pinned():
     main, side = st.columns([3, 2])
     with side:

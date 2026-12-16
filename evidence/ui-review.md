@@ -14,7 +14,22 @@ sources:
   on the single browser walk (W220).
 
 The screenshots in [ui/](ui/) were **not** refreshed in this review; the owner captures
-the ones needed for the slides with `make demo`.
+the ones needed for the slides with `make demo`. They also predate the V3/HIG layout below
+(W240).
+
+## After the V3/HIG layout (ADR-147, 2026-12-16)
+
+The workbench was restyled after the walk: theme with an 18 px base font, English-only
+sidebar page names, a claim overview card with the masked identifiers in a collapsed
+expander, and four claim tabs (Assessment, Evidence, Investigation, Audit). **No browser
+walk was made of it in the repository**; the walk above describes the earlier layout.
+
+| What | How checked | Result |
+|---|---|---|
+| The chosen claim tab survives Pin, Unpin, Pin and an action inside the tab (*Open document*), and opening a tab sends only GET requests | AppTest, `test_the_chosen_claim_tab_survives_pin_unpin_and_an_action_without_writes` in [test_copilot_panel_ui.py](../tests/integration/test_copilot_panel_ui.py); it failed before `on_change="rerun"` was added (the tab container was not state-tracked) | **Fixed** |
+| Every screen as every demo role, no clear canary value on screen | AppTest sweep, unchanged, `make check` | Passes |
+| W221 (cut-off tokens at 1280), W222 (trace columns), W223 (identifiers beside the pinned panel) | Not checked: AppTest renders no layout | **Open**; the 1280×720 check is the owner's rehearsal (W237) |
+| Dark mode, keyboard | Not checked | Open (W238, W239) |
 
 ## Browser walk: demo steps
 

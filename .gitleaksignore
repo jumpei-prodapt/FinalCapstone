@@ -5,3 +5,7 @@ f6d62ae8b341a585fa1696cb2a781c38f0341c3b:tests/unit/test_extraction_coverage_che
 # value "estimate_chars_div_4" (a label, not a secret), renamed in the next commit; the
 # earlier commit stays in the pull request's history. Fingerprint only.
 e3d06da10169ad27a4bdf5cfbd0c1a6a8ce28b7f:scripts/redteam_live.py:generic-api-key:681
+# One reviewed false positive (2026-12-16): the Streamlit widget key "copilot_suggestion_0"
+# (the first suggested-question button of the Copilot panel), not a secret. It came in with
+# the V3/HIG commit e2c687e (PR #82) and stays in that commit's history. Fingerprint only.
+e2c687ee7084211cae87e76afb4f9c3a4c11dafc:tests/integration/test_copilot_panel_ui.py:generic-api-key:147
