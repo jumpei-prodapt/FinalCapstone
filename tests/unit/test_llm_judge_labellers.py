@@ -35,6 +35,8 @@ def _setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, items: list[dict]) -
     monkeypatch.setattr(labellers, "CALIBRATION_FILE", calibration)
     monkeypatch.setattr(labellers, "OUT", out)
     monkeypatch.setattr(labellers, "SHEET", out / "disagreements.md")
+    monkeypatch.setattr(labellers, "AGAINST_AGENT_SHEET", out / "agreed-vs-agent.md")
+    monkeypatch.setattr(labellers, "AGENT_FILE", out / "agent-labels.json")
     monkeypatch.setattr(labellers, "_owner", dict)
     return calibration
 
@@ -109,5 +111,48 @@ def test_adopt_order_owner_check_then_owner_decision_then_both_labellers(
     labels = json.loads(calibration.read_text("utf-8"))["items"][0]["labels"]
     assert labels["abstained"] is False  # the owner's check beats both labellers
     assert labels["faithful"] is False  # the owner's decision where they differ
-    assert labels["citation_support"] == {"S1": False}  # both labellers agree
+    # Both labellers say S1 does not support, the agent says it does: the owner decides,
+    # and until then the agent's label stays.
+    assert labels["citation_support"] == {"S1": True}
     assert counts["owner_checked"] == 1 and counts["owner_decided"] == 1
+    assert counts["waiting_owner"] == 1
+
+
+def test_both_labellers_against_the_agent_go_to_the_owner(tmp_path, monkeypatch) -> None:
+    calibration = _setup(tmp_path, monkeypatch, [ITEM])
+    _reply(labellers.OUT / "codex-1.jsonl", relevant=False)
+    _reply(labellers.OUT / "antigravity-1.jsonl", relevant=False)
+    (labellers.OUT / "agreement.json").write_text(json.dumps(labellers.score()), "utf-8")
+    found = labellers.agreed_against_agent(
+        labellers.read_replies("codex"), labellers.read_replies("antigravity")
+    )
+    assert found == [
+        {"item": "cal-01", "label": "relevant", "codex": False, "antigravity": False, "agent": True}
+    ]
+    labellers.write_sheet(found, labellers.AGAINST_AGENT_SHEET, labellers.AGAINST_AGENT_HEADER)
+    filled = labellers.AGAINST_AGENT_SHEET.read_text("utf-8").replace(
+        "| いいえ | いいえ | はい |  |", "| いいえ | いいえ | はい | いいえ |"
+    )
+    labellers.AGAINST_AGENT_SHEET.write_text(filled, "utf-8")
+    counts = labellers.adopt()
+    assert json.loads(calibration.read_text("utf-8"))["items"][0]["labels"]["relevant"] is False
+    assert counts["owner_decided"] == 1 and counts["waiting_owner"] == 0
+    assert labellers.owner_sided() == {
+        "decided": 1,
+        "matches_codex": 1,
+        "matches_antigravity": 1,
+        "matches_agent": 0,
+    }
+
+
+def test_score_keeps_a_sheet_the_owner_filled_in(tmp_path, monkeypatch) -> None:
+    _setup(tmp_path, monkeypatch, [ITEM])
+    _reply(labellers.OUT / "codex-1.jsonl")
+    _reply(labellers.OUT / "antigravity-1.jsonl", faithful=False)
+    labellers.write_sheet(labellers.score()["disagreements"])
+    filled = labellers.SHEET.read_text("utf-8").replace(
+        "| はい | いいえ | はい |  |", "| はい | いいえ | はい | いいえ |"
+    )
+    labellers.SHEET.write_text(filled, "utf-8")
+    labellers.main(["--score"])
+    assert labellers.SHEET.read_text("utf-8") == filled
