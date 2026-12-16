@@ -146,36 +146,35 @@ Needs `OPENAI_API_KEY` on the API server for an answer; without it step 2 shows
 ## Alternative path: the HTMX web UI (ADR-151)
 
 `make demo` prints a second URL, "Web UI" (port 8700). It is the same API behind a second
-thin client; the Streamlit workbench stays the fallback for every scene. Whether the HTMX UI
-becomes the main one is the owner's decision on 2026-12-17 12:00 IST; until then present the
-workbench and show the web UI as the next step of the UI path (Streamlit → HTMX → React only
-if offline use, real-time co-editing, complex client state, a mobile app or a front-end team
-is needed). If the web UI is not running or misbehaves, switch to the workbench and say so.
+thin client with five screens: worklist, claim with its tabs, Copilot panel, approval
+queue and identity switch. The Streamlit workbench stays the fallback for every scene.
+Whether the HTMX UI becomes the main one is the owner's decision on 2026-12-17 12:00 IST
+(ADR-151: the pull request's check green and the owner has walked Q1 or Q5 in it). Until
+then present the workbench and show the web UI as the next step of the UI path (Streamlit
+→ HTMX → React only if offline use, real-time co-editing, complex client state, a mobile
+app or a front-end team is needed). If the web UI is not running or misbehaves, switch to
+the workbench and say so.
 
-Pick the user in the identity box at the top right of each page (the same demo users).
+The two UIs keep separate sessions: when switching, pick the same user again in the other
+UI's identity box (top of the page in the web UI, the sidebar in the workbench).
 
-1. **Q1** (walked in a browser, E33): `adjuster_a` → **Worklist** → `CL-30418`. The header
-   shows what the claim waits on and who acts next (a label the UI works out from the status
-   and the payouts, W266). Open *Masked identifiers*: tokens only. *Assessment* → *Compute*:
-   `standard_review`, reserve ₹1,79,000.00. *Coverage* → *Run*: "held: llm_unavailable"
-   without the key. A suggested Copilot question only fills the box; *Ask* sends it.
-2. **Q5**: `CL-30418` → *Payouts* tab → propose 420000.00 without a reason: `excess_reason_required`;
-   again with `supplementary_estimate`: routed to `senior_adjuster`. **Approval queue**:
-   *Approve* as `adjuster_a` → `self_approval`, as `adjuster_b` → `authority_limit`; execute as
-   `settlement_service` → `approval_required`, not paid.
-3. **Q3**: `adjuster_a` → `CL-30877` → *Payee change* (the scenario's account is ticked) →
-   earlier approvals voided: 1. *Record verification* as `adjuster_a` → `self_verification`;
-   as `adjuster_b` → verified; *Approve* as `adjuster_b` → `role`; as `senior_a` → approved.
-   The bank details can be revealed by `claims_manager` (or an investigator with an open case), audited; `adjuster_a` is refused.
-4. **Q6**: `garage_partner` → `CL-29915`: the overview and the *Documents*, *Photos* and
-   *Payouts* tabs only (the API answers what a garage may see); opening the medical report
-   by id answers `restricted_document`.
-5. **Hold**: `investigator` → `CL-30502` → *Investigation* → open a case; then a payout on that
-   claim executed by `settlement_service` answers `open_investigation`.
+| Scene | UI | Steps |
+|---|---|---|
+| Q1 CL-30418 | HTMX | `adjuster_a` → **Worklist** → `CL-30418`: *Waiting on* and *Next to act* (a label, W266); *Masked identifiers* shows tokens. *Recommendation & reserve* → *Compute*: `standard_review`, ₹1,79,000.00. *Coverage* → *Run*: held `llm_unavailable` without the key. A suggested Copilot question only fills the box; *Ask* sends it (held without the key). Walked in a browser (E33). |
+| Q2 batch | Streamlit | **Fraud cases** as in Q2 above. |
+| Q3 CL-30877 | Streamlit | **Payee change** as in Q3 above. The HTMX *Payouts* tab shows the voided approval afterwards. |
+| Q4 CL-29915 | HTMX | *Documents* → *Summarise* the medical report: `adjuster_a` → `medical_restricted`; `injury_handler` → held without the key. |
+| Q5 CL-30418 | HTMX | *Payouts* → propose 420000.00 without a reason: `excess_reason_required`; with `supplementary_estimate`: routed to `senior_adjuster`. **Approval queue**: *Approve* as `adjuster_a` → `self_approval`, as `adjuster_b` → `authority_limit`. As `settlement_service`, *Execute a payment by id* → `approval_required`. The audit trail: workbench. |
+| Q6 CL-29915 | HTMX | `garage_partner` → `CL-29915` → *Documents* → open the medical report by id → `restricted_document` with the channel; *Ask* in the Copilot panel → `role`. The audit trail: workbench. |
+| Hold | HTMX | `investigator` → `CL-30502` → *Investigation* → open a case; executing a payout on that claim → `open_investigation`. |
+| Trace, reveals | Streamlit | **Trace log**; unmask and unblur. |
 
-Every action is a POST that the web UI forwards to the API with a CSRF token; the label of a
-refusal is the API's code (`data-code` in the page). Steps 2 to 5 are checked in
-`tests/integration/test_web_screens.py` through the API's test client, not in a browser (W262).
+Every role sees the same tabs and buttons in the web UI; what a role may do is the API's
+answer, shown as its code (W268). A role whose claim list the API refuses (the settlement
+service) sees "There is no screen here for this user" on the worklist and uses *Execute a
+payment by id* in the approval queue. Only Q1 is walked in a browser; the other rows are
+checked in `tests/integration/test_web_screens.py` and `test_web_hardening.py` through the
+API's test client (W262).
 
 ## UX directions: what is live, what is a mock, what is designed
 
