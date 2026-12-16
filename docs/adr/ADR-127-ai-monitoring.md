@@ -1,6 +1,6 @@
 ---
 id: ADR-127
-title: AI monitoring reads the recorded spans, audit rows and claim codes; PSI against the v2 public-claim reference with bands 0.10 and 0.25; claims manager only
+title: AI monitoring is built in-house from the recorded spans, audit rows and claim codes (no Evidently, Phoenix or Langfuse); PSI against the v2 public-claim reference with bands 0.10 and 0.25; claims manager only
 importance: high
 criteria: [presented_claim]
 decided_by: ai
@@ -13,6 +13,10 @@ sources:
   - "command: uv run python -m scripts.datagen.v2 && uv run python -m scripts.monitoring.reference (rebuilds app/monitoring/reference_v2.json from seed 20261215)"
   - "command: uv run pytest -q tests/unit/test_monitoring_metrics.py tests/integration/test_ai_monitoring.py tests/integration/test_ai_monitoring_ui.py"
   - "command: uv run python -m scripts.monitoring.simulate (evidence/ai-monitoring.md)"
+  - "command (build or tool, 2026-12-16): copy pyproject.toml and uv.lock to an empty folder, then `uv add --no-sync <tool> && uv sync --no-install-project` and `.venv/bin/python -I -c 'import <module>'` for evidently, arize-phoenix, langfuse"
+  - "command: grep -n DO_NOT_TRACK .venv/lib/python3.13/site-packages/evidently/telemetry.py; grep -n -A12 'def get_env_telemetry_enabled' .venv/lib/python3.13/site-packages/phoenix/config.py; grep -rn cloud.langfuse.com .venv/lib/python3.13/site-packages/langfuse/_client/environment_variables.py (telemetry and upload defaults, read in the installed packages)"
+  - https://langfuse.com/self-hosting and https://langfuse.com/self-hosting/deployment/docker-compose (services and sizing of a self-hosted server; checked 2026-12-16)
+  - https://arize.com/docs/phoenix/self-hosting (local `phoenix serve`, port 6006, Elastic License 2.0; checked 2026-12-16)
 revisit_when: Real claims arrive (the reference becomes a recent window of real traffic), a production metrics stack replaces the in-request computation, or a month of real traffic shows where the own thresholds should sit
 reviewed: false
 ---
@@ -42,6 +46,19 @@ lost if the tables are pruned. (b) Counters exported to a metrics store (Prometh
 OTLP metrics): the production answer; a new service and a second place where a value
 could leak, out of scope this week (non-goal: cloud deployment).
 
+**Build or tool** (checked 2026-12-16 by installing each into a copy of our `pyproject.toml`
+and `uv.lock` on CPython 3.13.13; nothing was added to the repository):
+
+| | In-house (built) | Evidently 0.7.23 (drift reports) | Arize Phoenix 23.0.0 (LLM traces, tokens, cost) | Langfuse 5.3.0 SDK + self-hosted server (LLM traces, cost) |
+|---|---|---|---|---|
+| Works with Python 3.13 and our lock | yes (`make check`) | **no**: resolves (+38 packages) but `import evidently` fails with our locked pandas 3.1.2 (`ImportError: infer_dtype_from_object`) | yes: resolves (+88 packages, no existing pin moved), imports in 38 s | SDK yes (+11 packages); the server is not a Python package |
+| Red line 1: nothing leaves the app | yes: reads our own tables, returns counts and codes | telemetry **on by default** (posts usage events to an external address unless `DO_NOT_TRACK` is set) | telemetry **on by default** (`PHOENIX_TELEMETRY_ENABLED` defaults to true: FullStory and Scarf); traces would be a second store that must keep our attribute allow-list | the SDK sends traces to `https://cloud.langfuse.com` unless `LANGFUSE_BASE_URL` points elsewhere; a second trace store |
+| New always-on service | none | none for reports | `phoenix serve` (port 6006, its own database) | Docker Compose with 7 containers (web, worker, Postgres, ClickHouse, Redis, MinIO, gateway), sized at 4 cores, 16 GiB RAM, 100 GiB disk |
+| Licence | ours | Apache-2.0 | Elastic License 2.0 (source-available, not OSI) | SDK MIT; the server's licence not confirmed on the pages read (enterprise parts need a key) |
+| Added to the panel's README setup | nothing | a dependency and an env variable | a dependency, a second process, an env variable | Docker and a 7-container stack |
+| Covers | all metrics asked (calls, tokens, ₹, P50/P95, hold codes, abstentions, denials, PSI) | drift only | model calls and tokens; not our audit holds, denials or PSI on claim features | model calls and cost; same gaps as Phoenix |
+| Time before Thu 20:00 IST | done | pandas conflict first (pin an older pandas, which other code uses) | wire OTLP export from our tracer, map attributes, disable telemetry, test leakage: about a day | same plus Docker; not before the freeze |
+
 **Drift reference.** (a) The generator v2 public-dataset claims, Kaggle and Mendeley,
 16,420 claims (chosen): the largest population we have, the one the fraud and fairness
 measures used (E20); synthetic and US-derived (W159, W160). (b) All 19,020 v2 claims: the
@@ -67,7 +84,14 @@ manager, investigator): wider than needed for a cross-claim view.
 
 ## Decision
 
-Option (a) in each: the report is computed per request from the trace spans, audit rows,
+Build it in-house, with no new dependency or service. Evidently does not import with our
+lock; Phoenix and Langfuse both send data out by default, add a second trace store and a
+process (or a Docker stack) to the panel's setup, and still would not show our audit holds,
+denials or claim-feature drift. The PSI formula and bins are 80 lines we test on known
+inputs. If a production stack is chosen later, our spans already have the shape of an
+OTLP export (ADR-079), so Phoenix or Langfuse can be fed from them with telemetry off.
+
+Then option (a) in each: the report is computed per request from the trace spans, audit rows,
 coverage results and claim and schedule fields; drift is PSI on six features (estimate
 amount, days to report, policy age, vehicle age, peril, product code: the app records no
 vehicle type, so the product code stands in) against the v2 public-claim reference, bands
