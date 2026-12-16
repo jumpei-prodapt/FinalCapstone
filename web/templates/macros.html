@@ -1,10 +1,10 @@
 {# rows: list of dicts; cols: list of (key, label). Every cell is text (autoescaped). #}
 {% macro table(rows, cols, testid="", mono=(), empty="Nothing to show.", small=false, money=()) %}
 <table class="grid{% if small %} small{% endif %}"{% if testid %} data-testid="{{ testid }}"{% endif %}>
-  <thead><tr>{% for key, label in cols %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+  <thead><tr>{% for key, heading in cols %}<th>{{ heading }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for row in rows %}
-    <tr>{% for key, label in cols %}{% set v = row[key] if key in row else none %}<td{% if key in mono %} class="mono"{% elif key in money %} class="num"{% endif %}>{% if key in money %}{{ rupees(v) }}{% elif v is none or v == "" %}—{% elif v is sameas true %}yes{% elif v is sameas false %}no{% elif v is iterable and v is not string and v is not mapping %}{{ v | join(", ") or "—" }}{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>
+    <tr>{% for key, heading in cols %}{% set v = row[key] if key in row else none %}<td{% if key in mono %} class="mono"{% elif key in money %} class="num"{% endif %}>{% if key in money %}{{ rupees(v) }}{% elif v is none or v == "" %}—{% elif v is sameas true %}yes{% elif v is sameas false %}no{% elif v is iterable and v is not string and v is not mapping %}{{ v | map("string") | map("label") | join(", ") or "—" }}{% else %}{{ label(v) }}{% endif %}</td>{% endfor %}</tr>
   {% else %}
     <tr><td colspan="{{ cols | length }}" class="muted">{{ empty }}</td></tr>
   {% endfor %}

@@ -329,11 +329,12 @@ manual steps below do the same by hand, as a fallback.
 `make demo` also starts a second UI, a FastAPI + Jinja + [htmx](https://htmx.org/) web UI in
 `web/`, on 127.0.0.1 port 8700 (or the next free one), and prints its URL as "Web UI". It is a
 thin client of the same API, like the workbench: every decision and every refusal comes from
-the API. It has five screens (ADR-151): the worklist, the claim (overview, what it waits
-on, tabs for recommendation and reserve, coverage, documents, photos, payouts and
-investigation), the Copilot panel, the approval queue and the identity switch. First
-notice, payee change, fraud cases, audit and trace, AI monitoring and every reveal are in
-the workbench. Pick the user in the identity box at the top of each page. If the web UI does
+the API. It has every screen of the workbench: the worklist, the claim (overview, what it
+waits on, tabs for recommendation and reserve, coverage, documents, photos, payouts, payee
+change, investigation, audit and trace), the Copilot panel, the approval queue (payouts and
+payee changes), first notice, fraud cases, security events, AI monitoring, the reveals and
+the identity switch. (ADR-151 records five screens first; the other seven came in a second
+pull request, whose merge is the owner's scope decision.) Pick the user in the identity box at the top of each page. If the web UI does
 not start, the demo keeps running: use the workbench (the fallback).
 
 - Start it by hand, beside an API that is already running:

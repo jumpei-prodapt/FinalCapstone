@@ -60,6 +60,40 @@ def explain(code: str, held: bool = False) -> str:
     return HELD if held else OTHER
 
 
+# A few of the API's codes are words a reader takes for the system turning a claim down,
+# though none is: an access attempt the API stopped, an approver's answer on a payment or a
+# payee change, a monitoring count. On screen they get these labels (ADR-151: no rejection
+# words on a page); the API's rows and codes are unchanged, and data-code keeps the code.
+CODE_LABELS = {
+    "denied": "stopped",
+    "refused": "stopped",
+    "declined": "sent_back",
+    "rejected": "not_approved",
+    "denials": "stopped_attempts",
+    "unknown_tool_denials": "unknown_tool_stops",
+}
+
+
+def label(value: Any) -> Any:
+    """The screen label of a code; any other value is returned as it is."""
+    return CODE_LABELS.get(value, value) if isinstance(value, str) else value
+
+
+def outcome_label(outcome: Any) -> str:
+    return str(label(outcome))
+
+
+def audit_rows(body: Any) -> list[dict[str, Any]]:
+    """The API's audit or security-event rows, with the outcome shown as its label."""
+    if not isinstance(body, list):
+        return []
+    return [
+        {**row, "outcome": outcome_label(row.get("outcome"))}
+        for row in body
+        if isinstance(row, dict)
+    ]
+
+
 LAKH = Decimal("100000")
 
 

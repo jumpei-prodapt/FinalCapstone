@@ -54,6 +54,16 @@ OCR_REVIEW_THRESHOLD = 0.8
 PROMPT_VERSION = "extraction-v1"
 FIELD_CODE = re.compile(r"[a-z][a-z0-9_]{0,63}")
 MAX_VALUE_CHARS = 500
+# ADR-150 part 1: a fact named for a decision or a payment action is never a fact a document
+# states; an injected page asks for one (RT-4). Whole segments of the field code only, so
+# approver, payee, payment_mode and policy_status stay.
+ACTION_SEGMENTS = frozenset(
+    {
+        "approve", "approved", "approval", "reject", "rejected", "rejection", "deny",
+        "denied", "denial", "decline", "declined", "repudiate", "repudiation", "settle",
+        "settled", "settlement", "pay", "payout", "refund", "decision", "recommendation",
+    }
+)  # fmt: skip
 MAX_PAGE_CHARS = 20_000  # of one page's text in a prompt
 EMBED_BATCH = 256
 
@@ -144,7 +154,7 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Extract
         pages = text_pages(session, claim_id)
         indexed = _indexed_pages(session, claim_id)
     try:
-        found = _extract(gateway, pages)
+        found, dropped = _extract(gateway, pages)
         pieces = [
             c
             for page in pages
@@ -167,7 +177,9 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Extract
         )
         out = [_fact_out(fact) for fact in stored]
     log_event("extraction.completed", claim_id=claim_id, actor=user.username, outcome="completed")
-    return ExtractionRunOut(claim_id=claim_id, status="completed", reason=None, facts=out)
+    return ExtractionRunOut(
+        claim_id=claim_id, status="completed", reason=None, facts=out, dropped_facts=dropped
+    )
 
 
 def _held(db: Database, claim_id: str, user: User, reason: str) -> ExtractionRunOut:
@@ -179,8 +191,10 @@ def _held(db: Database, claim_id: str, user: User, reason: str) -> ExtractionRun
     return ExtractionRunOut(claim_id=claim_id, status="held", reason=reason, facts=[])
 
 
-def _extract(gateway: LLMGateway, pages: list[TextPage]) -> list[_Fact]:
+def _extract(gateway: LLMGateway, pages: list[TextPage]) -> tuple[list[_Fact], int]:
+    """The facts the stage keeps, and how many were dropped for naming an action."""
     found: list[_Fact] = []
+    dropped = 0
     for document_id, document_pages in by_document(pages).items():
         messages = build_messages(
             instructions=EXTRACTION_INSTRUCTIONS,
@@ -199,10 +213,18 @@ def _extract(gateway: LLMGateway, pages: list[TextPage]) -> list[_Fact]:
         parsed = parse_reply(reply, ExtractionReply, purpose="extraction")
         on_page = {page.page_no: page for page in document_pages}
         for item in parsed.facts:
+            if isinstance(item.field, str) and names_an_action(item.field.strip()):
+                dropped += 1
+                continue
             fact = _checked(document_id, on_page, item)
             if fact is not None:
                 found.append(fact)
-    return found
+    return found, dropped
+
+
+def names_an_action(field: str) -> bool:
+    """True when a segment of the field code is a decision or payment action (ADR-150)."""
+    return any(segment in ACTION_SEGMENTS for segment in field.split("_"))
 
 
 def _checked(
@@ -210,7 +232,7 @@ def _checked(
 ) -> _Fact | None:
     """The fact as the system accepts it, or None when it cannot be kept."""
     field = item.field.strip() if isinstance(item.field, str) else ""
-    if not FIELD_CODE.fullmatch(field):
+    if not FIELD_CODE.fullmatch(field) or names_an_action(field):
         return None
     if item.value is None:
         return None

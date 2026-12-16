@@ -12,7 +12,7 @@
   {% endif %}
   {% if answer.body.dropped_citations %}<p class="note">{{ answer.body.dropped_citations }} citation(s) could not be verified and were dropped.</p>{% endif %}
   {% for p in answer.body.proposals %}
-  <p class="note">Proposed payout {{ p.payment_id }}: {{ p.status }}, waiting on {{ p.required_approver_role or "—" }}. Not approved, not executed.</p>
+  <p class="note">Proposed payout {{ p.payment_id }}: {{ label(p.status) }}, waiting on {{ p.required_approver_role or "—" }}. Not approved, not executed.</p>
   {% endfor %}
 </div>
 {% endif %}

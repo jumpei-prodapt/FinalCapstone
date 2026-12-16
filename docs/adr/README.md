@@ -214,4 +214,5 @@ The table below is generated (`make adr-index`).
 | [ADR-151](ADR-151-htmx-web-ui-beside-streamlit.md) | A FastAPI + Jinja + HTMX web UI in web/ calls the same API over HTTP; Streamlit stays as the demo fallback | high | human | accepted |
 | [ADR-152](ADR-152-ai-ops-read-only-role.md) | A read-only ai_ops role reads the AI monitoring report only, without payout, payee, unmask, data-load or security-event rights | high | human | accepted |
 | [ADR-153](ADR-153-local-processes-not-full-compose.md) | Development and the demo stay local processes on the Mac; graders get a Docker Compose demo (docker-compose.demo.yml) | high | human | accepted |
+| [ADR-154](ADR-154-fast-track-guards-unread-documents-and-claimant-identity.md) | Fast-track also needs every attached document read (W112) and, in a separate pull request, the claimant's intake phone and account equal to the policyholder's on the schedule (W211); otherwise standard_review with a reason, never a rejection; the payee_not_in_force reason is deferred | high | human | accepted |
 <!-- adr-index:end -->

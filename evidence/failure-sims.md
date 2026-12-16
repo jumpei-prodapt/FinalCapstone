@@ -187,6 +187,17 @@ the pages that do not. No payment is made by this (payouts still need approval, 
 3), but the recommendation that a person relies on ignores a document nobody has read.
 Recorded as W112.
 
+**Re-run after ADR-154 (2026-12-16, same scenario, `unread_scan_on_a_clear_claim`).** Before
+the scan: `fast_track` / `all_checks_clear`. After the upload: `standard_review`
+(`document_unread`, `stage_not_checked`; extraction, coverage and fraud `stale`). After the
+three re-runs (200 each): `standard_review` with `document_unread` alone, citing the scan
+with `ocr_status: pending`, while every stage is `completed` and the scan is still unread.
+So the claim no longer fast-tracks on a document nobody has read (W112 fixed in the
+recommendation). Sending the same file again with Tesseract back reads it (`done`), and
+after the re-runs the claim can fast-track again
+(`tests/acceptance/test_fast_track_guards.py`). Still true: extraction and coverage do not
+name the pages they skipped.
+
 **What it proves.** An OCR outage loses nothing, invents no text, leaks nothing, and is
 recovered by resending the file; the adjuster can see `pending` or `failed` per document.
 
@@ -199,7 +210,8 @@ not checked in the browser. Only the "missing" and "crash" cases run in `make ch
 `failed` pages are re-tried by a worker with backoff and go to a dead-letter list for
 staff after N tries, so nobody has to resend (designed, not built; W33). Until then, and
 also with a queue: the recommendation treats a document with unread pages as an input not
-yet checked (`standard_review`, reason naming the document), never as "no problem" (W112).
+yet checked (`standard_review`, reason naming the document), never as "no problem" (W112;
+built, ADR-154).
 
 ## 3. Intake surge (burst on the synchronous design)
 
