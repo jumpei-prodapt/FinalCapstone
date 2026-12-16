@@ -6,9 +6,9 @@ data, before and after a change to the recognisers (W195, W196, W206). No key, n
 measure_recall.py counts every class in its own sentences. This adds, for names and the
 misread identifiers:
 
-- a held-out sentence set (HELD_OUT below), written before the 2026-12-17 name rules and
-  never used while writing them, so a rule tuned to measure_recall's sentences shows up
-  as a gap between the two sets;
+- a held-out sentence set (HELD_OUT below), written by the same author before the
+  ADR-154 name rules; no rule or word list was changed on its results, so a rule tuned
+  to measure_recall's sentences shows up as a gap between the two sets;
 - passed_gateway: a leaked value whose tokenised sentence the gateway's own check
   (`holds_clear_value`) passes, so it would be sent in production;
 - over-masking: letters and digits outside the value that tokenisation replaces in the
@@ -49,7 +49,7 @@ CLASSES = (
     "financial.ifsc",
 )
 
-# Written on 2026-12-17 before any rule of that day, from claim letters, survey notes,
+# Written on 2026-12-16 before the ADR-154 rules, from claim letters, survey notes,
 # signatures and call notes as they come in; kept out of rule writing.
 HELD_OUT: dict[str, tuple[str, ...]] = {
     "personal.name": (
