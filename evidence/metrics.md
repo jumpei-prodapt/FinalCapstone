@@ -291,16 +291,22 @@ new prompt; one run, so variance between runs is not measured (W177) (details in
 
 Measured on 2026-12-16 with no model call, on 882 real photos with 902 labelled plates
 (Roboflow Vehicle Registration Plates test split, CC BY 4.0; not Indian plates; ADR-129,
-details in [plates-real.md](plates-real.md)).
+details in [plates-real.md](plates-real.md)). "Before" is the shape detector of ADR-056
+alone; "after" is the default since ADR-137 (two trained plate models beside it, released
+only when a model vouches for a plate). The test split was measured once, after tuning on
+the valid split.
 
-| | Value |
-|---|---|
-| Plates found by the default detector (90% of the box blurred) | 186 of 902; miss rate **0.7938** |
-| Photos held (`image_plate_not_found` 659, `image_detection_uncertain` 43) | 702 of 882 (0.7959) |
-| Photos sent with a plate not blurred (red line 1) | **18 of 180 sent** (21 plates, 0.0233 of plates) |
-| Found plates in sent photos blurred (edge-energy ratio, limit 0.12) | 161 of 161 (median 0.030, worst 0.062) |
-| Miss rate, one-row plates (box width over height 3 and up) | 0.9884 (4 of 345 found) |
-| Miss rate, dark photos (mean grey under 70) | 0.9900 (1 of 100 found) |
+| | Before (ADR-056) | After (ADR-137) |
+|---|---|---|
+| Plates found (90% of the box blurred) | 186 of 902; miss rate 0.7938 | 888 of 902; miss rate **0.0155** |
+| Photos held | 702 of 882 (0.7959) | 75 of 882 (0.0850) |
+| Photos sent with a plate not blurred (red line 1) | 18 of 180 sent (21 plates, 0.0233 of plates) | **2 of 807 sent** (2 plates, 0.0022; W199) |
+| Miss rate, one-row plates (box width over height 3 and up) | 0.9884 | 0.0087 |
+| Miss rate, dark photos (mean grey under 70) | 0.9900 | 0.0000 |
+| Redaction time a photo, median / p95 (s, development laptop) | 0.057 / 0.261 | 0.394 / 0.907 |
+
+Before ADR-137, the 161 found plates in sent photos had an edge-energy ratio median of
+0.030 (worst 0.062, limit 0.12).
 
 ## 4. Not measured
 

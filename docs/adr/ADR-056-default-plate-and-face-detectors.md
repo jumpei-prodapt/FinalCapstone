@@ -107,3 +107,12 @@ measure above found none in 348 varied photos, all drawn from the same 12 synthe
   plate; the amendment narrows that gap, the miss rate on real photos decides it.
 - Stray face boxes can blur part of the damage; the damage stage sees less there.
 - Two detectors are constructed lazily on first use; tests replace them before that.
+
+## Amendment by ADR-137 (owner, 2026-12-16)
+
+On real photos the shape detector above missed most plates and, by taking a sticker or a
+sign for a plate, released photos with the real plate sharp (W174). The default plate
+detector is now `VouchedPlateDetector` (ADR-137): this shape detector still runs and its
+boxes are still blurred, but a photo is released only when a trained plate detector
+(LPD-YuNet or YOLOv9-t) vouches for a plate, alone or by agreeing with a shape box. The
+face detector is unchanged.

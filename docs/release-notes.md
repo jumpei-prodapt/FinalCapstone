@@ -17,7 +17,7 @@ Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roa
 |---|---|---|
 | Intake | JSON claim form, email (EML or text), call transcript, PDF or scanned document (Tesseract OCR), photo (JPG). Idempotency keys; one claim per incident; a document links by claim id or content and never opens a claim | ADR-016, ADR-026, ADR-027, ADR-037 |
 | Privacy | Deterministic HMAC tokens per data class with a Fernet-encrypted vault; recognisers for 15 classes on all free text; refuse and store nothing on doubt | ADR-002, ADR-028, ADR-031, ADR-094 |
-| Image redaction | Plate and face detection, blur, Exif removed; a failing or unsure detector, or no plate found, holds the run | ADR-046, ADR-047, ADR-056, ADR-057 |
+| Image redaction | Plate and face detection (a shape detector and two trained plate models; a photo is released only when a model vouches for a plate), blur, Exif removed; a failing or unsure detector, or no plate found, holds the run | ADR-046, ADR-047, ADR-056, ADR-057, ADR-137 |
 | LLM gateway | One exit to the model; prompts, replies, embedding inputs and images checked; holds on doubt; canary tripwire | ADR-003, ADR-038, ADR-040 |
 | Extraction | Facts with confidence; below 0.8 goes to a person | ADR-034, ADR-041 |
 | Coverage | Collision, flood, fire, theft and vandalism claims (a condition catalogue per peril on ten synthetic wordings): each condition met, not met or unclear, citing the clause and the evidence page; unclear lists missing documents; an incident type outside the catalogue answers unclear without a model call | ADR-023, ADR-034, ADR-103, ADR-104 |
@@ -89,8 +89,8 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 4. **Recovery after an OCR outage is manual:** resend the file with a new key (W33).
 5. **Names in lower case or capitals without a cue can be stored and sent in clear**
    (W24, W98). Leakage tests prove the canaries, not recall on other values (W21).
-6. **The face detector's miss rate is unmeasured** (W48); the plate detector was tuned on
-   12 synthetic photos (W55).
+6. **The face detector's miss rate is unmeasured** (W48). On 882 real photos (not Indian)
+   the plate redactor still sends 2 of 902 plates sharp, both small (W199, ADR-137).
 7. **An undeclared medical scan is readable by staff** (W73, W78).
 8. **Fraud checks run only when someone runs them,** and a signal holds payment only once
    an investigator opens a case (W51).

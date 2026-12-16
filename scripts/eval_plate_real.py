@@ -2,10 +2,13 @@
 
     uv run python -m scripts.eval_plate_real                       # default set, see below
     uv run python -m scripts.eval_plate_real --dataset PATH/test   # any COCO split
+    uv run python -m scripts.eval_plate_real --plate-detector shape --out DIR  # before ADR-137
 
-No model call. Each photo goes through the application's redactor, `app.imaging.redact`,
-with the default plate and face detectors (ADR-056), exactly as a claim photo would. The
-plate detector is wrapped only to record its answer, which the redactor uses unchanged.
+No call to a language model. Each photo goes through the application's redactor,
+`app.imaging.redact`, with the default plate and face detectors (ADR-137), exactly as a
+claim photo would. `--plate-detector shape` uses the shape detector of ADR-056 alone, the
+default before ADR-137, to reproduce the "before" numbers. The plate detector is wrapped
+only to record its answer, which the redactor uses unchanged.
 
 Input: one split of a COCO export with plate boxes: `_annotations.coco.json` and the
 images beside it. The default is the `test` split of Roboflow's "Vehicle Registration
@@ -40,7 +43,9 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import statistics
 import sys
+import time
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -103,6 +108,7 @@ class PhotoRow:
     boxes: int  # plate-detector boxes
     stray_boxes: int  # plate-detector boxes that touch no labelled plate
     plates: tuple[PlateRow, ...]
+    seconds: float = 0.0  # wall time of the redactor on this photo, both detectors included
 
 
 class _Recording:
@@ -165,9 +171,13 @@ def coverage(plate: Box, areas: Iterable[Box]) -> float:
     for a in areas:
         ax0, ay0 = max(x0, a[0]), max(y0, a[1])
         ax1, ay1 = min(x1, a[2]), min(y1, a[3])
+        if ax1 <= ax0 or ay1 <= ay0:
+            # Not on the plate. (A slice with a stop before its start would be empty, but
+            # one whose stop falls below 0 counts from the end and would cut the buffer.)
+            continue
         for row in range(ay0, ay1):
             start = (row - y0) * width
-            covered[start + ax0 - x0 : start + ax1 - x0] = b"\x01" * max(0, ax1 - ax0)
+            covered[start + ax0 - x0 : start + ax1 - x0] = b"\x01" * (ax1 - ax0)
     return sum(covered) / (width * height)
 
 
@@ -196,10 +206,12 @@ def measure(photo: Photo, plate: Detector, face: Detector) -> PhotoRow:
     recorder = _Recording(plate)
     sent: bytes | None = None
     held: str | None = None
+    started = time.perf_counter()
     try:
         sent = redact(original, plate_detector=recorder, face_detector=face).jpeg
     except RedactionHeld as stopped:
         held = stopped.reason
+    seconds = time.perf_counter() - started
     answer = recorder.answer
     status = answer.get("status", "failed") if isinstance(answer, dict) else "failed"
     detector_boxes = blurred_areas(answer, size)
@@ -237,6 +249,7 @@ def measure(photo: Photo, plate: Detector, face: Detector) -> PhotoRow:
         boxes=len(raw_boxes),
         stray_boxes=stray,
         plates=tuple(rows),
+        seconds=seconds,
     )
 
 
@@ -268,6 +281,18 @@ def plate_counts(rows: list[PlateRow]) -> dict[str, Any]:
     }
 
 
+def _seconds(values: list[float]) -> dict[str, float] | None:
+    """Median, 95th percentile and maximum, one photo at a time on one process."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return {
+        "median": round(statistics.median(ordered), 3),
+        "p95": round(ordered[min(len(ordered) - 1, int(0.95 * len(ordered)))], 3),
+        "max": round(ordered[-1], 3),
+    }
+
+
 def summarise(photos: list[PhotoRow]) -> dict[str, Any]:
     plates = [p for photo in photos for p in photo.plates]
     held = [p for p in photos if p.outcome == "held"]
@@ -287,6 +312,7 @@ def summarise(photos: list[PhotoRow]) -> dict[str, Any]:
             "held_reasons": dict(sorted(Counter(p.held_reason for p in held).items())),
             "detector_status": dict(sorted(Counter(p.detector_status for p in photos).items())),
             "with_stray_boxes": sum(1 for p in photos if p.stray_boxes),
+            "redact_seconds": _seconds([p.seconds for p in photos]),
             "dark": sum(1 for p in photos if p.plates and p.plates[0].dark),
         },
         "plates": plate_counts(plates),
@@ -307,11 +333,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--limit", type=int, default=None, help="first N photos only")
+    parser.add_argument(
+        "--plate-detector",
+        choices=("default", "shape"),
+        default="default",
+        help="default: ADR-137; shape: the ADR-056 shape detector alone (before ADR-137)",
+    )
     args = parser.parse_args(argv)
     if not (args.dataset / ANNOTATIONS).is_file():
         print(f"dataset not found under {args.dataset}")  # noqa: T201
         return 2
-    from app.imaging.detectors import default_face_detector, default_plate_detector
+    from app.imaging.detectors import PlateDetector, default_face_detector, default_plate_detector
+
+    plate: Detector = (
+        default_plate_detector() if args.plate_detector == "default" else PlateDetector()
+    )
+    described = (
+        "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with LPD-YuNet "
+        "and YOLOv9-t, release rule), via app.imaging.redact"
+        if args.plate_detector == "default"
+        else "ADR-056 shape detector alone (the default before ADR-137) and the default face "
+        "detector, via app.imaging.redact"
+    )
 
     photos = load(args.dataset)
     if args.limit is not None:
@@ -322,10 +365,10 @@ def main(argv: list[str] | None = None) -> int:
         "dataset_url": DATASET_URL if args.dataset == DEFAULT_DATASET else None,
         "date": datetime.now(UTC).date().isoformat(),
         "model_calls": 0,
-        "detectors": "app.imaging.detectors defaults (ADR-056), via app.imaging.redact",
+        "detectors": described,
         "found_coverage": FOUND_COVERAGE,
         "dark_mean_grey_below": DARK_MEAN,
-        **summarise(evaluate(photos, default_plate_detector(), default_face_detector())),
+        **summarise(evaluate(photos, plate, default_face_detector())),
     }
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "summary.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
