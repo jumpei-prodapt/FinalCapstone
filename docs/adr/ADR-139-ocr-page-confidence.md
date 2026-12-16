@@ -59,8 +59,8 @@ documents read):
 | L2 moderate | 0.552 | 0.242 | 0.838 | **11 of 69** |
 | L3 severe | 0.592 | 0.129 | 0.582 | 68 of 69 |
 
-- The rule now fires where it matters least for misses and most for noise: almost every
-  L3 page goes to a person, but **only 11 of 69 L2 pages do**, although three quarters of
+- The rule now sends almost every L3 page to a person, but **only 11 of 69 L2 pages**,
+  although three quarters of
   their printed fields are wrong. The L2 scans lose the half of the page under a spine
   shadow; Tesseract reads no word there, and the words it does read are confident, so a
   mean word confidence cannot see what is missing (W209).
