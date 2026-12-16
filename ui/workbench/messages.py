@@ -52,6 +52,11 @@ MESSAGES: dict[str, str] = {
     "document_too_large": "Held: the document is too long to summarise in one pass.",
     # 404 and others
     "claim_not_found": "No such claim.",
+    "document_not_found": "No such document on this claim.",
+    "page_not_found": "The document has no such page.",
+    "clause_not_found": "No such clause in the wording in force for this claim.",
+    "wording_not_found": "No policy wording is known for this claim, so the clause cannot be "
+    "checked.",
     "recommendation_not_found": "No recommendation has been computed for this claim yet.",
     "coverage_not_found": "No completed coverage check for this claim yet.",
     "api_unreachable": "The API cannot be reached. Start it with "

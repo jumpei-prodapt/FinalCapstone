@@ -46,10 +46,17 @@ with tab_chat:
                         "Tools: "
                         + ", ".join(f"{t['tool']} ({t['outcome']})" for t in body["tool_calls"])
                     )
+                if body.get("dropped_citations"):
+                    st.caption(
+                        f"{body['dropped_citations']} citation(s) could not be verified and "
+                        "are not shown."
+                    )
                 for proposal in body.get("proposals", []):
+                    approver = proposal.get("required_approver_role") or "unknown"
                     st.info(
-                        f"Proposed payout {proposal['payment_id']} ({proposal['status']}): "
-                        "it waits in the approval queue; nothing was executed."
+                        f"Proposed payout {proposal['payment_id']} · waiting for approval by "
+                        f"{approver} · not approved · not paid. It waits in the approval "
+                        "queue; nothing was executed."
                     )
                 answer = body.get("answer") or ""
             else:

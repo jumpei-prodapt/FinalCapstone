@@ -13,8 +13,9 @@ One question, one run, no history kept between questions:
    role check. Results go back as third_party_data blocks, so a document cannot speak as
    us.
 4. The answer: a rejection of the claim in its wording withholds it (ADR-077); a citation
-   that is not a page of this claim's documents (a medical report's included: the copilot
-   never reads one) or a clause of the wording in force is dropped.
+   that is not a page of this claim's documents that intake read (a medical report's
+   included: the copilot never reads one) or a clause of the wording in force is dropped,
+   and the drops are counted (`dropped_citations`, ADR-130).
 
 The only write is `propose_payment`, one per run, through the payment service; it never
 approves or executes. A held answer still lists the tool calls and the proposal the run
@@ -30,9 +31,10 @@ from typing import Any
 
 from sqlalchemy import select
 
-from app import audit
+from app import audit, payments
 from app.claim_wording import wording_for
 from app.claims import get_claim, known_values
+from app.copilot.citations import READ_STATUSES
 from app.copilot.schemas import Citation, CopilotOut, ProposalOut, ToolCallOut, ToolOutcome
 from app.copilot.tools import (
     TOOLS,
@@ -44,7 +46,7 @@ from app.copilot.tools import (
 from app.copilot.wording import WORDING_WITHHELD, says_rejected
 from app.db import Database
 from app.domain import STAFF_ROLES, DocumentKind, DocumentLink, Role
-from app.errors import Forbidden
+from app.errors import Forbidden, NotFound
 from app.llm.gateway import LLMGateway, LLMHeld, strict_json
 from app.llm.prompts import (
     DATA_RULE,
@@ -329,21 +331,25 @@ def _reread(db: Database, username: str) -> User | None:
 def _answered(ctx: ToolContext, run: _Run, answer: _Answer) -> CopilotOut:
     if says_rejected(answer.text):
         return _held(ctx, run, WORDING_WITHHELD)
+    citations, dropped = _checked_citations(ctx, answer.citations)
     return CopilotOut(
         status="completed",
         reason=None,
         answer=answer.text,
-        citations=_checked_citations(ctx, answer.citations),
+        citations=citations,
         tool_calls=run.calls,
         proposals=_proposals(ctx),
+        dropped_citations=dropped,
     )
 
 
-def _checked_citations(ctx: ToolContext, citations: list[Any]) -> list[Citation]:
-    """Pages of this claim's attached documents (never a medical report, which the
-    copilot cannot read) and clauses of the claim's wording (ADR-104). Anything else, an
-    investigation note's id included, is dropped."""
+def _checked_citations(ctx: ToolContext, citations: list[Any]) -> tuple[list[Citation], int]:
+    """Pages that intake read of this claim's attached documents (never a medical report,
+    which the copilot cannot read; ADR-130 adds the OCR status, W181) and clauses of the
+    claim's wording (ADR-104). Anything else, an investigation note's id included, is
+    dropped and counted; a repeat of a kept citation is not counted."""
     kept: list[Citation] = []
+    dropped = 0
     with ctx.db.session() as session:
         claim = get_claim(session, ctx.claim_id)
         wording, _ = wording_for(session, claim)
@@ -359,9 +365,11 @@ def _checked_citations(ctx: ToolContext, citations: list[Any]) -> list[Citation]
                 session, ctx.claim_id, item["document_id"], item["page"]
             ):
                 citation = {"document_id": item["document_id"], "page": item["page"]}
-            if citation is not None and citation not in kept:
+            if citation is None:
+                dropped += 1
+            elif citation not in kept:
                 kept.append(citation)
-    return kept
+    return kept, dropped
 
 
 def _is_page(session: Any, claim_id: str, document_id: object, page: object) -> bool:
@@ -376,13 +384,25 @@ def _is_page(session: Any, claim_id: str, document_id: object, page: object) -> 
             Document.claim_id == claim_id,
             Document.link == DocumentLink.ATTACHED,
             Document.kind != DocumentKind.MEDICAL_REPORT,
+            DocumentPage.ocr_status.in_(READ_STATUSES),
         )
     ).first()
     return found is not None
 
 
 def _proposals(ctx: ToolContext) -> list[ProposalOut]:
-    return [ProposalOut(payment_id=pid, status=status) for pid, status in ctx.proposals]
+    return [
+        ProposalOut(payment_id=pid, status=status, required_approver_role=_approver(ctx, pid))
+        for pid, status in ctx.proposals
+    ]
+
+
+def _approver(ctx: ToolContext, payment_id: str) -> str | None:
+    """The role that must approve the proposal (ADR-130 shows it as whose turn it is)."""
+    try:
+        return payments.view(ctx.db, payment_id).required_approver_role
+    except NotFound:
+        return None
 
 
 def _held(ctx: ToolContext, run: _Run, reason: str) -> CopilotOut:

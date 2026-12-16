@@ -24,3 +24,20 @@ UTC; the dates in the captures are the demo machine's clock.
 | `trace-security-events.jpg` | Refusals and payout decisions across claims |
 
 No token counts appear: no model was called.
+
+## Copilot panel (ADR-130, 2026-12-16)
+
+Freshly seeded demo, API and workbench on 127.0.0.1, no `OPENAI_API_KEY`, viewport
+1440×900, as `adjuster_a` on CL-30418. Both captures are cropped to the panel, so no claim
+field is in them.
+
+| File | What it shows |
+|---|---|
+| `copilot-panel-pinned-held.jpg` | The panel pinned as the right column: the stateless note, the question, and the answer held `llm_unavailable` with the API's reason (no model key, nothing stored) |
+| `copilot-panel-dialog.jpg` | The same panel unpinned, as the right-side dialog |
+
+The walk found one defect that the AppTest suite did not: *Unpin* and *Close* changed only
+the panel (a fragment rerun), not the screen's layout. Fixed in the same pull request; the
+walk was repeated after the fix. Answers with citations and proposals were not walked in
+the browser: they need the key (W192). They are covered by
+`tests/integration/test_copilot_panel_ui.py` with a scripted model.
