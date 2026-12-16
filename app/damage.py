@@ -105,6 +105,9 @@ class _PhotoHeld(Exception):  # noqa: N818 - internal: a held photo and its docu
         self.reason = reason
 
 
+NO_DAMAGE_FOUND = "no_damage_found"  # ADR-150 part 4: the hold reason
+
+
 def run(
     db: Database,
     gateway: LLMGateway,
@@ -138,6 +141,10 @@ def run(
         ]
     except _PhotoHeld as held:
         return _held(db, claim_id, user, held.reason, held.document_id)
+    if not any(photo.damages for photo in assessed):
+        # ADR-150 part 4 (RT-9): text painted on a photo can make the model see nothing; a
+        # claim with no damage on any photo waits for a person instead of counting as clear.
+        return _held(db, claim_id, user, NO_DAMAGE_FOUND, assessed[0].document_id)
     with db.session() as session:
         audit.record(
             session,
