@@ -207,9 +207,9 @@
   **請求者の本人確認もしていない**（W211）。契約者マスタがなく、受付時の電話と口座は申告のまま
   使われる。帯域外確認は受取人の**変更**にだけ働き、かけ先も受付時に申告された電話なので、
   なりすましが自分の電話と口座で最初に請求すると、起票者の提案と権限内の承認で支払われうる。
-  止めるのは人の判断と、調査が開かれたときの保留だけ。設計は ADR-140（提案中）で、パイロット前の
+  止めるのは人の判断と、調査が開かれたときの保留だけ。対策は ADR-140 で決定済み・未構築で、パイロット前の
   ゲートに置いている：契約管理システムの連絡先、初回受付での OTP、帯域外確認は登録連絡先へ。
-- **English:** "Real sign-in is a non-goal of this prototype and a pilot blocker." / "Retention, erasure and consent under DPDP are not built." / "We do not yet check that the claimant is the policyholder; the out-of-band check covers payee changes only, so an impostor's first claim is stopped only by people. The fix is designed in ADR-140 and gates the pilot."
+- **English:** "Real sign-in is a non-goal of this prototype and a pilot blocker." / "Retention, erasure and consent under DPDP are not built." / "We do not yet check that the claimant is the policyholder; the out-of-band check covers payee changes only, so an impostor's first claim is stopped only by people. The fix is decided in ADR-140, not built, and gates the pilot."
 - **根拠:** [risk-register.md](../risk-register.md) R12、R18、[roadmap.md §2.2](../roadmap.md)、W5、W11、W100、W127、W211、[ADR-140](../adr/ADR-140-claimant-identity-against-policy-admin.md)、[threat-model.md](../threat-model.md) INT-10
 
 ---

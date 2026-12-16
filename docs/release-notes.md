@@ -118,7 +118,7 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 19. **Nobody checks that the claimant is the policyholder** (W211). The phone and bank account
     given at intake are taken as filed, and the out-of-band check covers payee changes only and
     calls that same phone. An impostor's first claim can therefore be paid once an adjuster
-    proposes and an approver within authority approves. Designed, not built: ADR-140 (proposed).
+    proposes and an approver within authority approves. Decided, not built: ADR-140 (accepted 2026-12-16), a gate before the pilot.
 
 ## 4. Test evidence summary
 

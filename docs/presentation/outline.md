@@ -148,7 +148,7 @@ tests that CI runs on every change; one red line has a real-photo gap we found t
 - **Honest gap on red line 3:** the out-of-band check covers payee changes only and calls the
   phone given at intake; nobody checks that the claimant is the policyholder, so an
   impostor's first claim is stopped only by the approvers or an investigation (W211;
-  [threat-model.md](../threat-model.md) INT-10; design in ADR-140, proposed).
+  [threat-model.md](../threat-model.md) INT-10; fix decided in ADR-140, not built).
 - Canary-based tests prove canaries are caught, not recall on unseen names: on our own
   templates 80 of 160 hard-row names were missed by the recognisers ([exceptions-and-limitations.md §1](../exceptions-and-limitations.md); W21, W24).
 
@@ -167,7 +167,7 @@ the model with a readable plate. I treat that as a red-line finding, not a footn
 one on red line three as well: the out-of-band check protects payee changes, but nobody
 checks that the person filing the first claim is the policyholder, so an impostor with
 their own phone and account is stopped only by the approvers. The fix, checking against the
-insurer's policy records with a one-time code, is designed and gates the pilot.
+insurer's policy records with a one-time code, is decided and gates the pilot.
 
 ---
 

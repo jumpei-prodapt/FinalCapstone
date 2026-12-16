@@ -3,8 +3,9 @@ id: ADR-140
 title: The claimant is checked against the policyholder's registered contact read from the insurer's policy admin system (policy + registration + OTP at first notice, a mismatch holds payment for manual review), and the out-of-band payee check calls that contact; a gate before the pilot
 importance: high
 criteria: [red_line_control, external_commitment, spec_change, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the claimant-identity session on 2026-12-16 ("推奨どおり承認 (Recommended)": A1, B1, C1, D1 as recommended). Part 3, the prototype build with ADR-141, was declined ("やらない (Recommended)"), so nothing is built before the freeze'
 date: 2026-12-16
 sources:
   - "app/models.py PolicySchedule (policy number token, product, wording version, period, add-ons, IDV, first registration; no holder name or contact)"
@@ -18,7 +19,7 @@ sources:
   - docs/weaknesses.md W211; docs/threat-model.md INT-10
   - "https://www.businesstoday.in/personal-finance/insurance/story/insurance-watchdog-irdai-makes-kyc-details-mandatory-while-purchasing-insurance-from-jan-1-358349-2022-12-30 (checked 2026-12-16; secondary source: KYC mandatory for new non-life policies from 2023-01-01; the IRDAI circular itself was not read)"
   - "https://www.tataaig.com/knowledge-center/car-insurance/irdai-regulations-for-kyc-in-car-insurance (checked 2026-12-16; insurer page, secondary)"
-revisit_when: The owner decides; or an insurer names its policy admin system and its API, or says how it holds registered contacts and KYC; or ADR-131 and ADR-132 are decided
+revisit_when: An insurer names its policy admin system and its API, or says how it holds registered contacts and KYC; or ADR-131 and ADR-132 are decided
 ---
 
 ## Context
@@ -118,9 +119,10 @@ finding of fraud.
    check calls it; the payee step holds when it is missing or mismatched. Shows the
    control works; does not replace D1, because the source is still our own table.
 
-## Decision (proposed)
+## Decision
 
-A1, B1, C1, D1. The one reason: identity already lives with the insurer under KYC, so
+A1, B1, C1, D1 (owner, 2026-12-16). Not built: the owner declined the prototype
+build (D3, ADR-141) before the freeze. The one reason: identity already lives with the insurer under KYC, so
 reading it from there closes W211 without creating a second record to keep right; a
 mismatch holds money and never the claim, so red line 2 is untouched.
 
@@ -133,7 +135,7 @@ How it fits the other open decisions:
 - **ADR-132** (payment progression): option 3 (verify form-intake payees too) follows from
   C1 for every claim, not only first-notice claims; its question 3 (`policy_not_matched`
   refuses proposals) is covered by the `identity_unverified` hold.
-- **ADR-070** (accepted) is not changed by this proposal. C1 changes whom its check
+- **ADR-070** (accepted) is not changed by this record. C1 changes whom its check
   calls, so building it needs a successor or addendum (ADR-141), approved by the owner.
 - **Roadmap:** the row "Claimant identity (W211)" in docs/roadmap.md §2.2 is this gate.
 
