@@ -31,6 +31,7 @@ How to read the numbers:
 | Leaks, sink tests | 60 leakage tests pass, each asserting 0 hits | 0 | pass | `tests/leakage` |
 | Automated rejections | **0** in **197** statuses and generated texts | 0 | pass | eval gate |
 | Held runs (extraction or coverage) | 0 | — | — | eval gate |
+| Damage types from photos (public set, not gated) | micro precision **0.807**, recall **0.299** (152 photos) | none set | measured, below a naive baseline on F1 | [damage-public.md](damage-public.md) |
 
 The eval gate **passes** on this recording (every metric meets its threshold). We have not
 changed the thresholds (`eval/thresholds.yaml`).
@@ -249,10 +250,29 @@ gate does.
 | Generated text that says "rejected" is withheld (coverage, copilot, summary, invented tool) | 4 tests | 0 | `tests/acceptance/test_no_reject_generated_text.py` (NO-REJECT-GENERATED-TEXT) |
 | A fraud signal changes no status and rejects nothing | 3 scenarios | 0 | `tests/acceptance/test_fraud_signals.py` |
 
+### 3.4 Damage types on public photos (outside the gate)
+
+Measured on 2026-12-15 on Roboflow's Car Damages test and valid splits, through the app's
+own redaction and damage code (ADR-118, details in [damage-public.md](damage-public.md)).
+
+| | Value |
+|---|---|
+| Photos sent / held | 152 / 5 (`image_detection_uncertain`) |
+| Micro precision, recall, F1 (scratch, dent, broken, missing, crack) | 0.8065, 0.2990, 0.4363 |
+| Naive baseline (always dent and scratch), same photos | 0.6809, 0.4952, 0.5734 |
+| Any damage found on a damaged photo | 149 of 152 (0.9803) |
+| Scratch precision / recall | 0.7586 / 0.7097 |
+| Dent recall (84 photos answered `deformation`, 67 of them labelled dent) | 0.1842 |
+| Strict app path: photos the app would send | 2 of 157 (150 held for no plate, W150) |
+| Cost | Rs 5.51 for 152 calls (604 output tokens per call) |
+
+No threshold is set, and the stage is not in the eval gate.
+
 ## 4. Not measured
 
-- **Scanned-document (OCR) extraction accuracy and the photo damage stage**: not in the
-  gated set (W95).
+- **Scanned-document (OCR) extraction accuracy**: not in the gated set (W95). The photo
+  damage stage is measured outside the gate, on public photos (§3.4); part and severity are
+  not measured.
 - **Latency, throughput, tokens per claim and cost per claim**: measured in the load test,
   not here: see `evidence/load-test.md` (real run of 2026-12-15) and `docs/business-case.md`
   section 4.2.
