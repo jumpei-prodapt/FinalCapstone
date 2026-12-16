@@ -1,0 +1,101 @@
+# The demo for graders (ADR-153), on any machine with Docker (Windows, macOS, Linux):
+#
+#     docker compose -f docker-compose.demo.yml up --build
+#
+# A separate file and project from docker-compose.yml (PostgreSQL for the tests), so
+# `make db-up` and the tests are unchanged and this file needs no .env at all. One image;
+# the seed writes the SQLite demo database and the demo tokens to the demo-state volume,
+# then the API, the workbench and the web UI start. Ports are published on 127.0.0.1 only.
+#
+# The model key: only the api service gets it, read by Compose at run time from the shell
+# or from .env (never baked into the image). Without it the demo runs and every model step
+# shows "held: llm_unavailable". `docker compose config` prints the key: do not share it.
+# A port already in use: set DEMO_API_PORT, DEMO_WORKBENCH_PORT or DEMO_WEB_PORT.
+name: claims-copilot-demo
+
+services:
+  seed:
+    build: .
+    image: claims-copilot-demo:local
+    command: ["python", "-m", "scripts.demo.seed"]
+    volumes:
+      - demo-state:/demo-state
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  api:
+    image: claims-copilot-demo:local
+    pull_policy: never  # built by the seed service
+    command: ["python", "-m", "scripts.demo.serve", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      # The key only. No OPENAI_BASE_URL: an empty one would become the SDK's base URL.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - demo-state:/demo-state
+    ports:
+      - "127.0.0.1:${DEMO_API_PORT:-8000}:8000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/openapi.json', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  workbench:
+    image: claims-copilot-demo:local
+    pull_policy: never
+    command: ["python", "-m", "streamlit", "run", "ui/app.py", "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true", "--browser.gatherUsageStats", "false", "--browser.serverAddress", "127.0.0.1"]
+    environment:
+      WORKBENCH_API_URL: http://api:8000
+      WORKBENCH_TOKENS_FILE: /demo-state/tokens.json
+    volumes:
+      - demo-state:/demo-state:ro
+    ports:
+      - "127.0.0.1:${DEMO_WORKBENCH_PORT:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  web:
+    image: claims-copilot-demo:local
+    pull_policy: never
+    # The web UI accepts Host 127.0.0.1 and localhost only (DNS rebinding, ADR-151): open it
+    # at http://127.0.0.1:8700 or http://localhost:8700.
+    command: ["python", "-m", "web.serve", "--host", "0.0.0.0", "--port", "8700"]
+    environment:
+      WEB_API_URL: http://api:8000
+      WEB_TOKENS_FILE: /demo-state/tokens.json
+    volumes:
+      - demo-state:/demo-state:ro
+    ports:
+      - "127.0.0.1:${DEMO_WEB_PORT:-8700}:8700"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8700/healthz', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+volumes:
+  demo-state:

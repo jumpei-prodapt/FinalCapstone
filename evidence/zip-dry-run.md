@@ -65,6 +65,59 @@ Main moved during the run, so the zip was built again and unzipped into another 
   demo script and `scripts/demo` did not change; the workbench gained the *AI monitoring*
   screen, which the demo script does not cover and this run did not open.
 
+## Docker Compose path for graders (ADR-153), 2026-12-16
+
+Rehearsal of the Windows graders' path, on this Mac: the zip built with `git archive` from
+branch `task/compose-stack` (commit 1bf9449), unzipped into a new folder outside the
+repository, no `.env` and no `OPENAI_API_KEY`. Run by an AI agent. **Windows: not run.**
+
+Machine: macOS 26.5.2 (Apple silicon, 8 CPUs), Docker Desktop (Engine 29.10.1, Compose
+v5.8.1), linux/arm64 image. The two base images were already pulled; nothing else was cached
+(`--no-cache`). Ports 8000, 8501 and 8700 were in use by the owner's `make demo`, so the run
+set `DEMO_API_PORT=18000`, `DEMO_WORKBENCH_PORT=18501`, `DEMO_WEB_PORT=18700`. Another
+session's test run and this branch's `make check` shared the CPUs during the build.
+
+| # | Step | Result | Time |
+|---|---|---|---|
+| 1 | `docker compose -f docker-compose.demo.yml build --no-cache` | pass | 276 s (Python packages 159 s and Tesseract 126 s in parallel, embedding model 47 s, image export 61 s) |
+| 2 | `docker compose -f docker-compose.demo.yml up -d --wait` (seed, then api, workbench, web healthy) | pass | 23 s |
+| 3 | Image size (`docker image ls`) | 1.56 GB unpacked: `.venv` 766 MB, Tesseract and its packages about 95 MB, embedding model 65 MB, code 28 MB | - |
+| 4 | Workbench <http://127.0.0.1:18501>, `adjuster_a`, Q1 on CL-30418 | pass: `standard_review`, reserve ₹1,79,000.00; coverage "held: llm_unavailable" (no key) | - |
+| 5 | Web UI <http://127.0.0.1:18700>, identity switch to `adjuster_a`, claim CL-30418 | pass: worklist, reserve ₹1,79,000.00, three blurred photos load | - |
+| 6 | Seed in the container | pass: 11 claims filed, 12 users; the CL-30418 scan read by Tesseract 5.3.0 (`outcome: done`) | - |
+| 7 | Document search (embedding model baked in, read offline as user `app`) | pass on the earlier debug build in the worktree (the same Dockerfile; the Compose file then lacked the UI health checks): `search.completed` in the workbench. Not repeated on this fresh-unzip build; see the amd64 run below | - |
+| 8 | The key: `OPENAI_*` in the workbench container | none (the api container alone has `OPENAI_API_KEY`, empty here) | - |
+| 9 | `docker compose config` on `docker-compose.yml` unchanged; `--profile demo` there with no `.env` | fails on `POSTGRES_PASSWORD`, hence the separate file | - |
+
+Also built: the linux/amd64 image (what a Windows PC builds), under emulation on this Mac,
+`docker buildx build --platform linux/amd64 --no-cache`: pass, 363 s, 1.67 GB. In one
+container of it: `platform.machine()` x86_64, `tesseract` found, the embedding model read
+offline (384 dimensions).
+
+### The stack on linux/amd64 under emulation (after review)
+
+After the review of PR #95: `OPENAI_BASE_URL` and `OPENAI_MODEL` removed from the api service
+(an empty base URL would have broken a run with a key). Zip from commit b0d69a3, unzipped into
+a new folder, no `.env`, no key; `DOCKER_DEFAULT_PLATFORM=linux/amd64` (emulated on Apple
+silicon), the same spare ports as above. Run by an AI agent. **Windows: not run.**
+
+| # | Step | Result | Time |
+|---|---|---|---|
+| 1 | `docker compose -f docker-compose.demo.yml build --no-cache` | pass | 425 s (Tesseract 317 s and the Python packages in parallel, embedding model 53 s, export 40 s) |
+| 2 | `docker compose -f docker-compose.demo.yml up --build -d --wait` (the README command; the build step cached) | pass, exit 0, all four healthy | 46 s |
+| 3 | Image (`docker image inspect`) | amd64, 1.67 GB | - |
+| 4 | Seed | pass: 13 users, the CL-30418 scan read by OCR (`outcome: done`) | - |
+| 5 | Workbench, `adjuster_a`, Q1 on CL-30418 | pass: `standard_review`, reserve ₹1,79,000.00; coverage "held: llm_unavailable"; document search `search.completed` (embedding 3.3 s under emulation) | - |
+| 6 | Web UI, identity switch, claim CL-30418 | pass: acting as `adjuster_a`, reserve ₹1,79,000.00, three blurred photos load (about 15 s under emulation) | - |
+| 7 | The key | the api container has `OPENAI_API_KEY` only (empty); the workbench has no `OPENAI_` variable | - |
+
+Planned, not done yet: after the feature freeze the PM has the commit the submission zip is
+built from checked the same way (`git archive` into a new folder, `build --no-cache`,
+`up --wait`), with its commit id recorded here.
+
+Not run: Windows, a run with the key, Q2–Q6 under Compose, a slow network. A first build elsewhere also downloads the two base images, which were already
+present here: their download is not in the times above.
+
 ## Demo path without a model key
 
 | Demo step ([demo-script](../docs/demo-script.md)) | Result |
