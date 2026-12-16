@@ -4,6 +4,7 @@ rubric's reply reading, the question templates and the calibration set."""
 from __future__ import annotations
 
 import json
+import logging
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
@@ -12,12 +13,19 @@ import pytest
 
 from app.llm.gateway import PURPOSES, LLMGateway, LLMHeld
 from app.llm.tripwire import Tripwire
+from app.observability import log_event
 from app.privacy.scan import holds_clear_value
 from harness.leak_scan import LeakScanner
 from scripts.llm_judge import questions, rubric
-from scripts.llm_judge.budget import CappedTransport, CapReached, worst_cost
+from scripts.llm_judge.budget import (
+    OUTPUT_RESERVE,
+    CappedTransport,
+    CapReached,
+    Usage,
+    worst_cost,
+)
 from scripts.llm_judge.metrics import AnswerScore, agreement, summarise
-from scripts.llm_judge.run import CALIBRATION_FILE
+from scripts.llm_judge.run import CALIBRATION_FILE, JUDGE_MODELS, calibrate, main
 from scripts.llm_judge.standin import StandInModel
 from tests.support.forms import canary
 
@@ -48,6 +56,10 @@ def test_agreement_accuracy_and_kappa() -> None:
     result = agreement(pairs)
     assert result["accuracy"] == 0.8
     assert result["kappa"] == pytest.approx(0.6)
+    assert (result["label_true"], result["label_false"]) == (5, 5)
+    low, high = result["kappa_95"]
+    assert low < 0.6 < high and high - low > 0.5  # ten pairs: the interval is wide
+    assert result["accuracy_95"][0] < 0.8 < result["accuracy_95"][1]
 
 
 def test_agreement_kappa_undefined_when_one_class_only() -> None:
@@ -88,11 +100,17 @@ def test_result_rows_hold_no_text() -> None:
     assert "answer" not in row and "question" not in row
 
 
-# --- the spending cap ---
+# --- the spending stop ---
+
+
+def capped_standin(max_calls: int, max_inr: Decimal) -> CappedTransport:
+    return CappedTransport(
+        StandInModel(), Usage(), max_calls=max_calls, max_inr=max_inr, measured=False
+    )
 
 
 def test_cap_refuses_past_the_call_count() -> None:
-    capped = CappedTransport(StandInModel(), max_calls=1, max_inr=Decimal("100"))
+    capped = capped_standin(1, Decimal("100"))
     message = [{"role": "user", "content": "x"}]
     capped.complete(purpose="judge", model="gpt-6-luna", messages=message, response_format=None)
     with pytest.raises(CapReached):
@@ -100,15 +118,15 @@ def test_cap_refuses_past_the_call_count() -> None:
     assert capped.calls == 1 and capped.capped == 1
 
 
-def test_cap_refuses_a_call_whose_worst_case_passes_the_rupee_cap() -> None:
-    worst = worst_cost("gpt-6.1-terra", 3_000, 1_500)
-    capped = CappedTransport(StandInModel(), max_calls=100, max_inr=worst * 2 - Decimal("0.0001"))
+def test_offline_stop_uses_the_estimate_of_what_was_sent_and_returned() -> None:
+    reserve = worst_cost("gpt-6.1-terra", 3_000, OUTPUT_RESERVE)
+    capped = capped_standin(100, reserve * 2 - Decimal("0.0001"))
     message = [{"role": "user", "content": "y" * 3_000}]
     capped.complete(purpose="judge", model="gpt-6.1-terra", messages=message, response_format=None)
-    # The first call's estimate is replaced by its small reply, so a second still fits...
+    # The first call's reservation is released and its small reply counted, so a second fits...
     capped.complete(purpose="judge", model="gpt-6.1-terra", messages=message, response_format=None)
-    assert capped.estimated_inr < capped.max_inr
-    # ...but not one whose own worst case is larger than what is left.
+    assert capped.spent_inr() < capped.max_inr
+    # ...but not one whose own reservation is larger than what is left.
     with pytest.raises(CapReached):
         capped.complete(
             purpose="judge",
@@ -118,8 +136,55 @@ def test_cap_refuses_a_call_whose_worst_case_passes_the_rupee_cap() -> None:
         )
 
 
+class LogsUsage:
+    """Answers like the OpenAI transport: it logs the provider's token counts (ADR-108)."""
+
+    def __init__(self, tokens_out: int) -> None:
+        self.tokens_out = tokens_out
+
+    def complete(self, *, purpose: str, model: str, **_: Any) -> str:
+        log_event(
+            "llm.usage", stage=purpose, model=model, tokens_in=100, tokens_out=self.tokens_out
+        )
+        return "{}"
+
+
+def test_live_stop_counts_measured_tokens_not_the_reply_length() -> None:
+    # A reply of two characters that cost 1,000,000 output tokens (reasoning tokens are
+    # billed as output): the measured spend, not the reply's length, stops the next call.
+    usage = Usage()
+    app_logger = logging.getLogger("app")
+    level = app_logger.level
+    app_logger.setLevel(logging.INFO)  # as create_app sets it
+    app_logger.addHandler(usage)
+    try:
+        capped = CappedTransport(
+            LogsUsage(1_000_000), usage, max_calls=100, max_inr=Decimal("100"), measured=True
+        )
+        message = [{"role": "user", "content": "x"}]
+        capped.complete(
+            purpose="judge", model="gpt-6.1-terra", messages=message, response_format=None
+        )
+        assert capped.spent_inr() > Decimal("400")  # 1M output tokens at ₹463.51 per 1M
+        with pytest.raises(CapReached):
+            capped.complete(
+                purpose="judge", model="gpt-6.1-terra", messages=message, response_format=None
+            )
+    finally:
+        app_logger.removeHandler(usage)
+        app_logger.setLevel(level)
+
+
+def test_usage_of_an_unpriced_model_is_never_counted_as_free() -> None:
+    usage = Usage()
+    record = logging.LogRecord("app", logging.INFO, "", 0, "llm.usage", None, None)
+    record.stage, record.model, record.tokens_in, record.tokens_out = "judge", "other", 0, 1_000
+    usage.emit(record)
+    assert usage.cost_inr() == worst_cost("gpt-6.1-terra", 0, 1_000)
+
+
 def test_cap_never_spends_on_an_unpriced_model() -> None:
-    capped = CappedTransport(StandInModel(), max_calls=10, max_inr=Decimal("100"))
+    capped = capped_standin(10, Decimal("100"))
     with pytest.raises(CapReached):
         capped.complete(
             purpose="judge",
@@ -130,10 +195,16 @@ def test_cap_never_spends_on_an_unpriced_model() -> None:
 
 
 def test_a_capped_call_is_a_hold_not_a_crash() -> None:
-    capped = CappedTransport(StandInModel(), max_calls=0, max_inr=Decimal("1"))
+    capped = capped_standin(0, Decimal("1"))
     with pytest.raises(LLMHeld) as held:
         rubric.judge_relevance(gateway(capped), questions.POLICE, "No police report.")
     assert held.value.reason == "llm_unavailable"
+
+
+def test_judge_model_is_one_of_the_two_named() -> None:
+    assert set(JUDGE_MODELS) == {"gpt-6.1-terra", "gpt-6-luna"}
+    with pytest.raises(SystemExit):
+        main(["--judge-model", "gpt-6.3-astra", "--max-claims", "0"])
 
 
 # --- the rubric through the gateway ---
@@ -231,3 +302,15 @@ def test_calibration_set_is_well_formed_and_holds_no_clear_value() -> None:
             assert not scanner.scan(text), item["id"]
     # Each label is seen both ways, or agreement on it would mean nothing.
     assert all({True, False} <= values for values in both.values())
+
+
+def test_calibration_counts_a_held_item_instead_of_dropping_it(tmp_path: Any) -> None:
+    items = json.loads(CALIBRATION_FILE.read_text("utf-8"))["items"][:2]
+    items[1] = {**items[1], "answer": f"Call {canary('personal.phone')}."}  # the gateway holds it
+    path = tmp_path / "calibration.json"
+    path.write_text(json.dumps({"items": items}), "utf-8")
+    result = calibrate(gateway(StandInModel()), path)
+    assert result["held_items"] == 1
+    assert result["agreement"]["abstained"]["labelled"] == 2
+    assert result["agreement"]["abstained"]["held"] == 1
+    assert result["agreement"]["abstained"]["judged"] == 1
