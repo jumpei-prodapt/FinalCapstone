@@ -6,9 +6,10 @@ would see it: the web form, its photos and the garage's itemised estimate. The g
 truth (labels/gt_fraud.json) is read here only to say what a test expects; the system
 must never see it (ADR-024).
 
-Every fixture claim shares the canary claimant, phone and bank account (data generator
-v1's limit), so a check that flagged a shared account or phone would flag every claim:
-the normal cases catch that.
+Every fixture claim shares the canary claimant, policy, phone and bank account (data
+generator v1's limit): one holder's own claims. A check that flagged any shared account
+or phone would flag every claim; the normal cases catch that. The shared-value rule
+(ADR-145) links only other people's claims, built here by another_persons_form.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from typing import Any
 
 from tests.support import documents
 from tests.support.api import Api
+from tests.support.forms import canary, cl_30418_form
 from tests.support.images import FIXTURES, photo, photos_of
 
 CLAIMS = sorted(path.name for path in (FIXTURES / "claims").iterdir() if path.is_dir())
@@ -30,12 +32,44 @@ SCENARIO_CODE = {
     "inflated_estimate": "inflated_estimate",
     "payee_change_before_settlement": "payee_change_before_settlement",
 }
-SIGNAL_CODES = frozenset(SCENARIO_CODE.values())
+# ADR-145: an account or phone shared with other people's claims. No fixture raises them.
+SHARED_CODES = frozenset({"shared_bank_account", "shared_phone"})
+SIGNAL_CODES = frozenset(SCENARIO_CODE.values()) | SHARED_CODES
+# Other claimants for the shared-value cases: a name and a licence of their own (synthetic,
+# not canaries: the values these tests share are the canary account and phone).
+OTHER_PEOPLE = (
+    ("Arjun Menon", "KA01 20150004417"),
+    ("Kavya Raman", "TN10 20170008812"),
+    ("Rohit Bansal", "DL05 20160003390"),
+    ("Neha Kulkarni", "MH12 20180006271"),
+)
 
 
 def fixture(claim: str, name: str) -> dict[str, Any]:
     data: dict[str, Any] = json.loads((FIXTURES / "claims" / claim / name).read_text("utf-8"))
     return data
+
+
+def another_persons_form(
+    n: int, *, account: str | None = None, phone: str | None = None
+) -> dict[str, Any]:
+    """CL-30418's incident filed by someone else (n from 1) on their own policy (the n-th
+    wording-set policy canary), with a name and licence of their own. Their account and
+    phone are their own unless one is given, to share it."""
+    name, licence = OTHER_PEOPLE[n - 1]
+    form = cl_30418_form(claim_id=f"CL-{40000 + n}", policy_number=canary("policy.number", n))
+    form["claimant"] = {
+        **form["claimant"],
+        "name": name,
+        "licence_number": licence,
+        "phone": phone or f"+91 70000 {n:05d}",
+    }
+    form["payee"] = {
+        "account_holder": name,
+        "account_number": account or f"9100{n:08d}",
+        "ifsc": "SBIN0004417",
+    }
+    return form
 
 
 def file_claim(api: Api, claim: str) -> str:
