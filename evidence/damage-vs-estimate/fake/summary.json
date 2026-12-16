@@ -1,20 +1,28 @@
 {
   "mode": "fake",
   "model": "fake (tests.support.llm.FakeLLM answering the labels)",
-  "date": "2026-12-16T08:05:33+00:00",
-  "commit": "0ea8ef3",
+  "date": "2026-12-16T08:29:31+00:00",
+  "commit": "5d8f147",
   "claims": 8,
   "runs": {
     "completed": 8
   },
   "held_reasons": {},
+  "outcome_counts": {
+    "no_visible_part": 8,
+    "not_seen_in_photos": 11,
+    "seen_in_photos": 13
+  },
+  "checks": {
+    "replace_for_minor_damage": 1
+  },
   "against_labels": {
     "lines_compared": 32,
     "line_outcomes_agreeing": 32,
     "line_agreement": 1.0,
     "outcome_label_to_run": {
       "no_visible_part->no_visible_part": 8,
-      "not_seen->not_seen": 11,
+      "not_seen_in_photos->not_seen_in_photos": 11,
       "seen_in_photos->seen_in_photos": 13
     },
     "parts_per_claim": {

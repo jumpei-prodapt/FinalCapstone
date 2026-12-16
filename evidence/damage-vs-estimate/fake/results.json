@@ -13,6 +13,9 @@
             "line_no": 1,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "rear_bumper"
+            ],
             "parts": [
               "rear_bumper"
             ],
@@ -22,6 +25,10 @@
             "line_no": 2,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "boot_lid",
+              "tailgate"
+            ],
             "parts": [
               "boot_lid"
             ],
@@ -30,7 +37,12 @@
           {
             "line_no": 3,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "tail_lamp",
+              "tail_lamp_left",
+              "tail_lamp_right"
+            ],
             "parts": [],
             "check": null
           },
@@ -38,6 +50,7 @@
             "line_no": 4,
             "rule": "C2",
             "outcome": "no_visible_part",
+            "expected_parts": [],
             "parts": [],
             "check": null
           }
@@ -68,7 +81,7 @@
         {
           "line_no": 3,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
@@ -101,6 +114,9 @@
             "line_no": 1,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "rear_bumper"
+            ],
             "parts": [
               "rear_bumper"
             ],
@@ -110,6 +126,10 @@
             "line_no": 2,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "boot_lid",
+              "tailgate"
+            ],
             "parts": [
               "boot_lid"
             ],
@@ -118,7 +138,12 @@
           {
             "line_no": 3,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "tail_lamp",
+              "tail_lamp_left",
+              "tail_lamp_right"
+            ],
             "parts": [],
             "check": null
           },
@@ -126,6 +151,7 @@
             "line_no": 4,
             "rule": "C2",
             "outcome": "no_visible_part",
+            "expected_parts": [],
             "parts": [],
             "check": null
           }
@@ -156,7 +182,7 @@
         {
           "line_no": 3,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
@@ -189,6 +215,9 @@
             "line_no": 1,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "rear_bumper"
+            ],
             "parts": [
               "rear_bumper"
             ],
@@ -198,6 +227,10 @@
             "line_no": 2,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "boot_lid",
+              "tailgate"
+            ],
             "parts": [
               "boot_lid"
             ],
@@ -206,7 +239,12 @@
           {
             "line_no": 3,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "tail_lamp",
+              "tail_lamp_left",
+              "tail_lamp_right"
+            ],
             "parts": [],
             "check": null
           },
@@ -214,6 +252,7 @@
             "line_no": 4,
             "rule": "C2",
             "outcome": "no_visible_part",
+            "expected_parts": [],
             "parts": [],
             "check": null
           }
@@ -244,7 +283,7 @@
         {
           "line_no": 3,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
@@ -278,6 +317,9 @@
             "line_no": 1,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "rear_bumper"
+            ],
             "parts": [
               "rear_bumper"
             ],
@@ -287,6 +329,10 @@
             "line_no": 2,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "boot_lid",
+              "tailgate"
+            ],
             "parts": [
               "boot_lid"
             ],
@@ -295,7 +341,12 @@
           {
             "line_no": 3,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "tail_lamp",
+              "tail_lamp_left",
+              "tail_lamp_right"
+            ],
             "parts": [],
             "check": null
           },
@@ -303,6 +354,7 @@
             "line_no": 4,
             "rule": "C2",
             "outcome": "no_visible_part",
+            "expected_parts": [],
             "parts": [],
             "check": null
           }
@@ -335,7 +387,7 @@
         {
           "line_no": 3,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
@@ -370,6 +422,9 @@
             "line_no": 1,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "rear_bumper"
+            ],
             "parts": [
               "rear_bumper"
             ],
@@ -378,14 +433,23 @@
           {
             "line_no": 2,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "boot_lid",
+              "tailgate"
+            ],
             "parts": [],
             "check": null
           },
           {
             "line_no": 3,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "tail_lamp",
+              "tail_lamp_left",
+              "tail_lamp_right"
+            ],
             "parts": [],
             "check": null
           },
@@ -393,6 +457,7 @@
             "line_no": 4,
             "rule": "C2",
             "outcome": "no_visible_part",
+            "expected_parts": [],
             "parts": [],
             "check": null
           }
@@ -414,14 +479,14 @@
         {
           "line_no": 2,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
         {
           "line_no": 3,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
@@ -454,6 +519,9 @@
             "line_no": 1,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "rear_bumper"
+            ],
             "parts": [
               "rear_bumper"
             ],
@@ -462,7 +530,11 @@
           {
             "line_no": 2,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "boot_lid",
+              "tailgate"
+            ],
             "parts": [],
             "check": null
           },
@@ -470,6 +542,11 @@
             "line_no": 3,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "tail_lamp",
+              "tail_lamp_left",
+              "tail_lamp_right"
+            ],
             "parts": [
               "tail_lamp_left"
             ],
@@ -479,6 +556,7 @@
             "line_no": 4,
             "rule": "C2",
             "outcome": "no_visible_part",
+            "expected_parts": [],
             "parts": [],
             "check": null
           }
@@ -502,7 +580,7 @@
         {
           "line_no": 2,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
@@ -547,6 +625,9 @@
             "line_no": 1,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "rear_bumper"
+            ],
             "parts": [
               "rear_bumper"
             ],
@@ -556,6 +637,10 @@
             "line_no": 2,
             "rule": "C3",
             "outcome": "seen_in_photos",
+            "expected_parts": [
+              "boot_lid",
+              "tailgate"
+            ],
             "parts": [
               "tailgate"
             ],
@@ -564,7 +649,12 @@
           {
             "line_no": 3,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "tail_lamp",
+              "tail_lamp_left",
+              "tail_lamp_right"
+            ],
             "parts": [],
             "check": null
           },
@@ -572,6 +662,7 @@
             "line_no": 4,
             "rule": "C2",
             "outcome": "no_visible_part",
+            "expected_parts": [],
             "parts": [],
             "check": null
           }
@@ -602,7 +693,7 @@
         {
           "line_no": 3,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
@@ -631,21 +722,33 @@
           {
             "line_no": 1,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "rear_bumper"
+            ],
             "parts": [],
             "check": null
           },
           {
             "line_no": 2,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "boot_lid",
+              "tailgate"
+            ],
             "parts": [],
             "check": null
           },
           {
             "line_no": 3,
             "rule": "C5",
-            "outcome": "not_seen",
+            "outcome": "not_seen_in_photos",
+            "expected_parts": [
+              "tail_lamp",
+              "tail_lamp_left",
+              "tail_lamp_right"
+            ],
             "parts": [],
             "check": null
           },
@@ -653,6 +756,7 @@
             "line_no": 4,
             "rule": "C2",
             "outcome": "no_visible_part",
+            "expected_parts": [],
             "parts": [],
             "check": null
           }
@@ -665,21 +769,21 @@
         {
           "line_no": 1,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
         {
           "line_no": 2,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },
         {
           "line_no": 3,
           "rule": "C5",
-          "outcome": "not_seen",
+          "outcome": "not_seen_in_photos",
           "parts": [],
           "check": null
         },

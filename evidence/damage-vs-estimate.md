@@ -19,15 +19,21 @@ compared, no model involved in the matching).
 | C2 | `no_visible_part` | labour, or a part a photo of the outside cannot show |
 | C3 | `seen_in_photos` | a photo shows damage on one of the line's parts |
 | C4 | `unclear` | nothing on the line's parts, but damage on part `other` |
-| C5 | `not_seen` | otherwise |
-| S1 | check `replace_for_minor_damage` | a replacement line whose parts show minor damage only: a question for the surveyor |
+| C5 | `not_seen_in_photos` | otherwise (the model reports damage, not which parts a photo shows: a part out of frame looks the same as an undamaged one) |
+| S1 | check `replace_for_minor_damage` | a replacement line whose parts show minor damage only: a rule of thumb, unmeasured, a question for the adjuster |
 
-Damage on a part no line covers is listed apart (`seen_without_estimate_line`). Nothing
+Every line names the parts the table looked for (`expected_parts`), and the response
+names the estimate it compared. Damage on a part no line covers is listed apart
+(`seen_without_estimate_line`). Nothing
 is stored; the recommendation, the reserve and the claim status do not change (Q1 stays
 `standard_review` with reserve ₹1,79,000). A held run returns `estimate_comparison: null`,
 never part of one. The response carries line numbers, amounts and codes, never an item
-name. The photos screen (写真) shows it as its own section; without `OPENAI_API_KEY` every
-damage run is held, so the section says there is no comparison.
+name. The photos screen (写真) shows it as its own section, and says whether the reserve
+basis shown below it is from the same estimate (and asks to recompute if not); without
+`OPENAI_API_KEY` every damage run is held, so the section says there is no comparison.
+The design was reviewed by the PM's decision advisor before the owner approved it; the
+review added `expected_parts`, the rename of C5 from `not_seen`, the S1 label and the
+same-estimate check.
 
 ## 2. Tests
 
@@ -36,11 +42,11 @@ damage run is held, so the section says there is no comparison.
 | [tests/acceptance/test_damage_vs_estimate.py](../tests/acceptance/test_damage_vs_estimate.py) (`DAMAGE-COMPARED-WITH-ESTIMATE`) | On CL-30418 with its 3 photos and 4-line estimate: C3, C5, C3 with S1, C2; damage with no line listed; status unchanged; no item name and no rejection or fraud word in the reply; `other` damage makes unseen lines C4; a run held on the second photo returns no comparison, and no canary reaches the logs or audit rows |
 | [tests/unit/test_damage_estimate.py](../tests/unit/test_damage_estimate.py) | Each rule C1 to C5, S1 in six cases (incl. unclear severity and a repair line), damage no line covers (never `other`), no estimate, line order, every table row in the vocabulary |
 | [tests/integration/test_damage_estimate_run.py](../tests/integration/test_damage_estimate_run.py) | A garage wording not in the table is C1; matching ignores case and spacing; a canary name inside an item name never reaches the reply, logs, audit rows or prompts; no photos is still 409 `no_photos`; no estimate; the latest estimate is used; the table's names pass the recognisers as reference data |
-| [tests/integration/test_photos_estimate_ui.py](../tests/integration/test_photos_estimate_ui.py) | AppTest of the photos screen: the section with each outcome, the S1 question, amounts, no item name, no canary; a held run shows no comparison |
+| [tests/integration/test_photos_estimate_ui.py](../tests/integration/test_photos_estimate_ui.py) | AppTest of the photos screen: the section with each outcome, the parts looked for, the S1 question labelled a rule of thumb, amounts, no item name, no canary, no judging word (inflated, suspicious, fraud, reject); same estimate as the reserve basis, and a warning after a newer estimate; a held run shows no comparison |
 
 ## 3. Outcomes on the demo claims (fake model)
 
-`uv run python -m scripts.eval_damage_vs_estimate --fake`, 2026-12-16, commit 0ea8ef3
+`uv run python -m scripts.eval_damage_vs_estimate --fake`, 2026-12-16, commit 5d8f147
 ([fake/summary.json](damage-vs-estimate/fake/summary.json),
 [fake/results.json](damage-vs-estimate/fake/results.json)).
 
@@ -50,25 +56,29 @@ detectors of ADR-056) and gateway. The stand-in model answers each photo with it
 in [labels.json](damage-vs-estimate/labels.json): visible damage per photo, labelled by
 the coding agent from the fixture photos (one annotator, unreviewed). So this run shows
 the comparison's plumbing and outcomes on the demo data; it measures nothing about the
-model, and its agreement with the labels (32 of 32 lines) is 1.0 by construction.
+model; no accuracy figure comes from it.
+
+Outcome codes on the 32 estimate lines: 13 `seen_in_photos`, 11 `not_seen_in_photos`,
+8 `no_visible_part` (the labour lines), 0 `unclear`; 1 S1 question; 2 claims with damage
+on a part no line covers.
 
 Estimate lines on every claim but CL-30704: 1 rear bumper assembly, 2 boot lid repair and
 paint, 3 tail lamp unit, 4 labour and consumables.
 
 | Claim | Run | Lines: outcome (rule) [check] | Damage with no line |
 |---|---|---|---|
-| CL-30418 (Q1) | completed | 1 seen (C3); 2 seen (C3); 3 not_seen (C5); 4 no_visible_part (C2) | — |
+| CL-30418 (Q1) | completed | 1 seen (C3); 2 seen (C3); 3 not seen in photos (C5); 4 no_visible_part (C2) | — |
 | CL-30431 | completed | as CL-30418 (the same photos, a resubmission) | — |
-| CL-30502 | completed | 1 seen; 2 seen; 3 not_seen; 4 no_visible_part | — |
-| CL-30611 | completed | 1 seen; 2 seen; 3 not_seen; 4 no_visible_part | quarter_panel_right |
-| CL-30612 | completed | 1 seen [replace_for_minor_damage]; 2 not_seen; 3 not_seen; 4 no_visible_part | — |
-| CL-30613 | completed | 1 seen; 2 not_seen; 3 seen; 4 no_visible_part | quarter_panel_left |
-| CL-30701 | completed | 1 seen; 2 seen (tailgate); 3 not_seen; 4 no_visible_part | — |
-| CL-30702 | completed | 1 not_seen; 2 not_seen; 3 not_seen; 4 no_visible_part | — |
+| CL-30502 | completed | 1 seen; 2 seen; 3 not seen in photos; 4 no_visible_part | — |
+| CL-30611 | completed | 1 seen; 2 seen; 3 not seen in photos; 4 no_visible_part | quarter_panel_right |
+| CL-30612 | completed | 1 seen [replace_for_minor_damage]; 2 not seen in photos; 3 not seen in photos; 4 no_visible_part | — |
+| CL-30613 | completed | 1 seen; 2 not seen in photos; 3 seen; 4 no_visible_part | quarter_panel_left |
+| CL-30701 | completed | 1 seen; 2 seen (tailgate); 3 not seen in photos; 4 no_visible_part | — |
+| CL-30702 | completed | 1 not seen in photos; 2 not seen in photos; 3 not seen in photos; 4 no_visible_part | — |
 
 What it tells the adjuster on these labels: on CL-30418 (Q1) no photo shows the tail
 lamp line (₹24,000), a question for the surveyor; CL-30702's photo shows none of the
-rear-end work it is estimated for; CL-30612's bumper is replaced for a scratch. None of
+rear-end work it is estimated for; CL-30612's bumper line is a replacement where only a minor scratch is seen (S1). None of
 these is a finding: a part can be damaged out of frame.
 
 All 8 runs completed with the default detectors (no photo held). Outputs were scanned:
@@ -83,14 +93,21 @@ photo; an estimate, not a measurement):
 uv run --env-file .env python -m scripts.eval_damage_vs_estimate
 ```
 
-It writes `evidence/damage-vs-estimate/real/` and reports, against the agent-made labels:
-line outcomes agreeing, the label-to-run outcome table, and parts named per claim
-(precision and recall). Against agent labels on 9 synthetic photos this is a weak check,
-not an accuracy figure. Part matching on real claim photos is **unmeasured**: no part
-labels exist for real photos (W57, W231).
+It writes `evidence/damage-vs-estimate/real/`. What to report from it, and nothing more:
+
+1. the counts of outcome codes and S1 checks on the 8 claims (`outcome_counts`,
+   `checks` in summary.json);
+2. on Q1 (CL-30418, 3 photos), how many of the comparison's lines a person agrees with
+   by eye, looking at the photos (state n = 4 lines).
+
+The summary also sets each line beside the outcome the agent-made labels give
+(`against_labels`). That is a diagnostic against a weak reference, never an accuracy
+figure. Part matching on real claim photos is **unmeasured**: no part labels exist for
+real photos (W57, W231). For the presentation, Q1 runs live with the key; a masked
+screenshot of the section, with the date and the model name, goes in `evidence/ui/`.
 
 ## 5. Gaps
 
 W230 (table coverage and wording), W231 (unmeasured accuracy), W232 (not used by the
-recommendation), W233 (`not_seen` is per run, not per claim) in
+recommendation), W233 (`not_seen_in_photos` is per run, not per claim) in
 [weaknesses.md](../docs/weaknesses.md).
