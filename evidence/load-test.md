@@ -4,6 +4,11 @@ The PDF asks for at least 1,000 claims with documents in 10 minutes with at leas
 adjusters using the copilot, the latency and error figures, the first bottleneck, and a
 strategy for 40,000 claims a day. `loadtest/` does the run and writes this file.
 
+**Measured before ADR-148** (2026-12-16): the run below had no call slots, no circuit breaker
+and no copilot time budget, and used the 60 s timeout with 2 retries. 40 model calls were in
+flight at the peak, so the 32 slots would now hold some calls `llm_unavailable` instead of
+letting them wait; how many is not measured (W243).
+
 ## Runbook (for the owner: the real run)
 
 1. **Prerequisites**

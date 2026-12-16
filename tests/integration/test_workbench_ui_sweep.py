@@ -55,6 +55,7 @@ DEMO_USERS = {
     "settlement_service": "settlement_service",
     "garage_partner": "garage",
     "claimant_user": "claimant",
+    "ai_ops": "ai_ops",  # read-only: the monitoring screen shows, every other one refuses
 }
 REVEAL_ROLES = {"claims_manager", "investigator"}  # app/reveals.py _REVEAL_ROLES
 REVEAL_KEYS = {"photos": "reveal_original", "approvals": "reveal_payee"}
@@ -270,6 +271,10 @@ def test_the_copilot_panel_as_every_role(demo: Demo, user: str, pinned: bool) ->
     at = open_screen(demo, "claim", user, copilot_pinned=pinned)
     if DEMO_USERS[user] == "settlement_service":  # lists no claims, so no claim to ask about
         assert "No claims are visible to this user." in [str(i.value) for i in at.info]
+        assert not [b for b in at.button if b.label == "Ask Copilot about this claim"]
+        return
+    if DEMO_USERS[user] == "ai_ops":  # refused the claim list (ADR-152): no claim to ask about
+        check_screen(at)
         assert not [b for b in at.button if b.label == "Ask Copilot about this claim"]
         return
     [open_button] = [b for b in at.button if b.label == "Ask Copilot about this claim"]
