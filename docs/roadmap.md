@@ -161,8 +161,9 @@ Every W id on main at 348b994. **Gate** = closes before the pilot starts (sectio
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 
-PR #50 is not merged at this commit; it adds W144–W149, which are not mapped here. Map
-them when it merges.
+W144–W149, W157 and W158 were added on main later (merged into this branch at ed2dbfb).
+W151–W152 (PR #53), W153–W156 (PR #54) and W159–W162 (PR #59) are mapped from those open
+branches and are on main only once each merges; their rows say so.
 
 | W | Phase | Close condition |
 |---|---|---|
@@ -301,4 +302,22 @@ them when it merges.
 | W141 | Gate | Dedicated key per service and environment |
 | W142 | Gate | Public claims mapped to claim forms and evaluated (section 2.1) |
 | W143 | P2 | Detector flags instruction-like text for the adjuster |
+| W144 | P2 | Real scans join the gated set (realistic data workstream); until then OCR figures on the clean scan are an upper bound |
+| W145 | P2 | Varied and real phone photos with plates join the set; the current photos stay as a regression check |
+| W146 | P2 | Real or per-peril line items from the market-rate table; extraction and the inflation check measured on them |
+| W147 | P2 | A densely laid out real wording replaces the synthetic ones; citation accuracy measured on it separately |
+| W148 | accepted | Canaries prove the leak guard by design (ADR-020); recall on realistic values is the R1 gate row (section 2.2) |
+| W149 | Gate | Incident date confirmed or moved; coverage agreement reported on `wording_claims/` and `claims/` separately, with `met` cases added |
 | W150 | P2 | No-plate classifier or a required full-vehicle photo; strict hold rate re-measured. The rate is reported at the gate (section 2.1) |
+| W151 | P3 | (PR #53) Checklist review and second reviewer are mandatory now; dynamic tests for path traversal and SSRF before production if the app reads files by name or fetches URLs |
+| W152 | Gate | (PR #53) gitleaks installed and the baseline scan re-run before the seed pack is handled (seeded-vulnerability row, section 2.1) |
+| W153 | P2 | (PR #54) Actions pinned by SHA, model revision and hashes pinned, SBOM in CI (security workstream) |
+| W154 | P3 | (PR #54) Per-user and per-route limits at the API gateway and a model spend budget (production design, section 4) |
+| W155 | Gate | (PR #54) Contracted zero retention and India residency before the pilot; sampled human review of model findings |
+| W156 | Gate | (PR #54) Read audit, sender authentication and red-team cases RT-1 to RT-9 run (live red-team row, section 2.1); specialist review before the pilot |
+| W157 | closed | Closed by ADR-125: CI back on GitHub-hosted runners, full gates on push to main; not mapped to a phase |
+| W158 | closed | Closed by ADR-125: gates run on GitHub's fresh x86_64 image again; not mapped to a phase |
+| W159 | P2 | (PR #59) Indian claims data from a partner replaces the relocated US set; until then v2 numbers are pipeline tests, not Indian fraud rates |
+| W160 | P2 | (PR #59) Delay-based numbers re-measured on exact dates from real data; the error is stated until then |
+| W161 | P2 | (PR #59) Fraud rules evaluated on labelled real claims; late-reporting and shared-payee rules if the data supports them |
+| W162 | Gate | (PR #59) Model stages run on a stated v2 sample with the real model (as for Q1/Q4, section 2.1) |
