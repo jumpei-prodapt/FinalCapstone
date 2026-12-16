@@ -146,6 +146,8 @@ def _kind(doc: dict[str, Any]) -> str:
         return "police_report"
     if "survey" in name:
         return "surveyor_report"
+    if "estimate" in name:  # near-real: repair_estimate
+        return "estimate"
     return name
 
 
