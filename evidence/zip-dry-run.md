@@ -65,6 +65,34 @@ Main moved during the run, so the zip was built again and unzipped into another 
   demo script and `scripts/demo` did not change; the workbench gained the *AI monitoring*
   screen, which the demo script does not cover and this run did not open.
 
+## Docker Compose path for graders (ADR-153), 2026-12-16
+
+Rehearsal of the Windows graders' path, on this Mac: the zip built with `git archive` from
+branch `task/compose-stack` (commit 1bf9449), unzipped into a new folder outside the
+repository, no `.env` and no `OPENAI_API_KEY`. Run by an AI agent. **Windows: not run.**
+
+Machine: macOS 26.5.2 (Apple silicon, 8 CPUs), Docker Desktop (Engine 29.10.1, Compose
+v5.8.1), linux/arm64 image. The two base images were already pulled; nothing else was cached
+(`--no-cache`). Ports 8000, 8501 and 8700 were in use by the owner's `make demo`, so the run
+set `DEMO_API_PORT=18000`, `DEMO_WORKBENCH_PORT=18501`, `DEMO_WEB_PORT=18700`. Another
+session's test run and this branch's `make check` shared the CPUs during the build.
+
+| # | Step | Result | Time |
+|---|---|---|---|
+| 1 | `docker compose -f docker-compose.demo.yml build --no-cache` | pass | 276 s (Python packages 159 s and Tesseract 126 s in parallel, embedding model 47 s, image export 61 s) |
+| 2 | `docker compose -f docker-compose.demo.yml up -d --wait` (seed, then api, workbench, web healthy) | pass | 23 s |
+| 3 | Image size (`docker image ls`) | 1.56 GB unpacked: `.venv` 766 MB, Tesseract and its packages about 95 MB, embedding model 65 MB, code 28 MB | - |
+| 4 | Workbench <http://127.0.0.1:18501>, `adjuster_a`, Q1 on CL-30418 | pass: `standard_review`, reserve ₹1,79,000.00; coverage "held: llm_unavailable" (no key) | - |
+| 5 | Web UI <http://127.0.0.1:18700>, identity switch to `adjuster_a`, claim CL-30418 | pass: worklist, reserve ₹1,79,000.00, three blurred photos load | - |
+| 6 | Seed in the container | pass: 11 claims filed, 12 users; the CL-30418 scan read by Tesseract 5.3.0 (`outcome: done`) | - |
+| 7 | Document search (embedding model baked in, read offline as user `app`) | pass on the first build of the same files: `search.completed` | - |
+| 8 | The key: `OPENAI_*` in the workbench container | none (the api container alone has `OPENAI_API_KEY`, empty here) | - |
+| 9 | `docker compose config` on `docker-compose.yml` unchanged; `--profile demo` there with no `.env` | fails on `POSTGRES_PASSWORD`, hence the separate file | - |
+
+Not run: Windows, a linux/amd64 image, a run with the key, Q2–Q6 under Compose, a slow
+network. A first build elsewhere also downloads the two base images, which were already
+present here: their download is not in the times above.
+
 ## Demo path without a model key
 
 | Demo step ([demo-script](../docs/demo-script.md)) | Result |

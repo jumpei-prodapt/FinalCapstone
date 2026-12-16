@@ -209,4 +209,5 @@ The table below is generated (`make adr-index`).
 | [ADR-146](ADR-146-damage-compared-with-estimate.md) | The damage run compares the damage seen in the photos with the latest estimate's lines through a fixed item-to-part table, at run time and stored nowhere, as evidence for the adjuster that changes no recommendation, reserve or status | high | human | accepted |
 | [ADR-147](ADR-147-workbench-v3-hig-layout.md) | The demo workbench uses the Copilot V3 layout adapted to Apple HIG (theme, claim overview card, four claim tabs, English sidebar names), UI only | low | ai (not yet reviewed) | accepted |
 | [ADR-151](ADR-151-htmx-web-ui-beside-streamlit.md) | A FastAPI + Jinja + HTMX web UI in web/ calls the same API over HTTP; Streamlit stays as the demo fallback | high | human | accepted |
+| [ADR-153](ADR-153-local-processes-not-full-compose.md) | Development and the demo stay local processes on the Mac; graders get a Docker Compose demo (docker-compose.demo.yml) | high | ai (not yet reviewed) | proposed |
 <!-- adr-index:end -->

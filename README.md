@@ -246,6 +246,33 @@ Scans without a text layer are read by a local [Tesseract](https://github.com/te
 (`brew install tesseract`, or `apt-get install tesseract-ocr`); without it, scans are stored and
 wait for OCR (`pending`), and `tests/integration/test_intake_ocr.py` fails with that message.
 
+## Run with Docker (graders, Windows)
+
+For a machine without uv, Tesseract or `make` (Windows included), with
+[Docker Desktop](https://docs.docker.com/desktop/) running (Compose 2.24 or later). From the
+unzipped folder (the one with `docker-compose.demo.yml`):
+
+```bash
+docker compose -f docker-compose.demo.yml up --build
+```
+
+When the log quiets down, open the workbench at <http://127.0.0.1:8501> and the web UI at
+<http://127.0.0.1:8700> (the API is at <http://127.0.0.1:8000>). Then follow
+[docs/demo-script.md](docs/demo-script.md), picking the user in the sidebar. Ctrl-C stops it;
+`docker compose -f docker-compose.demo.yml down -v` also removes the demo data.
+
+- The first build needs the internet: it downloads the base image, the Python packages,
+  Tesseract and the embedding model, and makes one image of 1.56 GB. Every `up` re-seeds the
+  demo data, as `make demo` does.
+- Without a model key the demo runs and every model step shows "held: llm_unavailable". To use
+  a key, put `OPENAI_API_KEY=...` in `.env` in this folder (or set it in the shell) before
+  `up`: only the API container gets it, and it is never written into the image.
+- A port already in use: set `DEMO_API_PORT`, `DEMO_WORKBENCH_PORT` or `DEMO_WEB_PORT`
+  (`DEMO_WEB_PORT=8710` in `.env`, or `$env:DEMO_WEB_PORT="8710"` in PowerShell). Ports are
+  published on 127.0.0.1 only.
+- Tried on macOS (Apple silicon) only; **Windows: not run** (W281, ADR-153). Development and
+  `make demo` below stay as they are.
+
 ## Run the API and the workbench (demo)
 
 From the repository root, after *Setup*. One command starts everything (ADR-142):
