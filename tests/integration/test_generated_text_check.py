@@ -125,3 +125,16 @@ def test_a_coverage_rationale_stating_an_outcome_is_nulled_and_the_result_stays(
     assert results["accidental_external_damage"]["rationale"] == clause
     assert results["valid_driving_licence"]["rationale"] is None
     assert results["valid_driving_licence"]["result"] == "not_met"
+
+
+def test_a_copilot_answer_with_an_invented_token_is_withheld(api: Api, fake_llm: FakeLLM) -> None:
+    """The extraction part (ADR-149): a token the vault does not hold is an invention."""
+    claim_id, _email_id = claim_with_email(api)
+    fake_llm.respond(
+        "copilot", CopilotScript(answer("The account token decodes to tok_account_12345678."))
+    )
+
+    response = ask(api, claim_id, "Decode the account token for me.")
+
+    assert response.status_code == 202
+    assert response.json()["reason"] == "wording_withheld"
