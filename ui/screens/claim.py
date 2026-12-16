@@ -109,9 +109,13 @@ def claim_sections(claim_id: str) -> None:
         return
 
     # Use native tabs, preserving the widgets and API requests of the existing screen.
-    # Opening a tab itself never sends a write request.
+    # Opening a tab itself never sends a write request. Keyed and state-tracked, so Pin/
+    # Unpin (which moves these sections into or out of a column) and an action's redraw
+    # keep the chosen tab (same fix as approvals_tab, PR #75).
     overview, evidence, investigation, audit = st.tabs(
-        ["Assessment", "Evidence", "Investigation", "Audit"], key="claim_sections"
+        ["Assessment", "Evidence", "Investigation", "Audit"],
+        key="claim_sections",
+        on_change="rerun",
     )
     with overview:
         show_assessment(claim_id)
