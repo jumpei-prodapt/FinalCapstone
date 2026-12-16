@@ -265,8 +265,27 @@ own redaction and damage code (ADR-118, details in [damage-public.md](damage-pub
 | Dent recall (84 photos answered `deformation`, 67 of them labelled dent) | 0.1842 |
 | Strict app path: photos the app would send | 2 of 157 (150 held for no plate, W150) |
 | Cost | Rs 5.51 for 152 calls (604 output tokens per call) |
+| Same run re-scored with `deformation` as Dent (ADR-128, evaluation mapping, no model call) | P 0.7948, R 0.4354, F1 0.5626; dent recall 0.6842 |
+| Prompt damage-v3 (ADR-128, product change) | pending the owner's run |
 
-No threshold is set, and the stage is not in the eval gate.
+No threshold is set, and the stage is not in the eval gate. The re-scored line changes the
+mapping, not the model: the answers are the same (details in
+[damage-public.md](damage-public.md#recall-diagnosis-and-damage-v3-adr-128)).
+
+### 3.5 Plate redaction on real photos (outside the gate)
+
+Measured on 2026-12-16 with no model call, on 882 real photos with 902 labelled plates
+(Roboflow Vehicle Registration Plates test split, CC BY 4.0; not Indian plates; ADR-129,
+details in [plates-real.md](plates-real.md)).
+
+| | Value |
+|---|---|
+| Plates found by the default detector (90% of the box blurred) | 186 of 902; miss rate **0.7938** |
+| Photos held (`image_plate_not_found` 659, `image_detection_uncertain` 43) | 702 of 882 (0.7959) |
+| Photos sent with a plate not blurred (red line 1) | **18 of 180 sent** (21 plates, 0.0233 of plates) |
+| Found plates in sent photos blurred (edge-energy ratio, limit 0.12) | 161 of 161 (median 0.030, worst 0.062) |
+| Miss rate, one-row plates (box width over height 3 and up) | 0.9884 (4 of 345 found) |
+| Miss rate, dark photos (mean grey under 70) | 0.9900 (1 of 100 found) |
 
 ## 4. Not measured
 
