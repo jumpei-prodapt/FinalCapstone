@@ -5,7 +5,7 @@ importance: high
 criteria: [spec_change, presented_claim]
 decided_by: human
 status: accepted
-approved_in: 'Owner in chat in the damage-vs-estimate session on 2026-12-16, three questions answered with the recommended option: "A 実行時・根拠表示のみ (Recommended)" (3a and 4a), "C1〜C5 と S1 (Recommended)" (1a with rules C1 to C5 and S1), "要件 ID と受入テストを追加 (Recommended)" (5). After the decision advisor's review, the owner approved renaming C5 to not_seen_in_photos in the same chat ("not_seen_in_photos に改名 (Recommended)")'
+approved_in: 'Owner in chat in the damage-vs-estimate session on 2026-12-16, three questions answered with the recommended option: "A 実行時・根拠表示のみ (Recommended)" (3a and 4a), "C1〜C5 と S1 (Recommended)" (1a with rules C1 to C5 and S1), "要件 ID と受入テストを追加 (Recommended)" (5). After the decision advisor''s review, the owner approved renaming C5 to not_seen_in_photos in the same chat ("not_seen_in_photos に改名 (Recommended)")'
 date: 2026-12-16
 sources:
   - "assignment PDF, Requirement 1 (basic): 'classify damaged parts and severity from photos ... and compare with the repair estimate' (kept locally, not in git)"
