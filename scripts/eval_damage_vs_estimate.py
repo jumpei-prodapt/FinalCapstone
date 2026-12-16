@@ -14,9 +14,10 @@ evidence/damage-vs-estimate/labels.json (matched by picture). That shows the com
 plumbing and outcomes on the demo claims; it measures nothing about the model.
 
 Without `--fake`: the real model (gpt-6-luna through the gateway). Each line's outcome is
-then compared with the outcome the labels give through the same rules, and the parts the
-model named with the labelled parts. The labels were made by the coding agent from the
-fixture photos (one annotator, unreviewed), so the agreement is against a weak reference.
+also set beside the outcome the labels give through the same rules, and the parts the
+model named beside the labelled parts. The labels were made by the coding agent from the
+fixture photos (one annotator, unreviewed): this is a diagnostic against a weak
+reference, never an accuracy figure. The headline is the count of outcome codes.
 
 Outputs (`--out`, default evidence/damage-vs-estimate/<mode>/): results.json (per claim:
 run status, hold reason, the comparison's codes, the label-based comparison) and
@@ -185,7 +186,10 @@ def _drive(client: Any, tokens: dict[str, str], claim: str) -> dict[str, Any]:
         if comparison is None
         else {
             "lines": [
-                {k: line[k] for k in ("line_no", "rule", "outcome", "parts", "check")}
+                {
+                    k: line[k]
+                    for k in ("line_no", "rule", "outcome", "expected_parts", "parts", "check")
+                }
                 for line in comparison["lines"]
             ],
             "seen_without_estimate_line": [
@@ -298,6 +302,25 @@ def main(argv: list[str] | None = None) -> int:
         "runs": dict(Counter(r["run"]["status"] for r in results.values())),
         "held_reasons": dict(
             Counter(r["run"].get("reason") for r in results.values() if r["run"].get("reason"))
+        ),
+        "outcome_counts": dict(
+            sorted(
+                Counter(
+                    line["outcome"]
+                    for r in results.values()
+                    if r["run"].get("comparison")
+                    for line in r["run"]["comparison"]["lines"]
+                ).items()
+            )
+        ),
+        "checks": dict(
+            Counter(
+                line["check"]
+                for r in results.values()
+                if r["run"].get("comparison")
+                for line in r["run"]["comparison"]["lines"]
+                if line["check"]
+            )
         ),
         "against_labels": agreement(results),
         "labels": "agent-made, one annotator, unreviewed (labels.json)",

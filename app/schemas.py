@@ -529,14 +529,17 @@ class SeenDamageOut(BaseModel):
 
 class EstimateLineComparisonOut(BaseModel):
     """One estimate line against the photos (ADR-146): a line number, never the item name.
-    `rule` is the rule that decided (C1 to C5); `parts` and `severity_seen` are the line's
+    `rule` is the rule that decided (C1 to C5); `expected_parts` are the parts the table
+    looks for on the line (empty for C1 and C2); `parts` and `severity_seen` are the line's
     parts damage was seen on and the most severe of it (C3 only); `check` is S1
-    (`replace_for_minor_damage`), a question for the surveyor, or None."""
+    (`replace_for_minor_damage`), a rule-of-thumb question for the adjuster, or None.
+    `not_seen_in_photos` cannot tell an undamaged part from one out of frame."""
 
     line_no: int
     amount: Decimal
     rule: Literal["C1", "C2", "C3", "C4", "C5"]
-    outcome: Literal["seen_in_photos", "not_seen", "unclear", "no_visible_part"]
+    outcome: Literal["seen_in_photos", "not_seen_in_photos", "unclear", "no_visible_part"]
+    expected_parts: list[str]
     parts: list[str]
     severity_seen: Severity | None
     check: Literal["replace_for_minor_damage"] | None

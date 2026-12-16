@@ -68,7 +68,7 @@ if damage:
 else:
     st.caption("Not assessed in this session yet (the damage run needs the model).")
 
-damage_estimate.show(damage)  # ADR-146: the damage compared with the estimate lines
+damage_estimate.show(damage, claim_id)  # ADR-146: the damage compared with the estimate lines
 
 st.subheader("Garage estimate lines (from the reserve basis)")
 rec = client.get(f"/claims/{claim_id}/recommendation")

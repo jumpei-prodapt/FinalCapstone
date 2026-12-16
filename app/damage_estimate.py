@@ -15,8 +15,10 @@ Rules, first match wins per line (ADR-146):
   C2 no_visible_part    the item is work or a part a photo of the outside cannot show
   C3 seen_in_photos     a photo shows damage on one of the line's parts
   C4 unclear            no damage on the line's parts, but a photo shows damage on `other`
-  C5 not_seen           otherwise
-  S1 replace_for_minor_damage  a replacement line whose parts show only minor damage
+  C5 not_seen_in_photos  otherwise (the model reports damage, not which parts a photo
+                        shows: a part out of frame looks the same as an undamaged one)
+  S1 replace_for_minor_damage  a replacement line whose parts show only minor damage: a
+                        rule of thumb, unmeasured, a question for the adjuster
 Damage on a vocabulary part no line covers is listed apart (seen_without_estimate_line).
 """
 
@@ -46,7 +48,7 @@ from app.schemas import (
 TABLE_VERSION = "items-v1"
 
 Work = Literal["replace", "repair", "not_visible"]
-Outcome = Literal["seen_in_photos", "not_seen", "unclear", "no_visible_part"]
+Outcome = Literal["seen_in_photos", "not_seen_in_photos", "unclear", "no_visible_part"]
 Rule = Literal["C1", "C2", "C3", "C4", "C5"]
 REPLACE_FOR_MINOR_DAMAGE: Literal["replace_for_minor_damage"] = "replace_for_minor_damage"
 
@@ -115,6 +117,7 @@ class LineResult:
     amount_paise: int
     rule: Rule
     outcome: Outcome
+    expected_parts: tuple[str, ...]  # the parts the table looks for on this line, else ()
     parts: tuple[str, ...]  # the line's parts damage was seen on (C3), else ()
     severity_seen: Severity | None  # the most severe damage seen on them (C3)
     check: Literal["replace_for_minor_damage"] | None  # S1, or None
@@ -151,8 +154,10 @@ def compare(lines: Sequence[EstimateLine], damages: Iterable[SeenDamage]) -> Com
 
 
 def _line(line: EstimateLine, seen: Mapping[str, list[Severity]], other_seen: bool) -> LineResult:
+    expected = () if line.item is None else tuple(sorted(line.item.parts))
+
     def result(rule: Rule, outcome: Outcome) -> LineResult:
-        return LineResult(line.line_no, line.amount_paise, rule, outcome, (), None, None)
+        return LineResult(line.line_no, line.amount_paise, rule, outcome, expected, (), None, None)
 
     if line.item is None:
         return result("C1", "unclear")
@@ -171,13 +176,14 @@ def _line(line: EstimateLine, seen: Mapping[str, list[Severity]], other_seen: bo
             line.amount_paise,
             "C3",
             "seen_in_photos",
+            expected,
             parts,
             _most_severe(severities),
             check,
         )
     if other_seen:
         return result("C4", "unclear")
-    return result("C5", "not_seen")
+    return result("C5", "not_seen_in_photos")
 
 
 # --- reading the estimate and the response (the damage run calls these) ---
@@ -232,6 +238,7 @@ def compared(
                 amount=paise_to_rupees(line.amount_paise),
                 rule=line.rule,
                 outcome=line.outcome,
+                expected_parts=list(line.expected_parts),
                 parts=list(line.parts),
                 severity_seen=line.severity_seen,
                 check=line.check,

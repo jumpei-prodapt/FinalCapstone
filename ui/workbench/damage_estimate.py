@@ -12,12 +12,12 @@ from typing import Any
 
 import streamlit as st
 
-from workbench import widgets
+from workbench import client, widgets
 from workbench.money import rupees
 
 OUTCOMES = {
     "seen_in_photos": "Seen in the photos",
-    "not_seen": "Not seen in these photos",
+    "not_seen_in_photos": "Not seen in these photos",
     "unclear": "Unclear",
     "no_visible_part": "Not visible in a photo (labour or a hidden part)",
 }
@@ -27,11 +27,31 @@ WHY_UNCLEAR = {
 }
 CHECKS = {
     "replace_for_minor_damage": "Replaced, but only minor damage seen: could it be repaired? "
-    "(a question for the surveyor)",
+    "(rule of thumb, unmeasured; a question for the adjuster)",
 }
 
 
-def show(damage: dict[str, Any] | None) -> None:
+def _same_estimate(claim_id: str, estimate_id: str | None) -> None:
+    """Say whether the comparison and the reserve basis below read the same estimate."""
+    if estimate_id is None:
+        return
+    rec = client.get(f"/claims/{claim_id}/recommendation")
+    reserve = rec.body.get("reserve") if rec.ok and isinstance(rec.body, dict) else None
+    if not reserve:
+        st.caption(f"Compared with estimate {estimate_id[:8]}; no reserve basis to match yet.")
+    elif reserve.get("estimate_id") == estimate_id:
+        st.caption(
+            f"Compared with estimate {estimate_id[:8]}, the same estimate as the reserve "
+            "basis below."
+        )
+    else:
+        st.warning(
+            f"Compared with estimate {estimate_id[:8]}, but the reserve basis below is from "
+            "another estimate: recompute the recommendation on the Claim screen."
+        )
+
+
+def show(damage: dict[str, Any] | None, claim_id: str) -> None:
     st.subheader("Damage compared with the estimate")
     comparison = (damage or {}).get("estimate_comparison")
     if not comparison:
@@ -48,6 +68,7 @@ def show(damage: dict[str, Any] | None) -> None:
                 {
                     "line": line["line_no"],
                     "amount": rupees(line["amount"]),
+                    "looked for": ", ".join(line["expected_parts"]) or "—",
                     "in the photos": OUTCOMES.get(line["outcome"], line["outcome"])
                     + (f" ({WHY_UNCLEAR[line['rule']]})" if line["rule"] in WHY_UNCLEAR else ""),
                     "parts seen": ", ".join(line["parts"]) or "—",
@@ -56,13 +77,23 @@ def show(damage: dict[str, Any] | None) -> None:
                 }
                 for line in comparison["lines"]
             ],
-            ["line", "amount", "in the photos", "parts seen", "severity seen", "question"],
+            [
+                "line",
+                "amount",
+                "looked for",
+                "in the photos",
+                "parts seen",
+                "severity seen",
+                "question",
+            ],
         )
+        _same_estimate(claim_id, comparison["estimate_id"])
     st.markdown("**Damage seen with no estimate line**")
     widgets.table(comparison["seen_without_estimate_line"], ["part", "severity"])
     st.caption(
         "Evidence for the adjuster, not a finding: it changes no recommendation, reserve or "
         "claim status. Lines are matched to parts by a fixed table "
         f"({comparison['table_version']}); how well the model names parts on real photos is "
-        "not measured."
+        "not measured. The model reports damage, not which parts a photo shows, so a part "
+        "out of frame is also 'not seen in these photos'."
     )
