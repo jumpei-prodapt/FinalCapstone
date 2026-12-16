@@ -108,4 +108,5 @@ The table below is generated (`make adr-index`).
 | [ADR-125](ADR-125-hosted-runners-public-repo.md) | CI goes back to GitHub-hosted ubuntu-latest with the full gates on push to main, and the self-hosted runner is removed before the repository is made public | high | human | accepted |
 | [ADR-128](ADR-128-damage-type-mapping-and-prompt-v3.md) | Score the damage stage's deformation as the dataset's Dent, and ask the model for every distinct damage with each type defined (prompt damage-v3) | high | ai (not yet reviewed) | proposed |
 | [ADR-129](ADR-129-real-plate-evaluation-set.md) | Measure plate detection and blur on Roboflow's Vehicle Registration Plates test split (CC BY 4.0), with no model call | high | ai (not yet reviewed) | proposed |
+| [ADR-137](ADR-137-plate-release-rule-second-detector.md) | A photo is released only when a trained plate detector vouches for a plate (LPD-YuNet and YOLOv9-t beside the shape detector); every candidate of the three is blurred | high | human | accepted |
 <!-- adr-index:end -->
