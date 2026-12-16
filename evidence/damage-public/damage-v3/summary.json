@@ -1,0 +1,383 @@
+{
+ "dataset": "Car Damages Kaggle v1 (AI Proyect, Roboflow Universe), CC BY 4.0",
+ "dataset_url": "https://universe.roboflow.com/ai-proyect/car-damages-kaggle",
+ "splits": [
+  "test",
+  "valid"
+ ],
+ "type_map": {
+  "Scratch": "scratch",
+  "Dent": "dent",
+  "Broken part": "broken",
+  "Missing part": "missing",
+  "Cracked": "crack",
+  "Paint chip": "other",
+  "Corrosion": "other",
+  "Flaking": "other"
+ },
+ "not_scored": [
+  "part",
+  "severity (the dataset labels neither)"
+ ],
+ "mode": "real",
+ "accept_no_plate": true,
+ "model": "gpt-6-luna",
+ "prompt_version": "damage-v3",
+ "date": "2026-12-16",
+ "commit": "483e80b",
+ "excluded_fixture_sources": 6,
+ "model_calls": 152,
+ "strict_app_path": {
+  "sent": 2,
+  "held": {
+   "image_detection_uncertain": 5,
+   "image_plate_not_found": 150
+  }
+ },
+ "metrics": {
+  "predicted_as": {
+   "deformation": "dent"
+  },
+  "photos": 157,
+  "assessed": 152,
+  "held": 5,
+  "held_reasons": {
+   "image_detection_uncertain": 5
+  },
+  "per_type": {
+   "scratch": {
+    "true_positive": 76,
+    "false_positive": 34,
+    "false_negative": 17,
+    "support": 93,
+    "precision": 0.6909,
+    "recall": 0.8172
+   },
+   "dent": {
+    "true_positive": 84,
+    "false_positive": 15,
+    "false_negative": 30,
+    "support": 114,
+    "precision": 0.8485,
+    "recall": 0.7368
+   },
+   "broken": {
+    "true_positive": 50,
+    "false_positive": 1,
+    "false_negative": 72,
+    "support": 122,
+    "precision": 0.9804,
+    "recall": 0.4098
+   },
+   "missing": {
+    "true_positive": 12,
+    "false_positive": 7,
+    "false_negative": 68,
+    "support": 80,
+    "precision": 0.6316,
+    "recall": 0.15
+   },
+   "crack": {
+    "true_positive": 2,
+    "false_positive": 3,
+    "false_negative": 7,
+    "support": 9,
+    "precision": 0.4,
+    "recall": 0.2222
+   },
+   "other": {
+    "true_positive": 2,
+    "false_positive": 1,
+    "false_negative": 75,
+    "support": 77,
+    "precision": 0.6667,
+    "recall": 0.026
+   }
+  },
+  "micro_scored_types": {
+   "types": [
+    "scratch",
+    "dent",
+    "broken",
+    "missing",
+    "crack"
+   ],
+   "true_positive": 224,
+   "false_positive": 60,
+   "false_negative": 194,
+   "precision": 0.7887,
+   "recall": 0.5359,
+   "f1": 0.6382
+  },
+  "any_damage": {
+   "labelled_damaged": 152,
+   "detected": 150,
+   "rate": 0.9868
+  },
+  "unlabelled_types_predicted": {
+   "deformation": 81
+  }
+ },
+ "metrics_adr118_mapping": {
+  "predicted_as": {},
+  "photos": 157,
+  "assessed": 152,
+  "held": 5,
+  "held_reasons": {
+   "image_detection_uncertain": 5
+  },
+  "per_type": {
+   "scratch": {
+    "true_positive": 76,
+    "false_positive": 34,
+    "false_negative": 17,
+    "support": 93,
+    "precision": 0.6909,
+    "recall": 0.8172
+   },
+   "dent": {
+    "true_positive": 22,
+    "false_positive": 1,
+    "false_negative": 92,
+    "support": 114,
+    "precision": 0.9565,
+    "recall": 0.193
+   },
+   "broken": {
+    "true_positive": 50,
+    "false_positive": 1,
+    "false_negative": 72,
+    "support": 122,
+    "precision": 0.9804,
+    "recall": 0.4098
+   },
+   "missing": {
+    "true_positive": 12,
+    "false_positive": 7,
+    "false_negative": 68,
+    "support": 80,
+    "precision": 0.6316,
+    "recall": 0.15
+   },
+   "crack": {
+    "true_positive": 2,
+    "false_positive": 3,
+    "false_negative": 7,
+    "support": 9,
+    "precision": 0.4,
+    "recall": 0.2222
+   },
+   "other": {
+    "true_positive": 2,
+    "false_positive": 1,
+    "false_negative": 75,
+    "support": 77,
+    "precision": 0.6667,
+    "recall": 0.026
+   }
+  },
+  "micro_scored_types": {
+   "types": [
+    "scratch",
+    "dent",
+    "broken",
+    "missing",
+    "crack"
+   ],
+   "true_positive": 162,
+   "false_positive": 46,
+   "false_negative": 256,
+   "precision": 0.7788,
+   "recall": 0.3876,
+   "f1": 0.5176
+  },
+  "any_damage": {
+   "labelled_damaged": 152,
+   "detected": 150,
+   "rate": 0.9868
+  },
+  "unlabelled_types_predicted": {
+   "deformation": 81
+  }
+ },
+ "baseline_dent_scratch": {
+  "predicted_as": {
+   "deformation": "dent"
+  },
+  "photos": 157,
+  "assessed": 152,
+  "held": 5,
+  "held_reasons": {
+   "image_detection_uncertain": 5
+  },
+  "per_type": {
+   "scratch": {
+    "true_positive": 93,
+    "false_positive": 59,
+    "false_negative": 0,
+    "support": 93,
+    "precision": 0.6118,
+    "recall": 1.0
+   },
+   "dent": {
+    "true_positive": 114,
+    "false_positive": 38,
+    "false_negative": 0,
+    "support": 114,
+    "precision": 0.75,
+    "recall": 1.0
+   },
+   "broken": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 122,
+    "support": 122,
+    "precision": null,
+    "recall": 0.0
+   },
+   "missing": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 80,
+    "support": 80,
+    "precision": null,
+    "recall": 0.0
+   },
+   "crack": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 9,
+    "support": 9,
+    "precision": null,
+    "recall": 0.0
+   },
+   "other": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 77,
+    "support": 77,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "micro_scored_types": {
+   "types": [
+    "scratch",
+    "dent",
+    "broken",
+    "missing",
+    "crack"
+   ],
+   "true_positive": 207,
+   "false_positive": 97,
+   "false_negative": 211,
+   "precision": 0.6809,
+   "recall": 0.4952,
+   "f1": 0.5734
+  },
+  "any_damage": {
+   "labelled_damaged": 152,
+   "detected": 152,
+   "rate": 1.0
+  },
+  "unlabelled_types_predicted": {
+   "deformation": 0
+  }
+ },
+ "metrics_plate_found_only": {
+  "predicted_as": {
+   "deformation": "dent"
+  },
+  "photos": 2,
+  "assessed": 2,
+  "held": 0,
+  "held_reasons": {},
+  "per_type": {
+   "scratch": {
+    "true_positive": 1,
+    "false_positive": 1,
+    "false_negative": 0,
+    "support": 1,
+    "precision": 0.5,
+    "recall": 1.0
+   },
+   "dent": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 0,
+    "precision": null,
+    "recall": null
+   },
+   "broken": {
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 2,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "missing": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 0,
+    "precision": null,
+    "recall": null
+   },
+   "crack": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 0,
+    "precision": null,
+    "recall": null
+   },
+   "other": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 1,
+    "support": 1,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "micro_scored_types": {
+   "types": [
+    "scratch",
+    "dent",
+    "broken",
+    "missing",
+    "crack"
+   ],
+   "true_positive": 3,
+   "false_positive": 1,
+   "false_negative": 0,
+   "precision": 0.75,
+   "recall": 1.0,
+   "f1": 0.8571
+  },
+  "any_damage": {
+   "labelled_damaged": 2,
+   "detected": 2,
+   "rate": 1.0
+  },
+  "unlabelled_types_predicted": {
+   "deformation": 0
+  }
+ },
+ "usage": {
+  "answered_calls_with_usage": 152,
+  "tokens_in": 160360,
+  "tokens_cached": 0,
+  "tokens_out": 136484,
+  "retries": 0,
+  "cost_inr_estimate": "7.8126",
+  "prices_inr_per_million": {
+   "input": "9.27",
+   "cached": "0.93",
+   "output": "46.35",
+   "source": "business case 4.1, gpt-6-luna, checked 2026-12-12"
+  }
+ }
+}
