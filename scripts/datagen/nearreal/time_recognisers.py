@@ -29,9 +29,20 @@ TEST_INPUTS: dict[str, str] = {
     '"Flat 1 " + " " * 20_000': "Flat 1 " + " " * 20_000,
     '"I live at " * 5_000 + "600020"': "I live at " * 5_000 + "600020",
     '"AB 12 " * 20_000': "AB 12 " * 20_000,
+    '"driver is " * 20_000': "driver is " * 20_000,
 }
 LIMIT = 500_000
-LIMIT_UNITS = ("a-", "x.", "Abc ", "No. 1, Abc", "I live at ", "AB 12 ", "Mr ab ", "PAN AB12 ")
+LIMIT_UNITS = (
+    "a-",
+    "x.",
+    "Abc ",
+    "No. 1, Abc",
+    "I live at ",
+    "AB 12 ",
+    "Mr ab ",
+    "PAN AB12 ",
+    "driver is ",
+)
 
 
 def limit_inputs() -> dict[str, str]:

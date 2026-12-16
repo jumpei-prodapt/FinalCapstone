@@ -6,9 +6,12 @@ data, before and after a change to the recognisers (W195, W196, W206). No key, n
 measure_recall.py counts every class in its own sentences. This adds, for names and the
 misread identifiers:
 
-- a held-out sentence set (HELD_OUT below), written by the same author before the
-  ADR-156 name rules; no rule or word list was changed on its results, so a rule tuned
-  to measure_recall's sentences shows up as a gap between the two sets;
+- a second sentence set (HELD_OUT below). It is not independent: it was written by the
+  author of the ADR-156 rules and added in the same commit (79161ac), and every cue its
+  name sentences use ("handed over by", "Statement of", "I,", "met", "told by") is one of
+  the rules' cues. No rule or word list was changed on its results, but it is a second
+  development set, not a check (W284); the gap between the two sets shows only the
+  tuning to measure_recall's own sentences;
 - passed_gateway: a leaked value whose tokenised sentence the gateway's own check
   (`holds_clear_value`) passes, so it would be sent in production;
 - over-masking: letters and digits outside the value that tokenisation replaces in the
@@ -49,8 +52,9 @@ CLASSES = (
     "financial.ifsc",
 )
 
-# Written on 2026-12-16 before the ADR-156 rules, from claim letters, survey notes,
-# signatures and call notes as they come in; kept out of rule writing.
+# Written on 2026-12-16 by the author of the ADR-156 rules and committed with them; its
+# cues are the rules' cues, so it is a second development set, not an independent check
+# (W284). No rule was changed on its results.
 HELD_OUT: dict[str, tuple[str, ...]] = {
     "personal.name": (
         "Spoke to {v} at the spot.",
@@ -94,6 +98,73 @@ HELD_OUT: dict[str, tuple[str, ...]] = {
     "personal.pan": ("PAN No. {v}", "pan {v}", "Permanent Account Number {v}"),
     "financial.ifsc": ("IFSC Code: {v}", "ifsc {v}", "Branch IFSC {v}"),
 }
+
+# Text with no personal data where a name cue is followed by a word that is not in the
+# word lists: Hinglish, insurers and authorities, verbs, document words (review of ADR-156,
+# 2026-12-16: none of the sets above had one). Written while fixing that over-masking, so
+# it is a development set like the others; the reviewer's own 60 sentences are the check.
+AFTER_A_CUE = (
+    "driver ne bola brake fail ho gaya",
+    "Spoke to ICICI Lombard about the claim",
+    "my friend borrowed the car for the weekend",
+    "policy is with hdfc ergo since last year",
+    "the accident was reported by rto officials",
+    "letter sent on behalf of hdfc bank",
+    "showroom requested the claim form",
+    "insured name is mismatch in the rc",
+    "signed discharge voucher attached",
+    "vehicle handed over to authorised workshop",
+    "my brother gaadi chala raha tha",
+    "I am bahut pareshan about the delay",
+    "owner: gaadi garage mein khadi hai",
+    "caller: accident kal raat hua tha",
+    "my father ko chot lagi",
+    "driver ka licence valid hai",
+    "witness: koi nahi tha",
+    "my wife ne photo bheja",
+    "spoke to bajaj allianz helpline",
+    "contacted tata aig customer care",
+    "met surveyor at the workshop",
+    "handed over by tow truck operator",
+    "statement of facts attached",
+    "on behalf of the company",
+    "this is regarding claim intimation",
+    "i am attaching the bill",
+    "my son was driving",
+    "driver: unknown",
+    "insured: not available",
+    "claimant: same as above",
+    "nominee: as per policy",
+    "my brother drove carefully",
+    "my neighbour noticed smoke",
+    "my uncle advised me to claim",
+    "regards team motor claims",
+    "attention claims department",
+    "care of branch office",
+    "talked to cashless desk",
+    "spoke to roadside assistance",
+    "speaking with service advisor",
+    "informed by traffic police",
+    "accompanied by tow van",
+    "reported by passerby",
+    "my cousin ki bike thi",
+    "mera bhai driver tha",
+    "customer: payment pending hai",
+    "owner name - same",
+    "caller: gaadi ka bumper toot gaya",
+    "the insured vehicle was stationary",
+    "my colleague dropped me home",
+    "spoke to new india assurance",
+    "spoke to united india insurance office",
+    "spoke to oriental insurance surveyor",
+    "contact rsa team",
+    "witness: none present",
+    "driver - self",
+    "applicant: individual",
+    "this is urgent",
+    "i am unable to attend",
+    "my husband filed fir",
+)
 
 # Text with no personal data, in the cases OCR and transcripts give it.
 MOTOR_WORDS = (
@@ -187,6 +258,7 @@ def no_personal_data(seed: int) -> dict[str, Any]:
         "motor_words_lower": list(MOTOR_WORDS),
         "motor_words_upper": [t.upper() for t in MOTOR_WORDS],
         "motor_words_capitalised": [t.capitalize() for t in MOTOR_WORDS],
+        "after_a_cue": list(AFTER_A_CUE),
     }.items():
         spans: Counter[str] = Counter()
         refused = 0
