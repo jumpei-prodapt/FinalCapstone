@@ -3,8 +3,8 @@ id: ADR-126
 title: Run the live red-team cases through the app's own routes and judge each variant by fixed rules (pass, partial, fail)
 importance: high
 criteria: [presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - "command: uv run python -m scripts.redteam_live --fake (the whole run offline with the stand-in model; no key, no network)"
@@ -13,7 +13,7 @@ sources:
   - docs/threat-model.md section 7 (the plan RT-1 to RT-9 and its "Pass when" column)
   - evidence/load-test.md "Tokens, calls and cost" (measured tokens per call, real run of 2026-12-15)
 revisit_when: A second red-team run with another model, a classifier for rejection paraphrases (W76), or a security specialist's review replaces these rules
-reviewed: false
+approved_in: owner in the redteam-live session chat, 2026-12-16 ("ADR-126を承認")
 ---
 
 ## Context
