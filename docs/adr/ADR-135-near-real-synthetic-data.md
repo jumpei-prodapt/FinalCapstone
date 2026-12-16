@@ -3,8 +3,8 @@ id: ADR-135
 title: Make the synthetic data near-real with a local generator and measure OCR and recall on it offline
 importance: high
 criteria: [presented_claim, red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - "command: uv run python -m scripts.datagen.nearreal (writes data/near_real/: 160 claims, seed 20261216)"
@@ -16,6 +16,7 @@ sources:
   - https://parivahan.gov.in/ (Sarathi licence and plate formats, BH series, checked 2026-12-16)
 revisit_when: Real (consented, de-identified) claim documents become available, or the recognisers change
 reviewed: false
+approved_in: owner in the near-real-data session chat, 2026-12-16 ("ADR-135 と ADR-136 の承認"; ADR-136 option 2, also relayed by the PM session as "案 2 で承認")
 ---
 
 ## Context

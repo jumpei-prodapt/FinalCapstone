@@ -110,6 +110,6 @@ The table below is generated (`make adr-index`).
 | [ADR-127](ADR-127-ai-monitoring.md) | AI monitoring is built in-house from the recorded spans, audit rows and claim codes (no Evidently, Phoenix or Langfuse); PSI against the v2 public-claim reference with bands 0.10 and 0.25; claims manager only | high | human | accepted |
 | [ADR-128](ADR-128-damage-type-mapping-and-prompt-v3.md) | Score the damage stage's deformation as the dataset's Dent, and ask the model for every distinct damage with each type defined (prompt damage-v3) | high | human | accepted |
 | [ADR-129](ADR-129-real-plate-evaluation-set.md) | Measure plate detection and blur on Roboflow's Vehicle Registration Plates test split (CC BY 4.0), with no model call | high | human | accepted |
-| [ADR-135](ADR-135-near-real-synthetic-data.md) | Make the synthetic data near-real with a local generator and measure OCR and recall on it offline | high | ai (not yet reviewed) | proposed |
-| [ADR-136](ADR-136-near-real-model-run.md) | Measure the model stages on 160 near-real claims through the app's real path, with every sample value as a tripwire and a hard call cap | high | ai (not yet reviewed) | proposed |
+| [ADR-135](ADR-135-near-real-synthetic-data.md) | Make the synthetic data near-real with a local generator and measure OCR and recall on it offline | high | human | accepted |
+| [ADR-136](ADR-136-near-real-model-run.md) | Measure the model stages on 160 near-real claims through the app's real path, with every sample value as a tripwire and a hard call cap | high | human | accepted |
 <!-- adr-index:end -->
