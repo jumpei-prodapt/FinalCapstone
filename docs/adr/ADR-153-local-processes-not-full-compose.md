@@ -46,7 +46,12 @@ their operating system.
 3. **Both: development and the demo stay local processes on the Mac; graders get a Compose
    demo.** Buys: one command for graders on any OS with Docker; no change to how we build or
    present. Costs: two ways to run to keep in step; the Compose path is walked on this Mac
-   only, not on Windows.
+   only, not on Windows. Graders run it without a model key, so they see the rules,
+   approvals, fraud signals, payee change, masking and audit, but every model step
+   (extraction, coverage with citations, photo damage, the injury summary, the copilot) shows
+   "held: llm_unavailable"; for those they rely on the recorded evidence (`make gate-ai`
+   replay, `evidence/metrics.md`, `evidence/redteam-live.md`, `evidence/damage-public.md`),
+   as a grader without Docker does too.
 
 ## Decision
 
@@ -68,8 +73,11 @@ What is built (2026-12-16):
   `127.0.0.1` only (8000, 8501, 8700; each can be moved with `DEMO_*_PORT`). The API URL
   (`http://api:8000`) and the token file are set by environment variables the UIs already
   read; no code in `web/`, `ui/`, `app/` or `scripts/demo/` changed.
-- The model key: only `api` gets `OPENAI_API_KEY` (and `OPENAI_MODEL`, `OPENAI_BASE_URL`),
-  read by Compose at run time from the shell or from `.env`. No service has an `env_file`:
+- The model key: only `api` gets `OPENAI_API_KEY`, and nothing else named `OPENAI_`, read
+  by Compose at run time from the shell or from `.env`. (A first version also passed
+  `${OPENAI_BASE_URL:-}`: an empty value, which the OpenAI SDK takes as its base URL, so a
+  run with a key would have failed; removed, and the test pins the key alone.) No service
+  has an `env_file`:
   the whole `.env` would also carry `DATABASE_URL` and the keys, which the demo state must
   own. The key is never in the image (`.dockerignore` excludes `.env*`, `data/`,
   `research/`, `.git`, `.venv` and caches). Without a key the demo runs and model steps
@@ -85,12 +93,14 @@ This is an agent's proposal; whether to accept it is the owner's decision.
 
 ## Consequences
 
-- Graders run `docker compose -f docker-compose.demo.yml up --build` (README, "Run with
-  Docker (graders, Windows)"). Measured on this Mac (Apple silicon, from a fresh unzip, cold
+- Graders run `docker compose -f docker-compose.demo.yml up --build -d --wait` and
+  `... down -v` (README, "Run with Docker (graders, Windows)"); no key is needed. Measured
+  on this Mac (Apple silicon, from a fresh unzip, cold
   build, base images already pulled, CPUs shared with test runs): build 276 s, start-up to
   all services healthy 23 s, Q1 walked on the workbench and the web UI
   (`evidence/zip-dry-run.md`). **Windows: not run.**
-- The image is large (1.56 GB unpacked) mainly because of `.venv` (766 MB: pyarrow and pandas
+- The image is large (1.67 GB on linux/amd64, which a Windows PC builds; 1.56 GB on arm64)
+  mainly because of `.venv` (766 MB: pyarrow and pandas
   for Streamlit, onnxruntime, OpenCV), not the embedding model (65 MB) or Tesseract (about
   95 MB with its packages). The first build downloads all of it.
 - The image is a demo image, not a production one: `docs/architecture.md` designs Azure India
@@ -99,6 +109,16 @@ This is an agent's proposal; whether to accept it is the owner's decision.
 - Two ways to run the demo must stay in step: a change to how `make demo` starts a service
   needs the same change in `docker-compose.demo.yml`. `tests/unit/test_demo_compose.py`
   checks the key, the ports and `.dockerignore`, not that the stack starts.
-- Run on linux/arm64 only; a Windows PC builds linux/amd64. The amd64 image was built here
-  under emulation (363 s, 1.67 GB) and one container read Tesseract and the embedding model on
-  x86_64, but the stack was not started on amd64 (W281).
+- linux/amd64, which a Windows PC builds, was run here only under emulation, from a fresh
+  unzip of b0d69a3: build 425 s, `up --build -d --wait` 46 s, Q1 walked on both UIs, document
+  search and OCR working on x86_64 (`evidence/zip-dry-run.md`). That is not a Windows run:
+  Docker Desktop on Windows (WSL 2, file sharing, its own network) was not tried (W281).
+- The Compose demo with a key is not verified: neither the PM nor an agent session handles
+  the key. It stays "not verified; graders need no key" until the owner runs it once.
+- Not pinned: the Debian packages (Tesseract) and the embedding model files from Hugging Face
+  are fetched at build time at their current versions; the image also carries the whole
+  public repository tree (`docs/`, `tests/`, `evidence/`), which is already public and holds
+  only synthetic values.
+- Planned (the PM arranges it after the feature freeze): on the commit the submission zip is
+  built from, `git archive` into a new folder, then `build --no-cache` and `up --wait` once,
+  with that commit id recorded in `evidence/zip-dry-run.md`.
