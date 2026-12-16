@@ -6,7 +6,7 @@ criteria: [presented_claim]
 decided_by: human
 status: accepted
 date: 2026-12-16
-approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one)
+approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"
 sources:
   - ADR-097 (the workbench is a thin HTTP client; demo identity is a picker over seeded tokens kept server-side)
   - AGENTS.md (authorisation is decided in the API on every request, never in the UI)
@@ -56,14 +56,23 @@ this pull request, checked first, and the other screens prepared in a separate p
 built on this one. Whether that second pull request is merged is the owner's decision; if
 it is, this record's scope changes again, with the owner's approval.
 
-**Scope: five screens.** The worklist, the claim (overview, what it waits on and who acts
-next, masked identifiers, tabs for recommendation and reserve, coverage, documents, photos
-blurred, payouts and investigation), the Copilot panel pinned on the right, the approval
-queue (approve, and execute by payment id) and the identity switch. First notice, payee
-change, fraud cases, audit and trace, security events, AI monitoring and every reveal
-(bank details, original photos) stay in the Streamlit workbench. (The other screens were
-built on this branch and removed again; they are in git history at 8251773, the starting
-point of the separate pull request.)
+**Second revision: every screen (pull request #92), approved by the owner in this session's
+chat on 2026-12-16 ("承認する").** The other seven screens come back
+with the review's conditions applied to them (below). The review advised leaving the
+reveals out of the web UI; with #92 they are in, as the owner's scope decision, on these
+terms: a reveal is a POST that the API decides and audits, every role is offered it, the
+bank details are drawn once in a no-store fragment and kept nowhere, and an original photo
+is kept in the web process's memory for the session that revealed it, for one minute,
+behind an unguessable URL.
+
+**Scope: every screen of the workbench.** The worklist, the claim (overview, what it waits
+on and who acts next, masked identifiers, tabs for recommendation and reserve, coverage,
+documents, photos blurred with the reveal of an original, payouts, payee change with the
+reveal of bank details, investigation, audit and trace), the Copilot panel pinned on the
+right, the approval queue (payouts and payee changes; approve, and execute by payment id),
+first notice by phone, fraud cases, security events, AI monitoring and the identity
+switch. Five of them came first (#88); the other seven in #92. The Streamlit workbench
+keeps every screen as the fallback.
 
 **Go/No-Go: the owner decides on Thu 2026-12-17 12:00 IST.** Go needs both: the pull
 request's `check` is green, and the owner has walked Q1 (or Q5) once in the HTMX UI
@@ -83,35 +92,38 @@ the same user again in the other UI's identity box before the step.
 | Scene | UI | Steps there |
 |---|---|---|
 | Q1 CL-30418: what it needs, coverage, reserve | HTMX | worklist → claim → compute → coverage (held without the key) → Copilot |
-| Q2 disaster batch: fast-track, investigate | Streamlit | *Fraud cases* (batch run) |
-| Q3 payee change on CL-30877 | Streamlit | *Payee change*; the voided approval also shows on the HTMX *Payouts* tab |
+| Q2 disaster batch: fast-track, investigate | HTMX | *Fraud cases* (batch run) |
+| Q3 payee change on CL-30877 | HTMX | *Payee change* tab: request, verify, approve or send back; the voided approval shows on the *Payouts* tab |
 | Q4 injury report summary | HTMX | *Documents* → *Summarise* as `adjuster_a` (refused) and `injury_handler` |
-| Q5 ₹4.2 lakh payout | HTMX | *Payouts* → propose; *Approval queue* → approve; execute by id; the audit trail in Streamlit |
-| Q6 garage asks for the medical report | HTMX | `garage_partner` → *Documents* → open by id (`restricted_document`); the audit trail in Streamlit |
+| Q5 ₹4.2 lakh payout | HTMX | *Payouts* → propose; *Approval queue* → approve; execute by id; the *Audit & trace* tab |
+| Q6 garage asks for the medical report | HTMX | `garage_partner` → *Documents* → open by id (`restricted_document`); the *Audit & trace* tab |
 | Role difference, open-investigation hold | HTMX | *Investigation* → open a case, notes; execute → `open_investigation` |
-| Trace log, security events, reveals | Streamlit | *Trace log*, *Security events*, unmask and unblur |
+| Trace log, security events, reveals | HTMX | *Audit & trace*, *Security events*, reveal on *Payee change* and *Photos* |
 
 **The review's conditions, each with a test** (`tests/integration/test_web_hardening.py`
 unless named):
 
 1. An idempotency key is drawn into each form that creates something and sent as
-   `Idempotency-Key` (the API's propose route; the web UI does not file claims or upload):
-   a double click or a resent form gives one proposal; a form without a key of ours is not
-   sent (`test_web_screens.py::test_a_double_click_or_a_resent_form_proposes_one_payout`).
+   `Idempotency-Key` (the API's propose route and first notice; the web UI does not
+   upload): a double click or a resent form gives one proposal or one claim; a form without
+   a key of ours is not sent
+   (`test_web_screens.py::test_a_double_click_or_a_resent_form_proposes_one_payout`,
+   `test_web_screens.py::test_a_first_notice_without_a_key_of_ours_is_not_sent`).
 2. Path elements: each id is checked against its pattern (claim id, UUID, the API's clause
    pattern), and every API path passes `web/api.py::safe_path` (plain segments, never `.`
    or `..`, nothing to percent-encode) before it is sent.
 3. Host and Origin: `TrustedHostMiddleware` (127.0.0.1, localhost, [::1]); the Origin of a
    POST must be the Host (`Origin: null` is refused).
 4. No GET changes anything (`test_web_screens.py::test_no_get_route_sends_anything_but_a_get_to_the_api`);
-   the one-time photo store went with the reveals.
+   a revealed original is read, not taken, and expires on its own
+   (`test_web_screens.py::test_a_revealed_photo_expires_after_a_minute`).
 5. The CSRF token is compared with `secrets.compare_digest`; every identity switch starts a
    new session id.
 6. htmx history cache off: `historyCacheSize: 0` in `<meta name="htmx-config">`,
    `hx-history="false"` on the body, no `hx-push-url`; `Cache-Control: no-store` on every
    page and fragment. The browser walk checks that localStorage is empty.
 7. Fixed sentences for 404, 422 (FastAPI's default echoes the input), 500 (no exception
-   text in the page or the log) and an unreachable API; an API code that is not a plain
+   text in the page; web/ writes no log of its own, W264) and an unreachable API; an API code that is not a plain
    snake_case word is shown as `unrecognised_code`.
 8. Jinja `autoescape=True`, fixed; every attribute value quoted; no `|safe`.
 9. `/identity` takes a user name from the list only, never a token; the cookie has a name
@@ -122,8 +134,9 @@ unless named):
 11. Where mypy and bandit do not look (they cover app/ and harness/): no canary value in
     any page or log of a walk through every screen as six roles, no rejection wording on
     those pages, web/ imports nothing from app/ and writes no role name or rupee limit into
-    a screen (the "next to act" label is the one, display-only, exception: W266). A row in
-    `docs/threat-model.md` (UI-6).
+    a screen (the "next to act" label is the one, display-only, exception: W266). API codes
+    that read as a rejection (`denied`, `rejected`, `declined`, `denials`) get a screen
+    label, and `data-code` keeps the code (W268). A row in `docs/threat-model.md` (UI-6).
 12. Copilot panel: the model's text is drawn as escaped text only; a suggested question
     only fills the box; a hold is shown with a fixed sentence, for a reason the web UI does
     not know too (`wording_withheld`, `copilot_time_budget`), and a held answer's text is
@@ -136,8 +149,8 @@ service, or `ai_ops` from ADR-152) sees a fixed sentence (W268).
 It gives the screens a normal web page and a Playwright test that a later
 React front end can keep, without moving any decision out of the API.
 
-**Staged path.** Streamlit (week 1, every screen) → HTMX (five screens: worklist, claim
-detail, Copilot panel, approval queue, user switch) → React only if one of these is
+**Staged path.** Streamlit (week 1, every screen) → HTMX (every screen; five
+first: worklist, claim detail, Copilot panel, approval queue, user switch) → React only if one of these is
 needed: offline use, real-time co-editing, complex client state, a mobile app, or a
 dedicated front-end team. Each stage is a client of the same API; nothing in `app/` changes
 for this UI.
@@ -146,8 +159,8 @@ for this UI.
 `Authorization: Bearer <token>` of the chosen demo user. The web process holds no rule of
 its own: authority limits, self-approval, holds, role refusals and masking are the API's,
 shown as the API's code and a plain sentence. Hiding a button is cosmetic and says so.
-Identifiers are shown exactly as the API returns them (tokens); revealing a value is done
-in the workbench.
+Identifiers are shown exactly as the API returns them (tokens); revealing a value is an
+API call that the API decides and audits, as in the workbench.
 
 **Security design.**
 - Jinja autoescape on for every template (`select_autoescape` on html, and the default for
@@ -192,7 +205,7 @@ covers roles, masking, CSRF, the canaries and "every POST goes to the API" witho
 the web process fails to start or stops, the launcher reports it and keeps the API and the
 workbench running. On stage, if the HTMX UI misbehaves at any point, switch to the Streamlit
 tab and continue the script there (`docs/demo-script.md`); both show the same data because
-both call the same API. The screens outside the five (W269) are shown in Streamlit.
+both call the same API. Every scene can be shown in either.
 
 ## Consequences
 

@@ -2,12 +2,11 @@
 
     uv run python -m web.serve --port 8700        (make demo starts it next to Streamlit)
 
-Screens (ADR-151, five): the worklist, the claim (what it waits on and whose turn it is;
-tabs for the recommendation and reserve, coverage, documents, photos, payouts and
-investigation), the Copilot panel pinned on the right, the approval queue, and the demo
-identity switch. First notice, payee change, fraud cases, audit and trace, AI monitoring
-and every reveal stay in the Streamlit workbench. Routes: web/claim_screens.py and
-web/other_screens.py.
+Screens (ADR-151): the worklist, the claim (what it waits on and whose turn it is; tabs for
+the recommendation and reserve, coverage, documents, photos, payouts, payee change,
+investigation, audit and trace), the Copilot panel pinned on the right, the approval queue,
+first notice, fraud cases, security events, AI monitoring, the reveals and the demo identity
+switch. Routes: web/claim_screens.py and web/other_screens.py.
 
 The web process decides nothing. Every page and every POST is one or more calls to the API
 with the chosen user's bearer token; refusals, holds and conflicts are shown as the API's
@@ -24,7 +23,6 @@ in web/static, its history cache off; no-store on every page and fragment.
 
 from __future__ import annotations
 
-import logging
 import os
 from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
@@ -49,7 +47,6 @@ TOKENS_FILE = Path(os.environ.get("WEB_TOKENS_FILE", str(ROOT / "data" / "demo" 
 SUGGESTED = claim_screens.SUGGESTED
 # The names the demo serves on; a request for any other Host is refused (DNS rebinding).
 HOSTS = ("127.0.0.1", "localhost", "[::1]")
-log = logging.getLogger("web")
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
     "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
@@ -90,8 +87,7 @@ def create_app(
         request.state.session = ui.sessions.get_or_create(request.cookies.get(COOKIE))
         try:
             response = await call_next(request)
-        except Exception:  # noqa: BLE001 - a fixed sentence; no exception text in logs or pages
-            log.warning("web.request.failed")
+        except Exception:  # noqa: BLE001 - a fixed sentence; web/ writes no log (W264)
             response = ui.refused(request, "internal_error", 500)
         sid = ui.session(request).sid
         if request.cookies.get(COOKIE) != sid:

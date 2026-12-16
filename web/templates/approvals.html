@@ -28,7 +28,7 @@
     <tr id="pay-{{ p.payment_id }}">
       <td><a class="link" href="/claims/{{ p.claim_id }}?tab=payments">{{ p.claim_id }}</a></td>
       <td class="num">{{ rupees(p.amount) }}</td>
-      <td><span class="badge p-{{ p.status }}">{{ p.status }}</span></td>
+      <td><span class="badge p-{{ p.status }}">{{ label(p.status) }}</span></td>
       <td>{{ p.required_approver_role or "—" }}</td>
       <td>{{ p.requested_by or "—" }}</td>
       <td><code>{{ p.hold_reason or "—" }}</code></td>
@@ -47,7 +47,10 @@
   {% endfor %}
   </tbody>
 </table>
-<p class="note">Every role sees the Approve button; the API stops anyone without the authority and records the attempt. Proposing a payout is on the claim's <em>Payouts</em> tab; payee changes are in the Streamlit workbench.</p>
+<p class="note">Every role sees the Approve button; the API stops anyone without the authority and records the attempt. Proposing a payout and the payee-change steps are on the claim's tabs.</p>
+<h2>Payee changes waiting</h2>
+{% import "macros.html" as m %}
+{{ m.table(payee_rows, [("claim_id","Claim"),("payee_version","Version"),("status","Status"),("requested_by","Requested by"),("verified_by","Verified by")], testid="payee-queue", empty="Nothing waiting.", small=true) }}
 {% endif %}
 {% endif %}
 {% endif %}

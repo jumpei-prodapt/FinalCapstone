@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}First notice{% endblock %}
+{% block content %}
+<h1>First notice of loss (phone) <span class="jp">事故の第一報</span></h1>
+<p class="lead">The intake agent types what the caller says. The values go straight to the API, which tokenises them; the web UI keeps none of them and logs no form. Emails, transcripts, scans and photos are uploaded in the intake API (ADR-027).</p>
+{% if not session.token %}
+<p class="lead">Pick a demo identity at the top.</p>
+{% else %}
+<form method="post" action="/intake" hx-post="/intake" hx-target="#intake-result" class="card formgrid two" data-testid="intake-form" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+  <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
+  <label>Claim id <input type="text" name="claim_id" placeholder="CL-31001" maxlength="12" required></label>
+  <label>Policy number <input type="text" name="policy_number" maxlength="40" required></label>
+  <label>Incident date <input type="date" name="incident_date" required></label>
+  <label>Reported date <input type="date" name="reported_date" value="{{ today }}" required></label>
+  <label>Incident type <select name="incident_type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+  <label>Location <input type="text" name="location" maxlength="200" required></label>
+  <label class="wide">What happened <textarea name="description" rows="3" maxlength="5000" required></textarea></label>
+  <label>Vehicle registration <input type="text" name="vehicle_reg" maxlength="20" required></label>
+  <label>VIN <input type="text" name="vin" maxlength="17" required></label>
+  <label>Garage estimate (INR) <input type="text" name="estimate_amount" inputmode="decimal" maxlength="20" required></label>
+  <label>Claimant name <input type="text" name="claimant_name" maxlength="120" required></label>
+  <label>Claimant phone <input type="tel" name="claimant_phone" maxlength="20" required></label>
+  <label>Claimant email <input type="email" name="claimant_email" maxlength="120" required></label>
+  <label class="wide">Claimant address <input type="text" name="claimant_address" maxlength="300" required></label>
+  <label>Driving licence <input type="text" name="claimant_licence" maxlength="30" required></label>
+  <label>Payee account holder <input type="password" name="payee_holder" maxlength="120" required></label>
+  <label>Payee account number <input type="password" name="payee_account" maxlength="30" required></label>
+  <label>Payee IFSC <input type="password" name="payee_ifsc" maxlength="20" required></label>
+  <div class="wide actions"><button type="submit" class="btn primary">Record the first notice</button><span class="note">Use synthetic values in the demo, never a real person's.</span></div>
+</form>
+<div id="intake-result" aria-live="polite"></div>
+{% endif %}
+{% endblock %}
