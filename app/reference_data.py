@@ -119,6 +119,12 @@ def _store_schedule(
             "add_ons": ",".join(sorted(body.add_ons)),
             "idv_paise": rupees_to_paise(body.idv),
             "vehicle_first_registered": body.vehicle_first_registered,
+            "holder_phone": None
+            if body.holder_phone is None
+            else tokenizer.tokenise(session, "personal.phone", body.holder_phone),
+            "holder_account": None
+            if body.holder_account is None
+            else tokenizer.tokenise(session, "financial.account", body.holder_account),
         }
         schedule = session.scalars(
             select(PolicySchedule).where(PolicySchedule.policy_number == policy_token)

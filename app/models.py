@@ -702,6 +702,10 @@ class PolicySchedule(Base):
     add_ons: Mapped[str] = mapped_column(Text)  # clause codes, sorted, comma separated
     idv_paise: Mapped[int] = mapped_column(BigInteger)
     vehicle_first_registered: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # The policyholder's registered mobile and bank account, as tokens only (ADR-154): the
+    # recommendation compares them with the claimant's. Null when the schedule has none.
+    holder_phone: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    holder_account: Mapped[str | None] = mapped_column(String(64), nullable=True)
     loaded_by: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
