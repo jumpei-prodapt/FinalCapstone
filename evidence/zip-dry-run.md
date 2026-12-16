@@ -89,7 +89,12 @@ session's test run and this branch's `make check` shared the CPUs during the bui
 | 8 | The key: `OPENAI_*` in the workbench container | none (the api container alone has `OPENAI_API_KEY`, empty here) | - |
 | 9 | `docker compose config` on `docker-compose.yml` unchanged; `--profile demo` there with no `.env` | fails on `POSTGRES_PASSWORD`, hence the separate file | - |
 
-Not run: Windows, a linux/amd64 image, a run with the key, Q2–Q6 under Compose, a slow
+Also built: the linux/amd64 image (what a Windows PC builds), under emulation on this Mac,
+`docker buildx build --platform linux/amd64 --no-cache`: pass, 363 s, 1.67 GB. In one
+container of it: `platform.machine()` x86_64, `tesseract` found, the embedding model read
+offline (384 dimensions).
+
+Not run: Windows, the stack on amd64, a run with the key, Q2–Q6 under Compose, a slow
 network. A first build elsewhere also downloads the two base images, which were already
 present here: their download is not in the times above.
 

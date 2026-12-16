@@ -99,5 +99,6 @@ This is an agent's proposal; whether to accept it is the owner's decision.
 - Two ways to run the demo must stay in step: a change to how `make demo` starts a service
   needs the same change in `docker-compose.demo.yml`. `tests/unit/test_demo_compose.py`
   checks the key, the ports and `.dockerignore`, not that the stack starts.
-- Built and run on linux/arm64 only; a Windows PC builds linux/amd64. The locked wheels exist
-  for both, but the amd64 image was not built here (W281).
+- Run on linux/arm64 only; a Windows PC builds linux/amd64. The amd64 image was built here
+  under emulation (363 s, 1.67 GB) and one container read Tesseract and the embedding model on
+  x86_64, but the stack was not started on amd64 (W281).
