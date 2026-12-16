@@ -462,7 +462,7 @@ saving. **We do not claim headcount reduction.**
 | A9 | Operations C_ops | ₹1 / 3 / 10 crore a year | [assumption] | Replace with a cloud estimate and a staffing plan |
 | A10 | Human review r, m_r | r = 30%, m_r = 5 min | [assumption] | Gives C_review ≈ ₹1.46 crore a year [calculated: 1,460,000 × 0.3 × 5 × ₹6.65]. Replace r with the measured share sent to a person |
 | A11 | LLM tokens per claim | **about 14,235 (9.49 calls)** | [measured] | Real run (13,491), with damage tokens from 152 public photos, prompt damage-v3 (2026-12-16); the 2 copilot questions and 5% summary a claim are [assumption] |
-| A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Update the day before the presentation |
+| A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Update the day before the presentation [owner: update 12/17] |
 | A13 | Build cost C_build | **not set** | [unconfirmed] | Needed only for payback, which is shown only when N > 0 |
 
 ### 6.3 Worked examples (illustrations of the formula under the assumptions, not results)

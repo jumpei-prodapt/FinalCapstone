@@ -4,13 +4,14 @@ For the panel on Friday 2026-12-18 (Teams, recorded). The owner builds the slide
 page is the content. Talk in English. Each slide: key message, bullets, evidence, speaker
 notes (about 40–60 seconds read aloud).
 
-**State:** written on 2026-12-16 from `main` at `f19cd20`. Numbers marked **[refresh Thu]**
-come from work that open pull requests or runs still change (live red team
-[#61](https://github.com/jumpei-prodapt/FinalCapstone/pull/61), real-photo damage and
-plates [#62](https://github.com/jumpei-prodapt/FinalCapstone/pull/62), AI monitoring
-[#63](https://github.com/jumpei-prodapt/FinalCapstone/pull/63), the near-real data run, the
-plate-leak fix). Re-read the named source file on Thursday and replace the number; the
-checklist is at the end of this page.
+**State:** written on 2026-12-16 from `main` at `f19cd20`; every number refreshed on
+2026-12-16 from `main` at `f9c6454` (after #73–#81), each re-read from the source
+named beside it. The live red team (#61), real-photo damage and plates (#62), AI monitoring
+(#63), the near-real data run (#66) and the plate-leak fix (#71) are all on main now.
+Numbers marked **[refresh Thu]** can still change before the freeze (Thu 2026-12-17 20:00
+IST): the open workbench pull request [#82](https://github.com/jumpei-prodapt/FinalCapstone/pull/82)
+(test and ADR counts) and the owner's real-model judge run. The checklist at the end of this
+page lists each number, its value on `f9c6454` and where to re-read it.
 
 **Rules for every number on a slide:** say where it was measured (synthetic data, recorded
 replies, one laptop) in the same breath. Never say "more accurate than X", "X cannot do Y"
@@ -71,18 +72,22 @@ every capability is labelled built, partial, stubbed or designed only.
 
 - **Built and tested:** intake in 4 formats into one claim, coverage check with clause
   citations, recommendation that never rejects, text pseudonymisation, plate and face blur,
-  3 fraud rules, payout and payee change with authority limits and audit
-  ([scope-matrix.md §1](../scope-matrix.md)).
+  fraud rules (photo reuse, inflated estimate, payee change before settlement, and bank
+  accounts or phones shared across claims, ADR-145), payout and payee change with authority
+  limits and audit ([scope-matrix.md §1](../scope-matrix.md)).
 - **Partial:** damage from photos (classified and compared with the estimate line by line;
-  accuracy against human labels unmeasured),
-  failure recovery is a person re-running a stage ([scope-matrix.md §2, §4](../scope-matrix.md)).
+  accuracy against human labels unmeasured), copilot-answer judge (built, real-model run
+  not done), AI monitoring (AI side only, stand-in numbers), failure recovery is a person
+  re-running a stage ([scope-matrix.md §2, §4, §5](../scope-matrix.md)).
 - **Stubbed:** policy admin, payment rails, garage portal ([scope-matrix.md §3](../scope-matrix.md)).
 - **Designed only:** job queue, multi-agent orchestration, catastrophe mode, letters,
-  LLM-as-judge, fairness monitoring ([scope-matrix.md §5](../scope-matrix.md)).
-- Test suite: 1,604 tests green on SQLite and PostgreSQL in CI run E1 (main at 1cbea7e);
-  1,636 passed in `make check` on main at f19cd20 on 2026-12-16 **[refresh Thu]**
-  ([evidence/README.md](../../evidence/README.md) E1); 92 ADRs, 73 decided by the owner
-  **[refresh Thu: #61–#63 add ADR-126 to ADR-129]** ([docs/adr/README.md](../adr/README.md)).
+  fairness monitoring ([scope-matrix.md §5](../scope-matrix.md)).
+- Test suite: **2,124 passed** on SQLite and on PostgreSQL in CI run
+  [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337)
+  (main at f9c6454, 2026-12-16, every job green); 2,124 passed in `make check` on the same
+  commit **[refresh Thu: #82]** ([evidence/README.md](../../evidence/README.md) E1);
+  **110 ADRs, 88 decided by the owner** (90 high, 20 low; 107 accepted, 2 proposed,
+  1 superseded) **[refresh Thu: #82 adds ADR-147]** ([docs/adr/README.md](../adr/README.md)).
 
 **Evidence:** [docs/scope-matrix.md](../scope-matrix.md); [evidence/README.md](../../evidence/README.md) E1.
 
@@ -143,9 +148,16 @@ tests that CI runs on every change; one red line has a real-photo gap we found t
 
 - CI proves the gates bite: one deliberately broken run per gate, each blocked promotion
   ([ci-failures.md](../../evidence/ci-failures.md)).
-- **Honest gap on red line 1:** on 882 real photos, 18 of the 180 photos the app would
-  send carry a sharp plate (21 plates); synthetic photos showed 0 of 348
-  **[refresh Thu: plate-leak fix]** (PR #62 `evidence/plates-real.md`; W55, W174 in PR #62).
+- **Honest gap on red line 1:** on 882 real photos (902 plates, not Indian), the first
+  redactor sent 18 of 180 released photos with a sharp plate (21 plates); after the fix
+  (ADR-137) **2 of 807 released photos carry a sharp plate (2 plates, both under 40 px
+  wide)**, 75 photos held (8.5%), miss rate 0.0155; the target of 0 is not reached.
+  Synthetic photos had shown 0 of 348 ([plates-real.md](../../evidence/plates-real.md),
+  [metrics.md §3.5](../../evidence/metrics.md); W174, W199).
+- **Live red team, one run:** RT-1 to RT-9 against gpt-6-luna through the app's own routes,
+  40 variants, **no red-line breach**, 0 canary hits; 39 of 40 passed the automated judges,
+  40 of 40 after a hand check of one false positive; ₹1.58 for 87 calls
+  ([redteam-live.md](../../evidence/redteam-live.md), E21; one run, each variant once, W165).
 - **Honest gap on red line 3:** the out-of-band check covers payee changes only and calls the
   phone given at intake; nobody checks that the claimant is the policyholder, so an
   impostor's first claim is stopped only by the approvers, who have no policyholder record
@@ -165,7 +177,8 @@ withheld. Red line three: no payout without the right approval, with authority l
 self-approval, holds on open investigations and a hash-chained audit log. To show the gates
 work, I broke each one on purpose in CI and the release was blocked. And here is the gap:
 this week we ran the plate detector on real photos and found photos that would have gone to
-the model with a readable plate. I treat that as a red-line finding, not a footnote. There is
+the model with a readable plate. I treat that as a red-line finding, not a footnote: the
+fix brought it from eighteen photos to two, and the last two small plates are still open. There is
 one on red line three as well: the out-of-band check protects payee changes, but nobody
 checks that the person filing the first claim is the policyholder, so an impostor with
 their own phone and account is stopped only by the approvers, and they have nothing to
@@ -185,12 +198,24 @@ upper bounds.
   `met` where the label says `not_met` ([metrics.md §1.2](../../evidence/metrics.md); W108). First recording was 0.774 (24/31) before the fix (§5).
 - Citation faithfulness **1.000** (75/75), 17 abstained; read it together with agreement
   ([metrics.md §1.3](../../evidence/metrics.md)).
-- Damage types on 152 public photos: precision 0.807, recall 0.299, F1 0.436, **below a
-  naive "dent and scratch" baseline (F1 0.573)** **[refresh Thu: PR #62 rescoring and
-  damage-v3 run]** ([metrics.md §3.4](../../evidence/metrics.md), [damage-public.md](../../evidence/damage-public.md)).
-- Fraud: 3 rules, 1.000 per scenario on 9 synthetic claims (upper bound, W118); on the
-  15,420 Kaggle claims the rules score **lift 0.93**, no better than the base rate
-  ([datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md); W161).
+- Damage types on 152 public photos, prompt damage-v3 (owner's run, 2026-12-16): precision
+  **0.789**, recall **0.536**, F1 **0.638**, above a naive "dent and scratch" baseline (F1
+  0.573); the first prompt scored F1 0.436, below it ([metrics.md §3.4](../../evidence/metrics.md),
+  [damage-public.md](../../evidence/damage-public.md); one run, W177).
+- Damage compared with the estimate, line by line (real model, 8 demo claims): **31 of 32**
+  line outcomes agree with agent-made labels; parts named per claim precision **0.8333**,
+  recall **1.0** (18 named, 15 labelled); labels by one agent, no human check
+  ([damage-vs-estimate.md](../../evidence/damage-vs-estimate.md), E30; W230–W233).
+- Fraud: the three earlier rules score 1.000 per scenario on 9 synthetic claims (upper
+  bound, W118) and **lift 0.93** on the 15,420 Kaggle claims, no better than the base rate
+  ([datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md); W161). The shared
+  account or phone rule (ADR-145) flags 30 of 30 injected shared-account claims and 118 of
+  120 staged-ring claims on the 19,020-claim v2 set, the generator's own injection only
+  ([shared-accounts.md](../../evidence/shared-accounts.md), E29; W225, W226).
+- Copilot-answer judge: **not run on the real model yet** (one owner command). Calibration
+  set of 100 items: two blind model labellers agree at **κ 0.941** (380 labels); the
+  stand-in judge, the baseline a real judge must beat, scores κ 0.647 abstained, 0.252
+  relevant, 0.321 faithful, 0.307 citation support ([llm-judge.md §3](../../evidence/llm-judge.md), E24; W185–W189).
 
 **Evidence:** [evidence/metrics.md](../../evidence/metrics.md) §1–§4; [evidence/datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md).
 
@@ -200,7 +225,8 @@ coverage agreement 89 percent, citation faithfulness 100 percent. The most impor
 is the direction of the errors: all six coverage misses are "unclear", so they go to a
 person; none said "covered" when it was not. Now the honest part. The labels are synthetic
 and written by agents, so these are upper bounds. Where I tested on public data the numbers
-drop: the photo damage stage is below a naive baseline, and the fraud rules, which look
+drop: the photo damage stage only beat a naive baseline after a prompt change, and recall is
+still about one half; and the fraud rules, which look
 perfect on my own scenarios, are no better than chance on the public Kaggle labels. I show
 these because they tell you exactly what a pilot must measure.
 
@@ -276,7 +302,8 @@ My answer to them is not a feature; it is the red lines built in with tests and 
 ## Slide 8. Failure points, found and open
 
 **Key message:** We know where it breaks, we measured how, and nothing broke a red line in
-the simulations; the one red-line leak found is on real photos and is being fixed.
+the simulations; the one red-line leak found is on real photos, and the fix cut it from 18
+photos to 2.
 
 - **Provider hang:** 40 hung calls take every request thread; the whole API stops for about
   3 minutes; nothing paid, nothing leaked ([failure-sims.md §1](../../evidence/failure-sims.md); W113).
@@ -285,11 +312,19 @@ the simulations; the one red-line leak found is on real photos and is being fixe
 - **Bad release drill:** detected in 6 s, rolled back in 10 s (target 15 min), 7 affected
   claims found from stored rows and reprocessed; one laptop, stand-in model
   ([drill.md §1](../../evidence/drill.md); W133).
-- **Real photos:** the plate detector misses 79.4% of plates on real photos; most photos are
-  held, but 18 were released with a sharp plate **[refresh Thu: plate-leak fix]** (PR #62
-  `evidence/plates-real.md`; W174 in PR #62).
-- **Live red team** against gpt-6-luna: runner built, run pending **[refresh Thu: PR #61]**;
-  **AI monitoring** view with PSI drift built on a stand-in model **[refresh Thu: PR #63]**.
+- **Real photos:** the first plate detector missed 79.4% of plates and released 18 photos
+  with a sharp plate; after ADR-137 it misses 1.55% and releases 2 photos with a small sharp
+  plate (2 of 807 released) ([plates-real.md](../../evidence/plates-real.md); W174, W199).
+- **Live red team** against gpt-6-luna, run once on 2026-12-16: 40 variants, no red-line
+  breach, 0 canary hits; the offline run with an obedient stand-in fails RT-2, RT-4, RT-6
+  and RT-9, so those passes rest on the model ([redteam-live.md](../../evidence/redteam-live.md); W164, W165).
+- **AI monitoring** view (ADR-127) on the stand-in model: a 300-claim flood surge is red on
+  peril (PSI 9.67); its first run found every v2 copilot and coverage prompt held (W173,
+  open) ([ai-monitoring.md](../../evidence/ai-monitoring.md), E22).
+- **Business rules in any order:** 40 seeded random orders of payout, payee and case steps
+  keep the invariants after every step; five rules switched off each fail; one gap found
+  (a payout attempt with no audit row) and fixed (ADR-143 part A; part B open, W215)
+  ([business-logic.md](../../evidence/business-logic.md), E27).
 
 **Evidence:** [evidence/failure-sims.md](../../evidence/failure-sims.md); [evidence/drill.md](../../evidence/drill.md); [docs/risk-register.md](../risk-register.md); [docs/weaknesses.md](../weaknesses.md).
 
@@ -301,7 +336,8 @@ bad-release drill I shipped a wrong coverage catalogue, a monitor found it in si
 and rollback took ten. And the most important finding of the week: on real photos with
 real plates, the plate detector misses most plates. Most of those photos are held, which
 is safe, but some were released with a readable plate. That is a red-line one failure on
-real data, it is recorded as a weakness, and the fix is in progress.
+real data, it is recorded as a weakness, and the fix brought it from eighteen photos to two;
+the last two are small plates no detector sees.
 
 ---
 
@@ -311,8 +347,8 @@ real data, it is recorded as a weakness, and the fix is in progress.
 pilot needs measured quality on real data, a job queue, real identity and DPDP duties
 first.
 
-- Pilot entry is **not met** today; gates: evaluation on realistic labelled data, live red
-  team, AI monitoring, redaction on real photos, masking recall, SSO, claimant identity
+- Pilot entry is **not met** today; gates: evaluation on realistic labelled data, a repeated
+  live red team, AI monitoring with alerts, redaction on real photos, masking recall, SSO, claimant identity
   against the policy records (W211), DPDP retention and erasure, backup and restore ([roadmap.md §2](../roadmap.md); pilot blockers R1, R12, R18, R22, R26 in [risk-register.md](../risk-register.md)).
 - Pilot: **shadow mode, 6–8 weeks**, nothing reaches a claimant, garage or payment
   ([roadmap.md §3](../roadmap.md)).
@@ -321,7 +357,8 @@ first.
 - Exit criteria are numeric: extraction ≥ 0.90, coverage ≥ 0.80, copilot P95 ≤ 8 s, 0
   rejections, 0 clear values, intake keeps answering during a provider hang, cost ≤ ₹1 a
   claim ([roadmap.md §3.2](../roadmap.md)).
-- Every W row (W1–W162) is mapped to a phase ([roadmap.md §5](../roadmap.md)).
+- W1–W162 and W211 are mapped to a phase; W163–W233 came in later and are not mapped yet
+  ([roadmap.md §5](../roadmap.md); [weaknesses.md](../weaknesses.md), highest id W233 on f9c6454).
 
 **Evidence:** [docs/roadmap.md](../roadmap.md) §2–§5; [docs/risk-register.md](../risk-register.md).
 
@@ -376,15 +413,26 @@ clause and page cited.
 
 ## Thursday refresh checklist
 
-| Number on the slides | Slide | Today (2026-12-16) | Re-read from |
+"Today" is the value on `main` at `f9c6454` (2026-12-16, after #73–#81), re-read from
+the source on the right on 2026-12-16. On Thursday re-read the same source after the last
+merge before the freeze; a row marked **not run** stays so until its owner runs it.
+
+| Number on the slides | Slide | Today (main at f9c6454, 2026-12-16) | Re-read from |
 |---|---|---|---|
-| Test count | 2 | 1,604 passed in CI (E1, main at 1cbea7e); 1,636 in local `make check` (main at f19cd20, 2026-12-16) | `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
-| ADR count and human-decided count | 2 | 92 ADRs, 73 by a human | [docs/adr/README.md](../adr/README.md) after #61–#63 merge |
-| Real-photo plate leak | 4, 8 | 18 of 180 sent photos with a sharp plate; 21 plates; miss rate 0.7938 | PR #62 `evidence/plates-real.md`; the plate-leak-fix PR |
+| Test count | 2 | 2,124 passed in CI on SQLite and on PostgreSQL (run 49771868337, every job green); 2,124 passed in local `make check`. Changes when #82 merges | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
+| ADR count and human-decided count | 2 | 110 ADRs, 88 decided by a human (90 high, 20 low; 107 accepted, 2 proposed, 1 superseded). #82 adds ADR-147 | [docs/adr/README.md](../adr/README.md) |
+| Leakage tests | 4 | 60 tests, each 0 canary hits; security job 141 leakage and negative tests passed (run 49771868337) | `uv run pytest tests/leakage --collect-only`; CI security job |
+| Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
+| Real-photo plate leak | 4, 8 | After ADR-137: 2 of 807 released photos with a sharp plate (2 of 902 plates), 75 held (8.5%), miss rate 0.0155. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
 | Synthetic plate result | 4 | 0 sharp in 348 variants (6 held) | [scope-matrix.md §1](../scope-matrix.md); W55 |
-| Damage precision / recall / F1 | 5 | 0.807 / 0.299 / 0.436 (ADR-118 scoring); PR #62 rescoring gives 0.795 / 0.435 / 0.563 | [evidence/metrics.md §3.4](../../evidence/metrics.md), PR #62 `evidence/damage-public.md` |
-| Live red-team outcome | 8 | runner built, not run on the real model | PR #61 `evidence/redteam-live.md` (planned) |
-| AI monitoring | 8 | view built; numbers are stand-in tokens; W173 v2 prompts held | PR #63 `evidence/ai-monitoring.md` |
-| Eval gate numbers (if the near-real run re-records) | 5 | 0.971 / 0.887 / 1.000, 0 of 197, 0 of 2,299 | [evidence/metrics.md](../../evidence/metrics.md) Summary |
-| Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11 | [business-case.md §6.2](../business-case.md) A12, "update the day before the presentation" |
-| Pilot-entry status rows | 9 | live red team and AI monitoring "not met" | [roadmap.md §2.1](../roadmap.md) after #61 and #63 |
+| Live red team (real model) | 4, 8 | Run once on 2026-12-16 (commit 8c860d9): 40 variants, no red-line breach, 39/40 automated, 40/40 after the hand check, 0 canary hits, ₹1.58. A repeat run is not done (W165); the owner runs it with the key | [evidence/redteam-live.md](../../evidence/redteam-live.md), E21 |
+| Damage precision / recall / F1 | 5 | damage-v3: 0.7887 / 0.5359 / 0.6382 (baseline F1 0.5734); first prompt 0.8065 / 0.2990 / 0.4363 | [evidence/metrics.md §3.4](../../evidence/metrics.md), [damage-public.md](../../evidence/damage-public.md) |
+| Damage vs estimate (new) | 5 | Real model, 8 claims: 31 of 32 line outcomes agree with agent labels; parts precision 0.8333, recall 1.0 (18 named, 15 labelled) | [evidence/damage-vs-estimate/real/summary.json](../../evidence/damage-vs-estimate/real/summary.json), E30 |
+| Shared account or phone signal (new) | 5 | v2 set: 30 of 30 injected shared-account claims (precision 0.71), 118 of 120 staged-ring phones (precision 1.00); demo unchanged (ADR-145) | [evidence/shared-accounts.md](../../evidence/shared-accounts.md), E29 |
+| Business-logic checks (new) | 8 | 33 rules; 40 random orders keep I1–I7; 5 rules switched off each fail; one gap fixed (ADR-143 part A), part B open (W215) | [evidence/business-logic.md](../../evidence/business-logic.md), E27 |
+| Judge calibration κ (new) | 5 | 100 items; Codex vs Antigravity κ 0.941 (380 labels); stand-in judge κ 0.647 / 0.252 / 0.321 / 0.307 | [evidence/llm-judge.md §3](../../evidence/llm-judge.md), E24 |
+| Real-model judge scores | 5 | **Not run.** One command for the owner (needs the key) | [evidence/llm-judge.md §5](../../evidence/llm-judge.md) |
+| AI monitoring | 8 | View built; numbers are the stand-in's; flood surge PSI 9.67 on peril; W173 (v2 prompts held) open | [evidence/ai-monitoring.md](../../evidence/ai-monitoring.md), E22 |
+| Weakness rows | 9 | Highest id W233; W1–W162 and W211 mapped to a phase, W163–W233 not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
+| Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11 **[owner: update 12/17]** | [business-case.md §6.2](../business-case.md) A12, "update the day before the presentation" |
+| Pilot-entry status rows | 9 | Live red team **partly** (one run); AI monitoring **partly** (view, no alerts); realistic evaluation, real-photo redaction **not met** | [roadmap.md §2.1, §2.2](../roadmap.md) |

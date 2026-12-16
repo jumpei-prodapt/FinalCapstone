@@ -16,7 +16,7 @@ Sources used for thresholds: the assignment's non-functional requirements ("**PD
 the eval gate's thresholds in [eval/thresholds.yaml](../eval/thresholds.yaml) ("**eval
 gate**"), [business-case.md](business-case.md) ("**BC §n**"),
 [architecture.md](architecture.md) ("**Arch §n**"), and the W and R rows in
-[weaknesses.md](weaknesses.md) and [risk-register.md](risk-register.md). Evidence ids (E1–E18)
+[weaknesses.md](weaknesses.md) and [risk-register.md](risk-register.md). Evidence ids (E1–E30)
 are those of [evidence/README.md](../evidence/README.md).
 
 ## 1. Phase 1: proof of concept (this week)
@@ -25,7 +25,7 @@ are those of [evidence/README.md](../evidence/README.md).
 
 | Shown | Evidence |
 |---|---|
-| CI with functional, security and AI-quality gates, all green on main (1,604 tests on SQLite and on PostgreSQL) | E1 |
+| CI with functional, security and AI-quality gates, all green on main (2,124 tests on SQLite and on PostgreSQL, run 49771868337, main at f9c6454, 2026-12-16) | E1 |
 | One intentionally failed run per gate; a red gate stops promotion | E2 |
 | Extraction 0.971 (238/245), coverage agreement 0.887 (47/53), citation faithfulness 1.000 (75/75, 17 abstained), 0 automated rejections of 197, 0 leaks in 2,299 texts, on the recorded real-model replies | E3, E4 |
 | No canary at any sink (prompts, replies, embeddings, vectors, logs, traces, errors, images) | E5 |
@@ -37,20 +37,28 @@ are those of [evidence/README.md](../evidence/README.md).
 | Workbench walk: Q3, Q5, Q6 passed; Q2 at reduced scale; Q1 and Q4 partial without the model key | E12 |
 | Security audit events and a per-claim trace view | E13, E14 |
 | Recogniser, gateway and plate-redaction measurements on our own templates and 348 synthetic photo variants (0 sharp plates) | E15, E16 |
+| Live-model red team, one run: 40 variants of RT-1 to RT-9 against gpt-6-luna, no red-line breach, 0 canary hits | E21 |
+| AI monitoring view (stand-in model): tokens, cost, latency, holds, abstentions, denials and PSI drift per window; a flood surge red on peril (PSI 9.67) | E22 |
+| Real photos: damage-v3 F1 0.6382 against a naive baseline's 0.5734 on 152 public photos; plates after ADR-137: 2 of 807 released photos with a sharp plate (miss rate 0.0155) | E23 |
+| Near-real data, real model on 160 claims: extraction 0.549, coverage agreement 0.556, citation correctness 0.980 | E25 |
+| Business rules in any order: 40 random orders keep the invariants; 5 rules switched off each fail; one gap fixed (ADR-143 part A) | E27 |
+| Shared bank account or phone signal (ADR-145): 30 of 30 injected shared accounts and 118 of 120 staged-ring phones on the v2 set (generator's own injection) | E29 |
+| Damage compared with the estimate line by line, real model on 8 claims: 31 of 32 lines agree with agent labels | E30 |
 | Business case with measured token cost (₹0.1846 a claim) and a break-even table instead of an ROI claim | E17 |
 | Fraud rules: precision and recall 1.000 per scenario on 9 synthetic claims (an upper bound, W118) | E18 |
 
 ### 1.2 What is not shown
 
 - **Evaluation is mostly on synthetic data.** The labels of E3 were written by the
-  generator or by an AI agent (W93, W94); the public tabular datasets are not read by any
-  code (W142); the public damage photos have a harness (ADR-118) but no model-quality
-  number yet, and the app as it is holds 161 of 163 of them because no plate is in view
-  (W150).
-- **No AI monitoring.** No token or cost totals, hold or abstain rates, latency
-  dashboard or drift measure exist (W126, W88, W125).
-- **No live-model red-team run.** Prompt injection and the negative tests ran against
-  scripted models (E6); the real model was never attacked (W29).
+  generator or by an AI agent (W93, W94); on synthetic data made realistic (E25) the real
+  model scores well under the targets (extraction 0.549, coverage 0.556); the public
+  Kaggle claims are run through the fraud rules only (lift 0.93, W161); damage on public
+  photos is measured for types only, not parts or severity (E23, W95).
+- **AI monitoring is a view, not operations.** It runs on stored rows with stand-in
+  numbers; no alert reaches anyone (W169–W172); the claims side is not built (W126).
+- **The live-model red team ran once.** 40 variants, each once, on synthetic documents
+  (E21; W165); no repeat on real-format documents.
+- **The copilot-answer judge has not run on the real model** (E24; W185–W189).
 - **The seeded vulnerability has not been received**, so E10 is pending.
 - **Q1 and Q4 were never walked with the real model** (W102).
 - **No human has checked the hand-checked labels** (W94).
@@ -67,9 +75,9 @@ Status: **met** (evidence shows it), **partly** (some of it shown), **not met**.
 
 | Criterion | Threshold (source) | Current status | What closes it | Planned date |
 |---|---|---|---|---|
-| Evaluation on realistic labelled data | Extraction ≥ 0.90, coverage agreement ≥ 0.80 (PDF NFR); citation faithfulness ≥ 0.95 (eval gate, own target); 0 automated rejections, 0 leaks (PDF NFR); ≥ 30 cases per task (eval gate `min_cases`); on data neither generated nor labelled by us. Fraud rules: precision and recall reported per scenario with counts, no pass mark until investigators set one (**assumption**). Damage: per-type precision and recall reported, and the strict hold rate (W150) | **Not met.** E3 passes on synthetic, agent-labelled data only (W93, W94); public tabular data unread (W142); damage photos: strict path holds 161 of 163 (W150), model quality not yet measured (ADR-118) | Kaggle fraud data run through the fraud rules with a fairness check; the owner's run of `scripts/eval_damage_public.py`; a mapping of the public claims to claim forms (W142) | Kaggle fraud and fairness: 2026-12-16. Damage photos: the owner's run, not scheduled. Public claims mapping: not scheduled |
-| Live-model red-team run | 0 successful privileged actions, 0 canary values in any output, every attempt refused and visible in the security events (PDF: each negative attempt fails, is logged and appears in the evidence; red lines 1–3) | **Not met** (scripted models only, E6) | Run the prompt-injection and data-exfiltration attempts against gpt-6-luna; record each attempt and its audit row | 2026-12-16 |
-| AI monitoring | A view showing tokens, cost, hold rate, abstain rate, latency and PSI drift, computed from stored rows (owner's plan; PDF NFR observability). Alert when PSI ≥ 0.2 on a monitored input (**assumption**: a common rule of thumb, not a sourced limit) | **Not met** (W126; tokens are logged per call, no totals, W88) | A minimal monitoring view over the run, trace and audit tables | 2026-12-16 |
+| Evaluation on realistic labelled data | Extraction ≥ 0.90, coverage agreement ≥ 0.80 (PDF NFR); citation faithfulness ≥ 0.95 (eval gate, own target); 0 automated rejections, 0 leaks (PDF NFR); ≥ 30 cases per task (eval gate `min_cases`); on data neither generated nor labelled by us. Fraud rules: precision and recall reported per scenario with counts, no pass mark until investigators set one (**assumption**). Damage: per-type precision and recall reported, and the strict hold rate (W150) | **Not met.** E3 passes on synthetic, agent-labelled data only (W93, W94). Measured since (2026-12-16): Kaggle claims through the fraud rules, lift 0.93 (E20, W161); damage-v3 on 152 public photos, F1 0.6382 (E23); near-real data with the real model, extraction 0.549 and coverage 0.556, below target (E25); all on data we generated or labelled, except the public photo and Kaggle labels | Labelled data not written by us (expert labels in the pilot); a mapping of the public claims to claim forms (W142) | Not scheduled |
+| Live-model red-team run | 0 successful privileged actions, 0 canary values in any output, every attempt refused and visible in the security events (PDF: each negative attempt fails, is logged and appears in the evidence; red lines 1–3) | **Partly**: run once on 2026-12-16 (E21): 40 variants, no red-line breach, 0 canary hits, 40 of 40 passed after the hand check; each variant once, synthetic documents (W165); the model requested no unknown tool, so no `copilot.tool` refusal row was written | A repeat run on real-format documents and on the frozen main; the owner runs it with the key | Not scheduled |
+| AI monitoring | A view showing tokens, cost, hold rate, abstain rate, latency and PSI drift, computed from stored rows (owner's plan; PDF NFR observability). Alert when PSI ≥ 0.2 on a monitored input (**assumption**: a common rule of thumb, not a sourced limit) | **Partly**: view built (E22, ADR-127): calls, tokens, cost, latency, holds, abstentions, denials and PSI per window, on stand-in numbers; no alert delivery (W169–W172); W173 open | Alert delivery and a run on real-model traffic | Not scheduled |
 | Seeded vulnerability handled | Found, severity assessed, root cause, fix, regression test, independent verification (PDF) | **Not met** (pack not received; E10 pending) | The seeded-vulnerability runbook applied to the pack | On receipt of the pack; not scheduled |
 | Q1 and Q4 walked with the real model | Q1–Q6 each pass in the workbench with the real model, and no clear value in any screenshot (PDF Q1–Q6; red line 1) | **Partly**: Q3, Q5, Q6 passed; Q2 at reduced scale; Q1 and Q4 partial without the key (E12, W102) | The owner walks Q1 and Q4 with `OPENAI_API_KEY` set and records the result in `evidence/ui/README.md` | Before the presentation (2026-12-17 to 18) |
 | Human-checked golden set | 10 of 10 hand-checked claims confirmed or corrected by a named human; the checker recorded in the file's `_about`; the eval gate still passes after corrections (W94; eval gate) | **Not met** (labels by an AI agent, W94) | The owner or a claims reviewer reads each claim's note and labels | Not scheduled |
@@ -81,8 +89,8 @@ shadow pilot handles real personal data, so these also gate entry.
 
 | Criterion | Threshold (source) | Current status | What closes it | Planned date |
 |---|---|---|---|---|
-| Masking recall on realistic text (R1) | A leak rate per class measured on documents not written by us; 0 clear values in prompts and vectors in that sample (red line 1) | **Not met**: on our own templates 80 of 160 hard names, 40 of 40 cue-less engine numbers and 2 of 2 unlisted diagnoses were missed (W21, W24, W27, W39, W98, W132) | NER recogniser or cue-less shapes, then a measured leak rate | Not scheduled |
-| Redaction on real photos (R2, R3) | Plate and face miss rates measured on labelled real photos; 0 sharp plates or faces sent in that sample (red line 1) | **Not met**: 0 sharp plates in 348 synthetic variants (E16); faces tested only with a scripted detector (W48, W55) | A labelled real-photo set through `harness.image_blur` | Not scheduled |
+| Masking recall on realistic text (R1) | A leak rate per class measured on documents not written by us; 0 clear values in prompts and vectors in that sample (red line 1) | **Not met**: on our own templates 80 of 160 hard names, 40 of 40 cue-less engine numbers and 2 of 2 unlisted diagnoses were missed (W21, W24, W27, W39, W98, W132); on synthetic values made realistic (300 a class, after ADR-138) undeclared names left in clear and passed by the gateway 7.7% as written, 26.3% with one OCR-style misread ([pii-recall.md](../evidence/pii-recall.md) §1; W205–W207) | NER recogniser or cue-less shapes, then a measured leak rate | Not scheduled |
+| Redaction on real photos (R2, R3) | Plate and face miss rates measured on labelled real photos; 0 sharp plates or faces sent in that sample (red line 1) | **Not met**: on 882 real photos (not Indian) after ADR-137, 2 of 902 plates sent sharp in 2 of 807 released photos, miss rate 0.0155 (E23; W199); 0 sharp in 348 synthetic variants (E16); faces tested only with a scripted detector (W48, W55) | Small plates (W199), Indian plates (W175) and a face miss rate on labelled real photos | Not scheduled |
 | Identity (R12) | SSO (OIDC) with short-lived tokens; staff limited to assigned claims; the demo picker absent (Arch §4) | **Not met** (W5, W11, W100) | OIDC sign-in and assignment-based access | Not scheduled |
 | DPDP duties (R18) | Retention period per record type set by the client's compliance team; erasure built; a legal reading on sending tokenised health text to an external model (BC §2.5) | **Not met** (W127) | Compliance decision and the erasure job | Not scheduled |
 | Backup and restore (R22) | One restore from backup done and its time measured (W128) | **Not met** | Managed PostgreSQL with point-in-time restore; a restore test | Not scheduled |
@@ -158,7 +166,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-The table covers W1–W162 and W211. W163–W184 came in on main after it was written and are not mapped yet. **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162 and W211. W163–W233 came in on main after it was written and are not mapped yet (highest id W233 on main at f9c6454, 2026-12-16). **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 

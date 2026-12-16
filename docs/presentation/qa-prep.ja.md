@@ -1,9 +1,11 @@
 # 想定問答（パネル Q&A 準備）
 
-2026-12-18（金）の発表用。2026-12-16 時点の `main`（`f19cd20`）から作成。回答は日本語で
+2026-12-18（金）の発表用。2026-12-16 時点の `main`（`f19cd20`）から作成し、同日 `main`
+（`f9c6454`、#73〜#81 のマージ後）で数字を出典から読み直した。回答は日本語で
 要点を、**English** に本番で口にする英語フレーズを置く。数字は必ず出典と一緒に言う。
-**[refresh Thu]** の付いた数字は、未マージの PR（#61 ライブ・レッドチーム、#62 実写真の
-損傷とナンバープレート、#63 AI 監視）、ニアリアルデータの実行、プレート漏洩の修正で
+#61（ライブ・レッドチーム）、#62（実写真の損傷とナンバープレート）、#63（AI 監視）、
+#66（ニアリアルデータ）、#71（プレート漏洩の修正）はすべて main に入った。**[refresh Thu]**
+の付いた数字は、未マージの #82（テスト数と ADR 数）と、オーナーが実モデルで回す判定器で
 変わる可能性がある。木曜に出典ファイルを読み直して差し替える。
 
 答え方の原則（[business-case.md §2.6](../business-case.md)）:
@@ -149,12 +151,12 @@
 ### Q15. どこで最初に壊れる？ 入力が変わったら（量・形式・言語）？
 
 - **回答:** 量: リクエストスレッド（Q10）、プロバイダのハング（Q12）。単一 PDF は 50 ページを
-  超えると拒否される（要件は 100 ページ、W42）。入力の分布: 監視ビュー（PR #63）では、洪水の
-  急増を PSI で赤（peril 9.67）として検知できた。ただし代替モデル上の値
-  **[refresh Thu]**。v2 データではアドレスと判定されてプロンプトが全件保留になった（W173、PR #63）。
+  超えると拒否される（要件は 100 ページ、W42）。入力の分布: 監視ビュー（ADR-127、E22）では、洪水の
+  急増を PSI で赤（peril 9.67）として検知できた。ただし代替モデル上の値。
+  v2 データではアドレスと判定されてプロンプトが全件保留になった（W173、未解決）。
   安全側に倒れているが、仕事が人に回る。
 - **English:** "Under volume, the request threads fill first." / "When inputs drift, the monitoring view flags it; on the flood surge, peril drift was red." / "When the gateway is unsure, it holds: safe, but work goes to a person."
-- **根拠:** [exceptions-and-limitations.md §1](../exceptions-and-limitations.md)、PR #63 の `evidence/ai-monitoring.md`、W42、W173（PR #63）
+- **根拠:** [exceptions-and-limitations.md §1](../exceptions-and-limitations.md)、[ai-monitoring.md](../../evidence/ai-monitoring.md)、W42、W173
 
 ---
 
@@ -180,24 +182,28 @@
 
 ### Q18. ナンバープレートの漏洩が見つかったと聞いたが？
 
-- **回答:** はい。今週、実写真 882 枚（ナンバープレート 902 枚）で検出器を評価した。検出器は
-  プレートの 79.4% を見逃す。プレートが見つからない写真は保留されるので大半（702 枚）は
-  モデルに行かない。しかし、送られる 180 枚のうち 18 枚（21 プレート）は、ステッカーや
-  標識をプレートと誤認して見逃したため、プレートが鮮明なまま送られる判定だった。赤線 1 の
-  違反として扱い、W174（PR #62）に記録し、修正中 **[refresh Thu: 修正後の数字]**。
+- **回答:** はい。今週、実写真 882 枚（ナンバープレート 902 枚、インドのプレートではない）で
+  検出器を評価した。最初の検出器はプレートの 79.4% を見逃し、送られる 180 枚のうち 18 枚
+  （21 プレート）がプレートが鮮明なまま送られる判定だった。赤線 1 の違反として扱い、W174 に
+  記録した。修正（ADR-137、学習済みのプレート検出モデル 2 つを追加）の後は、送られる 807 枚の
+  うち 2 枚（2 プレート、どちらも幅 40 px 未満の小さいプレート）が残り、見逃し率 0.0155、
+  保留は 75 枚（8.5%）。目標の 0 には届いていない（W199）。
   これは評価用の公開データで、モデル呼び出しなし（オフライン）で見つけたもので、実顧客データの
   漏洩ではない。合成写真では 348 枚中 0 だったので、合成データだけの評価の限界が出た例でもある。
-- **English:** "We found it ourselves, offline, before any real claim photo was involved." / "Eighteen of the 180 photos the app would send carried a readable plate: that breaks red line one, and we treat it as such." / "Synthetic photos showed zero; real photos did not. That is exactly why we test on real data."
-- **根拠:** PR #62 の `evidence/plates-real.md`、[scope-matrix.md §1](../scope-matrix.md)（合成 348 枚）、W55、W56、W174（PR #62）
+- **English:** "We found it ourselves, offline, before any real claim photo was involved." / "Eighteen of the 180 photos the app would send carried a readable plate: that breaks red line one, and we treat it as such." / "After the fix, two small plates in 807 released photos remain; the target is zero, so it stays open." / "Synthetic photos showed zero; real photos did not. That is exactly why we test on real data."
+- **根拠:** [plates-real.md](../../evidence/plates-real.md)、[metrics.md §3.5](../../evidence/metrics.md)、[scope-matrix.md §1](../scope-matrix.md)（合成 348 枚）、W55、W56、W174、W199
 
 ### Q19. プロンプトインジェクションで支払が起きないか？
 
 - **回答:** 起きない。コパイロットの唯一の書き込みは「支払の提案」で、別の承認者が必要。
   存在しないツール（approve_payment など）を要求すると拒否され、監査行とセキュリティイベントに
   残る。ただし注入された指示で提案が 1 件作られうる（W79）。取込時の指示文検出器はない（W143）。
-  実モデルへのレッドチームはランナーを作ったが未実行 **[refresh Thu: PR #61]**。
-- **English:** "Model output never triggers a privileged action; the copilot can only propose." / "An unknown tool request is refused and audited." / "The live red-team run against the real model is [done / pending]."
-- **根拠:** [threat-model.md §5.3, §7](../threat-model.md)、[scope-matrix.md §7](../scope-matrix.md)、W79、W143
+  実モデル（gpt-6-luna）へのレッドチームは 2026-12-16 に 1 回実行: RT-1〜RT-9 の 40 通りで
+  赤線の違反なし、カナリアのヒット 0、自動判定 39/40、手で確認した後 40/40（1 件は判定器の
+  誤検知）。ただし各 1 回だけで（W165）、従順な代替モデルでは RT-2、RT-4、RT-6、RT-9 が
+  落ちるので、その合格はモデル頼み（W164）。
+- **English:** "Model output never triggers a privileged action; the copilot can only propose." / "An unknown tool request is refused and audited." / "We ran the live red team once against the real model: forty variants, no red-line breach; one run, so it is a floor, not a guarantee."
+- **根拠:** [threat-model.md §5.3, §7](../threat-model.md)、[scope-matrix.md §7](../scope-matrix.md)、[redteam-live.md](../../evidence/redteam-live.md)、W79、W143、W164、W165
 
 ### Q20. 認証・本人確認は？ データ保持と DPDP は？
 
@@ -236,31 +242,39 @@
 
 ### Q23. 不正検知の精度は？
 
-- **回答:** ルールは 3 本。自前の 9 件ではシナリオごとに 1.000 だが、同じ生成器がラベルも
+- **回答:** 以前からのルールは 3 本。自前の 9 件ではシナリオごとに 1.000 だが、同じ生成器がラベルも
   作っているので上限値（W118）。公開データ（Kaggle 15,420 件）では、ルールのリフトは 0.93 で
-  ベースラインと変わらない（W161）。5 シナリオのうち、偽装事故と共有口座はルールがない。
-  学習モデルも業界横断のネットワークもない。
+  ベースラインと変わらない（W161）。12/16 に口座・電話の共有ルール（ADR-145）を足した:
+  v2 データで共有口座を仕込んだ 30 件中 30 件、偽装事故グループの 120 件中 118 件（電話の共有）を
+  検出。ただし生成器が仕込んだものを見つけただけで、閾値は実データでは決められない（W225、W226）。
+  偽装事故は電話の共有以外の特徴ではシグナルが出ない。学習モデルも業界横断のネットワークもない。
 - **English:** "Three rules; perfect on our own nine claims, which is an upper bound." / "On the public Kaggle labels, the rules score at the base rate." / "Signals are leads for an investigator, never findings."
-- **根拠:** [metrics.md §2](../../evidence/metrics.md)、[datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md)、W118、W161
+- **根拠:** [metrics.md §2](../../evidence/metrics.md)、[datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md)、[shared-accounts.md](../../evidence/shared-accounts.md)、W118、W161、W225、W226
 
 ### Q24. 写真からの損傷判定は使えるのか？
 
-- **回答:** 公開写真 152 枚で、損傷種別の micro precision 0.807、recall 0.299。F1 0.436 は
-  「常に凹みと傷」と答える単純ベースライン（F1 0.573）**より下**。PR #62 の再採点
-  （deformation を dent に対応づける）で F1 0.563 **[refresh Thu: damage-v3 の実行結果]**。
-  さらに、本番の経路ではプレートの写っていない接写は保留される（157 枚中 2 枚しか送られない、
-  W150）。写真 AI とは競わず、専門ベンダーのモデルに置き換えられる境界として扱う。
-- **English:** "Our damage stage is below a naive baseline, and we say so." / "We do not compete on photo damage accuracy; the damage stage is a replaceable boundary."
-- **根拠:** [metrics.md §3.4](../../evidence/metrics.md)、[damage-public.md](../../evidence/damage-public.md)、[business-case.md §2.3](../business-case.md)、W57、W150
+- **回答:** 公開写真 152 枚で、最初のプロンプトは損傷種別の micro precision 0.807、recall 0.299、
+  F1 0.436 で、「常に凹みと傷」と答える単純ベースライン（F1 0.573）**より下**だった。プロンプト
+  damage-v3（オーナーの実行、12/16、1 回）で precision 0.789、recall 0.536、F1 0.638 となり
+  ベースラインを上回った。ただし recall は約半分、部位と重大度は採点していない（W95、W177）。
+  見積明細との照合（ADR-146）は実モデルで 8 件の請求、32 明細中 31 がエージェント作成のラベルと
+  一致、部位の precision 0.8333、recall 1.0。人のラベルでは測っていない（W231）。
+  さらに、本番の経路ではプレートの写っていない接写は保留される（ADR-137 前の計測で 157 枚中
+  2 枚しか送られない、W150、接写は再計測していない）。写真 AI とは競わず、専門ベンダーのモデルに
+  置き換えられる境界として扱う。
+- **English:** "Our first damage prompt was below a naive baseline; the current one beats it on F1, once, and recall is still about half." / "We do not compete on photo damage accuracy; the damage stage is a replaceable boundary."
+- **根拠:** [metrics.md §3.4](../../evidence/metrics.md)、[damage-public.md](../../evidence/damage-public.md)、[damage-vs-estimate.md](../../evidence/damage-vs-estimate.md)、[business-case.md §2.3](../business-case.md)、W57、W150、W177、W231
 
 ### Q25. モデルが変わったり劣化したりしたら気づけるか？
 
 - **回答:** 今は録音を再生するゲートなので、プロンプトを変えるとゲートが赤になる（W92）。
-  定期的なライブ再評価は**未構築**（R19）。PR #63 で、トークン、保留率、棄権率、レイテンシ、
-  PSI ドリフトを保存済みの行から計算する監視ビューを作った（数字は代替モデル）
-  **[refresh Thu: PR #63]**。
+  定期的なライブ再評価は**未構築**（R19）。トークン、保留率、棄権率、レイテンシ、
+  PSI ドリフトを保存済みの行から計算する監視ビューを作った（ADR-127、E22。数字は代替モデル、
+  アラートは誰にも届かない、W169）。コパイロット回答の判定器（ADR-133）は作ったが実モデルでは
+  未実行（オーナーが 1 コマンドで回す）。校正セット 100 件で、2 つのモデルの独立ラベルの一致は
+  κ 0.941、代替の判定器は κ 0.25〜0.65（実モデルの判定器が超えるべき基準）。
 - **English:** "Today the gate replays a dated recording; any prompt change turns it red." / "A weekly live re-evaluation is a pilot workstream."
-- **根拠:** [risk-register.md](../risk-register.md) R19、[roadmap.md §3.1](../roadmap.md)、PR #63 の `evidence/ai-monitoring.md`、W92
+- **根拠:** [risk-register.md](../risk-register.md) R19、[roadmap.md §3.1](../roadmap.md)、[ai-monitoring.md](../../evidence/ai-monitoring.md)、[llm-judge.md §3](../../evidence/llm-judge.md)、W92、W169、W185–W189
 
 ---
 
@@ -307,7 +321,7 @@
 
 - **回答:** 意図的な選択。モデル SDK を import してよいのは 1 モジュールだけで、全プロンプト・
   応答・埋め込み入力を検査し、疑わしければ保留する（fail closed）。代償は誤検知による保留で、
-  人に仕事が回ること（W37、W87）。v2 データで全件保留になったのがその例（W173、PR #63）。
+  人に仕事が回ること（W37、W87）。v2 データで全件保留になったのがその例（W173）。
   性能面のボトルネックはゲートウェイではなく、同期実行のスレッド（Q10）。
 - **English:** "One exit, checked every time, failing closed." / "The price is false-positive holds that send work to people."
 - **根拠:** [architecture.md §2, §8](../architecture.md)、[ADR-003](../adr/ADR-003-llm-gateway-boundary.md)、W37、W87
@@ -343,7 +357,7 @@
 
 ### Q34. あと 1 か月あったら何をする？
 
-- **回答:** 順番に: (1) プレート漏洩の修正と実写真での再計測（赤線 1）、(2) ジョブキューでハングと
+- **回答:** 順番に: (1) 実写真に残ったプレート漏洩の解消（ADR-137 の修正後も小さいプレート 2 枚、W199。インドのプレートでの計測、W175）（赤線 1）、(2) ジョブキューでハングと
   コパイロット遅延を解消（W113、W139）、(3) 請求の専門家によるラベルで実データに近いセットを評価、
   (4) 20 件のタイムスタディで「分」を測る（W117）。ビジネスケースはこの 1 つの数字で決まる。
   並行して、保険会社の契約管理システムとの連携（請求者の本人確認、ADR-140、W211）に着手する。

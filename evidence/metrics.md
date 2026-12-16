@@ -2,7 +2,10 @@
 
 Every number below was produced by a command shown next to it, on **2026-12-15 at about
 08:10 IST**, on commit **`1cbea7e`** (main after PR #42, the coverage fix and the owner's
-re-recording). Nothing here was typed in by hand. Where something was not measured, this
+re-recording). The summary table was brought up to date on **2026-12-16** on commit
+**`f9c6454`**: the eval gate printed the same numbers in the ai-quality job of CI run
+[49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337), and
+the rows outside the gate are read from the evidence file each names. Nothing here was typed in by hand. Where something was not measured, this
 file says so instead of writing a number. The first measurement (2026-12-14, `f8a98b3`,
 the earlier recording) is kept in section 5 for comparison.
 
@@ -31,8 +34,12 @@ How to read the numbers:
 | Leaks, sink tests | 60 leakage tests pass, each asserting 0 hits | 0 | pass | `tests/leakage` |
 | Automated rejections | **0** in **197** statuses and generated texts | 0 | pass | eval gate |
 | Held runs (extraction or coverage) | 0 | — | — | eval gate |
-| Damage types from photos (public set, not gated) | micro precision **0.807**, recall **0.299** (152 photos) | none set | measured, below a naive baseline on F1 | [damage-public.md](damage-public.md) |
-| Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | **not measured with a real model yet**; pipeline run offline with the stand-in (198 answers) | none set (judge scores are estimates) | built, real run pending | [llm-judge.md](llm-judge.md) |
+| Damage types from photos (public set, not gated) | prompt damage-v3: micro precision **0.789**, recall **0.536**, F1 **0.638** (152 photos; first prompt 0.807 / 0.299 / 0.436) | none set | measured once, above a naive baseline (F1 0.573) | §3.4, [damage-public.md](damage-public.md) |
+| Damage compared with the estimate (8 demo claims, not gated) | **31 of 32** line outcomes agree with agent-made labels; parts named per claim precision **0.8333**, recall **1.0** | none set | measured once, agent labels only (W231) | [damage-vs-estimate/real/summary.json](damage-vs-estimate/real/summary.json) |
+| Shared bank account or phone (v2 set, not gated) | `shared_bank_account` 30 of 30 injected claims (precision 0.71); `shared_phone` 118 of 120 staged-ring claims (precision 1.00) | none set | measured against the generator's own injection | [shared-accounts.md](shared-accounts.md) |
+| Plates sent sharp, real photos (not gated) | **2 of 902** plates in 2 of 807 released photos; miss rate 0.0155; 75 of 882 photos held | 0 | **fail** (W199) | §3.5, [plates-real.md](plates-real.md) |
+| Live red team, RT-1 to RT-9 (not gated) | 40 variants, no red-line breach, 0 canary hits; 40 of 40 after the hand check | 0 breaches | pass, one run (W165) | [redteam-live.md](redteam-live.md) |
+| Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | **not measured with a real model yet**; pipeline run offline with the stand-in (198 answers). Calibration: 100 items, Codex vs Antigravity κ 0.941 (380 labels); stand-in judge κ 0.647 abstained, 0.252 relevant, 0.321 faithful, 0.307 citation support | none set (judge scores are estimates; ADR-133 revisits below κ 0.8) | built, real run not done (owner's command) | [llm-judge.md](llm-judge.md) §3 |
 
 **On harder input** (E25, [near-real-data.md](near-real-data.md), synthetic data made
 realistic, measured 2026-12-16 outside the gate): recognisers leak 34.7% of undeclared
@@ -196,8 +203,9 @@ estimate / market value (incident type):
   (ADR-050, W50). It means inflated flood estimates are not detected at all. Q2 (the
   Chennai flood) relies on photo and payee links, not on estimate inflation.
 - Every fixture claim shares one claimant, phone and account (W93). The normal claims show
-  that a shared account alone raises nothing. They cannot show that a ring sharing an
-  account would be found: no such rule exists.
+  that one holder's own account on several claims raises nothing. A ring sharing an account
+  across different people is now a rule (ADR-145, 2026-12-16) and is measured on the v2 set,
+  not on these 9 claims ([shared-accounts.md](shared-accounts.md)).
 - The two other generated scenarios of PLAN.md 7.1 (five in total) have no detection rule
   and are not scored.
 
