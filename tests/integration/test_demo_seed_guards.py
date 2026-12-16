@@ -8,6 +8,8 @@ claim is computed and its reasons are compared with what the guards would add.
 - The injury claim CL-29915 (Q4, Q6) has a medical report scan that reads only in part,
   so it carries `document_unread`; Q4 and Q6 show no recommendation, so their story does
   not change.
+- The identity check (ADR-154, W211) flags no seeded claim: the seed loads the holder of
+  the policy every demo claim is filed on.
 """
 
 from __future__ import annotations
@@ -82,3 +84,16 @@ def test_only_the_injury_claim_carries_an_unread_document(
         if not claim_id.startswith("_") and "document_unread" in _codes(body)
     )
     assert unread == [filed[INJURY_CLAIM]], unread
+
+
+def test_no_seeded_claim_is_held_back_by_the_identity_check(
+    recommendations: dict[str, dict[str, Any]],
+) -> None:
+    """Every demo claim is filed on the first fixture policy by its holder, whose phone and
+    account the seed loads on the schedule (ADR-154): the check adds nothing to the demo."""
+    flagged = sorted(
+        claim_id
+        for claim_id, body in recommendations.items()
+        if not claim_id.startswith("_") and "claimant_identity_unverified" in _codes(body)
+    )
+    assert flagged == [], flagged

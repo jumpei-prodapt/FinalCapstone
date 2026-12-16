@@ -16,7 +16,8 @@ claim uses now (a schedule record loaded or changed since, ADR-104).
 
 An attached document whose pages were not all read keeps the claim off fast_track too
 (ADR-154): the stages run over the pages that have text, so their state alone cannot show
-it.
+it. So does a claimant whose intake phone or account differs from the policyholder's on the
+policy schedule, or who cannot be compared with it (ADR-154; tokens only).
 
 Nothing here imports a stage runner, the gateway, search or a model SDK
 (RECOMMEND-DETERMINISTIC-NO-LLM); it reads stored results and audit rows.
@@ -62,7 +63,9 @@ from app.models import (
     Document,
     ExtractedFact,
     InvestigationCase,
+    Payee,
     PolicyClause,
+    PolicySchedule,
     RecommendationRun,
     User,
     rupees_to_paise,
@@ -71,8 +74,9 @@ from app.observability import log_event
 from app.privacy.tokens import Tokenizer
 from app.recommendation_schemas import RecommendationOut
 
-# v2: an unread document keeps a claim off fast_track (ADR-154).
-RULES_VERSION = "recommendation-v2"
+# v2: an unread document keeps a claim off fast_track; v3: so does a claimant whose
+# intake phone or account is not the policyholder's on the schedule (ADR-154).
+RULES_VERSION = "recommendation-v3"
 # CN-1: notice more than this many days after the loss goes to a person.
 NOTICE_DAYS = 7
 NOTICE_CLAUSE = "CN-1"
@@ -342,6 +346,37 @@ def _unread_documents(session: Session, claim_id: str) -> list[dict[str, Any]]:
     ]
 
 
+def _identity_reasons(session: Session, claim: Claim) -> list[dict[str, Any]]:
+    """The claimant as filed against the policyholder on the schedule, by token only
+    (ADR-154, W211): the phone given at intake and the account of payee version 1 (the one
+    given at first notice; a later change has its own check, ADR-070). A difference, or
+    nothing to compare with, asks a person to look; it is not a finding of fraud and never
+    a rejection."""
+    schedule = session.scalars(
+        select(PolicySchedule).where(PolicySchedule.policy_number == claim.policy_number)
+    ).first()
+    if schedule is None:
+        checks = [{"type": "identity_check", "id": "schedule", "result": "no_schedule"}]
+        return [_reason("claimant_identity_unverified", "identity", checks)]
+    account = session.scalars(
+        select(Payee.account_token).where(Payee.claim_id == claim.claim_id, Payee.version == 1)
+    ).first()
+    checks = []
+    for name, on_schedule, given in (
+        ("phone", schedule.holder_phone, claim.claimant_phone),
+        ("account", schedule.holder_account, account),
+    ):
+        if on_schedule is None:
+            checks.append({"type": "identity_check", "id": name, "result": "not_on_schedule"})
+        elif given is None:
+            checks.append({"type": "identity_check", "id": name, "result": "not_given"})
+        elif given != on_schedule:
+            checks.append({"type": "identity_check", "id": name, "result": "mismatch"})
+    if not checks:
+        return []
+    return [_reason("claimant_identity_unverified", "identity", checks)]
+
+
 def _pending_facts(session: Session, claim_id: str) -> list[dict[str, Any]]:
     facts = session.scalars(
         select(ExtractedFact.id)
@@ -415,6 +450,7 @@ def evaluate(
     review += _coverage_reasons(session, assessment_id)
     review += _unread_documents(session, claim.claim_id)
     review += _pending_facts(session, claim.claim_id)
+    review += _identity_reasons(session, claim)
     if (claim.reported_date - claim.incident_date).days > NOTICE_DAYS:
         review.append(
             _reason("late_notice", "notice", [{"type": "policy_clause", "id": NOTICE_CLAUSE}])
