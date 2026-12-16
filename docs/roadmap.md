@@ -157,13 +157,12 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-Every W id on main at 348b994. **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162, every W id on main once PR #59 merges. **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 
-W144–W149, W157 and W158 were added on main later (merged into this branch at ed2dbfb).
-W151–W152 (PR #53), W153–W156 (PR #54) and W159–W162 (PR #59) are mapped from those open
-branches and are on main only once each merges; their rows say so.
+W144–W149, W157 and W158 came in on main after this roadmap was started; W151–W152,
+W153–W156 and W159–W162 came in with PRs #53, #54 and #59.
 
 | W | Phase | Close condition |
 |---|---|---|
@@ -309,15 +308,15 @@ branches and are on main only once each merges; their rows say so.
 | W148 | accepted | Canaries prove the leak guard by design (ADR-020); recall on realistic values is the R1 gate row (section 2.2) |
 | W149 | Gate | Incident date confirmed or moved; coverage agreement reported on `wording_claims/` and `claims/` separately, with `met` cases added |
 | W150 | P2 | No-plate classifier or a required full-vehicle photo; strict hold rate re-measured. The rate is reported at the gate (section 2.1) |
-| W151 | P3 | (PR #53) Checklist review and second reviewer are mandatory now; dynamic tests for path traversal and SSRF before production if the app reads files by name or fetches URLs |
-| W152 | Gate | (PR #53) gitleaks installed and the baseline scan re-run before the seed pack is handled (seeded-vulnerability row, section 2.1) |
-| W153 | P2 | (PR #54) Actions pinned by SHA, model revision and hashes pinned, SBOM in CI (security workstream) |
-| W154 | P3 | (PR #54) Per-user and per-route limits at the API gateway and a model spend budget (production design, section 4) |
-| W155 | Gate | (PR #54) Contracted zero retention and India residency before the pilot; sampled human review of model findings |
-| W156 | Gate | (PR #54) Read audit, sender authentication and red-team cases RT-1 to RT-9 run (live red-team row, section 2.1); specialist review before the pilot |
+| W151 | P3 | Checklist review and second reviewer are mandatory now; dynamic tests for path traversal and SSRF before production if the app reads files by name or fetches URLs |
+| W152 | Gate | gitleaks installed and the baseline scan re-run before the seed pack is handled (seeded-vulnerability row, section 2.1) |
+| W153 | P2 | Actions pinned by SHA, model revision and hashes pinned, SBOM in CI (security workstream) |
+| W154 | P3 | Per-user and per-route limits at the API gateway and a model spend budget (production design, section 4) |
+| W155 | Gate | Contracted zero retention and India residency before the pilot; sampled human review of model findings |
+| W156 | Gate | Read audit, sender authentication and red-team cases RT-1 to RT-9 run (live red-team row, section 2.1); specialist review before the pilot |
 | W157 | closed | Closed by ADR-125: CI back on GitHub-hosted runners, full gates on push to main; not mapped to a phase |
 | W158 | closed | Closed by ADR-125: gates run on GitHub's fresh x86_64 image again; not mapped to a phase |
-| W159 | P2 | (PR #59) Indian claims data from a partner replaces the relocated US set; until then v2 numbers are pipeline tests, not Indian fraud rates |
-| W160 | P2 | (PR #59) Delay-based numbers re-measured on exact dates from real data; the error is stated until then |
-| W161 | P2 | (PR #59) Fraud rules evaluated on labelled real claims; late-reporting and shared-payee rules if the data supports them |
-| W162 | Gate | (PR #59) Model stages run on a stated v2 sample with the real model (as for Q1/Q4, section 2.1) |
+| W159 | P2 | Indian claims data from a partner replaces the relocated US set; until then v2 numbers are pipeline tests, not Indian fraud rates |
+| W160 | P2 | Delay-based numbers re-measured on exact dates from real data; the error is stated until then |
+| W161 | P2 | Fraud rules evaluated on labelled real claims; late-reporting and shared-payee rules if the data supports them |
+| W162 | Gate | Model stages run on a stated v2 sample with the real model (as for Q1/Q4, section 2.1) |
