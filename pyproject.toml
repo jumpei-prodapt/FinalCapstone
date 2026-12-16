@@ -19,9 +19,13 @@ dependencies = [
     "opencv-python-headless>=4.14,<5",  # ADR-055: 5.x dropped the bundled face cascades
     "onnxruntime>=1.32,<2",  # ADR-137: the YOLOv9-t plate detector (was locked via fastembed)
     "streamlit>=1.40",
+    "jinja2>=3.1",
 ]
 
 [dependency-groups]
+browser = [
+    "playwright>=1.50",
+]
 dev = [
     "pytest>=8.3",
     "httpx>=0.28",
@@ -66,12 +70,15 @@ known-first-party = ["app", "harness", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S108"]
+"web/browser_tests/**" = ["S101"]
 "harness/*.py" = ["T201"]  # command-line tools print their results
 
 [tool.mypy]
 python_version = "3.13"
 strict = true
 files = ["app", "harness", "web"]
+# The browser walk needs the optional `browser` group (playwright), which CI does not install.
+exclude = ["web/browser_tests/"]
 
 [[tool.mypy.overrides]]
 module = ["yaml.*"]

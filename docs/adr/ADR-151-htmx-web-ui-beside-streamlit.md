@@ -79,7 +79,7 @@ Identifiers are shown exactly as the API returns them (tokens); there is no unma
 - A strict Content-Security-Policy on every response: `default-src 'none'; script-src
   'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self';
   frame-ancestors 'none'; base-uri 'none'`, plus `X-Content-Type-Options: nosniff`,
-  `Referrer-Policy: no-referrer` and `Cache-Control: no-store` on pages.
+  `Referrer-Policy: same-origin` (with `no-referrer` Chrome sends `Origin: null` on a form POST, which the origin check refuses) and `Cache-Control: no-store` on pages.
 - Errors show a fixed sentence and the API's code; no exception text, body or token is shown
   or logged. The web process does not log request bodies.
 
