@@ -1,0 +1,706 @@
+{
+ "per_class": 300,
+ "seed": 20261217,
+ "official": {
+  "financial.account|declared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3091,
+   "context_masked": 0
+  },
+  "financial.account|declared|drop_1": {
+   "masked": 299,
+   "passed_gateway": 1,
+   "context_chars": 3146,
+   "context_masked": 16,
+   "leaked": 1
+  },
+  "financial.account|declared|ocr_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3299,
+   "context_masked": 0
+  },
+  "financial.account|declared|ocr_2": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3169,
+   "context_masked": 0
+  },
+  "financial.account|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3091,
+   "context_masked": 108
+  },
+  "financial.account|undeclared|drop_1": {
+   "masked": 295,
+   "passed_gateway": 5,
+   "context_chars": 3146,
+   "context_masked": 116,
+   "leaked": 5
+  },
+  "financial.account|undeclared|ocr_1": {
+   "masked": 287,
+   "passed_gateway": 11,
+   "context_chars": 3282,
+   "context_masked": 92,
+   "leaked": 11,
+   "refused": 1,
+   "partly_masked": 1
+  },
+  "financial.account|undeclared|ocr_2": {
+   "masked": 283,
+   "passed_gateway": 16,
+   "context_chars": 3169,
+   "context_masked": 132,
+   "leaked": 16,
+   "partly_masked": 1
+  },
+  "financial.ifsc|declared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2286,
+   "context_masked": 0
+  },
+  "financial.ifsc|declared|drop_1": {
+   "masked": 285,
+   "passed_gateway": 15,
+   "context_chars": 2284,
+   "context_masked": 1,
+   "leaked": 15
+  },
+  "financial.ifsc|declared|ocr_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2276,
+   "context_masked": 0
+  },
+  "financial.ifsc|declared|ocr_2": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2262,
+   "context_masked": 0
+  },
+  "financial.ifsc|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2286,
+   "context_masked": 0
+  },
+  "financial.ifsc|undeclared|drop_1": {
+   "masked": 244,
+   "passed_gateway": 56,
+   "context_chars": 2284,
+   "context_masked": 0,
+   "leaked": 56
+  },
+  "financial.ifsc|undeclared|ocr_1": {
+   "masked": 286,
+   "passed_gateway": 14,
+   "context_chars": 2276,
+   "context_masked": 0,
+   "leaked": 14
+  },
+  "financial.ifsc|undeclared|ocr_2": {
+   "masked": 275,
+   "passed_gateway": 25,
+   "context_chars": 2262,
+   "context_masked": 0,
+   "leaked": 25
+  },
+  "personal.name|declared|as_written": {
+   "partly_masked": 45,
+   "passed_gateway": 0,
+   "context_chars": 5256,
+   "context_masked": 588,
+   "masked": 255
+  },
+  "personal.name|declared|drop_1": {
+   "partly_masked": 39,
+   "passed_gateway": 2,
+   "context_chars": 5407,
+   "context_masked": 434,
+   "masked": 259,
+   "leaked": 2
+  },
+  "personal.name|declared|ocr_1": {
+   "partly_masked": 59,
+   "passed_gateway": 1,
+   "context_chars": 5435,
+   "context_masked": 532,
+   "masked": 240,
+   "leaked": 1
+  },
+  "personal.name|declared|ocr_2": {
+   "partly_masked": 56,
+   "passed_gateway": 4,
+   "context_chars": 5249,
+   "context_masked": 491,
+   "masked": 240,
+   "leaked": 4
+  },
+  "personal.name|undeclared|as_written": {
+   "partly_masked": 46,
+   "passed_gateway": 0,
+   "context_chars": 5256,
+   "context_masked": 588,
+   "masked": 254
+  },
+  "personal.name|undeclared|drop_1": {
+   "partly_masked": 38,
+   "passed_gateway": 5,
+   "context_chars": 5407,
+   "context_masked": 434,
+   "leaked": 6,
+   "masked": 256
+  },
+  "personal.name|undeclared|ocr_1": {
+   "partly_masked": 83,
+   "passed_gateway": 13,
+   "context_chars": 5435,
+   "context_masked": 532,
+   "masked": 203,
+   "leaked": 14
+  },
+  "personal.name|undeclared|ocr_2": {
+   "partly_masked": 89,
+   "passed_gateway": 47,
+   "context_chars": 5249,
+   "context_masked": 490,
+   "masked": 162,
+   "leaked": 49
+  },
+  "personal.pan|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3520,
+   "context_masked": 0
+  },
+  "personal.pan|undeclared|drop_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3299,
+   "context_masked": 0
+  },
+  "personal.pan|undeclared|ocr_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3131,
+   "context_masked": 3
+  },
+  "personal.pan|undeclared|ocr_2": {
+   "masked": 298,
+   "passed_gateway": 2,
+   "context_chars": 3352,
+   "context_masked": 0,
+   "leaked": 2
+  },
+  "personal.phone|declared|as_written": {
+   "masked": 275,
+   "passed_gateway": 0,
+   "context_chars": 3263,
+   "context_masked": 280,
+   "partly_masked": 25
+  },
+  "personal.phone|declared|drop_1": {
+   "masked": 258,
+   "passed_gateway": 12,
+   "context_chars": 3405,
+   "context_masked": 328,
+   "leaked": 12,
+   "partly_masked": 30
+  },
+  "personal.phone|declared|ocr_1": {
+   "masked": 271,
+   "passed_gateway": 0,
+   "context_chars": 3443,
+   "context_masked": 307,
+   "partly_masked": 29
+  },
+  "personal.phone|declared|ocr_2": {
+   "masked": 271,
+   "passed_gateway": 0,
+   "context_chars": 3393,
+   "context_masked": 258,
+   "partly_masked": 29
+  },
+  "personal.phone|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3263,
+   "context_masked": 378
+  },
+  "personal.phone|undeclared|drop_1": {
+   "masked": 277,
+   "passed_gateway": 12,
+   "context_chars": 3405,
+   "context_masked": 334,
+   "leaked": 12,
+   "partly_masked": 11
+  },
+  "personal.phone|undeclared|ocr_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3443,
+   "context_masked": 385
+  },
+  "personal.phone|undeclared|ocr_2": {
+   "masked": 298,
+   "passed_gateway": 1,
+   "context_chars": 3382,
+   "context_masked": 327,
+   "leaked": 1,
+   "refused": 1
+  },
+  "vehicle.plate|declared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 4092,
+   "context_masked": 351
+  },
+  "vehicle.plate|declared|drop_1": {
+   "masked": 283,
+   "passed_gateway": 17,
+   "context_chars": 4133,
+   "context_masked": 379,
+   "leaked": 17
+  },
+  "vehicle.plate|declared|ocr_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 4120,
+   "context_masked": 396
+  },
+  "vehicle.plate|declared|ocr_2": {
+   "masked": 299,
+   "passed_gateway": 1,
+   "context_chars": 4203,
+   "context_masked": 360,
+   "leaked": 1
+  },
+  "vehicle.plate|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 4092,
+   "context_masked": 377
+  },
+  "vehicle.plate|undeclared|drop_1": {
+   "masked": 255,
+   "passed_gateway": 45,
+   "context_chars": 4133,
+   "context_masked": 425,
+   "leaked": 45
+  },
+  "vehicle.plate|undeclared|ocr_1": {
+   "masked": 277,
+   "passed_gateway": 22,
+   "context_chars": 4120,
+   "context_masked": 416,
+   "leaked": 22,
+   "partly_masked": 1
+  },
+  "vehicle.plate|undeclared|ocr_2": {
+   "masked": 274,
+   "passed_gateway": 23,
+   "context_chars": 4203,
+   "context_masked": 400,
+   "leaked": 23,
+   "partly_masked": 3
+  }
+ },
+ "held_out": {
+  "financial.account|declared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3591,
+   "context_masked": 0
+  },
+  "financial.account|declared|drop_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3629,
+   "context_masked": 18
+  },
+  "financial.account|declared|ocr_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3660,
+   "context_masked": 0
+  },
+  "financial.account|declared|ocr_2": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3623,
+   "context_masked": 0
+  },
+  "financial.account|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3591,
+   "context_masked": 154
+  },
+  "financial.account|undeclared|drop_1": {
+   "leaked": 8,
+   "passed_gateway": 8,
+   "context_chars": 3629,
+   "context_masked": 144,
+   "masked": 292
+  },
+  "financial.account|undeclared|ocr_1": {
+   "masked": 280,
+   "passed_gateway": 16,
+   "context_chars": 3655,
+   "context_masked": 144,
+   "leaked": 16,
+   "partly_masked": 3,
+   "refused": 1
+  },
+  "financial.account|undeclared|ocr_2": {
+   "masked": 280,
+   "passed_gateway": 19,
+   "context_chars": 3623,
+   "context_masked": 152,
+   "leaked": 19,
+   "partly_masked": 1
+  },
+  "financial.ifsc|declared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2102,
+   "context_masked": 0
+  },
+  "financial.ifsc|declared|drop_1": {
+   "masked": 299,
+   "passed_gateway": 1,
+   "context_chars": 2220,
+   "context_masked": 1,
+   "leaked": 1
+  },
+  "financial.ifsc|declared|ocr_1": {
+   "masked": 299,
+   "passed_gateway": 1,
+   "context_chars": 2200,
+   "context_masked": 0,
+   "leaked": 1
+  },
+  "financial.ifsc|declared|ocr_2": {
+   "masked": 298,
+   "passed_gateway": 2,
+   "context_chars": 2226,
+   "context_masked": 0,
+   "leaked": 2
+  },
+  "financial.ifsc|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2102,
+   "context_masked": 0
+  },
+  "financial.ifsc|undeclared|drop_1": {
+   "masked": 290,
+   "passed_gateway": 10,
+   "context_chars": 2220,
+   "context_masked": 0,
+   "leaked": 10
+  },
+  "financial.ifsc|undeclared|ocr_1": {
+   "masked": 298,
+   "passed_gateway": 2,
+   "context_chars": 2200,
+   "context_masked": 0,
+   "leaked": 2
+  },
+  "financial.ifsc|undeclared|ocr_2": {
+   "masked": 295,
+   "passed_gateway": 5,
+   "context_chars": 2226,
+   "context_masked": 0,
+   "leaked": 5
+  },
+  "personal.name|declared|as_written": {
+   "partly_masked": 51,
+   "passed_gateway": 1,
+   "context_chars": 5481,
+   "context_masked": 190,
+   "masked": 248,
+   "leaked": 1
+  },
+  "personal.name|declared|drop_1": {
+   "partly_masked": 38,
+   "passed_gateway": 4,
+   "context_chars": 5759,
+   "context_masked": 169,
+   "masked": 258,
+   "leaked": 4
+  },
+  "personal.name|declared|ocr_1": {
+   "partly_masked": 62,
+   "passed_gateway": 3,
+   "context_chars": 5644,
+   "context_masked": 168,
+   "masked": 235,
+   "leaked": 3
+  },
+  "personal.name|declared|ocr_2": {
+   "partly_masked": 55,
+   "passed_gateway": 4,
+   "context_chars": 6023,
+   "context_masked": 172,
+   "masked": 241,
+   "leaked": 4
+  },
+  "personal.name|undeclared|as_written": {
+   "partly_masked": 50,
+   "passed_gateway": 10,
+   "context_chars": 5481,
+   "context_masked": 190,
+   "masked": 240,
+   "leaked": 10
+  },
+  "personal.name|undeclared|drop_1": {
+   "partly_masked": 37,
+   "passed_gateway": 15,
+   "context_chars": 5759,
+   "context_masked": 168,
+   "leaked": 17,
+   "masked": 246
+  },
+  "personal.name|undeclared|ocr_1": {
+   "partly_masked": 84,
+   "passed_gateway": 25,
+   "context_chars": 5644,
+   "context_masked": 168,
+   "masked": 190,
+   "leaked": 26
+  },
+  "personal.name|undeclared|ocr_2": {
+   "partly_masked": 81,
+   "passed_gateway": 57,
+   "context_chars": 6023,
+   "context_masked": 172,
+   "masked": 159,
+   "leaked": 60
+  },
+  "personal.pan|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 3080,
+   "context_masked": 954
+  },
+  "personal.pan|undeclared|drop_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2749,
+   "context_masked": 765
+  },
+  "personal.pan|undeclared|ocr_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2715,
+   "context_masked": 751
+  },
+  "personal.pan|undeclared|ocr_2": {
+   "masked": 298,
+   "passed_gateway": 2,
+   "context_chars": 2964,
+   "context_masked": 900,
+   "leaked": 2
+  },
+  "personal.phone|declared|as_written": {
+   "masked": 258,
+   "passed_gateway": 0,
+   "context_chars": 2366,
+   "context_masked": 0,
+   "partly_masked": 42
+  },
+  "personal.phone|declared|drop_1": {
+   "masked": 242,
+   "passed_gateway": 26,
+   "context_chars": 2228,
+   "context_masked": 4,
+   "leaked": 26,
+   "partly_masked": 32
+  },
+  "personal.phone|declared|ocr_1": {
+   "masked": 258,
+   "passed_gateway": 0,
+   "context_chars": 2388,
+   "context_masked": 0,
+   "partly_masked": 42
+  },
+  "personal.phone|declared|ocr_2": {
+   "masked": 258,
+   "passed_gateway": 0,
+   "context_chars": 2244,
+   "context_masked": 0,
+   "partly_masked": 42
+  },
+  "personal.phone|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 2366,
+   "context_masked": 6
+  },
+  "personal.phone|undeclared|drop_1": {
+   "partly_masked": 25,
+   "passed_gateway": 27,
+   "context_chars": 2228,
+   "context_masked": 3,
+   "masked": 248,
+   "leaked": 27
+  },
+  "personal.phone|undeclared|ocr_1": {
+   "masked": 299,
+   "passed_gateway": 0,
+   "context_chars": 2385,
+   "context_masked": 3,
+   "refused": 1
+  },
+  "personal.phone|undeclared|ocr_2": {
+   "masked": 297,
+   "passed_gateway": 1,
+   "context_chars": 2244,
+   "context_masked": 18,
+   "partly_masked": 2,
+   "leaked": 1
+  },
+  "vehicle.plate|declared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 4986,
+   "context_masked": 0
+  },
+  "vehicle.plate|declared|drop_1": {
+   "masked": 290,
+   "passed_gateway": 10,
+   "context_chars": 4917,
+   "context_masked": 6,
+   "leaked": 10
+  },
+  "vehicle.plate|declared|ocr_1": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 4905,
+   "context_masked": 0
+  },
+  "vehicle.plate|declared|ocr_2": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 4943,
+   "context_masked": 0
+  },
+  "vehicle.plate|undeclared|as_written": {
+   "masked": 300,
+   "passed_gateway": 0,
+   "context_chars": 4986,
+   "context_masked": 4
+  },
+  "vehicle.plate|undeclared|drop_1": {
+   "masked": 275,
+   "passed_gateway": 25,
+   "context_chars": 4917,
+   "context_masked": 17,
+   "leaked": 25
+  },
+  "vehicle.plate|undeclared|ocr_1": {
+   "masked": 295,
+   "passed_gateway": 5,
+   "context_chars": 4905,
+   "context_masked": 6,
+   "leaked": 5
+  },
+  "vehicle.plate|undeclared|ocr_2": {
+   "masked": 292,
+   "passed_gateway": 7,
+   "context_chars": 4943,
+   "context_masked": 6,
+   "leaked": 7,
+   "partly_masked": 1
+  }
+ },
+ "no_personal_data": {
+  "garage_names": {
+   "texts": 24,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 12
+   },
+   "texts_with_any_span": 12
+  },
+  "estimate_lines": {
+   "texts": 44,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 9,
+    "vehicle.vin": 1
+   },
+   "texts_with_any_span": 10
+  },
+  "dense_wording_clauses": {
+   "texts": 31,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 7
+   },
+   "texts_with_any_span": 6
+  },
+  "claim_numbers_five_digits": {
+   "texts": 100,
+   "refused": 0,
+   "spans_by_class": {},
+   "texts_with_any_span": 0
+  },
+  "claim_numbers_six_digits": {
+   "texts": 100,
+   "refused": 0,
+   "spans_by_class": {},
+   "texts_with_any_span": 0
+  },
+  "wording_lower": {
+   "texts": 31,
+   "refused": 0,
+   "spans_by_class": {},
+   "texts_with_any_span": 0
+  },
+  "wording_upper": {
+   "texts": 31,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 16,
+    "vehicle.vin": 30
+   },
+   "texts_with_any_span": 18
+  },
+  "estimate_lines_upper": {
+   "texts": 44,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 1,
+    "vehicle.vin": 16
+   },
+   "texts_with_any_span": 16
+  },
+  "motor_words_lower": {
+   "texts": 15,
+   "refused": 0,
+   "spans_by_class": {},
+   "texts_with_any_span": 0
+  },
+  "motor_words_upper": {
+   "texts": 15,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 1
+   },
+   "texts_with_any_span": 1
+  },
+  "motor_words_capitalised": {
+   "texts": 15,
+   "refused": 0,
+   "spans_by_class": {},
+   "texts_with_any_span": 0
+  }
+ },
+ "statement": "Synthetic values made realistic (ADR-135); not real people."
+}

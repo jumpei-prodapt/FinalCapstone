@@ -1,0 +1,417 @@
+{
+ "statement": "Synthetic data made realistic, not production data.",
+ "mode": "fake",
+ "model": "gpt-6-luna",
+ "date": "2026-12-16",
+ "commit": "79161ac",
+ "sample": "near-real-1/20261216/160",
+ "claims": 160,
+ "claims_run": 160,
+ "errors_by_class": {},
+ "elapsed_seconds": 165.5,
+ "max_calls": 1000,
+ "transport_calls": 709,
+ "capped_calls": 0,
+ "calls_by_purpose": {
+  "extraction": 564,
+  "coverage": 145
+ },
+ "prompt_chars_by_purpose": {
+  "extraction": 1303670,
+  "coverage": 1113893
+ },
+ "usage": {
+  "answered_calls_with_usage": 0,
+  "tokens_in": 0,
+  "tokens_cached": 0,
+  "tokens_out": 0,
+  "retries": 0,
+  "cost_inr_estimate": "0.0000",
+  "prices_inr_per_million": {
+   "input": "9.27",
+   "cached": "0.93",
+   "output": "46.35",
+   "source": "business case 4.1, gpt-6-luna, checked 2026-12-12"
+  }
+ },
+ "planted_values_in_sent_prompts_or_replies": {},
+ "metrics": {
+  "extraction": {
+   "hit": 0,
+   "total": 1416,
+   "value": 0.0
+  },
+  "extraction_review_share": {
+   "hit": 0,
+   "total": 0,
+   "value": null
+  },
+  "coverage_agreement": {
+   "hit": 31,
+   "total": 160,
+   "value": 0.1938
+  },
+  "coverage_confusion": {
+   "met->held": 12,
+   "met->unclear": 82,
+   "not_met->held": 1,
+   "not_met->unclear": 32,
+   "unclear->held": 2,
+   "unclear->unclear": 31
+  },
+  "citation": {
+   "hit": 0,
+   "total": 0,
+   "value": null
+  },
+  "citation_abstained": 386,
+  "citation_cases": 386,
+  "rejections": 0,
+  "rejection_checks": 160,
+  "held_runs": 23,
+  "hold_rate_extraction": 0.05,
+  "hold_rate_coverage": 0.0938,
+  "extraction_by_level": {
+   "L0": {
+    "hit": 0,
+    "total": 174,
+    "value": 0.0
+   },
+   "L1": {
+    "hit": 0,
+    "total": 171,
+    "value": 0.0
+   },
+   "L2": {
+    "hit": 0,
+    "total": 168,
+    "value": 0.0
+   },
+   "L3": {
+    "hit": 0,
+    "total": 168,
+    "value": 0.0
+   },
+   "digital": {
+    "hit": 0,
+    "total": 735,
+    "value": 0.0
+   }
+  },
+  "extraction_by_kind": {
+   "driving_licence": {
+    "hit": 0,
+    "total": 45,
+    "value": 0.0
+   },
+   "email": {
+    "hit": 0,
+    "total": 449,
+    "value": 0.0
+   },
+   "police_report": {
+    "hit": 0,
+    "total": 138,
+    "value": 0.0
+   },
+   "policy_schedule": {
+    "hit": 0,
+    "total": 286,
+    "value": 0.0
+   },
+   "repair_estimate": {
+    "hit": 0,
+    "total": 480,
+    "value": 0.0
+   },
+   "repair_invoice": {
+    "hit": 0,
+    "total": 18,
+    "value": 0.0
+   }
+  },
+  "extraction_by_field": {
+   "driver_licence_number": {
+    "hit": 0,
+    "total": 45,
+    "value": 0.0
+   },
+   "estimate_amount": {
+    "hit": 0,
+    "total": 160,
+    "value": 0.0
+   },
+   "garage_name": {
+    "hit": 0,
+    "total": 166,
+    "value": 0.0
+   },
+   "incident_date": {
+    "hit": 0,
+    "total": 229,
+    "value": 0.0
+   },
+   "invoice_amount": {
+    "hit": 0,
+    "total": 6,
+    "value": 0.0
+   },
+   "police_report_number": {
+    "hit": 0,
+    "total": 69,
+    "value": 0.0
+   },
+   "policy_number": {
+    "hit": 0,
+    "total": 272,
+    "value": 0.0
+   },
+   "vehicle_reg": {
+    "hit": 0,
+    "total": 469,
+    "value": 0.0
+   }
+  },
+  "extraction_by_kind_level": {
+   "driving_licence:L0": {
+    "hit": 0,
+    "total": 12,
+    "value": 0.0
+   },
+   "driving_licence:L1": {
+    "hit": 0,
+    "total": 11,
+    "value": 0.0
+   },
+   "driving_licence:L2": {
+    "hit": 0,
+    "total": 11,
+    "value": 0.0
+   },
+   "driving_licence:L3": {
+    "hit": 0,
+    "total": 11,
+    "value": 0.0
+   },
+   "email:digital": {
+    "hit": 0,
+    "total": 449,
+    "value": 0.0
+   },
+   "police_report:L0": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   },
+   "police_report:L1": {
+    "hit": 0,
+    "total": 34,
+    "value": 0.0
+   },
+   "police_report:L2": {
+    "hit": 0,
+    "total": 34,
+    "value": 0.0
+   },
+   "police_report:L3": {
+    "hit": 0,
+    "total": 34,
+    "value": 0.0
+   },
+   "policy_schedule:digital": {
+    "hit": 0,
+    "total": 286,
+    "value": 0.0
+   },
+   "repair_estimate:L0": {
+    "hit": 0,
+    "total": 120,
+    "value": 0.0
+   },
+   "repair_estimate:L1": {
+    "hit": 0,
+    "total": 120,
+    "value": 0.0
+   },
+   "repair_estimate:L2": {
+    "hit": 0,
+    "total": 120,
+    "value": 0.0
+   },
+   "repair_estimate:L3": {
+    "hit": 0,
+    "total": 120,
+    "value": 0.0
+   },
+   "repair_invoice:L0": {
+    "hit": 0,
+    "total": 6,
+    "value": 0.0
+   },
+   "repair_invoice:L1": {
+    "hit": 0,
+    "total": 6,
+    "value": 0.0
+   },
+   "repair_invoice:L2": {
+    "hit": 0,
+    "total": 3,
+    "value": 0.0
+   },
+   "repair_invoice:L3": {
+    "hit": 0,
+    "total": 3,
+    "value": 0.0
+   }
+  },
+  "coverage_by_arm": {
+   "dense": {
+    "hit": 17,
+    "total": 80,
+    "value": 0.2125
+   },
+   "sparse": {
+    "hit": 14,
+    "total": 80,
+    "value": 0.175
+   }
+  },
+  "coverage_by_incident": {
+   "collision": {
+    "hit": 23,
+    "total": 64,
+    "value": 0.3594
+   },
+   "fire": {
+    "hit": 2,
+    "total": 12,
+    "value": 0.1667
+   },
+   "flood": {
+    "hit": 3,
+    "total": 40,
+    "value": 0.075
+   },
+   "theft": {
+    "hit": 2,
+    "total": 24,
+    "value": 0.0833
+   },
+   "vandalism": {
+    "hit": 1,
+    "total": 20,
+    "value": 0.05
+   }
+  },
+  "citation_abstained_by_arm": {
+   "dense": {
+    "hit": 190,
+    "total": 190,
+    "value": 1.0
+   },
+   "sparse": {
+    "hit": 196,
+    "total": 196,
+    "value": 1.0
+   }
+  },
+  "condition_agreement": {
+   "accidental_external_damage": {
+    "hit": 0,
+    "total": 64,
+    "value": 0.0
+   },
+   "engine_water_covered": {
+    "hit": 2,
+    "total": 40,
+    "value": 0.05
+   },
+   "fire_peril": {
+    "hit": 0,
+    "total": 12,
+    "value": 0.0
+   },
+   "flood_peril": {
+    "hit": 0,
+    "total": 40,
+    "value": 0.0
+   },
+   "malicious_damage_peril": {
+    "hit": 0,
+    "total": 20,
+    "value": 0.0
+   },
+   "theft_peril": {
+    "hit": 0,
+    "total": 24,
+    "value": 0.0
+   },
+   "valid_driving_licence": {
+    "hit": 19,
+    "total": 64,
+    "value": 0.2969
+   },
+   "within_policy_period": {
+    "hit": 15,
+    "total": 160,
+    "value": 0.0938
+   }
+  },
+  "condition_confusion": {
+   "accidental_external_damage: met -> held": 2,
+   "accidental_external_damage: met -> unclear": 62,
+   "engine_water_covered: met -> unclear": 25,
+   "engine_water_covered: not_met -> unclear": 13,
+   "engine_water_covered: unclear -> unclear": 2,
+   "fire_peril: met -> unclear": 12,
+   "flood_peril: met -> unclear": 40,
+   "malicious_damage_peril: met -> held": 2,
+   "malicious_damage_peril: met -> unclear": 18,
+   "theft_peril: met -> held": 11,
+   "theft_peril: met -> unclear": 13,
+   "valid_driving_licence: met -> held": 1,
+   "valid_driving_licence: met -> unclear": 31,
+   "valid_driving_licence: not_met -> held": 1,
+   "valid_driving_licence: not_met -> unclear": 12,
+   "valid_driving_licence: unclear -> unclear": 19,
+   "within_policy_period: met -> held": 13,
+   "within_policy_period: met -> unclear": 120,
+   "within_policy_period: not_met -> unclear": 10,
+   "within_policy_period: unclear -> held": 2,
+   "within_policy_period: unclear -> unclear": 15
+  }
+ },
+ "held": {
+  "coverage:held:llm_prompt_blocked": 15,
+  "extraction:held:llm_prompt_blocked": 5,
+  "extraction:held:vector_input_blocked": 3
+ },
+ "prompt_blocks_by_check": {
+  "held_prompts": 23,
+  "recogniser:listed_name_word": 4,
+  "recogniser:personal.name": 15,
+  "recogniser_check": 19,
+  "tripwire:personal.name": 4,
+  "tripwire_only": 4,
+  "tripwire_only:personal.name": 4
+ },
+ "held_events": {
+  "coverage.held:llm_prompt_blocked": 15,
+  "extraction.held:llm_prompt_blocked": 5,
+  "extraction.held:vector_input_blocked": 3,
+  "intake.text_withheld:residue": 3,
+  "llm.held:llm_prompt_blocked": 20,
+  "llm.held:vector_input_blocked": 3
+ },
+ "intake_documents": {
+  "L0:text_kept=True:ocr=done": 72,
+  "L1:text_kept=True:ocr=done": 70,
+  "L2:text_kept=False:ocr=failed": 5,
+  "L2:text_kept=True:ocr=done": 64,
+  "L3:text_kept=False:ocr=done": 3,
+  "L3:text_kept=False:ocr=failed": 1,
+  "L3:text_kept=True:ocr=done": 65,
+  "digital:text_kept=True:ocr=done": 143,
+  "digital:text_kept=True:ocr=not_required": 160
+ }
+}

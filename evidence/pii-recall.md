@@ -200,3 +200,164 @@ are read are read confidently (W209).
   quality figures are not.
 - The tripwire knows the sample's values in any spacing or case, not misread ones. A
   prompt with a misread value that the recognisers miss is counted by neither.
+
+## 7. Names by context and damaged identifiers (ADR-154, 2026-12-16)
+
+Measured 2026-12-16, offline, no key. Before: main at b1b69da (after ADR-138). After: this
+branch (`task/pii-names-misreads`). Files: [pii-recall/adr-154/](pii-recall/adr-154/).
+ADR-154 is high and proposed; the numbers below are what it would put on main.
+
+What changed (`app/privacy`):
+
+- names in any case after a cue (a title, "I am", "this is", "I,", a relation such as
+  "my brother" or "S/o", also as OCR misreads it: "S/|", a closing, "spoke to",
+  "contact", "reported by"); role words ("insured", "customer") only as a label;
+- names before a verb that takes a person ("called", "told", "phoned");
+- a listed name word takes the name-like words beside it, so "rajesh sundaram" is one
+  token (ADR-138 left both words for the gateway to hold);
+- a lower-case initial ("k. Pavithra"), "DSouza", plates written "MH12 AP 880";
+- after a class word ("PAN", "IFSC", "Regn No", "Cell", "Account No"), a value of about
+  the class's length and mix, even with a character lost or misread;
+- every rule that reads lower-case words stops at an ordinary word: a new list of 687
+  ordinary English and claim words (`wordlists.ORDINARY_WORDS`), written from general
+  English and the claim vocabulary, sharing no word with the name lists (a unit test).
+
+### 7.1 Recall per class (`measure_recall`, the same draws as sections 1 to 5)
+
+Leak rate, %. Before is today's main, so the before column equals section 1's after
+column. Rows with no change in any column are left out (VIN, Aadhaar, licence, e-mail,
+address, UPI, engine and policy numbers: same rates).
+
+| Class | Setting | As written | One look-alike misread | Two misreads | One character dropped |
+|---|---|---|---|---|---|
+| personal.name | undeclared | 27.0 → **0.3** | 41.0 → **5.0** | 50.7 → **11.7** | 37.7 → **1.3** |
+| personal.name | declared | 0.7 → **0.0** | 1.0 → **0.7** | 2.3 → **0.7** | 8.0 → **0.7** |
+| personal.pan | undeclared | 0.0 → **0.0** | 7.3 → **0.0** | 20.7 → **0.0** | 99.0 → **0.0** |
+| financial.ifsc | undeclared | 0.0 → **0.0** | 12.0 → **3.3** | 17.3 → **4.7** | 69.7 → **17.7** |
+| financial.ifsc | declared | 0.0 → **0.0** | 0.0 → **0.0** | 0.0 → **0.0** | 14.0 → **3.7** |
+| vehicle.plate | undeclared | 0.0 → **0.0** | 18.3 → **5.7** | 17.7 → **8.3** | 43.7 → **19.0** |
+| vehicle.plate | declared | 0.0 → **0.0** | 0.0 → **0.0** | 0.3 → **0.0** | 17.0 → **9.0** |
+| personal.phone | undeclared | 0.0 → **0.0** | 0.0 → **0.0** | 2.3 → **0.3** | 14.3 → **3.7** |
+| personal.phone | declared | 0.0 → **0.0** | 0.0 → **0.0** | 0.0 → **0.0** | 14.3 → **3.7** |
+| financial.account | undeclared | 0.0 → **0.0** | 13.0 → **3.7** | 16.7 → **3.7** | 2.7 → **2.7** |
+
+Undeclared names with any letter left (leaked or partly masked): 50.3% → 17.3% as
+written, 68.7% → 37.3% with one misread. Most of what is left partly is a title or an
+initial left beside a masked name ("Mr." stays readable on purpose). Whole texts refused:
+97 → 90 of 28,800.
+
+These sentences are measure_recall's own, and the rules were written while looking at
+examples of them on another seed (777). So the next table is the check.
+
+### 7.2 A held-out sentence set and the gateway (`measure_names`)
+
+`measure_names` draws its own values (seed 20261217, 300 a class) and puts each in two
+sentence sets: measure_recall's ("official") and 16 name sentences and 3 to 6 sentences
+for each identifier, written before the rules and not used to change them ("held-out",
+listed in the script). The same author wrote both sets, so the held-out set is a
+weaker check than an independent one; the near-real sample below is generated
+separately. *Sent* counts leaked values whose tokenised sentence the gateway's own check
+passes: what would reach the model in production.
+
+| Undeclared names | Official: leaked (sent) | Held-out: leaked (sent) |
+|---|---|---|
+| As written | 58 (23) → **0 (0)** | 74 (33) → **10 (10)** |
+| One misread | 109 (74) → **14 (13)** | 134 (90) → **26 (25)** |
+| Two misreads | 133 (109) → **49 (47)** | 153 (118) → **60 (57)** |
+| One character dropped | 105 (71) → **6 (5)** | 120 (74) → **17 (15)** |
+
+Of 300 each. Held-out rates: 24.7% → **3.3%** as written, 44.7% → **8.7%** with one
+misread. The gap between the two sets (0% against 3.3% as written) is the measure of
+tuning to measure_recall's sentences.
+
+| Undeclared identifiers, one character dropped | Official | Held-out |
+|---|---|---|
+| PAN | 300 → **0** | 299 → **0** |
+| IFSC | 209 → **56** | 212 → **10** |
+| Plate | 117 → **45** | 127 → **25** |
+| Phone | 37 → **12** | 33 → **27** |
+| Account | 5 → **5** | 8 → **8** |
+
+Every leaked identifier was also sent: the gateway has no check of its own for a value
+the recognisers miss.
+
+### 7.3 Over-masking (the cost)
+
+| Text | Before | After |
+|---|---|---|
+| Eval gate (`python -m harness.eval_gate`, 165 recorded calls) | PASS, 0 held | **identical output** (compared line by line): same prompts, 0 held, recording valid (ADR-090) |
+| No personal data (`measure_names`): garage names, estimate lines, dense wording clauses, claim numbers, wording in lower case and in capitals, estimate lines in capitals, motor phrases in lower, upper and sentence case (11 sets, 450 texts) | 63 texts with a span, 93 spans | **63, 93: the same** |
+| Letters outside the value masked, held-out name sentences | 0 of 22,907 (0%) | **698 (3.0%)** |
+| Letters outside the value masked, official name sentences | 2,044 of 21,347 (9.6%) | 2,044 (9.6%) |
+| Letters outside the value masked, plate sentences (official / held-out) | 1,531 / 24 | 1,618 / 33 |
+| Letters outside the value masked, other identifier sentences | — | within 0.1 point of before |
+
+The 3.0% on the held-out name sentences is ordinary words beside a name that are not in
+the list: on the development seed, "recorded" after "Statement of <name>" and "Ph" on the
+line after a signature, as the name's neighbour. They were left as they are, so that the
+held-out set stays a check (W283). The 9.6% on the official sentences is the same before
+and after ("the same village" read as an address after "resident of").
+
+During development three over-masking cases were found and fixed before this measurement,
+none on the held-out set:
+
+- the eval gate held all 106 runs: the system prompt's "call transcripts" was read as
+  "call <name>". "call" and "ask" are no longer cues (both are nouns too often).
+- the wording: "the insured bears", "the insured's permission". A role word now counts as
+  a cue for a lower-case name only as a label (":", "-", "name", or at the start of its
+  line).
+- the copilot judge's calibration set: "Caller: A stone thrown up". A capital "A" with no
+  dot does not start a name.
+
+### 7.4 The near-real sample (160 claims, stand-in model)
+
+`uv run python -m scripts.eval_near_real --fake` on the same `data/near_real` build
+(seed 20261216).
+
+| | Before (b1b69da) | After |
+|---|---|---|
+| Held runs | 37 | **23** |
+| Extraction held on the prompt | 12 | **5** |
+| Coverage held on the prompt | 22 | **15** |
+| Extraction held on an embedding input (W208) | 3 | 3 |
+| Held prompts with a listed name word | 16 | **4** |
+| Prompts held only by the tripwire (would be sent in production, W196) | 6 (names) | **4 (names)** |
+| Calls made | 689 | 709 |
+| Planted values sent | 0 | 0 |
+| Coverage agreement (stand-in, not a quality figure) | 29 / 160 | 31 / 160 |
+
+**The 4 prompts held only by the tripwire after the change hold no person's name.** They
+were traced by shape (a scratch wrapper of the gateway check, nothing committed): 2
+documents, each in an extraction and a coverage prompt, are police reports whose place
+of occurrence is the Chennai locality "T. Nagar" (OCR read it as `Tt. Nagar`). One planted
+name of the sample is an initial and a short given name (shape `A. Aaaa`) that is a
+substring of the locality's name, and the tripwire matches values inside words. So, as
+far as the tripwire can see, no prompt of the after run would send a person's name in
+production (before: 6, all names, section 3). The tripwire cannot see a misread name; the
+held-out figures above cover that case.
+
+### 7.5 OCR text of the near-real scans (`measure_ocr`)
+
+The OCR text is the same before and after (same CER and fields read at every level).
+What tokenisation leaves:
+
+| Level | Declared values left in clear, before → after | Undeclared names left, before → after |
+|---|---|---|
+| L0 | 1 / 200 → **0 / 200** (a plate) | 0 / 30 → 0 / 30 |
+| L1 | 0 / 190 → 0 / 190 | 1 / 28 → **0 / 28** |
+| L2 | 1 / 57 → 1 / 57 | 3 / 7 → **0 / 7** |
+| L3 | 1 / 30 → 1 / 30 | 3 / 10 → **2 / 10** |
+
+### 7.6 Method and limits
+
+- `uv run python -m scripts.datagen.nearreal.measure_recall --out <file>` (seed 20261217).
+- `uv run python -m scripts.datagen.nearreal.measure_names --out <file>` (seed 20261217;
+  the rules were written looking at examples on seed 777 of the official sentences only).
+- `uv run python -m harness.eval_gate` before and after, compared line by line.
+- `uv run python -m scripts.eval_near_real --fake` and
+  `uv run python -m scripts.datagen.nearreal.measure_ocr` on the same `data/near_real`
+  build. Before: a worktree of main at b1b69da, same machine, same day.
+- Limits: synthetic values; the held-out sentences have the same author as the rules
+  (W284); the stand-in model says nothing about extraction quality, so the cost of the
+  extra masking on extraction is not measured (W283); the tripwire cannot see misread
+  values.
