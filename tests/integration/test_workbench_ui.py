@@ -235,8 +235,13 @@ def test_the_photos_screen_shows_blurred_photos_and_refuses_an_unentitled_reveal
     api.uploaded("photo", "photo_1.jpg", photo("CL-30418", "photo_1.jpg"), documents.JPEG, claim_id)
     at = screen("photos", "adj_a", claim_id)
     assert len(at.get("image")) == 1, "the blurred photo is shown"
-    button(at, "Reveal original").click().run()
-    assert "entitlement" in messages_of(at, "error")
+    # An adjuster is never entitled: no reveal control, only the note (cosmetic, W220).
+    assert not [b for b in at.button if b.label == "Reveal original"]
+    assert "claims manager, or an investigator" in texts(at)
+    # An investigator with no open case on the claim is offered it and refused by the API.
+    investigator = screen("photos", "investigator", claim_id)
+    button(investigator, "Reveal original").click().run()
+    assert "entitlement" in messages_of(investigator, "error")
 
 
 # --- fraud cases (不正案件) ---
