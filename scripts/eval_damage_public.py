@@ -1,7 +1,8 @@
-"""Damage stage measured on public labelled photos (W57, W95, W142; ADR-118).
+"""Damage stage measured on public labelled photos (W57, W95, W142; ADR-118, ADR-128).
 
-    uv run --env-file .env python -m scripts.eval_damage_public            # real model
-    uv run python -m scripts.eval_damage_public --fake                      # no key, no network
+    uv run --env-file .env python -m scripts.eval_damage_public --accept-no-plate  # real model
+    uv run python -m scripts.eval_damage_public --fake --accept-no-plate          # no key
+    uv run python -m scripts.eval_damage_public --rescore evidence/damage-public/results.json
 
 Inputs: the `test` and `valid` splits of Roboflow's "Car Damages Kaggle v1" (CC BY 4.0,
 `data/Car Damages Kaggle.v1i.coco-segmentation/`, not in git), less any source photo the
@@ -24,12 +25,20 @@ strict outcome too, so the hold rate of the app as it is stays measured.
 Ground truth: the set of damage types of an image's COCO annotations, mapped
 Scratch->scratch, Dent->dent, Broken part->broken, Missing part->missing, Cracked->crack,
 and Paint chip, Corrosion, Flaking->other. The dataset labels no part and no severity, so
-neither is scored. The model's `deformation` has no label to match: it is counted, not
-scored.
+neither is scored.
 
-Outputs (`--out`, default evidence/damage-public/): `results.json` (per image: file name,
-split, truth types, predicted types, outcome, held reason code; never model free text) and
-`summary.json` (counts, metrics, model, date, commit, calls, tokens, cost estimate).
+Predictions are scored after PREDICTED_AS (ADR-128): the stage's `deformation` counts as
+the dataset's Dent, whose labels cover whole-panel deformation too (checked on the train
+split, which the evaluation never uses). This is an evaluation mapping, not a model
+change, so every summary also carries the scores under ADR-118's mapping (`deformation`
+not scored) and a naive baseline ("dent and scratch" on every assessed photo) on the same
+photos. `results.json` keeps the stage's own codes.
+
+Outputs (`--out`, default evidence/damage-public/<prompt version>/): `results.json` (per
+image: file name, split, truth types, predicted types, outcome, held reason code; never
+model free text) and `summary.json` (counts, metrics, model, date, commit, calls, tokens,
+cost estimate). `--rescore RESULTS` reads a `results.json` of an earlier run and writes
+`rescored.json` beside it, with no model call and no photo read.
 """
 
 from __future__ import annotations
@@ -58,7 +67,7 @@ from scripts.datagen import photos as datagen_photos
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATASET = ROOT / "data" / "Car Damages Kaggle.v1i.coco-segmentation"
-DEFAULT_OUT = ROOT / "evidence" / "damage-public"
+DEFAULT_OUT = ROOT / "evidence" / "damage-public" / damage.PROMPT_VERSION
 SPLITS = ("test", "valid")
 ANNOTATIONS = "_annotations.coco.json"
 
@@ -75,6 +84,11 @@ TYPE_MAP: dict[str, str] = {
 }
 SCORED = ("scratch", "dent", "broken", "missing", "crack")  # micro averages over these
 UNLABELLED = ("deformation",)  # the stage names it, the dataset never does
+# A stage type scored as a dataset type (ADR-128). ADR-118's mapping is the empty one.
+PREDICTED_AS: dict[str, str] = {"deformation": "dent"}
+ADR118_PREDICTED_AS: dict[str, str] = {}
+# The naive baseline: these types answered for every assessed photo.
+BASELINE_TYPES = ("dent", "scratch")
 
 # Business case 4.1, gpt-6-luna, INR per million tokens (checked 2026-12-12).
 PRICE_IN = Decimal("9.27")
@@ -227,16 +241,24 @@ def _ratio(numerator: int, denominator: int) -> float | None:
     return round(numerator / denominator, 4) if denominator else None
 
 
-def metrics(results: list[Result]) -> dict[str, Any]:
-    """Image-level multi-label precision and recall over the assessed photos. A held photo
+def scored(predicted: Iterable[str], predicted_as: dict[str, str]) -> set[str]:
+    """The stage's types as the dataset's, under a mapping such as PREDICTED_AS."""
+    return {predicted_as.get(kind, kind) for kind in predicted}
+
+
+def metrics(results: list[Result], predicted_as: dict[str, str] | None = None) -> dict[str, Any]:
+    """Image-level multi-label precision and recall over the assessed photos, with the
+    predictions read through `predicted_as` (default PREDICTED_AS, ADR-128). A held photo
     is neither a hit nor a miss: it is counted under `held`."""
+    mapping = PREDICTED_AS if predicted_as is None else predicted_as
     done = [r for r in results if r.outcome == "assessed"]
     held = [r for r in results if r.outcome == "held"]
+    guessed = {id(r): scored(r.predicted, mapping) for r in done}
     per_type: dict[str, dict[str, Any]] = {}
     for kind in (*SCORED, "other"):
-        tp = sum(1 for r in done if kind in r.truth and kind in r.predicted)
-        fp = sum(1 for r in done if kind not in r.truth and kind in r.predicted)
-        fn = sum(1 for r in done if kind in r.truth and kind not in r.predicted)
+        tp = sum(1 for r in done if kind in r.truth and kind in guessed[id(r)])
+        fp = sum(1 for r in done if kind not in r.truth and kind in guessed[id(r)])
+        fn = sum(1 for r in done if kind in r.truth and kind not in guessed[id(r)])
         per_type[kind] = {
             "true_positive": tp,
             "false_positive": fp,
@@ -256,6 +278,7 @@ def metrics(results: list[Result]) -> dict[str, Any]:
     )
     damaged = [r for r in done if r.truth]
     return {
+        "predicted_as": dict(mapping),
         "photos": len(results),
         "assessed": len(done),
         "held": len(held),
@@ -278,6 +301,61 @@ def metrics(results: list[Result]) -> dict[str, Any]:
         "unlabelled_types_predicted": {
             kind: sum(1 for r in done if kind in r.predicted) for kind in UNLABELLED
         },
+    }
+
+
+def baseline(results: list[Result]) -> list[Result]:
+    """The same photos, with BASELINE_TYPES answered for every assessed one."""
+    return [
+        Result(
+            r.file_name,
+            r.split,
+            r.truth,
+            predicted=list(BASELINE_TYPES) if r.outcome == "assessed" else [],
+            outcome=r.outcome,
+            held_reason=r.held_reason,
+        )
+        for r in results
+    ]
+
+
+def scorecard(results: list[Result]) -> dict[str, Any]:
+    """Before, after and baseline on the same photos: the scores under ADR-128's and
+    ADR-118's mappings, and the naive baseline's."""
+    return {
+        "metrics": metrics(results, PREDICTED_AS),
+        "metrics_adr118_mapping": metrics(results, ADR118_PREDICTED_AS),
+        "baseline_dent_scratch": metrics(baseline(results), PREDICTED_AS),
+    }
+
+
+def read_results(path: Path) -> list[Result]:
+    """The rows of an earlier run's results.json, as written by `write`."""
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    return [
+        Result(
+            file_name=row["file_name"],
+            split=row["split"],
+            truth=list(row["truth_types"]),
+            predicted=list(row["predicted_types"]),
+            outcome=row["outcome"],
+            held_reason=row["held_reason"],
+            plate=row["plate"],
+            strict_outcome=row["strict_outcome"],
+            strict_reason=row["strict_reason"],
+        )
+        for row in rows
+    ]
+
+
+def rescore(path: Path) -> dict[str, Any]:
+    """An earlier run's results scored again (ADR-128), with no model call."""
+    results = read_results(path)
+    return {
+        "rescored_from": path.name,
+        "type_map": TYPE_MAP,
+        **scorecard(results),
+        "metrics_plate_found_only": metrics([r for r in results if r.plate == "found"]),
     }
 
 
@@ -409,7 +487,7 @@ def summary(run: Run, usage: UsageCounter, *, mode: str, accept_no_plate: bool) 
         "dataset_url": datagen_photos.DATASET_URL,
         "splits": list(SPLITS),
         "type_map": TYPE_MAP,
-        "not_scored": ["part", "severity (the dataset labels neither)", *UNLABELLED],
+        "not_scored": ["part", "severity (the dataset labels neither)"],
         "mode": mode,
         "accept_no_plate": accept_no_plate,
         "model": llm_gateway.MODEL if mode == "real" else "fake (tests.support.llm.FakeLLM)",
@@ -419,7 +497,7 @@ def summary(run: Run, usage: UsageCounter, *, mode: str, accept_no_plate: bool) 
         "excluded_fixture_sources": run.excluded,
         "model_calls": run.model_calls,
         "strict_app_path": strict_counts(run.results),
-        "metrics": metrics(run.results),
+        **scorecard(run.results),
         "metrics_plate_found_only": metrics([r for r in run.results if r.plate == "found"]),
         "usage": usage.summary(),
     }
@@ -440,7 +518,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--limit", type=int, default=None, help="first N photos only")
     parser.add_argument("--concurrency", type=int, default=4)
+    parser.add_argument("--rescore", type=Path, default=None, help="an earlier results.json")
     args = parser.parse_args(argv)
+
+    if args.rescore is not None:
+        doc = rescore(args.rescore)
+        out = args.rescore.parent / "rescored.json"
+        out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+        print(_headline(doc) + f" -> {out}")  # noqa: T201
+        return 0
 
     if not args.fake and not os.environ.get("OPENAI_API_KEY", "").strip():
         print("OPENAI_API_KEY is not set: run with --env-file .env, or use --fake.")  # noqa: T201
@@ -481,14 +567,25 @@ def main(argv: list[str] | None = None) -> int:
     )
     write(args.out, run, doc)
     m = doc["metrics"]
-    micro = m["micro_scored_types"]
     print(  # noqa: T201
         f"assessed {m['assessed']}, held {m['held']} {m['held_reasons']}; "
-        f"micro precision {micro['precision']} recall {micro['recall']}; "
-        f"any-damage rate {m['any_damage']['rate']}; "
+        + _headline(doc)
+        + f"; any-damage rate {m['any_damage']['rate']}; "
         f"cost Rs {doc['usage']['cost_inr_estimate']} -> {args.out}"
     )
     return 0
+
+
+def _headline(doc: dict[str, Any]) -> str:
+    parts = []
+    for key, name in (
+        ("metrics", "ADR-128"),
+        ("metrics_adr118_mapping", "ADR-118"),
+        ("baseline_dent_scratch", "baseline"),
+    ):
+        micro = doc[key]["micro_scored_types"]
+        parts.append(f"{name} P {micro['precision']} R {micro['recall']} F1 {micro['f1']}")
+    return "; ".join(parts)
 
 
 if __name__ == "__main__":
