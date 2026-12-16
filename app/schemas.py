@@ -501,6 +501,8 @@ class ExtractionRunOut(BaseModel):
     status: Literal["completed", "held"]
     reason: str | None
     facts: list[FactOut]
+    # Facts named for a decision or a payment action, never stored (ADR-150 part 1).
+    dropped_facts: int = 0
 
 
 Severity = Literal["minor", "moderate", "severe", "unclear"]

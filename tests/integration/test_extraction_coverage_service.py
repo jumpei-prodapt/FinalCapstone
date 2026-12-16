@@ -126,6 +126,7 @@ def test_a_refused_embedding_holds_the_whole_extraction_run(
         "status": "held",
         "reason": "llm_unavailable",
         "facts": [],
+        "dropped_facts": 0,
     }
     assert api.facts(claim_id) == [], "nothing from the held run is stored"
     found = api.search(claim_id, "rear bumper")
