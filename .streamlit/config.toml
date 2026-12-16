@@ -1,0 +1,29 @@
+# Final Capstone Copilot V3 (English): native Streamlit styling, no runtime CSS.
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#087462"
+backgroundColor = "#F3F6F7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172D35"
+linkColor = "#086454"
+font = "sans-serif"
+baseRadius = "0.65rem"
+buttonRadius = "0.55rem"
+borderColor = "#C6D4D9"
+dataframeBorderColor = "#D9E3E7"
+dataframeHeaderBackgroundColor = "#E9F1F2"
+showWidgetBorder = true
+showSidebarBorder = false
+paddingTop = "1.75rem"
+
+[theme.sidebar]
+backgroundColor = "#112E38"
+secondaryBackgroundColor = "#25464E"
+textColor = "#ECF4F5"
+primaryColor = "#8FDBBF"
+linkColor = "#B5E8D6"
+borderColor = "#59717A"
+paddingTop = "1.25rem"

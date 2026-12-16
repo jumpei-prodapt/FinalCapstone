@@ -181,6 +181,12 @@ if one stops, the other is stopped too and the exit code is shown.
 - `make demo-warm` downloads the local embedding model once (about 64 MB, needs the network)
   into `data/models/fastembed/`, which `make demo` uses and a re-seed keeps (W202).
 
+The workbench takes its visual cues from the English Copilot V3 mock: a dark teal sidebar,
+mint/teal actions, and a bordered claim overview. The native Streamlit theme lives in
+[`.streamlit/config.toml`](.streamlit/config.toml), loaded when launched from the repository
+root. The mock is a visual reference: the workbench still uses the API and the layouts
+described in ADR-097 and ADR-130. No mock actions or data are wired into the app.
+
 The launcher is for a local demo on one machine and needs to bind local ports (W212). The
 manual steps below do the same by hand, as a fallback.
 

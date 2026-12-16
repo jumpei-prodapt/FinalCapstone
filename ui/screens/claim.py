@@ -50,15 +50,14 @@ def show_claim(claim: dict[str, Any]) -> None:
         f" (notice over 7 days means standard review, CN-1) · policy {policy}."
         " Shown for context only; it does not change the recommendation."
     )
+    # Claim text comes from forms and emails: shown literally (ADR-097).
+    widgets.plain(f"Location: {claim['location']}")
+    widgets.plain(f"Description: {claim['description']}")
     left, right = st.columns(2)
-    with left:
-        # Claim text comes from forms and emails: shown literally (ADR-097).
-        widgets.plain(f"Location: {claim['location']}")
-        widgets.plain(f"Description: {claim['description']}")
-        st.markdown(f"**Garage estimate** {rupees(claim['estimate_amount'])}")
-        st.markdown(f"**Reserve** {rupees(claim.get('reserve'))}")
-    with right:
-        st.markdown("**Masked identifiers** (tokens; the clear values stay in the vault)")
+    left.markdown(f"**Garage estimate** {rupees(claim['estimate_amount'])}")
+    right.markdown(f"**Reserve** {rupees(claim.get('reserve'))}")
+    with st.expander("Masked identifiers"):
+        st.caption("Tokens only; the clear values stay in the vault.")
         claimant = claim.get("claimant", {})
         payee = claim.get("payee", {})
         widgets.table(
@@ -81,7 +80,9 @@ def claim_sections(claim_id: str) -> None:
     """Everything below the claim choice; beside the panel when it is pinned."""
     reply = client.get(f"/claims/{claim_id}")
     if messages.show(reply, "Claim"):
-        show_claim(reply.body)
+        with st.container(border=True):
+            st.subheader("Claim overview")
+            show_claim(reply.body)
 
     st.subheader("Documents")
     docs = client.get(f"/claims/{claim_id}/documents")
@@ -233,12 +234,17 @@ def claim_sections(claim_id: str) -> None:
             )
 
 
+st.caption("MOTOR CLAIMS COPILOT / WORKBENCH")
 st.title("Claim 請求")
-claim_id = widgets.claim_picker("claim_screen_claim")
-if claim_id is None:
-    st.stop()
-copilot_panel.sync(claim_id)  # a new claim or user closes the panel (ADR-130)
-copilot_panel.open_button()
+with st.container(border=True):
+    selector, action = st.columns([3, 2], vertical_alignment="bottom")
+    with selector:
+        claim_id = widgets.claim_picker("claim_screen_claim")
+    if claim_id is None:
+        st.stop()
+    copilot_panel.sync(claim_id)  # a new claim or user closes the panel (ADR-130)
+    with action:
+        copilot_panel.open_button()
 if copilot_panel.is_open() and copilot_panel.is_pinned():
     main, side = st.columns([3, 2])
     with side:

@@ -80,7 +80,12 @@ def _toggle_pin() -> None:
 
 
 def open_button() -> None:
-    st.button("Ask Copilot about this claim", key="copilot_open_button", on_click=_open)
+    st.button(
+        "Ask Copilot about this claim",
+        key="copilot_open_button",
+        type="primary",
+        on_click=_open,
+    )
 
 
 def show(claim_id: str) -> None:
@@ -136,7 +141,7 @@ def _body(claim_id: str) -> None:
 
     with st.form(f"copilot_form:{claim_id}", clear_on_submit=True):
         question = st.text_area("Your question about this claim", key="copilot_question")
-        asked = st.form_submit_button("Ask")
+        asked = st.form_submit_button("Ask", type="primary")
     if asked and question.strip():
         _ask(claim_id, key, question.strip())
 

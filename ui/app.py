@@ -21,7 +21,13 @@ from workbench.identity import sidebar_identity  # noqa: E402
 
 # An unexpected error in a screen shows a fixed message, never a stack trace or its text.
 st.set_option("client.showErrorDetails", "none")
-st.set_page_config(page_title="Motor Claims Workbench (prototype)", layout="wide")
+st.set_page_config(page_title="Motor Claims Copilot (prototype)", layout="wide")
+st.logo(
+    str(HERE / "assets" / "workbench.svg"),
+    size=40,
+    icon_image=str(HERE / "assets" / "workbench-mark.svg"),
+    icon_size=32,
+)
 
 SCREENS = [
     st.Page(str(HERE / "screens" / "claim.py"), title="Claim 請求", default=True),
