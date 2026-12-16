@@ -1,0 +1,158 @@
+{
+ "reference_id": "datagen-v2-seed20261215-public",
+ "source": "generator v2 (scripts.datagen.v2, ADR-124), public-dataset claims only (Kaggle and Mendeley); the Chennai flood surge is left out",
+ "built_by": "uv run python -m scripts.monitoring.reference",
+ "claims": 16420,
+ "features": {
+  "estimate_inr": {
+   "kind": "numeric",
+   "edges": [
+    59100.0,
+    77300.0,
+    90800.0,
+    105600.0,
+    120100.0,
+    133300.0,
+    150800.0,
+    168200.0,
+    187300.0
+   ],
+   "shares": [
+    0.100183,
+    0.100731,
+    0.099513,
+    0.099756,
+    0.100244,
+    0.1,
+    0.1,
+    0.099817,
+    0.099878,
+    0.099878
+   ],
+   "count": 16420
+  },
+  "days_to_report": {
+   "kind": "numeric",
+   "edges": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    6.0,
+    9.0,
+    13.0,
+    24.0,
+    310.0
+   ],
+   "shares": [
+    0.164982,
+    0.115834,
+    0.067357,
+    0.052192,
+    0.099695,
+    0.110414,
+    0.102314,
+    0.088429,
+    0.098843,
+    0.099939
+   ],
+   "count": 16420
+  },
+  "policy_age_days": {
+   "kind": "numeric",
+   "edges": [
+    56.0,
+    88.0,
+    119.0,
+    150.0,
+    185.0,
+    218.0,
+    253.0,
+    290.0,
+    324.0
+   ],
+   "shares": [
+    0.100122,
+    0.102253,
+    0.09933,
+    0.098356,
+    0.101644,
+    0.101157,
+    0.097442,
+    0.102071,
+    0.09933,
+    0.098295
+   ],
+   "count": 16420
+  },
+  "vehicle_age_years": {
+   "kind": "numeric",
+   "edges": [
+    4.97,
+    5.75,
+    6.23,
+    6.6,
+    6.91,
+    7.22,
+    7.71,
+    8.82,
+    9.28
+   ],
+   "shares": [
+    0.100365,
+    0.101035,
+    0.100426,
+    0.098295,
+    0.101218,
+    0.100244,
+    0.098782,
+    0.101401,
+    0.099878,
+    0.098356
+   ],
+   "count": 16420
+  },
+  "incident_type": {
+   "kind": "categorical",
+   "categories": [
+    "collision",
+    "theft",
+    "flood",
+    "fire",
+    "vandalism",
+    "other"
+   ],
+   "shares": [
+    0.994275,
+    0.005725,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "count": 16420
+  },
+  "product_code": {
+   "kind": "categorical",
+   "categories": [
+    "MOTOR-PKG",
+    "PC-BUNDLE",
+    "PC-FT",
+    "PC-SAOD",
+    "other"
+   ],
+   "shares": [
+    0.28922,
+    0.021376,
+    0.305055,
+    0.384348,
+    0.0
+   ],
+   "count": 16420
+  }
+ },
+ "sources": {
+  "kaggle": 15420,
+  "mendeley": 1000
+ }
+}
