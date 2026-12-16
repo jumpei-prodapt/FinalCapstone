@@ -320,3 +320,14 @@ def test_no_web_is_parsed() -> None:
     assert launch.parse_args([]).web is True
     assert launch.parse_args(["--no-web"]).web is False
     assert launch.parse_args([]).web_port == launch.WEB_PORT
+
+
+def test_the_workbench_opens_first_until_the_owner_decides_go() -> None:
+    """ADR-151 Go/No-Go: No-Go keeps the workbench first; Go is one constant."""
+    assert launch.OPEN_FIRST == "workbench"
+    assert launch.first_url("http://wb", "http://web") == "http://wb"
+
+
+def test_go_opens_the_web_ui_first_only_while_it_is_running() -> None:
+    assert launch.first_url("http://wb", "http://web", open_first="web") == "http://web"
+    assert launch.first_url("http://wb", None, open_first="web") == "http://wb"

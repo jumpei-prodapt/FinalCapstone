@@ -117,7 +117,9 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         shot(page, "recommendation-reserve")
 
         page.get_by_role("tab", name="Coverage").click()
-        expect(page).to_have_url(f"{web_url}/claims/CL-30418?tab=coverage")
+        expect(page.locator("#tab-coverage")).to_have_attribute("aria-selected", "true")
+        # No hx-push-url: the history cache is off, so the URL stays the claim's (ADR-151).
+        expect(page).to_have_url(f"{web_url}/claims/CL-30418")
         page.get_by_role("button", name="Run coverage check").click()
         expect(page.locator('[data-code="llm_unavailable"]')).to_be_visible()
         shot(page, "coverage-held-without-key")
@@ -141,6 +143,8 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         page.get_by_role("button", name="Ask").click()
         expect(page.locator('#copilot-answer [data-code="llm_unavailable"]')).to_be_visible()
         shot(page, "copilot-held-without-key")
+        stored = page.evaluate("Object.keys(window.localStorage).length")
+        assert stored == 0, "htmx kept a page in localStorage (history cache must be off)"
 
         browser.close()
     assert not errors, f"browser console errors (a CSP violation is one): {errors}"

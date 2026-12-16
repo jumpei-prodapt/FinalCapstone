@@ -1,8 +1,0 @@
-{% if done.ok %}
-<div class="msg ok" role="status" data-code="filed">
-  First notice recorded: claim <a class="link" href="/claims/{{ done.body.claim_id }}">{{ done.body.claim_id }}</a>, status <strong>{{ done.body.status }}</strong>{% if done.body.created is defined and not done.body.created %} (the same incident was already filed: linked, not duplicated){% endif %}.
-  The personal values were tokenised by the API; this page does not keep them.
-</div>
-{% else %}
-{% with r=done, prefix="First notice" %}{% include "partials/reply.html" %}{% endwith %}
-{% endif %}

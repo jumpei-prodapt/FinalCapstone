@@ -46,7 +46,7 @@ class Web:
 
     def __init__(self, app: FastAPI) -> None:
         self.app = app
-        self.client = TestClient(app)
+        self.client = TestClient(app, base_url="http://127.0.0.1")
         self.api_calls: list[tuple[str, str]] = []
         api = app.state.api
         real_call = api.call
@@ -194,7 +194,7 @@ def test_the_worklist_shows_the_claims_the_api_lists_for_the_role(web: Web, api:
 
     web.act_as("settlement")
     refused = web.client.get("/")
-    assert 'data-code="role"' in refused.text, "the API refuses the settlement service a list"
+    assert 'data-code="nothing_to_see"' in refused.text, "a 403 list is a fixed sentence"
     assert f'href="/claims/{claim_id}"' not in refused.text
 
 
