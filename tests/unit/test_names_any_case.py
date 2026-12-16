@@ -17,7 +17,13 @@ from app.privacy.name_words import NAME_WORDS
 from app.privacy.recognisers import find_spans
 from app.privacy.scan import holds_clear_value
 from app.privacy.tokens import Tokenizer
-from app.privacy.wordlists import NAME_TITLES, ORDINARY_WORDS, PERSON_VERBS, PLACE_NAMES
+from app.privacy.wordlists import (
+    HINGLISH_WORDS,
+    NAME_TITLES,
+    ORDINARY_WORDS,
+    PERSON_VERBS,
+    PLACE_NAMES,
+)
 from tests.support.forms import canary
 
 TOKENIZER = Tokenizer("names-any-case-pepper-not-secret", Fernet.generate_key().decode())
@@ -119,6 +125,23 @@ def test_a_listed_word_takes_the_name_like_words_beside_it() -> None:
         "Caller: A stone thrown up by a truck hit the windscreen.",
         "Agent: Please share the photos of the damage.",
         "Caller: my car was hit from behind",
+        # review of ADR-156 (2026-12-16): Hinglish, insurers, authorities and verbs after
+        # a cue were masked as names
+        "driver ne bola brake fail ho gaya",
+        "Spoke to ICICI Lombard about the claim",
+        "my friend borrowed the car for the weekend",
+        "policy is with hdfc ergo since last year",
+        "the accident was reported by rto officials",
+        "letter sent on behalf of hdfc bank",
+        "showroom requested the claim form",
+        "insured name is mismatch in the rc",
+        "signed discharge voucher attached",
+        "vehicle handed over to authorised workshop",
+        "my brother gaadi chala raha tha",
+        "I am bahut pareshan about the delay",
+        "caller: gaadi ka bumper toot gaya",
+        # four lower-case words in a row after a cue are a sentence, listed or not
+        "witness: zor dhamaka suna turant",
     ],
 )
 def test_ordinary_words_after_a_cue_stay_readable(text: str) -> None:
@@ -131,6 +154,8 @@ def test_the_ordinary_words_are_never_name_words() -> None:
     assert PERSON_VERBS.isdisjoint(NAME_WORDS)
     assert ORDINARY_WORDS.isdisjoint(PLACE_NAMES)
     assert ORDINARY_WORDS.isdisjoint(NAME_TITLES)
+    assert HINGLISH_WORDS.isdisjoint(NAME_WORDS)
+    assert HINGLISH_WORDS.isdisjoint(PLACE_NAMES)
 
 
 # --- identifiers damaged after their class word ---
