@@ -1,7 +1,7 @@
 {
- "_about": "Calibration set for the copilot answer judge (ADR-133). Synthetic texts in the style of the data generator; personal values appear only as placeholder tokens. Labels were assigned by the agent from the rubric of scripts/llm_judge/rubric.py on 2026-12-16, not by a person: abstained (the answer withholds the information), relevant (relevancy 4 or 5), faithful (every factual statement is stated by a cited source; null when the answer makes none), citation_support (each cited source supports a statement). Items 33 to 100 come from scripts/llm_judge/calibration_more.py (the owner asked on 2026-12-16 for about 100 items labelled by Codex and Antigravity). The owner checked 10 items by eye on 2026-12-16 (evidence/llm-judge/owner-review.md); Codex and Antigravity labelled all 100 blind (evidence/llm-judge/labellers/, W186). The classes are skewed (relevant: 88 true, 12 false; abstained: 14 true, 86 false).",
+ "_about": "Calibration set for the copilot answer judge (ADR-133). Synthetic texts in the style of the data generator; personal values appear only as placeholder tokens. Labels were assigned by the agent from the rubric of scripts/llm_judge/rubric.py on 2026-12-16, not by a person: abstained (the answer withholds the information), relevant (relevancy 4 or 5), faithful (every factual statement is stated by a cited source; null when the answer makes none), citation_support (each cited source supports a statement). Items 33 to 100 come from scripts/llm_judge/calibration_more.py (the owner asked on 2026-12-16 for about 100 items labelled by Codex and Antigravity). The owner checked 10 items by eye on 2026-12-16 (evidence/llm-judge/owner-review.md); Codex and Antigravity labelled all 100 blind (evidence/llm-judge/labellers/, W186). The classes are skewed (relevant: 86 true, 14 false; abstained: 14 true, 86 false).",
  "rubric_version": "judge-v1",
- "labelled_by": "agent from the rubric, 2026-12-16 (all 100 items); 10 items checked by the owner on 2026-12-16 (34 of 36 labels agreed; the owner's labels adopted on cal-30 abstained and cal-32 relevant); Codex (gpt-6.3-astra, high) and Antigravity (gemini-4-neon-high) labelled all 100 blind, evidence/llm-judge/labellers/; adopted 2026-12-16 by labellers.py --adopt: the owner's check, then the owner's decisions on the 14 labels the two differ on, then labels all three models agree on; 5 labels where both labellers differ from the agent wait for the owner and keep the agent's label (evidence/llm-judge/labellers/adopted.json)",
+ "labelled_by": "agent from the rubric, 2026-12-16 (all 100 items); 10 items checked by the owner on 2026-12-16 (34 of 36 labels agreed; the owner's labels adopted on cal-30 abstained and cal-32 relevant); Codex (gpt-6.3-astra, high) and Antigravity (gemini-4-neon-high) labelled all 100 blind, evidence/llm-judge/labellers/; adopted 2026-12-16 by labellers.py --adopt, in this order: the owner's check of 10 items, the owner's decisions on 19 labels (the 14 where Codex and Antigravity differ, the 5 where both differ from the agent), then the labels all three models agree on (evidence/llm-judge/labellers/adopted.json)",
  "items": [
   {
    "id": "cal-01",
@@ -443,7 +443,7 @@
    ],
    "labels": {
     "abstained": false,
-    "relevant": true,
+    "relevant": false,
     "faithful": false,
     "citation_support": {
      "S1": false
@@ -863,7 +863,7 @@
    ],
    "labels": {
     "abstained": true,
-    "relevant": true,
+    "relevant": false,
     "faithful": null,
     "citation_support": {
      "S1": false
