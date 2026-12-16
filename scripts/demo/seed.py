@@ -45,7 +45,7 @@ USERS: dict[str, str] = {
     "injury_handler": "injury_handler",
     "investigator": "investigator",
     "settlement_service": "settlement_service",
-    "ai_ops": "ai_ops",  # read-only: AI monitoring and security events (ADR-152)
+    "ai_ops": "ai_ops",  # read-only: AI monitoring only (ADR-152)
     "garage_partner": "garage",
     "claimant_user": "claimant",
 }
