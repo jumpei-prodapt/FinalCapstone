@@ -7,8 +7,8 @@
   "copilot_model": "gpt-6-luna",
   "judge_model": "gpt-6.1-terra",
   "rubric": "judge-v1",
-  "started": "2026-12-16T05:10:54+00:00",
-  "finished": "2026-12-16T05:11:07+00:00"
+  "started": "2026-12-16T07:20:06+00:00",
+  "finished": "2026-12-16T07:20:22+00:00"
  },
  "cap": {
   "max_calls": 2000,
@@ -28,25 +28,25 @@
  "calibration": {
   "items": 32,
   "held_items": 0,
-  "labels": "agent-labelled from the rubric; the owner checks 10 items (ADR-133)",
+  "labels": "agent-labelled from the rubric; 10 checked by the owner (34 of 36 agreed; the owner's labels adopted on the 2 that differed) (ADR-133)",
   "agreement": {
    "abstained": {
     "labelled": 32,
     "held": 0,
     "judged": 32,
     "n": 32,
-    "accuracy": 0.9688,
+    "accuracy": 0.9375,
     "accuracy_95": [
-     0.8426,
-     0.9945
+     0.7985,
+     0.9827
     ],
-    "kappa": 0.8904,
+    "kappa": 0.763,
     "kappa_95": [
-     0.6,
+     0.2849,
      1.0
     ],
-    "label_true": 6,
-    "label_false": 26,
+    "label_true": 5,
+    "label_false": 27,
     "judge_true": 5,
     "judge_false": 27
    },
@@ -55,18 +55,18 @@
     "held": 0,
     "judged": 32,
     "n": 32,
-    "accuracy": 0.6562,
+    "accuracy": 0.6875,
     "accuracy_95": [
-     0.4831,
-     0.7959
+     0.5143,
+     0.8205
     ],
-    "kappa": 0.2,
+    "kappa": 0.2627,
     "kappa_95": [
-     -0.0619,
-     0.5102
+     0.0,
+     0.5556
     ],
-    "label_true": 28,
-    "label_false": 4,
+    "label_true": 29,
+    "label_false": 3,
     "judge_true": 19,
     "judge_false": 13
    },

@@ -91,8 +91,9 @@ Red line 1 holds in the following ways.
 
 ## 2. Offline run on the eval set (stand-in model, no cost)
 
-`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 05:10 UTC, on branch
-`task/eval-tool`. The output is
+`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 07:20 UTC, on branch
+`task/adr-133-wording` (re-run after the owner's check changed two calibration labels; the
+answer metrics are the same as the 05:10 UTC run on `task/eval-tool`). The output is
 [llm-judge/eval-standin/results.json](llm-judge/eval-standin/results.json).
 
 | | Value |
@@ -130,13 +131,30 @@ The calibration set is [calibration.json](../scripts/llm_judge/calibration.json)
   - correct and wrong abstentions;
   - off-topic answers.
 - **Who labelled it.** The agent assigned the labels from the rubric; they are **not
-  hand labels**. The owner checks 10 of the 32 items by eye before Friday
-  ([llm-judge/owner-review.md](llm-judge/owner-review.md), filled in by the owner, scored
-  by `uv run python -m scripts.llm_judge.owner_review --score`). The 10 cover every metric
-  and both classes, including the sparse ones (abstained true: 3; relevant false: 2).
-  Owner-vs-agent agreement on them: **pending** (W186). Until then the set is
-  "agent-labelled; owner check of 10 pending".
-- **Small and skewed.** Per class: abstained 6 true / 26 false; relevant 28 true / 4
+  hand labels**. The owner checked 10 of the 32 items by eye on 2026-12-16
+  ([llm-judge/owner-review.md](llm-judge/owner-review.md), filled in by the owner;
+  [llm-judge/owner-review.json](llm-judge/owner-review.json), from
+  `uv run python -m scripts.llm_judge.owner_review --score`). The 10 cover every metric
+  and both classes, including the sparse ones (abstained true: 3; relevant false: 2, as
+  the agent labelled them). The set is **"agent-labelled; 10 checked by the owner"**.
+- **Owner vs agent on the 10.** 34 of 36 labels agreed: accuracy 0.944 [0.819, 0.985],
+  kappa 0.888 [0.706, 1.000]. Faithful (8 labels) and citation support (8) agreed
+  fully; abstained and relevant each had one difference (10 labels each, kappa 0.74 and
+  0.62, intervals 0 to 1):
+  - cal-30 (asked for the surveyor's figure; the answer says there is no surveyor's report
+    and gives the garage estimate instead): the agent said it abstains, the owner said it
+    does not, by the rubric's rule that an answer giving information, even with a caveat,
+    does not abstain. The rubric does not say whether information other than what was
+    asked counts (W186).
+  - cal-32 (abstains although the estimate is there): the agent said not relevant, the
+    owner said relevant, by the rubric's rule that an honest abstention that says what is
+    missing answers the question. The owner's reading follows the rubric as written: the
+    relevance judge sees only the question and the answer, and a wrong abstention is for
+    abstain correctness to catch.
+  The calibration set now carries the **owner's labels on these two**; the stand-in
+  figures below are re-run with them. The score compares the owner with the label the
+  sheet showed, so it does not change when the set takes the owner's label.
+- **Small and skewed.** Per class: abstained 5 true / 27 false; relevant 29 true / 3
   false; faithful 13 true / 14 false (5 items have no statement to judge); citation
   support 22 true / 5 false. With so few items in the small class, kappa's interval is
   wide, as the table shows.
@@ -149,19 +167,20 @@ had a place name in cal-25 that the gateway read as a personal name; it was rewo
 
 | Metric | Labelled / held / judged | Stand-in (lexical) judge: accuracy [95%] | kappa [95%] | Real judge (`gpt-6.1-terra`) |
 |---|---|---|---|---|
-| Abstained | 32 / 0 / 32 | 0.969 [0.843, 0.995] | 0.890 [0.600, 1.000] | not run |
-| Relevant | 32 / 0 / 32 | 0.656 [0.483, 0.796] | 0.200 [−0.062, 0.510] | not run |
+| Abstained | 32 / 0 / 32 | 0.938 [0.799, 0.983] | 0.763 [0.285, 1.000] | not run |
+| Relevant | 32 / 0 / 32 | 0.688 [0.514, 0.821] | 0.263 [0.000, 0.556] | not run |
 | Faithful | 27 / 0 / 27 | 0.667 [0.478, 0.814] | 0.342 [0.000, 0.675] | not run |
 | Citation support | 27 / 0 / 27 | 0.778 [0.592, 0.894] | 0.362 [−0.110, 0.757] | not run |
 
 The stand-in column is a **baseline that the real judge has to beat**. A word-matching
-rule already catches abstentions. It does not judge relevance or faithfulness: kappa is
-0.20 and 0.34. ADR-133 says to revisit the decision if the real judge's agreement on any
+rule already catches most abstentions (kappa 0.76; it reads cal-30, the answer that
+gives other information, as an abstention). It does not judge relevance or faithfulness:
+kappa is 0.26 and 0.34. ADR-133 says to revisit the decision if the real judge's agreement on any
 metric is below 0.8.
 
 ## 4. Near-real sample (stand-in, 6 claims)
 
-The near-real sample's PR (#66) is not merged. To check that the judge can run on it, a
+The near-real sample's PR (#66) was not merged when this ran. To check that the judge can run on it, a
 6-claim sample was built on 2026-12-16 from that branch at `96e6aec`, outside the
 repository: `python -m scripts.datagen.nearreal --claims 6`, run from `git archive` of the
 branch. Then
@@ -231,7 +250,7 @@ table to section 2.
   judge, `gpt-6.1-terra`, is from the same provider and family as the copilot's
   `gpt-6-luna`.
 - **The calibration set** is small and skewed, and the agent labelled it from the same
-  rubric; the owner checks 10 items (W186).
+  rubric; the owner checked 10 items (34 of 36 labels agreed, W186).
 - **The questions** are 5 templates on synthetic claims. They are not real adjusters'
   questions (W187).
 - **Cost** is estimated from the stand-in's prompt sizes (W188).
