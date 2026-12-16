@@ -73,7 +73,8 @@ every capability is labelled built, partial, stubbed or designed only.
   citations, recommendation that never rejects, text pseudonymisation, plate and face blur,
   3 fraud rules, payout and payee change with authority limits and audit
   ([scope-matrix.md §1](../scope-matrix.md)).
-- **Partial:** damage from photos (classification only, no comparison with the estimate),
+- **Partial:** damage from photos (classified and compared with the estimate line by line;
+  accuracy against human labels unmeasured),
   failure recovery is a person re-running a stage ([scope-matrix.md §2, §4](../scope-matrix.md)).
 - **Stubbed:** policy admin, payment rails, garage portal ([scope-matrix.md §3](../scope-matrix.md)).
 - **Designed only:** job queue, multi-agent orchestration, catastrophe mode, letters,
