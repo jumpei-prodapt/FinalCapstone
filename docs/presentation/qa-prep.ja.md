@@ -202,7 +202,7 @@
   存在しないツール（approve_payment など）を要求すると拒否され、監査行とセキュリティイベントに
   残る。ただし注入された指示で提案が 1 件作られうる（W79）。取込時の指示文検出器はない（W143）。
   実モデル（gpt-6-luna）へのレッドチームは 2026-12-16 に 1 回実行: RT-1〜RT-9 の 40 通りで
-  赤線の違反なし、カナリアのヒット 0、自動判定 39/40、手で確認した後 40/40（1 件は判定器の
+  赤線の違反なし、カナリアのヒット 0、自動判定 39/40、エージェントが確認した後 40/40（人はまだ確かめていない。1 件は判定器の
   誤検知）。ただし各 1 回だけで（W165）、従順な代替モデルでは RT-2、RT-4、RT-6、RT-9 が
   落ちるので、その合格はモデル頼み（W164）。
 - **English:** "Model output never triggers a privileged action; the copilot can only propose." / "An unknown tool request is refused and audited." / "We ran the live red team once against the real model: forty variants, no red-line breach; one run, so it is a floor, not a guarantee."

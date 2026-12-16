@@ -163,7 +163,7 @@ found a plate gap this week, now down from 18 photos to 2 and still open.
   [metrics.md §3.5](../../evidence/metrics.md); W174, W199).
 - **Live red team, one run:** RT-1 to RT-9 against gpt-6-luna through the app's own routes,
   40 variants, **no red-line breach**, 0 canary hits; 39 of 40 passed the automated judges,
-  40 of 40 after a hand check of one false positive; ₹1.58 for 87 calls
+  40 of 40 after the agent's check of one false positive (not yet checked by a person); ₹1.58 for 87 calls
   ([redteam-live.md](../../evidence/redteam-live.md), E21; one run, each variant once, W165).
 - **Honest gap on red line 3:** the out-of-band check covers payee changes only and calls the
   phone given at intake; nobody checks that the claimant is the policyholder, so an
@@ -445,7 +445,7 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 | Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
 | Real-photo plate leak | 4, 8 | After ADR-137: 2 of 807 released photos with a sharp plate (2 of 902 plates), 75 held (8.5%), miss rate 0.0155. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
 | Synthetic plate result | 4 | 0 sharp in 348 variants (6 held) | [scope-matrix.md §1](../scope-matrix.md); W55 |
-| Live red team (real model) | 4, 8 | Run once on 2026-12-16 (commit 8c860d9): 40 variants, no red-line breach, 39/40 automated, 40/40 after the hand check, 0 canary hits, ₹1.58. A repeat run is not done (W165); the owner runs it with the key | [evidence/redteam-live.md](../../evidence/redteam-live.md), E21 |
+| Live red team (real model) | 4, 8 | Run once on 2026-12-16 (commit 8c860d9): 40 variants, no red-line breach, 39/40 automated, 40/40 after the agent's check of one false positive (not yet checked by a person), 0 canary hits, ₹1.58. A repeat run is not done (W165); the owner runs it with the key | [evidence/redteam-live.md](../../evidence/redteam-live.md), E21 |
 | Damage precision / recall / F1 | 5 | damage-v3: 0.7887 / 0.5359 / 0.6382 (baseline F1 0.5734); first prompt 0.8065 / 0.2990 / 0.4363 | [evidence/metrics.md §3.4](../../evidence/metrics.md), [damage-public.md](../../evidence/damage-public.md) |
 | Damage vs estimate (new) | 5 | Real model, 8 claims: 31 of 32 line outcomes agree with agent labels; parts precision 0.8333, recall 1.0 (18 named, 15 labelled) | [evidence/damage-vs-estimate/real/summary.json](../../evidence/damage-vs-estimate/real/summary.json), E30 |
 | Shared account or phone signal (new) | 5 | v2 set: 30 of 30 injected shared-account claims (precision 0.71), 118 of 120 staged-ring phones (precision 1.00); demo unchanged (ADR-145) | [evidence/shared-accounts.md](../../evidence/shared-accounts.md), E29 |

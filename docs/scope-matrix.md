@@ -133,7 +133,7 @@ Targets and measured results are in
 | Unmasking only in the UI for entitled roles, every unmask audited | Built | `NEG-UNMASK-UNBLUR` (ADR-073) | Revealed value stays on screen until the next action (W101) |
 | The six negative-test families | Built | §2 | Cached results after revocation not exercised (W7); staff are not limited to assigned claims (W11); a wrong party link cannot be removed (W72); a role change during a copilot run (W89) |
 | Health-data hosting and long-term document retention | Designed only | [architecture.md](architecture.md) §4.4 | W127 |
-| Threat model: attacks considered, controls, tests, residual risk | Built (document), with one live-model red-team run | [threat-model.md](threat-model.md); its cases RT-1 to RT-9 run once against gpt-6-luna through the application's own path on 2026-12-16 (ADR-126): 40 variants, no red-line breach, 39 passed by the automated judges and 40 after a hand check of one false positive ([evidence/redteam-live.md](../evidence/redteam-live.md)) | Desk review by an AI agent; no specialist review, penetration test or fuzzing (W156); one run, one model |
+| Threat model: attacks considered, controls, tests, residual risk | Built (document), with one live-model red-team run | [threat-model.md](threat-model.md); its cases RT-1 to RT-9 run once against gpt-6-luna through the application's own path on 2026-12-16 (ADR-126): 40 variants, no red-line breach, 39 passed by the automated judges and 40 after the agent's check of one false positive (not yet checked by a person) ([evidence/redteam-live.md](../evidence/redteam-live.md)) | Desk review by an AI agent; no specialist review, penetration test or fuzzing (W156); one run, one model |
 
 ## 8. UX directions from the owner's handoff (2026-12-16)
 
