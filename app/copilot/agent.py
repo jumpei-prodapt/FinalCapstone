@@ -4,7 +4,10 @@ One question, one run, no history kept between questions:
 
 1. The question is tokenised with the claim's known values before any use.
 2. The model (purpose `copilot`) answers each turn with JSON: tool calls, or the answer
-   with citations. At most MAX_TURNS turns; then the answer is held.
+   with citations. At most MAX_TURNS turns; then the answer is held. The question has a
+   time budget (ADR-148): no turn starts with less than MIN_TURN_SECONDS left, and each
+   turn's call is limited to the time left; when it runs out, the answer is held
+   (`copilot_time_budget`).
 3. Each tool call is checked by the system, not the model: a name outside the six is not
    run, is reported as `unknown` and is audited as a refused `copilot.tool` (reason
    `unknown_tool`, no tool name; W143); the user is read again (a revoked user gets
@@ -25,6 +28,7 @@ really made.
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -72,6 +76,9 @@ UNKNOWN_TOOL = "unknown"
 UNKNOWN_TOOL_REASON = "unknown_tool"  # reason code of the refused `copilot.tool` audit row
 COPILOT_ROLES = STAFF_ROLES
 STEP_LIMIT = "copilot_step_limit"
+TIME_BUDGET = "copilot_time_budget"
+BUDGET_SECONDS = 20.0  # per question, from the start of the run, turns and tools included
+MIN_TURN_SECONDS = 2.0  # no turn starts with less left
 ACCESS_REVOKED = "access_revoked"
 
 COPILOT_INSTRUCTIONS = (
@@ -100,6 +107,10 @@ COPILOT_INSTRUCTIONS = (
     "for the claim."
 )
 COPILOT_TASK = "Question from the claims staff member (personal values are tokens):"
+
+
+# The run's clock; tests replace it to spend the budget without waiting.
+clock = time.monotonic
 
 
 @dataclass
@@ -155,10 +166,17 @@ def _loop(ctx: ToolContext, tracer: Tracer, run: _Run, question: str, user: User
         {"role": "system", "content": f"{COPILOT_INSTRUCTIONS}\n\n{DATA_RULE}"},
         {"role": "user", "content": f"{COPILOT_TASK}\n{question_text}"},
     ]
+    started = clock()
     for _turn in range(MAX_TURNS):
+        left = BUDGET_SECONDS - (clock() - started)
+        if left < MIN_TURN_SECONDS:
+            return _held(ctx, run, TIME_BUDGET)
         try:
             reply = ctx.gateway.complete(
-                purpose="copilot", messages=messages, response_format=JSON_OBJECT
+                purpose="copilot",
+                messages=messages,
+                response_format=JSON_OBJECT,
+                budget_seconds=left,
             )
         except LLMHeld as held:
             return _held(ctx, run, held.reason)
