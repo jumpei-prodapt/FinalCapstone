@@ -117,5 +117,7 @@ The table below is generated (`make adr-index`).
 | [ADR-135](ADR-135-near-real-synthetic-data.md) | Make the synthetic data near-real with a local generator and measure OCR and recall on it offline | high | human | accepted |
 | [ADR-136](ADR-136-near-real-model-run.md) | Measure the model stages on 160 near-real claims through the app's real path, with every sample value as a tripwire and a hard call cap | high | human | accepted |
 | [ADR-137](ADR-137-plate-release-rule-second-detector.md) | A photo is released only when a trained plate detector vouches for a plate (LPD-YuNet and YOLOv9-t beside the shape detector); every candidate of the three is blurred | high | human | accepted |
+| [ADR-138](ADR-138-misread-and-near-value-recognition.md) | Tokenise values that OCR misread or people wrote near the declared form, at intake, and mask rather than hold | high | human | accepted |
+| [ADR-139](ADR-139-ocr-page-confidence.md) | A scanned page records Tesseract's mean word confidence from the same run (lowest of its images); ADR-041's 0.8 then sends facts from badly read pages to a person, but only 11 of 69 shadowed L2 scans | high | human | accepted |
 | [ADR-140](ADR-140-claimant-identity-against-policy-admin.md) | The claimant is checked against the policyholder's registered contact read from the insurer's policy admin system (policy + registration + OTP at first notice, a mismatch holds payment for manual review), and the out-of-band payee check calls that contact; a gate before the pilot | high | human | accepted |
 <!-- adr-index:end -->

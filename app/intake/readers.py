@@ -40,6 +40,9 @@ OCR_DOCUMENT_BUDGET_SECONDS = 180  # for all images of one document
 # OCR text added to it.
 _SEARCHABLE_LAYER_LETTERS = 200
 _OCR_LANGUAGE = "eng"
+_TSV_FIELDS = 12  # level, page, block, paragraph, line, word, left, top, width, height,
+# confidence, text
+_TSV_WORD_LEVEL = "5"
 
 _JPEG = b"\xff\xd8\xff"
 _PNG = b"\x89PNG\r\n\x1a\n"
@@ -333,7 +336,11 @@ def _pdf_page(page: PageObject, budget: _Budget) -> PageText:
         return PageText(layer, OcrStatus.DONE) if layer else PageText(None, OcrStatus.FAILED)
     scanned = _ocr_images(images, image_count, budget)
     if scanned.ocr_status is OcrStatus.DONE:
-        return PageText("\n".join(t for t in (layer, scanned.text) if t), OcrStatus.DONE)
+        return PageText(
+            "\n".join(t for t in (layer, scanned.text) if t),
+            OcrStatus.DONE,
+            scanned.ocr_confidence,
+        )
     # Pending (read again on resend) or failed. An image that decoded but holds no text
     # (a logo) is DONE above; FAILED means an image could not be read (undecodable,
     # too large, OCR timed out), so the page is not read: a short layer is not kept as if
@@ -347,6 +354,7 @@ def _ocr_images(images: Sequence[object], count: int, budget: _Budget) -> PageTe
     if tesseract_path() is None:
         return PageText(None, OcrStatus.PENDING)  # not decoded: nothing to read them with
     texts = []
+    confidences: list[float] = []
     for index in range(count):
         try:
             picture = images[index].image  # type: ignore[attr-defined]
@@ -358,7 +366,10 @@ def _ocr_images(images: Sequence[object], count: int, budget: _Budget) -> PageTe
         if result.ocr_status is not OcrStatus.DONE:
             return result  # every image must read, or the page did not
         texts.append(result.text or "")
-    return PageText("\n".join(texts), OcrStatus.DONE)
+        if result.ocr_confidence is not None:
+            confidences.append(result.ocr_confidence)
+    # The page is as sure as its least sure image (ADR-139).
+    return PageText("\n".join(texts), OcrStatus.DONE, min(confidences) if confidences else None)
 
 
 def _too_large(picture: Image.Image) -> bool:
@@ -381,10 +392,45 @@ def tesseract_path() -> str | None:
     return shutil.which("tesseract")
 
 
-def ocr_image(picture: Image.Image, timeout: float = OCR_TIMEOUT_SECONDS) -> str:
-    """Text of one image by the local Tesseract (English). Raises OcrUnavailable when the
-    binary is missing, RuntimeError when it fails. The image goes in by stdin and the text
-    comes back by stdout: nothing is written to disk."""
+class OcrText(str):
+    """The text Tesseract read, with its confidence: the mean of its words' confidences
+    from 0 to 1, or None when it read no word (ADR-139). A str, so callers that only want
+    the text are unchanged."""
+
+    confidence: float | None = None
+
+
+def _ocr_output(output: str) -> OcrText:
+    """Split Tesseract's stdout with the tsv and txt renderers: the TSV rows (a header,
+    then rows of twelve tab-separated fields, level first) and the plain text, which is
+    the same text the txt renderer alone gives. Only the word rows' confidences are kept,
+    never their words."""
+    lines = output.split("\n")
+    confidences: list[float] = []
+    i = 0
+    if lines and lines[0].startswith("level\tpage_num\t"):
+        i = 1
+        while i < len(lines):
+            fields = lines[i].split("\t")
+            if len(fields) != _TSV_FIELDS or not fields[0].isdigit():
+                break
+            if fields[0] == _TSV_WORD_LEVEL and fields[11].strip():
+                try:
+                    confidence = float(fields[10])
+                except ValueError:
+                    confidence = -1.0
+                if 0.0 <= confidence <= 100.0:
+                    confidences.append(confidence)
+            i += 1
+    text = OcrText("\n".join(lines[i:]))
+    text.confidence = round(sum(confidences) / len(confidences) / 100, 3) if confidences else None
+    return text
+
+
+def ocr_image(picture: Image.Image, timeout: float = OCR_TIMEOUT_SECONDS) -> OcrText:
+    """Text of one image by the local Tesseract (English), with its mean word confidence.
+    Raises OcrUnavailable when the binary is missing, RuntimeError when it fails. The image
+    goes in by stdin and the text comes back by stdout: nothing is written to disk."""
     binary = tesseract_path()
     if binary is None:
         raise OcrUnavailable
@@ -395,7 +441,7 @@ def ocr_image(picture: Image.Image, timeout: float = OCR_TIMEOUT_SECONDS) -> str
     ImageOps.exif_transpose(picture).convert("L").save(buffer, "PNG")
     try:
         done = subprocess.run(  # noqa: S603  # nosec B603 - fixed argv, local binary, no shell
-            [binary, "-", "-", "-l", _OCR_LANGUAGE],
+            [binary, "-", "-", "-l", _OCR_LANGUAGE, "tsv", "txt"],
             input=buffer.getvalue(),
             capture_output=True,
             timeout=timeout,
@@ -405,7 +451,7 @@ def ocr_image(picture: Image.Image, timeout: float = OCR_TIMEOUT_SECONDS) -> str
         raise RuntimeError("ocr_failed") from exc
     if done.returncode != 0:
         raise RuntimeError("ocr_failed")  # stderr is not read: it can quote the image text
-    return done.stdout.decode("utf-8", errors="replace")
+    return _ocr_output(done.stdout.decode("utf-8", errors="replace"))
 
 
 def ocr_page(picture: Image.Image, budget: _Budget | None = None) -> PageText:
@@ -420,4 +466,4 @@ def ocr_page(picture: Image.Image, budget: _Budget | None = None) -> PageText:
         return PageText(None, OcrStatus.FAILED)
     if not text.strip():
         return PageText(None, OcrStatus.FAILED)
-    return PageText(text, OcrStatus.DONE)
+    return PageText(str(text), OcrStatus.DONE, getattr(text, "confidence", None))

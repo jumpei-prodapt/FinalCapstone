@@ -32,8 +32,8 @@ from sqlalchemy.orm import Session
 
 from app.errors import DomainError
 from app.observability import log_event
-from app.privacy.recognisers import find_spans, name_part_left
-from app.privacy.text import find_known
+from app.privacy.recognisers import Span, find_spans, name_part_left
+from app.privacy.text import find_known, find_near_known
 from app.privacy.tokens import Tokenizer, class_of_token
 
 MAX_TEXT_CHARS = 500_000
@@ -154,12 +154,23 @@ class _Plan:
     new_values: dict[str, tuple[str, str]]  # token -> (data class, clear value)
 
 
-def _plan(tokenizer: Tokenizer, text: str, known: dict[str, str], max_length: int | None) -> _Plan:
-    text = _check_input(text)
-    # "tok_x_" -> "tok-x-": same length, so positions stay valid.
-    text = _TOKEN_LOOKALIKE.sub(lambda m: f"tok-{m.group(1)}-", text)
+@dataclass(frozen=True)
+class _Found:
+    start: int
+    end: int
+    data_class: str
+    token: str | None  # the declared value's token, or None for a value found in the text
+
+
+def _find(text: str, known: dict[str, str]) -> list[_Found]:
+    """Every range of text to replace (text already checked and neutralised), sorted."""
     declared = find_known(text, known)
-    declared_ranges = [(k.start, k.end) for k in declared]
+    # Near spellings of declared values (ADR-138) are their own values, but are taken
+    # before the recognisers as the declared ones are.
+    near = find_near_known(text, known, [(k.start, k.end) for k in declared])
+    declared_ranges = sorted(
+        [(k.start, k.end) for k in declared] + [(n.start, n.end) for n in near]
+    )
     # The recognisers see the declared values as blanks, so a value written right after
     # one ("<name>50100...") still starts at a boundary.
     recognised = find_spans(_blank(text, declared_ranges), declared_ranges)
@@ -175,16 +186,35 @@ def _plan(tokenizer: Tokenizer, text: str, known: dict[str, str], max_length: in
             if span.data_class == "personal.name" and name_part_left(text[span.start : span.end])
         ]
         recognised = sorted(recognised + extra)
+    recognised = sorted(recognised + near)
+    found = [_Found(k.start, k.end, class_of_token(k.token), k.token) for k in declared]
+    found += [_Found(s.start, s.end, s.data_class, None) for s in recognised]
+    return sorted(found, key=lambda f: (f.start, f.end))
 
-    replacements: list[tuple[int, int, str, str]] = [
-        (k.start, k.end, k.token, class_of_token(k.token)) for k in declared
-    ]
+
+def ranges_for_measurement_only(
+    tokenizer: Tokenizer, text: str, known: dict[str, str] | None = None
+) -> list[Span]:
+    """The ranges tokenisation would replace in text, with their data class, for measuring
+    recall without writing the vault. Raises RecognitionFailed like the real call."""
+    tokenise_for_measurement_only(tokenizer, text, known)
+    checked = _TOKEN_LOOKALIKE.sub(lambda m: f"tok-{m.group(1)}-", _check_input(text))
+    return [Span(f.start, f.end, f.data_class) for f in _find(checked, known or {})]
+
+
+def _plan(tokenizer: Tokenizer, text: str, known: dict[str, str], max_length: int | None) -> _Plan:
+    text = _check_input(text)
+    # "tok_x_" -> "tok-x-": same length, so positions stay valid.
+    text = _TOKEN_LOOKALIKE.sub(lambda m: f"tok-{m.group(1)}-", text)
+    replacements: list[tuple[int, int, str, str]] = []
     new_values: dict[str, tuple[str, str]] = {}
-    for span in recognised:
-        value = text[span.start : span.end]
-        token = tokenizer.token_for(span.data_class, value)
-        new_values.setdefault(token, (span.data_class, value))
-        replacements.append((span.start, span.end, token, span.data_class))
+    for item in _find(text, known):
+        token = item.token
+        if token is None:
+            value = text[item.start : item.end]
+            token = tokenizer.token_for(item.data_class, value)
+            new_values.setdefault(token, (item.data_class, value))
+        replacements.append((item.start, item.end, token, item.data_class))
     replacements.sort()
 
     pieces: list[str] = []

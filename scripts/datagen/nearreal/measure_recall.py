@@ -16,7 +16,10 @@ self-check), in two settings:
   text, as intake tokenises a claim's documents (app.claims.known_values).
 
 and in three spellings: as written by a person (values.written), and with one or two
-OCR-like misreads (values.ocr_noised), as a poor scan gives it. Each value counts once as:
+OCR-like misreads (values.ocr_noised), as a poor scan gives it; and, from a separate
+random stream so the three above are unchanged, a fourth: one character dropped
+(`drop_1`), a misread outside the look-alike table the recognisers fold (ADR-138). Each
+value counts once as:
 
     refused        the pipeline refused the whole text (fail closed: nothing stored or sent);
     leaked         half or more of its letters and digits are left in clear: what would
@@ -49,9 +52,12 @@ from typing import Any
 
 from cryptography.fernet import Fernet
 
-from app.privacy.free_text import RecognitionFailed, tokenise_for_measurement_only
+from app.privacy.free_text import (
+    RecognitionFailed,
+    ranges_for_measurement_only,
+    tokenise_for_measurement_only,
+)
 from app.privacy.recognisers import find_spans
-from app.privacy.text import find_known
 from app.privacy.tokens import Tokenizer
 from scripts.datagen.nearreal import documents, estimates, values, wording
 
@@ -188,13 +194,10 @@ def shape(text: str) -> str:
 
 def classify(text: str, start: int, value: str, known: dict[str, str]) -> str:
     try:
-        tokenise_for_measurement_only(TOKENIZER, text, known)
+        ranges = ranges_for_measurement_only(TOKENIZER, text, known)
     except RecognitionFailed:
         return "refused"
-    known_spans = find_known(text, known)
-    spans = find_spans(text, [(k.start, k.end) for k in known_spans])
-    covered = {i for k in known_spans for i in range(k.start, k.end)}
-    covered |= {i for s in spans for i in range(s.start, s.end)}
+    covered = {i for r in ranges for i in range(r.start, r.end)}
     alnum = [start + i for i, c in enumerate(value) if c.isalnum()]
     left = sum(1 for i in alnum if i not in covered)
     if left == 0:
@@ -202,8 +205,20 @@ def classify(text: str, start: int, value: str, known: dict[str, str]) -> str:
     return "leaked" if left * 2 >= len(alnum) else "partly_masked"
 
 
+def dropped(text: str, rng: random.Random) -> str:
+    """The value with one letter or digit left out, as a poor scan or a hurried typist
+    does. Not in the look-alike table the recognisers fold (ADR-138), so it shows how the
+    fix does on a misread it was not written for."""
+    places = [i for i, c in enumerate(text) if c.isalnum()]
+    i = rng.choice(places)
+    return text[:i] + text[i + 1 :]
+
+
 def measure(per_class: int, seed: int) -> dict[str, Any]:
     rng = random.Random(seed)  # noqa: S311 - repeatable synthetic data
+    # A separate stream for the dropped-character spelling, so the draws above are the
+    # same as before it was added (the before and after numbers stay comparable).
+    drop_rng = random.Random(seed + 1)  # noqa: S311
     tally: dict[str, Counter[str]] = defaultdict(Counter)
     variants: dict[str, Counter[str]] = defaultdict(Counter)
     shapes: dict[str, Counter[str]] = defaultdict(Counter)
@@ -233,6 +248,17 @@ def measure(per_class: int, seed: int) -> dict[str, Any]:
                         variants[f"{data_class}|{setting}|{variant}"][outcome] += 1
                     if outcome == "leaked":
                         shapes[f"{data_class}|{setting}|{spelling}"][shape(shown)] += 1
+            shown = dropped(written, drop_rng)
+            text = drop_rng.choice(contexts).replace("{v}", shown)
+            start = text.index(shown)
+            for setting in ["undeclared"] + (["declared"] if data_class in DECLARABLE else []):
+                known = (
+                    {canonical: TOKENIZER.token_for(data_class, canonical)}
+                    if setting == "declared"
+                    else {}
+                )
+                outcome = classify(text, start, shown, known)
+                tally[f"{data_class}|{setting}|drop_1"][outcome] += 1
     return {
         "per_class": per_class,
         "outcomes": {k: dict(v) for k, v in sorted(tally.items())},

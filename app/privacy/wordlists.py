@@ -31,7 +31,7 @@ def _words(text: str) -> frozenset[str]:
 # Registration state and union territory codes (plates and driving licences).
 STATE_CODES = _words(
     "AN AP AR AS BR CG CH DD DL DN GA GJ HP HR JH JK KA KL LA LD MH ML MN MP MZ NL OD OR "
-    "PB PY RJ SK TN TR TS UK UP WB"
+    "PB PY RJ SK TG TN TR TS UK UP WB"  # TG: Telangana since 2024, beside TS (ADR-138)
 )
 
 COMMON_CAPITALISED = (
