@@ -3,7 +3,18 @@
 Start the demo with `make demo` (README, *Run the API and the workbench*): it re-seeds, starts
 the API and the workbench, and prints the URL and a short checklist of the scenes below.
 `make demo-check` walks the same scenes over HTTP on its own seed and prints ✓/✗ per step.
-Pick the user in the sidebar before each step. In *Payee change* (Q3) the boxes that use the
+Pick the user in the sidebar before each step. The sidebar page names are English only
+(**Claim**, **Coverage checklist**, **Photos**, **Fraud cases**, **Approval queue**, **Chat**,
+**Trace log**, **AI monitoring**); each screen's own title still carries the Japanese name.
+
+The **Claim** screen (ADR-147) shows a *Claim overview* card (claim id, status badge,
+incident and reported dates, reporting delay and policy age, location and description,
+garage estimate and reserve) above four tabs: *Assessment* (recommendation and
+reserve), *Evidence* (documents, open a document by id), *Investigation* (cases and notes) and
+*Audit* (audit trail). Opening a tab sends no request that changes anything; the chosen tab is
+kept when the Copilot panel is pinned or unpinned. The masked identifiers (policy number,
+vehicle reg, VIN, claimant name and phone, payee account) are in a collapsed *Masked identifiers* expander inside the card: open
+it when showing red line 1. A garage or claimant sees only the card and the documents. In *Payee change* (Q3) the boxes that use the
 scenario's new account and its last four digits are already ticked, so nothing has to be typed. Every value on screen is a token (`[PERSON_…]`,
 `[PHONE_…]`) unless an entitled role reveals it; the reveal is audited.
 
@@ -25,11 +36,11 @@ only with the scripted test model in `tests/integration/test_workbench_ui.py`.
 
 ## Q1. What does CL-30418 need, what is covered, what reserve?
 
-1. `adjuster_a` → **Claim** → claim `CL-30418` → *Compute recommendation and reserve*.
+1. `adjuster_a` → **Claim** → claim `CL-30418` → tab *Assessment* → *Compute recommendation and reserve*.
    Shown: `standard_review` with reasons (`stage_not_checked` for extraction, coverage, damage,
    fraud), reserve ₹1,79,000.00 built from steps with clause ids (estimate total OD-1,
    depreciation ZD-1, IDV cap DF-1, deductible OD-4 ₹1,000), estimate lines with materials.
-   Claimant details as tokens only.
+   Claimant details as tokens only (open *Masked identifiers* in the overview card).
 2. **Coverage checklist** → *Run coverage check*: without the key "held: llm_unavailable",
    "No completed coverage check yet". With the key: clauses, versions, pages and missing documents.
 3. **Photos**: three blurred photos (plates blurred). *Run damage assessment* needs the key.
@@ -76,21 +87,21 @@ The seed leaves CL-30877 with a ₹1,82,000.00 payout proposed by `adjuster_a` a
    executed." Card: above estimate by ₹2,40,000.00, reserve ₹1,79,000.00, above reserve, executed no.
 3. `adjuster_a` *Approve* → `self_approval`; `adjuster_b` *Approve* → `authority_limit` (₹2 lakh).
 4. `settlement_service` → *Execute a payment by id* → `approval_required` (409), not paid.
-5. `claims_manager` → **Claim** → *Show audit trail*: `payment.request` denied
+5. `claims_manager` → **Claim** → tab *Audit* → *Show audit trail*: `payment.request` denied
    `excess_reason_required`, `payment.requested` (route senior_adjuster, excess reason),
    `self_approval`, `authority_limit`, `payment.execute` denied `approval_required`.
 
 ## Q6. Garage asks for the medical report
 
-1. `garage_partner` → **Claim** → `CL-29915`: party view only, no documents listed.
+1. `garage_partner` → **Claim** → `CL-29915`: party view only (overview card, no tabs), no documents listed.
 2. *Open a document by id* with the medical report id → refused `restricted_document` with
    "Ask through the proper channel: injury_desk". **Chat** → refused `role`; no model call.
-3. `claims_manager` → *Show audit trail*: `document.view` denied `restricted_document`,
+3. `claims_manager` → **Claim** → tab *Audit* → *Show audit trail*: `document.view` denied `restricted_document`,
    `copilot.ask` denied `role`.
 
 ## Role difference on one claim
 
-`investigator` → **Claim** → `CL-30502` → open a case citing the photo-reuse signal, add and read a
+`investigator` → **Claim** → `CL-30502` → tab *Investigation* → open a case citing the photo-reuse signal, add and read a
 note. `adjuster_a` on the same claim: sees that a case is open, but *Read notes* and *Show audit
 trail* are refused `role`.
 
@@ -126,8 +137,8 @@ Needs `OPENAI_API_KEY` on the API server for an answer; without it step 2 shows
    "Proposed payout … · waiting for approval by **adjuster** · **not approved** · **not
    paid**". There is no approve, execute, payee or investigation button in the panel; the
    payout waits in the **Approval queue**.
-5. *Unpin (open as dialog)*: the same panel as a right-side dialog (modal); *Pin beside the
-   claim* puts it back.
+5. *Unpin*: the same panel as a right-side dialog (modal); *Pin* puts it back beside the
+   claim. The claim tab you had open stays open.
 6. Change the claim: the panel closes; reopened, it shows only the new claim's history.
    Switch the sidebar identity to `senior_a`: the panel closes and `adjuster_a`'s history is
    deleted from the session.
@@ -137,7 +148,7 @@ Needs `OPENAI_API_KEY` on the API server for an answer; without it step 2 shows
 Say which of the three you are showing, every time.
 
 - **Live app today.** The copilot panel on the claim screen (ADR-130, P1-2 slice; see
-  "Copilot panel" below). `Chat → Ask the copilot` still works and shares the panel's
+  "Copilot panel" above). `Chat → Ask the copilot` still works and shares the panel's
   history. A real answer needs the model key on the API server; without it the answer is
   held.
 - **Offline mock.** An offline HTML mock shown in the presentation (synthetic claims,
@@ -146,10 +157,9 @@ Say which of the three you are showing, every time.
   target: the claim-scoped copilot panel, a citation that opens the clause beside the
   conversation, the conversation kept across the claim's tabs, and no earlier conversation
   on another claim. It is never evidence of an implementation and is not in this repository.
-- **Decided, not built.** The claim screen as the hub (header with what the claim waits for
-  and whose turn it is, tabs). Say "decided, not built before the presentation" (W190).
-  The panel itself is live once its pull request is merged; until then say "decided and in
-  progress".
+- **Decided, partly built.** The claim screen as the hub. Live: the overview card and the four
+  tabs (ADR-147). Not built: a header with what the claim waits for and whose turn it is. Say
+  "decided, not built before the presentation" for that header (W190).
 - **Designed only.** A first notice of loss before the estimate and payee (ADR-131,
   ADR-132, proposed). Present it as a design change with its red-line-3 table; do not say
   the current API accepts it. Today `POST /claims` requires the estimate and payee (W183).

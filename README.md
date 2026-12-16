@@ -268,6 +268,10 @@ if one stops, the other is stopped too and the exit code is shown.
 - `make demo-warm` downloads the local embedding model once (about 64 MB, needs the network)
   into `data/models/fastembed/`, which `make demo` uses and a re-seed keeps (W202).
 
+The workbench adapts the English Copilot V3 mock to Streamlit, using Apple's
+[Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
+as a reference. See [Workbench UI design and scope](docs/workbench-v3-ui.md).
+
 The launcher is for a local demo on one machine and needs to bind local ports (W212). The
 manual steps below do the same by hand, as a fallback.
 

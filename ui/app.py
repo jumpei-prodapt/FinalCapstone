@@ -21,17 +21,23 @@ from workbench.identity import sidebar_identity  # noqa: E402
 
 # An unexpected error in a screen shows a fixed message, never a stack trace or its text.
 st.set_option("client.showErrorDetails", "none")
-st.set_page_config(page_title="Motor Claims Workbench (prototype)", layout="wide")
+st.set_page_config(page_title="Motor Claims Copilot (prototype)", layout="wide")
+st.logo(
+    str(HERE / "assets" / "workbench.svg"),
+    size=40,
+    icon_image=str(HERE / "assets" / "workbench-mark.svg"),
+    icon_size=32,
+)
 
 SCREENS = [
-    st.Page(str(HERE / "screens" / "claim.py"), title="Claim 請求", default=True),
-    st.Page(str(HERE / "screens" / "coverage.py"), title="Coverage checklist 補償チェックリスト"),
-    st.Page(str(HERE / "screens" / "photos.py"), title="Photos 写真"),
-    st.Page(str(HERE / "screens" / "fraud.py"), title="Fraud cases 不正案件"),
-    st.Page(str(HERE / "screens" / "approvals.py"), title="Approval queue 承認キュー"),
-    st.Page(str(HERE / "screens" / "chat.py"), title="Chat チャット"),
-    st.Page(str(HERE / "screens" / "trace.py"), title="Trace log 追跡ログ"),
-    st.Page(str(HERE / "screens" / "monitoring.py"), title="AI monitoring AI監視"),
+    st.Page(str(HERE / "screens" / "claim.py"), title="Claim", default=True),
+    st.Page(str(HERE / "screens" / "coverage.py"), title="Coverage checklist"),
+    st.Page(str(HERE / "screens" / "photos.py"), title="Photos"),
+    st.Page(str(HERE / "screens" / "fraud.py"), title="Fraud cases"),
+    st.Page(str(HERE / "screens" / "approvals.py"), title="Approval queue"),
+    st.Page(str(HERE / "screens" / "chat.py"), title="Chat"),
+    st.Page(str(HERE / "screens" / "trace.py"), title="Trace log"),
+    st.Page(str(HERE / "screens" / "monitoring.py"), title="AI monitoring"),
 ]
 
 page = st.navigation(SCREENS)

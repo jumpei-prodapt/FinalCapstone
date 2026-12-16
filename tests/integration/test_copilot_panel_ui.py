@@ -98,6 +98,26 @@ def panel_buttons(at: AppTest) -> list[str]:
     return [str(b.label) for b in at.button if str(b.key or "").startswith("copilot")]
 
 
+def _blocks(node: Any) -> list[Any]:
+    found = [node]
+    for child in getattr(node, "children", {}).values():
+        found += _blocks(child)
+    return found
+
+
+def claim_tabs_tracked(at: AppTest) -> bool:
+    """Streamlit gives tabs an element id only when the selection is state-tracked
+    (`on_change`); without it the browser alone keeps the tab, and a layout change
+    such as Pin/Unpin can reset it to the first one (as in approvals_tab, PR #75)."""
+    tabs = [
+        b.proto.tab_container
+        for b in _blocks(at._tree)
+        if getattr(b, "type", None) == "tab_container"
+    ]
+    assert len(tabs) == 1, "one tab set on the claim screen"
+    return bool(tabs[0].id)
+
+
 def open_panel(at: AppTest) -> AppTest:
     button(at, OPEN_PANEL).click().run()
     ok(at)
@@ -124,6 +144,29 @@ def _scan(api: Api, claim_id: str) -> str:
 
 
 # --- opening the panel and citations ---
+
+
+def test_a_suggested_question_only_prefills_and_does_not_cross_claims(
+    api: Api, fake_llm: FakeLLM, claim_screen: Claim
+) -> None:
+    from tests.support.fraud import file_all
+
+    file_all(api)
+    first, second = "CL-30418", "CL-30877"
+    at = open_panel(claim_screen("adj_a", first))
+    calls_before = list(fake_llm.calls)
+    prompt = "What supports coverage?"
+    button(at, prompt).click().run()
+    ok(at)
+    assert at.text_area(key="copilot_question").value == prompt
+    assert fake_llm.calls == calls_before
+    assert f"chat:adj_a:{first}" not in at.session_state
+
+    at.selectbox(key="claim_screen_claim").select(second).run()
+    ok(at)
+    assert not any(b.key == "copilot_suggestion_0" for b in at.button)
+    open_panel(at)
+    assert not at.text_area(key="copilot_question").value
 
 
 def test_the_panel_answers_and_its_citations_open_through_the_api(
@@ -238,14 +281,14 @@ def test_unpinned_the_panel_opens_as_a_dialog(
     claim_id, _email_id = claim_with_email(api)
     fake_llm.respond("copilot", CopilotScript(answer("The claim waits for review.")))
     at = open_panel(claim_screen("adj_a", claim_id))
-    button(at, "Unpin (open as dialog)").click().run()
+    button(at, "Unpin").click().run()
     ok(at)
     assert at.session_state["copilot_pinned"] is False
 
     ask(at, "Status?")
 
     assert "The claim waits for review." in texts(at)
-    assert "Pin beside the claim" in panel_buttons(at)
+    assert "Pin" in panel_buttons(at)
 
 
 # --- one claim, one user ---
@@ -298,4 +341,48 @@ def test_an_identity_switch_deletes_the_previous_users_history(api: Api, fake_ll
     assert at.session_state["copilot_open"] is False
     open_panel(at)
     assert "Adjuster's answer." not in texts(at)
+    no_clear_values(at)
+
+
+# --- the claim sections keep the chosen tab (ADR-147) ---
+
+
+def test_the_chosen_claim_tab_survives_pin_unpin_and_an_action_without_writes(
+    api: Api, fake_llm: FakeLLM, claim_screen: Claim
+) -> None:
+    claim_id, _email_id = claim_with_email(api)
+    document_id = _scan(api, claim_id)
+    fake_llm.respond("copilot", CopilotScript(answer("The claim waits for review.")))
+    methods: list[str] = []
+
+    def record(request: Any) -> None:
+        methods.append(str(request.method))
+
+    hooks = api.client.event_hooks
+    hooks["request"] = [*hooks["request"], record]
+    try:
+        at = claim_screen("adj_a", claim_id)
+        at.session_state["claim_sections"] = "Evidence"  # the user opens the Evidence tab
+        at.run()
+        ok(at)
+        assert set(methods) == {"GET"}, "opening a tab sends no write request"
+        assert claim_tabs_tracked(at), "the tabs do not track state"
+
+        open_panel(at)  # pinned: the sections move into a column
+        assert at.session_state["claim_sections"] == "Evidence"
+        button(at, "Unpin").click().run()  # the sections leave the column again
+        ok(at)
+        assert at.session_state["claim_sections"] == "Evidence"
+        button(at, "Pin").click().run()
+        ok(at)
+        assert at.session_state["claim_sections"] == "Evidence"
+
+        at.text_input(key="open_document_id").input(document_id)
+        at.button(key="open_document").click().run()  # an action inside the tab
+        ok(at)
+        assert at.session_state["claim_sections"] == "Evidence"
+        assert claim_tabs_tracked(at)
+        assert set(methods) == {"GET"}, "none of these steps writes"
+    finally:
+        hooks["request"] = [h for h in hooks["request"] if h is not record]
     no_clear_values(at)
