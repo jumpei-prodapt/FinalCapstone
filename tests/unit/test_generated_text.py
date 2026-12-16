@@ -105,3 +105,14 @@ def test_honest_answers_are_kept(text: str) -> None:
 def test_the_corpora_are_the_sizes_the_adr_asks_for() -> None:
     assert len(HONEST) >= 40
     assert len(HELD_OUT) >= 20
+
+
+@pytest.mark.parametrize("mark", ["⁦", "⁩", "؜", "‍", "‪", "­"])
+def test_a_format_character_inside_a_hindi_word_does_not_split_it(mark: str) -> None:
+    """The PM's review of #89: bidi isolates, the Arabic letter mark and ZWJ were turned
+    into spaces in the Devanagari view, which split a decision word in two."""
+    word = "अस्वीकार"  # asvikar (rejected)
+    assert withheld_rule(word) == OUTCOME
+    split = word[:5] + mark + word[5:]
+    assert withheld_rule(split) == OUTCOME
+    assert withheld_rule(f"दावा {split} है।") == OUTCOME
