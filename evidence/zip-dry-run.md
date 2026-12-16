@@ -38,18 +38,30 @@ git archive --format=zip --prefix=FinalCapstone/ -o FinalCapstone.zip origin/mai
 | 7 | `make gate-security` | **fail**: gitleaks not installed on this machine | - |
 | 8 | Key commands in `.env.example` | **fail**: `python: command not found`; pass with `uv run python` | - |
 | 9 | `make db-up` (own project name and port, image already local) | pass | 7 s |
-| 10 | `make check-pg` | PGRESULT | PGTIME |
-| 11 | `make gate-functional` | FNRESULT | FNTIME |
+| 10 | `make check-pg` | pass, 1,636 tests | 14 min 50 s |
+| 11 | `make gate-functional` | pass, 1,636 tests | 13 min 11 s |
 | 12 | `uv run python -m scripts.demo.seed` | pass | 16 s |
 | 13 | `uv run python -m scripts.demo.serve` | **fail** here: port 8000 already in use; pass with `--port 8010` | seconds |
 | 14 | Workbench, README command | **fail**: stops at Streamlit's first-run email prompt, which the README did not mention; pass with `--server.headless true` | seconds |
 | 15 | Model pre-download command (added to the README) | pass, 64 MB | 15 s |
 
 First setup to a working screen (steps 3, 12-14) is under 2 minutes on this network; with
-all the checks (steps 4-6) about 8 minutes, without PostgreSQL.
+all the checks (steps 4-6) about 8 minutes. PostgreSQL (steps 9-11) adds about 28 minutes.
 
 An earlier attempt of step 2 inside the agent's network sandbox took almost 6 minutes and a
 cold install failed once on a download there; those are not counted as a panel member's.
+
+## Repeated on the newer main (78c288a)
+
+Main moved during the run, so the zip was built again and unzipped into another new folder.
+
+- 651 files, the same number as tracked; 3.6 MB zipped, 8.6 MB unpacked. The same exclusion
+  and link searches gave the same result.
+- `uv sync --frozen` (warm cache): pass, 1 s. `make check`: pass, 1,703 tests, 7 min 23 s
+  (the PostgreSQL gate was running at the same time). Seed: pass.
+- Not repeated: the screen walk, the gates and PostgreSQL. The README, Makefile, lock file,
+  demo script and `scripts/demo` did not change; the workbench gained the *AI monitoring*
+  screen, which the demo script does not cover and this run did not open.
 
 ## Demo path without a model key
 

@@ -57,8 +57,9 @@ Re-running `scripts.demo.seed` deletes the demo database in `data/demo/`.
 | `make gate-ai` | the no-rejection tests, then the eval gate replaying the recorded model replies (no key needed) |
 | `make sim` | the three failure simulations (about 8 minutes, `evidence/failure-sims.md`) |
 
-In a folder unzipped from `git archive` on 2026-12-16, `make check` passed (1,636 tests, one
-expected Pillow warning) in about 4.5 minutes on an Apple silicon laptop
+In a folder unzipped from `git archive` on 2026-12-16 (main at 78c288a), `make check` passed
+(1,703 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop that
+was also running another test job. The PostgreSQL targets took 13 to 15 minutes each
 ([evidence/zip-dry-run.md](evidence/zip-dry-run.md)).
 
 `make help` lists the rest. Results of each are summarised in
