@@ -1,6 +1,8 @@
 # Demo script: PLAN.md §8 questions Q1–Q6 from the workbench
 
-Start the demo as in the README (*Run the API and the workbench*): seed, serve, workbench.
+Start the demo with `make demo` (README, *Run the API and the workbench*): it re-seeds, starts
+the API and the workbench, and prints the URL and a short checklist of the scenes below.
+`make demo-check` walks the same scenes over HTTP on its own seed and prints ✓/✗ per step.
 Pick the user in the sidebar before each step. In *Payee change* (Q3) the boxes that use the
 scenario's new account and its last four digits are already ticked, so nothing has to be typed. Every value on screen is a token (`[PERSON_…]`,
 `[PHONE_…]`) unless an entitled role reveals it; the reveal is audited.
@@ -51,8 +53,10 @@ The seed leaves CL-30877 with a ₹1,82,000.00 payout proposed by `adjuster_a` a
 2. `adjuster_b` → *Record verification* (phone on file) → verified, `pending_approval`.
    "Phone on file" is the phone given with the claim at intake, not a contact from the policy;
    do not present it as a check of the policyholder (W211).
-3. (`adjuster_b` → *Approve payee change* is refused `verifier_cannot_approve`; checked in the
-   AppTest suite, not in the browser walk.) `senior_a` → *Approve payee change* → approved.
+3. (`adjuster_b` → *Approve payee change* is refused `role`: an adjuster may not approve a
+   payee change at all, so the verifier cannot approve here; `make demo-check` checks it.
+   `verifier_cannot_approve` is for a verifier who holds the approving role.) `senior_a` →
+   *Approve payee change* → approved.
 4. Tab *Payouts*: the earlier approval is `valid: false`, voided reason `payee_changed`; payout
    status `proposed`, not executed. Change history shows versions 1 and 2.
 
