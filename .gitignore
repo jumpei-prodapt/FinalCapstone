@@ -17,6 +17,8 @@
 # The committed sample of generator v2 (canary values only)
 !/evidence/datagen-v2/sample/**/*.jsonl
 !/evidence/datagen-v2/sample/*.jsonl
+# The LLM judge's calibration labellers: raw replies (synthetic items, placeholder tokens only)
+!/evidence/llm-judge/labellers/*.jsonl
 
 # Python
 __pycache__/
