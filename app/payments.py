@@ -99,6 +99,38 @@ def _deny(
     return Forbidden(reason)
 
 
+def _refuse_state(db: Database, user: User, claim_id: str, payment_id: str) -> Conflict:
+    """A state refusal is audited like the others (ADR-143): the denial in its own
+    transaction, after the refused one rolled back."""
+    reason = "payment_not_awaiting_approval"
+    audit.record_denial(
+        db,
+        actor=user.username,
+        action="payment.approve",
+        reason=reason,
+        claim_id=claim_id,
+        target_id=payment_id,
+    )
+    log_event(
+        "payment.refused",
+        claim_id=claim_id,
+        payment_id=payment_id,
+        actor=user.username,
+        reason=reason,
+    )
+    return Conflict(reason)
+
+
+def _replayed(event: str, claim_id: str, payment_id: str, user: User) -> None:
+    """A replay changes nothing and returns the first result: logged, ids only, never
+    audited (ADR-143: the audit log is every state change and every refusal)."""
+    log_event(event, claim_id=claim_id, payment_id=payment_id, actor=user.username)
+
+
+class _NotAwaitingApproval(Exception):
+    """The compare-and-set in _approve lost: the payment left `proposed` since it was read."""
+
+
 def _get_payment(session: Session, payment_id: str) -> PaymentRequest:
     payment = session.scalars(
         select(PaymentRequest).where(PaymentRequest.payment_id == payment_id)
@@ -354,6 +386,7 @@ def propose(
             claim = lock_claim(session, claim_id)
             existing = request.lookup(session)
             if existing is not None:
+                _replayed("payment.request_replayed", claim_id, existing, user)
                 return existing, False
             reserve_paise = claim.reserve_paise
             if reserve_paise is not None and amount_paise > reserve_paise and code is None:
@@ -423,6 +456,7 @@ def propose(
             existing = request.lookup(session)
         if existing is None:
             raise
+        _replayed("payment.request_replayed", claim_id, existing, user)
         return existing, False
     log_event(
         "payment.requested",
@@ -450,14 +484,20 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
         amount = payment.amount
         requested_by = payment.requested_by
         status = payment.status
-    if status != PaymentStatus.PROPOSED:
-        raise Conflict("payment_not_awaiting_approval")
+    # Who may approve before whether it can be (ADR-143, as the payee steps do): a stale
+    # press by the requester or an approver under the limit is refused for that reason.
+    # Requester and amount never change after a proposal; the status read here is only a
+    # first look, and the locked compare-and-set in _approve decides.
     if user.username == requested_by:
         raise _deny(db, user, "payment.approve", "self_approval", claim_id, payment_id)
     if not can_approve(Role(user.role), amount):
         raise _deny(db, user, "payment.approve", "authority_limit", claim_id, payment_id)
+    if status != PaymentStatus.PROPOSED:
+        raise _refuse_state(db, user, claim_id, payment_id)
     try:
         _approve(db, tokenizer, claim_id, payment_id, user)
+    except _NotAwaitingApproval:
+        raise _refuse_state(db, user, claim_id, payment_id) from None
     except _ExcessReasonRequired:
         # Terms that no longer hold together (above the stored reserve with no code, say
         # after the code was cleared and the approval voided) are never approved again.
@@ -485,7 +525,7 @@ def _approve(
         if _excess_code_missing(payment):
             raise _ExcessReasonRequired
         if not _transition(session, payment, [PaymentStatus.PROPOSED], PaymentStatus.APPROVED):
-            raise Conflict("payment_not_awaiting_approval")
+            raise _NotAwaitingApproval
         # Bound to the payee in force (ADR-070): an open change is not, until approved.
         payee = payee_in_force(session, claim_id)
         session.add(
@@ -524,6 +564,7 @@ def execute(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
             ).first()
         if paid is None:
             raise
+        _replayed("payment.execute_replayed", claim_id, payment_id, user)
         return ExecutionResult(payment_id, PaymentStatus.PAID, None)
 
 
@@ -534,6 +575,7 @@ def _execute(
         lock_claim(session, claim_id)
         payment = _get_payment(session, payment_id)
         if payment.status == PaymentStatus.PAID:
+            _replayed("payment.execute_replayed", claim_id, payment_id, user)
             return ExecutionResult(payment_id, PaymentStatus.PAID, None)
         reason = "approval_required"
         if payment.status in _EXECUTABLE:
