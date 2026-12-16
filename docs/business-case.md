@@ -293,9 +293,9 @@ disaster-day LLM cost = 40,000 × L
 | t_in,s, t_cache,s, t_out,s | Tokens per claim for each stage: extraction, coverage, damage, summary, copilot | Table below [measured: the provider's usage field, ADR-108] |
 | ε_retry | Share of calls retried | **0.00%** [measured: no call needed a retry in 1,000 claims; six replies were held, which is not a retry] |
 | p_in, p_cache, p_out | Prices | Table 4.1, gpt-6-luna |
-| **L** | Cost per claim | **₹0.1978** with k_res = 1.0 [calculated from measured tokens; damage output [measured on 152 public photos, 2026-12-15; the load test's fixture photos gave 319 output tokens and ₹0.0231; public close-ups may differ from claim photos]]; ₹0.2176 with k_res = 1.1 |
-| C_llm | Annual LLM cost | **₹2,88,861 (₹2.89 lakh, ₹0.029 crore)** at k_res = 1.0; ₹3,17,747 at 1.1 [calculated: 1,460,000 × L] |
-| Disaster-day LLM cost | | **₹7,914** at k_res = 1.0; ₹8,705 at 1.1 [calculated: 40,000 × L] |
+| **L** | Cost per claim | **₹0.2130** with k_res = 1.0 [calculated from measured tokens; damage output [measured on 152 public photos with prompt damage-v3, 2026-12-16: 898 output tokens, ₹0.0514; damage-v2 on the same photos gave 604 and ₹0.0363, the load test's fixture photos 319 and ₹0.0231; public close-ups may differ from claim photos]]; ₹0.2343 with k_res = 1.1 |
+| C_llm | Annual LLM cost | **₹3,10,960 (₹3.11 lakh, ₹0.031 crore)** at k_res = 1.0; ₹3,42,056 at 1.1 [calculated: 1,460,000 × L] |
+| Disaster-day LLM cost | | **₹8,519** at k_res = 1.0; ₹9,371 at 1.1 [calculated: 40,000 × L] |
 
 Tokens per run of a stage, from the real run ([load-test.md](../evidence/load-test.md),
 "Tokens, calls and cost") [measured]. Input includes the cached tokens. One claim = extraction
@@ -306,14 +306,14 @@ the 5% are [assumption]:
 |---|---|---|---|---|---|
 | Extraction | 2.00 | 1,212 | 0 | 781 | 0.0474 |
 | Coverage | 1.00 | 2,129 | 0 | 250 | 0.0313 |
-| Damage | 1.00 | 890 | 0 | 604 | 0.0363 |
+| Damage | 1.00 | 1,055 | 0 | 898 | 0.0514 |
 | Copilot question | 2.72 | 3,526 | 1,028 | 348 | 0.0402 |
 | Injury summary | 1.00 | 2,757 | 0 | 476 | 0.0476 |
-| **One claim** | **9.49** | **about 11,421** | **about 2,056** | **about 2,355** | **0.1978** |
+| **One claim** | **9.49** | **about 11,586** | **about 2,056** | **about 2,649** | **0.2130** |
 
-About 13,776 tokens and 9.49 model calls a claim (13,491 in the load test; the damage row now uses the public-photo measurement [measured on 152 public photos, 2026-12-15; the load test's fixture photos gave 319 output tokens and ₹0.0231; public close-ups may differ from claim photos]). The cost uses the Table 4.1 prices for
+About 14,235 tokens and 9.49 model calls a claim (13,491 in the load test; the damage row now uses the public-photo measurement [measured on 152 public photos with prompt damage-v3, 2026-12-16: 898 output tokens, ₹0.0514; damage-v2 on the same photos gave 604 and ₹0.0363, the load test's fixture photos 319 and ₹0.0231; public close-ups may differ from claim photos]). The cost uses the Table 4.1 prices for
 gpt-6-luna and covers the model only: the local embedder, OCR and the database are in C_ops.
-The run's own bill, estimated from the same tokens, was ₹152.81. The copilot is 41% of
+The run's own bill, estimated from the same tokens, was ₹152.81. The copilot is 38% of
 the cost because of the assumed two questions a claim; a different usage changes it in
 proportion.
 
@@ -338,7 +338,7 @@ required RPM = peak claims per minute × model calls per claim
   (Build), 100,000 (Launch) or 1,800,000 (Grow)** [calculated: TPM ÷ 100].
 - Measured: **13,491 tokens and 9.49 calls a claim** in the load test (section 4.2; that
   figure was measured on the fixture photos; with the damage tokens measured on public
-  photos a claim uses about 13,776 tokens and costs ₹0.1978,
+  photos (prompt damage-v3) a claim uses about 14,235 tokens and costs ₹0.2130,
   [evidence/damage-public.md](../evidence/damage-public.md)), so at 100 claims a
   minute and ε_retry = 0: **949 requests and 1,349,107 tokens a minute** [calculated].
   Against the published tiers above that is 19% of the Build RPM limit and 67% of its TPM
@@ -437,7 +437,7 @@ We add only **non-overlapping** benefits: each event counts towards one benefit 
 
 | Cost | Content |
 |---|---|
-| C_llm | Section 4.2: **₹0.1978 a claim, ₹2.89 lakh a year** [measured tokens] |
+| C_llm | Section 4.2: **₹0.2130 a claim, ₹3.11 lakh a year** [measured tokens] |
 | C_ops | Cloud (OCR, database, storage), monitoring, maintenance staff, security testing, evaluation runs |
 | C_review | Human review: V × r × m_r × c_min, where r is the share a person reviews (low-confidence facts, investigations, approvals) and m_r the minutes each takes |
 
@@ -461,7 +461,7 @@ saving. **We do not claim headcount reduction.**
 | A8 | Newly stopped share u | **0 / 1% / 3%** | [assumption] | No source. **Base case 0** |
 | A9 | Operations C_ops | ₹1 / 3 / 10 crore a year | [assumption] | Replace with a cloud estimate and a staffing plan |
 | A10 | Human review r, m_r | r = 30%, m_r = 5 min | [assumption] | Gives C_review ≈ ₹1.46 crore a year [calculated: 1,460,000 × 0.3 × 5 × ₹6.65]. Replace r with the measured share sent to a person |
-| A11 | LLM tokens per claim | **about 13,776 (9.49 calls)** | [measured] | Real run (13,491), with damage output from 152 public photos (2026-12-15); the 2 copilot questions and 5% summary a claim are [assumption] |
+| A11 | LLM tokens per claim | **about 14,235 (9.49 calls)** | [measured] | Real run (13,491), with damage tokens from 152 public photos, prompt damage-v3 (2026-12-16); the 2 copilot questions and 5% summary a claim are [assumption] |
 | A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Update the day before the presentation |
 | A13 | Build cost C_build | **not set** | [unconfirmed] | Needed only for payback, which is shown only when N > 0 |
 
@@ -489,11 +489,11 @@ saving. **We do not claim headcount reduction.**
 | ₹10 crore | 10.3 min | 34.3 min |
 
 - ROI is most sensitive to **ρ and K**. LLM tokens are **not the main cost**
-  [measured: C_llm is ₹0.029 crore a year, about 2% of the ₹1.46 crore of human review
+  [measured: C_llm is ₹0.031 crore a year, about 2% of the ₹1.46 crore of human review
   under A10]. Even a tenfold usage would stay below ₹0.3 crore.
 - **A negative example:** m = 10, ρ = 0.3, C_ops = ₹2 crore, C_review = ₹1.46 crore, and
   even C_llm = 0 gives B_time ≈ ₹2.91 crore and **N ≈ −₹0.55 crore** [calculated]; with the
-  measured C_llm = ₹0.029 crore it is **N ≈ −₹0.58 crore**.
+  measured C_llm = ₹0.031 crore it is **N ≈ −₹0.58 crore**.
   **No payback is shown in that case.**
 
 **③ Fraud benefit (an add-on, not the base case)**: B_leak = P × f × u, P = ₹4,380 crore
@@ -515,7 +515,7 @@ qualitative benefit, so it does not overlap with B_leak.
 - **Can:** the formula; that capacity and cash are separate; the break-even minutes for a
   given cost; the measured quality numbers in [evidence/metrics.md](../evidence/metrics.md).
 - **Cannot yet:** a net benefit or a payback period. m, ρ, u, C_ops and C_build are
-  assumptions or unset; C_llm is measured (₹0.029 crore) and does not decide the result.
+  assumptions or unset; C_llm is measured (₹0.031 crore) and does not decide the result.
 
 ## 7. KPIs for a pilot (how the assumptions get replaced)
 

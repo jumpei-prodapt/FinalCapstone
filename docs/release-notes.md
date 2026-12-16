@@ -46,7 +46,7 @@ Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roa
 - **Identity:** hashed bearer tokens; the workbench's sidebar picks a seeded demo user
   (W5, W100).
 - **Notifications and letters:** not built.
-- **Damage severity:** a simple baseline (the LLM on redacted photos). Damage types are measured on public photos (micro recall 0.30, below a naive baseline on F1); part and severity are unscored. A close-up photo without a visible number plate is held, so a person assesses it (W150).
+- **Damage severity:** a simple baseline (the LLM on redacted photos). Damage types are measured on public photos: prompt damage-v3 scores micro precision 0.79, recall 0.54, F1 0.64, above a naive baseline's 0.57 (ADR-128, one run, W177); part and severity are unscored. A close-up photo without a visible number plate is held, so a person assesses it (W150).
 
 ## 2. How to verify each feature
 
