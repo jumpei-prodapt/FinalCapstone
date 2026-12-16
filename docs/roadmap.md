@@ -76,7 +76,7 @@ Status: **met** (evidence shows it), **partly** (some of it shown), **not met**.
 
 ### 2.2 Also required: the risk register's pilot blockers
 
-[risk-register.md](risk-register.md) names R1, R12, R18 and R22 as pilot blockers. A
+[risk-register.md](risk-register.md) names R1, R12, R18, R22 and R26 as pilot blockers. A
 shadow pilot handles real personal data, so these also gate entry.
 
 | Criterion | Threshold (source) | Current status | What closes it | Planned date |
@@ -86,6 +86,7 @@ shadow pilot handles real personal data, so these also gate entry.
 | Identity (R12) | SSO (OIDC) with short-lived tokens; staff limited to assigned claims; the demo picker absent (Arch §4) | **Not met** (W5, W11, W100) | OIDC sign-in and assignment-based access | Not scheduled |
 | DPDP duties (R18) | Retention period per record type set by the client's compliance team; erasure built; a legal reading on sending tokenised health text to an external model (BC §2.5) | **Not met** (W127) | Compliance decision and the erasure job | Not scheduled |
 | Backup and restore (R22) | One restore from backup done and its time measured (W128) | **Not met** | Managed PostgreSQL with point-in-time restore; a restore test | Not scheduled |
+| Claimant identity (W211) | Policyholder contact read from the insurer's policy admin system through its API (sandbox or test tenant); at first notice an OTP to the registered contact, a mismatch or no answer held for manual review; the out-of-band payee check calls that contact. Exit test: the impostor path (a first claim with a phone and account not on the policy) is held and pays nothing, in an integration test against the sandbox; the matching claimant passes (ADR-140) | **Not met**: no policyholder record; intake takes the claimant's phone and account as filed | ADR-140 (accepted 2026-12-16) built against the insurer's sandbox | Not scheduled |
 | Dedicated model key | A key per service and environment with its own limits and budget (W141) | **Not met** (shared key) | New project and key in a secret store | Not scheduled |
 
 ## 3. Phase 2: pilot (shadow mode, 6–8 weeks)
@@ -157,7 +158,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-The table covers W1–W162, every W id on main once PR #59 merges. **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162 and W211. W163–W184 came in on main after it was written and are not mapped yet. **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 
@@ -320,3 +321,4 @@ W153–W156 and W159–W162 came in with PRs #53, #54 and #59.
 | W160 | P2 | Delay-based numbers re-measured on exact dates from real data; the error is stated until then |
 | W161 | P2 | Fraud rules evaluated on labelled real claims; late-reporting and shared-payee rules if the data supports them |
 | W162 | Gate | Model stages run on a stated v2 sample with the real model (as for Q1/Q4, section 2.1) |
+| W211 | Gate | Claimant checked against the insurer's policy admin system: OTP to the registered contact at first notice, out-of-band check to that contact (section 2.2; ADR-140) |

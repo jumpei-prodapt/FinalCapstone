@@ -116,4 +116,5 @@ The table below is generated (`make adr-index`).
 | [ADR-133](ADR-133-llm-judge-for-copilot-answers.md) | Copilot answer quality is scored by an in-house G-Eval-style judge that calls the model through the gateway (purpose `judge`), with no evaluation library added; the offline evaluation judges with gpt-6.1-terra, any always-on judging stays on gpt-6-luna | high | human | accepted |
 | [ADR-135](ADR-135-near-real-synthetic-data.md) | Make the synthetic data near-real with a local generator and measure OCR and recall on it offline | high | human | accepted |
 | [ADR-136](ADR-136-near-real-model-run.md) | Measure the model stages on 160 near-real claims through the app's real path, with every sample value as a tripwire and a hard call cap | high | human | accepted |
+| [ADR-140](ADR-140-claimant-identity-against-policy-admin.md) | The claimant is checked against the policyholder's registered contact read from the insurer's policy admin system (policy + registration + OTP at first notice, a mismatch holds payment for manual review), and the out-of-band payee check calls that contact; a gate before the pilot | high | human | accepted |
 <!-- adr-index:end -->

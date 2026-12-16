@@ -82,6 +82,7 @@ Related: trust boundaries B1–B5 and the zones in [architecture.md](architectur
 | INT-7 | T | A resent form creates a second claim, or a key is reused with another body | `app/idempotency.py::require_key`; one claim per incident (`uq_claim_incident`) | `tests/acceptance/test_intake_and_audit.py::test_same_submission_twice_creates_one_claim`, `tests/acceptance/test_intake_and_audit.py::test_reusing_a_key_with_a_different_body_is_refused` | E1, E7c | W35 | Low | — |
 | INT-8 | T | The same bytes resent with another kind or without the medical declaration, to get the text read by more people | `app/intake/documents.py::store` refuses another kind or declaration for the same content | `tests/access_negative/test_garage_medical.py::test_the_same_bytes_cannot_change_their_declaration`, `tests/integration/test_intake_review_fixes.py::test_the_same_bytes_under_another_kind_are_refused` | E6 | W78 | A medical report first uploaded without the declaration is an ordinary document (W78) | — |
 | INT-9 | I | A medical report uploaded as an ordinary document is read by adjusters and sent to the model | none: the injury restriction depends on the uploader declaring `document_kind=medical_report` | none | — | W73, W78 | Health data reaches general staff and the model (tokenised) | — |
+| INT-10 | S | An impostor files a first claim in a policyholder's name with their own phone and bank account, and is paid | none at intake: the policy schedule holds no holder or contact to compare with (`app/models.py::PolicySchedule`), and the out-of-band call of `app/payees.py::verify` goes to the phone filed with the claim. What remains is people: the approval chain (`app/payments.py::approve`: authority ladder, no self-approval) and the hold of an open investigation (`app/payments.py::open_investigation`) | none | — | W211 | High: a payout to the impostor needs only an adjuster's proposal and an approval within authority, and no rule raises a signal. Decided in ADR-140 (accepted), not built | — |
 
 ### 3.3 Privacy tokeniser and vault (B2)
 
@@ -177,7 +178,7 @@ Related: trust boundaries B1–B5 and the zones in [architecture.md](architectur
 
 | ID | STRIDE | Threat | Control | Test | E | W | Residual risk | RT |
 |---|---|---|---|---|---|---|---|---|
-| PYE-1 | S | A fraudster asks to redirect the payout to their account (social engineering) | `app/payees.py::request_change`, `app/payees.py::verify` out of band by someone else, `app/payees.py::approve` by a third person | `tests/acceptance/test_payee_change.py::test_the_requester_cannot_verify_their_own_change`, `tests/acceptance/test_payee_change.py::test_the_approver_is_neither_the_requester_nor_the_verifier` | E6 | W4, W10 | The out-of-band call is simulated (the claimant reads back the last four digits) | — |
+| PYE-1 | S | A fraudster asks to redirect the payout to their account (social engineering) | `app/payees.py::request_change`, `app/payees.py::verify` out of band by someone else, `app/payees.py::approve` by a third person | `tests/acceptance/test_payee_change.py::test_the_requester_cannot_verify_their_own_change`, `tests/acceptance/test_payee_change.py::test_the_approver_is_neither_the_requester_nor_the_verifier` | E6 | W4, W10 | The out-of-band call is simulated (the claimant reads back the last four digits), and it goes to the phone given at intake, not a contact from the policy: it protects a genuine claim after intake, not a first claim filed by an impostor (INT-10, W211) | — |
 | PYE-2 | T | A payee change after approval pays the new account without a new approval | The change voids open approvals (`app/payments.py::void_approvals`) | `tests/acceptance/test_payment_flow.py::test_t06_payee_change_after_approval_voids_the_approval`, `tests/integration/test_payee_state.py::test_an_approved_change_pays_only_after_a_new_approval` | E1 | — | Low | — |
 | PYE-3 | T | A change lands while a payout executes | Claim lock and re-read in `app/payments.py::execute` | `tests/acceptance/test_payee_change.py::test_a_request_landing_while_executing_stops_the_payout` | E1 | W2 | As PAY-5 | — |
 | PYE-4 | T | Two racing requests, verifications or approvals | One open change per claim in the database | `tests/acceptance/test_payee_change.py::test_two_requests_racing_open_one_change`, `tests/integration/test_payee_state.py::test_the_database_holds_one_open_change_per_claim` | E1 | W71 | Races run in one connection (W71) | — |
@@ -285,7 +286,8 @@ page; the per-entry pages were not read).
 | Change amount or payee after approval | MAC binds terms and payee version; payee change voids approvals | PAY-4, PYE-2, PAY-9 | Approver's screen not bound (W10) |
 | Pay twice | Idempotent execution under the claim lock | PAY-5 | Two-connection race untested (W2); separate proposals (W80) |
 | The copilot or injected text approves or pays | No such tool; unknown tool refused and audited | COP-1, COP-2, INT-1 | Real model untested (RT-1) |
-| Redirect the payout to a fraudster's account | Out-of-band verification by another person, approval by a third | PYE-1, PYE-4 | Out-of-band step simulated (W4, W10) |
+| Redirect a genuine claim's payout to a fraudster's account by a payee change | Out-of-band verification by another person, approval by a third | PYE-1, PYE-4 | Out-of-band step simulated, and it calls the phone given at intake (W4, W10, W71) |
+| File the first claim as the policyholder, with one's own phone and account | Nothing specific: the people in the approval chain and an investigation if one is opened | INT-10 | No policyholder contact to check against; the out-of-band step never runs, because nothing changes (W211; ADR-140 accepted, not built) |
 | Forge an approval in the database | Keyed MAC; hash-chained audit | PAY-6, AUD-1 | Insider with the pepper (W9, W12) |
 | Revoked approver or wrong role executes | Re-check at execution; settlement service only | PAY-7, PAY-8 | — |
 
@@ -358,7 +360,7 @@ W165).
 
 ## 8. Threats with no automated test
 
-AUTH-6 (W14), AUTH-7 (W156), AUTH-8 (W154), INT-9 (W73, W78), TOK-5 (W9, W100), VEC-5
+AUTH-6 (W14), AUTH-7 (W156), AUTH-8 (W154), INT-9 (W73, W78), INT-10 (W211), TOK-5 (W9, W100), VEC-5
 (W153), DF-5 (W51), COP-11 (W156, W168; measured once with the real model, E21), AUD-2 (W12), UI-1 (W100), UI-4 (W101), UI-5 (W100),
 CI-3 (W17; a CI job, not a test), CI-4 (W138, W153; CI jobs), CI-5 (W153), CI-6 (W153), CI-10 (W156),
 CI-7 (W107), PRV-5 (W155). PRV-1 has a fail-closed test only, not a leak test (W141). The
