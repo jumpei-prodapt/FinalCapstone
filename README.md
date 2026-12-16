@@ -1,5 +1,92 @@
 # AI-Powered Motor Insurance Claims Copilot (prototype)
 
+## In one minute
+
+**What it does.** A prototype AI copilot for motor insurance claims in India (INR, IRDAI
+rules, DPDP Act 2023). It reads a claim's form, emails, call transcripts, PDFs, scans and
+photos, extracts the facts, checks coverage against the policy wording with page and clause
+citations, compares the photographed damage with the repair estimate, raises fraud signals
+and recommends a route and a reserve. An adjuster works the claim in a workbench with a
+copilot that can read and propose but never decide, and money moves only through approvals
+by role; everything runs on synthetic data, with one real model (gpt-6-luna) behind one
+gateway.
+
+**The pipeline.** intake (JSON, email or transcript, PDF or scan, photo) → tokenise →
+extract → coverage with citations → blur photos → damage → fraud signals →
+recommendation and reserve → propose → approve → execute, every step audited.
+
+**The three red lines** (tests enforce them; [AGENTS.md](AGENTS.md)):
+
+1. No clear sensitive data (personal, financial, health, plates, VIN) in prompts or replies,
+   embeddings, logs, traces, audit details or error messages: text is tokenised at intake
+   and reaches a model only through one gateway; photos only blurred and without Exif.
+2. The system never rejects a claim: the recommendation is `fast_track`, `standard_review`
+   or `refer_to_investigation`, and a claim has no rejection status.
+3. No payout without the right approval: authority limit by role, no self-approval, held
+   while an investigation is open, state re-read before execution, approval bound to the
+   amount and the payee version, executed once, every step audited.
+
+**Where to go.**
+
+| To | Go to |
+|---|---|
+| See it run | `make demo` ([Run the API and the workbench](#run-the-api-and-the-workbench-demo)); the click path is [docs/demo-script.md](docs/demo-script.md) |
+| Check each claim we make against its evidence | [evidence/README.md](evidence/README.md) |
+| See what is built and what is designed only | [docs/scope-matrix.md](docs/scope-matrix.md) |
+| Read the main decisions | [docs/adr/README.md](docs/adr/README.md), section "Start here" |
+| Know the weak spots first | [docs/weaknesses.md](docs/weaknesses.md), section "Top weaknesses for Q&A" |
+
+## Reading order
+
+For a first read of about an hour:
+
+1. This section, then [docs/architecture.md](docs/architecture.md) §1 (the design in one
+   paragraph) and §7 (data flow from intake to payout).
+2. [docs/scope-matrix.md](docs/scope-matrix.md): what is built, designed or not done.
+3. [evidence/README.md](evidence/README.md): each evidence item with its date and commit.
+4. [docs/adr/README.md](docs/adr/README.md) "Start here": ten decisions.
+5. [docs/threat-model.md](docs/threat-model.md) "Top 5 residual risks" and
+   [docs/weaknesses.md](docs/weaknesses.md) "Top weaknesses for Q&A".
+6. [docs/business-case.md](docs/business-case.md) and [docs/roadmap.md](docs/roadmap.md):
+   cost, capacity and the path to a pilot.
+
+## Document map
+
+| Document | What it is |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Trust boundaries, where clear data exists, the production design (designed only) and the prototype as built |
+| [docs/scope-matrix.md](docs/scope-matrix.md) | Every requirement: built, designed only or not done, with its tests |
+| [docs/adr/](docs/adr/README.md) | One file per decision: options, choice, trade-offs, who decided |
+| [evidence/README.md](evidence/README.md) | The evidence pack: test runs, CI runs, measurements, drills, with dates and commits |
+| [docs/threat-model.md](docs/threat-model.md) | Threats per component, the control and test for each, residual risk |
+| [docs/weaknesses.md](docs/weaknesses.md) | Every known weakness (W ids), with an index and status |
+| [docs/risk-register.md](docs/risk-register.md), [docs/exceptions-and-limitations.md](docs/exceptions-and-limitations.md), [docs/release-notes.md](docs/release-notes.md) | Residual risks, what the prototype does not do, what this release holds |
+| [docs/business-case.md](docs/business-case.md), [docs/roadmap.md](docs/roadmap.md) | Cost, capacity and benefit arithmetic; the path to a pilot with exit criteria |
+| [docs/business-rules.md](docs/business-rules.md) | The payout and payee rules, each with its source, code and tests |
+| [docs/demo-script.md](docs/demo-script.md), [docs/presentation/](docs/presentation/) | The demo click path, the talk outline |
+| [docs/ai-monitoring-alerts.md](docs/ai-monitoring-alerts.md), [docs/seeded-vulnerability-runbook.md](docs/seeded-vulnerability-runbook.md), [docs/seeded-vulnerability-record.md](docs/seeded-vulnerability-record.md), [docs/ci-self-hosted-runner.md](docs/ci-self-hosted-runner.md) (retired) | Runbooks |
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for the coding agents that built this |
+| [PLAN.md](PLAN.md), [PLAN_REVIEW.ja.md](PLAN_REVIEW.ja.md), [DEV_APPROACH.ja.md](DEV_APPROACH.ja.md), [docs/pm-thread-prompt.ja.md](docs/pm-thread-prompt.ja.md), [docs/presentation/qa-prep.ja.md](docs/presentation/qa-prep.ja.md) | **The author's working notes, in Japanese**: the plan, its review, how we built, the project-management prompt, Q&A preparation. They are not the record: where they differ from the English documents and the ADRs, those win |
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| W, E, R | A weakness in [docs/weaknesses.md](docs/weaknesses.md), an evidence item in [evidence/README.md](evidence/README.md), a risk in [docs/risk-register.md](docs/risk-register.md) |
+| ADR | An architecture decision record in [docs/adr/](docs/adr/README.md) |
+| Q1–Q6 | The assignment's six sample queries, walked in the demo |
+| T01–T06 | The six payout workflow tests: above the limit escalates, no self-approval, hold on an open investigation, an approved payout executes, a resend pays once, a payee change voids the approval |
+| M0–M4 | The build milestones of `PLAN.md`, one a day from 12/12 to 12/16 |
+| Gate | One of the three CI gates (functional, security, ai); each runs its tests and fails while a required id has no test |
+| Required id | A requirement id from the assignment (for example `APPROVAL-T02-NO-SELF-APPROVAL`) listed in `harness/required.yaml`; tests carry it as `@pytest.mark.req` |
+| Canary | A fake sensitive value from `eval/canaries.json` used as test data; a leak test fails if one appears in any sink |
+| Stand-in model | A scripted or deterministic fake behind the gateway, used by the tests and offline runs instead of the real model |
+| Held | A stage or a model call that stopped on doubt and stored nothing (for example `llm_unavailable`, `llm_prompt_blocked`); a person takes it from there |
+| Fail closed | On any doubt, hold or refuse rather than continue |
+| Zone A / zone B | Zone A is the only place clear data exists (intake, the encrypted vault and originals); zone B (database, model, embeddings, logs, traces, workbench) sees tokens only ([architecture](docs/architecture.md) §1) |
+
+## Submission documents
+
 Submission documents: [architecture](docs/architecture.md), [scope matrix](docs/scope-matrix.md),
 [release notes](docs/release-notes.md), [risk register](docs/risk-register.md),
 [exceptions and limitations](docs/exceptions-and-limitations.md),

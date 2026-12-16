@@ -148,7 +148,7 @@ Needs `OPENAI_API_KEY` on the API server for an answer; without it step 2 shows
 Say which of the three you are showing, every time.
 
 - **Live app today.** The copilot panel on the claim screen (ADR-130, P1-2 slice; see
-  "Copilot panel" below). `Chat → Ask the copilot` still works and shares the panel's
+  "Copilot panel" above). `Chat → Ask the copilot` still works and shares the panel's
   history. A real answer needs the model key on the API server; without it the answer is
   held.
 - **Offline mock.** An offline HTML mock shown in the presentation (synthetic claims,
@@ -160,8 +160,6 @@ Say which of the three you are showing, every time.
 - **Decided, partly built.** The claim screen as the hub. Live: the overview card and the four
   tabs (ADR-147). Not built: a header with what the claim waits for and whose turn it is. Say
   "decided, not built before the presentation" for that header (W190).
-  The panel itself is live once its pull request is merged; until then say "decided and in
-  progress".
 - **Designed only.** A first notice of loss before the estimate and payee (ADR-131,
   ADR-132, proposed). Present it as a design change with its red-line-3 table; do not say
   the current API accepts it. Today `POST /claims` requires the estimate and payee (W183).
