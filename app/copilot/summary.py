@@ -20,7 +20,7 @@ from sqlalchemy import select
 
 from app import audit
 from app.copilot.schemas import DocumentSummaryRunOut, SummaryPointOut
-from app.copilot.wording import says_rejected
+from app.copilot.wording import withheld_rule
 from app.db import Database
 from app.domain import ANALYSIS_ROLES, DocumentKind, OcrStatus, Role
 from app.errors import Forbidden, NotFound
@@ -158,7 +158,7 @@ def _run(
             or len(text) > MAX_POINT_CHARS
             or not pages
             or any(page not in read for page in pages)
-            or says_rejected(text)
+            or withheld_rule(text) is not None
         ):
             out.dropped_points += 1
             continue
