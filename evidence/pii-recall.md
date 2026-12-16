@@ -361,3 +361,43 @@ What tokenisation leaves:
   (W284); the stand-in model says nothing about extraction quality, so the cost of the
   extra masking on extraction is not measured (W283); the tripwire cannot see misread
   values.
+
+### 7.7 Speed of `split_values` and `misread_values` (2026-12-16)
+
+A `make check` elsewhere failed `test_long_adversarial_runs_take_linear_time[text8]`
+("AB 12 " × 20,000, bound 3.0 s, unchanged). Profiling showed `misread_values` and
+`split_values` calling a regex per shape for every join. They now try only the shapes whose
+length fits the joined string, read each gap once, keep the answer for a joined string seen
+before (bounded cache), and skip starts whose pieces cannot reach seven characters. The
+spans are the same: on 100,000 random texts of upper- and lower-case pieces, digits,
+look-alikes, state codes and cue words (three seeds), the spans of `split_values`,
+`misread_values` and `find_spans` hashed equal before and after; the eval gate's output is
+identical.
+
+Seconds for `find_spans`, median of 5 rounds, the three trees run in turn so they share the
+load (load average 11 to 13; other sessions were running, so read the columns against each
+other, not as absolute figures). main = 22894af; before = this branch at c09a7bb.
+
+| Input (the test's parameters) | main | before | after |
+|---|---|---|---|
+| `"a-" * 50_000` | 0.863 | 0.926 | 0.301 |
+| `"x." * 50_000` | 0.493 | 0.780 | 0.319 |
+| `"a" * 100_000 + "@"` | 0.120 | 0.235 | 0.095 |
+| `"Abc " * 25_000` | 0.572 | 0.846 | 0.313 |
+| `"From:" + " " * 20_000 + "x"` | 0.025 | 0.062 | 0.026 |
+| `"No. 1" + ", Abc" * 20_000` | 0.290 | 0.459 | 0.242 |
+| `"Flat 1 " + " " * 20_000` | 0.026 | 0.038 | 0.027 |
+| `"I live at " * 5_000 + "600020"` | 0.500 | 0.479 | 0.279 |
+| `"AB 12 " * 20_000` | 1.990 | 0.877 | 0.398 |
+
+At the 500,000-character intake limit (eight repeated units, two rounds, main and after in
+turn, load 9 to 13), one `find_spans` call took 0.7 to 5.6 s on main and 0.8 to 4.5 s
+after; for "AB 12 " 3.02 and 5.64 s on main, 1.40 and 3.27 s after. On one text of each
+unit after the change, the rules this branch adds took at most 0.45 s (`cued_near_values`,
+on "PAN AB12 " repeated) and the name rules at most 0.49 s. That is W285.
+
+Commands: `uv run python -m scripts.datagen.nearreal.time_recognisers --rounds 5` (the
+test's inputs) and `... --limit --rounds 2` (500,000 characters), run in a worktree of each
+version in turn. The figures above came from the same inputs and timer driven from outside
+the trees (the script was added after); the equality check of spans is not in the
+repository.
