@@ -1,0 +1,258 @@
+{
+ "product_code": "MOTOR-PKG",
+ "version": "2026.1",
+ "title": "Private Car Package Policy (synthetic wording, insurer layout)",
+ "effective_from": "2026-04-01",
+ "effective_to": null,
+ "pages": 2,
+ "clauses": [
+  {
+   "clause_code": "DF-1",
+   "kind": "definition",
+   "title": "Insured vehicle and Insured's Declared Value (IDV)",
+   "text": "1.1 The Insured Vehicle means the private car described in the Schedule, including its accessories fitted by the manufacturer. 1.2 The Insured's Declared Value (IDV) is fixed at the start of each Period of Insurance as the manufacturer's listed selling price less the depreciation in Table 1, and is the most the Company pays for a total loss or constructive total loss of the Insured Vehicle (see also Section OD-1 and General Condition CN-6). Table 1: Not exceeding 6 months: 5%. Exceeding 6 months but not 1 year: 15%. Exceeding 1 year but not 2 years: 20%. Exceeding 2 years but not 3 years: 30%. Exceeding 3 years but not 4 years: 40%. Exceeding 4 years but not 5 years: 50%.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "DF-2",
+   "kind": "definition",
+   "title": "Period of insurance",
+   "text": "2.1 Cover under every Section applies only to an accident, loss or damage that happens within the Period of Insurance stated in the Schedule, from 00:00 hours of the start date to midnight of the expiry date. 2.2 Nothing in this Policy covers an event before the start date or after the expiry date, whatever the date the loss is notified (see General Condition CN-1).",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "DF-4",
+   "kind": "definition",
+   "title": "Authorised driver",
+   "text": "Any person driving on the Insured's order or with the Insured's permission, provided that the person holds an effective driving licence to drive the Insured Vehicle at the time of the accident and is not disqualified from holding one; a learner's licence holder is an authorised driver only with a licensed instructor beside them as the Motor Vehicles Act 1988 and its rules require. See Exclusion EX-3.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "DF-5",
+   "kind": "definition",
+   "title": "Geographical area",
+   "text": "India. Cover outside India needs an endorsement and the additional premium shown in it.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "OD-1",
+   "kind": "cover",
+   "title": "Section I: Loss of or damage to the Insured Vehicle",
+   "text": "The Company will indemnify the Insured against loss of or damage to the Insured Vehicle and its accessories whilst thereon by any of the perils in Sections OD-2.1 to OD-2.5, subject to the depreciation in Section OD-3, the deductible in Section OD-4, the exclusions in Sections EX-1 to EX-8 and the General Conditions. The Company may repair, reinstate or replace the vehicle or any part of it, or pay in cash the amount of the loss, not exceeding the IDV (Definition DF-1).",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "OD-2.1",
+   "kind": "cover",
+   "title": "Accidental external means",
+   "text": "(a) Loss or damage by accidental external means, including collision or overturning, impact with another vehicle or object, a rear-end collision, or damage in transit by road, rail, inland waterway, lift, elevator or air. (b) Damage from a cause internal to the vehicle, such as mechanical or electrical breakdown, is not accidental external means (Exclusion EX-1).",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "OD-2.2",
+   "kind": "cover",
+   "title": "Fire, explosion, self-ignition and lightning",
+   "text": "Loss or damage by fire, explosion, self-ignition or lightning. Fire caused by an electrical short circuit is covered under this Section; the cost of the circuit that failed is not (Exclusion EX-1).",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "OD-2.3",
+   "kind": "cover",
+   "title": "Burglary, housebreaking and theft",
+   "text": "Loss of the Insured Vehicle or of its parts or accessories by burglary, housebreaking or theft, and damage done in the attempt. A First Information Report lodged with the police is required (General Condition CN-2(c)), and a claim for theft of the whole vehicle also needs the police's non-traceable report.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "OD-2.4",
+   "kind": "cover",
+   "title": "Riot, strike and malicious act",
+   "text": "Loss or damage by riot, strike, malicious act or terrorist activity, and by any other act of a person or group acting with intent to damage, whether or not during a civil commotion.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "OD-2.5",
+   "kind": "cover",
+   "title": "Flood and other natural perils",
+   "text": "Loss or damage by earthquake (fire and shock), flood, inundation, typhoon, hurricane, storm, tempest, cyclone, hailstorm, frost, landslide or rockslide. Damage to the engine from water that enters it in a flood is subject to Exclusion EX-2 unless add-on EP-1 is shown in the Schedule.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "OD-3",
+   "kind": "condition",
+   "title": "Depreciation on parts replaced",
+   "text": "In a partial loss the Company deducts depreciation from the cost of parts replaced at the rates in Table 2, unless add-on ZD-1 is shown in the Schedule. Painting is depreciated as metal at 50% of the paint material cost. Table 2: Rubber, nylon, plastic parts, tyres, tubes, batteries: 50%. Fibre glass components: 30%. Glass parts: Nil. Metal parts, vehicle not over 6 months: Nil. Metal parts, over 6 months to 1 year: 5%. Metal parts, over 1 year to 2 years: 10%. Metal parts, over 2 years to 3 years: 15%. Metal parts, over 3 years to 4 years: 25%. Metal parts, over 4 years to 5 years: 35%. Metal parts, over 5 years to 10 years: 40%. Metal parts, over 10 years: 50%.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "OD-4",
+   "kind": "condition",
+   "title": "Compulsory deductible",
+   "text": "The Insured bears the compulsory deductible in Table 3 for each claim under Section I, in addition to any voluntary deductible shown in the Schedule. Table 3: Not exceeding 1500 cc: INR 1,000. Exceeding 1500 cc: INR 2,000.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "TP-1",
+   "kind": "cover",
+   "title": "Section II: Liability to third parties",
+   "text": "The Company will indemnify the Insured against all sums the Insured becomes legally liable to pay for death of or bodily injury to any person, and for damage to property other than property of the Insured, caused by or arising out of the use of the Insured Vehicle, as the Motor Vehicles Act 1988 requires.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "PA-1",
+   "kind": "cover",
+   "title": "Section III: Personal accident cover for the owner-driver",
+   "text": "The Company pays the capital sum insured shown in the Schedule for death or permanent total disablement of the registered owner-driver from injury sustained while driving, mounting into or dismounting from the Insured Vehicle, provided the owner-driver holds an effective driving licence (Definition DF-4).",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "EX-1",
+   "kind": "exclusion",
+   "title": "Wear and tear, breakdown and consequential loss",
+   "text": "The Company is not liable for consequential loss, depreciation, wear and tear, mechanical or electrical breakdown, failures or breakages, or damage to tyres and tubes unless the vehicle is damaged at the same time.",
+   "page_start": 1,
+   "page_end": 1
+  },
+  {
+   "clause_code": "EX-2",
+   "kind": "exclusion",
+   "title": "Water ingression into the engine",
+   "text": "Save as provided under add-on EP-1 where shown in the Schedule, the Company is not liable under Section I for hydrostatic lock, or for any other damage to the engine or its parts caused by water entering the engine, whether the engine was cranked or driven in water or not; damage to the rest of the vehicle by the same flood remains covered under Section OD-2.5.",
+   "page_start": 1,
+   "page_end": 2
+  },
+  {
+   "clause_code": "EX-3",
+   "kind": "exclusion",
+   "title": "Driver not licensed or under the influence",
+   "text": "The Company is not liable for any accidental loss, damage or liability while the Insured Vehicle is driven by a person who is not an authorised driver (Definition DF-4), including a person whose licence has expired, been suspended or does not cover the class of vehicle, or by a person under the influence of alcohol or drugs.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "EX-4",
+   "kind": "exclusion",
+   "title": "Use outside the limitations as to use",
+   "text": "Loss while the vehicle is used for hire or reward, carriage of goods other than samples or personal luggage, organised racing, pace making, speed testing or reliability trials.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "EX-5",
+   "kind": "exclusion",
+   "title": "War and nuclear perils",
+   "text": "Loss directly or indirectly caused by war, invasion, act of foreign enemy, hostilities, civil war, rebellion, revolution, mutiny, or by nuclear weapons material or ionising radiation.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "EX-6",
+   "kind": "exclusion",
+   "title": "Outside the geographical area",
+   "text": "Loss occurring outside the Geographical Area (Definition DF-5).",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "EX-7",
+   "kind": "exclusion",
+   "title": "Contractual liability",
+   "text": "Any liability assumed by agreement that would not attach in the absence of that agreement.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "EX-8",
+   "kind": "exclusion",
+   "title": "Electrical and mechanical failures of accessories",
+   "text": "Failure of electrical or electronic accessories not caused by a peril of Section OD-2, subject to Section OD-2.2 for fire.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "CN-1",
+   "kind": "condition",
+   "title": "Notice of loss",
+   "text": "Notice shall be given in writing to the Company immediately upon the occurrence of any accident, loss or damage and in any event within 7 days. Notice given later is considered with the Insured's written reasons and reviewed by an officer of the Company; it does not by itself end the cover of Definition DF-2.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "CN-2",
+   "kind": "condition",
+   "title": "Documents",
+   "text": "(a) Claim form, copy of the registration certificate and of the driving licence of the driver at the time of the loss. (b) Repair estimate from the workshop and photographs of the damage before repair. (c) For theft, riot, malicious act and third party injury, a copy of the First Information Report. (d) The final repair invoice and payment receipt before settlement.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "CN-3",
+   "kind": "condition",
+   "title": "Duty to prevent further loss",
+   "text": "The Insured shall take all reasonable steps to safeguard the vehicle from further loss or damage. A vehicle that stalls in water shall not be restarted (see Exclusion EX-2).",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "CN-4",
+   "kind": "condition",
+   "title": "Survey and inspection",
+   "text": "No repair other than what is necessary to move the vehicle shall be done before the Company's surveyor has inspected it, unless the Company agrees in writing.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "CN-5",
+   "kind": "condition",
+   "title": "Arbitration",
+   "text": "A difference as to the quantum to be paid, liability being admitted, is referred to arbitration under the Arbitration and Conciliation Act 1996.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "CN-6",
+   "kind": "condition",
+   "title": "Total loss",
+   "text": "The vehicle is a constructive total loss when the aggregate cost of retrieval and repair, subject to the terms of this Policy, exceeds 75% of the IDV (Definition DF-1).",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "CN-7",
+   "kind": "condition",
+   "title": "No claim bonus",
+   "text": "The no claim bonus earned on Section I is lost in the Period of Insurance in which a claim is made, except a claim under add-on RSA-1 if shown in the Schedule.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "ZD-1",
+   "kind": "add_on",
+   "title": "Zero depreciation",
+   "text": "Where the Schedule shows this add-on, the depreciation of Section OD-3 and Table 2 does not apply to parts replaced, for not more than two claims in one Period of Insurance; the deductible of Section OD-4 still applies.",
+   "page_start": 2,
+   "page_end": 2
+  },
+  {
+   "clause_code": "EP-1",
+   "kind": "add_on",
+   "title": "Engine protection",
+   "text": "Where the Schedule shows this add-on, the Company indemnifies the Insured for damage to the engine and gearbox caused by water ingression, hydrostatic lock or leakage of lubricating oil, notwithstanding Exclusion EX-2; the deductible of Section OD-4 applies.",
+   "page_start": 2,
+   "page_end": 2
+  }
+ ]
+}

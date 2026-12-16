@@ -1,0 +1,8747 @@
+{
+ "CL-70001": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70002": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70003": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70004": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70005": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70006": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70007": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70008": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70009": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70010": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70011": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70012": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70013": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70014": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70015": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70016": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70017": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70018": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70019": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70020": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70021": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70022": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70023": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70024": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70025": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70026": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70027": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70028": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70029": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70030": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70031": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70032": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70033": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70034": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70035": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70036": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "invoice": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70037": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70038": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70039": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70040": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70041": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70042": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70043": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70044": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "invoice": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70045": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70046": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70047": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70048": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "invoice": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70049": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70050": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "failed",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70051": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70052": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70053": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70054": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70055": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70056": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70057": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70058": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70059": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70060": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70061": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70062": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70063": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70064": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70065": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70066": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70067": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70068": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70069": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70070": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70071": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70072": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70073": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70074": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70075": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70076": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70077": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70078": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70079": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70080": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70081": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70082": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70083": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70084": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70085": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70086": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70087": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70088": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70089": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70090": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70091": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70092": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70093": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "failed",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70094": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70095": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70096": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70097": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70098": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70099": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "invoice": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70100": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70101": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70102": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70103": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70104": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70105": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70106": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70107": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "invoice": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70108": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70109": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70110": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70111": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70112": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70113": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70114": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "failed",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70115": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70116": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70117": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70118": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70119": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "invoice": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70120": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70121": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70122": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70123": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70124": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70125": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70126": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70127": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70128": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70129": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70130": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70131": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70132": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "failed",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70133": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70134": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70135": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70136": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70137": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "malicious_damage_peril": {
+    "result": "unclear",
+    "clause": "OD-2.4",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70138": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70139": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70140": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70141": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "failed",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70142": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70143": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70144": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70145": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70146": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70147": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70148": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70149": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70150": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70151": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70152": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "flood_peril": {
+    "result": "unclear",
+    "clause": "OD-2.5",
+    "evidence": null
+   },
+   "engine_water_covered": {
+    "result": "unclear",
+    "clause": "EX-2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70153": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70154": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70155": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70156": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "fire_peril": {
+    "result": "unclear",
+    "clause": "OD-2.2",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70157": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ },
+ "CL-70158": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "failed",
+    "pages": 1,
+    "text_kept": false,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "accidental_external_damage": {
+    "result": "unclear",
+    "clause": "OD-2.1",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   },
+   "valid_driving_licence": {
+    "result": "unclear",
+    "clause": "EX-3",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70159": {
+  "extraction": [
+   "completed",
+   null
+  ],
+  "coverage": [
+   "completed",
+   null
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "police": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "schedule": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {
+   "theft_peril": {
+    "result": "unclear",
+    "clause": "OD-2.3",
+    "evidence": null
+   },
+   "within_policy_period": {
+    "result": "unclear",
+    "clause": "DF-2",
+    "evidence": null
+   }
+  }
+ },
+ "CL-70160": {
+  "extraction": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "coverage": [
+   "held",
+   "llm_prompt_blocked"
+  ],
+  "claim_status": "received",
+  "documents": {
+   "email": {
+    "upload": 201,
+    "ocr_status": "not_required",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "estimate": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   },
+   "licence": {
+    "upload": 201,
+    "ocr_status": "done",
+    "pages": 1,
+    "text_kept": true,
+    "warnings": [],
+    "link": "attached"
+   }
+  },
+  "facts_by_document": {},
+  "conditions": {}
+ }
+}
