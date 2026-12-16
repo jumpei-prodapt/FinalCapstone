@@ -132,7 +132,7 @@ the owner's plan (**assumption**: long enough for 4 weekly re-evaluations and a 
 | Coverage check | P95 ≤ 300 s per claim | PDF NFR latency |
 | Copilot answer, 50 concurrent adjusters during a 1,000-claim surge | P95 ≤ 8 s (measured today: 17.43 s, W139) | PDF NFR latency; PDF load test |
 | Surge with the job queue | 1,000 claims in 10 minutes with documents: 0 lost, 0 duplicated, backlog drained and its drain time reported | PDF load test and reliability NFR |
-| Provider hang | Intake keeps answering at its normal P95 while every model call hangs (measured today: the API stopped for about 3 minutes, W113) | PDF NFR availability ("intake and work queues continue without the LLM") |
+| Provider hang | Intake keeps answering at its normal P95 while every model call hangs (before ADR-148 the API stopped for about 3 minutes; since ADR-148 it keeps answering in the stub simulation, W113) | PDF NFR availability ("intake and work queues continue without the LLM") |
 | Held runs (all codes) | ≤ 5% of stage runs, each code counted | **assumption** |
 | Coverage `unclear` share on coverable claims | Reported weekly; no target until the time study shows its cost | BC §7; **assumption** that no target is set first |
 | Drift | PSI < 0.2 on monitored inputs for the last 4 weeks, or an investigated alert | **assumption** |
