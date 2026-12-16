@@ -18,8 +18,8 @@ or red, and what they do. The thresholds live in code (`app/monitoring/metrics.p
 
 | Role | Who in the prototype | Gets |
 |---|---|---|
-| Operations lead | `claims_manager` (the only role that may read the view) | every amber and red |
-| AI owner | the product owner (in production: the model owner on the platform team) | model, cost, abstention and drift checks |
+| Operations lead | `claims_manager` (reads the view) | every amber and red |
+| AI owner | `ai_ops`, read-only: the view and nothing else (ADR-152); in production the model owner on the platform team | model, cost, abstention and drift checks |
 | Security | the owner (in production: the security operations centre) | `llm_response_blocked`, `llm_prompt_blocked`, `unknown_tool`, denials |
 | Adjusters and seniors | through the operations lead | the operating instruction (for example "fast-track paused") |
 

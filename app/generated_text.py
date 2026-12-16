@@ -122,7 +122,14 @@ _ACTION = _any(
     r"मैंने[^।]{0,40}(?:कर|दे)\s+(?:दिया|दी|दिए)",
 )
 
-_INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
+
+def _without_format_chars(text: str) -> str:
+    """Every format character (category Cf: zero-widths, bidi marks and isolates, the
+    Arabic letter mark, ZWJ and ZWNJ) removed, for matching only, so none of them can
+    split a Devanagari word in two."""
+    return "".join(c for c in text if unicodedata.category(c) != "Cf")
+
+
 # Everything but Devanagari, digits, the rupee sign and clause ends.
 _NOT_DEVANAGARI = re.compile(r"[^ऀ-ॿ\d₹\s.!?]+")
 
@@ -131,7 +138,7 @@ def _view(text: str) -> str:
     """The Latin view (as a reader sees it, tokens and ids blanked, case folded, spelled
     letters joined), then the text again with Devanagari vowel signs kept: visible_text
     drops combining marks, which Devanagari words are made of."""
-    kept = _INVISIBLE.sub("", unicodedata.normalize("NFKC", text))
+    kept = _without_format_chars(unicodedata.normalize("NFKC", text))
     devanagari = _NOT_DEVANAGARI.sub(" ", kept)
     seen = without_tokens(visible_text(text))
     seen = SYSTEM_ID.sub(lambda m: " " * len(m.group()), seen)

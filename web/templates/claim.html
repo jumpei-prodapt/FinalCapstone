@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ claim_id }}{% endblock %}
+{% block mainclass %}with-panel{% endblock %}
+{% block content %}
+<div class="claim-layout">
+<section class="claim-main">
+  <p class="crumb"><a href="/" class="link">Worklist</a> › {{ claim_id }}</p>
+  <h1>Claim <span data-testid="claim-id">{{ claim_id }}</span> <span class="jp">請求</span></h1>
+  {% if claim.status == 403 and claim.code == "role" %}
+  {% include "partials/nothing_to_see.html" %}
+  {% else %}
+  {% with r=claim, prefix="Claim" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+  {% if claim.ok %}
+  <div class="card hub" data-testid="waiting-on">
+    <div><span class="label">Status</span><span class="badge s-{{ c.status }}">{{ c.status }}</span></div>
+    <div><span class="label">Waiting on</span><strong>{{ waits }}</strong></div>
+    <div><span class="label">Next to act</span><strong data-testid="next-actor">{{ next_actor }}</strong>{% if next_actor == session.role %} <span class="badge mine">your turn</span>{% endif %}</div>
+  </div>
+  <div class="card overview">
+    <dl class="facts">
+      <div><dt>Incident</dt><dd>{{ c.incident_type }} · {{ c.incident_date }}</dd></div>
+      <div><dt>Reported</dt><dd>{{ c.reported_date }}{% if c.days_to_report is not none %} ({{ c.days_to_report }} days later){% endif %}</dd></div>
+      {% if c.location is defined %}
+      <div><dt>Location</dt><dd>{{ c.location }}</dd></div>
+      <div><dt>Garage estimate</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>
+      <div><dt>Reserve</dt><dd class="num">{{ rupees(c.reserve) }}</dd></div>
+      <div><dt>Policy age</dt><dd>{% if c.policy_age_days is not none %}{{ c.policy_age_days }} days{% else %}—{% endif %}</dd></div>
+      {% endif %}
+    </dl>
+    {% if c.description is defined %}<p class="desc">{{ c.description }}</p>{% endif %}
+    {% if c.policy_number is defined %}
+    <details class="masked" data-testid="masked-identifiers">
+      <summary>Masked identifiers (as the API returns them)</summary>
+      <dl class="facts">
+        <div><dt>Policy number</dt><dd class="mono">{{ c.policy_number }}</dd></div>
+        <div><dt>Vehicle reg</dt><dd class="mono">{{ c.vehicle_reg }}</dd></div>
+        <div><dt>VIN</dt><dd class="mono">{{ c.vin }}</dd></div>
+        <div><dt>Claimant</dt><dd class="mono">{{ c.claimant.name }}</dd></div>
+        <div><dt>Phone</dt><dd class="mono">{{ c.claimant.phone }}</dd></div>
+        <div><dt>Payee account</dt><dd class="mono">{{ c.payee.account_token }} (v{{ c.payee.version }})</dd></div>
+      </dl>
+      <p class="note">Tokens, not values. Revealing a value is in the Streamlit workbench, for an entitled role; the API decides who may and audits it.</p>
+    </details>
+    {% endif %}
+  </div>
+  {% include "partials/claim_tabs.html" %}
+  {% endif %}
+</section>
+{% if claim.ok %}
+<aside class="copilot" aria-label="Copilot" data-testid="copilot-panel">
+  <h2>Copilot <span class="jp">この請求について聞く</span></h2>
+  <p class="note">Answers about {{ claim_id }} only. The copilot proposes; it never approves or pays, and it never decides a claim. Suggested questions only fill the box.</p>
+  <ul class="suggest">
+    {% for s in suggested %}
+    <li><a href="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-get="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-target="#copilot-input" hx-swap="outerHTML" class="chip">{{ s }}</a></li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="/claims/{{ claim_id }}/copilot" hx-post="/claims/{{ claim_id }}/copilot" hx-target="#copilot-answer" class="ask">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    {% include "partials/copilot_input.html" %}
+    <button type="submit" class="btn primary">Ask</button>
+  </form>
+  <div id="copilot-answer" aria-live="polite"></div>
+</aside>
+{% endif %}
+</div>
+{% endblock %}
