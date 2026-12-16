@@ -217,7 +217,8 @@ Related: trust boundaries B1–B5 and the zones in [architecture.md](architectur
 | CI-6 | T | Model files fetched at run time (the embedding model) are replaced | none (VEC-5) | none | — | W153 | As VEC-5 | — |
 | CI-7 | I | A failing test prints canary values into the CI log | none: test code is protected | none | — | W107 | Canaries are synthetic; real data never runs in CI | — |
 | CI-8 | T | The evaluation gate passes on missing or held replies | `harness/eval_gate.py` | `tests/harness/test_eval_gate.py::test_a_prompt_without_a_recorded_reply_fails_the_gate`, `tests/harness/test_eval_gate.py::test_nothing_scanned_is_not_zero_leaks` | E3 | W92 | Replies are recorded once; the gate replays them (W92) | — |
-| CI-9 | T, I | A pull request runs on a self-hosted runner (on a public repository anyone can open one), or a job leaves files in a runner VM that a later job reads | Jobs run on GitHub-hosted `ubuntu-latest` again and the self-hosted runner path is removed (ADR-125, replacing ADR-122; `.github/workflows/ci.yml`) | none | — | W157, W158 | Holds only once the runners are unregistered and the VM deleted (W157, W158); this review did not check that | — |
+| CI-9 | T, I | **Closed by ADR-125.** A job leaves files or processes in a shared self-hosted runner VM that a later job reads (seen on 2026-12-15: a file left in `/tmp` stopped the secrets scan of this pull request) | Jobs run on GitHub-hosted `ubuntu-latest`, a fresh VM per job; the self-hosted path is removed from `.github/workflows/ci.yml` (ADR-125 supersedes ADR-122). Checked 2026-12-15: `gh api repos/jumpei-prodapt/FinalCapstone/actions/runners` returns 0 runners | none (repository state) | — | W157, W158 | None while no runner is registered; deleting the VM on the owner's Mac was not checked by this review | — |
+| CI-10 | T, I, E | The repository is public: a pull request from a fork changes the workflow, a test or the Makefile to run its own code in CI, read the token or write to the repository | `.github/workflows/ci.yml` triggers on `pull_request`, not `pull_request_target`, and sets `permissions: contents: read`; no `OPENAI_API_KEY` is passed to any job (ADR-125); fork pull requests need the owner's approval before workflows run (checked 2026-12-15: `gh api repos/jumpei-prodapt/FinalCapstone/actions/permissions/fork-pr-contributor-approval` returns `all_external_contributors`); `harness/protected.py` flags protected-path changes without `Spec-Change:` (CI-1) | none (repository settings and GitHub behaviour) | — | W156 | Once the owner approves a run, the fork's code runs on a hosted VM with a read-only token; the approval is a human reading the diff. That GitHub withholds secrets and write scope from fork `pull_request` runs is GitHub's documented behaviour, not tested here | — |
 
 ### 3.14 API key and model provider
 
@@ -298,7 +299,7 @@ page; the per-entry pages were not read).
 | An insider with a legitimate role: a claims manager loading wrong wordings or rates; two staff members colluding on a payout; an adjuster browsing claims | Controls assume roles act in good faith beyond the separation of duties built | W11, W135, W136 |
 | A compromised or dishonest model provider, and the provider's retention | Only schema, citation and clear-value checks stand between its answers and an adjuster; the prototype uses the standard API | W155, W29 |
 | Network attacks: TLS interception, WAF, DDoS at the edge | The prototype runs on 127.0.0.1; production design has an API gateway and WAF (architecture §4), not built | W155, W128 |
-| A compromised developer machine, CI runner or GitHub Action | Keys sit on the presenter's disk; actions referenced by tag; a self-hosted runner was used on 2026-12-15 and is being removed (ADR-125) | W100, W153, W157, W158 |
+| A compromised developer machine, CI runner or GitHub Action | Keys sit on the presenter's disk; actions referenced by tag; a self-hosted runner was used on 2026-12-15 and removed (ADR-125); fork pull requests run after the owner's approval (CI-10) | W100, W153, W156, W157, W158 |
 | E-mail sender authentication (SPF, DKIM, DMARC) | Intake is a staff upload; headers are data | W156 |
 | Backups, restore and their leakage | None exist | W128 |
 | Retention, erasure and consent | Not built | W127 |
@@ -332,6 +333,6 @@ payee change, audit chain); the model cannot change their outcome.
 
 AUTH-6 (W14), AUTH-7 (W156), AUTH-8 (W154), INT-9 (W73, W78), TOK-5 (W9, W100), VEC-5
 (W153), DF-5 (W51), COP-11 (W156), AUD-2 (W12), UI-1 (W100), UI-4 (W101), UI-5 (W100),
-CI-3 (W17; a CI job, not a test), CI-4 (W138, W153; CI jobs), CI-5 (W153), CI-6 (W153), CI-9 (W157, W158),
+CI-3 (W17; a CI job, not a test), CI-4 (W138, W153; CI jobs), CI-5 (W153), CI-6 (W153), CI-10 (W156),
 CI-7 (W107), PRV-5 (W155). PRV-1 has a fail-closed test only, not a leak test (W141). The
 OWASP rows LLM03 and LLM07 have no test (W153, W156).
