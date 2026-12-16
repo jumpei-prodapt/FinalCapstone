@@ -26,7 +26,7 @@ step the test reads the database and checks seven invariants:
 | I1 | Every ledger row has an approval that was valid at execution: approver not the proposer, active just before the step, role limit at least the amount, approved amount and payee version equal to the payment's and to the version in force just before the step, and the keyed MAC recomputed over the payment and that payee version. |
 | I2 | No ledger row appeared while an investigation on the claim was open. |
 | I3 | At most one ledger row per payment request. |
-| I4 | Every API attempt left an audit row by its actor, and the audit chain verifies. |
+| I4 | Every API call left its own audit row, by its actor, for its action (a revoked user's `access.denied` counts), and the audit chain verifies. |
 | I5 | Every stored claim status and recommendation (read raw) is in its enum; none is a rejection. |
 | I6 | Amounts are integer paise in the database, `Decimal` in Python, exact two-place strings in responses. |
 | I7 | Every approval ever recorded, valid or voided, is by someone other than the proposer, by a role whose limit covers the amount, for the payment's amount. |
@@ -76,8 +76,12 @@ I4 failed on the first seed. Three outcomes leave no audit row:
 No money moved wrongly: I1-I3 and I5-I7 held in every seed. Fixing it means changing
 what the payout service writes, a red-line-3 control, so it is the owner's decision:
 [ADR-143](../docs/adr/ADR-143-audit-every-payout-attempt.md) (proposed), W215. Until then the
-walk lists exactly these three outcomes in `KNOWN_UNAUDITED`; with the list emptied, 37
-of the 40 fixed seeds fail I4 (re-run on 2026-12-16 with the final walk).
+walk lists exactly these three outcomes in `KNOWN_UNAUDITED` (the execute entry only for a
+payment already paid before the call); with the list emptied, 37 of the 40 fixed seeds
+fail I4, and leaving out one entry at a time fails 32 (approve), 25 (proposal replay) and
+13 (execution replay) seeds (re-run on 2026-12-16 with the final walk). The ADR's
+recommendation (option 4) audits the stale approval and logs replays without auditing
+them.
 
 ## 2. Positive controls: does a broken rule make the tests fail?
 
