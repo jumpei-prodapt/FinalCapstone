@@ -1,0 +1,39 @@
+{
+  "about": "Visible damage per synthetic fixture photo, in the damage stage's vocabulary (app/damage_vocabulary.py). Labelled once by the coding agent (Claude) from the committed fixture photos on 2026-12-16: one annotator, not reviewed by a human, not independent of the system's author. Used as the fake model's answers and to score a real-model run; a weak reference, not ground truth.",
+  "annotator": "agent (single, unreviewed)",
+  "photos": {
+    "CL-30418/photo_1.jpg": [
+      {"part": "rear_bumper", "type": "deformation", "severity": "severe"},
+      {"part": "boot_lid", "type": "deformation", "severity": "moderate"}
+    ],
+    "CL-30418/photo_2.jpg": [
+      {"part": "rear_bumper", "type": "deformation", "severity": "moderate"}
+    ],
+    "CL-30418/photo_3.jpg": [
+      {"part": "rear_bumper", "type": "broken", "severity": "severe"},
+      {"part": "boot_lid", "type": "deformation", "severity": "moderate"}
+    ],
+    "CL-30502/photo_1.jpg": [
+      {"part": "rear_bumper", "type": "deformation", "severity": "severe"},
+      {"part": "boot_lid", "type": "deformation", "severity": "moderate"}
+    ],
+    "CL-30611/photo_1.jpg": [
+      {"part": "boot_lid", "type": "deformation", "severity": "moderate"},
+      {"part": "rear_bumper", "type": "dent", "severity": "moderate"},
+      {"part": "quarter_panel_right", "type": "dent", "severity": "moderate"}
+    ],
+    "CL-30612/photo_1.jpg": [
+      {"part": "rear_bumper", "type": "scratch", "severity": "minor"}
+    ],
+    "CL-30613/photo_1.jpg": [
+      {"part": "rear_bumper", "type": "broken", "severity": "severe"},
+      {"part": "quarter_panel_left", "type": "deformation", "severity": "severe"},
+      {"part": "tail_lamp_left", "type": "broken", "severity": "severe"}
+    ],
+    "CL-30701/photo_1.jpg": [
+      {"part": "tailgate", "type": "dent", "severity": "moderate"},
+      {"part": "rear_bumper", "type": "crack", "severity": "moderate"}
+    ],
+    "CL-30702/photo_1.jpg": []
+  }
+}
