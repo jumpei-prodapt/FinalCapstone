@@ -8,6 +8,84 @@ AGENTS.md under "Decisions".
   human decides, and the commit carries `Decision-Approved: ADR-NNN`.
 - Low importance: the agent decides and records it; a human skims it (`make adr-review`).
 
+`PLAN.md` (in Japanese) is the author's working plan; the ADRs are the record. Where the
+two differ, the ADR is what was decided.
+
+## Start here
+
+Ten decisions that explain most of the system, in reading order. The ones in brackets go
+with them.
+
+1. [ADR-003](ADR-003-llm-gateway-boundary.md): one gateway checks every prompt, reply and
+   embedding input and holds on any doubt; it is the only way to a model (red line 1).
+2. [ADR-002](ADR-002-deterministic-tokens.md) (with [ADR-028](ADR-028-free-text-recogniser-scope.md),
+   [ADR-031](ADR-031-free-text-recognition-method.md)): sensitive values become keyed tokens with an
+   encrypted vault, in every channel, found by our own recognisers, not an NER model.
+3. [ADR-010](ADR-010-llm-gpt-6-luna.md) (with [ADR-019](ADR-019-production-platform-azure.md)):
+   one model, gpt-6-luna, for every stage; production on Azure in India with OpenAI's India
+   residency.
+4. [ADR-034](ADR-034-extraction-coverage-api.md): extraction and coverage run on
+   request; the system, not the model, fixes the conditions and the clause each one cites.
+5. [ADR-060](ADR-060-recommendation-rules.md) (with [ADR-008](ADR-008-no-claim-rejection.md)):
+   the recommendation is a fixed rule over the stage results, and a claim has no rejection
+   value at all (red line 2).
+6. [ADR-009](ADR-009-approval-binding.md) (with [ADR-007](ADR-007-copilot-proposes-only.md),
+   [ADR-070](ADR-070-payee-change-workflow.md)): approvals are bound to amount, payee
+   and approver and re-checked at execution; the model only proposes; a payee change needs
+   three people (red line 3).
+7. [ADR-075](ADR-075-copilot-contract.md): the copilot is one agent with six tools,
+   each run as the calling user, and its only write is a proposed payout.
+8. [ADR-047](ADR-047-image-redaction.md) (with [ADR-137](ADR-137-plate-release-rule-second-detector.md)):
+   photos are redacted before the model; a photo is released only when a trained plate model
+   vouches for the plate it blurred.
+9. [ADR-049](ADR-049-fraud-signals.md) (with
+   [ADR-145](ADR-145-shared-account-and-phone-signal.md),
+   [ADR-123](ADR-123-late-reporting-signal.md)): fraud rules raise candidates with
+   reasons, never verdicts; only an investigator's case holds payment.
+10. [ADR-090](ADR-090-eval-gate-model-outputs.md) (with
+    [ADR-091](ADR-091-eval-metric-rules.md)): the ai gate scores recorded replies of the real
+    model, replayed offline, so CI needs no key.
+
+## By topic
+
+- **Privacy and the model boundary (red line 1):** 002, 003, 020, 026, 028, 031, 037, 038,
+  040, 042, 093, 094, 108, 138.
+- **Photos and redaction:** 030, 035, 046, 047, 048, 055, 056, 057, 129, 137.
+- **Intake, documents and OCR:** 004, 017, 027, 036, 039, 139, 131 (designed only).
+- **Extraction, coverage and wordings:** 023, 024, 025, 034, 041, 043, 103, 104, 112, 113.
+- **Damage:** 058, 118, 128, 146.
+- **Fraud signals:** 049, 050, 051, 123, 145.
+- **Recommendation and reserve (red line 2):** 008, 060, 061, 062, 063, 065, 066, 077, 114.
+- **Payments, payees and approvals (red line 3):** 007, 009, 013, 015, 016, 070, 140, 143,
+  132 (designed only).
+- **Access control:** 071, 072, 073, 078, 085, 089, 098.
+- **Copilot and summaries:** 075, 076, 086, 087, 117, 130, 133.
+- **Evaluation and measurement:** 090, 091, 092, 109, 116, 126, 135, 136.
+- **Traces, logs and monitoring:** 079, 080, 088, 115, 127.
+- **Data generation:** 029, 099, 124.
+- **Workbench and demo:** 097, 142.
+- **Platform, CI and way of working:** 010, 014, 018, 019, 021, 022, 100, 119, 122
+  (superseded by 125), 125.
+
+## Numbers with no ADR, and open ones
+
+- **001, 005, 006, 011, 012** were candidates in `PLAN.md` section 3 that were never written
+  as their own ADR. What they would have said is in others: 001 (a fixed pipeline and one
+  copilot agent, not multi-agent) in ADR-075, ADR-060 and `docs/architecture.md` §8; 005
+  (PostgreSQL for data, vectors and the queue) in ADR-004 and ADR-014 (the queue is not
+  built, W33); 006 (rules, not a trained model, for fraud) in ADR-049, ADR-123 and ADR-145;
+  011 (Streamlit) in ADR-097; 012 (making the public data Indian) in ADR-124.
+- **141** is reserved for building ADR-140's claimant check in the prototype, which the owner
+  declined before the freeze (see ADR-140).
+- **Other gaps** (032, 033, 044, 045, 052 to 054, 059, 064, 067 to 069, 074, 081 to 084, 095,
+  096, 101, 102, 105 to 107, 110, 111, 120, 121, 134, 144) are unused: sessions working in
+  parallel took numbers ahead and did not need them. No ADR file has ever been deleted (git
+  history, checked 2026-12-16).
+- **Open:** ADR-131 (first notice of loss without an estimate or payee) and ADR-132 (payment
+  progression without them) are `proposed`: designed only, not built (W183, W184).
+
+## All decisions
+
 Ids 001 to 012 follow the candidate list in PLAN.md section 3; new ids continue from 013.
 The table below is generated (`make adr-index`).
 
