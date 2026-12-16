@@ -46,6 +46,7 @@ REASON_STAGE = {
     "coverage_unclear": "coverage",
     "facts_pending_review": "extraction",
     "late_notice": "notice",
+    "document_unread": "documents",  # ADR-154 (W112)
     "reserve_not_computed": "reserve",
     "reserve_provisional": "reserve",
     "reserve_above_fast_track_limit": "reserve",
@@ -66,6 +67,7 @@ EVIDENCE_TYPES = {
     "extraction_run",
     "damage_run",
     "fraud_check",
+    "document",  # ADR-154: an attached document with its OCR status
 }
 # The audit row whose id a stage's evidence cites (ADR-060): its latest completion.
 STAGE_AUDIT = {
@@ -179,7 +181,7 @@ def well_formed(body: dict[str, Any], claim_id: str) -> None:
     assert body["claim_id"] == claim_id
     assert isinstance(body["recommendation_id"], str) and body["recommendation_id"]
     assert body["recommendation"] in RECOMMENDATIONS, body["recommendation"]
-    assert body["rules_version"] == "recommendation-v1"
+    assert body["rules_version"] == "recommendation-v2"  # ADR-154
     assert set(body["stages"]) == STAGES, body["stages"]
     assert set(body["stages"].values()) <= STAGE_STATES, body["stages"]
     assert body["reasons"], "every recommendation carries its reasons"
