@@ -5,7 +5,7 @@ importance: high
 criteria: [presented_claim]
 decided_by: human
 status: accepted
-approved_in: "Owner in chat in the ai-monitoring session on 2026-12-16, answering 「ADR-127 を承認」 to the question 「ADR-127（自前実装・PSI 0.10/0.25・v2 参照窓・閲覧は claims_manager のみ）を承認しますか？」, after the build-or-tool comparison was added; then 「Phoenixの行を直して承認済みでpushして」 for the correction that Phoenix can run closed with three settings"
+approved_in: "Owner in chat in the ai-monitoring session on 2026-12-16, answering 「ADR-127 を承認」 to the question 「ADR-127（自前実装・PSI 0.10/0.25・v2 参照窓・閲覧は claims_manager のみ）を承認しますか？」, after the build-or-tool comparison was added; then 「Phoenixの行を直して承認済みでpushして」 for the correction that Phoenix can run closed with three settings; the amendment by ADR-152 (ai_ops as a second reader) approved in the ai-ops-role session on 2026-12-16, 「両方を承認」"
 date: 2026-12-16
 sources:
   - https://www.risk.net/journal-of-risk-model-validation/7725371/statistical-properties-of-the-population-stability-index (Yurdakul and Naranjo 2020, JRMV 14(4); abstract states the 0.10 / 0.25 rule of thumb; checked 2026-12-16)
@@ -117,3 +117,11 @@ the runbook; the flood surge shows as red peril drift (PSI 9.67 in the evidence 
 first run already surfaced a real problem (W173). Harder: the computation scans the window
 on every request (W170); the reference is synthetic (W171); the thresholds are ours
 (W172); nothing tells anyone when a check turns red (W169).
+
+## Amendment by ADR-152 (2026-12-16)
+
+The monitoring view has a second reader: the read-only `ai_ops` role, which reads this
+report and nothing else (no claim, payout, payee, reveal, load or security-event right).
+The claims manager keeps the view. "Only the claims manager may read it" above, and
+option (b) under "Who may read it", are superseded on that point; the rest of this
+decision stands.

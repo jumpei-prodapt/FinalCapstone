@@ -4,14 +4,21 @@ Part A (`behaviour`, in process, no sockets): CL-30418 with an email, a photo, t
 estimate, the wording, the policy schedule and the fraud check, then the model transport
 raises on every call (a TimeoutError, as a read timeout surfaces). Every model stage is
 run (extraction, coverage, damage, search, copilot) and the recommendation is asked for.
-Then the model comes back and extraction and coverage are run again by hand.
+Then the model comes back and extraction and coverage are run again by hand. Since ADR-148
+the gateway's circuit breaker opens after 3 failures in a row: the copilot's call is held
+without reaching the model, and on recovery the breaker's 30 s pass on a clock the
+simulation moves, so the first re-run is the probe that closes it.
 
 Part B (`timing`, needs a local port): the real OpenAI client, built by the gateway's own
-OpenAITransport with the gateway's timeout and retries (app/llm/gateway.py: 60 s, 2
-retries), is pointed at a stub server on 127.0.0.1 through OPENAI_BASE_URL, and the time
+OpenAITransport with the gateway's timeout and retries (app/llm/gateway.py: 20 s and 1
+retry since ADR-148, 60 s and 2 retries before), is pointed at a stub server on 127.0.0.1
+through OPENAI_BASE_URL, and the time
 to the hold is measured for three outages: the server answers 503, the port refuses the
 connection, and the server accepts but never answers (a hang). The hang is measured both
-at the gateway and through `POST /claims/{id}/extraction`. Nothing reaches OpenAI.
+at the gateway and through `POST /claims/{id}/extraction`. Since ADR-148 also: 45 requests
+at once and then one every 0.5 s for 90 s while the model hangs, with call-slot waits of
+0.25 s, 0.5 s and 2 s side by side, and the breaker closing once the stub answers again.
+Nothing reaches OpenAI.
 
 Run: uv run python -m scripts.sim llm [--skip-hang]
 """
@@ -84,6 +91,11 @@ def behaviour(env: Env) -> dict[str, Any]:
     env.app.state.plate_detector = ScriptedDetector(boxes=[plate_box(CLAIM, "photo_1.jpg")])
     env.app.state.face_detector = ScriptedDetector()
     calls_before = len(fake.calls)
+    from app.llm.gateway import BREAKER_OPEN_SECONDS, CircuitBreaker
+
+    clock = _SimClock()
+    gateway = env.app.state.llm_gateway
+    gateway.breaker = CircuitBreaker(clock)
 
     fake.fail_with(TimeoutError("read timeout"))
     answers: dict[str, Any] = {}
@@ -123,6 +135,7 @@ def behaviour(env: Env) -> dict[str, Any]:
         "facts_stored": len(api.facts(claim_id)),
         "coverage_view_http": coverage_view.status_code,
         "copilot_says": _copilot_text(copilot_answer),
+        "breaker": gateway.breaker.state,
         "recommendation": {
             "http": rec.status_code,
             "value": rec_body.get("recommendation"),
@@ -134,6 +147,7 @@ def behaviour(env: Env) -> dict[str, Any]:
 
     # The model comes back. Nothing re-runs on its own: an adjuster presses the button again.
     fake.replies.clear()
+    clock.now += BREAKER_OPEN_SECONDS
     held_rows_before_recovery = len(_held_actions(env, claim_id))
     fake.respond("extraction", extraction_reply(True))
     fake.respond("coverage", coverage_reply(prepared.email_id, "met"))
@@ -144,6 +158,7 @@ def behaviour(env: Env) -> dict[str, Any]:
     for stage in ("extraction", "coverage"):
         response = api.call("adj_a", "POST", f"/claims/{claim_id}/{stage}")
         after[stage] = {"http": response.status_code, "status": response.json().get("status")}
+    after["breaker"] = gateway.breaker.state
     rec_after = recommend(api, claim_id).json()
     after["recommendation"] = {
         "value": rec_after.get("recommendation"),
@@ -164,6 +179,16 @@ def behaviour(env: Env) -> dict[str, Any]:
         "texts_scanned": len(texts),
         "log_events_held": sorted({e for e in env.logs.events() if "held" in e}),
     }
+
+
+class _SimClock:
+    """The breaker's clock in Part A: moved by the simulation, not by waiting."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
 
 
 def _copilot_text(raw: str) -> dict[str, Any]:
@@ -192,6 +217,9 @@ class _Stub(BaseHTTPRequestHandler):
         if _Stub.mode == "hang":
             time.sleep(3600)  # the client gives up first
             return
+        if _Stub.mode == "ok":
+            self._answer(200, _OK_BODY)
+            return
         self.send_response(503)
         self.send_header("content-type", "application/json")
         body = b'{"error": {"message": "overloaded", "type": "server_error"}}'
@@ -199,8 +227,23 @@ class _Stub(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _answer(self, code: int, body: bytes) -> None:
+        self.send_response(code)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def log_message(self, *_args: object) -> None:
         return
+
+
+_OK_BODY = (
+    b'{"id": "x", "object": "chat.completion", "created": 0, "model": "gpt-6-luna", '
+    b'"choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", '
+    b'"content": "{\\"facts\\": []}"}}], "usage": {"prompt_tokens": 1, '
+    b'"completion_tokens": 1, "total_tokens": 2}}'
+)
 
 
 @contextmanager
@@ -270,6 +313,14 @@ def timing(skip_hang: bool = False) -> dict[str, Any]:
                 out["hang_extraction_request"] = _extraction_request(url)
             with _stub("hang") as url:
                 out["hang_thread_pool"] = _thread_pool(url)
+            out["hang_click_stream"] = {}
+            for wait in SLOT_WAITS:
+                with _stub("hang") as url:
+                    out["hang_click_stream"][str(wait)] = _thread_pool(
+                        url, slot_wait=wait, stream_seconds=STREAM_SECONDS
+                    )
+            with _stub("hang") as url:
+                out["breaker_recovery"] = _breaker_recovery(url)
     finally:
         if saved is None:
             os.environ.pop("OPENAI_BASE_URL", None)
@@ -305,12 +356,77 @@ def _extraction_request(base_url: str) -> dict[str, Any]:
 POOL_REQUESTS = 45  # above the 40 worker threads Starlette gives sync routes by default
 PROBE_EVERY_SECONDS = 5.0
 PROBE_TIMEOUT_SECONDS = 30.0
+SLOT_WAITS = (0.25, 0.5, 2.0)  # ADR-148: the call-slot waits compared
+STREAM_SECONDS = 90.0
+STREAM_EVERY_SECONDS = 0.5
 
 
-def _thread_pool(base_url: str) -> dict[str, Any]:
+def _breaker_recovery(base_url: str) -> dict[str, Any]:
+    """Three hung calls at once open the breaker; a call while it is open is held without
+    reaching the stub; the stub then answers again, and the time until a call completes is
+    measured (the breaker's 30 s, then one probe)."""
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+
+    from app.llm.gateway import LLMGateway, LLMHeld, OpenAITransport
+    from app.llm.tripwire import Tripwire
+    from tests.support.llm import FakeEmbedder
+
+    os.environ["OPENAI_BASE_URL"] = base_url
+    state = SimpleNamespace(
+        llm_transport=OpenAITransport("sk-sim-not-a-real-key"), embedder=FakeEmbedder()
+    )
+    gateway = LLMGateway(state, Tripwire.from_environment())
+    messages = [{"role": "user", "content": "Extract the facts from page 1."}]
+
+    def call() -> str | None:
+        try:
+            gateway.complete(
+                purpose="extraction", messages=messages, response_format={"type": "json_object"}
+            )
+        except LLMHeld as held:
+            return held.error_type or held.reason
+        return None
+
+    started = time.perf_counter()
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        first = list(pool.map(lambda _i: call(), range(3)))
+    opened_after = round(time.perf_counter() - started, 2)
+    hits = _Stub.hits
+    started = time.perf_counter()
+    while_open = call()
+    held_ms = round((time.perf_counter() - started) * 1000, 1)
+    out: dict[str, Any] = {
+        "first_three": first,
+        "breaker_after_first_three": gateway.breaker.state,
+        "seconds_to_open": opened_after,
+        "while_open": while_open,
+        "while_open_ms": held_ms,
+        "stub_called_while_open": _Stub.hits - hits,
+    }
+    _Stub.mode = "ok"
+    back = time.perf_counter()
+    tries = 0
+    while call() is not None and time.perf_counter() - back < 120:
+        tries += 1
+        time.sleep(1)
+    out.update(
+        {
+            "seconds_from_provider_back_to_a_completed_call": round(time.perf_counter() - back, 1),
+            "held_calls_meanwhile": tries,
+            "breaker_after": gateway.breaker.state,
+        }
+    )
+    return out
+
+
+def _thread_pool(
+    base_url: str, slot_wait: float | None = None, stream_seconds: float = 0.0
+) -> dict[str, Any]:
     """While the model hangs, 45 adjusters press "run extraction" at once on a served app
-    (uvicorn, one process). Meanwhile a probe lists claims and submits a new claim every
-    5 s. Does the rest of the API still answer?"""
+    (uvicorn, one process); with `stream_seconds`, one more presses it every 0.5 s for that
+    long. Meanwhile a probe lists claims and submits a new claim every 5 s. Does the rest
+    of the API still answer? `slot_wait` replaces the gateway's call-slot wait."""
     from concurrent.futures import ThreadPoolExecutor
 
     import httpx
@@ -346,6 +462,13 @@ def _thread_pool(base_url: str) -> dict[str, Any]:
                 headers=auth("intake", "pool-email"),
             )
             app.state.llm_transport = OpenAITransport("sk-sim-not-a-real-key")
+            if slot_wait is not None:
+                from app.llm.gateway import LLMGateway
+                from app.llm.tripwire import Tripwire
+
+                app.state.llm_gateway = LLMGateway(
+                    app.state, Tripwire.from_environment(), slot_wait=slot_wait
+                )
 
             def extraction(_i: int) -> tuple[int, float]:
                 started = time.perf_counter()
@@ -392,20 +515,32 @@ def _thread_pool(base_url: str) -> dict[str, Any]:
                     )
 
             begun = time.perf_counter()
-            with ThreadPoolExecutor(max_workers=POOL_REQUESTS) as pool:
+            stream = int(stream_seconds / STREAM_EVERY_SECONDS)
+            with ThreadPoolExecutor(max_workers=POOL_REQUESTS + stream + 1) as pool:
                 futures = [pool.submit(extraction, i) for i in range(POOL_REQUESTS)]
+
+                def clicks() -> None:
+                    for i in range(stream):
+                        futures.append(pool.submit(extraction, POOL_REQUESTS + i))
+                        time.sleep(STREAM_EVERY_SECONDS)
+
+                clicker = threading.Thread(target=clicks)
+                clicker.start()
                 n = 1
                 time.sleep(2)
-                while not all(f.done() for f in futures):
+                while clicker.is_alive() or not all(f.done() for f in list(futures)):
                     probe(n)
                     n += 1
                     time.sleep(PROBE_EVERY_SECONDS)
+                clicker.join()
                 results = [f.result() for f in futures]
             seconds = sorted(r[1] for r in results)
         app.state.db.engine.dispose()
     blocked = [p for p in probes if p["http"] == 0 or p["seconds"] > 5]
     return {
-        "extraction_requests": POOL_REQUESTS,
+        "slot_wait_seconds": slot_wait,
+        "stream_seconds": stream_seconds,
+        "extraction_requests": len(results),
         "extraction_statuses": {
             str(c): sum(1 for r in results if r[0] == c) for c in {r[0] for r in results}
         },

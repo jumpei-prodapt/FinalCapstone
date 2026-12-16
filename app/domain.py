@@ -70,6 +70,9 @@ class Role(StrEnum):
     SETTLEMENT_SERVICE = "settlement_service"
     GARAGE = "garage"
     CLAIMANT = "claimant"
+    # Read-only AI operations (ADR-152): the AI monitoring report, nothing else. In no
+    # role set below, so every other route refuses it.
+    AI_OPS = "ai_ops"
 
 
 class InvestigationStatus(StrEnum):
