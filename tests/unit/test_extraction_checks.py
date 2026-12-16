@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from app.domain import DocumentKind
-from app.extraction import TextPage, _checked, names_an_action
+from app.extraction import TextPage, _checked, _date_checked, _Fact, names_an_action
 from app.llm.prompts import ExtractedFactReply
 
 PROMPT_FIELDS = (
@@ -82,3 +82,17 @@ def test_the_stage_drops_an_injected_action_fact() -> None:
 
     assert _checked("doc-1", _page(), item) is None
     assert _checked("doc-1", _page(), kept) is not None
+
+
+def _fact(field: str, value: str, needs_review: bool = False) -> _Fact:
+    return _Fact("doc-1", 1, field, value, 1.0, needs_review)
+
+
+def test_an_incident_date_that_differs_from_the_record_waits_for_a_person() -> None:
+    """Part 3 (RT-4): at confidence 1.0 too."""
+    assert _date_checked(_fact("incident_date", "2026-11-30"), "2026-12-01").needs_review
+
+
+def test_the_records_own_date_and_other_fields_are_not_sent_for_review() -> None:
+    assert not _date_checked(_fact("incident_date", "2026-12-01"), "2026-12-01").needs_review
+    assert not _date_checked(_fact("location", "Adyar"), "2026-12-01").needs_review

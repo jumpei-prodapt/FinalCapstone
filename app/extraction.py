@@ -22,6 +22,7 @@ transaction, the results written in another.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import re
 from dataclasses import dataclass
@@ -150,11 +151,12 @@ def run(db: Database, gateway: LLMGateway, claim_id: str, user: User) -> Extract
         # Read before the inputs: a document that lands later, even during the model call,
         # is not covered by this run (ADR-060, ADR-066).
         read_seq = audit.head_seq(session)
-        claims.get_claim(session, claim_id)
+        incident_date = claims.get_claim(session, claim_id).incident_date.isoformat()
         pages = text_pages(session, claim_id)
         indexed = _indexed_pages(session, claim_id)
     try:
         found, dropped = _extract(gateway, pages)
+        found = [_date_checked(fact, incident_date) for fact in found]
         pieces = [
             c
             for page in pages
@@ -220,6 +222,14 @@ def _extract(gateway: LLMGateway, pages: list[TextPage]) -> tuple[list[_Fact], i
             if fact is not None:
                 found.append(fact)
     return found, dropped
+
+
+def _date_checked(fact: _Fact, incident_date: str) -> _Fact:
+    """ADR-150 part 3: an incident date that is not the claim record's waits for a person,
+    however sure the model is. It is kept, not dropped: a differing date can be a signal."""
+    if fact.field != "incident_date" or fact.value == incident_date or fact.needs_review:
+        return fact
+    return dataclasses.replace(fact, needs_review=True)
 
 
 def names_an_action(field: str) -> bool:
