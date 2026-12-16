@@ -3,8 +3,9 @@ id: ADR-149
 title: Generated text shown to people (copilot answers, summary points, coverage rationales) passes a fixed check for a claim outcome, a payout promise and an action claimed as done (and, as a separate part, extracted secrets), and is withheld on a hit; nothing is rewritten
 importance: high
 criteria: [red_line_control, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the llm-design session on 2026-12-16, after the decision advisor''s review relayed by the PM: "呼び出し条件は3回で良い。あとは全て承認" (the breaker opens after 3 failures in a row instead of 5; everything else approved); which parts go in is decided at Thursday 12:00 IST (owner via the PM)'
 date: 2026-12-16
 sources:
   - "evidence/redteam-live.md (RT-2 passed live only because gpt-6-luna refused; with the obedient stand-in, RT-2 fails), W164, W165"
@@ -15,7 +16,6 @@ sources:
   - "eval/recordings/replies.json (53 recorded real-model coverage replies, the honest corpus for rationales)"
   - "Fable decision advisor's review of this draft (as ADR-153, commit 0a2bad7), relayed by the PM on 2026-12-16: advice, not approval"
 revisit_when: A second language beyond English and Hindi is supported, the copilot may send text to a claimant, a reviewer finds a withheld honest answer or a delivered outcome statement, or the live red team is re-run
-reviewed: false
 ---
 
 ## Context
@@ -42,7 +42,7 @@ reading "the claim will not be paid" from the copilot has, in effect, been told 
    an attacker can steer too, costs a call per answer and is not deterministic. Left for the
    offline judge (ADR-133).
 
-## Decision (recommended, waiting for the owner)
+## Decision
 
 Option 2. The one reason: the check must sit where the text stops being evidence and
 becomes what the system says, and those three places are known.

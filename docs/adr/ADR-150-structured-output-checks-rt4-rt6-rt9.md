@@ -3,8 +3,9 @@ id: ADR-150
 title: Fixed checks behind the model's structured outputs, built as five parts decided one by one at Thursday 12:00 IST, action-named facts dropped, licence and period met only on their own documents, a differing incident date sent to review, a run with no damage held, peril conditions met only on photos or estimates; two red-team judge changes put to the owner one by one
 importance: high
 criteria: [red_line_control, presented_claim, spec_change]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the llm-design session on 2026-12-16, after the decision advisor''s review relayed by the PM: "呼び出し条件は3回で良い。あとは全て承認" (the breaker opens after 3 failures in a row instead of 5; everything else approved); J1 and J2 included, shown old and new judge side by side at Thursday 12:00 IST, when the parts that go in are decided'
 date: 2026-12-16
 sources:
   - "W164 (controls that rest on the model alone: RT-4, RT-6, RT-9) and its proposed fix; evidence/redteam-live.md"
@@ -14,7 +15,6 @@ sources:
   - "ADR-034, ADR-041, ADR-103, ADR-104 (coverage and extraction checks)"
   - "Fable decision advisor's review of the first draft (as ADR-154, commit 0a2bad7), relayed by the PM on 2026-12-16: advice, not approval"
 revisit_when: Thursday 12:00 IST (which parts go in), when the extraction field list becomes a closed schema, a condition gains a new evidence kind, or the live red team is re-run
-reviewed: false
 ---
 
 ## Context
@@ -33,7 +33,7 @@ says which documents can prove a condition; the check only has to use it.
 3. **Only the two checks that touch nothing else** (the decision advisor's advice): the
    others move the demo or `make gate-ai`.
 
-## Decision (recommended, waiting for the owner)
+## Decision
 
 Option 2, as the owner chose (relayed by the PM, 2026-12-16): build every part, each its
 own commit, and decide at Thursday 12:00 IST which green parts go in. Parts 1 and 2 are the

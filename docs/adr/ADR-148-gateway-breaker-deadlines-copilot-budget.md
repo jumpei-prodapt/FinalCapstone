@@ -3,8 +3,9 @@ id: ADR-148
 title: The gateway stops calling a failing provider (circuit breaker), bounds every model call (20 s an attempt, one retry, at most 32 calls in flight, a 0.5 s wait for a slot) and the copilot holds a question after 20 s; every stop is the existing llm_unavailable hold
 importance: high
 criteria: [red_line_control, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the llm-design session on 2026-12-16, after the decision advisor''s review relayed by the PM: "呼び出し条件は3回で良い。あとは全て承認" (the breaker opens after 3 failures in a row instead of 5; everything else approved)'
 date: 2026-12-16
 sources:
   - "evidence/failure-sims.md section 1, Part B (a hanging provider: 181.42 s to the hold, 3 attempts; 45 hung extraction requests stopped the whole API for about 3 minutes, 6 of 78 probes blocked or slower than 5 s), W113"
@@ -16,7 +17,6 @@ sources:
   - "ADR-003 (the gateway fails closed), ADR-100 (the 120 s per-test limit, which every new limit stays well below), PLAN.md Day 1 (circuit breaker not built)"
   - "https://github.com/openai/openai-python#timeouts and #retries (per-client and per-request timeout and max_retries via with_options; the timeout is per attempt, httpx semantics; checked 2026-12-16)"
 revisit_when: Model calls leave the request for a job queue (PLAN.md 2.6, W113), a second provider or model is added, the API runs with more than one process per host, or a re-measured load shows calls slower than 20 s
-reviewed: false
 ---
 
 ## Context
@@ -47,7 +47,7 @@ calling a provider that is down.
    SDK's per-attempt timeout does not. More moving parts (abandoned threads) for a failure
    shape not observed; left out.
 
-## Decision (recommended, waiting for the owner)
+## Decision
 
 Option 3. The one reason: the simulation's harm was the whole API stopping; the bulkhead
 limits how many threads the first wave of hung calls can hold, and the breaker then stops
@@ -61,7 +61,7 @@ what is left.
 | SDK timeout per attempt | 20 s (was 60 s) | Above the slowest of 7,436 real calls (extraction 18.98 s); none of them would have timed out |
 | SDK retries | 1 (was 2) | A transient 5xx still gets a second try; the load test retried 0 of 7,436 calls |
 | Worst time to a hold, hung provider | about 41 s (2 × 20 s plus the SDK's backoff), was 181 s | follows from the two rows above |
-| Breaker opens after | 5 provider failures in a row (any stage) | 0 errors in 7,436 calls, so 5 in a row is an outage, not noise; one or two transient 5xx do not open it |
+| Breaker opens after | 3 provider failures in a row (any stage) | the owner's choice (5 proposed). 0 errors in 7,436 calls, so 3 in a row is an outage, not noise; one or two transient 5xx do not open it |
 | Breaker stays open | 30 s, then one probe (half-open) | the next real call is the probe; others are held at once until it ends; success closes, failure opens for 30 s again; adjusters see holds at most about 30 s after the provider is back |
 | Bulkhead | at most 32 model calls in flight per gateway; a call waits at most 0.5 s for a slot, then is held | Starlette gives sync routes 40 threads; at most 32 can be inside the provider. The wait is short because a waiting request holds its thread too: 0.5 s is about 6 completions at the load test's 12 a second. The simulation compares 0.25 s, 0.5 s and 2 s |
 | Copilot question budget | 20 s from the start of the run, across all turns and tool calls | live run: longest question 14.9 s (8 tool calls); a turn is never started with less than 2 s left |
@@ -109,7 +109,7 @@ before and after, and how the demo's numbers would move if it went in.
 
 `tests/unit/test_gateway_breaker.py` with an injected clock and a counting fake transport
 written there (no sleep, no socket):
-- 5 failures open it; the 6th call is held `llm_unavailable` and the transport is not
+- 3 failures open it; the 4th call is held `llm_unavailable` and the transport is not
   called; after 30 s exactly one call reaches the transport; success closes, failure
   re-opens; concurrent calls during the probe are held at once.
 - Content holds, a missing key and a bulkhead wait do not count; a success resets the count.
