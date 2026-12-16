@@ -41,7 +41,8 @@ Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roa
   row is written; no money moves.
 - **Garage portal:** the `garage` role on the same API with a party view.
 - **Out-of-band verification:** the verifier records the channel and the last four digits
-  read back; no call is made (W71).
+  read back; no call is made (W71). The "phone on file" is the phone given with the claim at
+  intake, not a contact from the policy: there is no policyholder record to read one from (W211).
 - **Identity:** hashed bearer tokens; the workbench's sidebar picks a seeded demo user
   (W5, W100).
 - **Notifications and letters:** not built.
@@ -114,6 +115,10 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
     person name was fixed on 2026-12-15 (W130).
 18. **IRDAI timelines are not tracked** (surveyor within 24 hours, decision within 7 days);
     never-reject is enforced.
+19. **Nobody checks that the claimant is the policyholder** (W211). The phone and bank account
+    given at intake are taken as filed, and the out-of-band check covers payee changes only and
+    calls that same phone. An impostor's first claim can therefore be paid once an adjuster
+    proposes and an approver within authority approves. Designed, not built: ADR-140 (proposed).
 
 ## 4. Test evidence summary
 

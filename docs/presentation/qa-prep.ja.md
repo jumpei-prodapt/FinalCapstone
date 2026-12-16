@@ -46,9 +46,9 @@
 ### Q4. なぜ商用車ではなく個人向け（二輪・乗用車）の自損事故なのか？
 
 - **回答:** 商用車は OD 保険料の 78.3% で、保険料プールとしては大きいと認めている。
-  個人向けから始めたのは、件数、約款の標準化、個人データ保護、受取人詐欺の防止という
+  個人向けから始めたのは、件数、約款の標準化、個人データ保護、受取人変更詐欺の防止という
   差別化が効く領域だから。商用車は対象外で、W124 に記録した。
-- **English:** "We know commercial vehicles are the larger premium pool; we chose personal lines first because claim volume, wording standardisation, personal-data protection and payee-fraud prevention are where our differentiation works first."
+- **English:** "We know commercial vehicles are the larger premium pool; we chose personal lines first because claim volume, wording standardisation, personal-data protection and payee-change fraud prevention are where our differentiation works first."
 - **根拠:** [business-case.md §2.0](../business-case.md)、[weaknesses.md](../weaknesses.md) W124
 
 ### Q5. 市場規模・買い手・ライセンス価格は？
@@ -204,8 +204,13 @@
 - **回答:** 本物の認証は**作っていない**（非目標）。デモはハッシュ化ベアラートークンとユーザー
   選択で、127.0.0.1 限定（W5、W100）。スタッフは担当外の請求も読める（W11）。DPDP の保持・
   消去・同意も**未構築**（W127）。どちらもパイロットの阻害要因（R12、R18）としている。
-- **English:** "Real sign-in is a non-goal of this prototype and a pilot blocker." / "Retention, erasure and consent under DPDP are not built."
-- **根拠:** [risk-register.md](../risk-register.md) R12、R18、[roadmap.md §2.2](../roadmap.md)、W5、W11、W100、W127
+  **請求者の本人確認もしていない**（W211）。契約者マスタがなく、受付時の電話と口座は申告のまま
+  使われる。帯域外確認は受取人の**変更**にだけ働き、かけ先も受付時に申告された電話なので、
+  なりすましが自分の電話と口座で最初に請求すると、起票者の提案と権限内の承認で支払われうる。
+  止めるのは人の判断と、調査が開かれたときの保留だけ。設計は ADR-140（提案中）で、パイロット前の
+  ゲートに置いている：契約管理システムの連絡先、初回受付での OTP、帯域外確認は登録連絡先へ。
+- **English:** "Real sign-in is a non-goal of this prototype and a pilot blocker." / "Retention, erasure and consent under DPDP are not built." / "We do not yet check that the claimant is the policyholder; the out-of-band check covers payee changes only, so an impostor's first claim is stopped only by people. The fix is designed in ADR-140 and gates the pilot."
+- **根拠:** [risk-register.md](../risk-register.md) R12、R18、[roadmap.md §2.2](../roadmap.md)、W5、W11、W100、W127、W211、[ADR-140](../adr/ADR-140-claimant-identity-against-policy-admin.md)、[threat-model.md](../threat-model.md) INT-10
 
 ---
 

@@ -48,6 +48,8 @@ The seed leaves CL-30877 with a ₹1,82,000.00 payout proposed by `adjuster_a` a
 1. `adjuster_a` → **Approval queue** → claim `CL-30877` → tab *Payee change* → request the change
    (scenario values) → "Version 2 is pending_verification. Earlier approvals voided: **1**".
 2. `adjuster_b` → *Record verification* (phone on file) → verified, `pending_approval`.
+   "Phone on file" is the phone given with the claim at intake, not a contact from the policy;
+   do not present it as a check of the policyholder (W211).
 3. (`adjuster_b` → *Approve payee change* is refused `verifier_cannot_approve`; checked in the
    AppTest suite, not in the browser walk.) `senior_a` → *Approve payee change* → approved.
 4. Tab *Payouts*: the earlier approval is `valid: false`, voided reason `payee_changed`; payout
