@@ -1,6 +1,9 @@
 # Synthetic data generator (v1)
 
 The volume set built from the public CSVs is generator v2: [v2/README.md](v2/README.md).
+The near-real sample (realistic synthetic values, degraded scans, dense wording, varied
+emails; 160 claims) is `nearreal/`: see [evidence/near-real-data.md](../../evidence/near-real-data.md).
+
 
 Needs the Roboflow dataset (see the top-level README). Everything is synthetic except the photos.
 
