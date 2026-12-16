@@ -5,8 +5,8 @@
     uv run --env-file .env python -m scripts.llm_judge --live --source near-real --max-inr 300
 
 1. Calibration: the judge scores the items of calibration.json (labelled by the agent from
-   the rubric; 10 checked by the owner, whose labels replaced the agent's on the 2 of 36
-   that differed, ADR-133); agreement with the labels (accuracy,
+   the rubric, and again by Codex and Antigravity, scripts/llm_judge/labellers.py; 10 checked
+   by the owner, ADR-133); agreement with the labels (accuracy,
    Cohen's kappa, 95% intervals, per-class counts) is reported per metric, with the items
    the gateway held counted, never dropped.
 2. Each claim of the source goes into its own SQLite database the way the eval gate's do
@@ -145,8 +145,8 @@ def calibrate(gateway: Any, path: Path = CALIBRATION_FILE) -> dict[str, Any]:
         "items": len(items),
         "held_items": held_items,
         "labels": (
-            "agent-labelled from the rubric; 10 checked by the owner (34 of 36 agreed;"
-            " the owner's labels adopted on the 2 that differed) (ADR-133)"
+            "100 items labelled from the rubric by the agent, Codex and Antigravity;"
+            " 10 checked by the owner (ADR-133, W186)"
         ),
         "agreement": agreement_by,
         "rows": rows,

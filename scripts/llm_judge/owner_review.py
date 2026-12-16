@@ -3,8 +3,9 @@
     uv run python -m scripts.llm_judge.owner_review --write   # the blank sheet
     uv run python -m scripts.llm_judge.owner_review --score   # after the owner filled it
 
-The calibration labels were assigned by the agent. The owner checks 10 of the 32 items by
-eye. The sheet (Japanese) shows each item's question, answer, cited source text (synthetic,
+The calibration labels were assigned by the agent (later also by Codex and Antigravity,
+scripts/llm_judge/labellers.py). The owner checked 10 of the first 32 items by eye. The
+sheet (Japanese) shows each item's question, answer, cited source text (synthetic,
 placeholder tokens only) and the agent's labels, with an empty column for the owner's
 label and a note line. `--score` reads the filled sheet and writes owner-vs-agent agreement
 to evidence/llm-judge/owner-review.json.
