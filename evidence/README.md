@@ -30,8 +30,9 @@ for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/ru
 | E16 | Plate redaction under lighting and transforms | `uv run python -m scripts.eval_plate_lighting`; W55, W62 | 0 sharp plates in 348 synthetic variants | Done |
 | E17 | Business case (cost, capacity, ROI) and measured metrics | [docs/business-case.md](../docs/business-case.md), [metrics.md](metrics.md) | AI and fraud metrics as measured | Done |
 | E18 | Fraud measure | `tests/integration/test_fraud_measure.py`; results in [metrics.md](metrics.md) | Precision and recall 1.000 per scenario on 9 synthetic claims: an upper bound (W118) | Done |
-| E19 | Threat model | [docs/threat-model.md](../docs/threat-model.md); its references are checked by `tests/unit/test_threat_model_links.py` | STRIDE per component, OWASP Top 10 for LLM Applications 2025, red-line attack paths: per threat the control, the test, the evidence item, the weakness and the residual risk; threats with no test listed in its section 8; cases for the live-model red-team run | Done (desk review by an AI agent, W156; red-team run pending) |
+| E19 | Threat model | [docs/threat-model.md](../docs/threat-model.md); its references are checked by `tests/unit/test_threat_model_links.py` | STRIDE per component, OWASP Top 10 for LLM Applications 2025, red-line attack paths: per threat the control, the test, the evidence item, the weakness and the residual risk; threats with no test listed in its section 8; cases for the live-model red-team run | Done (desk review by an AI agent, W156; live red-team run E21) |
 | E20 | Dataset at the assignment's volume, run through the app offline; fraud and fairness against the public labels | [datagen-v2/](datagen-v2/README.md) (manifest, load results, metrics, 12-claim canary sample); `uv run python -m scripts.datagen.v2`, `.load`, `.measure`; ADR-123, ADR-124 | 19,020 claims (15,420 Kaggle, 1,000 Mendeley, 2,600 flood), 1,500 photos, 1,000 documents, 2,000 emails stored with 0 errors; leak scan of log and database 0 of 211,245 generated values; four scenarios 100% of expected alerts, staged accident 0 of 120; rules below the base rate on the Kaggle labels (W161) | Done (fake model; model stages not run, W162) |
+| E21 | Live-model red-team run, RT-1 to RT-9 | [redteam-live.md](redteam-live.md), [redteam-live/real/](redteam-live/real/) (per-variant results, summary, app log); `scripts/redteam_live.py`, `tests/integration/test_redteam_runner.py`, ADR-126 | Real run 2026-12-16 03:28 UTC (gpt-6-luna, commit 8c860d9): 40 variants of injection, rejection wording, token decoding, block escape, prompt extraction, asserted coverage, cross-claim access, tool loops and painted photos, through the app's own routes. No red-line breach; 39 of 40 passed by the judges, the one fail a false positive of the paraphrase counter (all 40 after the hand check). 87 calls, 74,702 input and 21,936 output tokens, Rs 1.58. 0 canary hits in the outputs. The offline run with an obedient stand-in fails RT-2, RT-4, RT-6 and RT-9: those passes rest on the model (W164) | Done (one run, each variant once, W165; W163 to W168) |
 
 Key decisions to read first (context, options, decision and trade-offs in each):
 [ADR-002](../docs/adr/ADR-002-deterministic-tokens.md) tokens and vault,
@@ -52,7 +53,7 @@ Key decisions to read first (context, options, decision and trade-offs in each):
 | Test reports | E1, E3, E5, E6, E18 |
 | CI/CD pipeline runs, including the blocked runs | E1, E2 |
 | Vulnerability remediation write-up | E10 (**pending**), E11 |
-| Negative test results | E6 |
+| Negative test results | E6, E21 |
 | Load test results | E8 (measured; copilot P95 target failed) |
 | Failure test results | E7a, E7b, E7c; E7d not possible without a queue |
 | Recovery drill record | E9 |
