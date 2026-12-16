@@ -101,5 +101,6 @@ The table below is generated (`make adr-index`).
 | [ADR-116](ADR-116-bad-release-drill.md) | The bad-release drill breaks the flood catalogue's EX-2 condition, runs on a local database with a stand-in model, detects by a consistency monitor and finds affected claims from stored statements and the deploy window | high | human | accepted |
 | [ADR-117](ADR-117-copilot-unknown-tool-audit.md) | A copilot request for a tool it does not have is a refused copilot.tool audit row with reason unknown_tool and no tool name, one per call up to the run's tool-call limit | low | ai (not yet reviewed) | accepted |
 | [ADR-118](ADR-118-damage-public-eval.md) | Measure the damage stage on Roboflow's labelled photos, sending plate-less photos for the evaluation only | high | human | accepted |
-| [ADR-122](ADR-122-self-hosted-ci-runner.md) | CI runs on a self-hosted runner in an isolated Lima VM on the owner's Mac, a push to main runs only protected-paths, and GitHub-hosted runners stay as a fallback | high | human | accepted |
+| [ADR-122](ADR-122-self-hosted-ci-runner.md) | CI runs on a self-hosted runner in an isolated Lima VM on the owner's Mac, a push to main runs only protected-paths, and GitHub-hosted runners stay as a fallback | high | human | superseded |
+| [ADR-125](ADR-125-hosted-runners-public-repo.md) | CI goes back to GitHub-hosted ubuntu-latest with the full gates on push to main, and the self-hosted runner is removed before the repository is made public | high | human | accepted |
 <!-- adr-index:end -->
