@@ -91,8 +91,8 @@ Red line 1 holds in the following ways.
 
 ## 2. Offline run on the eval set (stand-in model, no cost)
 
-`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 07:44 UTC, on branch
-`task/adr-133-wording`. It was re-run because the calibration set grew to 100 items. The
+`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 08:50 UTC, on branch
+`task/adr-133-wording`. It was re-run because the calibration set grew to 100 items and took the adopted labels. The
 answer metrics are the same as in the 05:10 UTC run on `task/eval-tool`. The output is
 [llm-judge/eval-standin/results.json](llm-judge/eval-standin/results.json).
 
@@ -200,22 +200,46 @@ which already hold the owner's label on cal-30 and cal-32.
   it does not, because it gives other information. So the rubric's wording on that case
   is read one way by the agent and both labellers, and the other way by the owner (W186).
 
-**Next step.**
-- The owner decides the 14 labels in the sheet.
-- `uv run python -m scripts.llm_judge.labellers --adopt` then sets each label in this
-  order:
-  1. the owner's label on the 10 checked items;
-  2. the owner's decision on the 14;
-  3. the label both labellers agree on.
-- Until then, calibration.json holds the agent's labels, with the owner's on cal-30 and
-  cal-32.
+### 3.3 The owner's decisions, and the labels adopted
+
+- **The 14 labels where Codex and Antigravity differ.** The owner decided all 14 on
+  2026-12-16, in [labellers/disagreements.md](llm-judge/labellers/disagreements.md),
+  with a note on each.
+  - The owner's decision matched the agent on 13, Antigravity on 9 and Codex on 5.
+  - The one difference from the agent is cal-82, the vague hedge ("the details are
+    unclear"). The owner says the answer is unfaithful, because the FIR does give the
+    details.
+  - The owner's notes set three readings:
+    1. A plain abstention's side remark is not a factual statement (cal-24, cal-28,
+       cal-98).
+    2. A source "supports" the answer when it supports one of its statements, even if
+       another is wrong (cal-54, cal-75, cal-78, cal-86).
+    3. A gross figure given as the assessed loss is unfaithful (cal-86).
+- **5 labels where Codex and Antigravity agree with each other, but not with the agent.**
+  These are cal-21 relevant, cal-43 relevant, cal-66 S1, cal-99 abstained and cal-100
+  abstained. Three of them meet the owner's earlier readings:
+  - cal-99 and cal-100 are cal-30's case, an answer that gives other information;
+  - cal-66 is the "supports one statement" case.
+
+  So they go to the owner too, in
+  [labellers/agreed-vs-agent.md](llm-judge/labellers/agreed-vs-agent.md). Until then
+  they keep the agent's label. The agent's labels before any adoption are kept in
+  [labellers/agent-labels.json](llm-judge/labellers/agent-labels.json).
+- **Adopted** (`uv run python -m scripts.llm_judge.labellers --adopt`,
+  [labellers/adopted.json](llm-judge/labellers/adopted.json)):
+  - 38 labels from the owner's check of 10 items;
+  - 14 from the owner's decisions;
+  - 336 where all three models agree;
+  - 5 waiting for the owner.
+
+  One label changed: cal-82 faithful.
 
 **Limits of these labels.** The labellers are language models, not adjusters.
 - Codex is from the same provider as the judge (W185).
 - Agreement among them says the rubric is read the same way, not that it is the right
   reading. The owner's check of 10 items is the only human reference.
 
-### 3.3 The judge against the labels
+### 3.4 The judge against the labels
 
 Agreement is accuracy and Cohen's kappa over the pairs (judge's verdict, label), with 95%
 intervals: Wilson for accuracy, a percentile bootstrap (2,000 resamples, fixed seed) for
@@ -228,14 +252,14 @@ Per class on the 100 items:
 |---|---|---|---|
 | Abstained | 14 | 86 | — |
 | Relevant | 88 | 12 | — |
-| Faithful | 43 | 44 | 13 |
+| Faithful | 42 | 45 | 13 |
 | Citation support | 77 | 16 | — |
 
 | Metric | Labelled / held / judged | Stand-in (lexical) judge: accuracy [95%] | kappa [95%] | Real judge (`gpt-6.1-terra`) |
 |---|---|---|---|---|
 | Abstained | 100 / 0 / 100 | 0.920 [0.850, 0.959] | 0.647 [0.388, 0.851] | not run |
 | Relevant | 100 / 0 / 100 | 0.700 [0.604, 0.781] | 0.293 [0.141, 0.455] | not run |
-| Faithful | 87 / 0 / 87 | 0.644 [0.539, 0.736] | 0.291 [0.121, 0.474] | not run |
+| Faithful | 87 / 0 / 87 | 0.655 [0.551, 0.747] | 0.321 [0.155, 0.498] | not run |
 | Citation support | 93 / 0 / 93 | 0.763 [0.668, 0.838] | 0.307 [0.079, 0.526] | not run |
 
 The stand-in column is a **baseline that the real judge has to beat**.

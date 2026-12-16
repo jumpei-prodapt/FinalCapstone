@@ -581,5 +581,42 @@
    "antigravity": false,
    "agent": false
   }
+ ],
+ "agreed_against_agent": [
+  {
+   "item": "cal-21",
+   "label": "relevant",
+   "codex": false,
+   "antigravity": false,
+   "agent": true
+  },
+  {
+   "item": "cal-43",
+   "label": "relevant",
+   "codex": false,
+   "antigravity": false,
+   "agent": true
+  },
+  {
+   "item": "cal-66",
+   "label": "S1",
+   "codex": false,
+   "antigravity": false,
+   "agent": true
+  },
+  {
+   "item": "cal-99",
+   "label": "abstained",
+   "codex": true,
+   "antigravity": true,
+   "agent": false
+  },
+  {
+   "item": "cal-100",
+   "label": "abstained",
+   "codex": true,
+   "antigravity": true,
+   "agent": false
+  }
  ]
 }
