@@ -3,7 +3,7 @@
  "dataset_url": "https://huggingface.co/datasets/keremberke/license-plate-object-detection",
  "date": "2026-12-16",
  "model_calls": 0,
- "detectors": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with LPD-YuNet and YOLOv9-t, release rule), via app.imaging.redact",
+ "detectors": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with LPD-YuNet and YOLOv9-t, release rule; ADR-155: small-plate pass, PP-OCRv3 text rows), via app.imaging.redact",
  "found_coverage": 0.9,
  "dark_mean_grey_below": 70.0,
  "photos": {
@@ -12,38 +12,43 @@
   "held": 75,
   "held_rate": 0.085,
   "held_reasons": {
-   "image_detection_uncertain": 71,
-   "image_plate_not_found": 4
+   "image_detection_uncertain": 73,
+   "image_plate_not_found": 2
   },
   "detector_status": {
-   "ok": 811,
-   "uncertain": 71
+   "ok": 809,
+   "uncertain": 73
   },
-  "with_stray_boxes": 598,
+  "with_stray_boxes": 656,
   "redact_seconds": {
-   "median": 0.394,
-   "p95": 0.907,
-   "max": 1.701
+   "median": 0.329,
+   "p95": 0.544,
+   "max": 0.957
+  },
+  "blurred_share_of_sent": {
+   "median": 0.111,
+   "mean": 0.1449,
+   "p90": 0.2907
   },
   "dark": 100
  },
  "plates": {
   "plates": 902,
-  "found": 888,
-  "missed": 14,
-  "miss_rate": 0.0155,
+  "found": 892,
+  "missed": 10,
+  "miss_rate": 0.0111,
   "coverage": {
-   "none": 10,
-   "under_0.5": 3,
-   "0.5_to_0.9": 1,
-   "0.9_up": 888
+   "none": 5,
+   "under_0.5": 2,
+   "0.5_to_0.9": 3,
+   "0.9_up": 892
   },
-  "mean_coverage": 0.9863,
-  "sent_blurred": 818,
-  "sent_sharp": 2,
+  "mean_coverage": 0.9919,
+  "sent_blurred": 820,
+  "sent_sharp": 0,
   "sent_unjudged": 0,
   "held": 82,
-  "sent_sharp_rate": 0.0022
+  "sent_sharp_rate": 0.0
  },
  "plates_by": {
   "dark": {
@@ -67,21 +72,21 @@
    },
    "not_dark": {
     "plates": 802,
-    "found": 788,
-    "missed": 14,
-    "miss_rate": 0.0175,
+    "found": 792,
+    "missed": 10,
+    "miss_rate": 0.0125,
     "coverage": {
-     "none": 10,
-     "under_0.5": 3,
-     "0.5_to_0.9": 1,
-     "0.9_up": 788
+     "none": 5,
+     "under_0.5": 2,
+     "0.5_to_0.9": 3,
+     "0.9_up": 792
     },
-    "mean_coverage": 0.9847,
-    "sent_blurred": 721,
-    "sent_sharp": 2,
+    "mean_coverage": 0.991,
+    "sent_blurred": 723,
+    "sent_sharp": 0,
     "sent_unjudged": 0,
     "held": 79,
-    "sent_sharp_rate": 0.0025
+    "sent_sharp_rate": 0.0
    }
   },
   "width": {
@@ -105,16 +110,16 @@
    },
    "40_to_79px": {
     "plates": 252,
-    "found": 247,
-    "missed": 5,
-    "miss_rate": 0.0198,
+    "found": 248,
+    "missed": 4,
+    "miss_rate": 0.0159,
     "coverage": {
-     "none": 5,
+     "none": 2,
      "under_0.5": 0,
-     "0.5_to_0.9": 0,
-     "0.9_up": 247
+     "0.5_to_0.9": 2,
+     "0.9_up": 248
     },
-    "mean_coverage": 0.9798,
+    "mean_coverage": 0.9894,
     "sent_blurred": 220,
     "sent_sharp": 0,
     "sent_unjudged": 0,
@@ -141,36 +146,36 @@
    },
    "under_40px": {
     "plates": 57,
-    "found": 51,
-    "missed": 6,
-    "miss_rate": 0.1053,
+    "found": 54,
+    "missed": 3,
+    "miss_rate": 0.0526,
     "coverage": {
-     "none": 4,
-     "under_0.5": 2,
+     "none": 2,
+     "under_0.5": 1,
      "0.5_to_0.9": 0,
-     "0.9_up": 51
+     "0.9_up": 54
     },
-    "mean_coverage": 0.906,
-    "sent_blurred": 33,
-    "sent_sharp": 2,
+    "mean_coverage": 0.9518,
+    "sent_blurred": 35,
+    "sent_sharp": 0,
     "sent_unjudged": 0,
     "held": 22,
-    "sent_sharp_rate": 0.0351
+    "sent_sharp_rate": 0.0
    }
   },
   "shape": {
    "2_to_3": {
     "plates": 172,
-    "found": 169,
-    "missed": 3,
-    "miss_rate": 0.0174,
+    "found": 170,
+    "missed": 2,
+    "miss_rate": 0.0116,
     "coverage": {
-     "none": 2,
-     "under_0.5": 1,
-     "0.5_to_0.9": 0,
-     "0.9_up": 169
+     "none": 1,
+     "under_0.5": 0,
+     "0.5_to_0.9": 1,
+     "0.9_up": 170
     },
-    "mean_coverage": 0.985,
+    "mean_coverage": 0.993,
     "sent_blurred": 151,
     "sent_sharp": 0,
     "sent_unjudged": 0,
@@ -179,16 +184,16 @@
    },
    "3_up": {
     "plates": 345,
-    "found": 342,
-    "missed": 3,
-    "miss_rate": 0.0087,
+    "found": 343,
+    "missed": 2,
+    "miss_rate": 0.0058,
     "coverage": {
-     "none": 2,
+     "none": 1,
      "under_0.5": 1,
      "0.5_to_0.9": 0,
-     "0.9_up": 342
+     "0.9_up": 343
     },
-    "mean_coverage": 0.9919,
+    "mean_coverage": 0.9949,
     "sent_blurred": 318,
     "sent_sharp": 0,
     "sent_unjudged": 0,
@@ -197,23 +202,23 @@
    },
    "under_2": {
     "plates": 385,
-    "found": 377,
-    "missed": 8,
-    "miss_rate": 0.0208,
+    "found": 379,
+    "missed": 6,
+    "miss_rate": 0.0156,
     "coverage": {
-     "none": 6,
+     "none": 3,
      "under_0.5": 1,
-     "0.5_to_0.9": 1,
-     "0.9_up": 377
+     "0.5_to_0.9": 2,
+     "0.9_up": 379
     },
-    "mean_coverage": 0.9819,
-    "sent_blurred": 349,
-    "sent_sharp": 2,
+    "mean_coverage": 0.9887,
+    "sent_blurred": 351,
+    "sent_sharp": 0,
     "sent_unjudged": 0,
     "held": 34,
-    "sent_sharp_rate": 0.0052
+    "sent_sharp_rate": 0.0
    }
   }
  },
- "sent_with_a_sharp_plate": 2
+ "sent_with_a_sharp_plate": 0
 }

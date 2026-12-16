@@ -1,0 +1,32 @@
+{
+ "dataset": "Car Damages Kaggle v1 (Roboflow Universe), CC BY 4.0, test and valid splits",
+ "date": "2026-12-16",
+ "model_calls": 0,
+ "plate_detector": "default",
+ "photos": 163,
+ "blurred_share": {
+  "median": 0.5066,
+  "mean": 0.5172,
+  "p90": 0.9656
+ },
+ "photos_with_any_blur": 162,
+ "damage_pixels_blurred_share": 0.6842,
+ "photos_with_damage_touched": 148,
+ "photos_with_damage_largely_hidden": 116,
+ "strict_outcome": {
+  "held:image_detection_uncertain": 120,
+  "held:image_plate_not_found": 3,
+  "sent": 40
+ },
+ "sent_only": {
+  "photos": 40,
+  "blurred_share_median": 0.3606,
+  "damage_pixels_blurred_share": 0.5511,
+  "photos_with_damage_largely_hidden": 24
+ },
+ "plate_detector_seconds": {
+  "median": 0.707,
+  "p95": 1.37,
+  "max": 2.11
+ }
+}
