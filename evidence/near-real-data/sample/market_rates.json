@@ -1,0 +1,62 @@
+{
+ "collision_front": {
+  "front bumper assembly": 42000,
+  "bonnet repair and paint": 65000,
+  "headlamp unit": 28000,
+  "radiator support panel": 22000,
+  "radiator assembly": 18500,
+  "front windscreen glass": 16000
+ },
+ "collision_rear": {
+  "rear bumper assembly": 48000,
+  "boot lid repair and paint": 72000,
+  "tail lamp unit": 24000,
+  "rear windscreen glass": 14500
+ },
+ "collision_side": {
+  "door panel repair and paint": 38000,
+  "outside rear view mirror unit": 9000,
+  "quarter panel repair and paint": 45000,
+  "side skirt": 12000,
+  "door glass": 7500
+ },
+ "flood": {
+  "engine hydrostatic lock repair": 85000,
+  "engine oil and filter change": 6500,
+  "wiring harness replacement": 40000,
+  "engine control unit replacement": 52000,
+  "interior cleaning and upholstery": 30000,
+  "floor carpet replacement": 11000,
+  "battery replacement": 9500,
+  "starter motor overhaul": 8500
+ },
+ "flood_interior": {
+  "interior cleaning and upholstery": 30000,
+  "floor carpet replacement": 11000,
+  "seat drying and sanitising": 6000,
+  "battery replacement": 9500
+ },
+ "fire": {
+  "wiring harness replacement": 40000,
+  "bonnet repair and paint": 65000,
+  "engine bay insulation pad": 7000,
+  "battery replacement": 9500,
+  "headlamp unit": 28000,
+  "front bumper assembly": 42000
+ },
+ "theft": {
+  "alloy wheel with tyre": 24000,
+  "infotainment unit": 32000,
+  "lock set with ignition switch": 15500,
+  "door lock repair": 4500,
+  "battery replacement": 9500,
+  "outside rear view mirror unit": 9000
+ },
+ "vandalism": {
+  "front windscreen glass": 16000,
+  "door glass": 7500,
+  "full body repaint": 58000,
+  "outside rear view mirror unit": 9000,
+  "wiper set": 2200
+ }
+}
