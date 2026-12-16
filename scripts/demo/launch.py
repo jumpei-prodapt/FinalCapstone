@@ -271,7 +271,7 @@ def summary(
 ) -> str:
     rule = "=" * 72
     web_line = (
-        f"  Web UI:     {web_url}  (HTMX pilot screens; Streamlit is the fallback)"
+        f"  Web UI:     {web_url}  (HTMX web UI; the Streamlit workbench is the fallback)"
         if web_url
         else "  Web UI:     not running (use the workbench)"
     )

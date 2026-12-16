@@ -12,7 +12,7 @@ evidence/web-ui/ when WEB_EVIDENCE=1.
 
 The walk: pick adjuster_a → worklist → CL-30418 (what it waits on, whose turn; masked
 identifiers) → compute recommendation and reserve (standard_review, ₹1,79,000.00) →
-coverage (held without the key) → intake documents → payment status → a suggested Copilot
+coverage (held without the key) → Documents tab → Payouts tab → a suggested Copilot
 question fills the box only → ask (held without the key). Every page is checked for the
 canary values and for console errors (a CSP violation would be one).
 """
@@ -125,11 +125,11 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         page.get_by_role("tab", name="Documents").click()
         expect(page.get_by_test_id("documents")).to_be_visible()
         assert page.get_by_test_id("documents").locator("tbody tr").count() >= 1
-        shot(page, "intake-documents")
+        shot(page, "documents")
 
         page.get_by_role("tab", name="Payouts").click()
         expect(page.get_by_test_id("tab-payments")).to_be_visible()
-        shot(page, "payment-status")
+        shot(page, "payouts")
 
         page.get_by_text("What documents are missing for this claim?").click()
         expect(page.locator("#copilot-input")).to_have_value(
