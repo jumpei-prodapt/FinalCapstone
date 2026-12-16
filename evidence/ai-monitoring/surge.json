@@ -1,0 +1,889 @@
+{
+ "window": {
+  "since": "2026-12-16T01:52:43.136285+00:00",
+  "until": "2026-12-16T01:52:52.808871+00:00"
+ },
+ "summary": {
+  "status": "red",
+  "checks_by_status": {
+   "amber": 2,
+   "green": 8,
+   "no_data": 4,
+   "red": 11
+  }
+ },
+ "model_calls": {
+  "calls": 121,
+  "held": 41,
+  "holds_by_reason": {
+   "llm_prompt_blocked": 30,
+   "llm_response_blocked": 1,
+   "llm_unavailable": 10
+  },
+  "calls_with_usage": 81,
+  "tokens_in": 71087,
+  "tokens_cached": 0,
+  "tokens_out": 33300,
+  "cost_inr": "2.2024",
+  "claims_with_model_calls": 31,
+  "cost_per_claim_inr": "0.0710",
+  "prices_inr_per_million": {
+   "input": "9.27",
+   "cached": "0.93",
+   "output": "46.35",
+   "source": "docs/business-case.md 4.1: gpt-6-luna, OpenAI price page checked 2026-12-12, RBI reference rate 92.7024 INR/USD of 2026-12-11"
+  },
+  "by_stage": [
+   {
+    "stage": "extraction",
+    "calls": 20,
+    "held": 5,
+    "holds_by_reason": {
+     "llm_unavailable": 5
+    },
+    "calls_with_usage": 15,
+    "tokens_in": 6900,
+    "tokens_cached": 0,
+    "tokens_out": 7500,
+    "cost_inr": "0.4116",
+    "latency_ms_p50": 27.0,
+    "latency_ms_p95": 36.0,
+    "latency_check": {
+     "metric": "latency_p95_ms.extraction",
+     "value": 36.0,
+     "count": 20,
+     "amber": 30000,
+     "red": 60000,
+     "status": "green",
+     "source": "own assumption (ADR-127)"
+    }
+   },
+   {
+    "stage": "coverage",
+    "calls": 20,
+    "held": 6,
+    "holds_by_reason": {
+     "llm_response_blocked": 1,
+     "llm_unavailable": 5
+    },
+    "calls_with_usage": 15,
+    "tokens_in": 18270,
+    "tokens_cached": 0,
+    "tokens_out": 10500,
+    "cost_inr": "0.6560",
+    "latency_ms_p50": 58.0,
+    "latency_ms_p95": 71.0,
+    "latency_check": {
+     "metric": "latency_p95_ms.coverage",
+     "value": 71.0,
+     "count": 20,
+     "amber": 30000,
+     "red": 60000,
+     "status": "green",
+     "source": "own assumption (ADR-127)"
+    }
+   },
+   {
+    "stage": "damage",
+    "calls": 0,
+    "held": 0,
+    "holds_by_reason": {},
+    "calls_with_usage": 0,
+    "tokens_in": 0,
+    "tokens_cached": 0,
+    "tokens_out": 0,
+    "cost_inr": "0.0000",
+    "latency_ms_p50": null,
+    "latency_ms_p95": null,
+    "latency_check": {
+     "metric": "latency_p95_ms.damage",
+     "value": null,
+     "count": 0,
+     "amber": 30000,
+     "red": 60000,
+     "status": "no_data",
+     "source": "own assumption (ADR-127)"
+    }
+   },
+   {
+    "stage": "summary",
+    "calls": 0,
+    "held": 0,
+    "holds_by_reason": {},
+    "calls_with_usage": 0,
+    "tokens_in": 0,
+    "tokens_cached": 0,
+    "tokens_out": 0,
+    "cost_inr": "0.0000",
+    "latency_ms_p50": null,
+    "latency_ms_p95": null,
+    "latency_check": {
+     "metric": "latency_p95_ms.summary",
+     "value": null,
+     "count": 0,
+     "amber": 30000,
+     "red": 60000,
+     "status": "no_data",
+     "source": "own assumption (ADR-127)"
+    }
+   },
+   {
+    "stage": "copilot",
+    "calls": 81,
+    "held": 30,
+    "holds_by_reason": {
+     "llm_prompt_blocked": 30
+    },
+    "calls_with_usage": 51,
+    "tokens_in": 45917,
+    "tokens_cached": 0,
+    "tokens_out": 15300,
+    "cost_inr": "1.1348",
+    "latency_ms_p50": 24.0,
+    "latency_ms_p95": 47.0,
+    "latency_check": {
+     "metric": "latency_p95_ms.copilot",
+     "value": 47.0,
+     "count": 81,
+     "amber": 4000,
+     "red": 8000,
+     "status": "green",
+     "source": "PLAN.md section 9: copilot P95 8 s"
+    }
+   }
+  ],
+  "embeddings": {
+   "calls": 0,
+   "held": 0,
+   "latency_ms_p50": null,
+   "latency_ms_p95": null
+  },
+  "checks": [
+   {
+    "metric": "model_hold_rate",
+    "value": 0.3388,
+    "count": 121,
+    "amber": 0.02,
+    "red": 0.05,
+    "status": "red",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "llm_unavailable_rate",
+    "value": 0.0826,
+    "count": 121,
+    "amber": 0.02,
+    "red": 0.05,
+    "status": "red",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "llm_output_invalid_rate",
+    "value": 0.0,
+    "count": 121,
+    "amber": 0.02,
+    "red": 0.05,
+    "status": "green",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "llm_response_blocked_rate",
+    "value": 0.0083,
+    "count": 121,
+    "amber": 1e-09,
+    "red": 0.01,
+    "status": "amber",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "llm_prompt_blocked_rate",
+    "value": 0.2479,
+    "count": 121,
+    "amber": 0.01,
+    "red": 0.05,
+    "status": "red",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "cost_per_claim_inr",
+    "value": 0.071,
+    "count": 31,
+    "amber": 0.25,
+    "red": 0.4,
+    "status": "green",
+    "source": "business case 4.2: L = 0.1978 (+25% amber, 2x red)"
+   }
+  ]
+ },
+ "stages": {
+  "by_stage": [
+   {
+    "stage": "extraction",
+    "runs": 20,
+    "completed": 15,
+    "held": 5,
+    "holds_by_reason": {
+     "llm_unavailable": 5
+    },
+    "hold_rate": 0.25
+   },
+   {
+    "stage": "coverage",
+    "runs": 20,
+    "completed": 14,
+    "held": 6,
+    "holds_by_reason": {
+     "llm_response_blocked": 1,
+     "llm_unavailable": 5
+    },
+    "hold_rate": 0.3
+   },
+   {
+    "stage": "damage",
+    "runs": 0,
+    "completed": 0,
+    "held": 0,
+    "holds_by_reason": {},
+    "hold_rate": null
+   },
+   {
+    "stage": "search",
+    "runs": 0,
+    "completed": 0,
+    "held": 0,
+    "holds_by_reason": {},
+    "hold_rate": null
+   },
+   {
+    "stage": "copilot",
+    "runs": 40,
+    "completed": 10,
+    "held": 30,
+    "holds_by_reason": {
+     "llm_prompt_blocked": 30
+    },
+    "hold_rate": 0.75
+   }
+  ],
+  "checks": [
+   {
+    "metric": "stage_hold_rate.extraction",
+    "value": 0.25,
+    "count": 20,
+    "amber": 0.05,
+    "red": 0.15,
+    "status": "red",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "stage_hold_rate.coverage",
+    "value": 0.3,
+    "count": 20,
+    "amber": 0.05,
+    "red": 0.15,
+    "status": "red",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "stage_hold_rate.damage",
+    "value": null,
+    "count": 0,
+    "amber": 0.05,
+    "red": 0.15,
+    "status": "no_data",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "stage_hold_rate.search",
+    "value": null,
+    "count": 0,
+    "amber": 0.05,
+    "red": 0.15,
+    "status": "no_data",
+    "source": "own assumption (ADR-127)"
+   }
+  ]
+ },
+ "abstentions": {
+  "coverage": {
+   "assessments": 14,
+   "assessments_with_unclear": 5,
+   "conditions": 42,
+   "unclear": 5,
+   "unclear_rate": 0.119
+  },
+  "copilot": {
+   "questions": 40,
+   "answered": 10,
+   "cannot_answer": 30,
+   "cannot_answer_by_reason": {
+    "llm_prompt_blocked": 30
+   },
+   "cannot_answer_rate": 0.75
+  },
+  "checks": [
+   {
+    "metric": "coverage_unclear_rate",
+    "value": 0.119,
+    "count": 42,
+    "amber": 0.15,
+    "red": 0.3,
+    "status": "green",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "copilot_cannot_answer_rate",
+    "value": 0.75,
+    "count": 40,
+    "amber": 0.1,
+    "red": 0.25,
+    "status": "red",
+    "source": "own assumption (ADR-127)"
+   }
+  ]
+ },
+ "denials": {
+  "total": 3,
+  "by_action_reason": {
+   "audit.view:role": 1,
+   "copilot.tool:unknown_tool": 1,
+   "monitoring.view:role": 1
+  },
+  "copilot_unknown_tool": 1,
+  "checks": [
+   {
+    "metric": "denials",
+    "value": 3.0,
+    "count": 3,
+    "amber": 20,
+    "red": 100,
+    "status": "green",
+    "source": "own assumption (ADR-127)"
+   },
+   {
+    "metric": "unknown_tool_denials",
+    "value": 1.0,
+    "count": 1,
+    "amber": 1,
+    "red": 1,
+    "status": "red",
+    "source": "ADR-117: any is an attack"
+   }
+  ]
+ },
+ "drift": {
+  "reference_id": "datagen-v2-seed20261215-public",
+  "reference_claims": 16420,
+  "claims_in_window": 300,
+  "features": [
+   {
+    "feature": "estimate_inr",
+    "kind": "numeric",
+    "bins": [
+     59100.0,
+     77300.0,
+     90800.0,
+     105600.0,
+     120100.0,
+     133300.0,
+     150800.0,
+     168200.0,
+     187300.0
+    ],
+    "reference_shares": [
+     0.100183,
+     0.100731,
+     0.099513,
+     0.099756,
+     0.100244,
+     0.1,
+     0.1,
+     0.099817,
+     0.099878,
+     0.099878
+    ],
+    "window_shares": [
+     0.0533,
+     0.0867,
+     0.0633,
+     0.08,
+     0.0667,
+     0.0633,
+     0.1367,
+     0.1,
+     0.1433,
+     0.2067
+    ],
+    "count": 300,
+    "missing": 0,
+    "psi": 0.1876,
+    "check": {
+     "metric": "psi.estimate_inr",
+     "value": 0.1876,
+     "count": 300,
+     "amber": 0.1,
+     "red": 0.25,
+     "status": "amber",
+     "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+    }
+   },
+   {
+    "feature": "days_to_report",
+    "kind": "numeric",
+    "bins": [
+     0.0,
+     1.0,
+     2.0,
+     3.0,
+     6.0,
+     9.0,
+     13.0,
+     24.0,
+     310.0
+    ],
+    "reference_shares": [
+     0.164982,
+     0.115834,
+     0.067357,
+     0.052192,
+     0.099695,
+     0.110414,
+     0.102314,
+     0.088429,
+     0.098843,
+     0.099939
+    ],
+    "window_shares": [
+     0.68,
+     0.32,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "count": 300,
+    "missing": 0,
+    "psi": 5.8397,
+    "check": {
+     "metric": "psi.days_to_report",
+     "value": 5.8397,
+     "count": 300,
+     "amber": 0.1,
+     "red": 0.25,
+     "status": "red",
+     "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+    }
+   },
+   {
+    "feature": "policy_age_days",
+    "kind": "numeric",
+    "bins": [
+     56.0,
+     88.0,
+     119.0,
+     150.0,
+     185.0,
+     218.0,
+     253.0,
+     290.0,
+     324.0
+    ],
+    "reference_shares": [
+     0.100122,
+     0.102253,
+     0.09933,
+     0.098356,
+     0.101644,
+     0.101157,
+     0.097442,
+     0.102071,
+     0.09933,
+     0.098295
+    ],
+    "window_shares": [
+     0.12,
+     0.1033,
+     0.1,
+     0.0933,
+     0.0933,
+     0.1167,
+     0.0967,
+     0.1067,
+     0.0967,
+     0.0733
+    ],
+    "count": 300,
+    "missing": 0,
+    "psi": 0.0144,
+    "check": {
+     "metric": "psi.policy_age_days",
+     "value": 0.0144,
+     "count": 300,
+     "amber": 0.1,
+     "red": 0.25,
+     "status": "green",
+     "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+    }
+   },
+   {
+    "feature": "vehicle_age_years",
+    "kind": "numeric",
+    "bins": [
+     4.97,
+     5.75,
+     6.23,
+     6.6,
+     6.91,
+     7.22,
+     7.71,
+     8.82,
+     9.28
+    ],
+    "reference_shares": [
+     0.100365,
+     0.101035,
+     0.100426,
+     0.098295,
+     0.101218,
+     0.100244,
+     0.098782,
+     0.101401,
+     0.099878,
+     0.098356
+    ],
+    "window_shares": [
+     0.3067,
+     0.07,
+     0.0333,
+     0.0333,
+     0.02,
+     0.03,
+     0.0433,
+     0.09,
+     0.04,
+     0.3333
+    ],
+    "count": 300,
+    "missing": 0,
+    "psi": 0.9911,
+    "check": {
+     "metric": "psi.vehicle_age_years",
+     "value": 0.9911,
+     "count": 300,
+     "amber": 0.1,
+     "red": 0.25,
+     "status": "red",
+     "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+    }
+   },
+   {
+    "feature": "incident_type",
+    "kind": "categorical",
+    "bins": [
+     "collision",
+     "theft",
+     "flood",
+     "fire",
+     "vandalism",
+     "other"
+    ],
+    "reference_shares": [
+     0.994275,
+     0.005725,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "window_shares": [
+     0.13,
+     0.0,
+     0.87,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "count": 300,
+    "missing": 0,
+    "psi": 9.672,
+    "check": {
+     "metric": "psi.incident_type",
+     "value": 9.672,
+     "count": 300,
+     "amber": 0.1,
+     "red": 0.25,
+     "status": "red",
+     "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+    }
+   },
+   {
+    "feature": "product_code",
+    "kind": "categorical",
+    "bins": [
+     "MOTOR-PKG",
+     "PC-BUNDLE",
+     "PC-FT",
+     "PC-SAOD",
+     "other"
+    ],
+    "reference_shares": [
+     0.28922,
+     0.021376,
+     0.305055,
+     0.384348,
+     0.0
+    ],
+    "window_shares": [
+     0.4833,
+     0.0,
+     0.0,
+     0.5167,
+     0.0
+    ],
+    "count": 300,
+    "missing": 0,
+    "psi": 2.6996,
+    "check": {
+     "metric": "psi.product_code",
+     "value": 2.6996,
+     "count": 300,
+     "amber": 0.1,
+     "red": 0.25,
+     "status": "red",
+     "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+    }
+   }
+  ]
+ },
+ "checks": [
+  {
+   "metric": "model_hold_rate",
+   "value": 0.3388,
+   "count": 121,
+   "amber": 0.02,
+   "red": 0.05,
+   "status": "red",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "llm_unavailable_rate",
+   "value": 0.0826,
+   "count": 121,
+   "amber": 0.02,
+   "red": 0.05,
+   "status": "red",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "llm_output_invalid_rate",
+   "value": 0.0,
+   "count": 121,
+   "amber": 0.02,
+   "red": 0.05,
+   "status": "green",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "llm_response_blocked_rate",
+   "value": 0.0083,
+   "count": 121,
+   "amber": 1e-09,
+   "red": 0.01,
+   "status": "amber",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "llm_prompt_blocked_rate",
+   "value": 0.2479,
+   "count": 121,
+   "amber": 0.01,
+   "red": 0.05,
+   "status": "red",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "cost_per_claim_inr",
+   "value": 0.071,
+   "count": 31,
+   "amber": 0.25,
+   "red": 0.4,
+   "status": "green",
+   "source": "business case 4.2: L = 0.1978 (+25% amber, 2x red)"
+  },
+  {
+   "metric": "latency_p95_ms.extraction",
+   "value": 36.0,
+   "count": 20,
+   "amber": 30000,
+   "red": 60000,
+   "status": "green",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "latency_p95_ms.coverage",
+   "value": 71.0,
+   "count": 20,
+   "amber": 30000,
+   "red": 60000,
+   "status": "green",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "latency_p95_ms.damage",
+   "value": null,
+   "count": 0,
+   "amber": 30000,
+   "red": 60000,
+   "status": "no_data",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "latency_p95_ms.summary",
+   "value": null,
+   "count": 0,
+   "amber": 30000,
+   "red": 60000,
+   "status": "no_data",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "latency_p95_ms.copilot",
+   "value": 47.0,
+   "count": 81,
+   "amber": 4000,
+   "red": 8000,
+   "status": "green",
+   "source": "PLAN.md section 9: copilot P95 8 s"
+  },
+  {
+   "metric": "stage_hold_rate.extraction",
+   "value": 0.25,
+   "count": 20,
+   "amber": 0.05,
+   "red": 0.15,
+   "status": "red",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "stage_hold_rate.coverage",
+   "value": 0.3,
+   "count": 20,
+   "amber": 0.05,
+   "red": 0.15,
+   "status": "red",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "stage_hold_rate.damage",
+   "value": null,
+   "count": 0,
+   "amber": 0.05,
+   "red": 0.15,
+   "status": "no_data",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "stage_hold_rate.search",
+   "value": null,
+   "count": 0,
+   "amber": 0.05,
+   "red": 0.15,
+   "status": "no_data",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "coverage_unclear_rate",
+   "value": 0.119,
+   "count": 42,
+   "amber": 0.15,
+   "red": 0.3,
+   "status": "green",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "copilot_cannot_answer_rate",
+   "value": 0.75,
+   "count": 40,
+   "amber": 0.1,
+   "red": 0.25,
+   "status": "red",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "denials",
+   "value": 3.0,
+   "count": 3,
+   "amber": 20,
+   "red": 100,
+   "status": "green",
+   "source": "own assumption (ADR-127)"
+  },
+  {
+   "metric": "unknown_tool_denials",
+   "value": 1.0,
+   "count": 1,
+   "amber": 1,
+   "red": 1,
+   "status": "red",
+   "source": "ADR-117: any is an attack"
+  },
+  {
+   "metric": "psi.estimate_inr",
+   "value": 0.1876,
+   "count": 300,
+   "amber": 0.1,
+   "red": 0.25,
+   "status": "amber",
+   "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+  },
+  {
+   "metric": "psi.days_to_report",
+   "value": 5.8397,
+   "count": 300,
+   "amber": 0.1,
+   "red": 0.25,
+   "status": "red",
+   "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+  },
+  {
+   "metric": "psi.policy_age_days",
+   "value": 0.0144,
+   "count": 300,
+   "amber": 0.1,
+   "red": 0.25,
+   "status": "green",
+   "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+  },
+  {
+   "metric": "psi.vehicle_age_years",
+   "value": 0.9911,
+   "count": 300,
+   "amber": 0.1,
+   "red": 0.25,
+   "status": "red",
+   "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+  },
+  {
+   "metric": "psi.incident_type",
+   "value": 9.672,
+   "count": 300,
+   "amber": 0.1,
+   "red": 0.25,
+   "status": "red",
+   "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+  },
+  {
+   "metric": "psi.product_code",
+   "value": 2.6996,
+   "count": 300,
+   "amber": 0.1,
+   "red": 0.25,
+   "status": "red",
+   "source": "Yurdakul and Naranjo 2020, JRMV 14(4) (checked 2026-12-16)"
+  }
+ ]
+}

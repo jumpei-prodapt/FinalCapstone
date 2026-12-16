@@ -1,0 +1,345 @@
+{
+ "rescored_from": "results.json",
+ "type_map": {
+  "Scratch": "scratch",
+  "Dent": "dent",
+  "Broken part": "broken",
+  "Missing part": "missing",
+  "Cracked": "crack",
+  "Paint chip": "other",
+  "Corrosion": "other",
+  "Flaking": "other"
+ },
+ "metrics": {
+  "predicted_as": {
+   "deformation": "dent"
+  },
+  "photos": 157,
+  "assessed": 152,
+  "held": 5,
+  "held_reasons": {
+   "image_detection_uncertain": 5
+  },
+  "per_type": {
+   "scratch": {
+    "true_positive": 66,
+    "false_positive": 21,
+    "false_negative": 27,
+    "support": 93,
+    "precision": 0.7586,
+    "recall": 0.7097
+   },
+   "dent": {
+    "true_positive": 78,
+    "false_positive": 17,
+    "false_negative": 36,
+    "support": 114,
+    "precision": 0.8211,
+    "recall": 0.6842
+   },
+   "broken": {
+    "true_positive": 29,
+    "false_positive": 0,
+    "false_negative": 93,
+    "support": 122,
+    "precision": 1.0,
+    "recall": 0.2377
+   },
+   "missing": {
+    "true_positive": 6,
+    "false_positive": 5,
+    "false_negative": 74,
+    "support": 80,
+    "precision": 0.5455,
+    "recall": 0.075
+   },
+   "crack": {
+    "true_positive": 3,
+    "false_positive": 4,
+    "false_negative": 6,
+    "support": 9,
+    "precision": 0.4286,
+    "recall": 0.3333
+   },
+   "other": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 77,
+    "support": 77,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "micro_scored_types": {
+   "types": [
+    "scratch",
+    "dent",
+    "broken",
+    "missing",
+    "crack"
+   ],
+   "true_positive": 182,
+   "false_positive": 47,
+   "false_negative": 236,
+   "precision": 0.7948,
+   "recall": 0.4354,
+   "f1": 0.5626
+  },
+  "any_damage": {
+   "labelled_damaged": 152,
+   "detected": 149,
+   "rate": 0.9803
+  },
+  "unlabelled_types_predicted": {
+   "deformation": 84
+  }
+ },
+ "metrics_adr118_mapping": {
+  "predicted_as": {},
+  "photos": 157,
+  "assessed": 152,
+  "held": 5,
+  "held_reasons": {
+   "image_detection_uncertain": 5
+  },
+  "per_type": {
+   "scratch": {
+    "true_positive": 66,
+    "false_positive": 21,
+    "false_negative": 27,
+    "support": 93,
+    "precision": 0.7586,
+    "recall": 0.7097
+   },
+   "dent": {
+    "true_positive": 21,
+    "false_positive": 0,
+    "false_negative": 93,
+    "support": 114,
+    "precision": 1.0,
+    "recall": 0.1842
+   },
+   "broken": {
+    "true_positive": 29,
+    "false_positive": 0,
+    "false_negative": 93,
+    "support": 122,
+    "precision": 1.0,
+    "recall": 0.2377
+   },
+   "missing": {
+    "true_positive": 6,
+    "false_positive": 5,
+    "false_negative": 74,
+    "support": 80,
+    "precision": 0.5455,
+    "recall": 0.075
+   },
+   "crack": {
+    "true_positive": 3,
+    "false_positive": 4,
+    "false_negative": 6,
+    "support": 9,
+    "precision": 0.4286,
+    "recall": 0.3333
+   },
+   "other": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 77,
+    "support": 77,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "micro_scored_types": {
+   "types": [
+    "scratch",
+    "dent",
+    "broken",
+    "missing",
+    "crack"
+   ],
+   "true_positive": 125,
+   "false_positive": 30,
+   "false_negative": 293,
+   "precision": 0.8065,
+   "recall": 0.299,
+   "f1": 0.4363
+  },
+  "any_damage": {
+   "labelled_damaged": 152,
+   "detected": 149,
+   "rate": 0.9803
+  },
+  "unlabelled_types_predicted": {
+   "deformation": 84
+  }
+ },
+ "baseline_dent_scratch": {
+  "predicted_as": {
+   "deformation": "dent"
+  },
+  "photos": 157,
+  "assessed": 152,
+  "held": 5,
+  "held_reasons": {
+   "image_detection_uncertain": 5
+  },
+  "per_type": {
+   "scratch": {
+    "true_positive": 93,
+    "false_positive": 59,
+    "false_negative": 0,
+    "support": 93,
+    "precision": 0.6118,
+    "recall": 1.0
+   },
+   "dent": {
+    "true_positive": 114,
+    "false_positive": 38,
+    "false_negative": 0,
+    "support": 114,
+    "precision": 0.75,
+    "recall": 1.0
+   },
+   "broken": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 122,
+    "support": 122,
+    "precision": null,
+    "recall": 0.0
+   },
+   "missing": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 80,
+    "support": 80,
+    "precision": null,
+    "recall": 0.0
+   },
+   "crack": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 9,
+    "support": 9,
+    "precision": null,
+    "recall": 0.0
+   },
+   "other": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 77,
+    "support": 77,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "micro_scored_types": {
+   "types": [
+    "scratch",
+    "dent",
+    "broken",
+    "missing",
+    "crack"
+   ],
+   "true_positive": 207,
+   "false_positive": 97,
+   "false_negative": 211,
+   "precision": 0.6809,
+   "recall": 0.4952,
+   "f1": 0.5734
+  },
+  "any_damage": {
+   "labelled_damaged": 152,
+   "detected": 152,
+   "rate": 1.0
+  },
+  "unlabelled_types_predicted": {
+   "deformation": 0
+  }
+ },
+ "metrics_plate_found_only": {
+  "predicted_as": {
+   "deformation": "dent"
+  },
+  "photos": 2,
+  "assessed": 2,
+  "held": 0,
+  "held_reasons": {},
+  "per_type": {
+   "scratch": {
+    "true_positive": 1,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 1,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "dent": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 0,
+    "precision": null,
+    "recall": null
+   },
+   "broken": {
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 2,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "missing": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 0,
+    "precision": null,
+    "recall": null
+   },
+   "crack": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 0,
+    "support": 0,
+    "precision": null,
+    "recall": null
+   },
+   "other": {
+    "true_positive": 0,
+    "false_positive": 0,
+    "false_negative": 1,
+    "support": 1,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "micro_scored_types": {
+   "types": [
+    "scratch",
+    "dent",
+    "broken",
+    "missing",
+    "crack"
+   ],
+   "true_positive": 3,
+   "false_positive": 0,
+   "false_negative": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "any_damage": {
+   "labelled_damaged": 2,
+   "detected": 2,
+   "rate": 1.0
+  },
+  "unlabelled_types_predicted": {
+   "deformation": 0
+  }
+ }
+}

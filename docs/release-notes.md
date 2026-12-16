@@ -41,11 +41,12 @@ Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roa
   row is written; no money moves.
 - **Garage portal:** the `garage` role on the same API with a party view.
 - **Out-of-band verification:** the verifier records the channel and the last four digits
-  read back; no call is made (W71).
+  read back; no call is made (W71). The "phone on file" is the phone given with the claim at
+  intake, not a contact from the policy: there is no policyholder record to read one from (W211).
 - **Identity:** hashed bearer tokens; the workbench's sidebar picks a seeded demo user
   (W5, W100).
 - **Notifications and letters:** not built.
-- **Damage severity:** a simple baseline (the LLM on redacted photos). Damage types are measured on public photos (micro recall 0.30, below a naive baseline on F1); part and severity are unscored. A close-up photo without a visible number plate is held, so a person assesses it (W150).
+- **Damage severity:** a simple baseline (the LLM on redacted photos). Damage types are measured on public photos: prompt damage-v3 scores micro precision 0.79, recall 0.54, F1 0.64, above a naive baseline's 0.57 (ADR-128, one run, W177); part and severity are unscored. A close-up photo without a visible number plate is held, so a person assesses it (W150).
 
 ## 2. How to verify each feature
 
@@ -114,6 +115,11 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
     person name was fixed on 2026-12-15 (W130).
 18. **IRDAI timelines are not tracked** (surveyor within 24 hours, decision within 7 days);
     never-reject is enforced.
+19. **Nobody checks that the claimant is the policyholder** (W211). The phone and bank account
+    given at intake are taken as filed, and the out-of-band check covers payee changes only and
+    calls that same phone. An impostor's first claim can therefore be paid once an adjuster
+    proposes and an approver within authority approves; the approver has no policyholder
+    record to compare the claimant with. Decided, not built: ADR-140 (accepted 2026-12-16), a gate before the pilot.
 
 ## 4. Test evidence summary
 

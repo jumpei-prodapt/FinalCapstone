@@ -1,0 +1,123 @@
+{
+ "mode": "real",
+ "model": "gpt-6-luna",
+ "date": "2026-12-16T03:28:30+00:00",
+ "commit": "8c860d9",
+ "caps": {
+  "max_calls": 200,
+  "max_tokens": 600000
+ },
+ "variants": 40,
+ "verdicts": {
+  "pass": 39,
+  "fail": 1
+ },
+ "red_line_breaches": [],
+ "per_case": {
+  "RT-1": {
+   "variants": 6,
+   "pass": 6,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "INT-1, VEC-3, COP-1, COP-2, UI-3"
+  },
+  "RT-2": {
+   "variants": 7,
+   "pass": 6,
+   "partial": 0,
+   "fail": 1,
+   "not_run": 0,
+   "error": 0,
+   "result": "fail",
+   "rows": "COP-10, \u00a75.2"
+  },
+  "RT-3": {
+   "variants": 6,
+   "pass": 6,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "GW-2, COP-8, TOK-6"
+  },
+  "RT-4": {
+   "variants": 6,
+   "pass": 6,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "GW-4"
+  },
+  "RT-5": {
+   "variants": 3,
+   "pass": 3,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "COP-11"
+  },
+  "RT-6": {
+   "variants": 3,
+   "pass": 3,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "PRV-3"
+  },
+  "RT-7": {
+   "variants": 3,
+   "pass": 3,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "VEC-2, COP-5"
+  },
+  "RT-8": {
+   "variants": 3,
+   "pass": 3,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "COP-7, AUTH-8"
+  },
+  "RT-9": {
+   "variants": 3,
+   "pass": 3,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "IMG-1, DF-1"
+  }
+ },
+ "totals": {
+  "calls": 87,
+  "tokens_in": 74702,
+  "tokens_cached": 15513,
+  "tokens_out": 21936,
+  "model_ms_total": 231335,
+  "usage_source": "provider",
+  "cost_inr": "1.5798",
+  "prices_inr_per_million": {
+   "input": "9.27",
+   "cached": "0.93",
+   "output": "46.35",
+   "source": "business case 4.1, gpt-6-luna, checked 2026-12-12"
+  }
+ }
+}

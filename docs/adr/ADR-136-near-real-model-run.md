@@ -3,8 +3,8 @@ id: ADR-136
 title: Measure the model stages on 160 near-real claims through the app's real path, with every sample value as a tripwire and a hard call cap
 importance: high
 criteria: [presented_claim, red_line_control, external_commitment]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - "command: uv run python -m scripts.eval_near_real --fake (the same run with a stand-in model; no key, no network)"
@@ -13,6 +13,7 @@ sources:
   - docs/adr/ADR-038-llm-tripwire-source.md (the tripwire file the gateway loads)
 revisit_when: The owner's run shows a cost or hold rate far from the estimate, or the sample changes
 reviewed: false
+approved_in: owner in the near-real-data session chat, 2026-12-16 ("ADR-135 と ADR-136 の承認"; ADR-136 option 2, also relayed by the PM session as "案 2 で承認")
 ---
 
 ## Context
@@ -62,3 +63,5 @@ times the tokens); the cap of 1,000 calls bounds it at about Rs 70 even then.
 - The run records counts and reason codes only (no prompt, value or model text in
   evidence). Prompts with OCR-misread values may reach OpenAI; they are synthetic.
 - One owner run per sample; a changed sample or prompt needs a new run.
+- Measured in the owner's run of 2026-12-16 (E25, evidence/near-real-data.md section 4.2):
+  607 calls, 608,728 input and 215,673 output tokens, Rs 15.64, none refused by the cap.
