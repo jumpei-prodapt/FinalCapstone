@@ -3,7 +3,7 @@ id: ADR-006
 title: Fraud signals come from explained rules over stored facts, not from a model trained on the public fraud labels
 importance: high
 criteria: [presented_claim]
-decided_by: human
+decided_by: ai
 status: proposed
 date: 2026-12-16
 sources:

@@ -3,7 +3,7 @@ id: ADR-001
 title: Deterministic stages run on request with a fixed rule over their outcomes, and one copilot agent with tools; no model chooses the path, and no multi-agent system
 importance: high
 criteria: [presented_claim]
-decided_by: human
+decided_by: ai
 status: proposed
 date: 2026-12-16
 sources:
