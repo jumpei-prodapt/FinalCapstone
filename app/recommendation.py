@@ -46,7 +46,8 @@ from app.domain import (
     authority_limit,
 )
 from app.errors import Forbidden, NotFound
-from app.fraud.models import FraudCheck, FraudSignal, InvestigationCitation
+from app.fraud import lifecycle as fraud_lifecycle
+from app.fraud.models import FraudCheck
 from app.models import (
     AuditEvent,
     Claim,
@@ -244,15 +245,9 @@ def _fraud_reasons(session: Session, claim_id: str) -> list[dict[str, Any]]:
                 ({"type": "investigation_case", "id": case} for case in cases),
             )
         )
-    # A signal stays open until a case cites it, even when a later check no longer raises
-    # it (owner, 2026-12-13): every check's signals count, not only the latest.
-    signals = session.scalars(
-        select(FraudSignal.signal_id)
-        .join(FraudCheck, FraudCheck.check_id == FraudSignal.check_id)
-        .outerjoin(InvestigationCitation, InvestigationCitation.signal_id == FraudSignal.signal_id)
-        .where(FraudSignal.claim_id == claim_id, InvestigationCitation.signal_id.is_(None))
-        .order_by(FraudCheck.id, FraudSignal.position)
-    ).all()
+    # A signal stays open until a case cites it or an investigator dismisses it, even when a
+    # later check no longer raises it (owner, 2026-12-13; ADR-155): one definition of open.
+    signals = fraud_lifecycle.open_signal_ids(session, claim_id)
     if signals:
         reasons.append(
             _reason(
