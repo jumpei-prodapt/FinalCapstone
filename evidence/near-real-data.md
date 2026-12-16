@@ -1,0 +1,218 @@
+# Near-real data: OCR, recall and the model stages on harder input (E25)
+
+**This is synthetic data made realistic, not production data.** No real person, vehicle,
+policy, bank account or claim is in it. Names, addresses, phone numbers, plates, VINs,
+licences, PAN, Aadhaar, IFSC and account numbers follow the real Indian formats (with valid
+check digits where a format has one) but are drawn by a seeded generator; email domains are
+the reserved `example.*` names. What it adds over the committed set is variety and
+degradation: it is closer to production in shape, not in origin. Numbers measured on it are
+still measured on data we generated (W94); the scan degradation is simulated (W198).
+
+Measured on 2026-12-16 on branch `task/near-real-data` (from main at f19cd20), on a MacBook
+with Tesseract 5.5.5. Decision records: [ADR-135](../docs/adr/ADR-135-near-real-synthetic-data.md)
+(generator and offline measurements), [ADR-136](../docs/adr/ADR-136-near-real-model-run.md)
+(the model run).
+
+| Part | Command | Output | Key |
+|---|---|---|---|
+| Sample (160 claims, seed 20261216) | `uv run python -m scripts.datagen.nearreal` | `data/near_real/` (git-ignored, 55 MB); [manifest](near-real-data/manifest.json) | none |
+| Committed sample (canary identity) | `uv run python -m scripts.datagen.nearreal --committed-sample evidence/near-real-data/sample` | [sample/](near-real-data/sample/) | none |
+| OCR per degradation level | `uv run python -m scripts.datagen.nearreal.measure_ocr` | [ocr.json](near-real-data/ocr.json) | none |
+| Recogniser and tokeniser recall | `uv run python -m scripts.datagen.nearreal.measure_recall` | [recall.json](near-real-data/recall.json) | none |
+| Model stages, stand-in model | `uv run python -m scripts.eval_near_real --fake` | [model-run-fake/](near-real-data/model-run-fake/) | none |
+| Model stages, real model | `uv run --env-file .env python -m scripts.eval_near_real --max-calls 1000` | `model-run-real/` | owner |
+
+Rebuilding the sample gives the same files byte for byte (checked 2026-12-16: the
+manifest's SHA-256 of all 589 files matched on a second build). The committed sample uses
+the repository's canary identity (`eval/canaries.json`) so that nothing realistic-looking is
+published; the bulk sample with realistic values stays under `data/`.
+
+## 1. What the generator adds (W144, W146, W147, W148, W162)
+
+`scripts/datagen/nearreal/` (tests: `tests/unit/test_nearreal.py`).
+
+| Weakness | Before | Now |
+|---|---|---|
+| W144 clean scans | One clean scan | Estimates, invoices, police reports (FIR) and licence copies scanned at four stated levels: L0 clean; L1 mild (1° skew, slight blur and noise, JPEG 80, stamp in the margin, 30% of filled-in values handwritten); L2 moderate (2.5°, blur 0.9, contrast 0.7, 75% resolution, JPEG 55, stamp over text, 60% handwritten, spine shadow, one fold, tinted paper); L3 severe (4°, blur 1.3, contrast 0.5, 55% resolution, JPEG 35, stamp over the values, all handwritten, darker shadow, two folds). Each level and setting is in the manifest. |
+| W146 one set of estimate lines | Four lines for every peril | Line items drawn per peril (front, rear and side collision, flood mechanical and interior, fire, theft, vandalism) from `reference/market_rates.json`, with garage spellings (`bumpr`, `Lbr chgs`, `ENG. OIL`), mixed units (`Nos`, `pc`, `Ltr`, `hrs @ 850/hr`, `L/S`), Indian digit grouping and rupee styles (`Rs.94780/-`, `INR 5,100`, `2,06,948.00`), labour and 18% GST |
+| W147 sparse wording | One or two clauses a page | A dense MOTOR-PKG 2026.1 layout: two columns at 8.6 pt, 31 clauses on 2 pages (16 and 15 start per page, EX-3 runs across the page break), IDV, parts-depreciation and deductible tables, and cross-references ("subject to EX-3 and CN-4"). Half the claims are checked against it, half against the sparse wording, with the same clause codes |
+| W148 canary values only | `CANARY` inside every value | Names from 11 communities (initials, honorifics, surname-first), six address styles with PIN codes of the right state, mobiles in seven formats, plates of 40 RTOs with spacing, case and dot variants (BH series 6%), 17-character VINs with real WMIs, licences, PAN, Aadhaar with its Verhoeff digit, IFSC of 12 banks, account numbers of the banks' lengths, UPI IDs, five policy-number layouts |
+| W162 template wording | One template per message | Emails in four registers (formal, plain, terse, Hinglish) and three shapes (plain, forwarded, reply with quoted history); 12 register-shape combinations in the 160 claims |
+
+Sample: 160 claims (64 collision, 40 flood, 24 theft, 12 fire, 20 vandalism), 80 against
+each wording layout; 160 estimates (40 per level), 69 police reports, 45 licence copies, 6
+invoices, 143 policy schedules (digital), 160 emails. Labels: 583 extraction cases (1,416 fields), 160
+coverage cases (claim level: 94 met, 33 not met, 33 unclear), 386 citation cases.
+
+## 2. OCR per degradation level (offline, no key)
+
+Every scanned document of the sample read by the app's own reader (`app.intake.readers`,
+local Tesseract), 280 documents.
+
+| Level | Documents | OCR returned no text | Character error rate (mean / median) | Printed field read exactly | Seconds per document |
+|---|---|---|---|---|---|
+| L0 clean | 72 | 0 | 0.004 / 0.004 | **0.967** (438/453) | 2.0 |
+| L1 mild | 70 | 0 | 0.038 / 0.020 | **0.957** (427/446) | 3.0 |
+| L2 moderate | 69 | 5 | 0.552 / 0.499 | **0.242** (105/434) | 2.5 |
+| L3 severe | 69 | 1 | 0.592 / 0.564 | **0.128** (55/428) | 2.7 |
+
+What breaks at L2 (seen on the committed sample and checked by hand): the spine shadow
+darkens the left part of the page and Tesseract drops it whole, so labels, estimate
+numbers, claim references and every line-item description are lost, while the garage name
+and the printed grand total on the light side are still read (garage 38/40, total 30/40 at
+L2; line items 0/139, estimate number 0/40, plate 0/40). Flattening the illumination before
+OCR (dividing by a blurred copy) brought back 6 of 8 checked labels on the L2 estimate; the
+app does no such preprocessing (W198). The handwritten values at L2 and L3 are legible to a
+person but Tesseract reads few of them. By kind, licence copies suffer most (CER 0.90 at L2).
+
+The app never records an OCR confidence (`ocr_confidence` is empty on every page), so the
+review threshold of ADR-041 (0.8) never fires: an L3 page with half its characters wrong
+goes to extraction like a clean one (W198).
+
+Tokenisation of the OCR text (the claim's declared values, then the recognisers), counting a
+value as left in clear when an approximate copy of it (within a fifth of its length) is
+still in the tokenised text:
+
+| Level | Declared values the OCR read | Left in clear | Undeclared name read | Left in clear | Texts refused (fail closed) |
+|---|---|---|---|---|---|
+| L0 | 191 | 8 (6 plates, 2 names) | 27 | 9 | 3 |
+| L1 | 187 | 17 (12 plates, 5 names) | 27 | 10 | 1 |
+| L2 | 57 | 5 | 7 | 3 | 0 |
+| L3 | 30 | 4 | 10 | 3 | 3 |
+
+Plates are the main declared value left: an OCR misread (`O` for `0`, a dropped space)
+makes the printed plate differ from the declared one, so the known-value match misses it and
+the plate recogniser does not take the misread shape (W195).
+
+## 3. Recogniser and tokeniser recall per entity type (offline, no key)
+
+`app.privacy.free_text` on 300 realistic values per class, each in a sentence of the kind
+an email or document carries, as written and with one or two OCR-style character
+confusions; "declared" means the claim form declared the value (it is matched in any
+spacing and case first), "undeclared" means only the recognisers can find it. **Leaked**:
+half or more of the value's letters and digits left in clear. **Partly**: something left,
+less than half. Refused: the text was refused (fail closed, nothing stored or sent).
+
+As written:
+
+| Class | Undeclared: leaked / partly / refused (of 300) | Declared: leaked / partly |
+|---|---|---|
+| Name | **104 (34.7%)** / 64 / 0 | 8 (2.7%) / 65 |
+| Engine number | **99 (33.0%)** / 0 / 0 | not declared on the form |
+| Plate | 17 (5.7%) / 0 / 0 | 2 (0.7%) / 0 |
+| Policy number | 8 (2.7%) / 0 / 9 | 0 / 0 |
+| Address | 1 (0.3%) / 71 / 0 | 0 / 0 |
+| Phone, email, licence, VIN, PAN, Aadhaar, IFSC, account, UPI | 0 / 0 / 0 each | 0 / 0 |
+
+The misses, by how the value was written:
+
+- **Names**: every lower-case name leaked (54 of 54) and most all-capitals names (37 of
+  53); with an honorific (`Smt.`, `Shri`) the honorific word stays and the name is masked
+  (counted partly). A name the form declared is still found in any case, so the declared
+  rate is low; the 8 declared misses are surname-first and initial-first orders.
+- **Engine numbers**: every engine number written with spaces leaked (98 of 98); written as
+  one block they are found (1 of 97 leaked).
+- **Plates**: lower-case plates (7 of 44) and unusual spacing (`TN 9A AB 1234`) leak.
+- **Policy numbers**: compact and lower-case layouts (8); 9 texts refused.
+- **Addresses**: multi-line addresses are split, so the first line goes and the rest stays
+  (46 of 74 partly).
+
+With OCR-style confusions (one or two characters changed), recall falls for every class
+except VIN (0 leaked): leaked share undeclared, one change / two changes: plate 74% / 81%,
+PAN 79% / 80%, name 72% / 68%, phone 52% / 78%, Aadhaar 38% / 61%, licence 23% / 51%,
+IFSC 37% / 51%, account 26% / 41%, engine 42% / 50%, address 16% / 24%, policy 11% / 22%,
+UPI 4% / 12%, email 4% / 6%. Declaring the value does not help much here (plate 67% / 77%
+declared), because the misread value no longer matches the declared one. A misread value is
+still a person's data with one character wrong (W195).
+
+Over-masking (text without personal data):
+
+| Text | Texts with a span | Spans |
+|---|---|---|
+| Garage names (24) | 12 | 12 as a name |
+| Estimate line items (44) | 14 | 10 as a name, 4 as a VIN |
+| Dense wording clauses (31) | 6 | 7 as a name |
+| Claim numbers with 5 digits, `CL-7xxxx` (100) | 0 | 0 |
+| Claim numbers with 6 digits, `CL-5xxxxx` (100) | **100** | 100 as an address (PIN code) |
+
+A six-digit claim number is read as a PIN code (W193): prompts carrying one are held, which
+is why the sample numbers its claims `CL-70001` to `CL-70160`.
+
+## 4. The model stages on the sample
+
+### 4.1 With the stand-in model (no key, no network)
+
+Same path as the real run (one SQLite database per claim, POST /claims, intake with the
+local OCR and tokenisation, extraction, coverage, scored with the eval gate's functions);
+the model is a stand-in that answers nothing useful, so the accuracy numbers mean nothing
+here. What it shows is the path and the holds the app makes before any model call.
+
+Run on 2026-12-16 (160 claims, 4 workers, 64 s, 0 errors;
+[summary.json](near-real-data/model-run-fake/summary.json), per-claim statuses in
+[claims.json](near-real-data/model-run-fake/claims.json)):
+
+| | Count |
+|---|---|
+| Model calls the app made (extraction / coverage) | 617 (501 / 116) |
+| Prompt characters (extraction / coverage) | 1,150,934 / 881,741 (2,297 / 7,601 a call) |
+| Claims whose extraction was held before any call | **34 of 160 (21%)**, all `llm_prompt_blocked` |
+| Claims whose coverage check was held before any call | **44 of 160 (28%)**, all `llm_prompt_blocked` |
+| Held prompts, by the gateway's own check (recognisers and the name word list) | 68 of 78 (56 a listed name word, 12 a name the recognisers found) |
+| Held prompts only by the measuring tripwire (every sample value) | **10 of 78** (8 a name, 2 a plate) |
+| Held prompts whose name words are all inside a garage or police station name | 0 |
+| Documents whose text intake withheld (tokenisation refused, fail closed) | 7 (3 at L0, 1 at L1, 3 at L3) |
+| Scans the OCR returned no text for | 6 (5 at L2, 1 at L3) |
+| Sample values in any sent prompt or reply | **0** |
+| Automated rejections | 0 of 160 |
+
+What the holds mean: the gateway refuses a prompt that still holds a clear value, and it
+did so for 78 prompts. 68 it caught by itself: a word of its name list or a name the
+recognisers found, never only inside a garage or police station name; 43 of the 78 still
+held a name of the sample in clear (the tripwire saw it). Which shapes they were was not
+checked prompt by prompt; the recall measurement (section 3) suggests lower-case or
+capitals names and OCR-misread names. The other **10 would have been sent in
+production**: only the measuring tripwire, which knows every value of the sample, held them
+(W196). Each hold leaves that claim's stage to a person; on this sample that is a fifth of
+extractions and over a quarter of coverage checks before the model sees anything (W194).
+
+The stand-in model answers nothing, so extraction is 0 of 1,416 fields and coverage
+agreement 25 of 160 (only the claims labelled unclear agree); these say nothing about the
+model.
+
+### 4.2 With the real model (owner's key)
+
+**Not run yet.** It needs the owner's key; the command, cap and expected cost are below
+and in ADR-136. This section will hold extraction field accuracy (by scan level, document
+kind and field), coverage agreement (by wording layout and peril), citation correctness
+(clause and page), hold rates, tokens and cost, from `model-run-real/summary.json`.
+
+From the checkout of this branch:
+
+```bash
+uv run --env-file .env python -m scripts.eval_near_real --max-calls 1000
+```
+
+- It builds the sample first if `data/near_real/` is missing (about 5 minutes; the same
+  files on every machine).
+- Expected: about 617 model calls (the stand-in run's count; held prompts are never sent).
+  With 4 characters a token, the load test's measured output tokens (390 an extraction
+  call, 250 a coverage call) and Rs 9.27 / 46.35 per million input / output tokens: about
+  **Rs 15** (extraction 11.7, coverage 3.4). Allow Rs 45. The transport refuses every call
+  after the 1,000th, which bounds the run at about Rs 70 even at three times the tokens.
+- Time: about 20 to 30 minutes (OCR about 2.5 s a page, four claims at a time).
+- Output: `evidence/near-real-data/model-run-real/summary.json` and `claims.json` (counts,
+  statuses and reason codes; no prompt, value or model text).
+
+## 5. What this does not show
+
+- Real documents. The scans are rendered and degraded by code, not photographed or
+  scanned; handwriting is a jittered italic font, not a hand; stamps, folds and shadows are
+  drawn. Phone photos of documents (perspective, glare, moiré) are not simulated (W198).
+- Real people's spelling of names and addresses beyond the lists in `values.py`; Indian
+  languages other than English and Hinglish in Latin script; multilingual documents.
+- Real insurers' wording. The dense wording is our own MOTOR-PKG 2026.1 laid out densely,
+  not an insurer's document.
+- Every scanned document enters as kind `other` (the API lets a sender declare only a
+  medical report), so the document-kind routing is not tested here.
+- Sample size: 160 claims, 40 estimates per scan level; differences of a few points
+  between levels or arms are within chance.
