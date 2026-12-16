@@ -32,6 +32,7 @@ How to read the numbers:
 | Automated rejections | **0** in **197** statuses and generated texts | 0 | pass | eval gate |
 | Held runs (extraction or coverage) | 0 | — | — | eval gate |
 | Damage types from photos (public set, not gated) | micro precision **0.807**, recall **0.299** (152 photos) | none set | measured, below a naive baseline on F1 | [damage-public.md](damage-public.md) |
+| Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | **not measured with a real model yet**; pipeline run offline with the stand-in (198 answers) | none set (judge scores are estimates) | built, real run pending | [llm-judge.md](llm-judge.md) |
 
 **On harder input** (E25, [near-real-data.md](near-real-data.md), synthetic data made
 realistic, measured 2026-12-16 outside the gate): recognisers leak 34.7% of undeclared
@@ -309,6 +310,13 @@ Before ADR-137, the 161 found plates in sent photos had an edge-energy ratio med
 0.030 (worst 0.062, limit 0.12).
 
 ## 4. Not measured
+
+- **Copilot answer quality** (faithfulness, answer relevancy, citation correctness,
+  abstain correctness): the LLM judge of ADR-133 is built and runs offline with the stand-in
+  model ([llm-judge.md](llm-judge.md)); the real-model run, the judge's agreement with the
+  calibration labels (agent-labelled; the owner checks 10) and the measured cost wait for
+  the owner's run (W185–W189). Judge scores are
+  estimates and are not gate thresholds.
 
 - **Scanned-document (OCR) extraction accuracy**: not in the gated set (W95). OCR alone
   is now measured outside the gate on the near-real sample (E25,

@@ -65,7 +65,9 @@ EMBEDDING_DIMENSIONS = DIMENSIONS  # ADR-004
 DIMENSIONS_MODEL = MODEL_VERSION  # logged with embedding holds (ADR-039)
 # Stages that may call the model. The purpose reaches the transport and the logs, so it is
 # a constant from this list, never caller text.
-PURPOSES = frozenset({"extraction", "coverage", "damage", "summary", "copilot"})
+# `judge` is the offline answer-quality judge (ADR-133, scripts/llm_judge): never on the
+# answer path, and its prompts are checked like every other stage's.
+PURPOSES = frozenset({"extraction", "coverage", "damage", "summary", "copilot", "judge"})
 ROLES = frozenset({"system", "user", "assistant"})
 MAX_MESSAGES = 50
 MAX_EMBED_TEXTS = 2_048
