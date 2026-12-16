@@ -1,0 +1,18 @@
+{% with r=answer, prefix="Copilot" %}{% include "partials/reply.html" %}{% endwith %}
+{% if answer.ok and not answer.held %}
+<div class="card answer" data-testid="copilot-answer">
+  <p class="plain">{{ answer.body.answer }}</p>
+  {% if answer.body.citations %}
+  <p class="label">Citations (checked by the API)</p>
+  <ul>
+    {% for c in answer.body.citations %}
+    <li>{% if c.clause_code is defined %}clause {{ c.clause_code }}{% else %}document {{ c.document_id }}, page {{ c.page }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if answer.body.dropped_citations %}<p class="note">{{ answer.body.dropped_citations }} citation(s) could not be verified and were dropped.</p>{% endif %}
+  {% for p in answer.body.proposals %}
+  <p class="note">Proposed payout {{ p.payment_id }}: {{ p.status }}, waiting on {{ p.required_approver_role or "—" }}. Not approved, not executed.</p>
+  {% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,13 @@
+{% with r=cited, prefix="Citation" %}{% include "partials/reply.html" %}{% endwith %}
+{% if cited.ok %}{% set c = cited.body %}
+<div class="card" data-testid="cited">
+  {% if c.clause_code is defined %}
+  <p class="label">Clause {{ c.clause_code }} · {{ c.wording }} · pp.{{ c.page_start }}–{{ c.page_end }}</p>
+  <h3>{{ c.title }}</h3>
+  <p class="plain">{{ c.text }}</p>
+  {% else %}
+  <p class="label">Document {{ c.document_id }} ({{ c.kind }}) · page {{ c.page }} of {{ c.page_count }} · {{ c.state }}</p>
+  {% if c.text %}<p class="plain">{{ c.text }}</p>{% else %}<p class="muted">This page was not read; nothing is filled in.</p>{% endif %}
+  {% endif %}
+</div>
+{% endif %}
