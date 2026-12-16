@@ -115,4 +115,5 @@ The table below is generated (`make adr-index`).
 | [ADR-132](ADR-132-payment-progression-without-estimate-or-payee.md) | On a claim opened by first notice, a payout cannot be proposed without a declared estimate, and cannot be approved or executed without a payee that went through the checked payee workflow (designed only) | high | ai | proposed |
 | [ADR-135](ADR-135-near-real-synthetic-data.md) | Make the synthetic data near-real with a local generator and measure OCR and recall on it offline | high | human | accepted |
 | [ADR-136](ADR-136-near-real-model-run.md) | Measure the model stages on 160 near-real claims through the app's real path, with every sample value as a tripwire and a hard call cap | high | human | accepted |
+| [ADR-140](ADR-140-claimant-identity-against-policy-admin.md) | The claimant is checked against the policyholder's registered contact read from the insurer's policy admin system (policy + registration + OTP at first notice, a mismatch holds payment for manual review), and the out-of-band payee check calls that contact; a gate before the pilot | high | human | accepted |
 <!-- adr-index:end -->
