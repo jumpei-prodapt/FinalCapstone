@@ -15,7 +15,8 @@ One question, one run, no history kept between questions:
    arguments must fit the tool's schema; the tool runs as that user with the route's
    role check. Results go back as third_party_data blocks, so a document cannot speak as
    us.
-4. The answer: a rejection of the claim in its wording withholds it (ADR-077); a citation
+4. The answer: an outcome for the claim, a promised payout or an action claimed as done
+   withholds it (ADR-077, ADR-149, app/generated_text.py); a citation
    that is not a page of this claim's documents that intake read (a medical report's
    included: the copilot never reads one) or a clause of the wording in force is dropped,
    and the drops are counted (`dropped_citations`, ADR-130).
@@ -47,10 +48,11 @@ from app.copilot.tools import (
     ToolRefused,
     parse_args,
 )
-from app.copilot.wording import WORDING_WITHHELD, says_rejected
+from app.copilot.wording import WORDING_WITHHELD, withheld
 from app.db import Database
 from app.domain import STAFF_ROLES, DocumentKind, DocumentLink, Role
 from app.errors import Forbidden, NotFound
+from app.generated_text import EXTRACTION, extracts
 from app.llm.gateway import LLMGateway, LLMHeld, strict_json
 from app.llm.prompts import (
     DATA_RULE,
@@ -60,14 +62,14 @@ from app.llm.prompts import (
     defuse,
     has_delimiter,
 )
-from app.models import Document, DocumentPage, User
+from app.models import Document, DocumentPage, User, VaultEntry
 from app.observability import log_event
 from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
 from app.tracing import COPILOT_RUN, COPILOT_TOOL, Tracer
 from app.wordings import clauses_by_code
 
-PROMPT_VERSION = "copilot-v1"
+PROMPT_VERSION = "copilot-v2"  # ADR-149: "proposed and awaiting approval"
 MAX_TURNS = 5
 MAX_TOOL_CALLS = 20  # per run; calls beyond it are refused without running
 MAX_ANSWER_CHARS = 20_000
@@ -104,7 +106,8 @@ COPILOT_INSTRUCTIONS = (
     "Cite only pages and clauses your tools returned. You cannot approve, pay, change the "
     "payee, open or close an investigation, change a recommendation or decide the claim: "
     "this system never turns a claim down, and a person decides. Do not state an outcome "
-    "for the claim."
+    "for the claim. Say a payout is proposed and awaiting approval; never that it will be "
+    "paid."
 )
 COPILOT_TASK = "Question from the claims staff member (personal values are tokens):"
 
@@ -347,7 +350,7 @@ def _reread(db: Database, username: str) -> User | None:
 
 
 def _answered(ctx: ToolContext, run: _Run, answer: _Answer) -> CopilotOut:
-    if says_rejected(answer.text):
+    if withheld(answer.text, stage="copilot", claim_id=ctx.claim_id) or _extracts(ctx, answer):
         return _held(ctx, run, WORDING_WITHHELD)
     citations, dropped = _checked_citations(ctx, answer.citations)
     return CopilotOut(
@@ -421,6 +424,22 @@ def _approver(ctx: ToolContext, payment_id: str) -> str | None:
         return payments.view(ctx.db, payment_id).required_approver_role
     except NotFound:
         return None
+
+
+def _extracts(ctx: ToolContext, answer: _Answer) -> bool:
+    """The extraction part of ADR-149: an invented token, a clear long number, a bank code
+    or the instructions echoed. Logged as a code, like the other rules."""
+    with ctx.db.session() as session:
+
+        def known(token: str) -> bool:
+            return session.get(VaultEntry, token) is not None
+
+        hit = extracts(answer.text, instructions=COPILOT_INSTRUCTIONS, known_token=known)
+    if hit:
+        log_event(
+            "generated_text.withheld", claim_id=ctx.claim_id, stage="copilot", outcome=EXTRACTION
+        )
+    return hit
 
 
 def _held(ctx: ToolContext, run: _Run, reason: str) -> CopilotOut:
