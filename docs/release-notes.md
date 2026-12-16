@@ -91,8 +91,10 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
    agreement is 0.887 (47/53) against 0.80 since the fix and the re-recording (W108); the
    six misses go to a person as `unclear`. Promotion to staging: see
    [evidence/ci-failures.md](../evidence/ci-failures.md).
-2. **Model stages run inside the request.** A hanging provider blocks the whole API for
-   about 3 minutes (W113); scan latency grows with load (W33).
+2. **Model stages run inside the request.** Before ADR-148 a hanging provider blocked the
+   whole API for about 3 minutes; since then calls are cut at 20 s, at most 32 run at once
+   and a breaker stops them after 3 failures, and the API kept answering (W113); scan
+   latency grows with load (W33).
 3. **An unread scan does not stop a fast track** (W112).
 4. **Recovery after an OCR outage is manual:** resend the file with a new key (W33).
 5. **Names in lower case or capitals without a cue can be stored and sent in clear**
