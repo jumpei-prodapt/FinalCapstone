@@ -346,13 +346,15 @@
 - **回答:** 順番に: (1) プレート漏洩の修正と実写真での再計測（赤線 1）、(2) ジョブキューでハングと
   コパイロット遅延を解消（W113、W139）、(3) 請求の専門家によるラベルで実データに近いセットを評価、
   (4) 20 件のタイムスタディで「分」を測る（W117）。ビジネスケースはこの 1 つの数字で決まる。
+  並行して、保険会社の契約管理システムとの連携（請求者の本人確認、ADR-140、W211）に着手する。
+  連携は相手の IT 部門次第で最も時間がかかり、パイロット前の条件だから。
 - **English:** "First, close the red-line-one gap on real photos." / "Then the job queue, because it fixes both the hang and the copilot latency." / "Then measure minutes saved: the business case hinges on that one number."
-- **根拠:** [roadmap.md §2, §3](../roadmap.md)、W113、W117、W139
+- **根拠:** [roadmap.md §2, §3](../roadmap.md)、W113、W117、W139、W211、[ADR-140](../adr/ADR-140-claimant-identity-against-policy-admin.md)
 
 ### Q35. パイロットに進めるか？
 
 - **回答:** 今日の時点では**進めない。** パイロット前の条件（実データでの評価、実写真での
-  マスキング、SSO、DPDP、バックアップと復旧）は未達。進めるのは 6〜8 週のシャドーモードで、
+  マスキング、SSO、請求者の本人確認（契約管理システムとの照合、W211）、DPDP、バックアップと復旧）は未達。進めるのは 6〜8 週のシャドーモードで、
   出力は顧客にも支払にも届かない。出口条件は数値で定義済み。
 - **English:** "Not today, and we say so." / "A shadow pilot: nothing the system produces reaches a claimant or a payment." / "The exit criteria are numbers, not opinions."
-- **根拠:** [roadmap.md §2, §3.2](../roadmap.md)、[risk-register.md](../risk-register.md)（R1、R12、R18、R22）
+- **根拠:** [roadmap.md §2, §3.2](../roadmap.md)、[risk-register.md](../risk-register.md)（R1、R12、R18、R22、R26）

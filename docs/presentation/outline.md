@@ -147,7 +147,8 @@ tests that CI runs on every change; one red line has a real-photo gap we found t
   **[refresh Thu: plate-leak fix]** (PR #62 `evidence/plates-real.md`; W55, W174 in PR #62).
 - **Honest gap on red line 3:** the out-of-band check covers payee changes only and calls the
   phone given at intake; nobody checks that the claimant is the policyholder, so an
-  impostor's first claim is stopped only by the approvers or an investigation (W211;
+  impostor's first claim is stopped only by the approvers, who have no policyholder record
+  to compare with, or by an investigation (W211;
   [threat-model.md](../threat-model.md) INT-10; fix decided in ADR-140, not built).
 - Canary-based tests prove canaries are caught, not recall on unseen names: on our own
   templates 80 of 160 hard-row names were missed by the recognisers ([exceptions-and-limitations.md §1](../exceptions-and-limitations.md); W21, W24).
@@ -166,7 +167,8 @@ this week we ran the plate detector on real photos and found photos that would h
 the model with a readable plate. I treat that as a red-line finding, not a footnote. There is
 one on red line three as well: the out-of-band check protects payee changes, but nobody
 checks that the person filing the first claim is the policyholder, so an impostor with
-their own phone and account is stopped only by the approvers. The fix, checking against the
+their own phone and account is stopped only by the approvers, and they have nothing to
+compare the claimant with. The fix, checking against the
 insurer's policy records with a one-time code, is decided and gates the pilot.
 
 ---
@@ -310,7 +312,7 @@ first.
 
 - Pilot entry is **not met** today; gates: evaluation on realistic labelled data, live red
   team, AI monitoring, redaction on real photos, masking recall, SSO, claimant identity
-  against the policy records (W211), DPDP retention and erasure, backup and restore ([roadmap.md §2](../roadmap.md); pilot blockers R1, R12, R18, R22 in [risk-register.md](../risk-register.md)).
+  against the policy records (W211), DPDP retention and erasure, backup and restore ([roadmap.md §2](../roadmap.md); pilot blockers R1, R12, R18, R22, R26 in [risk-register.md](../risk-register.md)).
 - Pilot: **shadow mode, 6–8 weeks**, nothing reaches a claimant, garage or payment
   ([roadmap.md §3](../roadmap.md)).
 - Pilot workstreams: expert labels, AI Ops, security, job queue, a time study on 20 claims

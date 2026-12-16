@@ -76,7 +76,7 @@ Status: **met** (evidence shows it), **partly** (some of it shown), **not met**.
 
 ### 2.2 Also required: the risk register's pilot blockers
 
-[risk-register.md](risk-register.md) names R1, R12, R18 and R22 as pilot blockers. A
+[risk-register.md](risk-register.md) names R1, R12, R18, R22 and R26 as pilot blockers. A
 shadow pilot handles real personal data, so these also gate entry.
 
 | Criterion | Threshold (source) | Current status | What closes it | Planned date |
@@ -158,7 +158,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-The table covers W1–W162, every W id on main once PR #59 merges. **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162 and W211. W163–W184 came in on main after it was written and are not mapped yet. **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 
@@ -321,3 +321,4 @@ W153–W156 and W159–W162 came in with PRs #53, #54 and #59.
 | W160 | P2 | Delay-based numbers re-measured on exact dates from real data; the error is stated until then |
 | W161 | P2 | Fraud rules evaluated on labelled real claims; late-reporting and shared-payee rules if the data supports them |
 | W162 | Gate | Model stages run on a stated v2 sample with the real model (as for Q1/Q4, section 2.1) |
+| W211 | Gate | Claimant checked against the insurer's policy admin system: OTP to the registered contact at first notice, out-of-band check to that contact (section 2.2; ADR-140) |
