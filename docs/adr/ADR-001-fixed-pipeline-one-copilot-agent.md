@@ -13,6 +13,7 @@ sources:
   - docs/architecture.md section 8 ("Single agent, not multi-agent"; read 2026-12-16)
   - PLAN.md section 2.3 (in Japanese; the stages as logical roles, the single copilot agent, the instructor's conditional remark)
   - docs/scope-matrix.md (multi-agent orchestration is Requirement 2, designed only)
+  - evidence/multi-agent-comparison.md (option 1 against option 2 on the 53 eval claims, gpt-6-luna, 3 runs each, measured 2026-12-16; re-run with scripts/experiments/multi_agent_compare.py)
 revisit_when: A measured comparison shows a multi-agent design beats this one on the evaluation set, or a stage needs its own deployment, scaling or owner
 ---
 
@@ -60,15 +61,36 @@ revocation checks (ADR-075, ADR-085). The red lines are easier to keep, and to p
 proposes inside fixed code than when it chooses the path: an approval cannot be reached by
 any model output (ADR-007), the recommendation is a rule (ADR-060), and the tests run
 without a model (ADR-003). Option 2 remains the shape to compare against when a claim
-type does not fit the fixed stages. The comparison would need the same evaluation set, cost
-per claim and hold rate measured for both; it was not run for lack of time, not because its
-outcome is known.
+type does not fit the fixed stages. A first comparison has since been measured (next
+section); it supports this recommendation on the evaluation set and does not test such claims.
+
+## Measured comparison (2026-12-16)
+
+[evidence/multi-agent-comparison.md](../../evidence/multi-agent-comparison.md): option 1 as
+built (A) against a narrow option 2 (B): a supervisor agent that routes to A's own stages
+as specialists, and a recommender agent given ADR-060's rule in words. 53 synthetic eval
+claims, gpt-6-luna, 3 runs of each arm, text stages only. The tendency on this set:
+
+- quality the same within run-to-run variation (coverage agreement 46 to 47 of 53 for A,
+  46 to 48 for B; citation faithfulness 74/75 to 76/76 for both);
+- recommendation the same as A on 52 to 53 of 53 claims, every difference from the
+  coverage stage, which A shows too;
+- B costs about 1.9 times as much (Rs 0.111 against Rs 0.060 a claim, 8.1 against 3.1
+  model calls) and takes about twice as long (median 20 to 21 s against 11 to 12 s);
+- B's route differed between runs on 4 of 53 claims, and its supervisor skipped the fraud
+  check on 5 of 38 claim runs after a `not_met` finding (W277);
+- three injection texts (RT-1 twice, RT-6) did not change B's route in 9 runs.
+
+This is evidence for the recommendation, not the owner's decision: the status stays
+`proposed`. It does not meet `revisit_when` (option 2 did not beat option 1). What it does
+not test is in W278.
 
 ## Consequences
 
 - The talk and the documents say "deterministic stages, a fixed rule over their outcomes and
-  one copilot agent", and that a
-  multi-agent design was considered and not compared, not that it was shown worse.
+  one copilot agent", and that a multi-agent design was compared on the evaluation set once
+  (3 runs each): it scored about the same at about twice the cost and time. That is a
+  tendency on 53 synthetic claims, not a proof that option 2 is worse.
 - Requirement 2's multi-agent orchestration stays designed only (scope matrix).
 - Each new stage is a new deterministic step with its own tests and, if it calls a model,
   its own gateway purpose.
