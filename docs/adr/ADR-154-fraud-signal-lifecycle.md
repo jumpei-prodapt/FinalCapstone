@@ -7,7 +7,7 @@ decided_by: ai
 status: proposed
 date: 2026-12-16
 sources:
-  - docs/adr/ADR-049-fraud-signals.md (option 1, accepted: a signal is a candidate, an investigator's case holds payment; revisit_when "a signal should hold payment on its own")
+  - docs/adr/ADR-049-fraud-signals.md (option 1, accepted; a signal is a candidate, an investigator's case holds payment; revisit_when "a signal should hold payment on its own")
   - docs/adr/ADR-145-shared-account-and-phone-signal.md (revisit_when "a route to dismiss a signal or close a case exists"), ADR-060 (an open signal gives refer_to_investigation), ADR-066 (read_seq), ADR-070 (payee change workflow)
   - docs/weaknesses.md W51, W71, W216, W226; docs/threat-model.md DF-5; evidence/shared-accounts.md
   - "command: grep -n 'open_investigation' app/payments.py app/payees.py (an open case holds execution and blocks a payee approval; nothing else reads a signal)"
