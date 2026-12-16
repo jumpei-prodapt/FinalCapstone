@@ -80,6 +80,11 @@ class Demo:
 @pytest.fixture(scope="module")
 def demo(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Demo]:
     """A fresh app with the demo seed, shared by the module's read-only cases."""
+    yield from seeded_demo(tmp_path_factory)
+
+
+def seeded_demo(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Demo]:
+    """The demo seed on a fresh app (a generator, so other modules can make their own)."""
     from app import users
     from app.config import Settings
     from app.main import create_app
