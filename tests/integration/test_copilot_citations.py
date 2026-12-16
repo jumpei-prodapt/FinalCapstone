@@ -187,9 +187,7 @@ def test_another_claims_document_does_not_open_under_this_claim(api: Api) -> Non
     assert _page(api, "adj_a", other_id, other_doc, 1).status_code == 200, "under its own claim"
 
 
-def test_a_medical_report_page_is_restricted_to_the_injury_handler(
-    api: Api, db: Database
-) -> None:
+def test_a_medical_report_page_is_restricted_to_the_injury_handler(api: Api, db: Database) -> None:
     sign_in_others(api, db)
     claim_id, _email_id = claim_with_email(api)
     report_id = _two_page_scan(api, claim_id)
