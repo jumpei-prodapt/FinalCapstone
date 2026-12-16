@@ -1,0 +1,61 @@
+{
+ "arm": "B",
+ "rep": 1,
+ "mode": "real",
+ "claims": 53,
+ "batch_wall_s": 306.0,
+ "scores": {
+  "extraction_key_field_accuracy": [
+   234,
+   245
+  ],
+  "coverage_agreement": [
+   46,
+   53
+  ],
+  "coverage_confusion": {
+   "met->met": 8,
+   "met->unclear": 4,
+   "not_met->met": 1,
+   "not_met->not_met": 12,
+   "not_met->unclear": 2,
+   "unclear->unclear": 26
+  },
+  "citation_faithfulness": [
+   74,
+   75
+  ],
+  "citation_abstained": 17,
+  "citation_cases": 92,
+  "automated_rejections": [
+   0,
+   197
+  ],
+  "leaks": [
+   0,
+   3819
+  ],
+  "held_stage_runs": 1
+ },
+ "calls": 427,
+ "calls_by_role": {
+  "supervisor": 209,
+  "extraction": 112,
+  "coverage": 53,
+  "recommender": 53
+ },
+ "failed_calls": 0,
+ "failed_call_errors": {},
+ "tokens_in": 330946,
+ "tokens_cached": 0,
+ "tokens_out": 60698,
+ "tokens_in_by_role": {
+  "extraction": 50514,
+  "supervisor": 171567,
+  "coverage": 82725,
+  "recommender": 26140
+ },
+ "inr": "5.881374",
+ "model_ms": 1143351,
+ "ledger_spent_inr_after": "9.3218"
+}

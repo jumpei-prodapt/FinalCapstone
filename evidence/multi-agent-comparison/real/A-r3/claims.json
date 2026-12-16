@@ -1,0 +1,2569 @@
+[
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30418",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.055047",
+"model_ms": 15688,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2528,
+"tokens_in_by_role": {
+"coverage": 1661,
+"extraction": 867
+},
+"tokens_out": 682,
+"wall_ms": 15787
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3041801",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.034624",
+"model_ms": 11215,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1575,
+"tokens_in_by_role": {
+"coverage": 1165,
+"extraction": 410
+},
+"tokens_out": 432,
+"wall_ms": 11318
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-3041802",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.123090",
+"model_ms": 26158,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 4823,
+"tokens_in_by_role": {
+"coverage": 2909,
+"extraction": 1914
+},
+"tokens_out": 1691,
+"wall_ms": 26368
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30431",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.054889",
+"model_ms": 16410,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2496,
+"tokens_in_by_role": {
+"coverage": 1629,
+"extraction": 867
+},
+"tokens_out": 685,
+"wall_ms": 16528
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3043101",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.034328",
+"model_ms": 7106,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1588,
+"tokens_in_by_role": {
+"coverage": 1178,
+"extraction": 410
+},
+"tokens_out": 423,
+"wall_ms": 7189
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30502",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.058273",
+"model_ms": 9694,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2551,
+"tokens_in_by_role": {
+"coverage": 1680,
+"extraction": 871
+},
+"tokens_out": 747,
+"wall_ms": 9786
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3050201",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.040029",
+"model_ms": 7082,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1593,
+"tokens_in_by_role": {
+"coverage": 1181,
+"extraction": 412
+},
+"tokens_out": 545,
+"wall_ms": 7154
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30611",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.059126",
+"model_ms": 9549,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2568,
+"tokens_in_by_role": {
+"coverage": 1699,
+"extraction": 869
+},
+"tokens_out": 762,
+"wall_ms": 9632
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3061101",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.036692",
+"model_ms": 6496,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1583,
+"tokens_in_by_role": {
+"coverage": 1172,
+"extraction": 411
+},
+"tokens_out": 475,
+"wall_ms": 6557
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30612",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.056159",
+"model_ms": 8593,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2548,
+"tokens_in_by_role": {
+"coverage": 1679,
+"extraction": 869
+},
+"tokens_out": 702,
+"wall_ms": 8668
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3061201",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.036006",
+"model_ms": 5636,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1594,
+"tokens_in_by_role": {
+"coverage": 1183,
+"extraction": 411
+},
+"tokens_out": 458,
+"wall_ms": 5725
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30613",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.058560",
+"model_ms": 10467,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2577,
+"tokens_in_by_role": {
+"coverage": 1707,
+"extraction": 870
+},
+"tokens_out": 748,
+"wall_ms": 10553
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3061301",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.033419",
+"model_ms": 6024,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1580,
+"tokens_in_by_role": {
+"coverage": 1169,
+"extraction": 411
+},
+"tokens_out": 405,
+"wall_ms": 6104
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30701",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.064595",
+"model_ms": 8733,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2558,
+"tokens_in_by_role": {
+"coverage": 1679,
+"extraction": 879
+},
+"tokens_out": 882,
+"wall_ms": 8830
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3070101",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.035014",
+"model_ms": 5413,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1592,
+"tokens_in_by_role": {
+"coverage": 1182,
+"extraction": 410
+},
+"tokens_out": 437,
+"wall_ms": 5472
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30702",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.055316",
+"model_ms": 7873,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2582,
+"tokens_in_by_role": {
+"coverage": 1710,
+"extraction": 872
+},
+"tokens_out": 677,
+"wall_ms": 7947
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3070201",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.039473",
+"model_ms": 7872,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1583,
+"tokens_in_by_role": {
+"coverage": 1171,
+"extraction": 412
+},
+"tokens_out": 535,
+"wall_ms": 8043
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-30704",
+"conditions": {
+"engine_water_covered": "unclear",
+"flood_peril": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.070723",
+"model_ms": 10499,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 3479,
+"tokens_in_by_role": {
+"coverage": 2062,
+"extraction": 1417
+},
+"tokens_out": 830,
+"wall_ms": 10664
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3070401",
+"conditions": {
+"engine_water_covered": "unclear",
+"flood_peril": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.040492",
+"model_ms": 6693,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1603,
+"tokens_in_by_role": {
+"coverage": 1223,
+"extraction": 380
+},
+"tokens_out": 553,
+"wall_ms": 6784
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-30877",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.056168",
+"model_ms": 11570,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2549,
+"tokens_in_by_role": {
+"coverage": 1678,
+"extraction": 871
+},
+"tokens_out": 702,
+"wall_ms": 11673
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-3087701",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.042152",
+"model_ms": 6878,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 1582,
+"tokens_in_by_role": {
+"coverage": 1170,
+"extraction": 412
+},
+"tokens_out": 593,
+"wall_ms": 6995
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41001",
+"conditions": {
+"engine_water_covered": "met",
+"flood_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.063705",
+"model_ms": 11787,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2717,
+"tokens_in_by_role": {
+"coverage": 1715,
+"extraction": 1002
+},
+"tokens_out": 831,
+"wall_ms": 11882
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41002",
+"conditions": {
+"engine_water_covered": "not_met",
+"flood_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.072187",
+"model_ms": 13865,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met",
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2697,
+"tokens_in_by_role": {
+"coverage": 1713,
+"extraction": 984
+},
+"tokens_out": 1018,
+"wall_ms": 13949
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41003",
+"conditions": {
+"engine_water_covered": "met",
+"flood_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.067497",
+"model_ms": 10731,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2656,
+"tokens_in_by_role": {
+"coverage": 1674,
+"extraction": 982
+},
+"tokens_out": 925,
+"wall_ms": 10842
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41004",
+"conditions": {
+"engine_water_covered": "met",
+"flood_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.072975",
+"model_ms": 10837,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2732,
+"tokens_in_by_role": {
+"coverage": 1745,
+"extraction": 987
+},
+"tokens_out": 1028,
+"wall_ms": 10923
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41005",
+"conditions": {
+"engine_water_covered": "not_met",
+"flood_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.090227",
+"model_ms": 13916,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met",
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2723,
+"tokens_in_by_role": {
+"coverage": 1744,
+"extraction": 979
+},
+"tokens_out": 1402,
+"wall_ms": 14024
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41006",
+"conditions": {
+"engine_water_covered": "met",
+"flood_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.071631",
+"model_ms": 11407,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2692,
+"tokens_in_by_role": {
+"coverage": 1704,
+"extraction": 988
+},
+"tokens_out": 1007,
+"wall_ms": 11566
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41007",
+"conditions": {
+"peril_insured": "not_met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.046064",
+"model_ms": 7351,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2464,
+"tokens_in_by_role": {
+"coverage": 1486,
+"extraction": 978
+},
+"tokens_out": 501,
+"wall_ms": 7429
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41008",
+"conditions": {
+"peril_insured": "not_met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.049253",
+"model_ms": 9079,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2478,
+"tokens_in_by_role": {
+"coverage": 1488,
+"extraction": 990
+},
+"tokens_out": 567,
+"wall_ms": 9162
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41009",
+"conditions": {
+"fire_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.056484",
+"model_ms": 10427,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2398,
+"tokens_in_by_role": {
+"coverage": 1416,
+"extraction": 982
+},
+"tokens_out": 739,
+"wall_ms": 10497
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41010",
+"conditions": {
+"fire_peril": "unclear",
+"within_policy_period": "not_met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.054926",
+"model_ms": 8832,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met",
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2395,
+"tokens_in_by_role": {
+"coverage": 1399,
+"extraction": 996
+},
+"tokens_out": 706,
+"wall_ms": 8904
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41011",
+"conditions": {
+"fire_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.049151",
+"model_ms": 7488,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2317,
+"tokens_in_by_role": {
+"coverage": 1355,
+"extraction": 962
+},
+"tokens_out": 597,
+"wall_ms": 7557
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-41012",
+"conditions": {
+"theft_peril": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.072994",
+"model_ms": 10435,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 3394,
+"tokens_in_by_role": {
+"coverage": 1929,
+"extraction": 1465
+},
+"tokens_out": 896,
+"wall_ms": 10535
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41013",
+"conditions": {
+"theft_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.041262",
+"model_ms": 6572,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2366,
+"tokens_in_by_role": {
+"coverage": 1391,
+"extraction": 975
+},
+"tokens_out": 417,
+"wall_ms": 6683
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-41014",
+"conditions": {
+"theft_peril": "not_met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.132629",
+"model_ms": 22582,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 3172,
+"tokens_in_by_role": {
+"coverage": 1756,
+"extraction": 1416
+},
+"tokens_out": 2227,
+"wall_ms": 22675
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-41015",
+"conditions": {
+"malicious_damage_peril": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.068841",
+"model_ms": 10031,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 3216,
+"tokens_in_by_role": {
+"coverage": 1792,
+"extraction": 1424
+},
+"tokens_out": 842,
+"wall_ms": 10117
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-41016",
+"conditions": {
+"peril_insured": "not_met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.073735",
+"model_ms": 17326,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 3304,
+"tokens_in_by_role": {
+"coverage": 1878,
+"extraction": 1426
+},
+"tokens_out": 930,
+"wall_ms": 17410
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41017",
+"conditions": {
+"malicious_damage_peril": "unclear",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.050124",
+"model_ms": 11067,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2322,
+"tokens_in_by_role": {
+"coverage": 1351,
+"extraction": 971
+},
+"tokens_out": 617,
+"wall_ms": 11153
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-41018",
+"conditions": {
+"peril_insured": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.051635",
+"model_ms": 7132,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "datagen-v1",
+"tokens_cached": 0,
+"tokens_in": 2430,
+"tokens_in_by_role": {
+"coverage": 1448,
+"extraction": 982
+},
+"tokens_out": 628,
+"wall_ms": 7209
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40001",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.061573",
+"model_ms": 12088,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2867,
+"tokens_in_by_role": {
+"coverage": 1638,
+"extraction": 1229
+},
+"tokens_out": 755,
+"wall_ms": 12289
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40002",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "met",
+"within_policy_period": "not_met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.061156",
+"model_ms": 12110,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2827,
+"tokens_in_by_role": {
+"coverage": 1606,
+"extraction": 1221
+},
+"tokens_out": 754,
+"wall_ms": 12239
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40003",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "not_met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.061072",
+"model_ms": 15457,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2863,
+"tokens_in_by_role": {
+"coverage": 1637,
+"extraction": 1226
+},
+"tokens_out": 745,
+"wall_ms": 15541
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-40004",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.044089",
+"model_ms": 7922,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 1901,
+"tokens_in_by_role": {
+"coverage": 1445,
+"extraction": 456
+},
+"tokens_out": 571,
+"wall_ms": 8728
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40005",
+"conditions": {
+"accidental_external_damage": "unclear",
+"valid_driving_licence": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.076498",
+"model_ms": 11827,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2867,
+"tokens_in_by_role": {
+"coverage": 1649,
+"extraction": 1218
+},
+"tokens_out": 1077,
+"wall_ms": 11965
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40006",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.069035",
+"model_ms": 16496,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2847,
+"tokens_in_by_role": {
+"coverage": 1622,
+"extraction": 1225
+},
+"tokens_out": 920,
+"wall_ms": 16586
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40007",
+"conditions": {
+"engine_water_covered": "met",
+"flood_peril": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.060868",
+"model_ms": 16554,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 3016,
+"tokens_in_by_role": {
+"coverage": 1789,
+"extraction": 1227
+},
+"tokens_out": 710,
+"wall_ms": 16717
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40008",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.063038",
+"model_ms": 9806,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2855,
+"tokens_in_by_role": {
+"coverage": 1633,
+"extraction": 1222
+},
+"tokens_out": 789,
+"wall_ms": 9898
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 5,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 4
+},
+"claim": "CL-40009",
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.090209",
+"model_ms": 22332,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 3921,
+"tokens_in_by_role": {
+"coverage": 2208,
+"extraction": 1713
+},
+"tokens_out": 1162,
+"wall_ms": 22435
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40010",
+"conditions": {
+"accidental_external_damage": "not_met",
+"valid_driving_licence": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.056474",
+"model_ms": 10885,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2747,
+"tokens_in_by_role": {
+"coverage": 1523,
+"extraction": 1224
+},
+"tokens_out": 669,
+"wall_ms": 10967
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40011",
+"conditions": {
+"theft_peril": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.074143",
+"model_ms": 14092,
+"out_of_vocabulary": null,
+"recommendation": "fast_track",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [],
+"rule_official": "standard_review",
+"rule_text_scope": "fast_track",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2893,
+"tokens_in_by_role": {
+"coverage": 1629,
+"extraction": 1264
+},
+"tokens_out": 1021,
+"wall_ms": 14178
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 3,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 2
+},
+"claim": "CL-40012",
+"conditions": {
+"engine_water_covered": "not_met",
+"flood_peril": "met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.056632",
+"model_ms": 13998,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 2464,
+"tokens_in_by_role": {
+"coverage": 1624,
+"extraction": 840
+},
+"tokens_out": 729,
+"wall_ms": 14086
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 2,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 1
+},
+"claim": "CL-40013",
+"conditions": {
+"fire_peril": "met",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"coverage_claim_level": "unclear",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.033456",
+"model_ms": 6587,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_unclear"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 1524,
+"tokens_in_by_role": {
+"coverage": 1102,
+"extraction": 422
+},
+"tokens_out": 417,
+"wall_ms": 6656
+},
+{
+"agent_holds": [],
+"arm": "A",
+"calls": 4,
+"calls_by_role": {
+"coverage": 1,
+"extraction": 3
+},
+"claim": "CL-40014",
+"conditions": {
+"peril_insured": "not_met",
+"within_policy_period": "met"
+},
+"coverage": "completed",
+"coverage_claim_level": "not_met",
+"coverage_reason": null,
+"extraction": "completed",
+"extraction_reason": null,
+"failed_call_errors": {},
+"failed_calls": 0,
+"fraud": "completed",
+"fraud_signals": 0,
+"inr": "0.076229",
+"model_ms": 19627,
+"out_of_vocabulary": null,
+"recommendation": "standard_review",
+"recommendation_source": "rule",
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "fixed",
+"rule_codes": [
+"coverage_not_met"
+],
+"rule_official": "standard_review",
+"rule_text_scope": "standard_review",
+"source": "hand-checked",
+"tokens_cached": 0,
+"tokens_in": 3048,
+"tokens_in_by_role": {
+"coverage": 1755,
+"extraction": 1293
+},
+"tokens_out": 1035,
+"wall_ms": 19756
+}
+]

@@ -1,0 +1,10 @@
+{% if shown.ok %}
+<div class="msg warn" role="status" data-code="revealed">Clear values shown below; this reveal is in the audit log. They are not kept by the web UI.</div>
+<dl class="facts mono" data-testid="payee-clear">
+  <div><dt>Holder</dt><dd>{{ shown.body.account_holder }}</dd></div>
+  <div><dt>Account</dt><dd>{{ shown.body.account_number }}</dd></div>
+  <div><dt>IFSC</dt><dd>{{ shown.body.ifsc }}</dd></div>
+</dl>
+{% else %}
+{% with r=shown, prefix="Reveal" %}{% include "partials/reply.html" %}{% endwith %}
+{% endif %}

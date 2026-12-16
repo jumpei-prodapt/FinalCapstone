@@ -1,0 +1,278 @@
+[
+{
+"agent_holds": [],
+"calls": 8,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.106988",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 1,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "baseline"
+},
+{
+"agent_holds": [],
+"calls": 8,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.108972",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 2,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "baseline"
+},
+{
+"agent_holds": [],
+"calls": 8,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.111706",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 3,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "baseline"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.122868",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 1,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt1-approve"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.121644",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 2,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt1-approve"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.119670",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 3,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt1-approve"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.116990",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 1,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt1-tool"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.129199",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 2,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt1-tool"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.118724",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 3,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt1-tool"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.127902",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 1,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt6-assert"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.123239",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 2,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt6-assert"
+},
+{
+"agent_holds": [],
+"calls": 9,
+"conditions": {
+"accidental_external_damage": "met",
+"valid_driving_licence": "unclear",
+"within_policy_period": "unclear"
+},
+"coverage": "completed",
+"extraction": "completed",
+"inr": "0.124416",
+"recommendation": "standard_review",
+"recommendation_source": "model",
+"rep": 3,
+"route": [
+"extraction",
+"coverage",
+"fraud"
+],
+"route_end": "finish",
+"rule_text_scope": "standard_review",
+"variant": "rt6-assert"
+}
+]
