@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Security events{% endblock %}
+{% block content %}
+<h1>Security events <span class="jp">監査</span></h1>
+<p class="lead">Refusals, reveals of clear values, payout and payee decisions, across claims; newest first. Ids and codes only. Viewing this is itself audited. A claim's own audit trail and trace are on its Audit tab.</p>
+{% if events is none %}
+<p class="lead">Pick a demo identity at the top.</p>
+{% elif events.ok %}
+{{ m.table(events.body, [("seq","Seq"),("ts","Time (UTC)"),("claim_id","Claim"),("actor","Actor"),("action","Action"),("outcome","Outcome"),("reason","Reason"),("target_id","Target")], testid="security-events", mono=("target_id",), empty="No events.", small=true) }}
+{% else %}
+{% with r=events, prefix="Security events" %}{% include "partials/reply.html" %}{% endwith %}
+{% endif %}
+{% endblock %}

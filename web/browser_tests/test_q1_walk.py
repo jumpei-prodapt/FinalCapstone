@@ -122,12 +122,12 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         expect(page.locator('[data-code="llm_unavailable"]')).to_be_visible()
         shot(page, "coverage-held-without-key")
 
-        page.get_by_role("tab", name="Intake documents").click()
+        page.get_by_role("tab", name="Documents").click()
         expect(page.get_by_test_id("documents")).to_be_visible()
         assert page.get_by_test_id("documents").locator("tbody tr").count() >= 1
         shot(page, "intake-documents")
 
-        page.get_by_role("tab", name="Payment status").click()
+        page.get_by_role("tab", name="Payouts").click()
         expect(page.get_by_test_id("tab-payments")).to_be_visible()
         shot(page, "payment-status")
 

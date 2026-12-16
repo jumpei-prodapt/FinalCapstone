@@ -1,0 +1,8 @@
+{% with r=run, prefix="Summary" %}{% include "partials/reply.html" %}{% endwith %}
+{% if run.ok and not run.held %}{% set b = run.body %}
+<div class="card" data-testid="summary">
+  <p class="label">Summary of document {{ b.document_id[:8] }} · pages read {{ b.read_pages | join(", ") or "—" }}{% if b.unread_pages %} · not read {{ b.unread_pages | join(", ") }}{% endif %}</p>
+  <ul>{% for p in b.points %}<li><span class="plain">{{ p.text }}</span> <span class="muted">(p.{{ p.pages | join(", ") }})</span></li>{% endfor %}</ul>
+  {% if b.dropped_points %}<p class="note">{{ b.dropped_points }} point(s) without a page that was read were dropped.</p>{% endif %}
+</div>
+{% endif %}

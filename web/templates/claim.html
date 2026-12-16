@@ -41,7 +41,6 @@
     {% endif %}
   </div>
   <nav class="tabs" role="tablist" aria-label="Claim tabs">
-    {% set labels = {"assessment": "Recommendation & reserve", "coverage": "Coverage 補償", "documents": "Intake documents 受付資料", "payments": "Payment status 支払"} %}
     {% for t in tabs %}
     <a role="tab" id="tab-{{ t }}" href="/claims/{{ claim_id }}?tab={{ t }}" class="tab{% if t == tab %} on{% endif %}" aria-selected="{{ 'true' if t == tab else 'false' }}"
        hx-get="/claims/{{ claim_id }}/tab/{{ t }}" hx-target="#tab-body" hx-push-url="/claims/{{ claim_id }}?tab={{ t }}">{{ labels[t] }}</a>

@@ -1,0 +1,186 @@
+"""What every screen of the web UI shares (ADR-151): rendering with autoescape, the session,
+the CSRF check, form reading, the API client and the one-time store for revealed photos.
+
+Nothing here decides anything about a claim: the API does, on every call.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import secrets
+import threading
+import time
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+from fastapi import Request
+from fastapi.responses import HTMLResponse
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+from web import display
+from web.api import ApiClient, Reply
+from web.sessions import Session, SessionStore
+
+HERE = Path(__file__).resolve().parent
+
+# Ids are checked before they go into an API path, so a typed value cannot reach another
+# route (the API checks them again).
+CLAIM_ID = re.compile(r"^CL-\d{5,8}$")
+UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+PARTY_ROLES = frozenset({"garage", "claimant"})
+
+Users = Mapping[str, Mapping[str, str]]
+
+
+def read_users(path: Path) -> dict[str, dict[str, str]]:
+    """The demo users written by scripts/demo/seed.py: name -> {role, token} (ADR-097)."""
+    try:
+        data: dict[str, Any] = json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {
+        str(name): {"role": str(entry["role"]), "token": str(entry["token"])}
+        for name, entry in data.items()
+        if isinstance(entry, dict) and "role" in entry and "token" in entry
+    }
+
+
+def environment() -> Environment:
+    """Autoescape on for every template and for strings (ADR-151)."""
+    env = Environment(
+        loader=FileSystemLoader(HERE / "templates"),
+        autoescape=select_autoescape(
+            enabled_extensions=("html", "htm", "xml"), default_for_string=True, default=True
+        ),
+        auto_reload=False,
+    )
+    env.globals["rupees"] = display.rupees
+    env.globals["explain"] = display.explain
+    return env
+
+
+@dataclass
+class Blob:
+    sid: str
+    media_type: str
+    content: bytes = field(repr=False)
+    until: float
+
+
+class Blobs:
+    """Revealed originals (ADR-073), kept in memory for one fetch by the same session within
+    a minute. The CSP allows images from 'self' only, so a revealed photo is served by a
+    one-time URL instead of a data: URI; it is never written to disk."""
+
+    TTL = 60.0
+
+    def __init__(self) -> None:
+        self._items: dict[str, Blob] = {}
+        self._lock = threading.Lock()
+
+    def put(self, sid: str, media_type: str, content: bytes) -> str:
+        key = secrets.token_urlsafe(24)
+        now = time.monotonic()
+        with self._lock:
+            for old in [k for k, b in self._items.items() if b.until < now]:
+                del self._items[old]
+            self._items[key] = Blob(sid, media_type, content, now + self.TTL)
+        return key
+
+    def take(self, sid: str, key: str) -> Blob | None:
+        with self._lock:
+            blob = self._items.get(key)
+            if blob is None or blob.sid != sid or blob.until < time.monotonic():
+                return None
+            del self._items[key]
+            return blob
+
+
+class Ui:
+    def __init__(self, api: ApiClient, users: Users | Callable[[], Users], tokens: Path) -> None:
+        self.api = api
+        self.sessions = SessionStore()
+        self.blobs = Blobs()
+        self.env = environment()
+        self._users = users
+        self._tokens = tokens
+
+    def users(self) -> Users:
+        if callable(self._users):
+            return self._users()
+        return self._users
+
+    @staticmethod
+    def session(request: Request) -> Session:
+        session: Session = request.state.session
+        return session
+
+    def token(self, request: Request) -> str | None:
+        return self.session(request).token
+
+    def role(self, request: Request) -> str:
+        return self.session(request).role or ""
+
+    def get(self, request: Request, path: str) -> Reply:
+        return self.api.get(self.token(request), path)
+
+    def post(
+        self, request: Request, path: str, body: Any = None, *, idempotent: bool = False
+    ) -> Reply:
+        return self.api.post(self.token(request), path, body, idempotent=idempotent)
+
+    def render(
+        self, request: Request, template: str, status_code: int = 200, **context: Any
+    ) -> HTMLResponse:
+        html = self.env.get_template(template).render(
+            session=self.session(request),
+            users=[(name, entry["role"]) for name, entry in self.users().items()],
+            path=request.url.path,
+            party=self.role(request) in PARTY_ROLES,
+            **context,
+        )
+        return HTMLResponse(html, status_code=status_code)
+
+    def refused(self, request: Request, code: str, status_code: int) -> HTMLResponse:
+        return self.render(
+            request, "partials/message.html", status_code, code=code, status=status_code
+        )
+
+    async def csrf_ok(self, request: Request) -> bool:
+        """The session's token in the X-CSRF-Token header (HTMX) or the csrf_token field,
+        and, when the browser says where the request came from, the same origin."""
+        origin = request.headers.get("origin")
+        if origin and urlsplit(origin).netloc != request.headers.get("host", ""):
+            return False
+        sent = request.headers.get("x-csrf-token")
+        if sent is None:
+            form = await request.form()
+            value = form.get("csrf_token")
+            sent = value if isinstance(value, str) else None
+        return bool(sent) and secrets.compare_digest(sent or "", self.session(request).csrf)
+
+    @staticmethod
+    async def field(request: Request, name: str, limit: int = 2000) -> str:
+        form = await request.form()
+        value = form.get(name)
+        return value.strip()[:limit] if isinstance(value, str) else ""
+
+    @staticmethod
+    async def checked(request: Request, name: str) -> bool:
+        form = await request.form()
+        return form.get(name) in ("on", "1", "true")
+
+    def list_claims(self, request: Request) -> tuple[Reply, list[str]]:
+        listed = self.get(request, "/claims")
+        ids: list[str] = []
+        if listed.ok and isinstance(listed.body, list):
+            ids = sorted(
+                str(item.get("claim_id"))
+                for item in listed.body
+                if isinstance(item, dict) and CLAIM_ID.match(str(item.get("claim_id", "")))
+            )
+        return listed, ids

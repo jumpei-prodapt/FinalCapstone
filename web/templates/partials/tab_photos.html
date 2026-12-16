@@ -1,0 +1,60 @@
+{% import "macros.html" as m %}
+<div class="tabpane" data-testid="tab-photos">
+  {% include "partials/action.html" %}
+  <p class="note">Blurred by the API's redactor (plates and faces, no metadata). The model only ever sees the blurred copy.</p>
+  {% if docs.ok %}
+  <div class="photos">
+    {% for p in photos %}
+    <figure class="photo"><img src="/claims/{{ claim_id }}/photos/{{ p.document_id }}" alt="Photo {{ p.document_id[:8] }}, blurred" loading="lazy"><figcaption class="mono">{{ p.document_id[:8] }} (blurred)</figcaption></figure>
+    {% else %}
+    <p class="muted">No photos on this claim.</p>
+    {% endfor %}
+  </div>
+  {% else %}
+  {% with r=docs, prefix="Photos" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+
+  {% if photos and may_reveal %}
+  <details class="card">
+    <summary>Reveal an original photo (entitled roles, audited)</summary>
+    <form method="post" action="/claims/{{ claim_id }}/photos/original" hx-post="/claims/{{ claim_id }}/photos/original" hx-target="#photo-reveal" class="actions" data-testid="reveal-photo-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <label>Photo <select name="document_id">{% for p in photos %}<option value="{{ p.document_id }}">{{ p.document_id[:8] }}</option>{% endfor %}</select></label>
+      <label>Purpose <select name="purpose">{% for p in purposes %}<option>{{ p }}</option>{% endfor %}</select></label>
+      <button type="submit" class="btn">Reveal original</button>
+    </form>
+    <div id="photo-reveal" aria-live="polite"></div>
+  </details>
+  {% elif photos %}
+  <p class="note">Revealing an original is for the claims manager, or an investigator with an open case on this claim. The API decides and audits every request.</p>
+  {% endif %}
+
+  {% if not party %}
+  <h3>Damage read from the photos</h3>
+  <form method="post" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" hx-target="#tab-body" class="actions">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <button type="submit" class="btn primary">Assess damage from photos</button>
+    <span class="note">Needs the model; held without the key. Evidence for the adjuster: it changes no recommendation, reserve or status.</span>
+  </form>
+  {% if action is defined and action.ok and not action.held and action.body.photos is defined %}
+  {% set run = action.body %}
+  {% set damage = [] %}{% for p in run.photos %}{% for d in p.damages %}{% set _ = damage.append({"photo": p.document_id[:8], "part": d.part, "type": d.type, "severity": d.severity}) %}{% endfor %}{% endfor %}
+  {{ m.table(damage, [("photo","Photo"),("part","Part"),("type","Type"),("severity","Severity")], testid="damage", empty="No damage seen.", small=true) }}
+  {% if run.estimate_comparison %}
+  <h3>Damage compared with the estimate lines</h3>
+  {{ m.table(run.estimate_comparison.lines, [("line_no","Line"),("amount","Amount"),("rule","Rule"),("outcome","Outcome"),("expected_parts","Parts looked for"),("parts","Parts seen"),("severity_seen","Severity"),("check","Question")], money=("amount",), small=true) }}
+  <p class="note">“not_seen_in_photos” cannot tell an undamaged part from one out of frame: a question for the surveyor, not a finding.</p>
+  {% endif %}
+  {% endif %}
+
+  <h3>Garage estimate lines (from the reserve basis)</h3>
+  {% if rec.ok and rec.body.reserve %}
+  <p>Garage estimate total {{ rupees(rec.body.reserve.estimate_total) }}</p>
+  {{ m.table(rec.body.reserve.lines, [("line_no","Line"),("amount","Amount"),("material","Material"),("depreciation","Depreciation"),("clause_code","Clause")], money=("amount","depreciation"), small=true) }}
+  {% elif rec.code == "recommendation_not_found" %}
+  <p class="muted">Compute the recommendation on the first tab to see the estimate lines.</p>
+  {% else %}
+  {% with r=rec, prefix="Recommendation" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+  {% endif %}
+</div>

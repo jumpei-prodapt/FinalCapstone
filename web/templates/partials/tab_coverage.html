@@ -1,10 +1,19 @@
+{% import "macros.html" as m %}
 <div class="tabpane" data-testid="tab-coverage">
-  {% if action is defined %}{% with r=action, prefix="Coverage check" %}{% include "partials/reply.html" %}{% endwith %}{% endif %}
-  <form method="post" action="/claims/{{ claim_id }}/coverage" hx-post="/claims/{{ claim_id }}/coverage" hx-target="#tab-body" class="actions">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-    <button type="submit" class="btn primary">Run coverage check</button>
-    <span class="note">Each condition is answered with the clause it comes from; without evidence it stays unclear.</span>
-  </form>
+  {% include "partials/action.html" %}
+  <div class="actions">
+    <form method="post" action="/claims/{{ claim_id }}/extraction" hx-post="/claims/{{ claim_id }}/extraction" hx-target="#tab-body">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <button type="submit" class="btn">Run extraction</button>
+    </form>
+    <form method="post" action="/claims/{{ claim_id }}/coverage" hx-post="/claims/{{ claim_id }}/coverage" hx-target="#tab-body">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <button type="submit" class="btn primary">Run coverage check</button>
+    </form>
+    <span class="note">Both need the model; without the key they are held and store nothing. Coverage is never assumed: without evidence a condition stays unclear.</span>
+  </div>
+
+  <h3>Coverage</h3>
   {% if coverage.ok and coverage.body.status == "completed" %}
   {% set b = coverage.body %}
   <p class="note">Wording {{ b.wording.product_code }} {{ b.wording.version }} · assessment {{ b.assessment_id }}</p>
@@ -15,16 +24,40 @@
       <tr>
         <td>{{ r.condition }} <span class="muted">({{ r.condition_code }})</span>{% if r.rationale %}<br><span class="note">{{ r.rationale }}</span>{% endif %}</td>
         <td><span class="badge cov-{{ r.result }}">{{ r.result }}</span></td>
-        <td><code>{{ r.policy_citation.clause_code }}</code> · {{ r.policy_citation.wording_version }} · p.{{ r.policy_citation.page_start }}{% if r.policy_citation.page_end != r.policy_citation.page_start %}–{{ r.policy_citation.page_end }}{% endif %}</td>
-        <td>{% if r.evidence %}document {{ r.evidence.document_id }}, p.{{ r.evidence.page }}{% else %}—{% endif %}</td>
+        <td><a class="link" href="/claims/{{ claim_id }}/cited?clause={{ r.policy_citation.clause_code }}" hx-get="/claims/{{ claim_id }}/cited?clause={{ r.policy_citation.clause_code }}" hx-target="#cited">{{ r.policy_citation.clause_code }}</a> · {{ r.policy_citation.wording_version }} · p.{{ r.policy_citation.page_start }}{% if r.policy_citation.page_end != r.policy_citation.page_start %}–{{ r.policy_citation.page_end }}{% endif %}</td>
+        <td>{% if r.evidence %}<a class="link" href="/claims/{{ claim_id }}/cited?document_id={{ r.evidence.document_id }}&amp;page={{ r.evidence.page }}" hx-get="/claims/{{ claim_id }}/cited?document_id={{ r.evidence.document_id }}&amp;page={{ r.evidence.page }}" hx-target="#cited">document {{ r.evidence.document_id[:8] }}, p.{{ r.evidence.page }}</a>{% else %}—{% endif %}</td>
         <td>{{ r.missing_documents | join(", ") or "—" }}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
+  {% set missing = b.results | map(attribute="missing_documents") | sum(start=[]) | unique | list %}
+  {% if missing %}<div class="msg warn">Documents still missing: {{ missing | join(", ") }}</div>{% endif %}
+  <div id="cited" aria-live="polite"></div>
   {% elif coverage.code == "coverage_not_found" %}
-  <p class="muted" data-testid="coverage-none">No completed coverage check yet.</p>
+  <p class="muted" data-testid="coverage-none">No completed coverage check yet. Coverage is not assumed.</p>
   {% else %}
-  {% with r=coverage %}{% include "partials/reply.html" %}{% endwith %}
+  {% with r=coverage, prefix="Coverage" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+
+  <h3>Extracted facts</h3>
+  {% if facts.ok %}
+  {{ m.table(facts.body, [("field","Field"),("value","Value (tokenised)"),("confidence","Confidence"),("needs_review","Needs review"),("review_status","Review"),("page","Page")], testid="facts", mono=("value",), empty="No facts extracted yet (extraction needs the model).", small=true) }}
+  {% else %}
+  {% with r=facts, prefix="Facts" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+
+  <h3>Search this claim's documents</h3>
+  <form method="post" action="/claims/{{ claim_id }}/search" hx-post="/claims/{{ claim_id }}/search" hx-target="#tab-body" class="actions">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <input type="text" name="query" value="{{ query or '' }}" maxlength="1000" aria-label="Search query" class="grow">
+    <button type="submit" class="btn">Search</button>
+  </form>
+  {% if found is defined %}
+  {% if found.ok and not found.held %}
+  {{ m.table(found.body.results, [("document_id","Document"),("page","Page"),("text","Text (tokenised)")], mono=("document_id",), empty="No match.", small=true) }}
+  {% else %}
+  {% with r=found, prefix="Search" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
   {% endif %}
 </div>

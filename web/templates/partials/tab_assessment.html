@@ -1,5 +1,5 @@
 <div class="tabpane" data-testid="tab-assessment">
-  {% if action is defined %}{% with r=action, prefix="Compute" %}{% include "partials/reply.html" %}{% endwith %}{% endif %}
+  {% include "partials/action.html" %}
   <form method="post" action="/claims/{{ claim_id }}/recommendation" hx-post="/claims/{{ claim_id }}/recommendation" hx-target="#tab-body" class="actions">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     <button type="submit" class="btn primary">Compute recommendation and reserve</button>
@@ -26,7 +26,9 @@
     <p class="note">Wording {{ b.reserve.wording.product_code }} {{ b.reserve.wording.version }} · estimate total {{ rupees(b.reserve.estimate_total) }} · the garage estimate is not the payout.</p>
     {% endif %}
   </div>
-  {% elif action is not defined %}
-  {% with r=rec %}{% if rec.code == "recommendation_not_found" %}<p class="muted">Not computed yet for this claim.</p>{% else %}{% include "partials/reply.html" %}{% endif %}{% endwith %}
+  {% elif rec.code == "recommendation_not_found" %}
+  <p class="muted">Not computed yet for this claim.</p>
+  {% else %}
+  {% with r=rec, prefix="Recommendation" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
 </div>

@@ -1,7 +1,8 @@
+{% import "macros.html" as m %}
 <div class="tabpane" data-testid="tab-documents">
   {% if docs.ok %}
   <table class="grid" data-testid="documents">
-    <thead><tr><th>Kind</th><th>File (tokenised)</th><th>Pages</th><th>OCR</th><th>Received</th><th>Warnings</th><th>Document id</th></tr></thead>
+    <thead><tr><th>Kind</th><th>File (tokenised)</th><th>Pages</th><th>OCR</th><th>Received</th><th>Document id</th><th></th></tr></thead>
     <tbody>
     {% for d in docs.body %}
       <tr>
@@ -10,16 +11,26 @@
         <td>{{ d.page_count }}</td>
         <td>{{ d.ocr_status or "—" }}</td>
         <td>{{ d.received_at }}</td>
-        <td>{% for w in d.warnings %}<code>{{ w.code }}</code> {% else %}—{% endfor %}</td>
         <td class="mono">{{ d.document_id }}</td>
+        <td>{% if not party %}
+          <form method="post" action="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-post="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-target="#doc-view">
+            <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+            <button type="submit" class="btn">Summarise</button>
+          </form>{% endif %}</td>
       </tr>
     {% else %}
       <tr><td colspan="7" class="muted">No documents on this claim.</td></tr>
     {% endfor %}
     </tbody>
   </table>
-  <p class="note">Document text and originals are not shown here; the API decides who may open them (a medical report is for the injury handler only).</p>
   {% else %}
   {% with r=docs, prefix="Documents" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
+  <h3>Open a document by id</h3>
+  <p class="note">Asks the API for the document. A party asking for one outside its list (a medical report, say) is refused with the proper channel, and the refusal is audited.</p>
+  <form method="get" action="/claims/{{ claim_id }}/document" hx-get="/claims/{{ claim_id }}/document" hx-target="#doc-view" class="actions">
+    <input type="text" name="document_id" maxlength="40" aria-label="Document id" class="grow mono">
+    <button type="submit" class="btn">Open document</button>
+  </form>
+  <div id="doc-view" aria-live="polite"></div>
 </div>

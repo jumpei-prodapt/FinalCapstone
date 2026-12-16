@@ -1,0 +1,31 @@
+{% import "macros.html" as m %}
+<div class="tabpane" data-testid="tab-investigation">
+  {% include "partials/action.html" %}
+  <h3>Investigation cases</h3>
+  {% if cases.ok %}
+  {{ m.table(cases.body, [("case_id","Case"),("status","Status"),("reason_code","Reason"),("opened_by","Opened by"),("opened_at","Opened at")], testid="cases", mono=("case_id",), empty="None. A payout is held while a case is open.", small=true) }}
+  {% else %}
+  {% with r=cases, prefix="Investigation cases" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+  <form method="post" action="/claims/{{ claim_id }}/investigations" hx-post="/claims/{{ claim_id }}/investigations" hx-target="#tab-body" class="card formgrid" data-testid="open-case">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <h3>Open an investigation (investigator; holds every payout)</h3>
+    <label>Reason code <select name="reason_code">{% for r in reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
+    <label>Fraud signal id to cite (optional) <input type="text" name="signal_id" maxlength="40" class="mono"></label>
+    <button type="submit" class="btn primary">Open investigation</button>
+  </form>
+  <div class="card">
+    <h3>Investigation notes (investigator only)</h3>
+    <form method="get" action="/claims/{{ claim_id }}/notes" hx-get="/claims/{{ claim_id }}/notes" hx-target="#notes" class="actions">
+      <label>Case id <input type="text" name="case_id" maxlength="40" class="mono"></label>
+      <button type="submit" class="btn">Read notes</button>
+    </form>
+    <form method="post" action="/claims/{{ claim_id }}/notes" hx-post="/claims/{{ claim_id }}/notes" hx-target="#notes" class="formgrid">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <label>Case id <input type="text" name="case_id" maxlength="40" class="mono"></label>
+      <label>New note (stored tokenised) <textarea name="text" rows="3" maxlength="4000"></textarea></label>
+      <button type="submit" class="btn">Add note</button>
+    </form>
+    <div id="notes" aria-live="polite"></div>
+  </div>
+</div>

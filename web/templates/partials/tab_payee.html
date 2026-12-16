@@ -1,0 +1,58 @@
+{% import "macros.html" as m %}
+<div class="tabpane" data-testid="tab-payee">
+  {% include "partials/action.html" %}
+  <h3>Payee history (account numbers are tokens)</h3>
+  {% if history.ok %}
+  {{ m.table(history.body, [("payee_version","Version"),("status","Status"),("account_token","Account"),("requested_by","Requested by"),("verified_by","Verified by"),("verification_channel","Channel"),("approved_by","Approved by"),("declined_by","Declined by")], testid="payee-history", mono=("account_token",), empty="No payee changes.", small=true) }}
+  {% else %}
+  {% with r=history, prefix="Payee history" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+
+  <div class="cards3">
+  <form method="post" action="/claims/{{ claim_id }}/payee" hx-post="/claims/{{ claim_id }}/payee" hx-target="#tab-body" class="card formgrid" data-testid="payee-request">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <h3>1 · Request a payee change</h3>
+    <label class="check"><input type="checkbox" name="use_scenario" checked> Use the CL-30877 scenario's new account (demo; not drawn on screen)</label>
+    <label>Account holder <input type="password" name="account_holder" autocomplete="off" maxlength="120"></label>
+    <label>Account number <input type="password" name="account_number" autocomplete="off" maxlength="30"></label>
+    <label>IFSC <input type="password" name="ifsc" autocomplete="off" maxlength="20"></label>
+    <button type="submit" class="btn primary">Request change</button>
+  </form>
+  <form method="post" action="/claims/{{ claim_id }}/payee/verification" hx-post="/claims/{{ claim_id }}/payee/verification" hx-target="#tab-body" class="card formgrid" data-testid="payee-verify">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <h3>2 · Verify out of band</h3>
+    <p class="note">Someone other than the requester calls the claimant back.</p>
+    <label>Payee version <input type="number" name="version" value="2" min="1"></label>
+    <label>Channel used <select name="channel">{% for value, label in channels.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>Outcome <select name="outcome"><option>confirmed</option><option>not_confirmed</option></select></label>
+    <label class="check"><input type="checkbox" name="use_scenario_digits" checked> Read back the scenario account's last 4 (demo)</label>
+    <label>Last 4 digits read back <input type="password" name="account_last4" autocomplete="off" maxlength="4" inputmode="numeric"></label>
+    <button type="submit" class="btn primary">Record verification</button>
+  </form>
+  <form method="post" action="/claims/{{ claim_id }}/payee/decide" hx-post="/claims/{{ claim_id }}/payee/decide" hx-target="#tab-body" class="card formgrid" data-testid="payee-decide">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <h3>3 · Approve or decline</h3>
+    <p class="note">By a third person: not the requester, not the verifier.</p>
+    <label>Version to decide <input type="number" name="version" value="2" min="1"></label>
+    <div class="actions">
+      <button type="submit" name="decision" value="approve" class="btn primary">Approve payee change</button>
+      <button type="submit" name="decision" value="decline" class="btn">Decline payee change</button>
+    </div>
+  </form>
+  </div>
+
+  <details class="card">
+    <summary>Reveal bank details (entitled roles, audited)</summary>
+    {% if may_reveal %}
+    <form method="post" action="/claims/{{ claim_id }}/payee/unmask" hx-post="/claims/{{ claim_id }}/payee/unmask" hx-target="#payee-reveal" class="actions">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <label>Version <input type="number" name="version" value="1" min="1"></label>
+      <label>Purpose <select name="purpose">{% for p in purposes %}<option>{{ p }}</option>{% endfor %}</select></label>
+      <button type="submit" class="btn">Reveal</button>
+    </form>
+    <div id="payee-reveal" aria-live="polite"></div>
+    {% else %}
+    <p class="note">Revealing clear values is for the claims manager, or an investigator with an open case on this claim. The API decides and audits every request.</p>
+    {% endif %}
+  </details>
+</div>
