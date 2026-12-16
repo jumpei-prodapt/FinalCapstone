@@ -36,19 +36,20 @@ facts = client.get(f"/claims/{claim_id}/facts")
 if messages.show(facts, "Facts"):
     if not facts.body:
         st.info("No facts extracted yet (run extraction; it needs the model).")
-    widgets.table(
-        [
-            {
-                "field": f["field"],
-                "value": f["value"],
-                "confidence": f["confidence"],
-                "needs review": f["needs_review"],
-                "review": f["review_status"],
-                "source": f"{f['document_id']} p.{f['page']}",
-            }
-            for f in facts.body
-        ]
-    )
+    else:
+        widgets.table(
+            [
+                {
+                    "field": f["field"],
+                    "value": f["value"],
+                    "confidence": f["confidence"],
+                    "needs review": f["needs_review"],
+                    "review": f["review_status"],
+                    "source": f"{f['document_id']} p.{f['page']}",
+                }
+                for f in facts.body
+            ]
+        )
 
 st.subheader("Coverage")
 latest = client.get(f"/claims/{claim_id}/coverage")

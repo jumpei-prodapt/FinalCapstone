@@ -127,7 +127,9 @@ claim_id = widgets.claim_picker("approvals_screen_claim")
 if claim_id is None:
     st.stop()
 
-tab_pay, tab_payee = st.tabs(["Payouts", "Payee change"])
+# Keyed and state-tracked, so an action's redraw (flash above the tabs) keeps the tab the
+# user was on instead of falling back to Payouts.
+tab_pay, tab_payee = st.tabs(["Payouts", "Payee change"], key="approvals_tab", on_change="rerun")
 
 with tab_pay:
     with st.form("propose_payment"):
