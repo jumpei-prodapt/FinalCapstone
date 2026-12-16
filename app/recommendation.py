@@ -14,6 +14,10 @@ fraud check, which reads and writes under the claim lock, is judged from its own
 Coverage is stale too when its assessment was made on another wording than the one the
 claim uses now (a schedule record loaded or changed since, ADR-104).
 
+An attached document whose pages were not all read keeps the claim off fast_track too
+(ADR-154): the stages run over the pages that have text, so their state alone cannot show
+it.
+
 Nothing here imports a stage runner, the gateway, search or a model SDK
 (RECOMMEND-DETERMINISTIC-NO-LLM); it reads stored results and audit rows.
 """
@@ -38,7 +42,9 @@ from app.domain import (
     RECOMMEND_VIEW_ROLES,
     CoverageOutcome,
     DocumentKind,
+    DocumentLink,
     InvestigationStatus,
+    OcrStatus,
     Recommendation,
     ReviewStatus,
     Role,
@@ -65,7 +71,8 @@ from app.observability import log_event
 from app.privacy.tokens import Tokenizer
 from app.recommendation_schemas import RecommendationOut
 
-RULES_VERSION = "recommendation-v1"
+# v2: an unread document keeps a claim off fast_track (ADR-154).
+RULES_VERSION = "recommendation-v2"
 # CN-1: notice more than this many days after the loss goes to a person.
 NOTICE_DAYS = 7
 NOTICE_CLAUSE = "CN-1"
@@ -96,6 +103,8 @@ STALE_BY: dict[str, frozenset[str]] = {
     "fraud": frozenset({TEXT_DOCUMENT, MEDICAL_DOCUMENT, PHOTO, ESTIMATE, PAYEE}),
 }
 INPUT_ACTIONS = ("document.received", "document.reread", "estimate.received", "payee.changed")
+# A document counts as read when its text was read in full or never needed OCR (ADR-154).
+READ_OCR = frozenset({OcrStatus.DONE, OcrStatus.NOT_REQUIRED})
 # The evidence type that cites a completed stage's latest completion row.
 STAGE_EVIDENCE = {"extraction": "extraction_run", "damage": "damage_run", "fraud": "fraud_check"}
 
@@ -306,6 +315,33 @@ def _coverage_reasons(session: Session, assessment_id: str | None) -> list[dict[
     return reasons
 
 
+def _unread_documents(session: Session, claim_id: str) -> list[dict[str, Any]]:
+    """Every attached document whose pages were not all read (OCR pending, partial or
+    failed): an input nobody has checked, never "no problem" (ADR-154, W112). The stages
+    run over the pages that have text, so their outcome alone cannot show this."""
+    rows = session.execute(
+        select(Document.document_id, Document.ocr_status)
+        .where(
+            Document.claim_id == claim_id,
+            Document.link == DocumentLink.ATTACHED,
+            Document.ocr_status.not_in(READ_OCR),
+        )
+        .order_by(Document.received_at, Document.document_id)
+    ).all()
+    if not rows:
+        return []
+    return [
+        _reason(
+            "document_unread",
+            "documents",
+            (
+                {"type": "document", "id": document_id, "ocr_status": OcrStatus(status).value}
+                for document_id, status in rows
+            ),
+        )
+    ]
+
+
 def _pending_facts(session: Session, claim_id: str) -> list[dict[str, Any]]:
     facts = session.scalars(
         select(ExtractedFact.id)
@@ -377,6 +413,7 @@ def evaluate(
         if (s := stages[name].state) != COMPLETED
     ]
     review += _coverage_reasons(session, assessment_id)
+    review += _unread_documents(session, claim.claim_id)
     review += _pending_facts(session, claim.claim_id)
     if (claim.reported_date - claim.incident_date).days > NOTICE_DAYS:
         review.append(
