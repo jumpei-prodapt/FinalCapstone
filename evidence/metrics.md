@@ -34,6 +34,18 @@ How to read the numbers:
 | Damage types from photos (public set, not gated) | micro precision **0.807**, recall **0.299** (152 photos) | none set | measured, below a naive baseline on F1 | [damage-public.md](damage-public.md) |
 | Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | **not measured with a real model yet**; pipeline run offline with the stand-in (198 answers) | none set (judge scores are estimates) | built, real run pending | [llm-judge.md](llm-judge.md) |
 
+**On harder input** (E25, [near-real-data.md](near-real-data.md), synthetic data made
+realistic, measured 2026-12-16 outside the gate): recognisers leak 34.7% of undeclared
+realistic names and 33.0% of engine numbers as written (300 per class, W195), and the
+gateway held 21% of extractions and 28% of coverage checks before any model call (W194);
+10 prompts were held only by the measuring tripwire (W196). With the real model on those
+160 claims (owner's run, 607 calls, Rs 15.64): key-field extraction **0.549** (778/1,416),
+coverage agreement **0.556** (89/160; 0.767 on the 116 not held), citation correctness
+**0.980** (244/249), 0 rejections; 5 claims labelled not met came back met; the measuring
+tripwire saw 1 name and 1 plate in model replies that the gateway refused. Holds count as
+misses. The gate's numbers above are on the 53 hand-written claims and do not include
+these.
+
 The eval gate **passes** on this recording (every metric meets its threshold). We have not
 changed the thresholds (`eval/thresholds.yaml`).
 
@@ -300,7 +312,12 @@ details in [plates-real.md](plates-real.md)).
   the owner's run (W185–W189). Judge scores are
   estimates and are not gate thresholds.
 
-- **Scanned-document (OCR) extraction accuracy**: not in the gated set (W95). The photo
+- **Scanned-document (OCR) extraction accuracy**: not in the gated set (W95). OCR alone
+  is now measured outside the gate on the near-real sample (E25,
+  [near-real-data.md](near-real-data.md) section 2): printed fields read exactly 0.967 on
+  clean scans, 0.957 mild, 0.242 moderate, 0.128 severe (280 synthetic documents). The
+  model's extraction from them was measured in the owner's run (E25 section 4.2): 0.546
+  on clean scans, 0.439 mild, 0.226 moderate, 0.101 severe. The photo
   damage stage is measured outside the gate, on public photos (§3.4); part and severity are
   not measured.
 - **Latency, throughput, tokens per claim and cost per claim**: measured in the load test,

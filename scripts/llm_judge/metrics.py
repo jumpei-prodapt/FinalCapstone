@@ -12,7 +12,7 @@ answered or was held, and the judge's verdicts. Held answers are counted, never 
   statement;
 - abstain correctness: the share of answers where the judge's abstained == expect abstain.
 
-Agreement with hand labels: accuracy and Cohen's kappa on paired booleans.
+Agreement with calibration labels: accuracy and Cohen's kappa on paired booleans.
 """
 
 from __future__ import annotations
