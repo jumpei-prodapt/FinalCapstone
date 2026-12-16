@@ -57,6 +57,8 @@ def sidebar_identity() -> str | None:
         format_func=lambda name: f"{name} ({users[name]['role']})",
         key="identity_picker",
     )
+    if username != current:
+        forget_other_users(username)  # ADR-130: deleted, not hidden
     st.session_state["username"] = username
     st.session_state["token"] = users[username]["token"]
     st.session_state["role"] = users[username]["role"]
@@ -65,6 +67,15 @@ def sidebar_identity() -> str | None:
         "user's role; hiding a button here is cosmetic."
     )
     return users[username]["role"]
+
+
+def forget_other_users(username: str | None) -> None:
+    """Delete every copilot history (`chat:{user}:{claim}`) that is not `username`'s, so
+    the next person at this browser never sees it (ADR-130)."""
+    mine = f"chat:{username}:"
+    for key in [k for k in st.session_state if isinstance(k, str) and k.startswith("chat:")]:
+        if not key.startswith(mine):
+            del st.session_state[key]
 
 
 def role() -> str:
