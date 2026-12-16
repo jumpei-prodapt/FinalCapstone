@@ -1,5 +1,5 @@
 ---
-id: ADR-154
+id: ADR-155
 title: The fraud check runs on its own before a recommendation and inside payout execution, an open signal holds execution, and an investigator can dismiss a signal or close a case with a fixed reason code
 importance: high
 criteria: [red_line_control, spec_change, narrows_high_decision, presented_claim]
