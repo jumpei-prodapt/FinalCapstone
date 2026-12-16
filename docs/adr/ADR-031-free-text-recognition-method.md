@@ -109,3 +109,8 @@ names without a cue are missed, and place and garage names are masked as names, 
 hide a location from extraction. The miss rate per class is measured on generated text with
 non-canary values before any recall is claimed. The canaries are never in `app/` (guard test).
 English only; Hindi or Tamil text needs a new decision.
+
+- Amended by ADR-094 (owner, 2026-12-14): motor-trade business names and listed places stay
+  readable. Amended by ADR-138 (owner, 2026-12-16): misread and near forms of declared
+  values, misread shapes of undeclared identifiers, and listed name words in any case are
+  tokenised at intake.

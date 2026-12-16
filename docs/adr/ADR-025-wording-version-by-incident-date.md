@@ -40,3 +40,7 @@ that version (ADR-023).
 Overlapping periods are not refused by the database; the wording loader must check them
 (docs/weaknesses.md). Contracts (which add-ons a claimant bought) are not modelled yet: the
 policy administration system may be mocked.
+
+- Changed by ADR-104 (owner, 2026-12-14): the wording now comes from the claim's policy
+  schedule record (product, version); the version in force on the incident date is only the
+  fallback when the policy has no record.

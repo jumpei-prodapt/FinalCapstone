@@ -32,3 +32,6 @@ rejecting a payment request is a different object and is allowed.
 ## Consequences
 
 No code path, prompt or query can produce a rejected claim; tests check the enum and schema.
+The value is removed from the type, not only forbidden to the AI, so the guarantee does not
+rest on every caller, prompt or later feature remembering a rule: there is nothing to set.
+Wording in generated text that says a claim is rejected is a separate check (ADR-077).

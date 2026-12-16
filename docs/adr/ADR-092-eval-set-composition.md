@@ -48,3 +48,6 @@ Option 1: the recording stays reproducible and the CI job stays as it is.
 - Scanned PDFs, photos and the damage stage are outside the gate (docs/weaknesses.md).
 - The same-photo edge case (CL-30502) is checked at claim level only: the coverage answer
   must not change because a photo is reused.
+- Amended by ADR-104 (owner, 2026-12-14): the set grew to 53 claims, with 92 extraction,
+  53 coverage and 92 citation cases (`eval/cases.json`), adding wordings and perils
+  beyond collision; the figures above are the record of the first set.

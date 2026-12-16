@@ -88,3 +88,7 @@ Option 1 (owner, 2026-12-13). The contract:
   The face miss rate is unmeasured (ADR-048).
 - Thresholds are measured on 12 synthetic photos with one plate style; other plates (two
   rows, other fonts, glare) may need the measure revisited.
+- Amended by ADR-137 (owner, 2026-12-16): a photo is released only when one of two trained
+  plate models (LPD-YuNet, YOLOv9-t) vouches for a plate or agrees with a shape box, so a
+  stray box alone now holds the photo; measured on
+  real plates (ADR-129), not only the 12 synthetic photos: 2 of 902 still sent sharp (W199).

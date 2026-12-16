@@ -77,3 +77,6 @@ Accepted: option 1. The contract the tests pin:
 
 Traces are as safe as logs by the same mechanism. Swapping to OpenTelemetry later means
 one exporter that maps our spans; the allow-list stays ours.
+
+- Amended by ADR-115 (owner, 2026-12-15): the exporter writes spans to the application
+  database and a trace view reads them; there is still no OTLP exporter (W77).

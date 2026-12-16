@@ -36,7 +36,7 @@ test loop, and the matching has to be deterministic.
    an email has no incident date, type or estimate until extraction exists, and merging
    claims afterwards is harder than not splitting them.
 
-## Decision (proposed)
+## Decision
 
 Option 2. The contract the tests use:
 

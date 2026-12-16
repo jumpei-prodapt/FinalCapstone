@@ -57,3 +57,6 @@ format, replies and texts to embed). Option 4 is left as a separate task.
   those two names; the owner approved this in chat in the I3 session on 2026-12-13
   ("承認する"). The list is now 152 given names and 77 surnames.
   The measurement is unchanged (156 of 160 hard rows, 0 extra holds on 102 texts).
+- Extended by ADR-138 (owner, 2026-12-16): intake now tokenises a listed name word in any
+  case or misread when no other possible name word stands next to it, so such a name is
+  masked before storage, not only held at the gateway.

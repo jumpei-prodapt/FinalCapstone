@@ -49,6 +49,10 @@ document, its text is neither stored nor returned until it succeeds, while the e
 original is kept (fail closed, nothing lost; not tested yet). Option 3's hold can be
 added later for channels where measured recall stays low.
 
+## Decision
+
+Option 1, approved by the owner on 2026-12-12 (see `approved_in`), as recommended above.
+
 ## Consequences
 
 The tests prove that the canaries are caught, not recall on other names, addresses or

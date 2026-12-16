@@ -55,3 +55,20 @@ inference can stay in India and the price is low.
 - The research's surge estimate (about 2.5 million tokens a minute) needs the Launch tier or
   above (10 million a minute for Luna-class models); whether residency projects share these
   limits is to confirm.
+
+## Update (2026-12-16)
+
+- Cost is measured, not only estimated: the real load-test run gave ₹0.1846 of model cost a
+  claim (ADR-109, evidence/load-test.md), and the business case uses ₹0.2130 a claim with
+  the damage prompt damage-v3 (ADR-128); tokens and ₹ per stage are in the AI monitoring
+  view (ADR-127).
+- Image input is confirmed: gpt-6-luna assessed redacted photos in the owner's runs of
+  2026-12-15 and 2026-12-16 (ADR-118, ADR-128; evidence E9a, E23). Only damage types are
+  scored; part and severity are not (W95).
+- One exception to "every stage": the offline answer judge uses gpt-6.1-terra, a different
+  model, to reduce self-preference bias (ADR-133). It is an evaluation tool, never in a
+  claim's path; any always-on judging stays on gpt-6-luna.
+- Coverage agreement is 0.887 (47/53) on the eval set, above the 0.80 target (W108), so the
+  reopening condition above has not fired there. On near-real claims it was 0.556, and
+  0.767 where the run was not held: holds, OCR and over-masking explain most of that gap,
+  not the model (W162).

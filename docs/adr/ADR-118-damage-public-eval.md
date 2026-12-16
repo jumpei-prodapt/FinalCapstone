@@ -53,3 +53,7 @@ The evaluation measures the model's damage types on 152 photos and the redactor'
 rate on 157. It does not measure part, severity or Indian road photos, and the dataset's
 own labels are unverified. The hold rate exposes a product gap: a claimant's close-up
 without a plate is held, so a person has to look at it.
+
+- Amended by ADR-128 (owner, 2026-12-16): `deformation` is scored as the dataset's Dent and
+  the prompt damage-v3 asks for every distinct damage; ADR-118's scores stay beside the new
+  ones.

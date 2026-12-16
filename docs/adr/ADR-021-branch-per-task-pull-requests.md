@@ -48,3 +48,8 @@ Each task is one readable diff, and CI runs on every pull request. GitHub cannot
 any of this on a private repository without GitHub Pro (branch protection returns 403), so
 the guard is local hooks plus the owner's merge (W16). The repository settings can still
 allow merge commits only and delete merged branches; that is the owner's setting.
+
+- Updated (ADR-125, owner, 2026-12-15): the repository is public, so branch protection no
+  longer needs GitHub Pro; it is not switched on (no protection and no ruleset on main:
+  `gh api repos/jumpei-prodapt/FinalCapstone/branches/main --jq .protected` gives false and
+  `.../rulesets` an empty list, visibility public, checked 2026-12-16), so the guard is still the hooks and the owner's merge (W16).

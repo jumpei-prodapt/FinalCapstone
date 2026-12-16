@@ -39,3 +39,6 @@ an attribute either way.
 ## Consequences
 
 Traces show holds at a glance. Spans are lost on restart and have no view yet (W91).
+
+- Amended by ADR-115 (owner, 2026-12-15): spans are written to two database tables joined
+  by claim id, not kept in memory, and the trace view reads them; they survive a restart.
