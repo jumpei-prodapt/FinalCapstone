@@ -129,6 +129,8 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
 
         page.get_by_role("tab", name="Payouts").click()
         expect(page.get_by_test_id("tab-payments")).to_be_visible()
+        expect(page.locator("#tab-payments")).to_have_attribute("aria-selected", "true")
+        expect(page.locator('[role="tab"][aria-selected="true"]')).to_have_count(1)
         shot(page, "payouts")
 
         page.get_by_text("What documents are missing for this claim?").click()

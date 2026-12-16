@@ -244,6 +244,19 @@ def test_every_tab_partial_renders_without_clear_values(web: Web, api: Api) -> N
         no_clear_values(part.text)
 
 
+def test_a_tab_answer_marks_the_tab_it_shows(web: Web, api: Api) -> None:
+    """Found in the browser walk: the bar kept the first tab marked after a switch."""
+    claim_id = api.submitted_claim_id()
+    web.act_as("adj_a")
+    part = web.client.get(f"/claims/{claim_id}/tab/payments", headers={"HX-Request": "true"})
+    assert part.status_code == 200
+    assert 'id="claim-tabs"' in part.text, "the bar and the tab are swapped together"
+    assert 'id="tab-payments" href=' in part.text
+    assert part.text.count('aria-selected="true"') == 1
+    marked = part.text.split('aria-selected="true"')[0].rsplit("<a ", 1)[1]
+    assert 'id="tab-payments"' in marked
+
+
 # --- the approval queue: the API decides ---
 
 
