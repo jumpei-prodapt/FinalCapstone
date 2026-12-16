@@ -440,3 +440,15 @@ def test_an_api_code_that_reads_as_a_rejection_gets_a_label_and_keeps_its_code()
     assert 'data-code="declined"' in web.client.get("/claims/CL-30418").text
     assert core.display.label("rejected") == "not_approved"
     assert core.display.label("CL-30418") == "CL-30418"
+
+
+def test_web_writes_no_log_of_its_own() -> None:
+    """AGENTS.md: logging only through app.observability.log_event, and web/ imports nothing
+    from app/. So the web process logs nothing itself; a page it cannot draw is the fixed
+    500 sentence (W264)."""
+    for source in SOURCES:
+        text = source.read_text("utf-8")
+        assert not re.search(r"^\s*(import logging|from logging\b)", text, re.MULTILINE), (
+            source.name
+        )
+        assert "getLogger" not in text and "print(" not in text, source.name
