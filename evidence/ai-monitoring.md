@@ -78,7 +78,7 @@ copilot abstention rate.
 
 ## 4. The screen
 
-`uv run streamlit run ui/app.py`, page "AI monitoring AI監視", as `claims_manager`. It
+`uv run streamlit run ui/app.py`, page "AI monitoring" (screen title "AI monitoring AI監視"), as `claims_manager`. It
 shows the flagged checks first, then model calls by stage, stage runs and abstentions,
 denials, and the PSI table with a reference-against-window bar chart per feature.
 `tests/integration/test_ai_monitoring_ui.py` renders it with Streamlit's AppTest against
