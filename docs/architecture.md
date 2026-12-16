@@ -30,7 +30,7 @@ re-checks and a hash-chained audit log. The system has no value that rejects a c
 |---|---|---|---|---|---|
 | B1 | **API authorisation layer** (every route except FastAPI's `/docs`, `/redoc` and `/openapi.json`, W14) | Any request | Bearer token → user and role, read on every request; role checks in the API and service layer, never in the UI; parties (garage, claimant) see only claims staff linked them to; staff are not limited to assigned claims (W11); refusals audited | ADR-071, ADR-073, ADR-085 | `tests/access_negative/` (NEG-*) |
 | B2 | **Tokenisation vault** (zone A → zone B for text) | Form fields, document text, file names, free text | Deterministic HMAC-SHA256 token per data class; the clear value is Fernet-encrypted in the vault; recognisers for 15 classes; recognition failure refuses the text and stores nothing | ADR-002, ADR-028, ADR-031 | `tests/leakage/test_undeclared_free_text.py` (LEAK-UNDECLARED-FREE-TEXT) |
-| B3 | **Image redaction boundary** (zone A → zone B for photos) | Photos | Plate and face detection, Gaussian blur, re-encode as a new JPEG with no Exif; a failing or unsure detector, or no plate found, holds the run | ADR-046, ADR-047, ADR-056, ADR-057 | `tests/leakage/test_image_blur.py` (LEAK-IMAGE-BLUR) |
+| B3 | **Image redaction boundary** (zone A → zone B for photos) | Photos | Plate and face detection, Gaussian blur, re-encode as a new JPEG with no Exif; a failing or unsure detector, or no plate found, holds the run | ADR-046, ADR-047, ADR-056, ADR-057, ADR-137 | `tests/leakage/test_image_blur.py` (LEAK-IMAGE-BLUR) |
 | B4 | **LLM gateway** (zone B → model provider) | Prompts, replies, embedding inputs, redacted images | One module (`app/llm/gateway.py`) may import an LLM SDK; checks every prompt and reply for clear values and canaries; images only of the redactor's type and only for the damage stage; holds on any doubt (fail closed) | ADR-003, ADR-038, ADR-040, ADR-046 | `tests/leakage/test_llm_and_vectors.py` (LEAK-LLM-PROMPT, LEAK-LLM-RESPONSE, LEAK-VECTOR), `tests/architecture/` |
 | B5 | **Unmask / unblur action** (zone B → clear, for a person) | Clear bank details, original photo | Claims manager always; investigator only while a case on that claim is open; purpose code; every reveal is an audit event | ADR-073 | `tests/access_negative/test_unmask_unblur.py` (NEG-UNMASK-UNBLUR) |
 
@@ -136,7 +136,7 @@ flowchart LR
 | LLM | gpt-6-luna for every model stage, through OpenAI's India inference residency with zero data retention; the gateway is the only exit | ADR-010, ADR-003 |
 | Embeddings | Local BAAI/bge-small-en-v1.5 (384 dimensions) on our own compute; vectors in pgvector next to the claim | ADR-004, ADR-039 |
 | OCR | Self-hosted in zone A. Tesseract in the prototype; Azure Document Intelligence in India is a production candidate, availability and price to confirm | ADR-004, ADR-019 |
-| Image redaction | OpenCV plate detector (bright plate-shaped regions with dark text) and Haar face cascades; a trained plate model or text detector if real photos show misses | ADR-055, ADR-056 |
+| Image redaction | OpenCV shape plate detector plus two trained plate models (LPD-YuNet through OpenCV, YOLOv9-t through ONNX Runtime; files committed with checksums); a photo is released only when a model vouches for a plate; Haar face cascades | ADR-055, ADR-056, ADR-137 |
 | Images to the model | Only the redactor's output type, only for the damage stage | ADR-046 |
 | Identity | SSO (OIDC) with short-lived tokens; real sign-in and verified linking for garages and claimants. Claimant identity: the policyholder's registered contact read from the insurer's policy admin system, an OTP to it at first notice, and the out-of-band payee check to that contact (ADR-140, accepted, not built) | W5, W72, W100, W211 |
 | Work queue | PostgreSQL job table (`SKIP LOCKED`) with a lease, retry count with backoff and a dead-letter list; the intake transaction enqueues the jobs, so nothing is lost between them; a worker that dies loses its lease and the job is taken again; external side effects (payout execution) stay idempotent | Project plan (not built); W33, W42, W113 |
@@ -401,7 +401,8 @@ flow above stays as it is (ADR-132 lists them).
 | ADR-004 | Local Tesseract and local embeddings, pgvector | Cloud OCR and embedding APIs | Weaker OCR on noisy scans; one database to protect |
 | ADR-039 | fastembed + bge-small-en-v1.5 (MIT, 384 dims) | sentence-transformers with torch | Lighter image; retrieval quality unmeasured (W41) |
 | ADR-046 | Images only as the redactor's type, damage stage only | Content parts in messages | One exit kept; vision only where needed |
-| ADR-056 | Rule-based plate detector, Haar face cascades | Trained plate model, text detector | No model files; tuned on 12 synthetic photos (W55); face miss rate unmeasured (W48) |
+| ADR-056 | Rule-based plate detector, Haar face cascades | Trained plate model, text detector | No model files; tuned on 12 synthetic photos (W55); face miss rate unmeasured (W48). Amended by ADR-137 |
+| ADR-137 | Two trained plate models beside the shape detector; release only when a model vouches for a plate | Hold every stray box; a text reader; one model only | 2 of 902 real plates still sent sharp (W199); model provenance (W200); more blurred, 0.34 s slower a photo (W201) |
 
 Single agent, not multi-agent: the copilot is one agent with six tools run as the calling
 user (ADR-075); the stages are logical roles in one service. Multi-agent orchestration is

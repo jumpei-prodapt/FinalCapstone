@@ -43,6 +43,18 @@ def test_coverage_counts_each_pixel_once() -> None:
     assert ev.coverage(plate, [(30, 30, 40, 40)]) == 0.0
 
 
+def test_an_area_beside_the_plate_does_not_change_its_coverage() -> None:
+    """An area on the plate's rows but left of it once cut the buffer (a slice whose stop
+    fell below 0 counts from the end), so a fully blurred plate read 0.26 (fixed 2026-12-16)."""
+    plate = (169, 263, 249, 280)
+    over = (156, 245, 259, 295)
+    beside = (0, 263, 20, 289)
+    assert ev.coverage(plate, [over]) == 1.0
+    assert ev.coverage(plate, [beside, over]) == 1.0
+    assert ev.coverage(plate, [over, beside]) == 1.0
+    assert ev.coverage(plate, [beside]) == 0.0
+
+
 def test_blurred_areas_are_the_redactors_padded_boxes() -> None:
     answer = {"status": "ok", "boxes": [{"box": [50, 50, 60, 60], "confidence": 1.0}]}
     (area,) = ev.blurred_areas(answer, (200, 200))
