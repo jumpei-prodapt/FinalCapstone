@@ -266,10 +266,13 @@ own redaction and damage code (ADR-118, details in [damage-public.md](damage-pub
 | Strict app path: photos the app would send | 2 of 157 (150 held for no plate, W150) |
 | Cost | Rs 5.51 for 152 calls (604 output tokens per call) |
 | Same run re-scored with `deformation` as Dent (ADR-128, evaluation mapping, no model call) | P 0.7948, R 0.4354, F1 0.5626; dent recall 0.6842 |
-| Prompt damage-v3 (ADR-128, product change) | pending the owner's run |
+| **Prompt damage-v3 (ADR-128, product change), owner's run 2026-12-16, ADR-128 mapping** | **P 0.7887, R 0.5359, F1 0.6382** (same 152 photos, 5 held by the redactor, 0 by the gateway) |
+| damage-v3 per type, precision / recall | scratch 0.6909 / 0.8172; dent 0.8485 / 0.7368; broken 0.9804 / 0.4098; missing 0.6316 / 0.1500; crack 0.4000 / 0.2222; other 0.6667 / 0.0260 |
+| damage-v3 cost | Rs 7.81 for 152 calls (1,055 input, 898 output tokens per call; Rs 0.0514 a photo) |
 
 No threshold is set, and the stage is not in the eval gate. The re-scored line changes the
-mapping, not the model: the answers are the same (details in
+mapping, not the model: the answers are the same. The damage-v3 lines are a new run with a
+new prompt; one run, so variance between runs is not measured (W177) (details in
 [damage-public.md](damage-public.md#recall-diagnosis-and-damage-v3-adr-128)).
 
 ### 3.5 Plate redaction on real photos (outside the gate)

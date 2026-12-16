@@ -195,7 +195,7 @@ are arithmetic on stated assumptions.
   load test (1,003 damage calls). Token
   use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
   test measured 13,491 tokens and 9.49 calls a claim (₹0.1846, on the fixture photos; with the
-  damage tokens measured on public photos the cost is ₹0.1978 a claim,
+  damage tokens measured on public photos with prompt damage-v3 the cost is ₹0.2130 a claim,
   [evidence/damage-public.md](../evidence/damage-public.md)), under a third of ADR-010's
   assumed 45,600 tokens, and 949 requests and about 1.35 million tokens a minute at 100
   claims a minute [measured, calculated]. The account's limits, read on 2026-12-15, are
