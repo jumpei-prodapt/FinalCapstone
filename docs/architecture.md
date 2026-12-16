@@ -369,6 +369,28 @@ status has no
 rejection value (ADR-008); a recommendation that cannot see a stage's result is never
 `fast_track` (ADR-060), except for the unread-scan case recorded as W112.
 
+### 7.1 First notice before the estimate and payee (designed only)
+
+Not built; ADR-131 and ADR-132 are proposed and wait for the owner. The flow above is what
+runs today, where the form carries the estimate and payee at intake.
+
+```mermaid
+flowchart TD
+  A[First notice: dates, channel, incident, policy and registration as declared, reporter contact] --> B[Claim id at once; estimate and payee missing]
+  B --> C[Itemised estimate arrives as a document with the claim id]
+  B --> D[Payee requested, verified out of band by someone else, approved by a third person]
+  C --> E[Reserve and recommendation as today]
+  B -. no itemised estimate .-> E1[Reserve not computed: standard review, never fast track]
+  E --> F[Payout proposed: refused while no estimate is declared]
+  D --> G
+  F --> G{Approver: refused while no payee is in force; authority, binding and holds as today}
+  G -- approved --> H[Execute: re-read state as today]
+```
+
+No field is filled with zero or a placeholder account; a missing value stays missing and
+each step that needs it refuses with a reason code, audited. Every red-line-3 control of the
+flow above stays as it is (ADR-132 lists them).
+
 ## 8. Model and hosting choices, with trade-offs
 
 | Decision | Chosen | Main alternative | Trade-off accepted |

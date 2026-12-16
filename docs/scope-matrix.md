@@ -83,7 +83,7 @@ out of damage assessment because the photo set holds cars only. See W124 and W12
 | Data masking including images | Built | As in §1; reveals audited (`NEG-UNMASK-UNBLUR`) | As in §1 |
 | Tool calling for policy lookup, claim history, garage profile and payment status | Built | Copilot tools `policy_lookup`, `claim_history`, `garage_info`, `payment_status`, `document_search`, `propose_payment` ([app/copilot/tools.py](../app/copilot/tools.py), ADR-075; [tests/acceptance/test_copilot.py](../tests/acceptance/test_copilot.py)) | Token and cost accounting per run (W88); a run deadline (W88) |
 | APIs with input validation and idempotency keys | Built | Pydantic v2 inputs (ADR-017); idempotency keys bound to caller and operation (ADR-016) | `/docs` and `/openapi.json` closed in production (W14) |
-| Adjuster workbench: claim view, coverage checklist with evidence, photo panel, fraud case view, approval queue, copilot chat | Built (those six and a trace log) | [ui/screens/](../ui/screens/); AppTest suite `tests/integration/test_workbench_ui.py`; browser walk [demo-script.md](demo-script.md) | React with SSO; paging for thousands of claims (W101); model-dependent screens were walked only without the key (W102) |
+| Adjuster workbench: claim view, coverage checklist with evidence, photo panel, fraud case view, approval queue, copilot chat | Built (those six and a trace log) | [ui/screens/](../ui/screens/); AppTest suite `tests/integration/test_workbench_ui.py`; browser walk [demo-script.md](demo-script.md) | React with SSO; paging for thousands of claims (W101); model-dependent screens were walked only without the key (W102). The claim screen as a hub with a claim-scoped copilot panel is decided (ADR-130) and not built yet: §8 |
 
 ## 5. Requirement 2 (advanced)
 
@@ -132,3 +132,22 @@ Targets and measured results are in
 | The six negative-test families | Built | §2 | Cached results after revocation not exercised (W7); staff are not limited to assigned claims (W11); a wrong party link cannot be removed (W72); a role change during a copilot run (W89) |
 | Health-data hosting and long-term document retention | Designed only | [architecture.md](architecture.md) §4.4 | W127 |
 | Threat model: attacks considered, controls, tests, residual risk | Built (document) | [threat-model.md](threat-model.md) | Desk review by an AI agent; no specialist review or penetration test; live-model red-team pending (W156) |
+
+## 8. UX directions from the owner's handoff (2026-12-16)
+
+Three kinds of thing, kept apart: what the code does today, what an offline HTML mock shows
+(simulated replies, no API calls; shown in the presentation, never evidence of an
+implementation), and what is designed but not built.
+
+| Capability | Status | Evidence or design | Acceptance criteria when built |
+|---|---|---|---|
+| Copilot from a separate `Chat` page, history per user and claim | Built | `Chat → Ask the copilot` ([ui/screens/chat.py](../ui/screens/chat.py)), `POST /claims/{claim_id}/copilot` (ADR-075) | — |
+| Claim screen as the hub: header with what the claim waits for and whose turn it is; tabs for the claim's views | **Designed only** (decided, ADR-130; P1-2 builds it) | ADR-130 | Header from API data only, "unknown" when a read fails; keyed tabs; separate pages kept for cross-claim work |
+| Claim-scoped copilot panel, pinned or unpinned | **Designed only** (decided, ADR-130) | ADR-130; offline mock (not evidence) | Panel shows only this user's and this claim's history; claim change closes it; identity change deletes the previous user's history; the copilot route and tools unchanged; continuity is display only (W180) |
+| A citation opens this claim's page or clause | **Designed only** (decided, ADR-130) | ADR-130 | Opened through the API with the claim, role and medical-report checks again; unread page "not readable", medical report "restricted", unchecked "could not be verified"; citations to unread pages dropped and counted (W181) |
+| Proposal kept apart from approval in the panel | Built in the API (ADR-075); panel wording designed | ADR-075, ADR-130 | "Proposed payout · waiting for approval by <role> · not approved · not paid"; no approve, execute, payee or investigation control in the panel |
+| First notice of loss without estimate or payee, claim id at once | **Designed only**, not built before the presentation | ADR-131 (proposed), W183 | Registered without estimate or payee; a resend gives one claim; no zero amount or dummy account; values tokenised as today |
+| Estimate and payee added later to the same claim id | **Designed only** | ADR-131, ADR-132 (proposed) | Same claim id kept; the first later payee goes requested → verified out of band by someone else → approved by a third person |
+| A document arriving alone links to an existing claim or stays unlinked | Built (ADR-027) | `INTAKE-4-FORMATS-ONE-CLAIM`; [app/intake/linking.py](../app/intake/linking.py) | Unchanged for first-notice claims; a match on name or phone alone never links |
+| No reserve or fast-track while the estimate is missing | Built for a missing itemised estimate (reserve not computed, standard review) | [app/reserve.py](../app/reserve.py), [app/recommendation.py](../app/recommendation.py) | The declared amount alone never computes a reserve; the screen shows "not declared", never ₹0 |
+| No payout approval or execution while the payee is missing or unverified | Partially built: approval and execution fail closed with no payee in force; the reason is a bare 404; a form-intake payee is in force without an out-of-band check | ADR-132 (proposed), W184 | 409 `payee_missing` on approval; 409 `estimate_missing` on proposal; every refusal audited; existing red-line-3 controls unchanged |

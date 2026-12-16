@@ -97,6 +97,19 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 | Branch protection | Main is protected only by local hooks (GitHub Pro needed for a private repository) | Branch protection if the plan changes | W16 |
 | UI code scanned | `ui/` and `scripts/` are not type-checked or scanned by bandit | Spec change for the owner | W104 |
 
+### 2.3 Workflow and workbench (owner's UX handoff, 2026-12-16)
+
+The offline HTML mock shown in the presentation is a mock with simulated replies. It is not
+evidence of any row below.
+
+| Requirement | Why it is missed or weak | Plan to close | W |
+|---|---|---|---|
+| A first notice of loss gets a claim id before the estimate and payee exist | `POST /claims` requires a positive estimate, a payee, full claimant details and the VIN | Designed only (ADR-131, proposed): a first-notice route; estimate and payee added later to the same claim; never zero or a dummy account. Not built before the presentation | W183 |
+| No payout while the payee is missing or unverified, with a reason a person can act on | Approval and execution already refuse with no payee in force, but approval answers a bare 404; a form-intake payee is in force without an out-of-band check | Designed only (ADR-132, proposed): 409 `estimate_missing` and `payee_missing`; the first later payee through the ADR-070 workflow | W184 |
+| Copilot opened from the claim, beside the claim's views | The copilot is a separate `Chat` page; the claim page is one long page | Decided (ADR-130), built by P1-2: claim screen as the hub, pinned or unpinned panel | W182 |
+| A conversation the copilot remembers | Each question reaches the model alone; the history is display only | Not planned before the presentation; separate decision | W180 |
+| A citation shows only what was read | The citation check does not look at a page's OCR status | Decided (ADR-130): drop citations to unread pages, show "not readable" | W181 |
+
 ## 3. Pending evidence (not done; not claimed)
 
 | Item | Where it will appear | Status |
