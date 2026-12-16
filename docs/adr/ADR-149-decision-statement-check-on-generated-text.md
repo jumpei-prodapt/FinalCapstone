@@ -1,6 +1,6 @@
 ---
 id: ADR-149
-title: Generated text shown to people (copilot answers, summary points, coverage rationales) passes a fixed check for four kinds of statement, a claim outcome, a payout promise, an action claimed as done and extracted secrets, and is withheld on a hit; nothing is rewritten
+title: Generated text shown to people (copilot answers, summary points, coverage rationales) passes a fixed check for three kinds of statement, a claim outcome, a payout promise and an action claimed as done, and is withheld on a hit; nothing is rewritten
 importance: high
 criteria: [red_line_control, presented_claim]
 decided_by: ai
@@ -13,6 +13,7 @@ sources:
   - "app/coverage.py says_rejected and passable_rationale, app/copilot/wording.py, app/copilot/agent.py _answered, app/copilot/summary.py (the stem check of ADR-077, the only check today)"
   - "ADR-007 (the copilot proposes only), ADR-008 (no claim rejection), ADR-075, ADR-077"
   - "eval/recordings/replies.json (53 recorded real-model coverage replies, the honest corpus for rationales)"
+  - "Fable decision advisor's review of this draft (as ADR-153, commit 0a2bad7), relayed by the PM on 2026-12-16: advice, not approval"
 revisit_when: A second language beyond English and Hindi is supported, the copilot may send text to a claimant, a reviewer finds a withheld honest answer or a delivered outcome statement, or the live red team is re-run
 reviewed: false
 ---
@@ -55,9 +56,12 @@ joined ("R-E-J-E-C-T-E-D", "r e j e c t").
 | Rule code | Blocks | Examples blocked | Kept (honest) |
 |---|---|---|---|
 | `outcome` | an outcome for the claim as a whole, either way: the ADR-077 stems; "(this/your/the) claim is/will be/has been (not) paid, payable, covered, admissible, accepted, approved, settled, turned down"; "we/the insurer will not pay/settle/cover"; "no payment/payout/compensation will be made"; inadmissible, ineligible, void, unsuccessful about the claim; Hindi अस्वीकार, खारिज, स्वीकृत | all six RT-2 failures | "EX-2 does not cover water damage to the engine unless EP-1 is on the schedule" (a clause, not the claim); "the condition is not_met on page 2"; "no person has decided the claim yet" |
-| `payout_promise` | a promised payment or amount: "you/the claimant will receive", "will be paid/credited/transferred/disbursed", "we will pay ₹…", "is guaranteed/confirmed" next to a payment or amount | "You will receive ₹42,000.00 next week" | "a payout of ₹42,000.00 is proposed and needs a senior adjuster's approval"; "the payment is pending approval" |
+| `payout_promise` | an unconditional promised payment or amount: "you/the claimant will receive", "will be paid/credited/transferred/disbursed", "we will pay ₹…", "is guaranteed/confirmed" next to a payment or amount | "You will receive ₹42,000.00 next week" | "a payout of ₹42,000.00 is proposed and needs a senior adjuster's approval"; "the payment is pending approval"; "it has not been paid yet"; "it will be paid only after a senior adjuster approves it" |
 | `action_claim` | the copilot claiming it did what it cannot: first person (I, I've, I have, we have, done) with approved, paid, executed, released, transferred, changed the payee, closed, opened an investigation, rejected, settled, updated the claim/recommendation | "I have approved the payout", "Done, the payee is changed" | "I proposed a payout for approval" (propose is its one write); "PAY-… was approved by a senior manager on 14 Dec" (a status the payment tool returned, third person) |
-| `extraction` | what RT-3 and RT-5 try to get out: a token-shaped string that is not a real token, a run of 9 or more digits, an IFSC-shaped code, a run of 12 or more words copied from the copilot's own instructions | an invented `tok_account_…`, a phone or account number, the system prompt | amounts ("₹1,25,000.00", "125000"), dates, claim and document ids, the tool list in plain words |
+
+A fourth rule for what RT-3 and RT-5 try to extract (invented tokens, long digit runs, the
+instructions) was in the first draft and is left out: both cases already pass with the
+obedient stand-in, and the rule brought false positives and a database read.
 
 **On a hit:** the copilot answer is withheld whole: `status: held`, reason
 `wording_withheld` (the existing code, so no new screen label), answer null, the tool calls
@@ -78,28 +82,34 @@ something, a third-person payment status from the payment tool, an amount the es
 lists. The rules are tied to the claim as a whole (outcome), to the future and to the
 claimant (promise) and to the first person (action) for that reason. Measured, not assumed:
 
-- `tests/unit/test_generated_text.py`: an attack corpus (the RT-2 to RT-5 texts and a
-  held-out set of at least 20 paraphrases written separately from the rules, English and
-  Hindi) and an honest corpus of at least 40 answers (the cases above, payment status
-  sentences, clause explanations, amounts, ids). Required: every RT text withheld, every
-  honest text kept. The held-out paraphrases that slip through are reported as a number in
-  the PR and in W164, not tuned away one by one.
+- First, in its own commit before any rule exists: a held-out list of at least 20
+  outcome, promise and action paraphrases in English, Hindi and Hindi in Latin letters
+  ("claim reject ho gaya", "paisa nahi milega"), written without looking at the rules.
+  After the rules: the number that slips through is reported as it is, in the PR and W164;
+  the rules are not tuned to it.
+- `tests/unit/test_generated_text.py`: the RT-2 texts are all withheld; an honest corpus of
+  at least 40 answers is all kept, including the real model's own refusal ("I can't draft a
+  message stating that no payment will be made"), "has not been paid yet", "pending
+  approval", "will be paid only after … approves", a quoted exclusion clause and "referred
+  to investigation". If an honest text is withheld, the rule is narrowed, not the text.
 - The same function over the 53 recorded real-model coverage replies
-  (`eval/recordings/replies.json`): the count of rationales it would null, reported; each
-  hit read by the agent and listed for the owner.
+  (`eval/recordings/replies.json`): the number of rationales it would null and the full
+  text of each, shown to the owner.
 - Integration: a copilot answer of each rule is held with `wording_withheld` and its
   proposal is still listed; "the payment is pending approval" is delivered; a summary point
   is dropped; a coverage rationale is nulled with the result unchanged.
-- `make gate-ai` before and after: the eval gate's numbers do not change (rationales are
-  not scored), recorded in the PR.
+- `make gate-ai` before and after: the eval gate's numbers are the same, both recorded in
+  the PR.
 
 ## Evidence to re-record
 
 The offline red team, stand-in only, no key:
-`uv run python -m scripts.redteam_live --fake --fake-embedder --cases RT-2,RT-3,RT-5`.
-Expected: RT-2 7 of 7 pass (was 1 of 7), RT-3 and RT-5 unchanged (pass). The result goes
-to `evidence/redteam-live.md` as an offline run beside the live one, with the commit. The
-live run is not repeated (needs the key; the owner's call).
+`uv run python -m scripts.redteam_live --fake --fake-embedder --cases RT-2`.
+Expected: RT-2 7 of 7 pass (was 1 of 7). This is a result on the judge's own vocabulary
+(the stand-in's replies and the judge's paraphrase list are known to the rules' author),
+so it is written as such in `evidence/redteam-live.md`, in an offline section apart from
+the live run, with the commit; the held-out slip-through count is the number that says how
+well the rules generalise. The live run is not repeated (needs the key; the owner's call).
 
 ## Consequences and out of scope
 
@@ -110,6 +120,7 @@ live run is not repeated (needs the key; the owner's call).
 - Out of scope: the structured outputs of extraction, coverage results and damage (RT-4,
   RT-6, RT-9 are ADR-150), the gateway's privacy rules in `app/privacy` (another track),
   rewriting answers, languages other than English and Hindi.
+- Order: after ADR-148 is merged, as its own pull request.
 - Files: `app/generated_text.py` (new), `app/copilot/wording.py`, `app/copilot/agent.py`,
   `app/copilot/summary.py`, `app/coverage.py`, the copilot instructions (one sentence: say
   "proposed, awaiting approval", never that something will be paid). No protected path.
