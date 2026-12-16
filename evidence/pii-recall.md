@@ -313,13 +313,17 @@ gateway has no check of its own for a value the recognisers miss.
 | Letters outside the value masked, other identifier sentences | — | within 0.1 point of before |
 
 **The 450 texts held no cue followed by an unknown word**, so they could not show the
-largest over-masking. The review (Fable advisor, PM) found it with 60 harmless sentences of
-its own: main 0, this branch before the fix 13 with words masked as a name ("driver ne
+largest over-masking. The review (Fable advisor, PM) found it with 58 harmless sentences of
+its own: main 0, this branch before the fix 15 with words masked as a name ("driver ne
 bola brake fail ho gaya" as one five-word name, "Spoke to ICICI Lombard", "my friend
 borrowed the car"). The fix added words to the lists and the four-lower-case-words rule,
 and the `after_a_cue` set above went from 28 to 0 of 60; but that set was written while
-fixing, so 0 is a development figure. The reviewer's own 60 sentences are the check, re-run
-by the PM. Words still missing from the lists are masked when they follow a cue (W283):
+fixing, so 0 is a development figure. The reviewer's own sentences are the check: re-run
+on 264a005 (relayed by the PM, 2026-12-16), 2 of 58 still had a word masked, one word each
+("bosch" in "contact bosch service workshop for estimate", "sai" in "sent to sai motors
+garage for repair"); its 24 sentences of numbers had nothing new masked (as main); its 22
+name sentences with a cue lost no name, and "driver ravi kumar ne bola ..." masks "ravi
+kumar" only. Words still missing from the lists are masked when they follow a cue (W283):
 an open vocabulary cannot be listed in full.
 
 Adding the Hinglish words first to the ordinary list (any case) made misread names leak

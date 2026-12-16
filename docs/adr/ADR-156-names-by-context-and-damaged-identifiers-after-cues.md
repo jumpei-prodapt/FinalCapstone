@@ -94,11 +94,13 @@ Options 1 to 5, masking; option 6 after the freeze (W206). Measured on 2026-12-1
 The cost is over-masking (W283). On the held-out name sentences 3.0% of the letters
 around a name are now masked (0% before). The 450 texts with no personal data are masked
 exactly as before, but they held no cue followed by an unknown word, so they could not
-show the largest case: the review's 60 harmless sentences found 13 with ordinary words
+show the largest case: the review's 58 harmless sentences found 15 with ordinary words
 masked as a name (main 0), such as "driver ne bola brake fail ho gaya" and "Spoke to
-ICICI Lombard". After the fix a set of 60 such sentences written while fixing has 0 (28
-before the fix); the reviewer's own sentences are the check. A word missing from the
-lists is still masked after a cue. **The effect on extraction and coverage quality with a
+ICICI Lombard". After the fix, re-run by the reviewer on 264a005: 2 of 58, one word each
+("bosch" in "contact bosch service workshop", "sai" in "sent to sai motors garage"); its
+24 sentences of numbers had nothing new masked, and its 22 cued name sentences lost no
+name. A set of 60 such sentences written while fixing has 0 (28 before the fix). A word
+missing from the lists is still masked after a cue (W283). **The effect on extraction and coverage quality with a
 real model is not measured**; whether to measure it in the sandbox is the owner's call.
 
 ## Decision
