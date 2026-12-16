@@ -25,7 +25,7 @@ from tests.support.api import Api
 from tests.support.copilot import link_party, sign_in_others
 from tests.support.forms import CANARIES, canary
 from tests.support.recommendation import REJECTION
-from web import core
+from web import claim_screens, core
 from web.api import safe_path
 from web.core import CLAUSE, Ui
 from web.main import create_app
@@ -342,12 +342,34 @@ def test_a_walk_through_every_screen_leaks_nothing_and_rejects_nothing(
             web.act_as(user)
             pages += [web.client.get("/").text, web.client.get("/approvals").text]
             pages.append(web.client.get(f"/claims/{claim_id}").text)
-            for tab in ("assessment", "coverage", "documents", "photos", "payments"):
+            for tab in claim_screens.TABS:
                 pages.append(web.client.get(f"/claims/{claim_id}/tab/{tab}").text)
-            pages.append(web.client.get(f"/claims/{claim_id}/tab/investigation").text)
+            for screen in ("/intake", "/fraud", "/security", "/monitoring"):
+                pages.append(web.client.get(screen).text)
+            pages.append(web.client.get(f"/claims/{claim_id}/trace?reads=1").text)
             pages.append(web.post(f"/claims/{claim_id}/recommendation").text)
             pages.append(web.post(f"/payments/{payment_id}/approve").text)
             pages.append(web.post("/claims/CL-30418/copilot", question="What is missing?").text)
+        web.act_as("adj_a")
+        pages.append(web.post(f"/claims/{claim_id}/payee", use_scenario="on").text)
+        web.act_as("adj_b")
+        pages.append(
+            web.post(
+                f"/claims/{claim_id}/payee/verification",
+                version="2",
+                channel="phone_on_file",
+                outcome="confirmed",
+                use_scenario_digits="on",
+            ).text
+        )
+        web.act_as("senior")
+        pages.append(
+            web.post(f"/claims/{claim_id}/payee/decide", version="2", decision="send_back").text
+        )
+        pages.append(web.client.get("/approvals").text)
+        web.act_as("manager")
+        pages.append(web.post("/fraud/batch", what="fraud-check").text)
+        pages.append(web.client.get("/security").text)
         web.act_as("garage")
         pages.append(web.client.get(f"/claims/{claim_id}").text)
     for html in pages:
@@ -388,7 +410,33 @@ def test_web_names_no_role_and_no_amount_limit() -> None:
         # The one exception: display.STATUS_WAITING and waiting_on, the "next to act" label
         # (W266). It names a role to show, and decides nothing: the API refuses anyone else.
         text = re.sub(r"STATUS_WAITING: [\s\S]*?return STATUS_WAITING\.get\([^\n]*\n", "", text)
+        # Not a role: "claimant" as the key of the first-notice body's nested object, the
+        # API's field name for the caller's details (POST /claims).
+        text = text.replace('"claimant": {', "")
         code = re.sub(r'"""[\s\S]*?"""|#.*|\{#[\s\S]*?#\}', "", text)
         for role in roles:
             assert f'"{role}"' not in code and f"'{role}'" not in code, (path.name, role)
         assert not re.search(r"\b(200000|500000|1000000)\b", code), path.name
+
+
+def test_an_api_code_that_reads_as_a_rejection_gets_a_label_and_keeps_its_code() -> None:
+    """The audit outcome "denied", a payment "rejected" by an approver, a payee change
+    "declined": none is the system turning a claim down, but on screen each gets a label;
+    the attribute keeps the API's code."""
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/audit/security-events":
+            row = {"seq": 1, "actor": "adj_a", "action": "payment.approve", "outcome": "denied"}
+            return httpx.Response(200, json=[row])
+        if request.url.path == "/claims":
+            return httpx.Response(200, json=[{"claim_id": "CL-30418", "status": "in_review"}])
+        return httpx.Response(403, json={"detail": "declined"})
+
+    web = fake_web(answer)
+    web.act_as("adj_a")
+    for html in (web.client.get("/security").text, web.client.get("/claims/CL-30418").text):
+        assert REJECTION.search(body_text(html).lower()) is None
+    assert "stopped" in web.client.get("/security").text
+    assert 'data-code="declined"' in web.client.get("/claims/CL-30418").text
+    assert core.display.label("rejected") == "not_approved"
+    assert core.display.label("CL-30418") == "CL-30418"
