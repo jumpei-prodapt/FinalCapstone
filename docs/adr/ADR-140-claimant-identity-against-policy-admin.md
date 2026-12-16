@@ -13,8 +13,8 @@ sources:
   - "app/intake/linking.py match_claim (links later documents to an existing claim by policy, registration and incident date; no identity check)"
   - "app/payees.py verify (contact_token is the claim's claimant_phone: the phone given at intake)"
   - docs/adr/ADR-070-payee-change-workflow.md
-  - docs/adr/ADR-131-first-notice-before-estimate-and-payee.md (PR #64, proposed; open questions 2 and 4)
-  - docs/adr/ADR-132-payment-progression-without-estimate-or-payee.md (PR #64, proposed; option 3 and open question 3)
+  - docs/adr/ADR-131-first-notice-before-estimate-and-payee.md (on main since PR #64; proposed; open questions 2 and 4)
+  - docs/adr/ADR-132-payment-progression-without-estimate-or-payee.md (on main since PR #64; proposed; option 3 and open question 3)
   - docs/roadmap.md section 2.2 (row "Claimant identity")
   - docs/weaknesses.md W211; docs/threat-model.md INT-10
   - "https://www.businesstoday.in/personal-finance/insurance/story/insurance-watchdog-irdai-makes-kyc-details-mandatory-while-purchasing-insurance-from-jan-1-358349-2022-12-30 (checked 2026-12-16; secondary source: KYC mandatory for new non-life policies from 2023-01-01; the IRDAI circular itself was not read)"
@@ -114,7 +114,7 @@ finding of fraud.
    check would change once it is added.
 2. **Before production only (phase 3).** Cheaper start, and safe in a shadow pilot. Costs:
    the pilot's numbers exclude the identity hold, and the integration starts late.
-3. **In the prototype now (ADR-141, only if the owner approves before the freeze).** A
+3. **In the prototype now (ADR-141, reserved, not written; only if the owner approves before the freeze).** A
    contact token on the policy schedule, seeded for the demo policies; the out-of-band
    check calls it; the payee step holds when it is missing or mismatched. Shows the
    control works; does not replace D1, because the source is still our own table.
@@ -122,22 +122,23 @@ finding of fraud.
 ## Decision
 
 A1, B1, C1, D1 (owner, 2026-12-16). Not built: the owner declined the prototype
-build (D3, ADR-141) before the freeze. The one reason: identity already lives with the insurer under KYC, so
+build (D3; ADR-141 stays reserved, not written) before the freeze. The one reason: identity already lives with the insurer under KYC, so
 reading it from there closes W211 without creating a second record to keep right; a
 mismatch holds money and never the claim, so red line 2 is untouched.
 
 How it fits the other open decisions:
 
-- **ADR-131** (first notice without estimate or payee): its open question 2 ("person or
+- **[ADR-131](ADR-131-first-notice-before-estimate-and-payee.md)** (first notice without estimate or payee): its open question 2 ("person or
   policy not known": hold when no schedule matches) becomes reason code
   `policy_not_found`; its question 4 (name or phone is never identity) holds here too: the
   check uses the policy admin record and the OTP, never a name or phone typed in.
-- **ADR-132** (payment progression): option 3 (verify form-intake payees too) follows from
+- **[ADR-132](ADR-132-payment-progression-without-estimate-or-payee.md)** (payment progression): option 3 (verify form-intake payees too) follows from
   C1 for every claim, not only first-notice claims; its question 3 (`policy_not_matched`
   refuses proposals) is covered by the `identity_unverified` hold.
-- **ADR-070** (accepted) is not changed by this record. C1 changes whom its check
-  calls, so building it needs a successor or addendum (ADR-141), approved by the owner.
-- **Roadmap:** the row "Claimant identity (W211)" in docs/roadmap.md §2.2 is this gate.
+- **[ADR-070](ADR-070-payee-change-workflow.md)** (accepted) is not changed by this record. C1 changes whom its check
+  calls, so building it needs a successor or addendum (ADR-141, reserved, not written),
+  approved by the owner.
+- **Roadmap:** the row "Claimant identity (W211)" in [roadmap.md §2.2](../roadmap.md) is this gate.
 
 Acceptance criteria (requirement ids to add when built; protected paths need a
 `Spec-Change:` line):
