@@ -1,0 +1,22 @@
+{
+ "windows": {
+  "usual": {
+   "claims_filed": 300,
+   "copilot_http": [
+    200,
+    202
+   ],
+   "status": "red"
+  },
+  "surge": {
+   "claims_filed": 300,
+   "copilot_http": [
+    200,
+    202
+   ],
+   "status": "red"
+  }
+ },
+ "leaks_in_logs_and_reports": [],
+ "texts_scanned": 4632
+}
