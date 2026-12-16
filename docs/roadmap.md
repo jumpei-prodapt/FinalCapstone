@@ -1,6 +1,6 @@
 # Roadmap: from this prototype to production
 
-**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 State on 2026-12-15 (main at 348b994). This page says where the prototype stands, what has
 to be true before a pilot, what the pilot must prove, and what production needs. It adds no
@@ -27,7 +27,7 @@ are those of [evidence/README.md](../evidence/README.md).
 
 | Shown | Evidence |
 |---|---|
-| CI with functional, security and AI-quality gates, all green on main (2,124 tests on SQLite and on PostgreSQL, run 49771868337, main at f9c6454, 2026-12-16) | E1 |
+| CI with functional, security and AI-quality gates, all green on main (2,124 tests on SQLite and on PostgreSQL, run 49771868337, main at f9c6454, 2026-12-16; 2,126 in local `make check` on a841025 after #82, its CI run pending) | E1 |
 | One intentionally failed run per gate; a red gate stops promotion | E2 |
 | Extraction 0.971 (238/245), coverage agreement 0.887 (47/53), citation faithfulness 1.000 (75/75, 17 abstained), 0 automated rejections of 197, 0 leaks in 2,299 texts, on the recorded real-model replies | E3, E4 |
 | No canary at any sink (prompts, replies, embeddings, vectors, logs, traces, errors, images) | E5 |
@@ -168,7 +168,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-The table covers W1–W162 and W211. W163–W233 came in on main after it was written and are not mapped here: for W163 and later, read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id W233 on main at f9c6454, 2026-12-16). **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162 and W211. W163–W240 came in on main after it was written and are not mapped here: for W163 and later, read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id W240 on main at a841025, 2026-12-16). **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 

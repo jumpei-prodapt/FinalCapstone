@@ -1,6 +1,6 @@
 # Presentation outline: 10-minute design talk and live demo
 
-**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 For the panel on Friday 2026-12-18 (Teams, recorded). The owner builds the slides; this
 page is the content. Talk in English. Each slide: key message, bullets, evidence, speaker
@@ -9,11 +9,11 @@ notes (about 40–60 seconds read aloud).
 **State:** written on 2026-12-16 from `main` at `f19cd20`; every number refreshed on
 2026-12-16 from `main` at `f9c6454` (after #73–#81), each re-read from the source
 named beside it. The live red team (#61), real-photo damage and plates (#62), AI monitoring
-(#63), the near-real data run (#66) and the plate-leak fix (#71) are all on main now.
-Two things can still change before the freeze (Thu 2026-12-17 20:00 IST): the open
-workbench pull request [#82](https://github.com/jumpei-prodapt/FinalCapstone/pull/82) (test
-and ADR counts, slide 2) and the owner's real-model judge run (slide 5). The checklist at
-the end of this page lists each number, its value on `f9c6454` and where to re-read it.
+(#63), the near-real data run (#66) and the plate-leak fix (#71) are all on main now. Test
+and ADR counts re-measured after the workbench pull request #82 merged (main at `a841025`).
+What can still change before the freeze (Thu 2026-12-17 20:00 IST): the owner's real-model
+judge run (slide 5) and the counts of any later merge (slide 2). The checklist at the end of
+this page lists each number, its value today and where to re-read it.
 
 **Rules for every number on a slide:** say where it was measured (synthetic data, recorded
 replies, one laptop) in the same breath. Never say "more accurate than X", "X cannot do Y"
@@ -84,13 +84,10 @@ every capability is labelled built, partial, stubbed or designed only.
 - **Stubbed:** policy admin, payment rails, garage portal ([scope-matrix.md §3](../scope-matrix.md)).
 - **Designed only:** job queue, multi-agent orchestration, catastrophe mode, letters,
   fairness monitoring ([scope-matrix.md §5](../scope-matrix.md)).
-- Test suite: **2,124 passed** on SQLite and on PostgreSQL in CI run
-  [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337)
-  (main at f9c6454, 2026-12-16, every job green); 2,124 passed in `make check` on the same
-  commit ([evidence/README.md](../../evidence/README.md) E1); **110 ADRs, 88 decided by
-  the owner** (90 high, 20 low; 107 accepted, 2 proposed, 1 superseded)
-  ([docs/adr/README.md](../adr/README.md)). Open pull request #82 would add ADR-147 and
-  tests: re-read both counts after the last merge before the freeze.
+- Test suite: **2,126 passed** in `make check` on main at a841025 (2026-12-16, after #82).
+  CI: update when run [49785752835](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49785752835) on main a841025 finishes (the last finished run, [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337) on f9c6454, passed 2,124 on SQLite and on PostgreSQL, every job green) ([evidence/README.md](../../evidence/README.md) E1).
+  **111 ADRs, 88 decided by the owner** (90 high, 21 low; 108 accepted, 2 proposed,
+  1 superseded; ADR-147 decided by the agent) ([docs/adr/README.md](../adr/README.md)).
 
 **Evidence:** [docs/scope-matrix.md](../scope-matrix.md); [evidence/README.md](../../evidence/README.md) E1.
 
@@ -377,8 +374,8 @@ first.
 - Exit criteria are numeric: extraction ≥ 0.90, coverage ≥ 0.80, copilot P95 ≤ 8 s, 0
   rejections, 0 clear values, intake keeps answering during a provider hang, cost ≤ ₹1 a
   claim ([roadmap.md §3.2](../roadmap.md)).
-- W1–W162 and W211 are mapped to a phase; W163–W233 came in later and are not mapped yet
-  ([roadmap.md §5](../roadmap.md); [weaknesses.md](../weaknesses.md), highest id W233 on f9c6454).
+- W1–W162 and W211 are mapped to a phase; W163–W240 came in later and are not mapped yet
+  ([roadmap.md §5](../roadmap.md); [weaknesses.md](../weaknesses.md), highest id W240 on a841025).
 
 **Evidence:** [docs/roadmap.md](../roadmap.md) §2–§5; [docs/risk-register.md](../risk-register.md).
 
@@ -434,13 +431,14 @@ clause and page cited.
 ## Thursday refresh checklist
 
 "Today" is the value on `main` at `f9c6454` (2026-12-16, after #73–#81), re-read from
-the source on the right on 2026-12-16. On Thursday re-read the same source after the last
+the source on the right on 2026-12-16; test and ADR counts and the weakness range are on
+`a841025` (after #82). On Thursday re-read the same source after the last
 merge before the freeze; a row marked **not run** stays so until its owner runs it.
 
-| Number on the slides | Slide | Today (main at f9c6454, 2026-12-16) | Re-read from |
+| Number on the slides | Slide | Today (main at f9c6454 or a841025, 2026-12-16) | Re-read from |
 |---|---|---|---|
-| Test count | 2 | 2,124 passed in CI on SQLite and on PostgreSQL (run 49771868337, every job green); 2,124 passed in local `make check`. Changes when #82 merges | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
-| ADR count and human-decided count | 2 | 110 ADRs, 88 decided by a human (90 high, 20 low; 107 accepted, 2 proposed, 1 superseded). #82 adds ADR-147 | [docs/adr/README.md](../adr/README.md) |
+| Test count | 2 | 2,126 passed in local `make check` on a841025. CI: update when run [49785752835](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49785752835) on main a841025 finishes (the last finished run, [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337) on f9c6454, passed 2,124 on SQLite and on PostgreSQL, every job green) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
+| ADR count and human-decided count | 2 | 111 ADRs, 88 decided by a human (90 high, 21 low; 108 accepted, 2 proposed, 1 superseded) on a841025; ADR-147 decided by the agent (low) | [docs/adr/README.md](../adr/README.md) |
 | Leakage tests | 4 | 60 tests, each 0 canary hits; security job 141 leakage and negative tests passed (run 49771868337) | `uv run pytest tests/leakage --collect-only`; CI security job |
 | Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
 | Real-photo plate leak | 4, 8 | After ADR-137: 2 of 807 released photos with a sharp plate (2 of 902 plates), 75 held (8.5%), miss rate 0.0155. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
@@ -453,6 +451,6 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 | Judge calibration κ (new) | 5 | 100 items; Codex vs Antigravity κ 0.941 (380 labels); stand-in judge κ 0.647 / 0.252 / 0.321 / 0.307 | [evidence/llm-judge.md §3](../../evidence/llm-judge.md), E24 |
 | Real-model judge scores | 5 | **Not run.** One command for the owner (needs the key) | [evidence/llm-judge.md §5](../../evidence/llm-judge.md) |
 | AI monitoring | 8 | View built; numbers are the stand-in's; flood surge PSI 9.67 on peril; W173 (v2 prompts held) open | [evidence/ai-monitoring.md](../../evidence/ai-monitoring.md), E22 |
-| Weakness rows | 9 | Highest id W233; W1–W162 and W211 mapped to a phase, W163–W233 not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
+| Weakness rows | 9 | Highest id W240 on a841025 (225 rows); W1–W162 and W211 mapped to a phase, W163–W240 not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
 | Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11 **[owner: update 12/17]** | [business-case.md §6.2](../business-case.md) A12, "update the day before the presentation" |
 | Pilot-entry status rows | 9 | Live red team **partly** (one run); AI monitoring **partly** (view, no alerts); realistic evaluation, real-photo redaction **not met** | [roadmap.md §2.1, §2.2](../roadmap.md) |

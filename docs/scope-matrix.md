@@ -1,8 +1,8 @@
 # Prototype versus production scope
 
-**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
-State on 2026-12-16 (main at f9c6454, after PRs #73–#81; CI run [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337), 2,124 tests, every job green); AI gate numbers from 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9). One row per capability the assignment names. Status:
+State on 2026-12-16 (main at f9c6454, after PRs #73–#81; CI run [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337), 2,124 tests, every job green; after #82, main at a841025: 2,126 in local `make check`); AI gate numbers from 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9). One row per capability the assignment names. Status:
 
 - **Built**: works end to end in the prototype and is covered by tests.
 - **Partially built**: part of the capability works; the missing part is named.

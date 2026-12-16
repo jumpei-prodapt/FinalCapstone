@@ -1,6 +1,6 @@
 # Residual risk register
 
-**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 State on 2026-12-14; load-test figures from the real run of 2026-12-15 (main at 14357e9). Open risks that remain if this design went to a pilot, drawn from
 [weaknesses.md](weaknesses.md). Likelihood and impact are our judgement (High / Medium /

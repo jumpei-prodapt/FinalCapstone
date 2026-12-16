@@ -1,6 +1,6 @@
 # Evidence pack index
 
-**Numbers as of 2026-12-16, main at `f9c6454`.** This folder is the source of truth for every number the documents quote; the dates below say when each item was measured.
+**Numbers as of 2026-12-16, main at `a841025` (after #82).** This folder is the source of truth for every number the documents quote; the dates below say when each item was measured.
 
 State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e); E1 refreshed on 2026-12-16 (main at f9c6454); load-test figures from the real run of 2026-12-15 (main at 14357e9). Every evidence item, where it is, and which part of
 the assignment it answers. Items marked **pending** do not exist yet; nothing is claimed

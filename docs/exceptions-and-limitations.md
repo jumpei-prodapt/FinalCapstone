@@ -1,6 +1,6 @@
 # Exceptions and limitations
 
-**Numbers as of 2026-12-16, main at `f9c6454`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9); rows on observability, name recall, OCR misreads and the copilot panel corrected on 2026-12-16 (main at 06a7d67). Every place where the prototype does not meet a
 stated NFR or security requirement, with the reason and the plan. An NFR that was not

@@ -61,7 +61,7 @@ In a folder unzipped from `git archive` on 2026-12-16 (main at 78c288a), `make c
 (1,703 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop that
 was also running another test job. The PostgreSQL targets took 13 to 15 minutes each
 ([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). On a later main (f9c6454, 2026-12-16)
-`make check` passed 2,124 tests in a clone, and CI run
+`make check` passed 2,124 tests in a clone (2,126 on a841025, after #82), and CI run
 [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337) passed
 every job; the zip dry run has not been repeated on that main.
 
