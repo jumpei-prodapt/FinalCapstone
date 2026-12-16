@@ -23,6 +23,13 @@ import re
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
+from app.privacy.misreads import (
+    DIGIT_LOOKALIKES,
+    LETTER_LOOKALIKES,
+    TO_DIGIT,
+    TO_LETTER,
+    fold_text,
+)
 from app.privacy.name_words import NAME_WORDS
 from app.privacy.wordlists import (
     BODY_PARTS,
@@ -101,8 +108,20 @@ _ACCOUNT_CUE = re.compile(
 _POLICY_CUE = re.compile(
     r"policy" + _FILLER + r"(?P<v>[A-Za-z0-9][A-Za-z0-9/\-]{4,40}[A-Za-z0-9])", re.IGNORECASE
 )
+# Engine numbers are also written in groups ("K12M 1234 5678"): after the first piece, up
+# to three more groups joined by one space or hyphen, each holding a digit or four or more
+# capitals, so "as per RC" stays. A first piece shorter than six characters counts only
+# with a group after it, so "Engine 1197 cc" keeps its displacement.
+_ENGINE_GROUP = r"(?:[ \-](?:(?=[A-Za-z]{0,7}\d)[A-Za-z0-9]{2,8}|(?-i:[A-Z]{4,8}))(?![A-Za-z0-9]))"
 _ENGINE_CUE = re.compile(
-    r"engine" + _FILLER + r"(?P<v>[A-Za-z0-9][A-Za-z0-9/\-]{4,30}[A-Za-z0-9])", re.IGNORECASE
+    r"engine"
+    + _FILLER
+    + r"(?P<v>[A-Za-z0-9][A-Za-z0-9/\-]{4,30}[A-Za-z0-9]"
+    + _ENGINE_GROUP
+    + r"{0,3}|[A-Za-z0-9]{3,6}"
+    + _ENGINE_GROUP
+    + r"{1,3})",
+    re.IGNORECASE,
 )
 _LICENCE_CUE = re.compile(
     r"(?:licen[cs]e|\bDL\b)" + _FILLER + r"(?P<v>[A-Za-z]{2}[ \-]?\d{2}[0-9 \-]{6,16}\d)",
@@ -175,13 +194,21 @@ _VIN = re.compile(_NOT_ALNUM_BEFORE + r"[A-Za-z0-9]{17}" + _NOT_ALNUM_AFTER)
 _PAN = re.compile(_NOT_ALNUM_BEFORE + r"[A-Za-z]{5}[0-9]{4}[A-Za-z]" + _NOT_ALNUM_AFTER)
 _IFSC = re.compile(_NOT_ALNUM_BEFORE + r"[A-Za-z]{4}0[A-Za-z0-9]{6}" + _NOT_ALNUM_AFTER)
 _AADHAAR = re.compile(_NOT_ALNUM_BEFORE + r"[2-9]\d{3}[ \-]?\d{4}[ \-]?\d{4}" + _NOT_ALNUM_AFTER)
+# The district may carry a letter in Delhi ("DL 3C AB 1234", ADR-138).
 _PLATE = re.compile(
     _NOT_ALNUM_BEFORE
-    + r"(?P<s>[A-Za-z]{2})[ \-.]?\d{1,2}[ \-.]?(?:[A-Za-z]{1,3}[ \-.]?)?\d{4}"
+    + r"(?P<s>[A-Za-z]{2})[ \-.]?\d{1,2}[A-Za-z]?[ \-.]?(?:[A-Za-z]{1,3}[ \-.]?)?\d{4}"
+    + _NOT_ALNUM_AFTER
+)
+# The number written without its leading zeros ("MH 12 AB 123"): capitals and separators
+# only, so ordinary lower-case words around a small number are not read as a plate.
+_UNPADDED_PLATE = re.compile(
+    _NOT_ALNUM_BEFORE
+    + r"(?P<s>[A-Z]{2})[ \-.]\d{1,2}[A-Z]?[ \-.][A-Z]{1,3}[ \-.]\d{1,3}"
     + _NOT_ALNUM_AFTER
 )
 _BH_PLATE = re.compile(
-    _NOT_ALNUM_BEFORE + r"\d{2}[ \-]?BH[ \-]?\d{4}[ \-]?[A-Za-z]{1,2}" + _NOT_ALNUM_AFTER,
+    _NOT_ALNUM_BEFORE + r"\d{2}[ \-.]?BH[ \-.]?\d{4}[ \-.]?[A-Za-z]{1,2}" + _NOT_ALNUM_AFTER,
     re.IGNORECASE,
 )
 _MOBILE = re.compile(r"(?<![A-Za-z0-9+])(?:(?:\+|00)?91[ \-]?|0)?[6-9]\d{2}(?:[ \-]?\d){7}(?!\d)")
@@ -220,6 +247,7 @@ def shaped_values(text: str) -> Iterator[Span]:
         check=lambda m: verhoeff_valid(re.sub(r"\D", "", m.group())),
     )
     yield from _spans(_PLATE, text, "vehicle.plate", check=_state)
+    yield from _spans(_UNPADDED_PLATE, text, "vehicle.plate", check=_state)
     yield from _spans(_BH_PLATE, text, "vehicle.plate")
     yield from _spans(_MOBILE, text, "personal.phone")
     yield from _spans(_POLICY_SHAPE, text, "policy.number")
@@ -238,7 +266,7 @@ _JOINED_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("personal.pan", re.compile(r"[A-Z]{5}\d{4}[A-Z]")),
     ("financial.ifsc", re.compile(r"[A-Z]{4}0[A-Z0-9]{6}")),
     ("personal.licence", re.compile(r"(?P<s>[A-Z]{2})\d{2}(?:19|20)\d{2}\d{7}")),
-    ("vehicle.plate", re.compile(r"(?P<s>[A-Z]{2})\d{1,2}[A-Z]{0,3}\d{4}")),
+    ("vehicle.plate", re.compile(r"(?P<s>[A-Z]{2})\d{1,2}[A-Z]{0,4}\d{4}")),
     ("vehicle.vin", re.compile(r"(?=.*\d)(?=.*[A-Z])[A-Z0-9]{17}")),
     ("personal.aadhaar", re.compile(r"[2-9]\d{11}")),
     ("personal.phone", re.compile(r"(?:91|0)?[6-9]\d{9}")),
@@ -290,10 +318,125 @@ def split_values(text: str) -> Iterator[Span]:
             yield best
 
 
+# Values a poor scan misread (ADR-138): a look-alike in a digit's place ("MH 12 AB 12S4")
+# or a digit in a letter's place ("A8CDE1234F"). Pieces in any case are joined as above
+# and read with look-alikes allowed; the value counts when one or two characters had to be
+# swapped back and the swapped form passes the strict checks (state code, Verhoeff, a
+# mobile's first digit). Values with no swap are left to the strict rules.
+_DT = f"[0-9{DIGIT_LOOKALIKES}]"
+_LT = f"[A-Za-z{LETTER_LOOKALIKES}]"
+_MISREAD_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("personal.licence", re.compile(rf"(?P<L>{_LT}{{2}})(?P<D>{_DT}{{13}})")),
+    ("personal.pan", re.compile(rf"(?P<L>{_LT}{{5}})(?P<D>{_DT}{{4}})(?P<L2>{_LT})")),
+    ("financial.ifsc", re.compile(rf"(?P<L>{_LT}{{4}})(?P<D>{_DT})[A-Za-z0-9]{{6}}")),
+    (
+        "vehicle.plate",
+        re.compile(rf"(?P<L>{_LT}{{2}})(?P<D>{_DT}{{1,2}})(?P<L2>{_LT}{{0,3}})(?P<D2>{_DT}{{4}})"),
+    ),
+    ("personal.aadhaar", re.compile(rf"(?P<D>{_DT}{{12}})")),
+    ("personal.phone", re.compile(rf"(?:91|0)?(?P<D>{_DT}{{10}})")),
+    ("financial.account", re.compile(rf"(?P<D>{_DT}{{12,18}})")),
+)
+_MAX_SWAPS = 2
+# Pieces of one misread value: joined by a space, hyphen or slash, or by a dot with no
+# space after it (a full stop ends a sentence, not a value).
+_MISREAD_GAP = re.compile(r"[ \t\-/]{1,2}|\.(?=[A-Za-z0-9])")
+
+
+def _swapped(match: re.Match[str]) -> tuple[list[int], str]:
+    """(where look-alikes were swapped back, the value with digits and letters put back,
+    upper case)."""
+    swapped: list[int] = []
+    chars = list(match.group())
+    for name in match.re.groupindex:
+        start, end = match.span(name)
+        for i in range(max(start, 0), max(end, 0)):
+            c = chars[i]
+            if name.startswith("D") and not c.isdigit():
+                chars[i] = TO_DIGIT[c]
+                swapped.append(i)
+            elif name.startswith("L") and c.isdigit():
+                chars[i] = TO_LETTER[c]
+                swapped.append(i)
+    return swapped, "".join(chars).upper()
+
+
+def _misread_class(joined: str, lone: set[int], lower_pieces: bool) -> str | None:
+    """The class of a joined value read with one or two look-alikes swapped back. A swap
+    inside a piece of one character ("I", "O" as a word) does not count: that is a word.
+    Pieces with lower-case letters are read as a plate only, which a state code anchors."""
+    for data_class, shape in _MISREAD_SHAPES:
+        if lower_pieces and data_class != "vehicle.plate":
+            continue
+        match = shape.fullmatch(joined)
+        if match is None:
+            continue
+        swapped, value = _swapped(match)
+        if not 1 <= len(swapped) <= _MAX_SWAPS or lone.intersection(swapped):
+            continue
+        digits = value[match.start("D") : match.end("D")]
+        if data_class in ("personal.licence", "vehicle.plate") and value[:2] not in STATE_CODES:
+            continue
+        if lower_pieces and not any(c.isalpha() for c in match.group("L2")):
+            continue  # "as 2026-12-15": a date after a word, no series letter
+        if data_class == "personal.licence" and digits[2:4] not in ("19", "20"):
+            continue
+        if data_class == "financial.ifsc" and (
+            digits != "0" or sum(c.isdigit() for c in joined[5:]) < 3
+        ):
+            continue
+        if data_class == "personal.aadhaar" and not (
+            digits[0] in "23456789" and verhoeff_valid(digits)
+        ):
+            continue
+        if data_class == "personal.phone" and digits[0] not in "6789":
+            continue
+        return data_class
+    return None
+
+
+_ANY_PIECE = re.compile(r"[A-Za-z0-9]+")
+
+
+def misread_values(text: str) -> Iterator[Span]:
+    """One piece in any case ("mh12a81234"), or up to six pieces ("MH 12 A8 1234"), as
+    split_values, read as a value with one or two look-alike characters swapped back.
+    Pieces in lower case count as a plate only: other lower-case words beside numbers are
+    ordinary text ("Jan 2026 to 31" is not an IFSC)."""
+    pieces = list(_ANY_PIECE.finditer(text))
+    i = 0
+    while i < len(pieces):
+        first = pieces[i]
+        best: tuple[int, Span] | None = None
+        joined = ""
+        lone: set[int] = set()
+        for j in range(i, min(len(pieces), i + _MAX_PIECES)):
+            piece = pieces[j].group()
+            if j > i:
+                gap = text[pieces[j - 1].end() : pieces[j].start()]
+                if not _MISREAD_GAP.fullmatch(gap):
+                    break
+            if len(piece) == 1:
+                lone.add(len(joined))
+            joined += piece
+            if len(joined) > 20:
+                break
+            lower_pieces = j > i and any(c.islower() for c in joined)
+            data_class = _misread_class(joined, lone, lower_pieces)
+            if data_class is not None:
+                best = (j, Span(first.start(), pieces[j].end(), data_class))
+        if best is None:
+            i += 1
+            continue
+        yield best[1]
+        i = best[0] + 1
+
+
 # --- word-list rules: addresses, diagnoses, names ---
 
 _CLAUSE_END = re.compile(r"[.;!?](?=\s|$)|\n|,\s+but\b|\s+but\s")
-_PIN = re.compile(r"(?<![\w])[1-9]\d{2} ?\d{3}(?![\w])")
+# Not after "CL-": a claim number of six digits is not a PIN code (W193).
+_PIN = re.compile(r"(?<![\w])(?<!(?i:CL)-)[1-9]\d{2} ?\d{3}(?![\w])")
 _ADDRESS_CUE = re.compile(
     r"(?:\bI\s+live\s+at|\bliving\s+at|\bresid(?:e|ing)\s+at|\bresident\s+of|\baddress(?:\s+is)?"
     r"|\baddr\.?|\blocated\s+at|\bstaying\s+at)[ \t]?:?[ \t]?",
@@ -428,7 +571,9 @@ _INITIALS = re.compile(rf"(?<![A-Za-z])(?:[A-Z]\.[ \t]?){{1,3}}{_CAP_WORD}(?:[ \
 _NAME_CUE = re.compile(
     r"(?:\b(?i:" + "|".join(NAME_TITLES) + r")\.?|\b(?i:i\s+am|i'm|my\s+name\s+is|name\s*(?:is|:)"
     r"|this\s+is|speaking\s+with|regards|sincerely|yours\s+(?:faithfully|sincerely|truly)"
-    r"|thanks|thank\s+you|signed|witness|driver|owner|claimant|insured|caller\s+name))"
+    r"|thanks|thank\s+you|signed|witness|driver|owner|claimant|insured|caller\s+name"
+    # Relations on Indian forms and licences (ADR-138): "S/o", "S/D/W of", "son of".
+    r"|[sdw]/o|s/d/w\s+of|(?:son|daughter|wife|husband)\s+of|father'?s\s+name))"
     r"[,:]?\s{1,3}(?P<v>[A-Z][A-Za-z'\-]{0,30}(?:[ \t]{1,3}[A-Z][A-Za-z'\-]{0,30}){0,3})"
 )
 # Transcripts and OCR lose capitals: after "my name is" or "name:" take up to three
@@ -540,6 +685,47 @@ def organisations(text: str) -> Iterator[tuple[int, int]]:
         yield start, end
 
 
+_FOLDED_NAME_WORDS = frozenset(fold_text(w) for w in NAME_WORDS)
+_ALNUM_RUN = re.compile(r"[A-Za-z0-9]+")
+_TO_LOWER_LETTER = {"0": "o", "1": "l", "5": "s", "8": "b", "6": "g", "2": "z"}
+
+
+def letters_view(text: str) -> str:
+    """The text with a misread letter put back inside a word (ADR-138): in a run of three
+    or more letters with at most two digits, a look-alike digit becomes its letter ("Raje5h"
+    reads "Rajesh", "5unil" reads "Sunil"). Same length, so positions hold. Runs with more
+    digits (plates, codes, "1st", "10am") are left as they are."""
+    chars = list(text)
+    for run in _ALNUM_RUN.finditer(text):
+        word = run.group()
+        digits = sum(c.isdigit() for c in word)
+        if not 1 <= digits <= _MAX_SWAPS or len(word) - digits < 3:
+            continue
+        if not all(c.isalpha() or c in _TO_LOWER_LETTER for c in word):
+            continue
+        for i, c in enumerate(word):
+            if c.isdigit():
+                after_upper = i + 1 == len(word) or word[i + 1].isupper()
+                upper = i == 0 or (word[i - 1].isupper() and after_upper)
+                chars[run.start() + i] = TO_LETTER[c] if upper else _TO_LOWER_LETTER[c]
+    return "".join(chars)
+
+
+def _possible_name_beside(text: str, word: re.Match[str], other: re.Match[str]) -> bool:
+    """Whether `other`, a word right beside `word` (only spaces or line breaks between
+    them), could be another part of the same name: not listed itself, not a common word."""
+    gap = text[min(word.end(), other.end()) : max(word.start(), other.start())]
+    if not gap.isspace():
+        return False  # punctuation, a digit or a blanked value between: not one name
+    folded = other.group().lower().removesuffix("'s")
+    return (
+        fold_text(other.group()) not in _FOLDED_NAME_WORDS
+        and folded not in FUNCTION_WORDS
+        and folded not in COMMON_CAPITALISED
+        and folded not in NAME_TITLES
+    )
+
+
 def names(text: str) -> Iterator[Span]:
     """One to four capitalised words after a cue (Mr, I am, Regards, ...); elsewhere two
     to four capitalised words, or initials and a capitalised word, unless every word is a
@@ -548,6 +734,7 @@ def names(text: str) -> Iterator[Span]:
     Motor-trade business names (organisations) and listed places are left readable
     (ADR-094); other place and business names are still over-masked (W99). Misses
     lower-case and ALL-CAPS names without a cue (W24)."""
+    text = letters_view(text)
     yield from _display_names(text)
     for match in _NAME_CUE_LOWER.finditer(text):
         end = match.start("v")
@@ -567,6 +754,20 @@ def names(text: str) -> Iterator[Span]:
             start, end = _without_common_edges(text, match.start(group), match.end(group), places)
             if start < end:
                 yield Span(start, end, "personal.name")
+    # A listed given name or surname in any case or misread, with no cue and no capital
+    # ("spoke to rajesh", "RAJESH called"): the gateway holds such a word anyway (ADR-040),
+    # so intake tokenises it instead (ADR-138). Only when no other possible name word
+    # stands right beside it: in "rajesh sundaram" or "Meenakshi<line break>Sundaram" the
+    # unlisted part would be left in clear and the prompt would pass the gateway, so the
+    # listed word stays and the gateway holds the call, as before.
+    words = list(_WORD.finditer(text))
+    for i, word in enumerate(words):
+        if fold_text(word.group()) not in _FOLDED_NAME_WORDS:
+            continue
+        beside = [words[i - 1]] if i > 0 else []
+        beside += [words[i + 1]] if i + 1 < len(words) else []
+        if not any(_possible_name_beside(text, word, other) for other in beside):
+            yield Span(word.start(), word.end(), "personal.name")
 
 
 # --- catch-all ---
@@ -594,6 +795,7 @@ RULES: tuple[Rule, ...] = (
     cued_values,  # a word naming the class beats a shape ("account <ten digits>")
     shaped_values,  # licence before plate and phone: a licence starts like a plate
     split_values,  # the same shapes written in pieces
+    misread_values,  # the same shapes misread by OCR (ADR-138)
     addresses,  # before names: "17 Gandhi Road" is an address, not a name
     diagnoses,  # before names: "Canary-grade" style capitals inside a diagnosis
     names,
