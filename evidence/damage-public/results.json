@@ -1,0 +1,2782 @@
+[
+ {
+  "file_name": "Car-damages-103_png.rf.480de46eaf686eac0c04e44b9dfcbd22.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1074_png.rf.49f0225328867a2d58a758dda3ab28a5.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent"
+  ],
+  "predicted_types": [],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1167_png.rf.d1cfbbbd5f4b3353c88342aa22d757e7.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1172_png.rf.fad372970dbb8dabe445e1fbd6f5d741.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "crack",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1187_png.rf.75e404a3484b6fc1a88711d445a6bc7e.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1237_png.rf.fa4d320bc14baf7cd68d041d5fba7413.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1290_png.rf.03afeb59b2c4678b1f73b1c32da3c082.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1327_png.rf.f8cc4475983d71449563255604110d35.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1342_png.rf.42b033479998543fa618b3408f60caab.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-139_png.rf.c22c285405fb9777148dc8ed7db73514.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-156_png.rf.145099ea963ddd20ee1aeab51ed57a43.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-165_jpg.rf.a11ebdee687bf380a627aa8110c9dce6.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-205_png.rf.2fbdea6f09d4705aa0c5dd0fa91bb74c.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-209_png.rf.62178610bb90efaf2c199d9d5390c5d9.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-215_png.rf.247ecd5aa474cfa4dd7b939847b8bdb4.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-227_png.rf.f44536de32a8f4b868d5d2a5bdd0d57c.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-253_png.rf.fb75ae84df2a8c536f0258cdd918cac3.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-256_png.rf.6b8c9c3481db735f832cfeefd89d78ab.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-263_jpg.rf.19ea893b19358f6faf044c749b8d7cdb.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-270_png.rf.d1d06ca043cbd3eeb3692c61cea80bf2.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-311_png.rf.43d6a08a6fca4f781cf253fa9d5810b6.jpg",
+  "split": "test",
+  "truth_types": [
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-388_png.rf.0a3c476a66e462cbe63168b8e1316944.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-400_png.rf.be91eeb076973e27181bbd0e93895ab2.jpg",
+  "split": "test",
+  "truth_types": [
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-459_png.rf.428cfaec3c1e9d424d136fbd91fafd3e.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-615_png.rf.a3f58f8df1ca028b6047e8aac798ffda.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-633_png.rf.af0b9b1880984f9486f4434d00256cd5.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-694_png.rf.82e0aa526fc03e0f5a1df9fdde3c10d4.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-705_png.rf.434273a2aec2b82fdf066c128b1ae843.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "deformation",
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-711_png.rf.687366e3fa6d51b75d447908fbb7061b.jpg",
+  "split": "test",
+  "truth_types": [
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-769_png.rf.fba137da5df303b6a6b9bfbe8316dce5.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-771_jpg.rf.f28373dd8a66ee327a850b710473a09e.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "other"
+  ],
+  "predicted_types": [],
+  "outcome": "held",
+  "held_reason": "image_detection_uncertain",
+  "plate": null,
+  "strict_outcome": "held",
+  "strict_reason": "image_detection_uncertain"
+ },
+ {
+  "file_name": "Car-damages-773_jpg.rf.5f7dd95678c9ede910212d13740f8624.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-776_png.rf.352bf5f3623771ca75c133659e86376a.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-787_png.rf.f9edd3fcb93aef5c36853de04482d82b.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "other"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-804_png.rf.b8a9a22919bede91ea243d3ac0019eaa.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "crack",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-858_png.rf.f96837accf879081487c1bdb1af2f5ea.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-864_png.rf.09c0bacc4b58e2a925e832b1f247256c.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-874_png.rf.3ab544ca9bf0b284b17da9aa33e43247.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-905_png.rf.f5b754732c9d1d4a22af0598857fe91f.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-907_png.rf.789aacb75ecdffd19767c770638d224d.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-999_png.rf.192d8a649a11f3574b4d406d1a352763.jpg",
+  "split": "test",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1061_png.rf.bc50779ca2a4bf20137541ccee32a830.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1068_png.rf.7b62fd797980d84adc05434372604692.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1080_png.rf.e4ffba3679f69f0b3b6cd62e01318fe0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1081_png.rf.c926c665272a1d0d41db7ed06b15d8e6.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1093_png.rf.034870fc639e50c151de82a0f373de3d.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1143_jpg.rf.b6054d015dea80907fd88cce9820ded8.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1144_png.rf.2e9b5259da9f058ea5d0da0903432816.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1147_png.rf.3c5dad65099c977bd86b68598ef106b6.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "found",
+  "strict_outcome": "sent",
+  "strict_reason": null
+ },
+ {
+  "file_name": "Car-damages-1153_png.rf.72816a8da39fe2d30c3220d15da284de.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "crack",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1154_png.rf.493502131071496921437041c1b2e4f0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1155_png.rf.7352fe744637ac27f2c06c6a06d8b934.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1159_png.rf.985f7e3238b92f8bba42e4bef1c6970b.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent"
+  ],
+  "predicted_types": [],
+  "outcome": "held",
+  "held_reason": "image_detection_uncertain",
+  "plate": null,
+  "strict_outcome": "held",
+  "strict_reason": "image_detection_uncertain"
+ },
+ {
+  "file_name": "Car-damages-1161_png.rf.9b1e8bb5e470efe7499ad4980a316f6d.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1164_png.rf.da0d181b117caed3c1f91832a2632822.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1165_png.rf.352ec360d50de9f76e567beda84eb4c6.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-116_png.rf.f35fbfa9a2563d2fce0b6c85781070d3.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1170_png.rf.db0d0ca62f97c59311dcb72d267f89b0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1201_png.rf.33c37af946df20d4a6af231e7ffdd144.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "crack",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1203_png.rf.5732b768646406ac6f1c8499399599cf.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1207_png.rf.f4df01b978dce7adfed336ef37bcb47a.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1210_png.rf.2e3d825505d781fecd172c364499d343.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "crack",
+   "missing"
+  ],
+  "predicted_types": [
+   "broken",
+   "crack",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1247_png.rf.30e89c5414a1ca0778d9fe98ffa45e12.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1258_png.rf.2df3fb6dd78fba1bc5fc8254b9721178.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1259_png.rf.701f0826abaf6f590ea1707fc4c12ca0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1261_png.rf.84a9e1010eed065788997357de6eab50.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1263_png.rf.fbc8e015be48bde817b0f43c8027b99a.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1267_png.rf.636f59019164311fd9a59ef0bddbc39c.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1269_png.rf.5f29841b222ffca4839881da718a3d53.jpg",
+  "split": "valid",
+  "truth_types": [
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1276_png.rf.4ee377189916563d24c8af83a5d4d4b9.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1288_png.rf.5a68b8da80bb3f8043fc067de19a120a.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1289_png.rf.57f5e17e1c7c687430339dbdc173b4f4.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-128_png.rf.d64d4e92a5e33c59ecaad3be493ef4d3.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1291_png.rf.210bcecdfc0f7d7173ba7af445fa7315.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1326_png.rf.821a9e004f271077d39d0993036f725f.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1332_png.rf.25b35d09a19ec8e4ad31839c1581643d.jpg",
+  "split": "valid",
+  "truth_types": [
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1333_png.rf.7dc144c50d03ff44a160c21150d34c82.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-133_png.rf.26bf622b3d373c631913230ff1fc8c90.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [],
+  "outcome": "held",
+  "held_reason": "image_detection_uncertain",
+  "plate": null,
+  "strict_outcome": "held",
+  "strict_reason": "image_detection_uncertain"
+ },
+ {
+  "file_name": "Car-damages-1340_jpg.rf.4714ac6138ffd80f4fb1d72e9f0b7236.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1347_png.rf.2645e58824932b489fdef9f64d2e4e74.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-1350_png.rf.4ebd3c0b4ccd39c3b6414e9f0c7c5916.jpg",
+  "split": "valid",
+  "truth_types": [
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-136_png.rf.95532c809a5073cd8ded3db812eaf209.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-142_png.rf.d768864bc016dc4054481e02e3a5f1a0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-169_png.rf.78a9dc172bb66c58918663ada199a8e3.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-170_png.rf.ddfb75c99806fac5ee51f319153a49f3.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-171_png.rf.ed4c7532f5ef1d0b55a5bc68dc55fc2a.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-172_png.rf.b5df4675f0a6fdeb2ec57753c8ef4b47.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "broken",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-176_png.rf.5cdc1c984914f2976cfc580c54ea721d.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-178_png.rf.b14bdc4a0f55a625b47c0ca293f4d440.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "crack",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-184_png.rf.517a7a155b85fd2c237dbe463c030ae8.jpg",
+  "split": "valid",
+  "truth_types": [
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-194_png.rf.fae68962a7388229260540c8c8dc850b.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "crack",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "crack"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-195_png.rf.b5c016338b60ca4fa542f517fd17d9d7.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-197_png.rf.bf603ffc012cc3597dc5765925183de0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-203_png.rf.4995c034ed96a3cfb5c2a2b3bc367cc2.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken"
+  ],
+  "predicted_types": [
+   "broken"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-206_png.rf.caea82a1dca8ca84192427b4bb982bc5.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-210_png.rf.1a42cd9ad5111434c2e2c42a006cb624.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-213_png.rf.5dfce452dc800b14749956e04a154584.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-216_png.rf.2abd3481a80104e7e9d3ca45a23c0e79.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing"
+  ],
+  "predicted_types": [
+   "broken",
+   "crack",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-219_png.rf.53d9a55e6dee5cde1acc4b16b82c069e.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken"
+  ],
+  "predicted_types": [
+   "deformation",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-221_png.rf.0204c92d9f5a68f31d5b1e3818afb58a.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-226_png.rf.4a62f54600686feb8d42687df1a250a7.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-230_png.rf.b002de3b650ad0d5fedd44f2a0641be6.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-232_png.rf.66f6e0255d7873a08cf5e7d42a55c5cf.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-277_png.rf.2f016db4e7d26af983b60099efdadcea.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "crack",
+   "deformation",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-288_png.rf.b66622495e2e9ac56c47a2040950a6f7.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-293_png.rf.221ebeae9faa843aad712dc190824634.jpg",
+  "split": "valid",
+  "truth_types": [
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-307_png.rf.59c79621f9eb7fbbf448e661cef8d392.jpg",
+  "split": "valid",
+  "truth_types": [
+   "crack",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "crack"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-318_jpg.rf.8cc66f5fdd1c253547ebeeb6d5f11f23.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-320_jpg.rf.9a5adf17bac0a48543ac2f4999d0e0df.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-321_png.rf.a8dd3b85bb906da40602677ac938fcfd.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken"
+  ],
+  "predicted_types": [
+   "broken"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "found",
+  "strict_outcome": "sent",
+  "strict_reason": null
+ },
+ {
+  "file_name": "Car-damages-387_png.rf.d3c7a9bc67163800d9145cb018ff29b0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-392_jpg.rf.4c7b41b92b69163a46793e49fc011182.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-393_png.rf.0ce5abe0b98ef6ab4100ea42ae42b15d.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-404_png.rf.3067dbba5719ba581e187b10c6ca6942.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-406_png.rf.34b26f36285f6aa3a6cdff756fe2c6ca.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-408_png.rf.0da66927a5845f22d3a8d11e685ea96e.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-413_jpg.rf.ccf9bb120586f114d2328fbd7bd4c04b.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-415_jpg.rf.125b0b1ea9b07b6dd73498b7ecc245a4.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-417_png.rf.d1ebbdd71ae37927ae3cc98f44049a44.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-421_png.rf.2f4353abe8cfee32f232fc5bee563d09.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "crack",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [
+   "broken",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-426_png.rf.d8229737fb74a9c3c8ac38b04e054f9b.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [],
+  "outcome": "held",
+  "held_reason": "image_detection_uncertain",
+  "plate": null,
+  "strict_outcome": "held",
+  "strict_reason": "image_detection_uncertain"
+ },
+ {
+  "file_name": "Car-damages-445_png.rf.87fd5bdf55f7774b01f9cd3341eb25df.jpg",
+  "split": "valid",
+  "truth_types": [
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-458_png.rf.ad4a5148ce7c760a802bb1e8e52309bf.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [
+   "broken"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-473_png.rf.e1e79b225743f42ccf7b65f498118dee.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-474_png.rf.ce0e70cb7b8feec769044168bf795156.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-476_png.rf.528db2c65dd3af5cf6d0a62cf7f6224e.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-483_png.rf.3e3fe6913a3eb8a78869d3ff89452fc3.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation",
+   "dent"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-493_png.rf.9e609a8668e32c4ef93e3847f0fb4682.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-497_png.rf.dab757713656f40b5cd77f803561ab22.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-498_png.rf.df5ef29c507bbcd3635a18ce741a8346.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-499_png.rf.353648d04f88c3aa6db32e391a633f48.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-603_png.rf.0057de1c2d4a439d0999c87446aa3712.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-617_png.rf.f17186a7e81de7360e0512cf2c62dc0e.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation",
+   "missing",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-634_png.rf.134015188126059669aa261e3fe242c0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-637_png.rf.75b99ab5bf82b3fc95f99a546421c4e6.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-703_png.rf.f604f5a9b04789486443c810adb6d0b5.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-707_png.rf.a3dec97a6211e3a7b2f0d21b43e35289.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-712_png.rf.670c0a2b470c80c4ee872d7b59abfe02.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-715_png.rf.a3eb8777b06dc208788c3d2c7b56a14b.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "crack",
+   "deformation",
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-806_png.rf.5c2ed61be180be6df2fa51bbbb413843.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-807_png.rf.3d56c675bc3637f225b02734f7479e61.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-852_png.rf.c3daf36872987b0ad976031412cf99c5.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-853_png.rf.a63188085c0180c296faf4ffdda3dd05.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "dent",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-860_png.rf.4ff7989d8dfeac1d48f3108296df8812.jpg",
+  "split": "valid",
+  "truth_types": [
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-863_png.rf.6f05dc80dd7ed4ca788f57161208a476.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-865_png.rf.7ad309fc57f64db8bdf081b14cece56e.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "other",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-879_png.rf.3ac63bd4b01126b78bb057b382a9065e.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "crack",
+   "dent",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-887_png.rf.35d62820686bcd935b4541c0deeb57fc.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "other"
+  ],
+  "predicted_types": [
+   "broken",
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-914_png.rf.7112b0bda4fc9888fa0f64833a111c74.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-928_png.rf.9b9ccafd69a72cd827b6e098d8809c2c.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-929_png.rf.e13d9195c63f77eb2f45258989a1a5f4.jpg",
+  "split": "valid",
+  "truth_types": [
+   "dent"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-930_png.rf.2ab78d5dcf89447ee3e26bb17ca0c048.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing"
+  ],
+  "predicted_types": [
+   "broken"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-935_png.rf.9619b23a42529629da6671002c7f3080.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing"
+  ],
+  "predicted_types": [],
+  "outcome": "held",
+  "held_reason": "image_detection_uncertain",
+  "plate": null,
+  "strict_outcome": "held",
+  "strict_reason": "image_detection_uncertain"
+ },
+ {
+  "file_name": "Car-damages-970_png.rf.a8617ceed259f75dee2e74dd870b1e71.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-981_png.rf.1a9e426f7daf23a9ff57f9806c27c8d0.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "missing"
+  ],
+  "predicted_types": [
+   "deformation"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-993_png.rf.b1d22895a8240faefcd9b03a58a9ea00.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "other"
+  ],
+  "predicted_types": [
+   "deformation",
+   "scratch"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ },
+ {
+  "file_name": "Car-damages-994_png.rf.dab67428c865177dd434209148a8e10c.jpg",
+  "split": "valid",
+  "truth_types": [
+   "broken",
+   "dent",
+   "missing",
+   "scratch"
+  ],
+  "predicted_types": [
+   "broken",
+   "missing"
+  ],
+  "outcome": "assessed",
+  "held_reason": null,
+  "plate": "none_accepted",
+  "strict_outcome": "held",
+  "strict_reason": "image_plate_not_found"
+ }
+]
