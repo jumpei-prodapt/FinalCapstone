@@ -9,7 +9,10 @@ date: 2026-12-16
 sources:
   - "command: PAYMENT_WALK_SEEDS=1 uv run pytest tests/integration/test_payment_random_walk.py (with the ADR-143 entries removed from KNOWN_UNAUDITED: seed 1 fails I4 at step 12)"
   - "app/payments.py approve (the status check raises Conflict payment_not_awaiting_approval before the self_approval and authority_limit checks and before any audit row), _approve (same code on a lost race), propose (an idempotent replay returns with no row, from lookup and from the IntegrityError path; idempotency.Request.lookup raises Conflict idempotency_key_reused_with_different_request inside the transaction), execute and _execute (a paid payment returns PAID with no row, from the status check and from the IntegrityError path)"
-  - "app/payees.py _step, _Refused, _refuse (state refusals of the payee steps are audited)"
+  - "app/idempotency.py require_key (idempotency_key_required, idempotency_key_invalid: 400, no row) and Request.lookup (idempotency_key_reused_with_different_request: 409, no row)"
+  - "app/payments.py propose: tokenise_free_text raises RecognitionFailed (422) inside the handler, no row"
+  - "app/payees.py _step, _Refused, _refuse, _decider_checks (identity checks before the state check; state refusals of the payee steps are audited)"
+  - "command: grep -rn payment_not_awaiting_approval tests scripts ui app (2026-12-16: no test or demo step expects that 409 except the walk's own entry; tests/acceptance/test_copilot.py and tests/access_negative/test_copilot_injection.py accept 403 or 409; tests/integration/test_review_findings.py expects 409 for an approver with authority on the lost race)"
   - "app/investigations.py open_case and app/fraud/service.py require_citable (signal_not_found 404, signal_already_cited 409, no row)"
   - "app/audit.py module docstring (allowed rows in the business transaction, denials in their own)"
   - "app/monitoring/metrics.py THRESHOLDS['denials'] = Threshold(20, 100): amber at 20 denied rows in the window, red at 100"
@@ -51,13 +54,25 @@ state refusals through `_Refused` and `_refuse`, and the walk saw them written
 `payee_change_not_pending_verification`, declining twice: `payee_change_not_open`).
 Opening a case twice is not refused at all: a second case opens and is audited.
 
-**Same pattern, not reached by the walk** (read from the code): a proposal key reused
-with another body (409, raised inside the transaction); the lost race in `_approve` (409);
-the `IntegrityError` replay paths of `propose` and `execute` (a racing resend; same
-answer as the replays above); a payment or claim id that does not exist (404, on the
-payout, payee and case routes); a case citing a signal of another claim or one already
-cited (`signal_not_found` 404, `signal_already_cited` 409); and a body the schema refuses
-(422, before any handler).
+**Every refusal or replay on these routes that leaves no row today**, read from the code
+(the walk reaches only the first three), and where each one ends up under option 4.
+Part A is the required fix, part B the optional one (see Decision):
+
+| Today with no row | Where | Response | Option 4 |
+|---|---|---|---|
+| Stale approve (payment approved, held or paid) | `payments.approve` status check | 409 | A: denied row; requester -> `self_approval` 403, under-limit approver -> `authority_limit` 403, anyone else `payment_not_awaiting_approval` 409 |
+| Lost race in `_approve` | `payments._approve` compare-and-set | 409 | A: denied row `payment_not_awaiting_approval` |
+| Proposal replay (same key, same body), from `lookup` or the `IntegrityError` path | `payments.propose` | 200 | A: `log_event` only (defined as not an audit event) |
+| Execute of a payment already paid, from the status check or the `IntegrityError` path | `payments.execute`, `_execute` | 200 `paid` | A: `log_event` only |
+| Payment id that does not exist | `payments._get_payment` (approve, execute) | 404 | B: denied row; left in W215 if B is not built |
+| Key reused with another body | `idempotency.Request.lookup` | 409 | B: denied row; left in W215 if not built |
+| Idempotency-Key missing or invalid | `idempotency.require_key` | 400 | left in W215: refused before any claim is read; a malformed request, not an attempt on a payment |
+| Free text that recognition cannot read | `propose`, `RecognitionFailed` | 422 | B: denied row; left in W215 if not built |
+| Case citing a signal of another claim, or one already cited | `investigations.open_case`, `require_citable` | 404, 409 | B: denied row; left in W215 if not built |
+| Body the schema refuses | FastAPI validation, before any handler | 422 | left in W215 under every option |
+
+Unlike the schema 422, `RecognitionFailed` is raised inside the handler; an earlier
+version of this ADR put every 422 before the handler.
 
 **How audit writes fail today.** A permitted step writes its row in the business
 transaction: if the row cannot be written, the step rolls back (fails closed). A refusal
@@ -98,15 +113,37 @@ Changing what the payout service writes is a red-line control, so the owner deci
 Monitoring: the AI monitoring view turns its `denials` check amber at 20 denied rows in
 the window and red at 100 (`app/monitoring/metrics.py`). Options 1, 2 and 4 add one
 denied row per stale approval or other refusal listed above; option 1's replay rows are
-allowed rows and are not counted. Whether the demo data crosses 20 was not measured.
+allowed rows and are not counted. Estimate, not measured: the scripted demo walk already
+writes about 10 denied rows (counted from `evidence/demo-check.md`), and option 4 adds
+none to it, because the walk approves proposed payments only. So the check can turn amber
+after two rehearsals on the same data whatever is decided here: re-seed right before the
+presentation.
 
 ## Decision
 
 Not decided. Recommendation: **option 4.** It closes the gap that matters (a stale
 approval by the requester or an under-limit approver is recorded, under its real reason),
-matches the payee steps, keeps replays read-only as ADR-016 promises, and says in one
-sentence what the audit log is for, which is what a reviewer will ask. Option 1 is the
-stronger reading of "every step audited" but makes retries write under the claim lock.
+matches the payee steps (`app/payees.py` runs `_decider_checks` before its state check),
+keeps replays read-only as ADR-016 promises, and says in one sentence what the audit log
+is for, which is what a reviewer will ask. Option 1 is the stronger reading of "every step
+audited" but makes retries write under the claim lock.
+
+The reorder does not weaken red line 3: `requested_by` and `amount` cannot change after a
+proposal, the role check stays first (no new information to a caller without the role),
+and the decision that a payment is still proposed stays in the locked compare-and-set in
+`_approve`. The only answers that change are 409 -> 403 for the requester or an
+under-limit approver pressing approve on a payment that is not proposed.
+
+Delivery, if option 4 is chosen:
+
+- **A (required, small):** the reorder in `approve`; denied rows for the stale press and
+  the lost race; `log_event` for both replays, ids only (`claim_id`, `payment_id`,
+  `actor`, all in `ALLOWED_FIELDS`); the walk's entries updated as in Consequences.
+- **B (optional, before the freeze only if A is green early):** the 404, the key reuse,
+  `RecognitionFailed` and the `open_case` refusals. What B leaves is named in W215.
+- **Fallback:** if A is not green by Thursday 2026-12-17 late morning IST, the code stays
+  as option 3, the walk's entries point to W215, and this ADR records "option 4 decided,
+  built after the freeze".
 
 ## Consequences
 
@@ -119,8 +156,17 @@ The walk's `KNOWN_UNAUDITED` list follows the decision, in the same commit as th
 | 3 | kept, pointing to W215 | kept, pointing to W215 | kept, pointing to W215 |
 | 4 | removed | kept, pointing to this ADR's definition (logged, not audited) | same |
 
-With 1, 2 or 4, new direct tests cover each refusal listed under "same pattern" (the walk
-does not reach them) and the denial reasons in `approve`. Tests that compare the exact
-list of audit actions for a claim would see the new rows; none of the protected tests
-does (they check with `in`). Open under every option: a 422 is never audited, and a crash
-between a refusal and its row loses the row.
+The walk already checks the definition option 4 writes down: since commit 9346778 a
+proposal 200 is exempt only when the payment it names existed before the call, and a step
+whose every call was exempt must add no audit row at all.
+
+With 1, 2 or 4, new direct tests check reason codes, which the walk's I4 does not: a
+stale press by the requester (`self_approval`), by an under-limit approver
+(`authority_limit`) and by anyone else (`payment_not_awaiting_approval`); the lost race;
+the response to an execute replay; and each refusal built in part B. A test is also needed
+under every option, not only option 1, that fails when the "already paid" return in
+`_execute` is removed: today every test stays green without it (W218). Tests that compare
+the exact list of audit actions for a claim would see the new rows; none of the protected
+tests does (they check with `in`). Open under every option: the schema 422 and the
+missing-key 400 are never audited, and a crash between a refusal and its row loses the
+row.
