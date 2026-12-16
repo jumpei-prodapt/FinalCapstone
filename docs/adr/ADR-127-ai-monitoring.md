@@ -5,7 +5,7 @@ importance: high
 criteria: [presented_claim]
 decided_by: human
 status: accepted
-approved_in: "Owner in chat in the ai-monitoring session on 2026-12-16, answering 「ADR-127 を承認」 to the question 「ADR-127（自前実装・PSI 0.10/0.25・v2 参照窓・閲覧は claims_manager のみ）を承認しますか？」, after the build-or-tool comparison was added"
+approved_in: "Owner in chat in the ai-monitoring session on 2026-12-16, answering 「ADR-127 を承認」 to the question 「ADR-127（自前実装・PSI 0.10/0.25・v2 参照窓・閲覧は claims_manager のみ）を承認しますか？」, after the build-or-tool comparison was added; then 「Phoenixの行を直して承認済みでpushして」 for the correction that Phoenix can run closed with three settings"
 date: 2026-12-16
 sources:
   - https://www.risk.net/journal-of-risk-model-validation/7725371/statistical-properties-of-the-population-stability-index (Yurdakul and Naranjo 2020, JRMV 14(4); abstract states the 0.10 / 0.25 rule of thumb; checked 2026-12-16)
@@ -52,7 +52,7 @@ and `uv.lock` on CPython 3.13.13; nothing was added to the repository):
 | | In-house (built) | Evidently 0.7.23 (drift reports) | Arize Phoenix 23.0.0 (LLM traces, tokens, cost) | Langfuse 5.3.0 SDK + self-hosted server (LLM traces, cost) |
 |---|---|---|---|---|
 | Works with Python 3.13 and our lock | yes (`make check`) | **no**: resolves (+38 packages) but `import evidently` fails with our locked pandas 3.1.2 (`ImportError: infer_dtype_from_object`) | yes: resolves (+88 packages, no existing pin moved), imports in 38 s | SDK yes (+11 packages); the server is not a Python package |
-| Red line 1: nothing leaves the app | yes: reads our own tables, returns counts and codes | telemetry **on by default** (posts usage events to an external address unless `DO_NOT_TRACK` is set) | telemetry **on by default** (`PHOENIX_TELEMETRY_ENABLED` defaults to true: FullStory and Scarf); traces would be a second store that must keep our attribute allow-list | the SDK sends traces to `https://cloud.langfuse.com` unless `LANGFUSE_BASE_URL` points elsewhere; a second trace store |
+| Red line 1: nothing leaves the app | yes: reads our own tables, returns counts and codes | telemetry **on by default** (posts usage events to an external address unless `DO_NOT_TRACK` is set) | can run closed on the machine: `PHOENIX_TELEMETRY_ENABLED=false` (FullStory, Scarf), `PHOENIX_ALLOW_EXTERNAL_RESOURCES=false` (no external resources; also forces telemetry off) and `PHOENIX_DISABLE_MODEL_COST_AUTO_UPDATE=true` (no price fetch); each default is the outgoing side, so one missed setting sends data out. Traces would be a second store that must keep our attribute allow-list | the SDK sends traces to `https://cloud.langfuse.com` unless `LANGFUSE_BASE_URL` points elsewhere; a second trace store |
 | New always-on service | none | none for reports | `phoenix serve` (port 6006, its own database) | Docker Compose with 7 containers (web, worker, Postgres, ClickHouse, Redis, MinIO, gateway), sized at 4 cores, 16 GiB RAM, 100 GiB disk |
 | Licence | ours | Apache-2.0 | Elastic License 2.0 (source-available, not OSI) | SDK MIT; the server's licence not confirmed on the pages read (enterprise parts need a key) |
 | Added to the panel's README setup | nothing | a dependency and an env variable | a dependency, a second process, an env variable | Docker and a 7-container stack |
@@ -85,7 +85,9 @@ manager, investigator): wider than needed for a cross-claim view.
 ## Decision
 
 Build it in-house, with no new dependency or service. Evidently does not import with our
-lock; Phoenix and Langfuse both send data out by default, add a second trace store and a
+lock. Phoenix can be run closed on the machine with three settings (and Langfuse pointed at
+a local server), so red line 1 does not rule them out, but their defaults send data out, and
+both add a second trace store and a
 process (or a Docker stack) to the panel's setup, and still would not show our audit holds,
 denials or claim-feature drift. The PSI formula and bins are 80 lines we test on known
 inputs. If a production stack is chosen later, our spans already have the shape of an
