@@ -7,7 +7,7 @@ in `evidence/failure-sims/{llm,ocr,surge}.json`, with the start time (UTC) and t
 
 | Simulation | Command | Run started (UTC) | Commit |
 |---|---|---|---|
-| LLM outage | `uv run python -m scripts.sim llm --out evidence/failure-sims` | 2026-12-14T08:05:13 | 70c73a9 |
+| LLM outage | `uv run python -m scripts.sim llm --out evidence/failure-sims` | 2026-12-14T08:05:13 (before ADR-148); re-run 2026-12-16T14:31:17 (after) | 70c73a9; d7eefc8 |
 | OCR outage | `uv run python -m scripts.sim ocr --out evidence/failure-sims` | 2026-12-14T08:18:04 | e343a3a (fixes the hang injection, see note) |
 | Intake surge | `uv run python -m scripts.sim surge --out evidence/failure-sims` | 2026-12-14T08:17:32 | 70c73a9 |
 
@@ -15,9 +15,11 @@ All three: `make sim` (about 8 minutes; `make sim SIM_ARGS=--skip-hang` skips th
 Machine: a MacBook with 8 CPUs, macOS 26.5.2, Python 3.13.13, Tesseract 5.5.5, SQLite.
 The simulations bind 127.0.0.1 only and never call OpenAI: the model is either the tests'
 stand-in transport (`tests/support/llm.FakeLLM`) told to fail, or the gateway's own
-`OpenAITransport` (the real OpenAI client with the gateway's 60 s timeout and 2 retries)
-pointed by `OPENAI_BASE_URL` at a stub server on 127.0.0.1. `app/llm/gateway.py` and
-`app/coverage.py` are not changed.
+`OpenAITransport` (the real OpenAI client with the gateway's timeout and retries)
+pointed by `OPENAI_BASE_URL` at a stub server on 127.0.0.1. The 2026-12-14 runs changed no
+app code. Section 1 was run again on 2026-12-16 after ADR-148 changed the gateway (20 s an
+attempt, 1 retry, a circuit breaker, 32 call slots); `llm.json` is that re-run, and the
+first run's numbers are kept in the text as "before".
 
 Safety properties are asserted by tests that run in `make check` (no socket needed):
 `tests/integration/test_llm_outage_sim.py`, `test_ocr_outage_sim.py`, `test_surge_sim.py`.
@@ -51,30 +53,42 @@ estimate, wording, policy schedule and fraud check, then every model stage run o
   `llm_unavailable`. Logs: `llm.held` and the four `*.held` events, codes only.
 - No payment request, no `payment.*` audit row; claim status stays `received`.
   Nothing is rejected (no rejection value exists, red line 2).
-- 4 model calls were attempted; each held in under 30 ms in process (the fake fails at once).
+- Before ADR-148, 4 model calls were attempted. After it, 3: the third failure opened the
+  circuit breaker, so the copilot was held without calling the model. Each held in under
+  30 ms in process (the fake fails at once).
 - **Recovery:** nothing re-runs on its own (the held rows are unchanged until someone acts).
-  When the model is back and the adjuster presses the buttons again, extraction and
+  The breaker stays open for 30 s, then lets one call through; the simulation moves its
+  clock past the 30 s. When the model is back and the adjuster presses the buttons again,
+  the first call closes the breaker, and extraction and
   coverage complete (200); the recommendation then shows those stages `completed` and
   damage still `held` (it was not re-run), so it stays `standard_review`. Still no payment.
-- **Leak scan:** 98 texts (log records, responses, audit rows): 0 canary hits.
+- **Leak scan:** 101 texts (log records, responses, audit rows): 0 canary hits (98 before).
 
 **What a person sees:** in the workbench each model panel says the run was held with
 `llm_unavailable` and shows nothing from it (W102 checked this in the browser); the
 recommendation is `standard_review` with "stage not checked", i.e. the claim waits for a
 person. The copilot answers nothing and proposes nothing.
 
-**Part B: how long a failure takes** (gateway constants: timeout 60 s, 2 retries):
+**Part B: how long a failure takes.** Before: timeout 60 s, 2 retries. After ADR-148:
+20 s, 1 retry, breaker after 3 failures in a row.
 
-| Outage | Time to the hold | Attempts the stub saw |
+| Outage | Before: time to the hold (attempts) | After (attempts) |
 |---|---|---|
-| 503 from the provider | 1.80 s | 3 |
-| Connection refused | 1.43 s | (no server) |
-| Provider hangs, one gateway call | 181.42 s | 3 |
-| Provider hangs, `POST /claims/{id}/extraction` (one email on the claim) | 181.36 s → 202 `held`, `llm_unavailable` | 3 |
+| 503 from the provider | 1.80 s (3) | 1.02 s (2) |
+| Connection refused | 1.43 s | 0.49 s |
+| Provider hangs, one gateway call | 181.42 s (3) | 40.51 s (2) |
+| Provider hangs, `POST /claims/{id}/extraction` (one email on the claim) | 181.36 s → 202 `held` (3) | 40.54 s → 202 `held` (2) |
+
+**Part B: the breaker** (new, after ADR-148): three hung calls at once failed after
+40.47 s and opened it. The next call was held in 0.9 ms with `CircuitOpen` and the stub saw
+no attempt. Once the stub answered again, the first completed call came 30.1 s later (the
+open time); 30 calls in between were held at once. The probe closed the breaker.
 
 **Part B: what a hang does to the rest of the API** (uvicorn, one process, as the demo
 runs it): 45 extraction requests at once on one claim, while a probe lists claims and
-submits a new claim every 5 s (30 s client timeout):
+submits a new claim every 5 s (30 s client timeout).
+
+*Before ADR-148 (2026-12-14):*
 
 - All 45 extraction requests ended 202 `held`; the first 40 after 181.4 s, the last 5
   after 362.8 s (they waited for a worker thread, then hung for their own 180 s). The stub
@@ -86,33 +100,53 @@ submits a new claim every 5 s (30 s client timeout):
   the last 5 extraction requests were still hanging. 6 of 78 probes were blocked or slower
   than 5 s.
 - Why: sync routes run on Starlette's worker threads (40 by default). A hung model call
-  holds its thread for the full 181 s, so 40 hung calls take every thread and intake,
-  reads and approvals wait behind them. The submit probe that waited (162 s) was stored
+  held its thread for the full 181 s, so 40 hung calls took every thread and intake,
+  reads and approvals waited behind them. The submit probe that waited (162 s) was stored
   (201). The two submit probes that timed out at the client (32 s and 97 s) were not
   checked against the database: they may have been stored once a thread was free, or never
   reached the route. A client that retries with the same Idempotency-Key gets one claim
   either way (ADR-016); the probe did not retry, so whether they were stored is unknown.
 
+*After ADR-148 (2026-12-16, at d7eefc8):*
+
+| Run | Extraction requests | Ended | Hung for | Stub attempts | Probes slower than 5 s | Slowest probe |
+|---|---|---|---|---|---|---|
+| 45 at once (as before) | 45 | 202 `held`, all | 32 for 40.5–40.8 s; 13 held in 0.8 s or less (no slot) | 64 (32 × 2) | 0 of 16 | 0.04 s |
+| 45 at once, then 2 clicks a second for 90 s; slot wait 0.25 s | 225 | 202 `held`, all | at most 40.8 s | 68 | 0 of 44 | 0.08 s |
+| the same, slot wait 0.5 s (the chosen value) | 225 | 202 `held`, all | at most 40.8 s | 68 | 0 of 44 | 0.05 s |
+| the same, slot wait 2 s | 225 | 202 `held`, all | at most 42.2 s | 74 | 0 of 44 | 2.27 s |
+
+- **The API kept answering.** At most 32 model calls hang at once, so at least 8 of the 40
+  worker threads stay free for intake, reads and approvals. Calls past the 32nd wait
+  0.5 s for a slot and are held `llm_unavailable` (`Saturated` in the log); after the
+  breaker opens, calls are held at once (`CircuitOpen`). With a 2 s wait the waiting
+  requests themselves hold threads long enough to slow a probe to 2.27 s; 0.25 s and 0.5 s
+  did not differ.
+- The provider saw 64 attempts instead of 135.
+
 **What it proves.** A model outage never turns into a decision: every model stage is held
 and stores nothing, the recommendation sends the claim to a person, no payment moves,
 nothing is rejected, the copilot says nothing, and no canary reaches logs, responses or
-audit rows. A fast-failing provider (503, refused) costs 1.4–1.8 s per call.
+audit rows. A fast-failing provider (503, refused) costs 0.5–1.0 s per call. After ADR-148
+a hanging provider no longer stops the API: each hung call ends after about 40 s, at most
+32 hang at once, and three failures in a row stop calls for 30 s.
 
 **What it does not prove.** Not run against OpenAI itself (the stub imitates the failure
-shapes; the real provider may fail differently, e.g. a slow stream). Part A uses an
+shapes; the real provider may fail differently, e.g. a slow stream: the 20 s limit is per
+read, so a reply that drips a byte every few seconds is not bounded, W242). The click stream
+is one claim and one stage on SQLite; how often the 32 slots turn away calls under the
+real 1,000-claim surge was not measured (W243). Part A uses an
 in-process fake, so its timings are not provider timings. The thread-pool result is for
 one uvicorn process with default settings on SQLite; more workers raise the number of
 hung calls needed, they do not remove the effect. The workbench screens were not driven
 during the outage here (W102 covers that). Summaries were not run (they need the injury
 handler and a medical report).
 
-**Production fix.** Model calls leave the request: the adjuster's click enqueues a run in
-the job table of PLAN.md 2.6 (lease, retry with backoff, dead-letter) and returns at once;
-a worker pool with its own concurrency limit makes the calls. A per-call deadline well
-below 60 s and a circuit breaker that opens after a few timeouts (being built by the
-gateway session) stop new calls during an outage; when it closes, held runs are retried
-from the queue instead of waiting for a person to click again. All of this is designed
-(PLAN.md 2.6), not built. Recorded as W113.
+**Production fix.** Built (ADR-148): the per-call deadline (20 s, 1 retry), the circuit
+breaker (3 failures, 30 s, one probe) and the 32-slot limit. Still designed only (PLAN.md
+2.6): model calls leave the request, the click enqueues a run in the job table (lease,
+retry with backoff, dead-letter) and returns at once, and when the breaker closes held runs
+are retried from the queue instead of waiting for a person to click again. W113.
 
 ## 2. OCR outage
 
@@ -234,8 +268,9 @@ PostgreSQL instead of SQLite. Designed, not built (W33, W42).
 
 - **W112 (new):** an unread scan (OCR `pending`/`failed`) does not stop extraction,
   coverage or a `fast_track` recommendation.
-- **W113 (new):** a hanging model provider holds each request thread for 181 s; 40 hung
-  calls stop the whole API for about 3 minutes.
+- **W113 (new; fixed by ADR-148 on 2026-12-16):** a hanging model provider held each
+  request thread for 181 s; 40 hung calls stopped the whole API for about 3 minutes. After
+  ADR-148 no probe was slower than 0.08 s at the chosen slot wait.
 - **W33, W42 (updated)** with the measurements above.
 - **W122 (new):** `document.received` is logged before commit, so a rolled-back attempt
   leaves a log line with no row (section 3).

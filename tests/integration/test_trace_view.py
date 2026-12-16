@@ -138,7 +138,10 @@ def test_the_real_transports_usage_reaches_the_gateways_span(app: FastAPI) -> No
     raw = SimpleNamespace(parse=lambda: completion, retries_taken=0)
     completions = SimpleNamespace(with_raw_response=SimpleNamespace(create=lambda **_kw: raw))
     transport = OpenAITransport("sk-test-not-a-real-key")
-    transport._client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    # The gateway's time limit is applied per call with the SDK's with_options (ADR-148).
+    client.with_options = lambda **_kw: client
+    transport._client = client
     app.state.llm_transport = transport
     recorder = SpanRecorder()
     app.state.span_exporter = recorder
