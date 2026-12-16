@@ -36,19 +36,11 @@
         <div><dt>Phone</dt><dd class="mono">{{ c.claimant.phone }}</dd></div>
         <div><dt>Payee account</dt><dd class="mono">{{ c.payee.account_token }} (v{{ c.payee.version }})</dd></div>
       </dl>
-      <p class="note">Unmasking is not in this UI: an entitled role reveals a value in the Streamlit workbench, and the API audits it.</p>
+      <p class="note">Tokens, not values. An entitled role reveals the payee account on the <em>Payee change</em> tab and an original photo on <em>Photos</em>; the API decides who may and audits it.</p>
     </details>
     {% endif %}
   </div>
-  <nav class="tabs" role="tablist" aria-label="Claim tabs">
-    {% for t in tabs %}
-    <a role="tab" id="tab-{{ t }}" href="/claims/{{ claim_id }}?tab={{ t }}" class="tab{% if t == tab %} on{% endif %}" aria-selected="{{ 'true' if t == tab else 'false' }}"
-       hx-get="/claims/{{ claim_id }}/tab/{{ t }}" hx-target="#tab-body" hx-push-url="/claims/{{ claim_id }}?tab={{ t }}">{{ labels[t] }}</a>
-    {% endfor %}
-  </nav>
-  <div id="tab-body" role="tabpanel">
-    {% include "partials/tab_" ~ tab ~ ".html" %}
-  </div>
+  {% include "partials/claim_tabs.html" %}
   {% endif %}
 </section>
 <aside class="copilot" aria-label="Copilot" data-testid="copilot-panel">

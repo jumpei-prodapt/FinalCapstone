@@ -58,8 +58,8 @@ tr.mine { background: var(--greenlight); }
 .badge.mine, .rec-fast_track, .cov-met, .p-paid, .p-approved { background: var(--greenlight); color: var(--green); }
 .s-investigation, .rec-refer_to_investigation, .p-held, .cov-unclear { background: var(--amberlight); color: var(--amber); }
 .cov-not_met { background: var(--redlight); color: var(--red); }
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 18px; }
-.tab { padding: 8px 14px; text-decoration: none; border-bottom: 2px solid transparent; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px 4px; border-bottom: 1px solid var(--line); margin-top: 18px; }
+.tab { padding: 8px 10px; white-space: nowrap; text-decoration: none; border-bottom: 2px solid transparent; color: var(--muted); }
 .tab.on { color: var(--ink); border-bottom-color: var(--green); font-weight: 600; }
 .tabpane { padding-top: 12px; }
 .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }

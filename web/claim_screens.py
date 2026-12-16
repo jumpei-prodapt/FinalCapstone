@@ -189,7 +189,15 @@ def register(app: FastAPI, ui: Ui) -> None:
     def claim_tab(request: Request, claim_id: str, tab: str) -> HTMLResponse:
         if not CLAIM_ID.match(claim_id) or tab not in TABS:
             return ui.refused(request, "claim_not_found", 404)
-        return draw_tab(request, claim_id, tab)
+        return ui.render(
+            request,
+            "partials/claim_tabs.html",
+            claim_id=claim_id,
+            tab=tab,
+            tabs=tabs_for(ui.role(request)),
+            labels=LABELS,
+            **tab_context(request, claim_id, tab),
+        )
 
     # --- recommendation and reserve ---
 

@@ -1,0 +1,12 @@
+{# The tab bar and the open tab, swapped together so the marked tab is the one shown. #}
+<div id="claim-tabs">
+  <nav class="tabs" role="tablist" aria-label="Claim tabs">
+    {% for t in tabs %}
+    <a role="tab" id="tab-{{ t }}" href="/claims/{{ claim_id }}?tab={{ t }}" class="tab{% if t == tab %} on{% endif %}" aria-selected="{{ 'true' if t == tab else 'false' }}"
+       hx-get="/claims/{{ claim_id }}/tab/{{ t }}" hx-target="#claim-tabs" hx-swap="outerHTML" hx-push-url="/claims/{{ claim_id }}?tab={{ t }}">{{ labels[t] }}</a>
+    {% endfor %}
+  </nav>
+  <div id="tab-body" role="tabpanel" aria-labelledby="tab-{{ tab }}">
+    {% include "partials/tab_" ~ tab ~ ".html" %}
+  </div>
+</div>
