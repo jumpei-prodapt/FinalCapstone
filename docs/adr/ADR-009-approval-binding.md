@@ -39,3 +39,10 @@ key. Excluded roles are refused before any payment is read.
 
 Tampering, revocation and late approvals are caught (regression tests from both reviews).
 Someone with database write access and the pepper could forge a MAC (W9).
+
+Authority limits (an assumption; the assignment gives none, PLAN.md section 4): adjuster up to
+₹2,00,000, senior adjuster up to ₹5,00,000, claims manager up to ₹25,00,000, committee above
+(`app/domain.py` `AUTHORITY_LADDER`). An amount exactly at a limit is within it; one paisa
+over goes to the next role. The committee is one user with the committee role, not a
+multi-member committee (W6); the insurer's real delegation of authority replaces these
+figures before a pilot.

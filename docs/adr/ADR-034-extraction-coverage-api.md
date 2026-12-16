@@ -108,3 +108,5 @@ Option 1, on request. The contract the tests use:
 - Document classification (which upload is a driving licence) is not specified here; until
   it exists, every claim lacks a `driving_licence` document and that condition stays
   unclear, which is the right answer for CL-30418 (labels/gt_coverage.json).
+- Amended by ADR-104 (owner, 2026-12-14): a catalogue per peril, not collision only, and
+  the wording taken from the claim's policy schedule record.

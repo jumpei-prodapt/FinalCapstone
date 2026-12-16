@@ -66,7 +66,7 @@ Option 1 and the functional gate (owner, 2026-12-13). The contract:
     approval is not a signal.
   - No other code is raised by these checks; shared account, phone or garage alone, and
     the incident type (flood), raise nothing.
-    Narrowed by ADR-145 (owner, 2026-12-16): an account shared with one other person's
+    Changed by ADR-145 (owner, 2026-12-16): an account shared with one other person's
     claim raises `shared_bank_account`, and a claimant phone given by two other people
     raises `shared_phone` (a person is a policy or a licence); sharing within one holder's
     claims, and a shared garage alone, still raise nothing.

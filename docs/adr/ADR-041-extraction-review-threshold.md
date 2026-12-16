@@ -40,4 +40,6 @@ used: the fact is kept with confidence 0 and goes to review, so a person still s
 
 - Review routing works now; whether 0.8 is the right point is measured later (the
   evaluation set with the real model), not assumed.
-- The OCR rule waits for intake to record a page confidence (W40).
+- The OCR rule waits for intake to record a page confidence (W198; W40 at the time).
+- Amended by ADR-139 (owner, 2026-12-16): intake records each scanned page's OCR
+  confidence, so the 0.8 rule now fires; it catches only 11 of 69 shadowed L2 scans (W209).
