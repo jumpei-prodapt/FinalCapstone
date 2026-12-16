@@ -159,16 +159,16 @@ OPS = (
 WEIGHTS = (8, 2, 14, 4, 14, 4, 5, 7, 7, 1, 3, 3, 1)
 # Not API attempts: written straight to the database (no route exists), so I4 skips them.
 DIRECT = frozenset({"inv_close", "revoke"})
-# Outcomes that leave no audit row today, found by this walk and put to the owner in
-# ADR-143 (proposed). Each is (route, HTTP status, code): a step whose every call ended in
-# one of these is not counted against I4; any other unaudited outcome still fails it.
+# Replays: by ADR-143 (accepted, option 4) the audit log is every state change and every
+# refusal, and a replay that changes nothing and returns the first result is logged, not
+# audited. Each is (route, HTTP status, code): a step whose every call ended in one of
+# these must write no audit row at all; any other outcome needs its own row (I4).
 KNOWN_UNAUDITED = frozenset(
     {
-        ("approve", 409, "payment_not_awaiting_approval"),  # ADR-143: refused, no row
-        # ADR-143: a resent proposal answered with a payment that existed before the call.
-        # A 200 naming a new payment is never exempt.
+        # A resent proposal answered with a payment that existed before the call. A 200
+        # naming a new payment is never exempt.
         ("propose", 200, "replay"),
-        # ADR-143: execution of a payment that was already paid before the call. A first,
+        # Execution of a payment that was already paid before the call. A first,
         # successful execution answers ("execute", 200, "paid") and is never exempt.
         ("execute", 200, "paid_replay"),
     }
