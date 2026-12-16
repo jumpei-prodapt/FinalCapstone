@@ -23,7 +23,6 @@ in web/static, its history cache off; no-store on every page and fragment.
 
 from __future__ import annotations
 
-import logging
 import os
 from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
@@ -48,7 +47,6 @@ TOKENS_FILE = Path(os.environ.get("WEB_TOKENS_FILE", str(ROOT / "data" / "demo" 
 SUGGESTED = claim_screens.SUGGESTED
 # The names the demo serves on; a request for any other Host is refused (DNS rebinding).
 HOSTS = ("127.0.0.1", "localhost", "[::1]")
-log = logging.getLogger("web")
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
     "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
@@ -89,8 +87,7 @@ def create_app(
         request.state.session = ui.sessions.get_or_create(request.cookies.get(COOKIE))
         try:
             response = await call_next(request)
-        except Exception:  # noqa: BLE001 - a fixed sentence; no exception text in logs or pages
-            log.warning("web.request.failed")
+        except Exception:  # noqa: BLE001 - a fixed sentence; web/ writes no log (W264)
             response = ui.refused(request, "internal_error", 500)
         sid = ui.session(request).sid
         if request.cookies.get(COOKIE) != sid:
