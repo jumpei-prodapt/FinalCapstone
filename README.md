@@ -30,6 +30,7 @@ recommendation and reserve → propose → approve → execute, every step audit
 
 | To | Go to |
 |---|---|
+| See it run on Windows or any machine with Docker (graders) | `docker compose -f docker-compose.demo.yml up --build -d --wait` ([Run with Docker](#run-with-docker-graders-windows)), no key needed |
 | See it run | `make demo` ([Run the API and the workbench](#run-the-api-and-the-workbench-demo)); the click path is [docs/demo-script.md](docs/demo-script.md) |
 | Check each claim we make against its evidence | [evidence/README.md](evidence/README.md) |
 | See what is built and what is designed only | [docs/scope-matrix.md](docs/scope-matrix.md) |
@@ -245,6 +246,51 @@ live in the evaluation-only table `eval_claim_labels` (ADR-024), which the appli
 Scans without a text layer are read by a local [Tesseract](https://github.com/tesseract-ocr/tesseract)
 (`brew install tesseract`, or `apt-get install tesseract-ocr`); without it, scans are stored and
 wait for OCR (`pending`), and `tests/integration/test_intake_ocr.py` fails with that message.
+
+## Run with Docker (graders, Windows)
+
+For a machine without uv, Tesseract or `make` (Windows included), with
+[Docker Desktop](https://docs.docker.com/desktop/) running (Compose 2.24 or later). From the
+unzipped folder (the one with `docker-compose.demo.yml`), start it:
+
+```bash
+docker compose -f docker-compose.demo.yml up --build -d --wait
+```
+
+The command returns when every service answers its health check (exit code 0). Then open
+the workbench at <http://127.0.0.1:8501> and the web UI at <http://127.0.0.1:8700> (the API is
+at <http://127.0.0.1:8000>) and follow [docs/demo-script.md](docs/demo-script.md), picking the
+user in the sidebar. Stop it and remove the demo data:
+
+```bash
+docker compose -f docker-compose.demo.yml down -v
+```
+
+- **First run.** It needs the internet: it downloads the base image, the Python packages,
+  Tesseract and the embedding model. Measured on one Mac with the base images already
+  pulled: build 276 s and start-up 23 s (linux/arm64); a linux/amd64 build, as a Windows PC
+  makes, under emulation: build 425 s and start-up 46 s. The image is 1.67 GB on linux/amd64 (1.56 GB on
+  arm64); the build keeps its intermediate layers on top of that (not measured). Every `up`
+  re-seeds the demo data, as `make demo` does.
+- **Without a model key** (the graders' case: no key is needed). You see the recommendation
+  and the reserve, the fraud signals, payout approval by role and its refusals, the payee
+  change that voids an approval, masking and audited reveal, the trace and the audit trail.
+  You do not see extraction, the coverage check with citations, the photo damage run, the
+  injury summary or copilot answers: those model steps show "held: llm_unavailable". Their
+  evidence is in the repository, for graders with or without Docker: `make gate-ai` replays
+  the recorded model replies with no key ([evidence/metrics.md](evidence/metrics.md), also
+  printed by the ai-quality job of CI), the live red-team run
+  ([evidence/redteam-live.md](evidence/redteam-live.md)), the damage stage on labelled photos
+  ([evidence/damage-public.md](evidence/damage-public.md)) and the index
+  [evidence/README.md](evidence/README.md).
+- **With a key** (the owner): put `OPENAI_API_KEY=...` in `.env` in this folder, or set it in
+  the shell, before `up`. Only the API container gets it, and it is never written into the
+  image. The Compose demo with a key has not been run yet (W281).
+- **A port in use:** set `DEMO_API_PORT`, `DEMO_WORKBENCH_PORT` or `DEMO_WEB_PORT`
+  (`DEMO_WEB_PORT=8710` in `.env`, or `$env:DEMO_WEB_PORT="8710"` in PowerShell). Ports are
+  published on 127.0.0.1 only.
+- Tried on macOS (Apple silicon) only; **Windows: not run** (W281, ADR-153). Development and
+  `make demo` below stay as they are.
 
 ## Run the API and the workbench (demo)
 

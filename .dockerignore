@@ -1,0 +1,26 @@
+# What never goes into the demo image (ADR-153). The key reaches the api container at run
+# time only; data/ and research/ are local and git-ignored; demo state is made by the seed.
+.env
+.env.*
+**/.env
+**/.env.*
+data/
+research/
+.git
+.github
+.claude
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov/
+dist/
+build/
+*.zip
+evidence/raw/
+**/.DS_Store
+# The assignment PDF stays local (not part of the submission)
+AI-Powered_Motor_Insurance_Claims_Copilot.pdf
