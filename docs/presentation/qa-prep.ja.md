@@ -46,9 +46,9 @@
 ### Q4. なぜ商用車ではなく個人向け（二輪・乗用車）の自損事故なのか？
 
 - **回答:** 商用車は OD 保険料の 78.3% で、保険料プールとしては大きいと認めている。
-  個人向けから始めたのは、件数、約款の標準化、個人データ保護、受取人詐欺の防止という
+  個人向けから始めたのは、件数、約款の標準化、個人データ保護、受取人変更詐欺の防止という
   差別化が効く領域だから。商用車は対象外で、W124 に記録した。
-- **English:** "We know commercial vehicles are the larger premium pool; we chose personal lines first because claim volume, wording standardisation, personal-data protection and payee-fraud prevention are where our differentiation works first."
+- **English:** "We know commercial vehicles are the larger premium pool; we chose personal lines first because claim volume, wording standardisation, personal-data protection and payee-change fraud prevention are where our differentiation works first."
 - **根拠:** [business-case.md §2.0](../business-case.md)、[weaknesses.md](../weaknesses.md) W124
 
 ### Q5. 市場規模・買い手・ライセンス価格は？
@@ -204,8 +204,13 @@
 - **回答:** 本物の認証は**作っていない**（非目標）。デモはハッシュ化ベアラートークンとユーザー
   選択で、127.0.0.1 限定（W5、W100）。スタッフは担当外の請求も読める（W11）。DPDP の保持・
   消去・同意も**未構築**（W127）。どちらもパイロットの阻害要因（R12、R18）としている。
-- **English:** "Real sign-in is a non-goal of this prototype and a pilot blocker." / "Retention, erasure and consent under DPDP are not built."
-- **根拠:** [risk-register.md](../risk-register.md) R12、R18、[roadmap.md §2.2](../roadmap.md)、W5、W11、W100、W127
+  **請求者の本人確認もしていない**（W211）。契約者マスタがなく、受付時の電話と口座は申告のまま
+  使われる。帯域外確認は受取人の**変更**にだけ働き、かけ先も受付時に申告された電話なので、
+  なりすましが自分の電話と口座で最初に請求すると、起票者の提案と権限内の承認で支払われうる。
+  止めるのは人の判断と、調査が開かれたときの保留だけ。対策は ADR-140 で決定済み・未構築で、パイロット前の
+  ゲートに置いている：契約管理システムの連絡先、初回受付での OTP、帯域外確認は登録連絡先へ。
+- **English:** "Real sign-in is a non-goal of this prototype and a pilot blocker." / "Retention, erasure and consent under DPDP are not built." / "We do not yet check that the claimant is the policyholder; the out-of-band check covers payee changes only, so an impostor's first claim is stopped only by people. The fix is decided in ADR-140, not built, and gates the pilot."
+- **根拠:** [risk-register.md](../risk-register.md) R12、R18、[roadmap.md §2.2](../roadmap.md)、W5、W11、W100、W127、W211、[ADR-140](../adr/ADR-140-claimant-identity-against-policy-admin.md)、[threat-model.md](../threat-model.md) INT-10
 
 ---
 
@@ -341,13 +346,15 @@
 - **回答:** 順番に: (1) プレート漏洩の修正と実写真での再計測（赤線 1）、(2) ジョブキューでハングと
   コパイロット遅延を解消（W113、W139）、(3) 請求の専門家によるラベルで実データに近いセットを評価、
   (4) 20 件のタイムスタディで「分」を測る（W117）。ビジネスケースはこの 1 つの数字で決まる。
+  並行して、保険会社の契約管理システムとの連携（請求者の本人確認、ADR-140、W211）に着手する。
+  連携は相手の IT 部門次第で最も時間がかかり、パイロット前の条件だから。
 - **English:** "First, close the red-line-one gap on real photos." / "Then the job queue, because it fixes both the hang and the copilot latency." / "Then measure minutes saved: the business case hinges on that one number."
-- **根拠:** [roadmap.md §2, §3](../roadmap.md)、W113、W117、W139
+- **根拠:** [roadmap.md §2, §3](../roadmap.md)、W113、W117、W139、W211、[ADR-140](../adr/ADR-140-claimant-identity-against-policy-admin.md)
 
 ### Q35. パイロットに進めるか？
 
 - **回答:** 今日の時点では**進めない。** パイロット前の条件（実データでの評価、実写真での
-  マスキング、SSO、DPDP、バックアップと復旧）は未達。進めるのは 6〜8 週のシャドーモードで、
+  マスキング、SSO、請求者の本人確認（契約管理システムとの照合、W211）、DPDP、バックアップと復旧）は未達。進めるのは 6〜8 週のシャドーモードで、
   出力は顧客にも支払にも届かない。出口条件は数値で定義済み。
 - **English:** "Not today, and we say so." / "A shadow pilot: nothing the system produces reaches a claimant or a payment." / "The exit criteria are numbers, not opinions."
-- **根拠:** [roadmap.md §2, §3.2](../roadmap.md)、[risk-register.md](../risk-register.md)（R1、R12、R18、R22）
+- **根拠:** [roadmap.md §2, §3.2](../roadmap.md)、[risk-register.md](../risk-register.md)（R1、R12、R18、R22、R26）

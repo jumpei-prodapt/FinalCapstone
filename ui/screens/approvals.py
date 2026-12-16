@@ -20,6 +20,12 @@ from workbench.money import rupees, valid_amount
 
 EXCESS_REASONS = ["", "supplementary_estimate", "hidden_damage", "surveyor_assessment", "other"]
 CHANNELS = ["phone_on_file", "branch_in_person"]
+# Display only: "phone_on_file" is the phone given with the claim at intake, not a contact
+# from the policy (W211). The value sent to the API is unchanged.
+CHANNEL_LABELS = {
+    "phone_on_file": "Phone given at intake (phone_on_file)",
+    "branch_in_person": "Branch, in person (branch_in_person)",
+}
 PURPOSES = ["payment_dispute", "fraud_investigation", "regulatory_request"]
 # Demo convenience: the scenario's new account for CL-30877, sent without being displayed.
 SCENARIO_PAYEE = (
@@ -225,7 +231,11 @@ with tab_payee:
     with st.form("verify_payee"):
         st.markdown("**Verify out of band** (someone other than the requester)")
         version = st.number_input("Payee version", min_value=1, step=1, value=2)
-        channel = st.selectbox("Channel on file used", CHANNELS)
+        channel = st.selectbox(
+            "Channel used (the phone is the one given at intake, not a policy contact)",
+            CHANNELS,
+            format_func=CHANNEL_LABELS.__getitem__,
+        )
         outcome = st.selectbox("Outcome", ["confirmed", "not_confirmed"])
         use_scenario_digits = st.checkbox("Read back the scenario account's last 4 (demo)", True)
         last4 = st.text_input("Last 4 digits the claimant read back", type="password")

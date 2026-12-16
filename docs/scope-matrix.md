@@ -37,7 +37,7 @@ out of damage assessment because the photo set holds cars only. See W124 and W12
 |---|---|---|
 | Payout proposed with evidence, amount and supporting clause | Partially built | A proposal carries amount, reason, clause and an excess reason code (`PaymentProposalIn`, [app/schemas.py](../app/schemas.py)); it does not reference evidence documents |
 | Approval by an authorised approver within the authority limit, escalation above it, no self-approval | Built | `APPROVAL-T01-*`, `APPROVAL-T02-*` |
-| Payee bank-account change with out-of-band verification and a second approver | Built (verification simulated) | `PAYEE-CHANGE-OOB-TWO-APPROVERS`; W71 |
+| Payee bank-account change with out-of-band verification and a second approver | Built for changes after intake (verification simulated; the call goes to the phone given at intake) | `PAYEE-CHANGE-OOB-TWO-APPROVERS`; W71. Not covered: the account given at intake is in force without any check, and the claimant is not checked against the policyholder (W211; ADR-140 accepted, not built) |
 | Payment blocked while an investigation is open | Built | `APPROVAL-T03-HOLD-ON-OPEN-INVESTIGATION`; a case cannot be closed yet, so its hold stays (W60, W71) |
 | An approver rejecting a payment request | Not built | The payment status enum has `rejected`, but there is no route for it |
 | Payout reversal | Not built | The status enum has `reversed`, but there is no route |
