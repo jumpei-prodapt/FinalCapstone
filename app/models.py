@@ -125,6 +125,8 @@ class Claim(Base):
         # is the same incident. Intake answers a clash with the existing claim
         # (app/intake/forms.py), so two forms sent at once cannot both open one.
         UniqueConstraint("policy_number", "vehicle_reg", "incident_date", name="uq_claim_incident"),
+        # The shared-phone check looks up other claims by the phone's token (ADR-145).
+        Index("ix_claims_claimant_phone", "claimant_phone"),
     )
 
     claim_id: Mapped[str] = mapped_column(String(32), primary_key=True)
@@ -177,6 +179,8 @@ class Payee(Base):
             sqlite_where=sql_text("status IN ('pending_verification', 'pending_approval')"),
             postgresql_where=sql_text("status IN ('pending_verification', 'pending_approval')"),
         ),
+        # The shared-account check looks up other claims by the account's token (ADR-145).
+        Index("ix_payees_account_token", "account_token"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

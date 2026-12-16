@@ -1,4 +1,4 @@
-"""The three rules of ADR-049 as pure functions: no database, no clock, no LLM.
+"""The rules of ADR-049 and ADR-145 as pure functions: no database, no clock, no LLM.
 
 Each takes facts already read from the claim and returns whether the claim is a candidate.
 None of them reads the evaluation labels (ADR-024), and none returns a score.
@@ -22,6 +22,11 @@ INFLATION_RATIO = Decimal("1.5")
 JUDGED_INCIDENT_TYPES = frozenset({"collision"})
 # The reason the payment workflow writes on approvals a payee change voided (app/payments.py).
 PAYEE_CHANGE_VOID_REASON = "payee_changed"
+# ADR-145: how many other people (distinct licences) must share a value before it is a
+# candidate. An account shared by unrelated people is the mule pattern, so one other person
+# is enough; a household phone is common, so a phone needs at least two other people.
+SHARED_ACCOUNT_MIN_PEOPLE = 1
+SHARED_PHONE_MIN_PEOPLE = 2
 
 
 def item_spelling(name: str) -> str:
@@ -95,3 +100,35 @@ def payee_changed_before_settlement(voided_reasons: Iterable[str | None]) -> boo
     """A payee change voided an approval: the payee changed while a payment of the claim
     stood approved and not yet executed (only approved or held payments are voided, T06)."""
     return any(reason == PAYEE_CHANGE_VOID_REASON for reason in voided_reasons)
+
+
+@dataclass(frozen=True)
+class Holder:
+    """Who filed a claim, as tokens (ADR-145): keyed and deterministic, so equal values give
+    equal tokens on every claim and no clear value is compared. The claimant's name is not
+    used: anyone can type the same name, while a licence identifies one driver."""
+
+    claim_id: str
+    policy: str
+    licence: str
+
+
+def another_person(own: Holder, other: Holder) -> bool:
+    """A different claim on another policy by a claimant with another licence. The same
+    policy or the same licence is the same holder (one person's own claims, a person with
+    two cars, a name typed two ways), so sharing with them is no signal."""
+    return (
+        other.claim_id != own.claim_id
+        and other.policy != own.policy
+        and other.licence != own.licence
+    )
+
+
+def shared_with_others(own: Holder, sharers: Iterable[Holder], min_people: int) -> list[str]:
+    """The other people's claims that share a value with this claim, when they come from at
+    least min_people distinct people (licences); else none. One other person filing twice
+    is one person."""
+    others = [other for other in sharers if another_person(own, other)]
+    if len({other.licence for other in others}) < min_people:
+        return []
+    return sorted({other.claim_id for other in others})
