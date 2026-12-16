@@ -1,0 +1,486 @@
+{
+ "statement": "Synthetic documents made realistic (ADR-135), not production scans.",
+ "ocr": "tesseract via app.intake.readers (installed)",
+ "documents": 280,
+ "by_level": {
+  "L0": {
+   "documents": 72,
+   "ocr_status": {
+    "done": 72
+   },
+   "cer_mean": 0.0036,
+   "cer_median": 0.0036,
+   "field_accuracy": {
+    "hit": 438,
+    "total": 453,
+    "value": 0.9669
+   },
+   "field_accuracy_by_field": {
+    "driving_licence.number": {
+     "hit": 8,
+     "total": 12
+    },
+    "driving_licence.valid_till": {
+     "hit": 12,
+     "total": 12
+    },
+    "line_item": {
+     "hit": 144,
+     "total": 147
+    },
+    "police_report.date": {
+     "hit": 18,
+     "total": 18
+    },
+    "police_report.fir": {
+     "hit": 18,
+     "total": 18
+    },
+    "police_report.plate": {
+     "hit": 17,
+     "total": 18
+    },
+    "police_report.station": {
+     "hit": 18,
+     "total": 18
+    },
+    "repair_estimate.claim_ref": {
+     "hit": 40,
+     "total": 40
+    },
+    "repair_estimate.garage": {
+     "hit": 40,
+     "total": 40
+    },
+    "repair_estimate.number": {
+     "hit": 40,
+     "total": 40
+    },
+    "repair_estimate.plate": {
+     "hit": 34,
+     "total": 40
+    },
+    "repair_estimate.total": {
+     "hit": 40,
+     "total": 40
+    },
+    "repair_invoice.claim_ref": {
+     "hit": 2,
+     "total": 2
+    },
+    "repair_invoice.garage": {
+     "hit": 2,
+     "total": 2
+    },
+    "repair_invoice.number": {
+     "hit": 2,
+     "total": 2
+    },
+    "repair_invoice.plate": {
+     "hit": 1,
+     "total": 2
+    },
+    "repair_invoice.total": {
+     "hit": 2,
+     "total": 2
+    }
+   },
+   "confidence_mean": null,
+   "pages_below_review_threshold": 0,
+   "seconds_per_document_mean": 2.04,
+   "tokenisation_refused": {
+    "residue": 3
+   },
+   "declared_values_left_in_clear": {
+    "personal.address": {
+     "left": 0,
+     "read_by_ocr": 7
+    },
+    "personal.licence": {
+     "left": 0,
+     "read_by_ocr": 9
+    },
+    "personal.name": {
+     "left": 2,
+     "read_by_ocr": 55
+    },
+    "personal.phone": {
+     "left": 0,
+     "read_by_ocr": 60
+    },
+    "vehicle.plate": {
+     "left": 6,
+     "read_by_ocr": 60
+    }
+   },
+   "undeclared_name_left_in_clear": {
+    "left": 9,
+    "read_by_ocr": 27
+   }
+  },
+  "L1": {
+   "documents": 70,
+   "ocr_status": {
+    "done": 70
+   },
+   "cer_mean": 0.0375,
+   "cer_median": 0.0203,
+   "field_accuracy": {
+    "hit": 427,
+    "total": 446,
+    "value": 0.9574
+   },
+   "field_accuracy_by_field": {
+    "driving_licence.number": {
+     "hit": 9,
+     "total": 11
+    },
+    "driving_licence.valid_till": {
+     "hit": 10,
+     "total": 11
+    },
+    "line_item": {
+     "hit": 145,
+     "total": 146
+    },
+    "police_report.date": {
+     "hit": 17,
+     "total": 17
+    },
+    "police_report.fir": {
+     "hit": 17,
+     "total": 17
+    },
+    "police_report.plate": {
+     "hit": 14,
+     "total": 17
+    },
+    "police_report.station": {
+     "hit": 17,
+     "total": 17
+    },
+    "repair_estimate.claim_ref": {
+     "hit": 38,
+     "total": 40
+    },
+    "repair_estimate.garage": {
+     "hit": 40,
+     "total": 40
+    },
+    "repair_estimate.number": {
+     "hit": 40,
+     "total": 40
+    },
+    "repair_estimate.plate": {
+     "hit": 30,
+     "total": 40
+    },
+    "repair_estimate.total": {
+     "hit": 40,
+     "total": 40
+    },
+    "repair_invoice.claim_ref": {
+     "hit": 2,
+     "total": 2
+    },
+    "repair_invoice.garage": {
+     "hit": 2,
+     "total": 2
+    },
+    "repair_invoice.number": {
+     "hit": 2,
+     "total": 2
+    },
+    "repair_invoice.plate": {
+     "hit": 2,
+     "total": 2
+    },
+    "repair_invoice.total": {
+     "hit": 2,
+     "total": 2
+    }
+   },
+   "confidence_mean": null,
+   "pages_below_review_threshold": 0,
+   "seconds_per_document_mean": 3.0,
+   "tokenisation_refused": {
+    "residue": 1
+   },
+   "declared_values_left_in_clear": {
+    "personal.address": {
+     "left": 0,
+     "read_by_ocr": 7
+    },
+    "personal.licence": {
+     "left": 0,
+     "read_by_ocr": 10
+    },
+    "personal.name": {
+     "left": 5,
+     "read_by_ocr": 54
+    },
+    "personal.phone": {
+     "left": 0,
+     "read_by_ocr": 59
+    },
+    "vehicle.plate": {
+     "left": 12,
+     "read_by_ocr": 57
+    }
+   },
+   "undeclared_name_left_in_clear": {
+    "left": 10,
+    "read_by_ocr": 27
+   }
+  },
+  "L2": {
+   "documents": 69,
+   "ocr_status": {
+    "done": 64,
+    "failed": 5
+   },
+   "cer_mean": 0.5524,
+   "cer_median": 0.4993,
+   "field_accuracy": {
+    "hit": 105,
+    "total": 434,
+    "value": 0.2419
+   },
+   "field_accuracy_by_field": {
+    "driving_licence.number": {
+     "hit": 0,
+     "total": 11
+    },
+    "driving_licence.valid_till": {
+     "hit": 0,
+     "total": 11
+    },
+    "line_item": {
+     "hit": 0,
+     "total": 139
+    },
+    "police_report.date": {
+     "hit": 13,
+     "total": 17
+    },
+    "police_report.fir": {
+     "hit": 0,
+     "total": 17
+    },
+    "police_report.plate": {
+     "hit": 5,
+     "total": 17
+    },
+    "police_report.station": {
+     "hit": 17,
+     "total": 17
+    },
+    "repair_estimate.claim_ref": {
+     "hit": 0,
+     "total": 40
+    },
+    "repair_estimate.garage": {
+     "hit": 38,
+     "total": 40
+    },
+    "repair_estimate.number": {
+     "hit": 0,
+     "total": 40
+    },
+    "repair_estimate.plate": {
+     "hit": 0,
+     "total": 40
+    },
+    "repair_estimate.total": {
+     "hit": 30,
+     "total": 40
+    },
+    "repair_invoice.claim_ref": {
+     "hit": 0,
+     "total": 1
+    },
+    "repair_invoice.garage": {
+     "hit": 1,
+     "total": 1
+    },
+    "repair_invoice.number": {
+     "hit": 0,
+     "total": 1
+    },
+    "repair_invoice.plate": {
+     "hit": 0,
+     "total": 1
+    },
+    "repair_invoice.total": {
+     "hit": 1,
+     "total": 1
+    }
+   },
+   "confidence_mean": null,
+   "pages_below_review_threshold": 0,
+   "seconds_per_document_mean": 2.54,
+   "tokenisation_refused": {},
+   "declared_values_left_in_clear": {
+    "personal.address": {
+     "left": 0,
+     "read_by_ocr": 2
+    },
+    "personal.name": {
+     "left": 1,
+     "read_by_ocr": 11
+    },
+    "personal.phone": {
+     "left": 0,
+     "read_by_ocr": 36
+    },
+    "vehicle.plate": {
+     "left": 4,
+     "read_by_ocr": 8
+    }
+   },
+   "undeclared_name_left_in_clear": {
+    "left": 3,
+    "read_by_ocr": 7
+   }
+  },
+  "L3": {
+   "documents": 69,
+   "ocr_status": {
+    "done": 68,
+    "failed": 1
+   },
+   "cer_mean": 0.5919,
+   "cer_median": 0.5642,
+   "field_accuracy": {
+    "hit": 55,
+    "total": 428,
+    "value": 0.1285
+   },
+   "field_accuracy_by_field": {
+    "driving_licence.number": {
+     "hit": 0,
+     "total": 11
+    },
+    "driving_licence.valid_till": {
+     "hit": 1,
+     "total": 11
+    },
+    "line_item": {
+     "hit": 0,
+     "total": 133
+    },
+    "police_report.date": {
+     "hit": 8,
+     "total": 17
+    },
+    "police_report.fir": {
+     "hit": 0,
+     "total": 17
+    },
+    "police_report.plate": {
+     "hit": 0,
+     "total": 17
+    },
+    "police_report.station": {
+     "hit": 9,
+     "total": 17
+    },
+    "repair_estimate.claim_ref": {
+     "hit": 0,
+     "total": 40
+    },
+    "repair_estimate.garage": {
+     "hit": 24,
+     "total": 40
+    },
+    "repair_estimate.number": {
+     "hit": 0,
+     "total": 40
+    },
+    "repair_estimate.plate": {
+     "hit": 0,
+     "total": 40
+    },
+    "repair_estimate.total": {
+     "hit": 12,
+     "total": 40
+    },
+    "repair_invoice.claim_ref": {
+     "hit": 0,
+     "total": 1
+    },
+    "repair_invoice.garage": {
+     "hit": 0,
+     "total": 1
+    },
+    "repair_invoice.number": {
+     "hit": 0,
+     "total": 1
+    },
+    "repair_invoice.plate": {
+     "hit": 0,
+     "total": 1
+    },
+    "repair_invoice.total": {
+     "hit": 1,
+     "total": 1
+    }
+   },
+   "confidence_mean": null,
+   "pages_below_review_threshold": 0,
+   "seconds_per_document_mean": 2.71,
+   "tokenisation_refused": {
+    "residue": 3
+   },
+   "declared_values_left_in_clear": {
+    "personal.licence": {
+     "left": 0,
+     "read_by_ocr": 2
+    },
+    "personal.name": {
+     "left": 2,
+     "read_by_ocr": 4
+    },
+    "personal.phone": {
+     "left": 1,
+     "read_by_ocr": 21
+    },
+    "vehicle.plate": {
+     "left": 1,
+     "read_by_ocr": 3
+    }
+   },
+   "undeclared_name_left_in_clear": {
+    "left": 3,
+    "read_by_ocr": 10
+   }
+  }
+ },
+ "cer_mean_by_kind_and_level": {
+  "driving_licence": {
+   "L0": 0.0037,
+   "L1": 0.0865,
+   "L2": 0.8978,
+   "L3": 0.7441
+  },
+  "police_report": {
+   "L0": 0.0021,
+   "L1": 0.0294,
+   "L2": 0.4927,
+   "L3": 0.5545
+  },
+  "repair_estimate": {
+   "L0": 0.0042,
+   "L1": 0.0283,
+   "L2": 0.4849,
+   "L3": 0.5668
+  },
+  "repair_invoice": {
+   "L0": 0.0038,
+   "L1": 0.0204,
+   "L2": 0.4658,
+   "L3": 0.5609
+  }
+ },
+ "review_threshold": 0.8
+}
