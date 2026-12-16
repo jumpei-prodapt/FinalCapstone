@@ -520,15 +520,52 @@ class PhotoDamageOut(BaseModel):
     damages: list[DamageOut]
 
 
+class SeenDamageOut(BaseModel):
+    """Damage seen on a part, the most severe kept."""
+
+    part: str
+    severity: Severity
+
+
+class EstimateLineComparisonOut(BaseModel):
+    """One estimate line against the photos (ADR-146): a line number, never the item name.
+    `rule` is the rule that decided (C1 to C5); `parts` and `severity_seen` are the line's
+    parts damage was seen on and the most severe of it (C3 only); `check` is S1
+    (`replace_for_minor_damage`), a question for the surveyor, or None."""
+
+    line_no: int
+    amount: Decimal
+    rule: Literal["C1", "C2", "C3", "C4", "C5"]
+    outcome: Literal["seen_in_photos", "not_seen", "unclear", "no_visible_part"]
+    parts: list[str]
+    severity_seen: Severity | None
+    check: Literal["replace_for_minor_damage"] | None
+
+
+class EstimateComparisonOut(BaseModel):
+    """The damage of a completed run compared with the claim's latest estimate (ADR-146).
+    Evidence for the adjuster: it changes no recommendation, reserve or status.
+    `no_estimate`: the claim has no itemised estimate, so lines is empty and every damage
+    on a vocabulary part is listed in seen_without_estimate_line."""
+
+    status: Literal["compared", "no_estimate"]
+    table_version: str
+    estimate_id: str | None
+    lines: list[EstimateLineComparisonOut]
+    seen_without_estimate_line: list[SeenDamageOut]
+
+
 class DamageRunOut(BaseModel):
-    """POST /claims/{id}/damage. Held: photos is empty and reason says why. A hold from the
-    redactor (image_*) comes before any photo is sent; a hold from the gateway (llm_*) may
-    come after earlier photos of the run were sent, redacted (ADR-047)."""
+    """POST /claims/{id}/damage. Held: photos is empty, reason says why and
+    estimate_comparison is None (never a partial comparison). A hold from the redactor
+    (image_*) comes before any photo is sent; a hold from the gateway (llm_*) may come after
+    earlier photos of the run were sent, redacted (ADR-047)."""
 
     claim_id: str
     status: Literal["completed", "held"]
     reason: str | None
     photos: list[PhotoDamageOut]
+    estimate_comparison: EstimateComparisonOut | None = None
 
 
 class PolicyCitationOut(BaseModel):

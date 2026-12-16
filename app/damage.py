@@ -18,8 +18,10 @@ Part and damage type come back from a fixed vocabulary only (an unknown value be
 The detectors are read from `app.state` for every run, like the LLM transport, so tests
 can replace them. Logs and audit rows carry the claim id, the actor, a photo's document id
 (audit) and a reason code only. Nothing is stored and the claim's status never changes;
-model calls happen outside any database transaction. Photos are decrypted and redacted
-one at a time, so only one original is in memory at once.
+model calls happen outside any database transaction. A completed run also compares the
+damage with the claim's latest estimate (app/damage_estimate.py, ADR-146); a held run
+returns no comparison at all. Photos are decrypted and redacted one at a time, so only one
+original is in memory at once.
 """
 
 from __future__ import annotations
@@ -31,7 +33,13 @@ from cryptography.fernet import Fernet, InvalidToken
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, claims
+from app import audit, claims, damage_estimate
+
+# The vocabulary moved to app/damage_vocabulary.py (ADR-146); kept importable from here.
+from app.damage_vocabulary import DAMAGE_TYPES as DAMAGE_TYPES
+from app.damage_vocabulary import OTHER as OTHER
+from app.damage_vocabulary import PARTS as PARTS
+from app.damage_vocabulary import SEVERITY_RANK as SEVERITY_RANK
 from app.db import Database
 from app.domain import DocumentLink, SourceFormat
 from app.errors import Conflict
@@ -40,24 +48,10 @@ from app.llm.gateway import LLMGateway, LLMHeld
 from app.llm.prompts import JSON_OBJECT, DamageItemReply, DamageReply, build_messages, parse_reply
 from app.models import Document, DocumentOriginal, User
 from app.observability import log_event
+from app.privacy.tokens import Tokenizer
 from app.schemas import DamageOut, DamageRunOut, PhotoDamageOut, Severity
 
 PROMPT_VERSION = "damage-v3"  # ADR-128: type meanings, every distinct damage
-# The vocabulary the stage answers in. Anything else the model names becomes OTHER.
-OTHER = "other"
-PARTS = frozenset(
-    {
-        "front_bumper", "rear_bumper", "bonnet", "boot_lid", "tailgate", "roof", "grille",
-        "windscreen", "rear_windscreen", "side_window", "number_plate",
-        "front_door_left", "front_door_right", "rear_door_left", "rear_door_right",
-        "front_fender_left", "front_fender_right", "quarter_panel_left", "quarter_panel_right",
-        "headlamp", "headlamp_left", "headlamp_right", "fog_lamp",
-        "tail_lamp", "tail_lamp_left", "tail_lamp_right",
-        "side_mirror", "side_mirror_left", "side_mirror_right", "wheel", "tyre", "sill", OTHER,
-    }
-)  # fmt: skip
-DAMAGE_TYPES = frozenset({"dent", "scratch", "crack", "broken", "missing", "deformation", OTHER})
-SEVERITY_RANK: dict[Severity, int] = {"unclear": 0, "minor": 1, "moderate": 2, "severe": 3}
 _SEVERITIES: dict[str, Severity] = {"minor": "minor", "moderate": "moderate", "severe": "severe"}
 # More damages than this for one photo is not an answer to the task: the run is held.
 MAX_DAMAGES_PER_PHOTO = 30
@@ -116,6 +110,7 @@ def run(
     gateway: LLMGateway,
     cipher: Fernet,
     detectors: Detectors,
+    tokenizer: Tokenizer,
     claim_id: str,
     user: User,
 ) -> DamageRunOut:
@@ -125,6 +120,8 @@ def run(
         read_seq = audit.head_seq(session)
         claims.get_claim(session, claim_id)
         stored = _stored_photos(session, claim_id)
+        # Read with the photos, so the comparison is of the estimate this run saw (ADR-146).
+        estimate = damage_estimate.latest_estimate(session, tokenizer, claim_id)
     if not stored:
         raise Conflict("no_photos")
     if len(stored) > MAX_PHOTOS_PER_RUN:
@@ -156,7 +153,14 @@ def run(
         outcome="completed",
         prompt_version=PROMPT_VERSION,
     )
-    return DamageRunOut(claim_id=claim_id, status="completed", reason=None, photos=assessed)
+    return DamageRunOut(
+        claim_id=claim_id,
+        status="completed",
+        reason=None,
+        photos=assessed,
+        # Only a completed run is compared; a held one returns before this (ADR-146).
+        estimate_comparison=damage_estimate.compared(estimate, assessed),
+    )
 
 
 def _stored_photos(session: Session, claim_id: str) -> list[tuple[str, bytes | None]]:
