@@ -1,7 +1,8 @@
 # Demo script: PLAN.md §8 questions Q1–Q6 from the workbench
 
 Start the demo as in the README (*Run the API and the workbench*): seed, serve, workbench.
-Pick the user in the sidebar before each step. Every value on screen is a token (`[PERSON_…]`,
+Pick the user in the sidebar before each step. In *Payee change* (Q3) the boxes that use the
+scenario's new account and its last four digits are already ticked, so nothing has to be typed. Every value on screen is a token (`[PERSON_…]`,
 `[PHONE_…]`) unless an entitled role reveals it; the reveal is audited.
 
 Results below were measured in the browser on 2026-12-14 against a freshly seeded demo,

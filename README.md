@@ -9,22 +9,37 @@ Roadmap from this prototype to a pilot and production, with numeric exit criteri
 
 ## Setup
 
-Needs [uv](https://docs.astral.sh/uv/) (it installs Python 3.13, `pyproject.toml`), git and,
-for scans, Tesseract (see *Data* below). Docker is needed only for PostgreSQL.
+| Needed | Notes |
+|---|---|
+| [uv](https://docs.astral.sh/uv/) | tried with 0.11.6 (`brew install uv`). It downloads Python 3.13 itself; no system Python is needed |
+| [Tesseract](https://github.com/tesseract-ocr/tesseract) | `brew install tesseract`, or `apt-get install tesseract-ocr` (tried with 5.5.5). Without it the OCR tests fail |
+| `make` | macOS: `xcode-select --install` |
+| git | only for a clone, not for the submission zip |
+| Docker, [gitleaks](https://github.com/gitleaks/gitleaks) | only for PostgreSQL and `make gate-security` |
+
+Run by hand on macOS (Apple silicon); CI runs on Ubuntu; Windows is not tried. The first
+install needs the internet and about 1 GB of free disk (`.venv` is about 760 MB).
+
+**From the submission zip** (no `.git`), in the unzipped folder (the one with `Makefile`):
+
+```bash
+uv sync --frozen
+```
+
+**From a clone:**
 
 ```bash
 make setup
 ```
 
-`make setup` installs the locked dependencies and the git hooks. **From the submission zip**
-(a folder without `.git`), run `uv sync --frozen` instead: `make setup` installs the
-dependencies and then stops at `git config` (`fatal: not in a git directory`), because the
-hooks need a git repository. The rest runs without git: in a folder unzipped from
-`git archive` on 2026-12-15, `make check` passed (1,604 tests). For PostgreSQL, copy
-`.env.example` to `.env`, fill in the keys as its comments say, then `make db-up` (Docker
-Compose reads `.env`). The Makefile does not read `.env`: export `TEST_DATABASE_URL` in the
-shell (the local URL is in `.env.example`). `make gate-security` also needs
-[gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`).
+`make setup` also installs the git hooks, so without a repository it installs the
+dependencies and then stops at `git config` (`fatal: not in a git directory`).
+
+**PostgreSQL (optional):** copy `.env.example` to `.env` and fill in the keys as its comments
+say, then `make db-up` (Docker Compose reads `.env`; port 5432 must be free). The Makefile
+does not read `.env`: export `TEST_DATABASE_URL` in the shell (the local URL is in
+`.env.example`). Compose names the database volume after the folder, so two copies in folders
+of the same name share it; set `COMPOSE_PROJECT_NAME` to keep them apart.
 
 **Caution:** when `TEST_DATABASE_URL` is set, every test run (`make check` included) drops
 and recreates the tables in that database: point it only at a throwaway test database.
@@ -37,9 +52,14 @@ Re-running `scripts.demo.seed` deletes the demo database in `data/demo/`.
 | `make check` | lint, types, harness self-test, ADR check and every test on SQLite (the dev loop) |
 | `make check-pg` | the same tests on PostgreSQL (`make db-up` and `TEST_DATABASE_URL` first) |
 | `make gate-functional` | the functional CI gate on PostgreSQL |
-| `make gate-security` | gitleaks, bandit, pip-audit, leakage and access-control negative tests |
+| `make gate-security` | gitleaks, bandit, pip-audit, leakage and access-control negative tests (needs gitleaks and a clone) |
+| `make security-core` | the same without gitleaks; use this from the zip |
 | `make gate-ai` | the no-rejection tests, then the eval gate replaying the recorded model replies (no key needed) |
 | `make sim` | the three failure simulations (about 8 minutes, `evidence/failure-sims.md`) |
+
+In a folder unzipped from `git archive` on 2026-12-16, `make check` passed (1,636 tests, one
+expected Pillow warning) in about 4.5 minutes on an Apple silicon laptop
+([evidence/zip-dry-run.md](evidence/zip-dry-run.md)).
 
 `make help` lists the rest. Results of each are summarised in
 [docs/release-notes.md](docs/release-notes.md).
@@ -137,33 +157,54 @@ wait for OCR (`pending`), and `tests/integration/test_intake_ocr.py` fails with 
 
 ## Run the API and the workbench (demo)
 
-Three commands, from the repository root, after `make setup`:
+From the repository root, after *Setup*. No model key is needed. Load the data:
 
 ```bash
 uv run python -m scripts.demo.seed
 ```
 
+Start the API and leave it running (it prints nothing until a request arrives):
+
 ```bash
 uv run python -m scripts.demo.serve
 ```
 
+In a second terminal, start the workbench:
+
 ```bash
-uv run streamlit run ui/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+uv run streamlit run ui/app.py --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
+```
+
+Open the URL it prints (normally `http://127.0.0.1:8501`), pick `adjuster_a` under *Demo
+identity* in the sidebar, and follow [docs/demo-script.md](docs/demo-script.md). Stop both
+with Ctrl-C.
+
+**If port 8000 is taken** (`address already in use`), do not just start the workbench: it
+would talk to whatever is on 8000. Start the API with `--port 8010` and the workbench with
+`WORKBENCH_API_URL` set:
+
+```bash
+WORKBENCH_API_URL=http://127.0.0.1:8010 uv run streamlit run ui/app.py --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
 ```
 
 - `scripts.demo.seed` makes a fresh SQLite database in `data/demo/` (git-ignored), with generated
   keys in `data/demo/demo.env` and twelve demo users, one per role, whose tokens go to
   `data/demo/tokens.json` (both mode 0600). It loads the policy wording, schedules, repair rates and
   the ten synthetic claims, and sets up the scenes of `docs/demo-script.md`. Re-run it to start
-  over (about 7 seconds). It prints claim ids and steps only.
-- `scripts.demo.serve` runs the API on `http://127.0.0.1:8000`; the workbench (`ui/`) opens on
-  `http://localhost:8501`. Pick the demo user in the sidebar: this is demo-only identity, and the
-  API decides every request from the user's token (ADR-097, W100).
+  over (under 20 seconds). It prints log lines, then one `filed CL-…` line per claim and the
+  path of the token file; no personal values.
+- `scripts.demo.serve` runs the API on `http://127.0.0.1:8000`. The demo user in the sidebar is
+  demo-only identity: the API decides every request from the user's token (ADR-097, W100).
 - Model: put `OPENAI_API_KEY` in the API's environment before `scripts.demo.serve` (for example
   `export OPENAI_API_KEY=...` in that terminal). Without it extraction, the coverage checklist,
-  the photo damage run, search, chat and document summaries answer "held: llm_unavailable" and
-  store nothing; recommendation and reserve, fraud signals, approvals and payee changes work
+  the photo damage run, chat and document summaries answer "held: llm_unavailable" and store
+  nothing. Document search runs locally but shows "None." until an extraction (which needs the
+  key) has indexed the documents; recommendation and reserve, fraud signals, approvals and payee changes work
   without it (W102).
+- The first document search downloads the local embedding model (about 64 MB) and takes some
+  tens of seconds. It is kept under the system temp folder, which the OS may clear. To have it
+  ready offline, set `FASTEMBED_CACHE_PATH` to a lasting folder (in the API's terminal too) and
+  run `uv run python -c "from app.llm.embeddings import LocalEmbedder; LocalEmbedder().embed(['warm-up'])"`.
 - In the Claude Code sandbox, binding ports needs `sandbox.network.allowLocalBinding: true`.
 
 The workbench is a thin client: every screen calls the HTTP API, so `WORKBENCH_API_URL` points it
