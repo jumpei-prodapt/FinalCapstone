@@ -138,7 +138,7 @@ flowchart LR
 | OCR | Self-hosted in zone A. Tesseract in the prototype; Azure Document Intelligence in India is a production candidate, availability and price to confirm | ADR-004, ADR-019 |
 | Image redaction | OpenCV plate detector (bright plate-shaped regions with dark text) and Haar face cascades; a trained plate model or text detector if real photos show misses | ADR-055, ADR-056 |
 | Images to the model | Only the redactor's output type, only for the damage stage | ADR-046 |
-| Identity | SSO (OIDC) with short-lived tokens; real sign-in and verified linking for garages and claimants | W5, W72, W100 |
+| Identity | SSO (OIDC) with short-lived tokens; real sign-in and verified linking for garages and claimants. Claimant identity: the policyholder's registered contact read from the insurer's policy admin system, an OTP to it at first notice, and the out-of-band payee check to that contact (ADR-140, accepted, not built) | W5, W72, W100, W211 |
 | Work queue | PostgreSQL job table (`SKIP LOCKED`) with a lease, retry count with backoff and a dead-letter list; the intake transaction enqueues the jobs, so nothing is lost between them; a worker that dies loses its lease and the job is taken again; external side effects (payout execution) stay idempotent | Project plan (not built); W33, W42, W113 |
 | Audit | Append-only hash chain in the database plus periodic signed checkpoints of the chain head to WORM storage | ADR-015, W12 |
 | Observability | OTLP exporter behind the same attribute allow-list; operations dashboard (pipeline health, queue depth, error rates, token use, cost) | ADR-079, W77, W91, W126 |
@@ -325,7 +325,7 @@ flowchart LR
 | Hosting | Azure India, managed PostgreSQL, Key Vault | One laptop; SQLite for the demo, PostgreSQL 16 + pgvector in CI | W128 |
 | Processing | Job queue with lease, retry, dead letter; worker pools | Synchronous in the request; OCR in the upload request; stages on button press | W33, W42, W113 |
 | LLM endpoint | OpenAI India residency, zero data retention, circuit breaker, per-call deadline | Standard OpenAI API; 60 s timeout, 2 retries; no breaker | ADR-010, W113 |
-| Identity | SSO (OIDC), short-lived tokens, verified party linking | Hashed bearer tokens, no expiry; demo picker | W5, W72, W100 |
+| Identity | SSO (OIDC), short-lived tokens, verified party linking; claimant checked against the policy admin system's registered contact | Hashed bearer tokens, no expiry; demo picker; the claimant is not checked, and the out-of-band call goes to the phone given at intake | W5, W72, W100, W211 |
 | Keys | Key Vault, rotation | Environment variables; demo keys in a 0600 file | W9, W100 |
 | Audit integrity | Hash chain plus signed WORM checkpoints | Hash chain in the same database | W12 |
 | Tracing and dashboards | OTLP export, ops dashboard, claims metrics | In-house tracer, spans in the database, trace log view, AI monitoring view (ADR-127); no claims dashboard, no alert delivery | W77, W91, W126, W169, W170 |

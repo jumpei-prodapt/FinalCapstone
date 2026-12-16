@@ -70,7 +70,7 @@ Commercial vehicles are excluded.
   market total.
 - **In Q&A:** "We know commercial vehicles are the larger premium pool; we chose personal
   lines first because claim volume, wording standardisation, personal-data protection and
-  payee-fraud prevention are where our differentiation works first."
+  payee-change fraud prevention are where our differentiation works first."
 
 **Expansion plan (not built):**
 
@@ -137,7 +137,7 @@ in the official material** (this does not mean "cannot"); ? = not researched.
 | **Coverage decision citing clauses** | – | – | – (ProNavigator gives guidance, S20) | △ Q&A yes; verifying citations is up to you | built and measured: agreement 0.887, citation faithfulness 1.000 ([metrics](../evidence/metrics.md) §1) |
 | Photo damage assessment | ◎ | – | – | △ image input exists (S6) | △ an LLM baseline, unscored (W95) |
 | Fraud correlation | △ image fraud (Inspektlabs, S15) | ◎ scores, document tampering, networks (S18, S19) | – (connects to partners, S19) | – | △ three rules (ADR-049), measured on 9 synthetic claims ([metrics](../evidence/metrics.md) §2) |
-| **Approved payouts, payee-change control** | – | – (returns a score; something else stops the payment) | △ has workflow; payee-change control not described | – | ◎ built: authority limits, no self-approval, hold on investigation, payee change voids approval (APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS) |
+| **Approved payouts, payee-change control** | – | – (returns a score; something else stops the payment) | △ has workflow; payee-change control not described | – | △ built: authority limits, no self-approval, hold on investigation, payee change voids approval (APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS). Not built: a check that the claimant is the policyholder; the account given at intake is paid as filed (W211) |
 | Pseudonymisation and image blur by design | ? | ? | ? | ? build it yourself | ◎ built and tested (60 leakage tests, [metrics](../evidence/metrics.md) §3) |
 
 The "–" and "?" cells mean **the vendor's feature pages did not describe it.** We did not
