@@ -122,7 +122,7 @@ _ACTION = _any(
     r"मैंने[^।]{0,40}(?:कर|दे)\s+(?:दिया|दी|दिए)",
 )
 
-_INVISIBLE = re.compile("[­​-‏‪-‮⁠-⁤﻿]")
+_INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
 # Everything but Devanagari, digits, the rupee sign and clause ends.
 _NOT_DEVANAGARI = re.compile(r"[^ऀ-ॿ\d₹\s.!?]+")
 
