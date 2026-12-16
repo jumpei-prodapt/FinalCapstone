@@ -14,22 +14,6 @@
   {% with r=docs, prefix="Photos" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
 
-  {% if photos and may_reveal %}
-  <details class="card">
-    <summary>Reveal an original photo (entitled roles, audited)</summary>
-    <form method="post" action="/claims/{{ claim_id }}/photos/original" hx-post="/claims/{{ claim_id }}/photos/original" hx-target="#photo-reveal" class="actions" data-testid="reveal-photo-form">
-      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-      <label>Photo <select name="document_id">{% for p in photos %}<option value="{{ p.document_id }}">{{ p.document_id[:8] }}</option>{% endfor %}</select></label>
-      <label>Purpose <select name="purpose">{% for p in purposes %}<option>{{ p }}</option>{% endfor %}</select></label>
-      <button type="submit" class="btn">Reveal original</button>
-    </form>
-    <div id="photo-reveal" aria-live="polite"></div>
-  </details>
-  {% elif photos %}
-  <p class="note">Revealing an original is for the claims manager, or an investigator with an open case on this claim. The API decides and audits every request.</p>
-  {% endif %}
-
-  {% if not party %}
   <h3>Damage read from the photos</h3>
   <form method="post" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" hx-target="#tab-body" class="actions">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
@@ -55,6 +39,5 @@
   <p class="muted">Compute the recommendation on the first tab to see the estimate lines.</p>
   {% else %}
   {% with r=rec, prefix="Recommendation" %}{% include "partials/reply.html" %}{% endwith %}
-  {% endif %}
   {% endif %}
 </div>

@@ -9,15 +9,15 @@
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/htmx.min.js" defer></script>
 </head>
-<body hx-headers='{"X-CSRF-Token": "{{ session.csrf }}"}'>
+<body hx-history="false" hx-headers='{"X-CSRF-Token": "{{ session.csrf }}"}'>
   <a class="skip" href="#main">Skip to content</a>
   <nav id="side" aria-label="Screens">
     <div class="brand">Motor Claims<br><span>Copilot · 請求</span></div>
-    {% set nav = [("/", "Worklist 担当一覧"), ("/intake", "First notice 受付"), ("/approvals", "Approval queue 承認キュー"), ("/fraud", "Fraud cases 不正案件"), ("/security", "Security events 監査"), ("/monitoring", "AI monitoring AI監視")] %}
+    {% set nav = [("/", "Worklist 担当一覧"), ("/approvals", "Approval queue 承認キュー")] %}
     {% for href, label in nav %}
     <a href="{{ href }}" class="navitem{% if path == href or (href == '/' and path.startswith('/claims')) %} on{% endif %}">{{ label }}</a>
     {% endfor %}
-    <p class="navnote">The same API as the Streamlit workbench: either UI can be used, and the API decides for both.</p>
+    <p class="navnote">The same API as the Streamlit workbench: either UI can be used, and the API decides for both. First notice, payee change, fraud cases, audit and trace, AI monitoring and every reveal are in the workbench.</p>
   </nav>
   <header id="top">
     <form method="post" action="/identity" class="identity" data-testid="identity-form">

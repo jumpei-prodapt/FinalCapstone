@@ -17,9 +17,9 @@ from typing import Any
 
 MESSAGES: dict[str, str] = {
     "authentication_required": "You are not signed in, or your access was revoked.",
-    "role": "Your role is not allowed to do this. The refusal was recorded in the audit log.",
-    "not_a_party": "You are not linked to this claim. The refusal was recorded.",
-    "restricted_document": "This document is not available to your role. The refusal was "
+    "role": "Your role is not allowed to do this. The attempt was recorded in the audit log.",
+    "not_a_party": "You are not linked to this claim. The attempt was recorded.",
+    "restricted_document": "This document is not available to your role. The attempt was "
     "recorded in the audit log.",
     "self_approval": "You cannot approve a request you made yourself.",
     "authority_limit": "This amount is above your authority limit; it needs a higher approver.",
@@ -43,11 +43,21 @@ MESSAGES: dict[str, str] = {
     "invalid_input": "Some fields are not valid. Check the form and try again.",
     "csrf": "The form was stale or did not come from this page. Reload and try again.",
     "no_identity": "Pick a demo identity first.",
+    "idempotency_key_required": "The form had no key against double submission. Reload the "
+    "page and send it again; nothing was sent to the API.",
+    "page_not_found": "There is no such page in the web UI.",
+    "internal_error": "The web UI could not draw this page. Nothing was changed by it; try again.",
 }
+HELD = "Held: the stage ran but gave no usable answer, so nothing was stored. The code says why."
+OTHER = "The API answered with this code."
 
 
-def explain(code: str) -> str:
-    return MESSAGES.get(code, "The API answered with this code.")
+def explain(code: str, held: bool = False) -> str:
+    """A fixed sentence for a code. A hold whose reason is not listed here (a new reason the
+    API adds later) still gets the fixed hold sentence, never text from the answer."""
+    if code in MESSAGES:
+        return MESSAGES[code]
+    return HELD if held else OTHER
 
 
 LAKH = Decimal("100000")

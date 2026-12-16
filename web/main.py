@@ -2,32 +2,40 @@
 
     uv run python -m web.serve --port 8700        (make demo starts it next to Streamlit)
 
-Screens: the worklist, the claim (what it waits on and whose turn it is; tabs for the
-recommendation and reserve, coverage, documents, photos, payouts, payee change,
-investigation, audit and trace; the Copilot panel pinned on the right), the approval queue,
-fraud cases, security events, AI monitoring, the first notice taken by phone, and the demo
-identity switch. Screen routes live in web/claim_screens.py and web/other_screens.py.
+Screens (ADR-151, five): the worklist, the claim (what it waits on and whose turn it is;
+tabs for the recommendation and reserve, coverage, documents, photos, payouts and
+investigation), the Copilot panel pinned on the right, the approval queue, and the demo
+identity switch. First notice, payee change, fraud cases, audit and trace, AI monitoring
+and every reveal stay in the Streamlit workbench. Routes: web/claim_screens.py and
+web/other_screens.py.
 
 The web process decides nothing. Every page and every POST is one or more calls to the API
 with the chosen user's bearer token; refusals, holds and conflicts are shown as the API's
-code and a plain sentence. Identifiers are shown as the API returns them (tokens); clear
-values only after an audited reveal by an entitled role.
+code and a fixed sentence. Identifiers are shown as the API returns them (tokens).
 
-Security (ADR-151): Jinja autoescape on for every template; a server-side session whose id
-is the only thing in the cookie (HttpOnly, SameSite=Strict); a CSRF token checked on every
-POST before any API call; a strict Content-Security-Policy; htmx vendored in web/static.
+Security (ADR-151 and its review): Jinja autoescape always on; a server-side session whose
+id is the only thing in its own cookie (HttpOnly, SameSite=Strict), renewed on every
+identity switch; a CSRF token (compared with secrets.compare_digest) and the Origin checked
+on every POST before any API call; the Host checked on every request; an idempotency key
+drawn into each form that creates something; fixed sentences for 404, 422, 500 and an
+unreachable API; no GET changes anything; a strict Content-Security-Policy; htmx vendored
+in web/static, its history cache off; no-store on every page and fragment.
 """
 
 from __future__ import annotations
 
+import logging
 import os
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from web import claim_screens, display, other_screens
 from web.api import TIMEOUT_SECONDS, ApiClient
@@ -39,6 +47,9 @@ API_URL = os.environ.get("WEB_API_URL", "http://127.0.0.1:8000")
 TOKENS_FILE = Path(os.environ.get("WEB_TOKENS_FILE", str(ROOT / "data" / "demo" / "tokens.json")))
 
 SUGGESTED = claim_screens.SUGGESTED
+# The names the demo serves on; a request for any other Host is refused (DNS rebinding).
+HOSTS = ("127.0.0.1", "localhost", "[::1]")
+log = logging.getLogger("web")
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
     "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
@@ -57,6 +68,7 @@ def create_app(
     users: Users | Callable[[], Users] | None = None,
     *,
     cookie_secure: bool = False,
+    allowed_hosts: Sequence[str] = HOSTS,
 ) -> FastAPI:
     """`api_http` is the client for the API (tests pass the API's TestClient); `users` is the
     demo identity list, or a function that reads it (default: the seeded token file)."""
@@ -76,7 +88,11 @@ def create_app(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         request.state.session = ui.sessions.get_or_create(request.cookies.get(COOKIE))
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception:  # noqa: BLE001 - a fixed sentence; no exception text in logs or pages
+            log.warning("web.request.failed")
+            response = ui.refused(request, "internal_error", 500)
         sid = ui.session(request).sid
         if request.cookies.get(COOKIE) != sid:
             response.set_cookie(
@@ -140,8 +156,18 @@ def create_app(
     claim_screens.register(app, ui)
     other_screens.register(app, ui)
 
-    @app.exception_handler(404)
-    async def not_found(request: Request, exc: Exception) -> HTMLResponse:
-        return ui.refused(request, "page_not_found", 404)
+    # Fixed sentences only: FastAPI's default 422 echoes the input, and an HTTP error's
+    # detail can name the path (as the API does in app/main.py, _install_error_handling).
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, exc: RequestValidationError) -> HTMLResponse:
+        return ui.refused(request, "invalid_input", 422)
 
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException) -> HTMLResponse:
+        if exc.status_code == 404:
+            return ui.refused(request, "page_not_found", 404)
+        return ui.refused(request, "invalid_input", exc.status_code)
+
+    # Outermost: a request for another Host is refused before anything else runs.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
     return app

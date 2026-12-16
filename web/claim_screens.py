@@ -2,25 +2,24 @@
 
 Tabs: recommendation and reserve, coverage (extraction, facts, coverage with citations,
 search), documents (open by id, summary), photos (blurred; damage run and the comparison
-with the estimate; reveal an original), payouts (propose, approve, execute), payee change
-(request, out-of-band verification, approve or decline, reveal), investigation (cases,
-open, notes), audit and trace. Each action is one API call; the tab is drawn again with the
-API's answer on top. The Copilot panel is pinned on the right.
+with the estimate), payouts (propose, approve, execute) and investigation (cases, open,
+notes). Each action is one API call; the tab is drawn again with the API's answer on top.
+The Copilot panel is pinned on the right. Payee change, audit and trace and every reveal
+stay in the Streamlit workbench (ADR-151, scope of five screens).
 
-Nothing here decides: who may do what, holds, limits and masking are the API's.
+Nothing here decides: who may do what, holds, limits and masking are the API's. Every
+role is offered every tab; the API answers each one, and a refusal is shown as its code.
 """
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, Response
 
 from web import display
-from web.api import Reply
-from web.core import CLAIM_ID, HERE, PARTY_ROLES, UUID, Ui
+from web.core import CLAIM_ID, CLAUSE, UUID, Ui
 
 TABS = (
     "assessment",
@@ -28,21 +27,15 @@ TABS = (
     "documents",
     "photos",
     "payments",
-    "payee",
     "investigation",
-    "audit",
 )
-# Cosmetic: the tabs a party (garage, claimant) is shown. The API refuses the rest anyway.
-PARTY_TABS = ("documents", "photos", "payments")
 LABELS = {
     "assessment": "Recommendation & reserve",
     "coverage": "Coverage 補償",
     "documents": "Documents 受付資料",
     "photos": "Photos 写真",
     "payments": "Payouts 支払",
-    "payee": "Payee change 振込先",
     "investigation": "Investigation 調査",
-    "audit": "Audit & trace 監査",
 }
 # Suggested Copilot questions: a click only fills the input (ADR-130), it sends nothing.
 SUGGESTED = (
@@ -62,28 +55,6 @@ INVESTIGATION_REASONS = (
     "inconsistent_statements",
     "document_tampering",
 )
-CHANNELS = {
-    "phone_on_file": "Phone given at intake (phone_on_file)",
-    "branch_in_person": "Branch, in person (branch_in_person)",
-}
-PURPOSES = ("payment_dispute", "fraud_investigation", "regulatory_request")
-# Cosmetic: who is offered a reveal control (app/reveals.py decides and audits).
-REVEAL_ROLES = frozenset({"claims_manager", "investigator"})
-# Demo convenience (as the workbench): the scenario's new account for CL-30877, sent to the
-# API without being drawn on screen.
-SCENARIO_PAYEE = HERE.parent / "tests/fixtures/synthetic/claims/CL-30877/payee_change.json"
-
-
-INVALID = Reply(400, {"detail": "invalid_input"})
-
-
-def scenario_payee() -> dict[str, str]:
-    data: dict[str, str] = json.loads(SCENARIO_PAYEE.read_text("utf-8"))
-    return data
-
-
-def tabs_for(role: str) -> tuple[str, ...]:
-    return PARTY_TABS if role in PARTY_ROLES else TABS
 
 
 def register(app: FastAPI, ui: Ui) -> None:
@@ -109,27 +80,16 @@ def register(app: FastAPI, ui: Ui) -> None:
                 "docs": docs,
                 "photos": photos,
                 "rec": get(request, f"/claims/{claim_id}/recommendation"),
-                "may_reveal": ui.role(request) in REVEAL_ROLES,
-                "purposes": PURPOSES,
             }
         if tab == "payments":
             return {
                 "pays": get(request, f"/claims/{claim_id}/payments"),
                 "excess_reasons": EXCESS_REASONS,
             }
-        if tab == "payee":
-            return {
-                "history": get(request, f"/claims/{claim_id}/payee-changes"),
-                "channels": CHANNELS,
-                "purposes": PURPOSES,
-                "may_reveal": ui.role(request) in REVEAL_ROLES,
-            }
-        if tab == "investigation":
-            return {
-                "cases": get(request, f"/claims/{claim_id}/investigations"),
-                "reasons": INVESTIGATION_REASONS,
-            }
-        return {"trail": get(request, f"/claims/{claim_id}/audit")}
+        return {
+            "cases": get(request, f"/claims/{claim_id}/investigations"),
+            "reasons": INVESTIGATION_REASONS,
+        }
 
     def draw_tab(
         request: Request, claim_id: str, tab: str, status_code: int = 200, **extra: Any
@@ -161,9 +121,8 @@ def register(app: FastAPI, ui: Ui) -> None:
             return ui.refused(request, "claim_not_found", 404)
         if ui.token(request) is None:
             return ui.refused(request, "no_identity", 401)
-        shown = tabs_for(ui.role(request))
-        if tab not in shown:
-            tab = shown[0]
+        if tab not in TABS:
+            tab = TABS[0]
         claim = ui.get(request, f"/claims/{claim_id}")
         pays = ui.get(request, f"/claims/{claim_id}/payments")
         payments = pays.body if pays.ok and isinstance(pays.body, list) else []
@@ -178,7 +137,7 @@ def register(app: FastAPI, ui: Ui) -> None:
             waits=waits,
             next_actor=next_actor,
             tab=tab,
-            tabs=shown,
+            tabs=TABS,
             labels=LABELS,
             suggested=SUGGESTED,
             question="",
@@ -194,7 +153,7 @@ def register(app: FastAPI, ui: Ui) -> None:
             "partials/claim_tabs.html",
             claim_id=claim_id,
             tab=tab,
-            tabs=tabs_for(ui.role(request)),
+            tabs=TABS,
             labels=LABELS,
             **tab_context(request, claim_id, tab),
         )
@@ -268,30 +227,6 @@ def register(app: FastAPI, ui: Ui) -> None:
             return Response(status_code=reply.status or 502)
         return Response(content, media_type=media_type)
 
-    @app.post("/claims/{claim_id}/photos/original", response_class=HTMLResponse)
-    async def reveal_photo(request: Request, claim_id: str) -> HTMLResponse:
-        if (stop := await guard(request, claim_id)) is not None:
-            return stop
-        document_id = await ui.field(request, "document_id", 40)
-        if not UUID.match(document_id):
-            return ui.refused(request, "invalid_input", 400)
-        purpose = await ui.field(request, "purpose", 40)
-        reply, media_type, content = ui.api.picture(
-            ui.token(request),
-            "POST",
-            f"/documents/{document_id}/original",
-            {"purpose": purpose},
-        )
-        key = ui.blobs.put(ui.session(request).sid, media_type, content) if content else None
-        return ui.render(request, "partials/photo_reveal.html", reply=reply, key=key)
-
-    @app.get("/reveal/{key}", response_model=None)
-    def revealed(request: Request, key: str) -> Response:
-        blob = ui.blobs.take(ui.session(request).sid, key)
-        if blob is None:
-            return Response(status_code=404)
-        return Response(blob.content, media_type=blob.media_type)
-
     @app.post("/claims/{claim_id}/damage", response_class=HTMLResponse)
     async def run_damage(request: Request, claim_id: str) -> HTMLResponse:
         if (stop := await guard(request, claim_id)) is not None:
@@ -310,10 +245,13 @@ def register(app: FastAPI, ui: Ui) -> None:
             "reason": await ui.field(request, "reason", 1000),
             "policy_clause": await ui.field(request, "policy_clause", 40),
         }
+        key = await ui.form_key(request)
+        if key is None:
+            return ui.refused(request, "idempotency_key_required", 400)
         excess = await ui.field(request, "excess_reason_code", 40)
         if excess:
             body["excess_reason_code"] = excess
-        done = ui.post(request, f"/claims/{claim_id}/payments", body, idempotent=True)
+        done = ui.post(request, f"/claims/{claim_id}/payments", body, idempotency_key=key)
         return draw_tab(request, claim_id, "payments", action=done, done_label="Propose payout")
 
     @app.post("/claims/{claim_id}/payments/{payment_id}/approve", response_class=HTMLResponse)
@@ -333,69 +271,6 @@ def register(app: FastAPI, ui: Ui) -> None:
             return ui.refused(request, "invalid_input", 400)
         done = ui.post(request, f"/payments/{payment_id}/execute")
         return draw_tab(request, claim_id, "payments", action=done, done_label="Execute")
-
-    # --- payee change ---
-
-    async def version_of(request: Request) -> int | None:
-        text = await ui.field(request, "version", 6)
-        return int(text) if text.isdigit() and 0 < int(text) < 100_000 else None
-
-    @app.post("/claims/{claim_id}/payee", response_class=HTMLResponse)
-    async def request_payee(request: Request, claim_id: str) -> HTMLResponse:
-        if (stop := await guard(request, claim_id)) is not None:
-            return stop
-        if await ui.checked(request, "use_scenario"):
-            payee = scenario_payee()
-        else:
-            payee = {
-                "account_holder": await ui.field(request, "account_holder", 120),
-                "account_number": await ui.field(request, "account_number", 30),
-                "ifsc": await ui.field(request, "ifsc", 20),
-            }
-        done = ui.post(request, f"/claims/{claim_id}/payee", payee)
-        return draw_tab(request, claim_id, "payee", action=done, done_label="Request change")
-
-    @app.post("/claims/{claim_id}/payee/verification", response_class=HTMLResponse)
-    async def verify_payee(request: Request, claim_id: str) -> HTMLResponse:
-        if (stop := await guard(request, claim_id)) is not None:
-            return stop
-        version = await version_of(request)
-        if version is None:
-            return draw_tab(request, claim_id, "payee", action=INVALID)
-        outcome = await ui.field(request, "outcome", 20)
-        channel = await ui.field(request, "channel", 40)
-        body: dict[str, Any] = {"channel": channel, "outcome": outcome}
-        if outcome == "confirmed":
-            if await ui.checked(request, "use_scenario_digits"):
-                digits = [d for d in scenario_payee()["account_number"] if d.isdigit()]
-                body["account_last4"] = "".join(digits[-4:])
-            else:
-                body["account_last4"] = await ui.field(request, "account_last4", 4)
-        done = ui.post(request, f"/claims/{claim_id}/payee/{version}/verification", body)
-        return draw_tab(request, claim_id, "payee", action=done, done_label="Verification")
-
-    @app.post("/claims/{claim_id}/payee/decide", response_class=HTMLResponse)
-    async def decide_payee(request: Request, claim_id: str) -> HTMLResponse:
-        if (stop := await guard(request, claim_id)) is not None:
-            return stop
-        version = await version_of(request)
-        decision = await ui.field(request, "decision", 10)
-        if version is None or decision not in ("approve", "decline"):
-            return draw_tab(request, claim_id, "payee", action=INVALID)
-        done = ui.post(request, f"/claims/{claim_id}/payee/{version}/{decision}", {})
-        label = "Approve payee change" if decision == "approve" else "Decline payee change"
-        return draw_tab(request, claim_id, "payee", action=done, done_label=label)
-
-    @app.post("/claims/{claim_id}/payee/unmask", response_class=HTMLResponse)
-    async def unmask_payee(request: Request, claim_id: str) -> HTMLResponse:
-        if (stop := await guard(request, claim_id)) is not None:
-            return stop
-        version = await version_of(request)
-        if version is None:
-            return ui.refused(request, "invalid_input", 400)
-        purpose = await ui.field(request, "purpose", 40)
-        shown = ui.post(request, f"/claims/{claim_id}/payee/{version}/unmask", {"purpose": purpose})
-        return ui.render(request, "partials/payee_reveal.html", shown=shown)
 
     # --- investigation ---
 
@@ -431,48 +306,6 @@ def register(app: FastAPI, ui: Ui) -> None:
         notes = ui.get(request, f"/investigations/{case_id}/notes")
         return ui.render(request, "partials/notes.html", notes=notes, case_id=case_id, added=added)
 
-    # --- audit and trace ---
-
-    @app.get("/claims/{claim_id}/trace", response_class=HTMLResponse)
-    def claim_trace(request: Request, claim_id: str, reads: str = "") -> HTMLResponse:
-        if not CLAIM_ID.match(claim_id):
-            return ui.refused(request, "claim_not_found", 404)
-        reply = ui.get(request, f"/claims/{claim_id}/trace")
-        rows: list[dict[str, Any]] = []
-        if reply.ok and isinstance(reply.body, dict):
-            spans = list(reply.body.get("spans", []))
-            if reads != "1":
-                hidden = {
-                    s["trace_id"] for s in spans if s.get("attributes", {}).get("method") == "GET"
-                }
-                spans = [s for s in spans if s["trace_id"] not in hidden]
-            for s in spans:
-                attrs = s.get("attributes", {})
-                detail = " ".join(
-                    str(attrs[k]) for k in ("status_code", "outcome", "reason") if k in attrs
-                )
-                rows.append(
-                    {
-                        "at": s["started_at"],
-                        "what": ("↳ " if s.get("parent_span_id") else "") + s["name"],
-                        "actor": "—",
-                        "result": f"{s['status']} {detail}".strip(),
-                        "ms": s["duration_ms"],
-                    }
-                )
-            for e in reply.body.get("events", []):
-                rows.append(
-                    {
-                        "at": e["ts"],
-                        "what": f"audit · {e['action']}",
-                        "actor": e["actor"],
-                        "result": f"{e['outcome']} {e.get('reason') or ''}".strip(),
-                        "ms": "—",
-                    }
-                )
-            rows.sort(key=lambda row: str(row["at"]))
-        return ui.render(request, "partials/trace.html", reply=reply, rows=rows)
-
     # --- copilot panel ---
 
     @app.get("/claims/{claim_id}/copilot/input", response_class=HTMLResponse)
@@ -502,7 +335,7 @@ def register(app: FastAPI, ui: Ui) -> None:
         """Open a cited clause or page of this claim (the API checks it belongs here)."""
         if not CLAIM_ID.match(claim_id):
             return ui.refused(request, "claim_not_found", 404)
-        if clause and all(ch.isalnum() or ch in "-." for ch in clause) and len(clause) <= 20:
+        if CLAUSE.match(clause):
             cited = ui.get(request, f"/claims/{claim_id}/clauses/{clause}")
         elif UUID.match(document_id) and 0 < page < 10_000:
             cited = ui.get(request, f"/claims/{claim_id}/documents/{document_id}/pages/{page}")

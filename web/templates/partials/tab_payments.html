@@ -1,10 +1,10 @@
 <div class="tabpane" data-testid="tab-payments">
   {% include "partials/action.html" %}
-  {% if not party %}
   <details class="card"{% if action is defined and done_label == "Propose payout" %} open{% endif %}>
     <summary>Propose a payout (a proposal moves no money)</summary>
     <form method="post" action="/claims/{{ claim_id }}/payments" hx-post="/claims/{{ claim_id }}/payments" hx-target="#tab-body" class="formgrid" data-testid="propose-form">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
       <label>Amount (INR) <input type="text" name="amount" value="420000.00" inputmode="decimal" maxlength="20"></label>
       <label>Reason <input type="text" name="reason" value="Garage estimate plus supplementary invoice for hidden damage" maxlength="1000"></label>
       <label>Policy clause <input type="text" name="policy_clause" value="OD-2.1" maxlength="20"></label>
@@ -12,7 +12,6 @@
       <button type="submit" class="btn primary">Propose payout</button>
     </form>
   </details>
-  {% endif %}
   {% if pays.ok %}
   {% for p in pays.body %}
   <div class="card pay" data-testid="payout">

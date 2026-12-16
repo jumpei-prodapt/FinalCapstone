@@ -14,7 +14,9 @@ import threading
 import time
 from dataclasses import dataclass, field
 
-COOKIE = "web_session"
+# A name of its own: cookies are not kept apart by port, and the workbench, the API and
+# any other app on 127.0.0.1 share the jar.
+COOKIE = "claims_copilot_htmx_sid"
 IDLE_SECONDS = 8 * 60 * 60  # a working day; the demo runs on 127.0.0.1 only
 MAX_SESSIONS = 1000
 

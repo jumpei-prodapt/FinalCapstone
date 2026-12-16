@@ -46,6 +46,10 @@ HOST = "127.0.0.1"
 API_PORT = 8000
 WORKBENCH_PORT = 8501
 WEB_PORT = 8700
+# Which UI the browser opens first (ADR-151, Go/No-Go on 2026-12-17 12:00 IST by the owner).
+# No-Go keeps "workbench"; Go is the one-line commit that sets "web". The workbench is
+# opened whenever the web UI is not running.
+OPEN_FIRST = "workbench"
 PORT_TRIES = 20
 READY_TIMEOUT_SECONDS = 120.0
 STOP_TIMEOUT_SECONDS = 10.0
@@ -130,6 +134,11 @@ def web_env(environ: Mapping[str, str], api_url: str, tokens_file: Path) -> dict
     env["WEB_API_URL"] = api_url
     env["WEB_TOKENS_FILE"] = str(tokens_file)
     return env
+
+
+def first_url(workbench_url: str, web_url: str | None, open_first: str = OPEN_FIRST) -> str:
+    """The URL the browser opens: the web UI only if chosen and running."""
+    return web_url if open_first == "web" and web_url else workbench_url
 
 
 def web_command(port: int) -> list[str]:
@@ -525,12 +534,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     optional.append(web)
         say(summary(ui_url, api_url, key, TOKENS_FILE, seeded=not args.keep, web_url=web_url))
         if args.open:
+            url = first_url(ui_url, web_url)
             try:
-                opened = webbrowser.open(ui_url)
+                opened = webbrowser.open(url)
             except webbrowser.Error:
                 opened = False
             if not opened:
-                say(f"demo: could not open a browser; open {ui_url} yourself")
+                say(f"demo: could not open a browser; open {url} yourself")
         name, code = watch([api, ui], optional=optional)
         other = "workbench" if name == "api" else "api"
         say(f"demo: {name} exited with code {code}; stopping the {other}")

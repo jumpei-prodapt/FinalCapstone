@@ -36,7 +36,7 @@
         <div><dt>Phone</dt><dd class="mono">{{ c.claimant.phone }}</dd></div>
         <div><dt>Payee account</dt><dd class="mono">{{ c.payee.account_token }} (v{{ c.payee.version }})</dd></div>
       </dl>
-      <p class="note">Tokens, not values. An entitled role reveals the payee account on the <em>Payee change</em> tab and an original photo on <em>Photos</em>; the API decides who may and audits it.</p>
+      <p class="note">Tokens, not values. Revealing a value is in the Streamlit workbench, for an entitled role; the API decides who may and audits it.</p>
     </details>
     {% endif %}
   </div>
@@ -45,7 +45,7 @@
 </section>
 <aside class="copilot" aria-label="Copilot" data-testid="copilot-panel">
   <h2>Copilot <span class="jp">この請求について聞く</span></h2>
-  <p class="note">Answers about {{ claim_id }} only. The copilot proposes; it never approves, pays or rejects. Suggested questions only fill the box.</p>
+  <p class="note">Answers about {{ claim_id }} only. The copilot proposes; it never approves or pays, and it never decides a claim. Suggested questions only fill the box.</p>
   <ul class="suggest">
     {% for s in suggested %}
     <li><a href="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-get="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-target="#copilot-input" hx-swap="outerHTML" class="chip">{{ s }}</a></li>

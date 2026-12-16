@@ -9,7 +9,7 @@ body or token is ever shown or logged.
 
 from __future__ import annotations
 
-import uuid
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -17,6 +17,21 @@ import httpx
 
 TIMEOUT_SECONDS = 120.0  # a copilot run makes up to five model calls (W88)
 IMAGE_TYPES = frozenset({"image/jpeg", "image/png"})
+# Every API path the web UI builds: plain segments, an optional plain query. A segment is
+# never "." or "..", and nothing needs percent-encoding, so a typed value cannot climb to
+# another route (the screens check each id's shape first; this is the last check).
+SEGMENT = re.compile(r"^[A-Za-z0-9_.:-]+$")
+QUERY = re.compile(r"^[A-Za-z0-9_=&.-]*$")
+# The API's codes are short snake_case words; anything else is shown as this fixed word.
+CODE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+
+
+def safe_path(path: str) -> bool:
+    route, _, query = path.partition("?")
+    if not route.startswith("/") or not QUERY.match(query):
+        return False
+    segments = route[1:].split("/")
+    return all(SEGMENT.match(s) and s not in (".", "..") for s in segments)
 
 
 @dataclass(frozen=True)
@@ -42,7 +57,7 @@ class Reply:
             for name in ("detail", "reason"):
                 value = self.body.get(name)
                 if isinstance(value, str) and value:
-                    return value
+                    return value if CODE.match(value) else "unrecognised_code"
                 if name == "detail" and isinstance(value, list):
                     return "invalid_input"
         return "" if self.ok else f"http_{self.status}"
@@ -66,13 +81,15 @@ class ApiClient:
         path: str,
         *,
         json_body: Any = None,
-        idempotent: bool = False,
+        idempotency_key: str | None = None,
     ) -> Reply:
+        if not safe_path(path):
+            return Reply(400, {"detail": "invalid_input"})
         headers: dict[str, str] = {}
         if token:
             headers["Authorization"] = f"Bearer {token}"
-        if idempotent:
-            headers["Idempotency-Key"] = f"web-{uuid.uuid4()}"
+        if idempotency_key is not None:
+            headers["Idempotency-Key"] = idempotency_key
         try:
             response = self.http.request(method, path, json=json_body, headers=headers)
         except httpx.HTTPError:
@@ -88,6 +105,8 @@ class ApiClient:
     ) -> tuple[Reply, str, bytes]:
         """An image route: (reply, media type, bytes). Bytes only for a 200 image answer;
         a refusal or hold comes back as a JSON Reply with empty bytes."""
+        if not safe_path(path):
+            return Reply(400, {"detail": "invalid_input"}), "", b""
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         try:
             response = self.http.request(method, path, json=json_body, headers=headers)
@@ -107,12 +126,17 @@ class ApiClient:
         return self.call(token, "GET", path)
 
     def post(
-        self, token: str | None, path: str, json_body: Any = None, *, idempotent: bool = False
+        self,
+        token: str | None,
+        path: str,
+        json_body: Any = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Reply:
         return self.call(
             token,
             "POST",
             path,
             json_body=json_body if json_body is not None else {},
-            idempotent=idempotent,
+            idempotency_key=idempotency_key,
         )

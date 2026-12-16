@@ -6,7 +6,11 @@
 <p class="lead">Pick a demo identity at the top to see the claims your role can see.</p>
 {% else %}
 <p class="lead">Claims the API lists for <strong>{{ session.username }}</strong> ({{ session.role }}). “Your turn” marks claims waiting on your role.</p>
+{% if reply.status == 403 %}
+{% include "partials/nothing_to_see.html" %}
+{% else %}
 {% with r=reply, prefix="Claims" %}{% include "partials/reply.html" %}{% endwith %}
+{% endif %}
 {% if reply.ok %}
 <table class="grid" data-testid="worklist">
   <thead><tr><th>Claim</th><th>Status</th><th>Incident</th><th>Estimate</th><th>Reserve</th><th>Waiting on</th><th>Next</th></tr></thead>

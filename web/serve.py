@@ -28,10 +28,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     import uvicorn
 
-    from web.main import create_app
+    from web.main import HOSTS, create_app
 
     uvicorn.run(
-        create_app(),
+        create_app(allowed_hosts=sorted({*HOSTS, args.host})),
         host=args.host,
         port=args.port,
         access_log=False,

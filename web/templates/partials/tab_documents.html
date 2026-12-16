@@ -12,11 +12,11 @@
         <td>{{ d.ocr_status or "—" }}</td>
         <td>{{ d.received_at }}</td>
         <td class="mono">{{ d.document_id }}</td>
-        <td>{% if not party %}
+        <td>
           <form method="post" action="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-post="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-target="#doc-view">
             <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
             <button type="submit" class="btn">Summarise</button>
-          </form>{% endif %}</td>
+          </form></td>
       </tr>
     {% else %}
       <tr><td colspan="7" class="muted">No documents on this claim.</td></tr>
@@ -27,7 +27,7 @@
   {% with r=docs, prefix="Documents" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
   <h3>Open a document by id</h3>
-  <p class="note">Asks the API for the document. A party asking for one outside its list (a medical report, say) is refused with the proper channel, and the refusal is audited.</p>
+  <p class="note">Asks the API for the document. A party asking for one outside its list (a medical report, say) is not given it: the API names the proper channel and records the attempt.</p>
   <form method="get" action="/claims/{{ claim_id }}/document" hx-get="/claims/{{ claim_id }}/document" hx-target="#doc-view" class="actions">
     <input type="text" name="document_id" maxlength="40" aria-label="Document id" class="grow mono">
     <button type="submit" class="btn">Open document</button>

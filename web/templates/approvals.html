@@ -6,8 +6,8 @@
 <p class="lead">Pick a demo identity at the top.</p>
 {% else %}
 <p class="lead">Payouts proposed, held or approved and not yet executed. The API decides each approval: the authority limit by role, no self-approval, the hold while an investigation is open, and the approval bound to the amount and the payee version.</p>
-<details class="card"{% if session.role == "settlement_service" %} open{% endif %}>
-  <summary>Execute a payment by id (the settlement service, which lists no claims)</summary>
+<details class="card"{% if listed is not none and listed.status == 403 %} open{% endif %}>
+  <summary>Execute a payment by id (for a role that lists no claims, such as the settlement service)</summary>
   <form method="post" action="/payments/execute" hx-post="/payments/execute" hx-target="#execute-result" class="actions" data-testid="execute-form">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     <label>Payment id <input type="text" name="payment_id" maxlength="40" class="mono"></label>
@@ -15,7 +15,9 @@
   </form>
   <div id="execute-result" aria-live="polite"></div>
 </details>
-{% if session.role != "settlement_service" %}
+{% if listed is not none and listed.status == 403 %}
+{% include "partials/nothing_to_see.html" %}
+{% else %}
 {% with r=listed, prefix="Claims" %}{% include "partials/reply.html" %}{% endwith %}
 {% if unread %}<div class="msg warn">Queue incomplete, not read: {{ unread | join("; ") }}</div>{% endif %}
 {% if listed.ok %}
@@ -31,7 +33,7 @@
       <td>{{ p.requested_by or "—" }}</td>
       <td><code>{{ p.hold_reason or "—" }}</code></td>
       <td>
-        {% if may_approve and p.status == "proposed" %}
+        {% if p.status == "proposed" %}
         <form method="post" action="/payments/{{ p.payment_id }}/approve" hx-post="/payments/{{ p.payment_id }}/approve" hx-target="#result-{{ p.payment_id }}">
           <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
           <button type="submit" class="btn primary">Approve</button>
@@ -45,10 +47,7 @@
   {% endfor %}
   </tbody>
 </table>
-<p class="note">The Approve button is shown to approver roles only; that is cosmetic, the API refuses anyone else. Proposing a payout and the payee-change steps are on the claim's tabs.</p>
-<h2>Payee changes waiting</h2>
-{% import "macros.html" as m %}
-{{ m.table(payee_rows, [("claim_id","Claim"),("payee_version","Version"),("status","Status"),("requested_by","Requested by"),("verified_by","Verified by")], testid="payee-queue", empty="Nothing waiting.", small=true) }}
+<p class="note">Every role sees the Approve button; the API stops anyone without the authority and records the attempt. Proposing a payout is on the claim's <em>Payouts</em> tab; payee changes are in the Streamlit workbench.</p>
 {% endif %}
 {% endif %}
 {% endif %}
