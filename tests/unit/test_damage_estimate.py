@@ -35,11 +35,12 @@ def test_every_table_row_names_vocabulary_parts_and_is_a_normalised_key() -> Non
 def test_c1_an_item_not_in_the_table_is_unclear() -> None:
     [line] = compare([_line(None)], [SeenDamage("rear_bumper", "severe")]).lines
     assert (line.rule, line.outcome, line.parts, line.check) == ("C1", "unclear", (), None)
+    assert line.expected_parts == ()
 
 
 def test_c2_labour_is_no_visible_part_even_with_damage_seen() -> None:
     [line] = compare([_line(LABOUR)], [SeenDamage("rear_bumper", "severe")]).lines
-    assert (line.rule, line.outcome) == ("C2", "no_visible_part")
+    assert (line.rule, line.outcome, line.expected_parts) == ("C2", "no_visible_part", ())
 
 
 def test_c3_damage_on_a_line_part_is_seen_with_the_most_severe_kept() -> None:
@@ -47,6 +48,7 @@ def test_c3_damage_on_a_line_part_is_seen_with_the_most_severe_kept() -> None:
     [line] = compare([_line(BOOT)], damages).lines
     assert (line.rule, line.outcome) == ("C3", "seen_in_photos")
     assert (line.parts, line.severity_seen) == (("boot_lid", "tailgate"), "severe")
+    assert line.expected_parts == ("boot_lid", "tailgate")
 
 
 def test_c4_damage_on_other_makes_an_unseen_line_unclear() -> None:
@@ -54,11 +56,13 @@ def test_c4_damage_on_other_makes_an_unseen_line_unclear() -> None:
     assert (line.rule, line.outcome) == ("C4", "unclear")
 
 
-def test_c5_nothing_on_the_line_parts_is_not_seen() -> None:
+def test_c5_nothing_on_the_line_parts_is_not_seen_in_photos() -> None:
+    """The line still says which parts were looked for, so "not seen" can be checked."""
     [line] = compare([_line(BUMPER)], [SeenDamage("bonnet", "severe")]).lines
-    assert (line.rule, line.outcome) == ("C5", "not_seen")
+    assert (line.rule, line.outcome) == ("C5", "not_seen_in_photos")
+    assert (line.expected_parts, line.parts) == (("rear_bumper",), ())
     [line] = compare([_line(BUMPER)], []).lines
-    assert (line.rule, line.outcome) == ("C5", "not_seen")
+    assert (line.rule, line.outcome) == ("C5", "not_seen_in_photos")
 
 
 @pytest.mark.parametrize(

@@ -8,8 +8,12 @@ claim's latest itemised estimate, line by line, through a fixed item-to-part tab
 - C2 no_visible_part: labour, or a part a photo of the outside cannot show;
 - C3 seen_in_photos: a photo shows damage on one of the line's parts;
 - C4 unclear: nothing on the line's parts, but damage on part `other`;
-- C5 not_seen: otherwise;
-- S1 replace_for_minor_damage: a replacement line whose parts show minor damage only.
+- C5 not_seen_in_photos: otherwise (the model reports damage, not which parts a photo
+  shows, so a part out of frame is not seen either);
+- S1 replace_for_minor_damage: a replacement line whose parts show minor damage only (a
+  rule of thumb, unmeasured: a question for the adjuster).
+
+Each line names the parts the table looked for (`expected_parts`).
 
 Damage on a part no line covers is listed apart. The comparison is evidence for the
 adjuster: it never changes the claim's status, never rejects, carries line numbers and
@@ -70,16 +74,20 @@ def test_each_estimate_line_is_compared_with_the_damage_in_the_photos(
     body = response.json()
     comparison = body["estimate_comparison"]
     assert comparison["status"] == "compared"
+    assert comparison["estimate_id"], "names the estimate it compared"
     assert comparison["table_version"] == "items-v1"
     lines = _by_line(body)
     assert sorted(lines) == [1, 2, 3, 4], "every estimate line is compared"
     assert (lines[1]["rule"], lines[1]["outcome"]) == ("C3", "seen_in_photos")
     assert (lines[1]["parts"], lines[1]["severity_seen"]) == (["rear_bumper"], "moderate")
     assert lines[1]["check"] is None, "moderate damage on a replaced part asks nothing"
-    assert (lines[2]["rule"], lines[2]["outcome"]) == ("C5", "not_seen")
+    assert (lines[2]["rule"], lines[2]["outcome"]) == ("C5", "not_seen_in_photos")
+    # What the table looked for, so an unseen line can be checked against the photos.
+    assert (lines[2]["expected_parts"], lines[2]["parts"]) == (["boot_lid", "tailgate"], [])
     assert (lines[3]["rule"], lines[3]["outcome"]) == ("C3", "seen_in_photos")
     assert lines[3]["check"] == "replace_for_minor_damage"
     assert (lines[4]["rule"], lines[4]["outcome"]) == ("C2", "no_visible_part")
+    assert lines[4]["expected_parts"] == []
     assert [str(line["amount"]) for line in lines.values()] == [
         f"{line['amount']}.00" for line in fixture(CLAIM, "estimate.json")["items"]
     ]

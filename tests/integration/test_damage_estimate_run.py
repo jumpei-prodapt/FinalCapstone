@@ -60,7 +60,9 @@ def test_a_garage_wording_not_in_the_table_is_unclear_not_unseen(
     body = api.assess_damage(claim_id).json()
 
     assert _outcomes(body) == [(1, "C1", "unclear"), (2, "C3", "seen_in_photos")]
-    assert body["estimate_comparison"]["lines"][0]["parts"] == []
+    first, second = body["estimate_comparison"]["lines"]
+    assert (first["expected_parts"], first["parts"]) == ([], [])
+    assert (second["expected_parts"], second["parts"]) == (["rear_bumper"], ["rear_bumper"])
 
 
 def test_matching_is_by_the_normalised_name_case_and_spaces_ignored(
@@ -90,7 +92,7 @@ def test_a_personal_value_in_an_item_name_never_comes_back(
     response = api.assess_damage(claim_id)
 
     assert response.status_code == 200
-    assert _outcomes(response.json()) == [(1, "C1", "unclear"), (2, "C5", "not_seen")]
+    assert _outcomes(response.json()) == [(1, "C1", "unclear"), (2, "C5", "not_seen_in_photos")]
     scanner = LeakScanner.from_file()
     audit_rows = [
         (f"audit:{e.action}", f"{e.reason} {e.target_id}") for e in audit.events(db, claim_id)
