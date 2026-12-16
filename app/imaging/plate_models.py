@@ -10,7 +10,7 @@ detector of ADR-155's small-plate pass.
   (batch, x0, y0, x1, y1, class, score) in the letterboxed 640 x 640 input.
 
 - **PP-OCRv3 text detection, English** (OpenCV Zoo, Apache-2.0), run through OpenCV's
-  `cv2.dnn_TextDetectionModel_DB` (ADR-055): it finds rows of text of any kind. Its
+  `cv2.dnn.TextDetectionModel_DB` (ADR-055): it finds rows of text of any kind. Its
   boxes are the bounding rectangles of the rows it reports; the score is the model's.
 
 The files are committed under `app/imaging/models/` with their licences. A file that is
@@ -115,7 +115,7 @@ def _text_model() -> Any:
     import numpy as np
 
     data = _checked(TEXT_FILE, TEXT_SHA256)
-    model = cv2.dnn_TextDetectionModel_DB(cv2.dnn.readNetFromONNX(np.frombuffer(data, np.uint8)))
+    model = cv2.dnn.TextDetectionModel_DB(cv2.dnn.readNetFromONNX(np.frombuffer(data, np.uint8)))
     model.setBinaryThreshold(TEXT_BINARY_THRESHOLD)
     model.setPolygonThreshold(TEXT_POLYGON_THRESHOLD)
     model.setUnclipRatio(TEXT_UNCLIP_RATIO)
