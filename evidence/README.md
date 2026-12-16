@@ -30,6 +30,7 @@ for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/ru
 | E16 | Plate redaction under lighting and transforms | `uv run python -m scripts.eval_plate_lighting`; W55, W62 | 0 sharp plates in 348 synthetic variants | Done |
 | E17 | Business case (cost, capacity, ROI) and measured metrics | [docs/business-case.md](../docs/business-case.md), [metrics.md](metrics.md) | AI and fraud metrics as measured | Done |
 | E18 | Fraud measure | `tests/integration/test_fraud_measure.py`; results in [metrics.md](metrics.md) | Precision and recall 1.000 per scenario on 9 synthetic claims: an upper bound (W118) | Done |
+| E19 | Threat model | [docs/threat-model.md](../docs/threat-model.md); its references are checked by `tests/unit/test_threat_model_links.py` | STRIDE per component, OWASP Top 10 for LLM Applications 2025, red-line attack paths: per threat the control, the test, the evidence item, the weakness and the residual risk; threats with no test listed in its section 8; cases for the live-model red-team run | Done (desk review by an AI agent, W156; red-team run pending) |
 
 Key decisions to read first (context, options, decision and trade-offs in each):
 [ADR-002](../docs/adr/ADR-002-deterministic-tokens.md) tokens and vault,
