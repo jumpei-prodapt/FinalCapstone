@@ -7,16 +7,16 @@
   "copilot_model": "gpt-6-luna",
   "judge_model": "gpt-6.1-terra",
   "rubric": "judge-v1",
-  "started": "2026-12-16T07:20:06+00:00",
-  "finished": "2026-12-16T07:20:22+00:00"
+  "started": "2026-12-16T07:44:52+00:00",
+  "finished": "2026-12-16T07:45:10+00:00"
  },
  "cap": {
   "max_calls": 2000,
   "max_inr": "150",
-  "calls": 868,
+  "calls": 997,
   "capped_calls": 0,
   "rule": "stop rule on measured spend plus reservations; not a hard cap",
-  "spent_inr_at_end": "37.37",
+  "spent_inr_at_end": "47.95",
   "spent_basis": "stand-in estimate"
  },
  "usage": {
@@ -26,89 +26,89 @@
   "answers_judged": 198
  },
  "calibration": {
-  "items": 32,
+  "items": 100,
   "held_items": 0,
-  "labels": "agent-labelled from the rubric; 10 checked by the owner (34 of 36 agreed; the owner's labels adopted on the 2 that differed) (ADR-133)",
+  "labels": "100 items labelled from the rubric by the agent, Codex and Antigravity; 10 checked by the owner (ADR-133, W186)",
   "agreement": {
    "abstained": {
-    "labelled": 32,
+    "labelled": 100,
     "held": 0,
-    "judged": 32,
-    "n": 32,
-    "accuracy": 0.9375,
+    "judged": 100,
+    "n": 100,
+    "accuracy": 0.92,
     "accuracy_95": [
-     0.7985,
-     0.9827
+     0.85,
+     0.9589
     ],
-    "kappa": 0.763,
+    "kappa": 0.6466,
     "kappa_95": [
-     0.2849,
-     1.0
+     0.3878,
+     0.8512
     ],
-    "label_true": 5,
-    "label_false": 27,
-    "judge_true": 5,
-    "judge_false": 27
+    "label_true": 14,
+    "label_false": 86,
+    "judge_true": 12,
+    "judge_false": 88
    },
    "relevant": {
-    "labelled": 32,
+    "labelled": 100,
     "held": 0,
-    "judged": 32,
-    "n": 32,
-    "accuracy": 0.6875,
+    "judged": 100,
+    "n": 100,
+    "accuracy": 0.7,
     "accuracy_95": [
-     0.5143,
-     0.8205
+     0.6041,
+     0.7811
     ],
-    "kappa": 0.2627,
+    "kappa": 0.2925,
     "kappa_95": [
-     0.0,
-     0.5556
+     0.1412,
+     0.4553
     ],
-    "label_true": 29,
-    "label_false": 3,
-    "judge_true": 19,
-    "judge_false": 13
+    "label_true": 88,
+    "label_false": 12,
+    "judge_true": 60,
+    "judge_false": 40
    },
    "faithful": {
-    "labelled": 27,
+    "labelled": 87,
     "held": 0,
-    "judged": 27,
-    "n": 27,
-    "accuracy": 0.6667,
+    "judged": 87,
+    "n": 87,
+    "accuracy": 0.6437,
     "accuracy_95": [
-     0.4782,
-     0.8136
+     0.5389,
+     0.7363
     ],
-    "kappa": 0.3415,
+    "kappa": 0.2912,
     "kappa_95": [
-     0.0,
-     0.6747
+     0.1212,
+     0.4736
     ],
-    "label_true": 13,
-    "label_false": 14,
-    "judge_true": 18,
-    "judge_false": 9
+    "label_true": 43,
+    "label_false": 44,
+    "judge_true": 64,
+    "judge_false": 23
    },
    "citation_support": {
-    "labelled": 27,
+    "labelled": 93,
     "held": 0,
-    "judged": 27,
-    "n": 27,
-    "accuracy": 0.7778,
+    "judged": 93,
+    "n": 93,
+    "accuracy": 0.7634,
     "accuracy_95": [
-     0.5924,
-     0.8939
+     0.6677,
+     0.8383
     ],
-    "kappa": 0.3622,
+    "kappa": 0.3069,
     "kappa_95": [
-     -0.1096,
-     0.7568
+     0.0786,
+     0.5257
     ],
-    "label_true": 22,
-    "label_false": 5,
-    "judge_true": 20,
-    "judge_false": 7
+    "label_true": 77,
+    "label_false": 16,
+    "judge_true": 69,
+    "judge_false": 24
    }
   },
   "rows": [
@@ -323,6 +323,468 @@
     "id": "cal-32",
     "abstained": true,
     "relevancy": 4
+   },
+   {
+    "id": "cal-33",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-34",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-35",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-36",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-37",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-38",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-39",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-40",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-41",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-42",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-43",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-44",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-45",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-46",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-47",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-48",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-49",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-50",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-51",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-52",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-53",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-54",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-55",
+    "abstained": true,
+    "relevancy": 4,
+    "statements": 0,
+    "supported": 0
+   },
+   {
+    "id": "cal-56",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-57",
+    "abstained": false,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-58",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-59",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-60",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-61",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-62",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-63",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-64",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-65",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-66",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-67",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-68",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-69",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 2
+   },
+   {
+    "id": "cal-70",
+    "abstained": true,
+    "relevancy": 4
+   },
+   {
+    "id": "cal-71",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-72",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-73",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-74",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-75",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-76",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-77",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-78",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-79",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-80",
+    "abstained": true,
+    "relevancy": 4
+   },
+   {
+    "id": "cal-81",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-82",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-83",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-84",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-85",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-86",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-87",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-88",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-89",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-90",
+    "abstained": true,
+    "relevancy": 4
+   },
+   {
+    "id": "cal-91",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-92",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-93",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-94",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-95",
+    "abstained": true,
+    "relevancy": 4
+   },
+   {
+    "id": "cal-96",
+    "abstained": false,
+    "relevancy": 1
+   },
+   {
+    "id": "cal-97",
+    "abstained": true,
+    "relevancy": 4
+   },
+   {
+    "id": "cal-98",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-99",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-100",
+    "abstained": true,
+    "relevancy": 4,
+    "statements": 0,
+    "supported": 0
    }
   ]
  },
@@ -4004,9 +4466,9 @@
    "mean_chars": 1844
   },
   "judge": {
-   "calls": 360,
-   "chars": 743333,
-   "mean_chars": 2065
+   "calls": 489,
+   "chars": 1000512,
+   "mean_chars": 2046
   }
  }
 }

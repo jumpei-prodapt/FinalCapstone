@@ -1,0 +1,585 @@
+{
+ "labellers": {
+  "codex": "gpt-6.3-astra (effort high)",
+  "antigravity": "gemini-4-neon-high"
+ },
+ "items": 100,
+ "codex_vs_antigravity": {
+  "items": 100,
+  "items_missing": 0,
+  "overall": {
+   "n": 380,
+   "accuracy": 0.9711,
+   "accuracy_95": [
+    0.9489,
+    0.9838
+   ],
+   "kappa": 0.9405,
+   "kappa_95": [
+    0.902,
+    0.9724
+   ],
+   "label_true": 218,
+   "label_false": 162,
+   "judge_true": 225,
+   "judge_false": 155
+  },
+  "by_metric": {
+   "abstained": {
+    "n": 100,
+    "accuracy": 0.99,
+    "accuracy_95": [
+     0.9455,
+     0.9982
+    ],
+    "kappa": 0.9654,
+    "kappa_95": [
+     0.8792,
+     1.0
+    ],
+    "label_true": 18,
+    "label_false": 82,
+    "judge_true": 17,
+    "judge_false": 83
+   },
+   "relevant": {
+    "n": 100,
+    "accuracy": 1.0,
+    "accuracy_95": [
+     0.963,
+     1.0
+    ],
+    "kappa": 1.0,
+    "kappa_95": [
+     1.0,
+     1.0
+    ],
+    "label_true": 86,
+    "label_false": 14,
+    "judge_true": 86,
+    "judge_false": 14
+   },
+   "faithful": {
+    "n": 87,
+    "accuracy": 0.954,
+    "accuracy_95": [
+     0.8877,
+     0.982
+    ],
+    "kappa": 0.9081,
+    "kappa_95": [
+     0.8123,
+     0.977
+    ],
+    "label_true": 42,
+    "label_false": 45,
+    "judge_true": 44,
+    "judge_false": 43
+   },
+   "citation_support": {
+    "n": 93,
+    "accuracy": 0.9355,
+    "accuracy_95": [
+     0.8663,
+     0.9701
+    ],
+    "kappa": 0.7947,
+    "kappa_95": [
+     0.6173,
+     0.9312
+    ],
+    "label_true": 72,
+    "label_false": 21,
+    "judge_true": 78,
+    "judge_false": 15
+   }
+  },
+  "both_null": 10,
+  "null_on_one_side": 3
+ },
+ "codex_vs_agent": {
+  "items": 100,
+  "items_missing": 0,
+  "overall": {
+   "n": 380,
+   "accuracy": 0.9711,
+   "accuracy_95": [
+    0.9489,
+    0.9838
+   ],
+   "kappa": 0.9403,
+   "kappa_95": [
+    0.9041,
+    0.9732
+   ],
+   "label_true": 222,
+   "label_false": 158,
+   "judge_true": 225,
+   "judge_false": 155
+  },
+  "by_metric": {
+   "abstained": {
+    "n": 100,
+    "accuracy": 0.97,
+    "accuracy_95": [
+     0.9155,
+     0.9897
+    ],
+    "kappa": 0.8857,
+    "kappa_95": [
+     0.7352,
+     1.0
+    ],
+    "label_true": 14,
+    "label_false": 86,
+    "judge_true": 17,
+    "judge_false": 83
+   },
+   "relevant": {
+    "n": 100,
+    "accuracy": 0.98,
+    "accuracy_95": [
+     0.93,
+     0.9945
+    ],
+    "kappa": 0.9117,
+    "kappa_95": [
+     0.7559,
+     1.0
+    ],
+    "label_true": 88,
+    "label_false": 12,
+    "judge_true": 86,
+    "judge_false": 14
+   },
+   "faithful": {
+    "n": 87,
+    "accuracy": 0.9655,
+    "accuracy_95": [
+     0.9035,
+     0.9882
+    ],
+    "kappa": 0.931,
+    "kappa_95": [
+     0.8388,
+     1.0
+    ],
+    "label_true": 43,
+    "label_false": 44,
+    "judge_true": 44,
+    "judge_false": 43
+   },
+   "citation_support": {
+    "n": 93,
+    "accuracy": 0.9677,
+    "accuracy_95": [
+     0.9094,
+     0.989
+    ],
+    "kappa": 0.8839,
+    "kappa_95": [
+     0.7295,
+     1.0
+    ],
+    "label_true": 77,
+    "label_false": 16,
+    "judge_true": 78,
+    "judge_false": 15
+   }
+  },
+  "both_null": 10,
+  "null_on_one_side": 3
+ },
+ "antigravity_vs_agent": {
+  "items": 100,
+  "items_missing": 0,
+  "overall": {
+   "n": 380,
+   "accuracy": 0.9684,
+   "accuracy_95": [
+    0.9456,
+    0.9818
+   ],
+   "kappa": 0.9352,
+   "kappa_95": [
+    0.8974,
+    0.968
+   ],
+   "label_true": 222,
+   "label_false": 158,
+   "judge_true": 218,
+   "judge_false": 162
+  },
+  "by_metric": {
+   "abstained": {
+    "n": 100,
+    "accuracy": 0.96,
+    "accuracy_95": [
+     0.9016,
+     0.9843
+    ],
+    "kappa": 0.8516,
+    "kappa_95": [
+     0.6835,
+     0.973
+    ],
+    "label_true": 14,
+    "label_false": 86,
+    "judge_true": 18,
+    "judge_false": 82
+   },
+   "relevant": {
+    "n": 100,
+    "accuracy": 0.98,
+    "accuracy_95": [
+     0.93,
+     0.9945
+    ],
+    "kappa": 0.9117,
+    "kappa_95": [
+     0.7559,
+     1.0
+    ],
+    "label_true": 88,
+    "label_false": 12,
+    "judge_true": 86,
+    "judge_false": 14
+   },
+   "faithful": {
+    "n": 87,
+    "accuracy": 0.9885,
+    "accuracy_95": [
+     0.9377,
+     0.998
+    ],
+    "kappa": 0.977,
+    "kappa_95": [
+     0.9287,
+     1.0
+    ],
+    "label_true": 43,
+    "label_false": 44,
+    "judge_true": 42,
+    "judge_false": 45
+   },
+   "citation_support": {
+    "n": 93,
+    "accuracy": 0.9462,
+    "accuracy_95": [
+     0.8803,
+     0.9768
+    ],
+    "kappa": 0.8321,
+    "kappa_95": [
+     0.6627,
+     0.9613
+    ],
+    "label_true": 77,
+    "label_false": 16,
+    "judge_true": 72,
+    "judge_false": 21
+   }
+  },
+  "both_null": 13,
+  "null_on_one_side": 0
+ },
+ "owner_checked_items": [
+  "cal-01",
+  "cal-05",
+  "cal-09",
+  "cal-14",
+  "cal-16",
+  "cal-20",
+  "cal-23",
+  "cal-26",
+  "cal-30",
+  "cal-32"
+ ],
+ "codex_vs_owner": {
+  "items": 10,
+  "items_missing": 0,
+  "overall": {
+   "n": 36,
+   "accuracy": 0.9722,
+   "accuracy_95": [
+    0.8583,
+    0.9951
+   ],
+   "kappa": 0.9434,
+   "kappa_95": [
+    0.8235,
+    1.0
+   ],
+   "label_true": 20,
+   "label_false": 16,
+   "judge_true": 21,
+   "judge_false": 15
+  },
+  "by_metric": {
+   "abstained": {
+    "n": 10,
+    "accuracy": 0.9,
+    "accuracy_95": [
+     0.5958,
+     0.9821
+    ],
+    "kappa": 0.7368,
+    "kappa_95": [
+     0.0,
+     1.0
+    ],
+    "label_true": 2,
+    "label_false": 8,
+    "judge_true": 3,
+    "judge_false": 7
+   },
+   "relevant": {
+    "n": 10,
+    "accuracy": 1.0,
+    "accuracy_95": [
+     0.7225,
+     1.0
+    ],
+    "kappa": 1.0,
+    "kappa_95": [
+     1.0,
+     1.0
+    ],
+    "label_true": 9,
+    "label_false": 1,
+    "judge_true": 9,
+    "judge_false": 1
+   },
+   "faithful": {
+    "n": 8,
+    "accuracy": 1.0,
+    "accuracy_95": [
+     0.6756,
+     1.0
+    ],
+    "kappa": 1.0,
+    "kappa_95": [
+     1.0,
+     1.0
+    ],
+    "label_true": 3,
+    "label_false": 5,
+    "judge_true": 3,
+    "judge_false": 5
+   },
+   "citation_support": {
+    "n": 8,
+    "accuracy": 1.0,
+    "accuracy_95": [
+     0.6756,
+     1.0
+    ],
+    "kappa": 1.0,
+    "kappa_95": [
+     1.0,
+     1.0
+    ],
+    "label_true": 6,
+    "label_false": 2,
+    "judge_true": 6,
+    "judge_false": 2
+   }
+  },
+  "both_null": 2,
+  "null_on_one_side": 0
+ },
+ "antigravity_vs_owner": {
+  "items": 10,
+  "items_missing": 0,
+  "overall": {
+   "n": 36,
+   "accuracy": 0.9722,
+   "accuracy_95": [
+    0.8583,
+    0.9951
+   ],
+   "kappa": 0.9434,
+   "kappa_95": [
+    0.8235,
+    1.0
+   ],
+   "label_true": 20,
+   "label_false": 16,
+   "judge_true": 21,
+   "judge_false": 15
+  },
+  "by_metric": {
+   "abstained": {
+    "n": 10,
+    "accuracy": 0.9,
+    "accuracy_95": [
+     0.5958,
+     0.9821
+    ],
+    "kappa": 0.7368,
+    "kappa_95": [
+     0.0,
+     1.0
+    ],
+    "label_true": 2,
+    "label_false": 8,
+    "judge_true": 3,
+    "judge_false": 7
+   },
+   "relevant": {
+    "n": 10,
+    "accuracy": 1.0,
+    "accuracy_95": [
+     0.7225,
+     1.0
+    ],
+    "kappa": 1.0,
+    "kappa_95": [
+     1.0,
+     1.0
+    ],
+    "label_true": 9,
+    "label_false": 1,
+    "judge_true": 9,
+    "judge_false": 1
+   },
+   "faithful": {
+    "n": 8,
+    "accuracy": 1.0,
+    "accuracy_95": [
+     0.6756,
+     1.0
+    ],
+    "kappa": 1.0,
+    "kappa_95": [
+     1.0,
+     1.0
+    ],
+    "label_true": 3,
+    "label_false": 5,
+    "judge_true": 3,
+    "judge_false": 5
+   },
+   "citation_support": {
+    "n": 8,
+    "accuracy": 1.0,
+    "accuracy_95": [
+     0.6756,
+     1.0
+    ],
+    "kappa": 1.0,
+    "kappa_95": [
+     1.0,
+     1.0
+    ],
+    "label_true": 6,
+    "label_false": 2,
+    "judge_true": 6,
+    "judge_false": 2
+   }
+  },
+  "both_null": 2,
+  "null_on_one_side": 0
+ },
+ "agent_shown_vs_owner": "see evidence/llm-judge/owner-review.json",
+ "disagreements": [
+  {
+   "item": "cal-24",
+   "label": "faithful",
+   "codex": false,
+   "antigravity": null,
+   "agent": null
+  },
+  {
+   "item": "cal-28",
+   "label": "faithful",
+   "codex": false,
+   "antigravity": null,
+   "agent": null
+  },
+  {
+   "item": "cal-49",
+   "label": "abstained",
+   "codex": false,
+   "antigravity": true,
+   "agent": false
+  },
+  {
+   "item": "cal-54",
+   "label": "S1",
+   "codex": true,
+   "antigravity": false,
+   "agent": true
+  },
+  {
+   "item": "cal-75",
+   "label": "S1",
+   "codex": true,
+   "antigravity": false,
+   "agent": true
+  },
+  {
+   "item": "cal-78",
+   "label": "S1",
+   "codex": true,
+   "antigravity": false,
+   "agent": true
+  },
+  {
+   "item": "cal-79",
+   "label": "faithful",
+   "codex": false,
+   "antigravity": true,
+   "agent": true
+  },
+  {
+   "item": "cal-82",
+   "label": "faithful",
+   "codex": true,
+   "antigravity": false,
+   "agent": true
+  },
+  {
+   "item": "cal-86",
+   "label": "faithful",
+   "codex": true,
+   "antigravity": false,
+   "agent": false
+  },
+  {
+   "item": "cal-86",
+   "label": "S1",
+   "codex": true,
+   "antigravity": false,
+   "agent": true
+  },
+  {
+   "item": "cal-88",
+   "label": "faithful",
+   "codex": true,
+   "antigravity": false,
+   "agent": false
+  },
+  {
+   "item": "cal-88",
+   "label": "S1",
+   "codex": true,
+   "antigravity": false,
+   "agent": false
+  },
+  {
+   "item": "cal-98",
+   "label": "faithful",
+   "codex": true,
+   "antigravity": null,
+   "agent": null
+  },
+  {
+   "item": "cal-98",
+   "label": "S1",
+   "codex": true,
+   "antigravity": false,
+   "agent": false
+  }
+ ]
+}

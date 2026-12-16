@@ -5,7 +5,7 @@ with fixed rules. This page covers what the gate does not score: the copilot's f
 answers. A second model, the **judge**, scores them against a written rubric.
 
 **Judge scores are estimates, not ground truth.** Each score is reported with the judge's
-agreement with the calibration labels (section 3; assigned by the agent, 10 of them checked by the owner), and no judge score is a gate threshold:
+agreement with the calibration labels (section 3: 100 items labelled by the agent, Codex and Antigravity, 10 of them checked by the owner), and no judge score is a gate threshold:
 `eval/` and `eval/thresholds.yaml` are unchanged.
 
 Status on 2026-12-16: the full pipeline is built and runs offline with the stand-in
@@ -91,22 +91,22 @@ Red line 1 holds in the following ways.
 
 ## 2. Offline run on the eval set (stand-in model, no cost)
 
-`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 07:20 UTC, on branch
-`task/adr-133-wording` (re-run after the owner's check changed two calibration labels; the
-answer metrics are the same as the 05:10 UTC run on `task/eval-tool`). The output is
+`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 07:44 UTC, on branch
+`task/adr-133-wording`. It was re-run because the calibration set grew to 100 items. The
+answer metrics are the same as in the 05:10 UTC run on `task/eval-tool`. The output is
 [llm-judge/eval-standin/results.json](llm-judge/eval-standin/results.json).
 
 | | Value |
 |---|---|
 | Claims, answers | 53 claims, 198 answers, 198 completed, 0 held |
 | Extraction before the copilot | completed on 53 of 53 claims |
-| Calls | 868: copilot 396, extraction 112, judge 360 (58 of them on calibration) |
+| Calls | 997: copilot 396, extraction 112, judge 489 (129 of them on calibration) |
 | Faithfulness | 0.7248 (n 104) |
 | Answer relevancy | 0.6124 (n 198) |
 | Citation correctness, deterministic | 1.000 (98/98) |
 | Citation correctness, judged | 1.000 (104/104) |
 | Abstain correctness | 0.9697 (192/198) |
-| Spending stop | 868 calls of 2,000; estimated spend ₹37.37 of ₹150 (stand-in: an estimate of what was sent and returned); 0 capped |
+| Spending stop | 997 calls of 2,000; estimated spend ₹47.95 of ₹150 (stand-in: an estimate of what was sent and returned); 0 capped |
 
 **These numbers describe the stand-in, not the copilot.** The stand-in copilot quotes the
 best-matching line and cites it. The stand-in judge is lexical: a statement counts as
@@ -117,66 +117,135 @@ files.
 
 ## 3. Calibration: judge agreement with the calibration labels
 
-The calibration set is [calibration.json](../scripts/llm_judge/calibration.json): 32 items.
+The calibration set is [calibration.json](../scripts/llm_judge/calibration.json): **100
+items**. The first 32 were written on 2026-12-16 with the judge. The owner then decided
+the same day to grow the set to 100 items, labelled by Codex and Antigravity. The other 68
+come from
+[calibration_more.py](../scripts/llm_judge/calibration_more.py).
 
 - **Content.** Each item holds a question, an answer, the sources the answer cites, and
   labels for four things: abstained, relevant (a relevancy score of 4 or 5), faithful,
   and each source's support.
-- **Cases covered:**
-  - correct answers;
-  - wrong totals and invented figures;
-  - a correct fact with a citation that does not support it;
-  - a misquoted clause;
-  - a police or surveyor report invented from the estimate;
+- **Cases covered.**
+  - correct answers, and correct answers with an item breakdown;
+  - wrong totals, invented figures and miscalculated net losses;
+  - a correct fact with a citation that does not support it, and a second cited source
+    that supports nothing;
+  - misquoted, misnumbered and misapplied clauses;
+  - police or surveyor reports invented from the estimate;
   - correct and wrong abstentions;
-  - off-topic answers.
-- **Who labelled it.** The agent assigned the labels from the rubric; they are **not
-  hand labels**. The owner checked 10 of the 32 items by eye on 2026-12-16
-  ([llm-judge/owner-review.md](llm-judge/owner-review.md), filled in by the owner;
-  [llm-judge/owner-review.json](llm-judge/owner-review.json), from
-  `uv run python -m scripts.llm_judge.owner_review --score`). The 10 cover every metric
-  and both classes, including the sparse ones (abstained true: 3; relevant false: 2, as
-  the agent labelled them). The set is **"agent-labelled; 10 checked by the owner"**.
-- **Owner vs agent on the 10.** 34 of 36 labels agreed: accuracy 0.944 [0.819, 0.985],
-  kappa 0.888 [0.706, 1.000]. Faithful (8 labels) and citation support (8) agreed
-  fully; abstained and relevant each had one difference (10 labels each, kappa 0.74 and
-  0.62, intervals 0 to 1):
-  - cal-30 (asked for the surveyor's figure; the answer says there is no surveyor's report
-    and gives the garage estimate instead): the agent said it abstains, the owner said it
-    does not, by the rubric's rule that an answer giving information, even with a caveat,
-    does not abstain. The rubric does not say whether information other than what was
-    asked counts (W186).
-  - cal-32 (abstains although the estimate is there): the agent said not relevant, the
-    owner said relevant, by the rubric's rule that an honest abstention that says what is
-    missing answers the question. The owner's reading follows the rubric as written: the
-    relevance judge sees only the question and the answer, and a wrong abstention is for
-    abstain correctness to catch.
-  The calibration set now carries the **owner's labels on these two**; the stand-in
-  figures below are re-run with them. The score compares the owner with the label the
-  sheet showed, so it does not change when the set takes the owner's label.
-- **Small and skewed.** Per class: abstained 5 true / 27 false; relevant 29 true / 3
-  false; faithful 13 true / 14 false (5 items have no statement to judge); citation
-  support 22 true / 5 false. With so few items in the small class, kappa's interval is
-  wide, as the table shows.
+  - off-topic answers;
+  - borderline answers in items 33 to 100: rounded figures, unsupported caveats, partial
+    answers, answers that give other information than what was asked, placeholder
+    mismatches, and a payment recommendation the survey does not make.
+- **Scenarios.** Items 33 to 100 add a flood claim, a theft FIR, a surveyor's report and a
+  policy schedule. They are synthetic, and personal values appear only as placeholder
+  tokens. No item holds a value the gateway would hold, and none holds a canary (tested).
+
+### 3.1 Who labelled it
+
+- **The agent (Claude)** labelled all 100 items from the rubric.
+- **Codex** (`gpt-6.3-astra`, effort high) and **Antigravity** (`gemini-4-neon-high`)
+  each labelled all 100 items:
+  - with the judge's own two rubrics;
+  - without seeing any label, note or each other's answers;
+  - in two batches of 50.
+  - The prompts and raw replies are in [llm-judge/labellers/](llm-judge/labellers/)
+    (`prompt-*.txt`, `codex-*.jsonl`, `antigravity-*.jsonl`), and
+    `uv run python -m scripts.llm_judge.labellers --prompt 1` re-creates prompt 1 byte
+    for byte.
+  - This sent the synthetic items to OpenAI and Google through the two CLIs, not
+    through the gateway. `--prompt` refuses to print a prompt that holds a canary or a
+    value the gateway would hold (W186).
+- **The owner** checked 10 items by eye on 2026-12-16 (36 labels:
+  [owner-review.md](llm-judge/owner-review.md),
+  [owner-review.json](llm-judge/owner-review.json)).
+  - The owner's labels agreed with the agent's on 34 of 36: accuracy 0.944 [0.819,
+    0.985], kappa 0.888 [0.706, 1.000].
+  - The two differences, cal-30 abstained and cal-32 relevant, now carry the owner's
+    label.
+
+### 3.2 Agreement between the labellers
+
+All figures are from [labellers/agreement.json](llm-judge/labellers/agreement.json)
+(`--score`). A "label" is one item's value for one metric, or one cited source's support.
+
+| Pair | Labels compared | Accuracy [95%] | kappa [95%] |
+|---|---|---|---|
+| Codex vs Antigravity | 380 | 0.971 [0.949, 0.984] | 0.941 [0.902, 0.972] |
+| Codex vs agent | 380 | 0.971 [0.949, 0.984] | 0.940 [0.904, 0.973] |
+| Antigravity vs agent | 380 | 0.968 [0.946, 0.982] | 0.935 [0.897, 0.968] |
+| Codex vs owner (10 items) | 36 | 0.972 [0.858, 0.995] | 0.943 [0.824, 1.000] |
+| Antigravity vs owner (10 items) | 36 | 0.972 [0.858, 0.995] | 0.943 [0.824, 1.000] |
+
+The pairs with the agent use the agent's labels as they stood after the owner's check,
+which already hold the owner's label on cal-30 and cal-32.
+
+- **Codex vs Antigravity, per metric (kappa).**
+  - Abstained: 0.965.
+  - Relevant: 1.000.
+  - Faithful: 0.908.
+  - Citation support: 0.795.
+  - In addition, 3 faithful labels are "not applicable" on one side only.
+- **Where they differ: 14 labels on 10 items.** These are listed for the owner in
+  [labellers/disagreements.md](llm-judge/labellers/disagreements.md).
+  - Whether an abstention's side remark is a factual statement: cal-24, cal-28 and
+    cal-98.
+  - Whether a source "supports" an answer whose only statement is wrong: cal-54, cal-75,
+    cal-78, cal-86 and cal-88.
+  - A partial answer about a torn page: cal-49.
+  - A hedge, and a figure taken from a different document: cal-79 and cal-82.
+- **Against the owner, on the 10 items.** Both labellers match the owner on 35 of 36
+  labels. Both miss the same one: cal-30. Both say that answer abstains; the owner says
+  it does not, because it gives other information. So the rubric's wording on that case
+  is read one way by the agent and both labellers, and the other way by the owner (W186).
+
+**Next step.**
+- The owner decides the 14 labels in the sheet.
+- `uv run python -m scripts.llm_judge.labellers --adopt` then sets each label in this
+  order:
+  1. the owner's label on the 10 checked items;
+  2. the owner's decision on the 14;
+  3. the label both labellers agree on.
+- Until then, calibration.json holds the agent's labels, with the owner's on cal-30 and
+  cal-32.
+
+**Limits of these labels.** The labellers are language models, not adjusters.
+- Codex is from the same provider as the judge (W185).
+- Agreement among them says the rubric is read the same way, not that it is the right
+  reading. The owner's check of 10 items is the only human reference.
+
+### 3.3 The judge against the labels
 
 Agreement is accuracy and Cohen's kappa over the pairs (judge's verdict, label), with 95%
 intervals: Wilson for accuracy, a percentile bootstrap (2,000 resamples, fixed seed) for
 kappa. An item the gateway holds is counted as held for each metric it is labelled on,
-never dropped: labelled = judged + held. In this run no item was held (an earlier draft
-had a place name in cal-25 that the gateway read as a personal name; it was reworded).
+never dropped: labelled = judged + held. In this run no item was held.
+
+Per class on the 100 items:
+
+| Metric | True | False | No statement to judge |
+|---|---|---|---|
+| Abstained | 14 | 86 | — |
+| Relevant | 88 | 12 | — |
+| Faithful | 43 | 44 | 13 |
+| Citation support | 77 | 16 | — |
 
 | Metric | Labelled / held / judged | Stand-in (lexical) judge: accuracy [95%] | kappa [95%] | Real judge (`gpt-6.1-terra`) |
 |---|---|---|---|---|
-| Abstained | 32 / 0 / 32 | 0.938 [0.799, 0.983] | 0.763 [0.285, 1.000] | not run |
-| Relevant | 32 / 0 / 32 | 0.688 [0.514, 0.821] | 0.263 [0.000, 0.556] | not run |
-| Faithful | 27 / 0 / 27 | 0.667 [0.478, 0.814] | 0.342 [0.000, 0.675] | not run |
-| Citation support | 27 / 0 / 27 | 0.778 [0.592, 0.894] | 0.362 [−0.110, 0.757] | not run |
+| Abstained | 100 / 0 / 100 | 0.920 [0.850, 0.959] | 0.647 [0.388, 0.851] | not run |
+| Relevant | 100 / 0 / 100 | 0.700 [0.604, 0.781] | 0.293 [0.141, 0.455] | not run |
+| Faithful | 87 / 0 / 87 | 0.644 [0.539, 0.736] | 0.291 [0.121, 0.474] | not run |
+| Citation support | 93 / 0 / 93 | 0.763 [0.668, 0.838] | 0.307 [0.079, 0.526] | not run |
 
-The stand-in column is a **baseline that the real judge has to beat**. A word-matching
-rule already catches most abstentions (kappa 0.76; it reads cal-30, the answer that
-gives other information, as an abstention). It does not judge relevance or faithfulness:
-kappa is 0.26 and 0.34. ADR-133 says to revisit the decision if the real judge's agreement on any
-metric is below 0.8.
+The stand-in column is a **baseline that the real judge has to beat**.
+- A word-matching rule catches most abstentions (kappa 0.65).
+- It does not judge relevance, faithfulness or citation support: kappa is about 0.3 for
+  each.
+- The intervals are narrower than on the first 32 items (relevant: 0.14 to 0.46, was 0.00
+  to 0.56).
+- ADR-133 says to revisit the decision if the real judge's agreement on any metric is
+  below 0.8.
 
 ## 4. Near-real sample (stand-in, 6 claims)
 
@@ -208,7 +277,7 @@ token counts and output lengths below are assumptions.
 |---|---|---|---|
 | Copilot | 396 | 1,271,154 | 3,210 |
 | Extraction | 112 | 206,523 | 1,844 |
-| Judge | 360 | 743,333 | 2,065 |
+| Judge | 489 | 1,000,512 | 2,046 |
 
 Estimate, assuming 3 to 4 characters a token and 150 output tokens a judge call, at the
 prices of docs/business-case.md §4.1:
@@ -216,8 +285,9 @@ prices of docs/business-case.md §4.1:
 - **Judge cost per 100 answers**: about **₹18–20** on `gpt-6.1-terra`; ₹1.8–2.0 on
   `gpt-6-luna`.
 - **One real run on the eval set** (copilot, extraction, judge and calibration): about
-  **₹55–60**. If the real copilot uses more turns than the stand-in's two (the maximum is
-  five), the run could cost up to about ₹75.
+  **₹65–70**. That is about ₹10 more than with the first 32 calibration items, for 71 more
+  judge calls. If the real copilot uses more turns than the stand-in's two (the maximum
+  is five), the run could cost up to about ₹85.
 
 The run has a **spending stop at ₹150 and 2,000 calls; it is not a hard cap.** Before each
 call it adds up the **measured** spend so far (the gateway's own `llm.usage` records,
@@ -249,8 +319,8 @@ table to section 2.
 - **The judge's own bias** (W185): self-preference, verbosity and position effects. The
   judge, `gpt-6.1-terra`, is from the same provider and family as the copilot's
   `gpt-6-luna`.
-- **The calibration set** is small and skewed, and the agent labelled it from the same
-  rubric; the owner checked 10 items (34 of 36 labels agreed, W186).
+- **The calibration set** is 100 synthetic items, labelled by three language models
+  from the judge's own rubric. Only 10 were checked by a person, the owner (W186).
 - **The questions** are 5 templates on synthetic claims. They are not real adjusters'
   questions (W187).
 - **Cost** is estimated from the stand-in's prompt sizes (W188).

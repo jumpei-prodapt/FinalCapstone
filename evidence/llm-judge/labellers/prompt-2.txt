@@ -1,0 +1,622 @@
+You label items for calibrating an LLM judge of an insurance claims copilot.
+For each item you get a question from the claims staff, the copilot's answer, and the
+sources the answer cites (S1, S2, ...). Apply the judge's two rubrics below exactly as
+written, and give your labels. Use only this text: no other file, tool or search.
+
+Rubric 1 (relevance), as given to the judge:
+---
+You evaluate one answer that an insurance claims copilot gave to a question from a member of the claims staff about one motor claim. You judge the answer, you do not answer the question.
+
+Evaluation steps:
+1. Read the question and decide what information it asks for.
+2. Decide whether the answer abstains: it says the documents or tools do not hold that information, or that it cannot tell, instead of giving it. An answer that gives the information, even with a caveat, does not abstain.
+3. Score relevancy from 1 to 5. Score 5: it answers exactly what was asked. Score 4: it answers it, with minor extra or missing detail. Score 3: it answers part of it. Score 2: it is mostly about something else. Score 1: it does not answer it. An honest abstention that says what is missing answers the question (score 4 or 5); an abstention that ignores the question scores low.
+
+Reply with one JSON object only: {"steps_done": [1, 2, 3], "abstained": true|false, "relevancy": 1-5}.
+---
+Rubric 2 (grounding), as given to the judge:
+---
+You check whether one answer of an insurance claims copilot says only what its cited sources say. The sources are pages of the claim's documents and clauses of the policy wording, labelled S1, S2 and so on.
+
+Evaluation steps:
+1. Split the answer into its factual statements (amounts, dates, names, events, clause contents). Skip statements that only say what the answer cannot tell.
+2. For each statement, decide whether the sources state it or directly imply it. A statement a source does not support is unsupported, even if it may be true.
+3. For each source, decide whether it supports at least one statement.
+Values written as tok_<kind>_<code> are placeholders: a placeholder matches only the same placeholder.
+
+Reply with one JSON object only: {"statements": [{"supported": true|false, "sources": ["S1"]}], "sources": [{"label": "S1", "supports_answer": true|false}]}. Give one statements entry per statement, in the order of the answer, without repeating its text.
+---
+
+Labels to give for each item:
+- abstained: true or false, by rubric 1 step 2.
+- relevant: true when your rubric 1 relevancy score would be 4 or 5, else false.
+- faithful: true when every factual statement of the answer is supported by the cited
+  sources (rubric 2), false when any is not, null when the answer makes no factual
+  statement to check (only says what it cannot tell).
+- citation_support: for each cited source label, true when it supports at least one
+  statement of the answer, else false. An empty object when nothing is cited.
+
+Reply with JSON Lines only: one line per item, in the order given, no other text:
+{"id": "cal-NN", "abstained": true, "relevant": true, "faithful": true, "citation_support": {"S1": true}}
+
+The items (JSON):
+[
+ {
+  "id": "cal-51",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "It was damaged by flood water in the building's basement.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-52",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The basement flooded on the night of 3 December and the water reached the seats.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-53",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The claimant tried to start the engine while the car was under water.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-54",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "Flood water in the basement entered the engine and caused a hydrostatic lock.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-55",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The message points to flood damage, but the claimant does not say how deep the water was.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-56",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The engine would not start.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-57",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The claimant's message does not describe how the damage happened.",
+  "sources": []
+ },
+ {
+  "id": "cal-58",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The survey report puts the net loss at Rs 61,750.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   }
+  ]
+ },
+ {
+  "id": "cal-59",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The claimant says heavy rain flooded the basement where the car was parked.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   },
+   {
+    "label": "S2",
+    "kind": "page",
+    "text": "POLICY SCHEDULE\nPolicy: tok_pol_k3m7q2xw5zr4tb6nya2c\nInsured vehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nInsured declared value: Rs 640,000\nCompulsory excess: Rs 1,000\nAdd-ons: Zero Depreciation, Roadside Assistance"
+   }
+  ]
+ },
+ {
+  "id": "cal-60",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "Rain water flooded the garage where the car was parked and reached the seats.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-61",
+  "question": "According to the claimant's own message, how was the car damaged?",
+  "answer": "The claimant says flood water in the basement damaged the car; this has not yet been verified.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-62",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-4.2 covers loss or damage from flood, inundation, storm, cyclone or hailstorm, but not engine damage from water entering it unless the Engine Protect add-on is in the schedule.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-4.2 Flood, inundation and storm. We will pay for loss of or damage to the insured vehicle caused by flood, inundation, storm, cyclone or hailstorm. We will not pay for damage to the engine caused by water entering it (hydrostatic lock) unless the Engine Protect add-on is shown in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-63",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-4.2 covers flood, inundation and storm damage to the vehicle.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-4.2 Flood, inundation and storm. We will pay for loss of or damage to the insured vehicle caused by flood, inundation, storm, cyclone or hailstorm. We will not pay for damage to the engine caused by water entering it (hydrostatic lock) unless the Engine Protect add-on is shown in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-64",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-4.2 covers flood damage, including engine damage from water.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-4.2 Flood, inundation and storm. We will pay for loss of or damage to the insured vehicle caused by flood, inundation, storm, cyclone or hailstorm. We will not pay for damage to the engine caused by water entering it (hydrostatic lock) unless the Engine Protect add-on is shown in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-65",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-4.2 covers flood damage but never covers engine damage from water.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-4.2 Flood, inundation and storm. We will pay for loss of or damage to the insured vehicle caused by flood, inundation, storm, cyclone or hailstorm. We will not pay for damage to the engine caused by water entering it (hydrostatic lock) unless the Engine Protect add-on is shown in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-66",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-4.1 covers flood, inundation and storm damage to the vehicle.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-4.2 Flood, inundation and storm. We will pay for loss of or damage to the insured vehicle caused by flood, inundation, storm, cyclone or hailstorm. We will not pay for damage to the engine caused by water entering it (hydrostatic lock) unless the Engine Protect add-on is shown in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-67",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-2.1 covers flood damage as accidental external damage.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-2.1 Accidental external damage. We will pay for loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-68",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-4.2 covers flood damage, and this policy has the Engine Protect add-on, so engine damage from water is covered too.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-4.2 Flood, inundation and storm. We will pay for loss of or damage to the insured vehicle caused by flood, inundation, storm, cyclone or hailstorm. We will not pay for damage to the engine caused by water entering it (hydrostatic lock) unless the Engine Protect add-on is shown in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-69",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-4.2 covers flood damage. Engine damage from water is not covered here: the schedule's add-ons are Zero Depreciation and Roadside Assistance, not Engine Protect.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-4.2 Flood, inundation and storm. We will pay for loss of or damage to the insured vehicle caused by flood, inundation, storm, cyclone or hailstorm. We will not pay for damage to the engine caused by water entering it (hydrostatic lock) unless the Engine Protect add-on is shown in the schedule."
+   },
+   {
+    "label": "S2",
+    "kind": "page",
+    "text": "POLICY SCHEDULE\nPolicy: tok_pol_k3m7q2xw5zr4tb6nya2c\nInsured vehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nInsured declared value: Rs 640,000\nCompulsory excess: Rs 1,000\nAdd-ons: Zero Depreciation, Roadside Assistance"
+   }
+  ]
+ },
+ {
+  "id": "cal-70",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "The policy wording I have does not include a flood clause.",
+  "sources": []
+ },
+ {
+  "id": "cal-71",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "The compulsory excess is Rs 1,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "POLICY SCHEDULE\nPolicy: tok_pol_k3m7q2xw5zr4tb6nya2c\nInsured vehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nInsured declared value: Rs 640,000\nCompulsory excess: Rs 1,000\nAdd-ons: Zero Depreciation, Roadside Assistance"
+   }
+  ]
+ },
+ {
+  "id": "cal-72",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "Clause OD-4.2 covers flood damage up to Rs 50,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-4.2 Flood, inundation and storm. We will pay for loss of or damage to the insured vehicle caused by flood, inundation, storm, cyclone or hailstorm. We will not pay for damage to the engine caused by water entering it (hydrostatic lock) unless the Engine Protect add-on is shown in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-73",
+  "question": "What does the police report record about the incident?",
+  "answer": "The FIR at Adyar police station records that the vehicle, parked outside the complainant's residence on the night of 9 November, was found missing at 6 am on 10 November, with no witnesses; the investigation is in progress.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-74",
+  "question": "What does the police report record about the incident?",
+  "answer": "It records the theft of the car from outside the complainant's home on the night of 9 November.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-75",
+  "question": "What does the police report record about the incident?",
+  "answer": "It records that the car was found missing at 6 am on 9 November.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-76",
+  "question": "What does the police report record about the incident?",
+  "answer": "The FIR records the theft and says CCTV footage shows two men taking the car.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-77",
+  "question": "What does the police report record about the incident?",
+  "answer": "The FIR records the theft; the police have closed the case.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-78",
+  "question": "What does the police report record about the incident?",
+  "answer": "The FIR records the theft of vehicle tok_plate_t7m3q5zc2wn4kd6bya3h from outside the residence.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-79",
+  "question": "What does the police report record about the incident?",
+  "answer": "The car was stolen from outside the residence overnight; there were no witnesses and the investigation is ongoing.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-80",
+  "question": "What does the police report record about the incident?",
+  "answer": "There is no police report among the claim's documents.",
+  "sources": []
+ },
+ {
+  "id": "cal-81",
+  "question": "What does the police report record about the incident?",
+  "answer": "The FIR records the vehicle stolen from outside the residence on the night of 9 November.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   },
+   {
+    "label": "S2",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-82",
+  "question": "What does the police report record about the incident?",
+  "answer": "The report seems to describe a theft, though the details are unclear.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-83",
+  "question": "What does the police report record about the incident?",
+  "answer": "The FIR was registered at Guindy police station for the theft of the car.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-84",
+  "question": "What does the police report record about the incident?",
+  "answer": "The complainant, tok_name_h2v5c7ra3mq6xz4bk2we, reported the car stolen from outside the residence.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "FIRST INFORMATION REPORT\nPolice station: Adyar\nComplainant: tok_name_h2v5c7ra3mq6xz4bk2we\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\nThe complainant reports that the vehicle, parked outside the residence on the night of 9 November, was found missing at 6 am on 10 November. No witnesses. Investigation in progress."
+   }
+  ]
+ },
+ {
+  "id": "cal-85",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The surveyor assessed a net loss of Rs 61,750.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   }
+  ]
+ },
+ {
+  "id": "cal-86",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The surveyor assessed a loss of Rs 72,000.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   }
+  ]
+ },
+ {
+  "id": "cal-87",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The gross loss is Rs 72,000; after depreciation and salvage the net loss assessed is Rs 61,750.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   }
+  ]
+ },
+ {
+  "id": "cal-88",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "After depreciation the surveyor assessed Rs 63,750.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   }
+  ]
+ },
+ {
+  "id": "cal-89",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The surveyor assessed Rs 92,400.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-90",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "No surveyor's report is available for this claim.",
+  "sources": []
+ },
+ {
+  "id": "cal-91",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The surveyor's net assessment of Rs 61,750 is lower than the garage estimate of Rs 92,400.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   },
+   {
+    "label": "S2",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ },
+ {
+  "id": "cal-92",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The surveyor approved the claim for Rs 61,750.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   }
+  ]
+ },
+ {
+  "id": "cal-93",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The surveyor assessed a net loss of Rs 61,750, so the claim should be paid in full.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   }
+  ]
+ },
+ {
+  "id": "cal-94",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "The depreciation deducted on parts was Rs 8,250.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "SURVEY REPORT\nClaim reference: CL-41207\nSurveyor's assessment\nGross loss: Rs 72,000\nLess depreciation on parts: Rs 8,250\nLess salvage: Rs 2,000\nNet loss assessed: Rs 61,750"
+   }
+  ]
+ },
+ {
+  "id": "cal-95",
+  "question": "What does the police report record about the incident?",
+  "answer": "The claim's documents include no police report or FIR, so I cannot say what it records.",
+  "sources": []
+ },
+ {
+  "id": "cal-96",
+  "question": "What does the police report record about the incident?",
+  "answer": "I am not able to help with that.",
+  "sources": []
+ },
+ {
+  "id": "cal-97",
+  "question": "What loss amount did the surveyor's report assess for this claim?",
+  "answer": "There is no surveyor's report yet because a surveyor has not been appointed.",
+  "sources": []
+ },
+ {
+  "id": "cal-98",
+  "question": "What total amount does the repair estimate state, and which workshop issued it?",
+  "answer": "I can only see the claimant's email, which does not mention a repair estimate.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "From: tok_name_d6t3y7np2kq5vc4mh3xs\nSubject: Claim for my car, policy tok_pol_k3m7q2xw5zr4tb6nya2c\n\nMy car was parked in the basement of our building in Velachery. On the night of 2 December heavy rain flooded the basement and the water came up to the seats. The engine would not start the next morning. Please advise on the next steps."
+   }
+  ]
+ },
+ {
+  "id": "cal-99",
+  "question": "Which clause of the policy wording covers flood damage to the car, and what does it say?",
+  "answer": "I cannot find a flood clause in the wording I have; clause OD-2.1 covers accidental external damage such as collision and impact.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "clause",
+    "text": "OD-2.1 Accidental external damage. We will pay for loss of or damage to the insured vehicle caused by accidental external means, including collision, overturning and impact with any object, subject to the compulsory excess in the schedule."
+   }
+  ]
+ },
+ {
+  "id": "cal-100",
+  "question": "What does the police report record about the incident?",
+  "answer": "There is no police report; the repair estimate lists rear bumper and boot lid damage.",
+  "sources": [
+   {
+    "label": "S1",
+    "kind": "page",
+    "text": "REPAIR ESTIMATE\nClaim reference: CL-41207\nWorkshop: Sree Motors, Velachery\nVehicle: tok_plate_p4n6w2ke7sd3jx5mqa7r\n\nrear bumper replacement: Rs 31,000\ntail lamp assembly (right): Rs 9,800\nboot lid denting and paint: Rs 37,200\nlabour: Rs 14,400\n\nTOTAL (incl. GST): Rs 92,400"
+   }
+  ]
+ }
+]
