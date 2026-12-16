@@ -195,7 +195,7 @@ are arithmetic on stated assumptions.
   load test (1,003 damage calls). Token
   use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
   test measured 13,491 tokens and 9.49 calls a claim (₹0.1846, on the fixture photos; with the
-  damage tokens measured on public photos the cost is ₹0.1978 a claim,
+  damage tokens measured on public photos with prompt damage-v3 the cost is ₹0.2130 a claim,
   [evidence/damage-public.md](../evidence/damage-public.md)), under a third of ADR-010's
   assumed 45,600 tokens, and 949 requests and about 1.35 million tokens a minute at 100
   claims a minute [measured, calculated]. The account's limits, read on 2026-12-15, are
@@ -219,7 +219,7 @@ are arithmetic on stated assumptions.
 | Scale: 100+ alert and rule types | Each rule is a function with a code, a version and its own tests, run by the fraud-check job; rule results stored per run with the rule version (as `fraud_checks` already does for the three rules) | Three rules built |
 | Availability 99.9% | Several API instances and workers; managed PostgreSQL with a standby; the queue keeps intake independent of OCR and the model | None (W128) |
 | Recoverability: rollback in 15 min, affected claims reprocessed | Every release is a versioned artefact (code, prompts, wording index, recogniser rules); rollback is redeploying the previous one. Coverage runs store the wording version and the prompt version, and recommendation runs the rule version, so affected claims can be found by query, but only if the prompt version was changed by hand: in the drill it was not, and affected claims were found by the stored condition statement and the deploy window instead (W133; production stamps a computed hash); extraction replaces its facts on a re-run and damage results are not stored (W57), so those stages need run history added before every affected claim can be identified | [evidence/drill.md](../evidence/drill.md): one coverage catalogue release rolled back in 10 s, 7 affected claims reprocessed and verified, on a local database with a stand-in model |
-| Observability | OTLP traces with a claim id on every span so one claim's intake, OCR, stages, approval and payment join into one view; metrics from the audit and run tables; dashboard | Traces in the database, joined by claim id, with a log view; no export, metrics or dashboard (W91, W126) |
+| Observability | OTLP traces with a claim id on every span so one claim's intake, OCR, stages, approval and payment join into one view; metrics from the audit and run tables; dashboard | Traces in the database, joined by claim id, with a log view; an AI monitoring view computed from the spans and audit rows (model calls, tokens, cost, latency, holds, abstentions, denials, PSI drift; ADR-127, docs/ai-monitoring-alerts.md); no export, claims metrics or alert delivery (W91, W126, W169, W170) |
 
 ### 4.3 Requirement 2 items (designed only, not built)
 
@@ -328,7 +328,7 @@ flowchart LR
 | Identity | SSO (OIDC), short-lived tokens, verified party linking | Hashed bearer tokens, no expiry; demo picker | W5, W72, W100 |
 | Keys | Key Vault, rotation | Environment variables; demo keys in a 0600 file | W9, W100 |
 | Audit integrity | Hash chain plus signed WORM checkpoints | Hash chain in the same database | W12 |
-| Tracing and dashboards | OTLP export, ops dashboard, claims metrics | In-house tracer, spans in the database, trace log view; no dashboard | W77, W91, W126 |
+| Tracing and dashboards | OTLP export, ops dashboard, claims metrics | In-house tracer, spans in the database, trace log view, AI monitoring view (ADR-127); no claims dashboard, no alert delivery | W77, W91, W126, W169, W170 |
 | Schema changes | Migrations | `create_all`, a schema change needs a fresh database | W19 |
 | Concurrency proof | Tested with concurrent PostgreSQL connections | Claim lock; race tests in one connection; full suite on PostgreSQL in CI | W2, W71 |
 | External systems | Policy admin feed, payment system, garage portal, notifications | `PUT /policy-schedules`, settlement-service role writing a ledger row, garage role on the API, no notifications | [scope-matrix.md](scope-matrix.md) |
