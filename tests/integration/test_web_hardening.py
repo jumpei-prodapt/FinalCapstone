@@ -301,7 +301,31 @@ def test_an_unknown_role_in_the_user_list_does_not_break_a_page() -> None:
         assert page.status_code == 200, path
         assert 'data-code="nothing_to_see"' in page.text, path
     claim = web.client.get("/claims/CL-30418")
-    assert claim.status_code == 200 and 'data-code="role"' in claim.text
+    assert claim.status_code == 200 and 'data-code="nothing_to_see"' in claim.text
+
+
+def test_a_claim_the_api_refuses_shows_the_fixed_sentence_only() -> None:
+    """A role no list names (ai_ops, ADR-152) opening a claim by URL: no tabs, no Copilot
+    panel, no staff controls, only the fixed sentence. Decided by the API's 403, not by
+    a role list in web/."""
+    seen: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.path)
+        return httpx.Response(403, json={"detail": "role"})
+
+    web = fake_web(answer, {"ops": "ai_ops"})
+    web.act_as("ops")
+    seen.clear()
+    page = web.client.get("/claims/CL-30418?tab=payments")
+    assert 'data-code="nothing_to_see"' in page.text
+    for control in (
+        'role="tablist"',
+        'data-testid="copilot-panel"',
+        '<form method="post" action="/claims',
+    ):
+        assert control not in page.text, control
+    assert seen == ["/claims/CL-30418"], "nothing else is asked once the claim is refused"
 
 
 # --- pages and logs carry no clear value and no rejection wording ---
