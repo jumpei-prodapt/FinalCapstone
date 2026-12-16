@@ -1,10 +1,12 @@
 """GET /monitoring/ai (ADR-127): the AI monitoring report of a time window, for operations.
 
 Who may read it is decided here, before anything is read: the claims manager, who owns
-operations and can pause fast-track (docs/ai-monitoring-alerts.md). Anyone else gets 403
-`role` with an audit row (`monitoring.view`, denied); an allowed read is audited as
-`monitoring.viewed`. The report holds counts, rates, durations, token counts, ₹ amounts,
-reason codes and bin shares only; no claim id, actor or value of any claim.
+operations and can pause fast-track (docs/ai-monitoring-alerts.md), and the read-only
+`ai_ops` role, which has no claim, payout, payee, reveal or security-event right
+(ADR-152). Anyone else gets 403 `role` with an audit row (`monitoring.view`, denied); an
+allowed read is audited as `monitoring.viewed`. The report holds counts, rates, durations,
+token counts, ₹ amounts, reason codes and bin shares only; no claim id, actor or value of
+any claim.
 
 The window is [since, until), UTC. Without `since`, it is the `hours` before `until`
 (default: the last 24 hours up to now). A window may span at most MAX_WINDOW_DAYS.
@@ -26,7 +28,8 @@ from app.models import User
 from app.monitoring import metrics
 from app.observability import log_event
 
-MONITORING_VIEW_ROLES = frozenset({Role.CLAIMS_MANAGER})
+# The claims manager decides the business response; ai_ops watches the model (ADR-152).
+MONITORING_VIEW_ROLES = frozenset({Role.CLAIMS_MANAGER, Role.AI_OPS})
 MAX_WINDOW_DAYS = 400
 
 
