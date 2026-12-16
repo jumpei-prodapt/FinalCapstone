@@ -28,9 +28,8 @@ services:
     pull_policy: never  # built by the seed service
     command: ["python", "-m", "scripts.demo.serve", "--host", "0.0.0.0", "--port", "8000"]
     environment:
+      # The key only. No OPENAI_BASE_URL: an empty one would become the SDK's base URL.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
-      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
     volumes:
       - demo-state:/demo-state
     ports:
