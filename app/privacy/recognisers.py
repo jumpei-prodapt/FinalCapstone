@@ -22,6 +22,7 @@ import bisect
 import re
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from functools import lru_cache
 
 from app.privacy.misreads import (
     DIGIT_LOOKALIKES,
@@ -280,10 +281,53 @@ _PIECE = re.compile(r"[A-Za-z0-9]+")
 _SHORTEST_SHAPE = 7
 _JOIN_GAP = re.compile(r"[ \t\r\n.\-/]{1,3}")
 _MAX_PIECES = 6
+# The lengths each shape can fullmatch (its regex's least and greatest width; a unit test
+# keeps them in step). Joins are tried per length, so a run of short pieces ("AB 12 AB 12
+# ...", review 2026-12-16) costs a dictionary lookup per join, not a regex per shape.
+_JOINED_LENGTHS: dict[str, tuple[int, int]] = {
+    "personal.pan": (10, 10),
+    "financial.ifsc": (11, 11),
+    "personal.licence": (15, 15),
+    "vehicle.plate": (7, 12),
+    "vehicle.vin": (17, 17),
+    "personal.aadhaar": (12, 12),
+    "personal.phone": (10, 12),
+    "financial.account": (12, 18),
+}
 
 
+def _by_length(
+    shapes: tuple[tuple[str, re.Pattern[str]], ...], lengths: dict[str, tuple[int, int]]
+) -> dict[int, tuple[tuple[str, re.Pattern[str]], ...]]:
+    """For each length, the shapes that can match a value that long, in their order."""
+    longest = max(high for _, high in lengths.values())
+    return {
+        n: tuple(
+            (data_class, shape)
+            for data_class, shape in shapes
+            if lengths[data_class][0] <= n <= lengths[data_class][1]
+        )
+        for n in range(longest + 1)
+    }
+
+
+_JOINED_BY_LENGTH = _by_length(_JOINED_SHAPES, _JOINED_LENGTHS)
+
+
+def _gaps_fit(text: str, pieces: list[re.Match[str]], gap: re.Pattern[str]) -> list[bool]:
+    """Whether the gap after each piece joins it to the next one: read once per text, not
+    once per join that crosses it."""
+    return [
+        gap.fullmatch(text, pieces[k].end(), pieces[k + 1].start()) is not None
+        for k in range(len(pieces) - 1)
+    ]
+
+
+# A text that repeats a few pieces asks about the same joins again and again; the answer
+# depends only on the joined string, so it is kept (bounded; a cache miss costs nothing).
+@lru_cache(maxsize=4096)
 def _joined_class(joined: str) -> str | None:
-    for data_class, shape in _JOINED_SHAPES:
+    for data_class, shape in _JOINED_BY_LENGTH.get(len(joined), ()):
         match = shape.fullmatch(joined)
         if match is None:
             continue
@@ -297,14 +341,15 @@ def _joined_class(joined: str) -> str | None:
 
 def split_values(text: str) -> Iterator[Span]:
     pieces = [m for m in _PIECE.finditer(text) if not any(c.islower() for c in m.group())]
+    words = [m.group() for m in pieces]
+    joins = _gaps_fit(text, pieces, _JOIN_GAP)
     for i, first in enumerate(pieces):
         best: Span | None = None
-        joined = first.group()
+        joined = words[i]
         for j in range(i + 1, min(len(pieces), i + _MAX_PIECES)):
-            gap = text[pieces[j - 1].end() : pieces[j].start()]
-            if not _JOIN_GAP.fullmatch(gap):
+            if not joins[j - 1]:
                 break
-            joined += pieces[j].group()
+            joined += words[j]
             if len(joined) > 20:
                 break
             if len(joined) < _SHORTEST_SHAPE:
@@ -344,6 +389,16 @@ _MISREAD_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("personal.phone", re.compile(rf"(?:91|0)?(?P<D>{_DT}{{10}})")),
     ("financial.account", re.compile(rf"(?P<D>{_DT}{{12,18}})")),
 )
+_MISREAD_LENGTHS: dict[str, tuple[int, int]] = {
+    "personal.licence": (15, 15),
+    "personal.pan": (10, 10),
+    "financial.ifsc": (11, 11),
+    "vehicle.plate": (7, 11),
+    "personal.aadhaar": (12, 12),
+    "personal.phone": (10, 12),
+    "financial.account": (12, 18),
+}
+_MISREAD_BY_LENGTH = _by_length(_MISREAD_SHAPES, _MISREAD_LENGTHS)
 _MAX_SWAPS = 2
 # Pieces of one misread value: joined by a space, hyphen or slash, or by a dot with no
 # space after it (a full stop ends a sentence, not a value).
@@ -368,11 +423,12 @@ def _swapped(match: re.Match[str]) -> tuple[list[int], str]:
     return swapped, "".join(chars).upper()
 
 
-def _misread_class(joined: str, lone: set[int], lower_pieces: bool) -> str | None:
+@lru_cache(maxsize=4096)
+def _misread_class(joined: str, lone: frozenset[int], lower_pieces: bool) -> str | None:
     """The class of a joined value read with one or two look-alikes swapped back. A swap
     inside a piece of one character ("I", "O" as a word) does not count: that is a word.
     Pieces with lower-case letters are read as a plate only, which a state code anchors."""
-    for data_class, shape in _MISREAD_SHAPES:
+    for data_class, shape in _MISREAD_BY_LENGTH.get(len(joined), ()):
         if lower_pieces and data_class != "vehicle.plate":
             continue
         match = shape.fullmatch(joined)
@@ -411,28 +467,42 @@ def misread_values(text: str) -> Iterator[Span]:
     Pieces in lower case count as a plate only: other lower-case words beside numbers are
     ordinary text ("Jan 2026 to 31" is not an IFSC)."""
     pieces = list(_ANY_PIECE.finditer(text))
+    words = [m.group() for m in pieces]
+    lower = [any(c.islower() for c in word) for word in words]
+    joins = _gaps_fit(text, pieces, _MISREAD_GAP)
+    # A start whose pieces, up to where joining stops, hold fewer characters than the
+    # shortest shape ("a-a-a-...") is passed over without trying a join.
+    run_end = list(range(len(pieces)))  # the last piece joining reaches from each one
+    for k in range(len(pieces) - 2, -1, -1):
+        if joins[k]:
+            run_end[k] = run_end[k + 1]
+    total = [0]  # characters in the pieces before each one
+    for word in words:
+        total.append(total[-1] + len(word))
     i = 0
     while i < len(pieces):
+        last = min(run_end[i], i + _MAX_PIECES - 1)
+        if total[last + 1] - total[i] < _SHORTEST_SHAPE:
+            i += 1
+            continue
         first = pieces[i]
         best: tuple[int, Span] | None = None
         joined = ""
         has_lower = False
         lone: set[int] = set()
         for j in range(i, min(len(pieces), i + _MAX_PIECES)):
-            piece = pieces[j].group()
-            if j > i:
-                gap = text[pieces[j - 1].end() : pieces[j].start()]
-                if not _MISREAD_GAP.fullmatch(gap):
-                    break
+            piece = words[j]
+            if j > i and not joins[j - 1]:
+                break
             if len(piece) == 1:
                 lone.add(len(joined))
             joined += piece
-            has_lower = has_lower or any(c.islower() for c in piece)
+            has_lower = has_lower or lower[j]
             if len(joined) > 20:
                 break
             if len(joined) < _SHORTEST_SHAPE:
                 continue  # no shape is this short
-            data_class = _misread_class(joined, lone, j > i and has_lower)
+            data_class = _misread_class(joined, frozenset(lone), j > i and has_lower)
             if data_class is not None:
                 best = (j, Span(first.start(), pieces[j].end(), data_class))
         if best is None:
