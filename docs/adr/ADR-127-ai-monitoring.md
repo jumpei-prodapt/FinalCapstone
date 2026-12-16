@@ -3,8 +3,9 @@ id: ADR-127
 title: AI monitoring is built in-house from the recorded spans, audit rows and claim codes (no Evidently, Phoenix or Langfuse); PSI against the v2 public-claim reference with bands 0.10 and 0.25; claims manager only
 importance: high
 criteria: [presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: "Owner in chat in the ai-monitoring session on 2026-12-16, answering 「ADR-127 を承認」 to the question 「ADR-127（自前実装・PSI 0.10/0.25・v2 参照窓・閲覧は claims_manager のみ）を承認しますか？」, after the build-or-tool comparison was added"
 date: 2026-12-16
 sources:
   - https://www.risk.net/journal-of-risk-model-validation/7725371/statistical-properties-of-the-population-stability-index (Yurdakul and Naranjo 2020, JRMV 14(4); abstract states the 0.10 / 0.25 rule of thumb; checked 2026-12-16)
@@ -18,7 +19,6 @@ sources:
   - https://langfuse.com/self-hosting and https://langfuse.com/self-hosting/deployment/docker-compose (services and sizing of a self-hosted server; checked 2026-12-16)
   - https://arize.com/docs/phoenix/self-hosting (local `phoenix serve`, port 6006, Elastic License 2.0; checked 2026-12-16)
 revisit_when: Real claims arrive (the reference becomes a recent window of real traffic), a production metrics stack replaces the in-request computation, or a month of real traffic shows where the own thresholds should sit
-reviewed: false
 ---
 
 ## Context
