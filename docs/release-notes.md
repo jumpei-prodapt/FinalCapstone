@@ -3,7 +3,9 @@
 Release state: written on main at f8a98b3 (2026-12-14); AI numbers refreshed on main at
 1cbea7e (2026-12-15), which includes #35 (ten synthetic policy wordings), #36 (coverage
 fix for W108, a catalogue per peril) and #42 (the eval cases for them and the owner's
-re-recording). This is a prototype: it runs on one
+re-recording). Feature rows and known issues brought up to date on main at 06a7d67
+(2026-12-16, after #63, #67, #70, #71, #72); the AI gate numbers are still those of 1cbea7e.
+This is a prototype: it runs on one
 machine with synthetic data and must not process real claims.
 
 Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md),
@@ -16,10 +18,10 @@ Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roa
 | Feature | Summary | Decisions |
 |---|---|---|
 | Intake | JSON claim form, email (EML or text), call transcript, PDF or scanned document (Tesseract OCR), photo (JPG). Idempotency keys; one claim per incident; a document links by claim id or content and never opens a claim | ADR-016, ADR-026, ADR-027, ADR-037 |
-| Privacy | Deterministic HMAC tokens per data class with a Fernet-encrypted vault; recognisers for 15 classes on all free text; refuse and store nothing on doubt | ADR-002, ADR-028, ADR-031, ADR-094 |
+| Privacy | Deterministic HMAC tokens per data class with a Fernet-encrypted vault; recognisers for 15 classes on all free text; OCR-style misreads and near copies of a claim's declared values are tokenised too; refuse and store nothing on doubt | ADR-002, ADR-028, ADR-031, ADR-094, ADR-138 |
 | Image redaction | Plate and face detection (a shape detector and two trained plate models; a photo is released only when a model vouches for a plate), blur, Exif removed; a failing or unsure detector, or no plate found, holds the run | ADR-046, ADR-047, ADR-056, ADR-057, ADR-137 |
 | LLM gateway | One exit to the model; prompts, replies, embedding inputs and images checked; holds on doubt; canary tripwire | ADR-003, ADR-038, ADR-040 |
-| Extraction | Facts with confidence; below 0.8 goes to a person | ADR-034, ADR-041 |
+| Extraction | Facts with confidence; below 0.8 goes to a person; a scanned page records its OCR confidence, which counts in that rule | ADR-034, ADR-041, ADR-139 |
 | Coverage | Collision, flood, fire, theft and vandalism claims (a condition catalogue per peril on ten synthetic wordings): each condition met, not met or unclear, citing the clause and the evidence page; unclear lists missing documents; an incident type outside the catalogue answers unclear without a model call | ADR-023, ADR-034, ADR-103, ADR-104 |
 | Damage | Redacted photos classified into a fixed part and damage vocabulary (car photos only); damage types measured on 152 public photos: micro precision 0.81, recall 0.30 ([evidence](../evidence/damage-public.md)) | ADR-058, ADR-118 |
 | Fraud signals | Photo reuse, inflated estimate (collision claims), payee change before settlement; candidates, not verdicts; cases opened by investigators hold payment. The claim shows days to report and policy age as context, not as a signal | ADR-049, ADR-050, ADR-051, ADR-123 |
@@ -27,9 +29,11 @@ Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roa
 | Payouts | Propose, approve, execute; authority ladder (assumed ₹2 / 5 / 25 lakh, then committee); no self-approval; hold on open investigation; approval bound to the amount and the payee version in force when it is saved; re-check before execution; idempotent per payment; audited. Not built: an approver rejecting a payment, reversal, reserve change and claim closure through approval | ADR-007, ADR-009, ADR-063 |
 | Payee change | Requested, verified out of band (simulated) by another person, approved by a third; nothing paid while open; earlier approvals voided | ADR-070 |
 | Access control | Roles checked in the API per request; parties see only linked claims; medical reports for injury handlers only; investigation notes for investigators only; audited reveals | ADR-071 to ADR-073, ADR-078 |
-| Copilot | One agent, six tools run as the calling user; its only write is a proposed payout; injury-document summaries with page citations | ADR-075, ADR-076, ADR-085 |
+| Copilot | One agent, six tools run as the calling user; its only write is a proposed payout; injury-document summaries with page citations; a claim-scoped panel on the claim screen (pinned or unpinned) whose citations open the claim's page or clause through the API with the access checks again; citations to unread pages are dropped and counted | ADR-075, ADR-076, ADR-085, ADR-130 |
+| AI monitoring | For the claims manager: model calls, tokens and ₹ cost by stage, latency P50/P95, holds, abstentions, denials and input drift (PSI on six claim features) over a time window, each against a threshold. Shown filled only by an offline stand-in run; no alert is sent (W169); claims metrics not computed (W126) | ADR-127 |
+| Copilot answer judge (offline tool) | `python -m scripts.llm_judge`: scores copilot answers for faithfulness, relevancy, citations and abstention, through the gateway. Run only with the stand-in model; the real-model run has not been done; calibration labels are the agent's (W186). Not a gate | ADR-133 |
 | Audit and tracing | Hash-chained append-only audit log of requests, approvals, executions, reveals and refusals (plain reads are not audited); in-house tracer, one trace per request, allow-listed attributes, stored and joined by claim id; trace log view | ADR-015, ADR-079, ADR-088, ADR-115 |
-| Workbench | Streamlit, seven screens (claim, coverage, photos, fraud cases, approval queue, chat, trace log), thin client of the API, demo identity picker | ADR-097, ADR-098, ADR-099 |
+| Workbench | Streamlit, eight screens (claim, coverage, photos, fraud cases, approval queue, chat, trace log, AI monitoring), thin client of the API, demo identity picker; the claim screen carries the copilot panel (the hub's header and tabs are not built, W190) | ADR-097, ADR-098, ADR-099, ADR-130 |
 | CI/CD | Five jobs (protected paths, check, functional on PostgreSQL, security, ai-quality); `promote-staging` needs all five | ADR-021, ADR-022, ADR-090, ADR-100 |
 
 ### Stubbed, mocked or simulated (declared)
@@ -88,20 +92,25 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 3. **An unread scan does not stop a fast track** (W112).
 4. **Recovery after an OCR outage is manual:** resend the file with a new key (W33).
 5. **Names in lower case or capitals without a cue can be stored and sent in clear**
-   (W24, W98). Leakage tests prove the canaries, not recall on other values (W21).
+   (W24, W98, W206): of undeclared names on synthetic values made realistic, 7.7% as
+   written and 26.3% with one misread are left in clear and pass the gateway
+   ([evidence/pii-recall.md](../evidence/pii-recall.md)). Leakage tests prove the canaries,
+   not recall on other values (W21).
 6. **The face detector's miss rate is unmeasured** (W48). On 882 real photos (not Indian)
    the plate redactor still sends 2 of 902 plates sharp, both small (W199, ADR-137).
 7. **An undeclared medical scan is readable by staff** (W73, W78).
 8. **Fraud checks run only when someone runs them,** and a signal holds payment only once
    an investigator opens a case (W51).
-9. **No dashboard and no cost accounting**; the trace log has no span per stage; token counts are shown per model call, without totals (W88, W91, W126).
+9. **No claims dashboard**: the AI monitoring view (ADR-127) shows model calls, tokens, ₹ cost, latency, holds and drift, but cycle time, fast-track rate, referrals and queue depth are not computed (W126), nobody is alerted (W169), and it has been filled only by a stand-in run. The trace log has no span per stage; a single copilot question's cost is not recorded on its run (W88, W91).
 10. **Demo identity:** anyone at the presenter's machine can act as any role (W100).
 11. **Demo data is the reduced synthetic set:** ten claims, one canary claimant, four
     signals (W103). The PDF's volume exists as generator v2's set, run through the API
     offline: 19,020 claims from the public CSVs with 1,500 photos, 1,000 documents and 2,000
     emails, and the Chennai surge of 2,600 claims raising 140 alerts; it is not what the demo
     or the tests use, and the model stages were not run on it (W142, W159-W162).
-12. **The demo's model-dependent screens were walked only without the key** (W102).
+12. **The demo's model-dependent screens were walked only without the key** (W102), the
+    copilot panel included: its cited answers and proposals are tested with a stand-in model
+    only (W192).
 13. **An approval binds the payee version in force when it is saved,** not the one the
     approver saw on screen (W10); staff can read every claim, not only assigned ones (W11).
 14. **A single PDF over 50 pages is refused,** so a 100-page document must be split
@@ -111,7 +120,9 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
     0.887 agreement were written by agents (W94, W95).
 16. **Reads of claim data and request-validation errors are not audit rows.**
 17. **OCR can misread an identifier** (W114): an IFSC whose zero is read as the letter O
-    stays in clear in the stored page text. The chunker fault that held wording text as a
+    could stay in clear in the stored page text. Since ADR-138 look-alike misreads are
+    folded: an undeclared IFSC with one misread leaks 12.0% (was 37.0%), a declared one 0.0%;
+    one dropped character still leaks 69.7% undeclared ([evidence/pii-recall.md](../evidence/pii-recall.md) §1). The chunker fault that held wording text as a
     person name was fixed on 2026-12-15 (W130).
 18. **IRDAI timelines are not tracked** (surveyor within 24 hours, decision within 7 days);
     never-reject is enforced.

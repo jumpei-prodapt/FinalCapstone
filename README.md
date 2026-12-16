@@ -158,7 +158,35 @@ wait for OCR (`pending`), and `tests/integration/test_intake_ocr.py` fails with 
 
 ## Run the API and the workbench (demo)
 
-From the repository root, after *Setup*. No model key is needed. Load the data:
+From the repository root, after *Setup*. One command starts everything (ADR-142):
+
+```bash
+make demo
+```
+
+It re-seeds the demo data, starts the API and the workbench on 127.0.0.1 (ports 8000 and 8501,
+or the next free ones), waits until both answer, opens the workbench in the browser and prints
+the URLs, whether the model key is set ("set" or "not set", never the value), the token file
+and a checklist of the scenes in [docs/demo-script.md](docs/demo-script.md). Ctrl-C stops both;
+if one stops, the other is stopped too and the exit code is shown.
+
+- `make demo KEEP=1` keeps the current data (no re-seed).
+- `make demo ENV_FILE=.env` loads your key file into the API process only (`uv run --env-file`);
+  the workbench never gets the key, and nothing reads or prints it. Without it the model stages
+  answer "held: llm_unavailable" (fail closed).
+- `make demo OPEN=0` does not open the browser.
+- `make demo-check` walks the demo's scenes over HTTP on its own seed (`data/demo-check/`) and
+  its own API, without the key, and prints ✓/✗ per step with the expected and the actual code
+  (about 10 seconds; exit 1 if a step differs). It never touches a running `make demo`.
+- `make demo-warm` downloads the local embedding model once (about 64 MB, needs the network)
+  into `data/models/fastembed/`, which `make demo` uses and a re-seed keeps (W202).
+
+The launcher is for a local demo on one machine and needs to bind local ports (W212). The
+manual steps below do the same by hand, as a fallback.
+
+### Manual start (fallback)
+
+No model key is needed. Load the data:
 
 ```bash
 uv run python -m scripts.demo.seed

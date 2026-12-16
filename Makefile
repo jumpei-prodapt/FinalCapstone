@@ -15,7 +15,7 @@ BASE ?= origin/main
 .PHONY: help setup task-start review-summary lint typecheck test check check-pg harness-selftest \
         adr-check adr-index adr-review \
         gate-functional security-core secrets-scan gate-security gate-ai \
-        check-protected db-up db-down sim load
+        check-protected db-up db-down sim load demo demo-check demo-warm
 
 help:
 	@echo "Dev loop:  make check        lint, types, harness self-test, tests on SQLite (task done = green)"
@@ -25,6 +25,9 @@ help:
 	@echo "           make review-summary          pull request body: what to review, in order"
 	@echo "Decisions: make adr-review   agent decisions waiting for a human skim"
 	@echo "           make adr-index    regenerate the index in docs/adr/README.md"
+	@echo "Demo:      make demo [KEEP=1] [ENV_FILE=.env] [OPEN=0]   seed, start API + workbench"
+	@echo "           make demo-check   walk the demo scenes on its own seed (pass/fail per step)"
+	@echo "           make demo-warm    download the embedding model once (needs the network)"
 	@echo "Other:     make check-protected RANGE=a..b | db-up | db-down | sim | load"
 
 setup:
@@ -105,6 +108,28 @@ db-up:
 
 db-down:
 	docker compose down
+
+# --- Demo (docs/demo-script.md, ADR-142): local only, binds 127.0.0.1 ---
+
+# Re-seeds data/demo/ (KEEP=1 keeps it), starts the API (port 8000 or the next free one) and
+# the workbench (8501 or the next free one), waits until both answer, prints the URLs and
+# what to check, opens the browser (OPEN=0 does not). Ctrl-C stops both. ENV_FILE is loaded
+# by the API process only (uv run --env-file); the key is never read or printed.
+KEEP ?=
+ENV_FILE ?=
+OPEN ?= 1
+demo:
+	$(RUN) python -m scripts.demo.launch $(if $(filter 1 yes true,$(KEEP)),--keep) \
+		$(if $(ENV_FILE),--env-file "$(ENV_FILE)") $(if $(filter 0 no false,$(OPEN)),--no-open)
+
+# The demo scenes as HTTP calls on its own seed (data/demo-check/) and its own API, with no
+# model key; never touches a running make demo. Exit 1 if a step differs.
+demo-check:
+	$(RUN) python -m scripts.demo.walk
+
+# The local embedding model (about 64 MB) into data/models/fastembed/, kept across re-seeds.
+demo-warm:
+	$(RUN) python -m scripts.demo.warm
 
 # --- Evidence (not built yet: fail until they exist) ---
 

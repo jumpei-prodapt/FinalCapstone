@@ -1,6 +1,6 @@
 # Exceptions and limitations
 
-State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9). Every place where the prototype does not meet a
+State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9); rows on observability, name recall, OCR misreads and the copilot panel corrected on 2026-12-16 (main at 06a7d67). Every place where the prototype does not meet a
 stated NFR or security requirement, with the reason and the plan. An NFR that was not
 measured is written **untested**. A partial measurement is labelled **partial** and is not
 a result for the target.
@@ -10,7 +10,7 @@ Sources of every number here: [evidence/failure-sims.md](../evidence/failure-sim
 [49280105814](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49280105814)
 (main at f8a98b3), CI run [49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213)
 (main at 1cbea7e, every job green) and the eval gate replay on main at 1cbea7e for the AI
-numbers ([evidence/metrics.md](../evidence/metrics.md)) and the W rows of [weaknesses.md](weaknesses.md). No other number is
+numbers ([evidence/metrics.md](../evidence/metrics.md)), [evidence/pii-recall.md](../evidence/pii-recall.md) and [evidence/ai-monitoring.md](../evidence/ai-monitoring.md) (2026-12-16, main at 06a7d67) and the W rows of [weaknesses.md](weaknesses.md). No other number is
 claimed. Pending work (seeded vulnerability) is listed in §3 and never filled in here.
 
 ## 1. NFR results
@@ -45,7 +45,7 @@ claimed. Pending work (seeded vulnerability) is listed in §3 and never filled i
 | Recoverability | Rollback within 15 min; every affected claim identified and reprocessed | Rollback 10 s; 7 of 7 affected claims identified from stored rows, reprocessed and verified | [evidence/drill.md](../evidence/drill.md) (one local drill, stand-in model) | **Met in the drill**; production recovery time not measured (W133, W135) |
 | Observability | End-to-end traces | A claim's requests are joined by claim id and shown with its audit rows, intake to decision; spans hold allow-listed attributes only (`LEAK-TRACES`) and are stored in the database. Model-call spans carry token counts (tested with a stand-in client; no real run shown). No span per stage inside a request, no cost | [evidence/ui/trace-claim-timeline.jpg](../evidence/ui/trace-claim-timeline.jpg), ADR-115, W77, W91 | **Met for the log view**, with those gaps |
 | Observability | Security audit events | Per claim in the trace log and audit trail; refusals, reveals and payout and payee decisions across claims (newest 100 in the view) for senior adjuster, claims manager and investigator. No search, filter or alert | [evidence/ui/trace-security-events.jpg](../evidence/ui/trace-security-events.jpg), ADR-115 | **Met for the log view** |
-| Observability | Claims metrics and dashboards | — | W126 | **Not met** |
+| Observability | Claims metrics and dashboards | AI side only: model calls, tokens and ₹ cost by stage, latency P50/P95, holds, abstentions, denials and PSI input drift for a time window, for the claims manager. Filled only by an offline run with the stand-in model, so its token, cost and latency figures are not measurements. Claims metrics (volume, cycle time, fast-track rate, referrals) are not computed | [evidence/ai-monitoring.md](../evidence/ai-monitoring.md), ADR-127, W126, W169 | **Partly met** (AI monitoring view); **not met** for claims metrics |
 
 The accuracy numbers are the gpt-6-luna recording of 2026-12-15T01:55:27Z, replayed offline
 on main at 1cbea7e. The first recording (2026-12-14, 0.774 coverage) is kept for comparison
@@ -65,19 +65,19 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 | 100+ alert and rule types | Three rules built (P0 scope) | Graph checks over shared accounts, phones and garages; flood-surge and staged-accident scenarios | W49, W50 |
 | 99.9% availability; backups | One process on a laptop; no redundancy, no backup or restore tested | Managed PostgreSQL with point-in-time restore in India; several API instances; a restore test | W128 |
 | Recoverability in 15 minutes | Met in one drill of a code release on coverage ([evidence/drill.md](../evidence/drill.md): rollback 10 s, 7 affected claims found and reprocessed). Not shown for production: assessments carry no catalogue stamp, so affected claims were found by stored statement and deploy window (W133); the monitor and rollback are a runbook, not automated (W135); schema changes have no migrations; extraction keeps no run history and damage results are not stored, so a bad release of those stages could not be traced by query | Stamp each assessment with a prompt and catalogue hash; scheduled monitor with automated rollback; Alembic migrations; run history for every stage ([architecture.md](architecture.md) §4.2) | W19, W57, W133, W135 |
-| Observability: metrics and dashboards | Cost is not computed; no metrics are computed; traces have no exporter | Usage from the provider reply on the `llm.complete` span; metrics from audit and run tables; OTLP exporter | W88, W77, W91, W126 |
+| Observability: metrics and dashboards | The AI monitoring view computes model calls, tokens, cost, latency, holds and drift per window (ADR-127), but no claims metrics; no check runs on a schedule and nobody is alerted; a copilot run's cost is not on its trace; traces have no exporter | Claims metrics from audit and run tables; scheduled checks with alert delivery; usage on the `llm.complete` span; OTLP exporter | W88, W77, W91, W126, W169 |
 | Compliance: IRDAI timelines, DPDP consent, retention, erasure | Never-reject is enforced; the IRDAI timelines (surveyor within 24 hours, decision within 7 days of the report) are not tracked; lifecycle duties are out of the one-week scope | Timers and alerts for the IRDAI timelines; client's compliance team sets retention and erasure rules; consent capture with real identity | W127 |
 | Documents up to 100 pages | A single PDF over 50 pages or 20 MB is refused; text beyond the extraction and coverage limits is not read | Per-page OCR jobs and a higher page limit; retrieve the relevant pages by search instead of truncating; chunked summaries | W42, W90 |
 | Commercial vehicles; two-wheeler photos | Scope limits decided by the owner | Wordings, catalogues and plate styles for them | W124, W123 |
-| Requirement 2 items | Not built; designed only where [scope-matrix.md](scope-matrix.md) §5 says so | Build before scale | W125 |
-| An OCR-misread identifier stays in clear | OCR reads an IFSC's zero as the letter O, so the recognisers miss it and it stays in clear in the stored page text (it is not sent to the model: the gateway checks every prompt). The related chunker fault that held wording text as a person name was fixed on 2026-12-15 (W130) | Normalise look-alike characters (0/O, 1/I) before the identifier recognisers | W114, W130 |
+| Requirement 2 items | Mostly designed only; partly built where [scope-matrix.md](scope-matrix.md) §5 says so (evaluation harness, hold on an open case, AI side of the operations dashboard, an offline judge for copilot answers run only with the stand-in model) | Build before scale | W125 |
+| An OCR-misread identifier stays in clear | OCR reads an IFSC's zero as the letter O, so the recognisers missed it and it stayed in clear in the stored page text (it is not sent to the model: the gateway checks every prompt). Since ADR-138 look-alike misreads are folded: an undeclared IFSC with one misread leaks 12.0% (was 37.0%), a declared one 0.0%; a dropped character still leaks 69.7% undeclared ([evidence/pii-recall.md](../evidence/pii-recall.md) §1). The related chunker fault that held wording text as a person name was fixed on 2026-12-15 (W130) | Misreads outside the look-alike table and dropped characters (W205, W207) | W114, W130, W205, W207 |
 
 ### 2.2 Security and data protection
 
 | Requirement | Why it is missed or weak | Plan to close | W |
 |---|---|---|---|
 | Real authentication (SSO), expiry and revocation of sessions | Hashed bearer tokens without expiry stand in; the workbench picks a demo user | OIDC with short-lived tokens; never serve the demo beyond 127.0.0.1 | W5, W100 |
-| Consistent pseudonymisation of names everywhere | Own rule-based recognisers (no NER): names in lower case or capitals without a cue are missed (80 of 160 in the measured hard rows); business names can carry a person's name | NER for names; measure recall on real documents | W21, W24, W98, W99 |
+| Consistent pseudonymisation of names everywhere | Own rule-based recognisers (no NER): names in lower case or capitals without a cue are missed (80 of 160 in the measured hard rows; on synthetic values made realistic, 7.7% of undeclared names as written and 26.3% with one misread are left in clear and pass the gateway, [evidence/pii-recall.md](../evidence/pii-recall.md)); business names can carry a person's name | NER for names; measure recall on real documents | W21, W24, W98, W99, W206 |
 | Vehicle identifiers tokenised | Engine numbers without the word "engine" are not found; glued or lower-case split values are missed | Cue-less shapes when the evaluation measures them | W27, W38 |
 | Faces blurred before any model call | The real face detector's miss rate is unmeasured (tested with a scripted detector) | A hand-labelled face set through `harness.image_blur.miss_rate` | W48 |
 | Plates blurred before any model call | Detector tuned and measured on 12 synthetic photos with one plate style; blur is not proven irreversible | Real photos; trained plate model if misses appear; solid fill if a blurred plate is read back | W55, W56 |
@@ -106,9 +106,9 @@ evidence of any row below.
 |---|---|---|---|
 | A first notice of loss gets a claim id before the estimate and payee exist | `POST /claims` requires a positive estimate, a payee, full claimant details and the VIN | Designed only (ADR-131, proposed): a first-notice route; estimate and payee added later to the same claim; never zero or a dummy account. Not built before the presentation | W183 |
 | No payout while the payee is missing or unverified, with a reason a person can act on | Approval and execution already refuse with no payee in force, but approval answers a bare 404; a form-intake payee is in force without an out-of-band check | Designed only (ADR-132, proposed): 409 `estimate_missing` and `payee_missing`; the first later payee through the ADR-070 workflow | W184 |
-| Copilot opened from the claim, beside the claim's views | The copilot is a separate `Chat` page; the claim page is one long page | Decided (ADR-130), built by P1-2: claim screen as the hub, pinned or unpinned panel | W182 |
+| Copilot opened from the claim, beside the claim's views | The panel is built (pinned or unpinned, ADR-130, PR #67; answers tested with a stand-in model, cited answers and proposals not walked in a browser). The claim screen is still one long page: the hub's header and tabs are not built | Build the hub after the presentation (ADR-130) | W182, W190, W192 |
 | A conversation the copilot remembers | Each question reaches the model alone; the history is display only | Not planned before the presentation; separate decision | W180 |
-| A citation shows only what was read | The citation check does not look at a page's OCR status | Decided (ADR-130): drop citations to unread pages, show "not readable" | W181 |
+| A citation shows only what was read | Built (ADR-130, PR #67): citations to unread pages are dropped and counted, and an unread page opens as "not readable" (`tests/integration/test_copilot_citations.py`). Left: `dropped_citations` is one count for every reason, so the panel cannot say which citation was dropped or why | — | W181, W191 |
 
 ## 3. Pending evidence (not done; not claimed)
 
