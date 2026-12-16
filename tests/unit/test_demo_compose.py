@@ -44,7 +44,8 @@ def test_the_model_key_goes_to_the_api_only() -> None:
         assert "env_file" not in service, name
         openai = {n for n in _env_names(service) if n.startswith("OPENAI_")}
         if name == "api":
-            assert "OPENAI_API_KEY" in openai
+            # The key alone: an empty OPENAI_BASE_URL would become the SDK's base URL.
+            assert openai == {"OPENAI_API_KEY"}
         else:
             assert not openai, name
     text = DEMO_COMPOSE.read_text("utf-8")
