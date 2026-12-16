@@ -101,3 +101,23 @@ payout decisions across claims. `adjuster_a` gets `role` on both.
 investigation opened above holds the payout.
 
 Masked screenshots of Q3, Q5 and Q6 are in `evidence/ui/`.
+
+## UX directions: what is live, what is a mock, what is designed
+
+Say which of the three you are showing, every time.
+
+- **Live app today.** The copilot is `Chat → Ask the copilot` with the claim picked on that
+  page. A real answer needs the model key on the API server; without it the answer is held.
+- **Offline mock.** An offline HTML mock shown in the presentation (synthetic claims,
+  simulated copilot replies, no API calls). Open it with the line: *"This is an offline
+  prototype with synthetic claims and simulated Copilot replies."* Use it to show the
+  target: the claim-scoped copilot panel, a citation that opens the clause beside the
+  conversation, the conversation kept across the claim's tabs, and no earlier conversation
+  on another claim. It is never evidence of an implementation and is not in this repository.
+- **Decided, being built.** The claim screen as the hub and the claim-scoped panel in the
+  Streamlit workbench (ADR-130). Show it live only once it is merged; until then say
+  "decided and in progress".
+- **Designed only.** A first notice of loss before the estimate and payee (ADR-131,
+  ADR-132, proposed). Present it as a design change with its red-line-3 table; do not say
+  the current API accepts it. Today `POST /claims` requires the estimate and payee (W183).
+
