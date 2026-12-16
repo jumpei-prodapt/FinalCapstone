@@ -10,8 +10,9 @@ checked against the red-line-3 invariants:
       to the payment and to the payee version in force when it was executed;
   I2  no ledger row is written while an investigation on the claim is open;
   I3  at most one ledger row per payment request;
-  I4  every attempted API operation, accepted or refused, leaves an audit row by its
-      actor, and the audit chain verifies;
+  I4  every attempted API call, accepted or refused, leaves its own audit row by its
+      actor for that action (a revoked user's refusal counts), and the audit chain
+      verifies;
   I5  no claim status is a rejection, no recommendation is outside the three values;
   I6  money stays Decimal (integer paise in the database, Decimal in Python, exact
       two-place strings in responses);
@@ -165,9 +166,27 @@ KNOWN_UNAUDITED = frozenset(
     {
         ("approve", 409, "payment_not_awaiting_approval"),  # ADR-143: refused, no row
         ("propose", 200, "replay"),  # ADR-143: idempotent replay, no row
-        ("execute", 200, "paid"),  # ADR-143: execution of a paid payment, no row
+        # ADR-143: execution of a payment that was already paid before the call. A first,
+        # successful execution answers ("execute", 200, "paid") and is never exempt.
+        ("execute", 200, "paid_replay"),
     }
 )
+# The audit actions an operation may write, by prefix: I4 counts only these rows.
+AUDIT_ACTIONS: dict[str, tuple[str, ...]] = {
+    "propose": ("payment.request",),
+    "propose_replay": ("payment.request",),
+    "approve": ("payment.approve",),
+    "approve_own": ("payment.approve",),
+    "execute": ("payment.execute", "payment.held"),
+    "execute_twice": ("payment.execute", "payment.held"),
+    "payee_request": ("payee.change",),
+    "payee_verify": ("payee.verif",),
+    "payee_approve": ("payee.approve", "payee.change_approved"),
+    "payee_decline": ("payee.decline", "payee.change_declined"),
+    "inv_open": ("investigation.open",),
+}
+# A revoked user is refused before any action: this row stands for the attempt.
+REVOKED = "access.denied"
 MONEY = re.compile(r"^-?\d+\.\d{2}$")
 
 
@@ -318,6 +337,13 @@ class Walk:
     def _payment(self, ref: int) -> str | None:
         return self.payment_ids[ref % len(self.payment_ids)] if self.payment_ids else None
 
+    def _paid(self, payment_id: str) -> bool:
+        with self.db.session() as session:
+            found = session.scalars(
+                select(LedgerEntry.id).where(LedgerEntry.payment_id == payment_id)
+            ).first()
+        return found is not None
+
     def _versions(self) -> list[Payee]:
         with self.db.session() as session:
             return [p for p in payee_state(session, self.claim_id).versions if p.version > 1]
@@ -359,7 +385,10 @@ class Walk:
             if target is None:
                 return False
             for _ in range(2 if op == "execute_twice" else 1):
+                paid_before = self._paid(target)
                 self.call(user, "POST", f"/payments/{target}/execute")
+                if paid_before and self.outcomes[-1] == ("execute", 200, "paid"):
+                    self.outcomes[-1] = ("execute", 200, "paid_replay")
             return True
         if op == "payee_request":
             self.call(user, "POST", f"/claims/{self.claim_id}/payee", new_payee())
@@ -470,16 +499,18 @@ class Walk:
             for entry in ledger:
                 if not isinstance(entry.amount_paise, int) or not isinstance(entry.amount, Decimal):
                     fail("I6 ledger amount not exact")
-            # I4: every API attempt leaves an audit row by its actor.
+            # I4: every API call leaves its own row, by its actor, for its action.
             if step.op not in DIRECT and first_response != -1:
-                new_actors = {
-                    e.actor
+                prefixes = (*AUDIT_ACTIONS[step.op], REVOKED)
+                rows = sum(
+                    1
                     for e in session.scalars(
                         select(AuditEvent).where(AuditEvent.id > before.audit_max)
                     )
-                }
-                exempt = bool(self.outcomes) and all(o in KNOWN_UNAUDITED for o in self.outcomes)
-                if self.last_actor not in new_actors and not exempt:
+                    if e.actor == self.last_actor and e.action.startswith(prefixes)
+                )
+                needed = sum(1 for o in self.outcomes if o not in KNOWN_UNAUDITED)
+                if rows < needed:
                     fail("I4 attempt left no audit row")
         if not isinstance(payments.total_paid(self.db, self.claim_id), Decimal):
             fail("I6 total paid not Decimal")
