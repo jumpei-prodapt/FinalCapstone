@@ -7,8 +7,8 @@
   "copilot_model": "gpt-6-luna",
   "judge_model": "gpt-6.1-terra",
   "rubric": "judge-v1",
-  "started": "2026-12-16T08:50:40+00:00",
-  "finished": "2026-12-16T08:50:57+00:00"
+  "started": "2026-12-16T09:05:09+00:00",
+  "finished": "2026-12-16T09:05:25+00:00"
  },
  "cap": {
   "max_calls": 2000,
@@ -55,18 +55,18 @@
     "held": 0,
     "judged": 100,
     "n": 100,
-    "accuracy": 0.7,
+    "accuracy": 0.68,
     "accuracy_95": [
-     0.6041,
-     0.7811
+     0.5834,
+     0.7633
     ],
-    "kappa": 0.2925,
+    "kappa": 0.2523,
     "kappa_95": [
-     0.1412,
-     0.4553
+     0.0905,
+     0.4184
     ],
-    "label_true": 88,
-    "label_false": 12,
+    "label_true": 86,
+    "label_false": 14,
     "judge_true": 60,
     "judge_false": 40
    },

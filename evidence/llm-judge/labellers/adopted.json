@@ -1,16 +1,16 @@
 {
  "counts": {
   "owner_checked": 38,
-  "owner_decided": 14,
+  "owner_decided": 19,
   "agreed": 336,
   "undecided": 0,
-  "waiting_owner": 5,
-  "changed": 1
+  "waiting_owner": 0,
+  "changed": 2
  },
  "owner_decisions": {
-  "decided": 14,
-  "matches_codex": 5,
-  "matches_antigravity": 9,
-  "matches_agent": 13
+  "decided": 19,
+  "matches_codex": 7,
+  "matches_antigravity": 11,
+  "matches_agent": 16
  }
 }

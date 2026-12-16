@@ -91,7 +91,7 @@ Red line 1 holds in the following ways.
 
 ## 2. Offline run on the eval set (stand-in model, no cost)
 
-`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 08:50 UTC, on branch
+`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 09:05 UTC, on branch
 `task/adr-133-wording`. It was re-run because the calibration set grew to 100 items and took the adopted labels. The
 answer metrics are the same as in the 05:10 UTC run on `task/eval-tool`. The output is
 [llm-judge/eval-standin/results.json](llm-judge/eval-standin/results.json).
@@ -216,28 +216,39 @@ which already hold the owner's label on cal-30 and cal-32.
        another is wrong (cal-54, cal-75, cal-78, cal-86).
     3. A gross figure given as the assessed loss is unfaithful (cal-86).
 - **5 labels where Codex and Antigravity agree with each other, but not with the agent.**
-  These are cal-21 relevant, cal-43 relevant, cal-66 S1, cal-99 abstained and cal-100
-  abstained. Three of them meet the owner's earlier readings:
-  - cal-99 and cal-100 are cal-30's case, an answer that gives other information;
-  - cal-66 is the "supports one statement" case.
-
-  So they go to the owner too, in
-  [labellers/agreed-vs-agent.md](llm-judge/labellers/agreed-vs-agent.md). Until then
-  they keep the agent's label. The agent's labels before any adoption are kept in
-  [labellers/agent-labels.json](llm-judge/labellers/agent-labels.json).
+  These were cal-21 relevant, cal-43 relevant, cal-66 S1, cal-99 abstained and cal-100
+  abstained. They went to the owner as well, in
+  [labellers/agreed-vs-agent.md](llm-judge/labellers/agreed-vs-agent.md), and the owner
+  decided them on 2026-12-16.
+  - **cal-21 and cal-43, relevant: the owner sided with the two labellers.**
+    - cal-21 answers with a wear-and-tear exclusion when the question asks about
+      accidental damage cover.
+    - cal-43 leaves out the workshop the question asks for.
+  - **cal-66, cal-99 and cal-100: the owner sided with the agent, applying the owner's
+    earlier readings.**
+    - cal-66 S1: the source supports one of the statements, so it supports the answer
+      (as in cal-54, cal-75 and cal-78).
+    - cal-99 and cal-100: an answer that gives other information does not abstain (as in
+      cal-30).
+  - The agent's labels before any adoption are kept in
+    [labellers/agent-labels.json](llm-judge/labellers/agent-labels.json).
+- **All the owner's decisions together.**
+  - On the 19 labels the owner decided (the 14 where the labellers differ and these 5),
+    the owner matched the agent on 16, Antigravity on 11 and Codex on 7.
+  - On the owner's check of 10 items (36 labels), the owner matched the agent on 34, and
+    Codex and Antigravity on 35 each.
+  - Where the owner's reading of the rubric goes beyond its text, the labellers follow
+    the text. The owner set two such readings: an answer that gives other information
+    does not abstain, and a source that supports one statement supports the answer.
 - **Adopted** (`uv run python -m scripts.llm_judge.labellers --adopt`,
   [labellers/adopted.json](llm-judge/labellers/adopted.json)):
   - 38 labels from the owner's check of 10 items;
-  - 14 from the owner's decisions;
+  - 19 from the owner's decisions;
   - 336 where all three models agree;
-  - 5 waiting for the owner.
+  - none waiting.
 
-  One label changed: cal-82 faithful.
-
-**Limits of these labels.** The labellers are language models, not adjusters.
-- Codex is from the same provider as the judge (W185).
-- Agreement among them says the rubric is read the same way, not that it is the right
-  reading. The owner's check of 10 items is the only human reference.
+  Three labels changed from the agent's: cal-82 faithful, cal-21 relevant and cal-43
+  relevant.
 
 ### 3.4 The judge against the labels
 
@@ -251,14 +262,14 @@ Per class on the 100 items:
 | Metric | True | False | No statement to judge |
 |---|---|---|---|
 | Abstained | 14 | 86 | — |
-| Relevant | 88 | 12 | — |
+| Relevant | 86 | 14 | — |
 | Faithful | 42 | 45 | 13 |
 | Citation support | 77 | 16 | — |
 
 | Metric | Labelled / held / judged | Stand-in (lexical) judge: accuracy [95%] | kappa [95%] | Real judge (`gpt-6.1-terra`) |
 |---|---|---|---|---|
 | Abstained | 100 / 0 / 100 | 0.920 [0.850, 0.959] | 0.647 [0.388, 0.851] | not run |
-| Relevant | 100 / 0 / 100 | 0.700 [0.604, 0.781] | 0.293 [0.141, 0.455] | not run |
+| Relevant | 100 / 0 / 100 | 0.680 [0.583, 0.763] | 0.252 [0.091, 0.418] | not run |
 | Faithful | 87 / 0 / 87 | 0.655 [0.551, 0.747] | 0.321 [0.155, 0.498] | not run |
 | Citation support | 93 / 0 / 93 | 0.763 [0.668, 0.838] | 0.307 [0.079, 0.526] | not run |
 
@@ -266,7 +277,7 @@ The stand-in column is a **baseline that the real judge has to beat**.
 - A word-matching rule catches most abstentions (kappa 0.65).
 - It does not judge relevance, faithfulness or citation support: kappa is about 0.3 for
   each.
-- The intervals are narrower than on the first 32 items (relevant: 0.14 to 0.46, was 0.00
+- The intervals are narrower than on the first 32 items (relevant: 0.09 to 0.42, was 0.00
   to 0.56).
 - ADR-133 says to revisit the decision if the real judge's agreement on any metric is
   below 0.8.
