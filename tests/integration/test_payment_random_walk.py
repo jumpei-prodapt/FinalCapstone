@@ -81,7 +81,7 @@ from tests.support.forms import cl_30418_form, new_payee
 # --- the fixed seeds of make check, and the local override ---
 
 SEEDS = list(range(1, 41))
-STEPS = 45
+STEPS = 60
 
 
 def _seeds() -> list[int]:
@@ -155,7 +155,7 @@ OPS = (
     "inv_close",
     "revoke",
 )
-WEIGHTS = (14, 3, 16, 5, 14, 4, 5, 6, 6, 2, 4, 4, 1)
+WEIGHTS = (8, 2, 14, 4, 14, 4, 5, 7, 7, 1, 3, 3, 1)
 # Not API attempts: written straight to the database (no route exists), so I4 skips them.
 DIRECT = frozenset({"inv_close", "revoke"})
 # Outcomes that leave no audit row today, found by this walk and put to the owner in
@@ -203,7 +203,7 @@ def generate(seed: int, steps: int = STEPS) -> tuple[str, list[Step]]:
         op = rng.choices(OPS, WEIGHTS)[0]
         base = op.removesuffix("_replay").removesuffix("_own").removesuffix("_twice")
         likely = LIKELY.get(base)
-        actor = rng.choice(likely) if likely and rng.random() < 0.7 else rng.choice(NAMES)
+        actor = rng.choice(likely) if likely and rng.random() < 0.8 else rng.choice(NAMES)
         if op == "revoke":
             # Revoking the settlement service or the investigator would end most walks.
             actor = rng.choice([n for n in NAMES if n not in ("settlement", "investigator")])
@@ -368,7 +368,9 @@ class Walk:
             versions = self._versions()
             if not versions:
                 return False
-            version = versions[step.ref % len(versions)].version
+            # Mostly the latest version (the one a step can act on), sometimes an older one.
+            chosen = versions[-1] if step.ref < 6 else versions[step.ref % len(versions)]
+            version = chosen.version
             base = f"/claims/{self.claim_id}/payee/{version}"
             if op == "payee_verify":
                 digits = "".join(ch for ch in new_payee()["account_number"] if ch.isdigit())
