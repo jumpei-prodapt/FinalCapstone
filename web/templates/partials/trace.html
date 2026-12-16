@@ -1,0 +1,7 @@
+{% import "macros.html" as m %}
+{% if reply.ok %}
+<p class="note">Names, times, codes and ids only; no request bodies, prompts or replies are kept. Times are UTC.</p>
+{{ m.table(rows, [("at","Time"),("ms","ms"),("actor","Actor"),("what","What"),("result","Result")], testid="trace", empty="No spans.", small=true) }}
+{% else %}
+{% with r=reply, prefix="Claim trace" %}{% include "partials/reply.html" %}{% endwith %}
+{% endif %}
