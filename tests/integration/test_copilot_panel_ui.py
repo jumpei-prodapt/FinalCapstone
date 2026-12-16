@@ -126,6 +126,29 @@ def _scan(api: Api, claim_id: str) -> str:
 # --- opening the panel and citations ---
 
 
+def test_a_suggested_question_only_prefills_and_does_not_cross_claims(
+    api: Api, fake_llm: FakeLLM, claim_screen: Claim
+) -> None:
+    from tests.support.fraud import file_all
+
+    file_all(api)
+    first, second = "CL-30418", "CL-30877"
+    at = open_panel(claim_screen("adj_a", first))
+    calls_before = list(fake_llm.calls)
+    prompt = "What supports coverage?"
+    button(at, prompt).click().run()
+    ok(at)
+    assert at.text_area(key="copilot_question").value == prompt
+    assert fake_llm.calls == calls_before
+    assert f"chat:adj_a:{first}" not in at.session_state
+
+    at.selectbox(key="claim_screen_claim").select(second).run()
+    ok(at)
+    assert not any(b.key == "copilot_suggestion_0" for b in at.button)
+    open_panel(at)
+    assert not at.text_area(key="copilot_question").value
+
+
 def test_the_panel_answers_and_its_citations_open_through_the_api(
     api: Api, fake_llm: FakeLLM, claim_screen: Claim
 ) -> None:
@@ -238,14 +261,14 @@ def test_unpinned_the_panel_opens_as_a_dialog(
     claim_id, _email_id = claim_with_email(api)
     fake_llm.respond("copilot", CopilotScript(answer("The claim waits for review.")))
     at = open_panel(claim_screen("adj_a", claim_id))
-    button(at, "Unpin (open as dialog)").click().run()
+    button(at, "Unpin").click().run()
     ok(at)
     assert at.session_state["copilot_pinned"] is False
 
     ask(at, "Status?")
 
     assert "The claim waits for review." in texts(at)
-    assert "Pin beside the claim" in panel_buttons(at)
+    assert "Pin" in panel_buttons(at)
 
 
 # --- one claim, one user ---

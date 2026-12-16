@@ -29,6 +29,12 @@ OPEN = "copilot_open"
 PINNED = "copilot_pinned"
 CLAIM = "copilot_claim"
 USER = "copilot_user"
+QUESTION = "copilot_question"
+SUGGESTED_QUESTIONS = (
+    "What supports coverage?",
+    "Summarize intake documents",
+    "What is the payment status?",
+)
 CITED = "copilot_cited"  # the citation opened in the panel: {"claim_id", "citation"}
 
 STATELESS_NOTE = (
@@ -50,10 +56,12 @@ def sync(claim_id: str) -> None:
     if st.session_state.get(USER) != username:
         forget_other_users(username)
         st.session_state[OPEN] = False
+        st.session_state.pop(QUESTION, None)
         st.session_state.pop(CITED, None)
         st.session_state[USER] = username
     if st.session_state.get(CLAIM) != claim_id:
         st.session_state[OPEN] = False
+        st.session_state.pop(QUESTION, None)
         st.session_state.pop(CITED, None)
         st.session_state[CLAIM] = claim_id
 
@@ -84,6 +92,7 @@ def open_button() -> None:
         "Ask Copilot about this claim",
         key="copilot_open_button",
         type="primary",
+        width="stretch",
         on_click=_open,
     )
 
@@ -109,12 +118,14 @@ def _dialog(claim_id: str) -> None:
 
 
 def _body(claim_id: str) -> None:
-    st.markdown(f"**Copilot · claim {claim_id}**")
-    st.caption(STATELESS_NOTE)
+    st.subheader("Claim Copilot", anchor=False)
+    st.caption(f"Review evidence for {claim_id}")
+    st.caption("Copilot suggests. People approve.")
     left, right = st.columns(2)
     pin = left.button(
-        "Unpin (open as dialog)" if is_pinned() else "Pin beside the claim",
+        "Unpin" if is_pinned() else "Pin",
         key="copilot_pin",
+        help="Open as a dialog" if is_pinned() else "Show beside the claim",
     )
     close = right.button("Close Copilot", key="copilot_close")
     if pin or close:
@@ -139,11 +150,27 @@ def _body(claim_id: str) -> None:
     if cited and cited.get("claim_id") == claim_id:
         _show_cited(claim_id, cited["citation"])
 
+    with st.expander("Suggested questions"):
+        for index, prompt in enumerate(SUGGESTED_QUESTIONS):
+            st.button(
+                prompt,
+                key=f"copilot_suggestion_{index}",
+                width="stretch",
+                on_click=_use_suggestion,
+                args=(prompt,),
+            )
     with st.form(f"copilot_form:{claim_id}", clear_on_submit=True):
-        question = st.text_area("Your question about this claim", key="copilot_question")
+        question = st.text_area("Your question about this claim", key=QUESTION)
         asked = st.form_submit_button("Ask", type="primary")
+    with st.expander("About Copilot"):
+        st.caption(STATELESS_NOTE)
     if asked and question.strip():
         _ask(claim_id, key, question.strip())
+
+
+def _use_suggestion(prompt: str) -> None:
+    # Prefill only; never call the model before the user chooses Ask.
+    st.session_state[QUESTION] = prompt
 
 
 def _ask(claim_id: str, key: str, question: str) -> None:

@@ -1,29 +1,47 @@
-# Final Capstone Copilot V3 (English): native Streamlit styling, no runtime CSS.
+# Copilot V3, informed by Apple's Human Interface Guidelines; native Streamlit widgets.
 [client]
 toolbarMode = "minimal"
 
 [theme]
 base = "light"
-primaryColor = "#087462"
-backgroundColor = "#F3F6F7"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#172D35"
-linkColor = "#086454"
 font = "sans-serif"
-baseRadius = "0.65rem"
-buttonRadius = "0.55rem"
-borderColor = "#C6D4D9"
-dataframeBorderColor = "#D9E3E7"
-dataframeHeaderBackgroundColor = "#E9F1F2"
+baseFontSize = 18
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
 showWidgetBorder = true
-showSidebarBorder = false
-paddingTop = "1.75rem"
-
-[theme.sidebar]
-backgroundColor = "#112E38"
-secondaryBackgroundColor = "#25464E"
-textColor = "#ECF4F5"
-primaryColor = "#8FDBBF"
-linkColor = "#B5E8D6"
-borderColor = "#59717A"
+showSidebarBorder = true
 paddingTop = "1.25rem"
+
+[theme.light]
+primaryColor = "#0058BF"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F5F7"
+textColor = "#1D1D1F"
+linkColor = "#0056A8"
+borderColor = "#C7C7CC"
+dataframeBorderColor = "#D2D2D7"
+dataframeHeaderBackgroundColor = "#F2F2F7"
+
+[theme.light.sidebar]
+backgroundColor = "#F4F5F7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1D1D1F"
+borderColor = "#C7C7CC"
+paddingTop = "1rem"
+
+[theme.dark]
+primaryColor = "#8BC0FF"
+backgroundColor = "#1C1C1E"
+secondaryBackgroundColor = "#2C2C2E"
+textColor = "#F5F5F7"
+linkColor = "#A5CFFF"
+borderColor = "#77777E"
+dataframeBorderColor = "#54545A"
+dataframeHeaderBackgroundColor = "#2C2C2E"
+
+[theme.dark.sidebar]
+backgroundColor = "#252527"
+secondaryBackgroundColor = "#323236"
+textColor = "#F5F5F7"
+borderColor = "#77777E"
+paddingTop = "1rem"
