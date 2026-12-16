@@ -8,6 +8,8 @@ claim is computed and its reasons are compared with what the guards would add.
 - The injury claim CL-29915 (Q4, Q6) has a medical report scan that reads only in part,
   so it carries `document_unread`; Q4 and Q6 show no recommendation, so their story does
   not change.
+- The identity check (ADR-154, W211) flags no seeded claim: the seed loads the holder of
+  the policy every demo claim is filed on.
 """
 
 from __future__ import annotations
@@ -48,15 +50,10 @@ def recommendations(
             assert response.status_code == 200, (claim_id, response.status_code)
             result[claim_id] = response.json()
         with app.state.db.session() as session:
-            result["_scans"] = {
-                "statuses": {
-                    str(document_id): (str(claim_id), str(status))
-                    for document_id, claim_id, status in session.execute(
-                        select(Document.document_id, Document.claim_id, Document.ocr_status)
-                        .where(Document.source_format == "scan")
-                    )
-                }
-            }
+            scans = select(Document.claim_id, Document.ocr_status).where(
+                Document.source_format == "scan"
+            )
+            result["_scans"] = {"rows": [(str(c), str(s)) for c, s in session.execute(scans)]}
     app.state.db.engine.dispose()
     yield result
 
@@ -70,7 +67,7 @@ def test_q1_scan_is_read_and_q1_carries_no_unread_document(
 ) -> None:
     _, filed = seeded
     q1 = filed["CL-30418"]
-    scans = [s for c, s in recommendations["_scans"]["statuses"].values() if c == q1]
+    scans = [status for claim, status in recommendations["_scans"]["rows"] if claim == q1]
     assert scans == ["done"], scans
     body = recommendations[q1]
     assert body["recommendation"] == "standard_review"
@@ -87,3 +84,16 @@ def test_only_the_injury_claim_carries_an_unread_document(
         if not claim_id.startswith("_") and "document_unread" in _codes(body)
     )
     assert unread == [filed[INJURY_CLAIM]], unread
+
+
+def test_no_seeded_claim_is_held_back_by_the_identity_check(
+    recommendations: dict[str, dict[str, Any]],
+) -> None:
+    """Every demo claim is filed on the first fixture policy by its holder, whose phone and
+    account the seed loads on the schedule (ADR-154): the check adds nothing to the demo."""
+    flagged = sorted(
+        claim_id
+        for claim_id, body in recommendations.items()
+        if not claim_id.startswith("_") and "claimant_identity_unverified" in _codes(body)
+    )
+    assert flagged == [], flagged
