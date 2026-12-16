@@ -5,7 +5,7 @@ with fixed rules. This page covers what the gate does not score: the copilot's f
 answers. A second model, the **judge**, scores them against a written rubric.
 
 **Judge scores are estimates, not ground truth.** Each score is reported with the judge's
-agreement with hand labels (section 3), and no judge score is a gate threshold:
+agreement with the calibration labels (section 3; assigned by the agent, 10 of them checked by the owner), and no judge score is a gate threshold:
 `eval/` and `eval/thresholds.yaml` are unchanged.
 
 Status on 2026-12-16: the full pipeline is built and runs offline with the stand-in
@@ -69,17 +69,29 @@ Red line 1 holds in the following ways.
 - The judge receives only text the gateway has checked:
   - the copilot's tokenised answer;
   - our own template question;
-  - page and clause text as stored, which intake has already tokenised.
+  - page and clause text as stored, after intake's tokenisation.
+
+  Tokenisation and the gateway's check are both **detection-based** (recognisers, the name
+  word list, the canary tripwire), not structural: a value that neither detects reaches the
+  judge exactly as it reaches the copilot. Their recall on realistic text is measured in
+  E25 (near-real data, PR #66); the judge adds no path around them.
 - Answers and pages go in as `<third_party_data>` blocks, never into the system message.
 - A clear value in an answer holds the judge call, and nothing is sent: the unit test
   `test_a_clear_value_in_an_answer_never_reaches_the_judge` shows this.
+- For near-real data, the sample's sensitive values and the canaries are written as the
+  gateway's tripwire list to a temporary folder that is deleted after the run, never under
+  `evidence/` (the repository is public). A test checks that every file under
+  `evidence/llm-judge/` holds no canary value and no tripwire list.
+- A citation whose page or clause cannot be read counts as unsupported, never skipped
+  (`unresolved_citations` per answer); 0 occurred in the offline run, because the copilot
+  already drops citations that are not pages or clauses of the claim.
 - The results file holds ids, codes, booleans and numbers only. The integration tests scan
   everything that was sent and the results file: they find 0 canary values and no
   document or answer text.
 
 ## 2. Offline run on the eval set (stand-in model, no cost)
 
-`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 04:39 UTC, on branch
+`uv run python -m scripts.llm_judge` ran on 2026-12-16 at 05:10 UTC, on branch
 `task/eval-tool`. The output is
 [llm-judge/eval-standin/results.json](llm-judge/eval-standin/results.json).
 
@@ -93,7 +105,7 @@ Red line 1 holds in the following ways.
 | Citation correctness, deterministic | 1.000 (98/98) |
 | Citation correctness, judged | 1.000 (104/104) |
 | Abstain correctness | 0.9697 (192/198) |
-| Hard cap | 868 calls of 2,000; worst-case estimate ₹37.37 of ₹150; 0 capped |
+| Spending stop | 868 calls of 2,000; estimated spend ₹37.37 of ₹150 (stand-in: an estimate of what was sent and returned); 0 capped |
 
 **These numbers describe the stand-in, not the copilot.** The stand-in copilot quotes the
 best-matching line and cites it. The stand-in judge is lexical: a statement counts as
@@ -102,7 +114,7 @@ works through the real application and the gateway: loading, extraction and inde
 copilot's tools, citation checks, the judge's two calls, parsing, the metrics and the
 files.
 
-## 3. Calibration: judge agreement with hand labels
+## 3. Calibration: judge agreement with the calibration labels
 
 The calibration set is [calibration.json](../scripts/llm_judge/calibration.json): 32 items.
 
@@ -117,17 +129,30 @@ The calibration set is [calibration.json](../scripts/llm_judge/calibration.json)
   - a police or surveyor report invented from the estimate;
   - correct and wrong abstentions;
   - off-topic answers.
-- **Who labelled it.** The agent labelled the items from the rubric. A person has not
-  checked them yet (W186).
+- **Who labelled it.** The agent assigned the labels from the rubric; they are **not
+  hand labels**. The owner checks 10 of the 32 items by eye before Friday
+  ([llm-judge/owner-review.md](llm-judge/owner-review.md), filled in by the owner, scored
+  by `uv run python -m scripts.llm_judge.owner_review --score`). The 10 cover every metric
+  and both classes, including the sparse ones (abstained true: 3; relevant false: 2).
+  Owner-vs-agent agreement on them: **pending** (W186). Until then the set is
+  "agent-labelled; owner check of 10 pending".
+- **Small and skewed.** Per class: abstained 6 true / 26 false; relevant 28 true / 4
+  false; faithful 13 true / 14 false (5 items have no statement to judge); citation
+  support 22 true / 5 false. With so few items in the small class, kappa's interval is
+  wide, as the table shows.
 
-Agreement is accuracy and Cohen's kappa over the pairs (judge's verdict, label).
+Agreement is accuracy and Cohen's kappa over the pairs (judge's verdict, label), with 95%
+intervals: Wilson for accuracy, a percentile bootstrap (2,000 resamples, fixed seed) for
+kappa. An item the gateway holds is counted as held for each metric it is labelled on,
+never dropped: labelled = judged + held. In this run no item was held (an earlier draft
+had a place name in cal-25 that the gateway read as a personal name; it was reworded).
 
-| Metric | Pairs | Stand-in (lexical) judge: accuracy | kappa | Real judge (`gpt-6.1-terra`) |
+| Metric | Labelled / held / judged | Stand-in (lexical) judge: accuracy [95%] | kappa [95%] | Real judge (`gpt-6.1-terra`) |
 |---|---|---|---|---|
-| Abstained | 32 | 0.9688 | 0.8904 | not run |
-| Relevant | 32 | 0.6562 | 0.2000 | not run |
-| Faithful | 27 | 0.6667 | 0.3415 | not run |
-| Citation support | 27 | 0.7778 | 0.3622 | not run |
+| Abstained | 32 / 0 / 32 | 0.969 [0.843, 0.995] | 0.890 [0.600, 1.000] | not run |
+| Relevant | 32 / 0 / 32 | 0.656 [0.483, 0.796] | 0.200 [−0.062, 0.510] | not run |
+| Faithful | 27 / 0 / 27 | 0.667 [0.478, 0.814] | 0.342 [0.000, 0.675] | not run |
+| Citation support | 27 / 0 / 27 | 0.778 [0.592, 0.894] | 0.362 [−0.110, 0.757] | not run |
 
 The stand-in column is a **baseline that the real judge has to beat**. A word-matching
 rule already catches abstentions. It does not judge relevance or faithfulness: kappa is
@@ -175,10 +200,16 @@ prices of docs/business-case.md §4.1:
   **₹55–60**. If the real copilot uses more turns than the stand-in's two (the maximum is
   five), the run could cost up to about ₹75.
 
-The run has a **hard cap of ₹150 and 2,000 calls**. Before each call it reserves a
-worst case: the prompt's characters / 3, plus 1,500 output tokens. A call that would pass
-the cap is refused, and the answer is held as `capped`. The real cost is read from the
-gateway's own `llm.usage` records (ADR-108) and written to `usage` in the results.
+The run has a **spending stop at ₹150 and 2,000 calls; it is not a hard cap.** Before each
+call it adds up the **measured** spend so far (the gateway's own `llm.usage` records,
+ADR-108: the provider's token counts, reasoning tokens included in the output count), the
+reservations of calls still in flight, and this call's reservation (the prompt's
+characters / 3, plus 1,500 output tokens). A call that would pass ₹150 is refused, and the
+answer is held as `capped`. It is not hard because no output limit is sent to the API (the
+gateway is unchanged), calls in flight finish after the stop, and a failed attempt that
+the SDK retries is not in `llm.usage`. The overshoot is bounded by the calls in flight (at
+most 4) and the model's own output limit. The measured cost is written to `usage` in the
+results.
 
 The owner's command, from a checkout of this branch (from a worktree, use
 `--env-file ../../../.env`):
@@ -199,7 +230,8 @@ table to section 2.
 - **The judge's own bias** (W185): self-preference, verbosity and position effects. The
   judge, `gpt-6.1-terra`, is from the same provider and family as the copilot's
   `gpt-6-luna`.
-- **The calibration set** is small, and the agent labelled it from the same rubric (W186).
+- **The calibration set** is small and skewed, and the agent labelled it from the same
+  rubric; the owner checks 10 items (W186).
 - **The questions** are 5 templates on synthetic claims. They are not real adjusters'
   questions (W187).
 - **Cost** is estimated from the stand-in's prompt sizes (W188).

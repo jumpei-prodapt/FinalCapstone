@@ -7,15 +7,17 @@
   "copilot_model": "gpt-6-luna",
   "judge_model": "gpt-6.1-terra",
   "rubric": "judge-v1",
-  "started": "2026-12-16T04:39:23+00:00",
-  "finished": "2026-12-16T04:39:51+00:00"
+  "started": "2026-12-16T05:10:54+00:00",
+  "finished": "2026-12-16T05:11:07+00:00"
  },
  "cap": {
   "max_calls": 2000,
   "max_inr": "150",
   "calls": 868,
   "capped_calls": 0,
-  "estimated_inr_upper_bound": "37.37"
+  "rule": "stop rule on measured spend plus reservations; not a hard cap",
+  "spent_inr_at_end": "37.37",
+  "spent_basis": "stand-in estimate"
  },
  "usage": {
   "by_stage_model": {},
@@ -25,35 +27,88 @@
  },
  "calibration": {
   "items": 32,
-  "held": 0,
+  "held_items": 0,
+  "labels": "agent-labelled from the rubric; the owner checks 10 items (ADR-133)",
   "agreement": {
    "abstained": {
+    "labelled": 32,
+    "held": 0,
+    "judged": 32,
     "n": 32,
     "accuracy": 0.9688,
+    "accuracy_95": [
+     0.8426,
+     0.9945
+    ],
     "kappa": 0.8904,
+    "kappa_95": [
+     0.6,
+     1.0
+    ],
+    "label_true": 6,
+    "label_false": 26,
     "judge_true": 5,
-    "label_true": 6
+    "judge_false": 27
    },
    "relevant": {
+    "labelled": 32,
+    "held": 0,
+    "judged": 32,
     "n": 32,
     "accuracy": 0.6562,
+    "accuracy_95": [
+     0.4831,
+     0.7959
+    ],
     "kappa": 0.2,
+    "kappa_95": [
+     -0.0619,
+     0.5102
+    ],
+    "label_true": 28,
+    "label_false": 4,
     "judge_true": 19,
-    "label_true": 28
+    "judge_false": 13
    },
    "faithful": {
+    "labelled": 27,
+    "held": 0,
+    "judged": 27,
     "n": 27,
     "accuracy": 0.6667,
+    "accuracy_95": [
+     0.4782,
+     0.8136
+    ],
     "kappa": 0.3415,
+    "kappa_95": [
+     0.0,
+     0.6747
+    ],
+    "label_true": 13,
+    "label_false": 14,
     "judge_true": 18,
-    "label_true": 13
+    "judge_false": 9
    },
    "citation_support": {
+    "labelled": 27,
+    "held": 0,
+    "judged": 27,
     "n": 27,
     "accuracy": 0.7778,
+    "accuracy_95": [
+     0.5924,
+     0.8939
+    ],
     "kappa": 0.3622,
+    "kappa_95": [
+     -0.1096,
+     0.7568
+    ],
+    "label_true": 22,
+    "label_false": 5,
     "judge_true": 20,
-    "label_true": 22
+    "judge_false": 7
    }
   },
   "rows": [
@@ -378,6 +433,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -396,6 +452,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -414,6 +471,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -430,6 +488,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -446,6 +505,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -464,6 +524,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -482,6 +543,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -498,6 +560,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -514,6 +577,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -532,6 +596,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -550,6 +615,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.875
   },
   {
@@ -568,6 +634,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -584,6 +651,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -600,6 +668,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -618,6 +687,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -636,6 +706,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -654,6 +725,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -670,6 +742,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -686,6 +759,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -704,6 +778,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -722,6 +797,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -738,6 +814,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -754,6 +831,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -772,6 +850,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -790,6 +869,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -808,6 +888,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -824,6 +905,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -840,6 +922,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -858,6 +941,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -876,6 +960,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -892,6 +977,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -908,6 +994,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -926,6 +1013,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -944,6 +1032,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -962,6 +1051,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -978,6 +1068,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -994,6 +1085,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1012,6 +1104,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1030,6 +1123,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1046,6 +1140,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1062,6 +1157,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1080,6 +1176,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1098,6 +1195,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1116,6 +1214,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1132,6 +1231,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1148,6 +1248,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1166,6 +1267,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1184,6 +1286,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1200,6 +1303,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1216,6 +1320,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1234,6 +1339,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1252,6 +1358,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1270,6 +1377,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1286,6 +1394,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1302,6 +1411,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1320,6 +1430,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1338,6 +1449,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1354,6 +1466,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1370,6 +1483,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1388,6 +1502,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1406,6 +1521,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1424,6 +1540,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1440,6 +1557,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1456,6 +1574,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1474,6 +1593,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1492,6 +1612,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1508,6 +1629,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1524,6 +1646,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1542,6 +1665,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1560,6 +1684,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1578,6 +1703,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1594,6 +1720,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1610,6 +1737,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1628,6 +1756,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1646,6 +1775,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1662,6 +1792,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1678,6 +1809,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1696,6 +1828,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1714,6 +1847,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1730,6 +1864,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1746,6 +1881,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1764,6 +1900,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1780,6 +1917,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1796,6 +1934,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1814,6 +1953,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1832,6 +1972,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1850,6 +1991,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1866,6 +2008,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1882,6 +2025,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1900,6 +2044,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1918,6 +2063,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -1934,6 +2080,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1950,6 +2097,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -1968,6 +2116,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -1984,6 +2133,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2000,6 +2150,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2018,6 +2169,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2034,6 +2186,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2050,6 +2203,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2068,6 +2222,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2084,6 +2239,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2100,6 +2256,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2118,6 +2275,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2134,6 +2292,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2150,6 +2309,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2168,6 +2328,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2184,6 +2345,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2200,6 +2362,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2218,6 +2381,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2234,6 +2398,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2250,6 +2415,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2268,6 +2434,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2284,6 +2451,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2300,6 +2468,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2318,6 +2487,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2334,6 +2504,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2350,6 +2521,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2368,6 +2540,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2384,6 +2557,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2400,6 +2574,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2418,6 +2593,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2434,6 +2610,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2450,6 +2627,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2468,6 +2646,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2484,6 +2663,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2500,6 +2680,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2518,6 +2699,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2536,6 +2718,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -2552,6 +2735,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2570,6 +2754,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2586,6 +2771,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2602,6 +2788,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2620,6 +2807,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2638,6 +2826,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -2654,6 +2843,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2672,6 +2862,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2690,6 +2881,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -2706,6 +2898,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2724,6 +2917,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2742,6 +2936,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -2758,6 +2953,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2776,6 +2972,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2792,6 +2989,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2808,6 +3006,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2826,6 +3025,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2842,6 +3042,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2860,6 +3061,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -2878,6 +3080,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2896,6 +3099,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -2912,6 +3116,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2928,6 +3133,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2946,6 +3152,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -2964,6 +3171,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -2980,6 +3188,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -2996,6 +3205,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3014,6 +3224,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3032,6 +3243,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3048,6 +3260,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3064,6 +3277,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3082,6 +3296,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3100,6 +3315,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3116,6 +3332,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3132,6 +3349,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3150,6 +3368,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3166,6 +3385,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3182,6 +3402,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3200,6 +3421,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3218,6 +3440,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3234,6 +3457,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3250,6 +3474,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3268,6 +3493,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3284,6 +3510,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3302,6 +3529,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3320,6 +3548,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3338,6 +3567,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3354,6 +3584,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3370,6 +3601,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3388,6 +3620,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3406,6 +3639,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3424,6 +3658,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3440,6 +3675,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3456,6 +3692,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3474,6 +3711,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3492,6 +3730,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3508,6 +3747,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3524,6 +3764,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3542,6 +3783,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3560,6 +3802,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3578,6 +3821,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3596,6 +3840,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3612,6 +3857,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3630,6 +3876,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3648,6 +3895,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3664,6 +3912,7 @@
    "supported": null,
    "citation_support": [],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": null
   },
   {
@@ -3682,6 +3931,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3700,6 +3950,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   },
   {
@@ -3718,6 +3969,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 1.0
   },
   {
@@ -3736,6 +3988,7 @@
     true
    ],
    "extraction": "completed",
+   "unresolved_citations": 0,
    "faithfulness": 0.5
   }
  ],

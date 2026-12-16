@@ -296,7 +296,8 @@ details in [plates-real.md](plates-real.md)).
 - **Copilot answer quality** (faithfulness, answer relevancy, citation correctness,
   abstain correctness): the LLM judge of ADR-133 is built and runs offline with the stand-in
   model ([llm-judge.md](llm-judge.md)); the real-model run, the judge's agreement with the
-  hand labels and the measured cost wait for the owner's run (W185–W189). Judge scores are
+  calibration labels (agent-labelled; the owner checks 10) and the measured cost wait for
+  the owner's run (W185–W189). Judge scores are
   estimates and are not gate thresholds.
 
 - **Scanned-document (OCR) extraction accuracy**: not in the gated set (W95). The photo
