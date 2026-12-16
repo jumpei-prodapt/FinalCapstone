@@ -165,7 +165,9 @@ DIRECT = frozenset({"inv_close", "revoke"})
 KNOWN_UNAUDITED = frozenset(
     {
         ("approve", 409, "payment_not_awaiting_approval"),  # ADR-143: refused, no row
-        ("propose", 200, "replay"),  # ADR-143: idempotent replay, no row
+        # ADR-143: a resent proposal answered with a payment that existed before the call.
+        # A 200 naming a new payment is never exempt.
+        ("propose", 200, "replay"),
         # ADR-143: execution of a payment that was already paid before the call. A first,
         # successful execution answers ("execute", 200, "paid") and is never exempt.
         ("execute", 200, "paid_replay"),
@@ -260,8 +262,6 @@ def _outcome(path: str, response: Any) -> tuple[str, int, str]:
         if isinstance(body, dict):
             detail = body.get("detail")
             code = detail if isinstance(detail, str) else str(body.get("status") or "")
-    if route == "propose" and response.status_code == 200:
-        code = "replay"
     return route, response.status_code, code
 
 
@@ -365,9 +365,12 @@ class Walk:
                 if step.excess:
                     body["excess_reason_code"] = ExcessReason.SUPPLEMENTARY_ESTIMATE.value
                 self.keys.append((user, key, body))
+            existed = set(self.payment_ids)
             response = self.call(user, "POST", f"/claims/{self.claim_id}/payments", body, key)
             if response.status_code in (200, 201):
                 payment_id = str(response.json()["payment_id"])
+                if response.status_code == 200 and payment_id in existed:
+                    self.outcomes[-1] = ("propose", 200, "replay")
                 if payment_id not in self.payment_ids:
                     self.payment_ids.append(payment_id)
             return True
@@ -502,16 +505,20 @@ class Walk:
             # I4: every API call leaves its own row, by its actor, for its action.
             if step.op not in DIRECT and first_response != -1:
                 prefixes = (*AUDIT_ACTIONS[step.op], REVOKED)
+                new_rows = list(
+                    session.scalars(select(AuditEvent).where(AuditEvent.id > before.audit_max))
+                )
                 rows = sum(
                     1
-                    for e in session.scalars(
-                        select(AuditEvent).where(AuditEvent.id > before.audit_max)
-                    )
+                    for e in new_rows
                     if e.actor == self.last_actor and e.action.startswith(prefixes)
                 )
                 needed = sum(1 for o in self.outcomes if o not in KNOWN_UNAUDITED)
                 if rows < needed:
                     fail("I4 attempt left no audit row")
+                # A step whose every call was an exempt outcome changed nothing: no row.
+                if self.outcomes and needed == 0 and new_rows:
+                    fail("I4 an exempt outcome wrote an audit row")
         if not isinstance(payments.total_paid(self.db, self.claim_id), Decimal):
             fail("I6 total paid not Decimal")
         for response in self.responses:
