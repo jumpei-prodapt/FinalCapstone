@@ -340,11 +340,10 @@ measured. Every one of the weaknesses I listed is mapped to the phase where it c
 **Key message:** Show the red lines holding in the real workbench, on synthetic data, with
 the refusals visible in the audit trail.
 
-Setup before the call (README, *Run the API and the workbench*): `uv run python -m
-scripts.demo.seed`, `uv run python -m scripts.demo.serve`, then
-`uv run streamlit run ui/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false`.
-Re-seed right before the recording. Decide beforehand whether `OPENAI_API_KEY` is set
-(see step 5).
+Setup before the call (README, *Run the API and the workbench*): `make demo-warm` once on the
+demo machine, `make demo-check` to see every step pass, then `make demo` (re-seeds, starts the
+API and the workbench, prints the URL and the checklist) right before the recording. Decide
+beforehand whether to start with `make demo ENV_FILE=.env` (the key; see step 5).
 
 | Step | Who (sidebar) | What to show | Red line | Source |
 |---|---|---|---|---|

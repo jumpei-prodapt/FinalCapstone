@@ -221,17 +221,19 @@ are arithmetic on stated assumptions.
 | Recoverability: rollback in 15 min, affected claims reprocessed | Every release is a versioned artefact (code, prompts, wording index, recogniser rules); rollback is redeploying the previous one. Coverage runs store the wording version and the prompt version, and recommendation runs the rule version, so affected claims can be found by query, but only if the prompt version was changed by hand: in the drill it was not, and affected claims were found by the stored condition statement and the deploy window instead (W133; production stamps a computed hash); extraction replaces its facts on a re-run and damage results are not stored (W57), so those stages need run history added before every affected claim can be identified | [evidence/drill.md](../evidence/drill.md): one coverage catalogue release rolled back in 10 s, 7 affected claims reprocessed and verified, on a local database with a stand-in model |
 | Observability | OTLP traces with a claim id on every span so one claim's intake, OCR, stages, approval and payment join into one view; metrics from the audit and run tables; dashboard | Traces in the database, joined by claim id, with a log view; an AI monitoring view computed from the spans and audit rows (model calls, tokens, cost, latency, holds, abstentions, denials, PSI drift; ADR-127, docs/ai-monitoring-alerts.md); no export, claims metrics or alert delivery (W91, W126, W169, W170) |
 
-### 4.3 Requirement 2 items (designed only, not built)
+### 4.3 Requirement 2 items (designed; mostly not built)
 
-| Item | Design |
-|---|---|
-| Multi-agent orchestration | Keep one copilot agent; the stages stay deterministic services sharing the claim record. Separate agents would be added only for a stage where an agent measurably beats the service on the evaluation set |
-| Catastrophe mode | A surge flag per event (peril, region, dates) raises worker limits, puts claims of the event in their own queue, applies the same fast-track rule (ADR-060) and assigns claims to adjusters by open workload |
-| Letter drafting | Templates for acknowledgement, document request and settlement letters, filled from stored facts; the model only rephrases; every letter passes the no-rejection check (W75) and waits for an adjuster's sign-off |
-| LLM-as-judge | A judge prompt scores summaries and letters for faithfulness to the cited pages; calibrated on a human-graded sample before its score is trusted |
-| Fairness monitoring | Fast-track, referral and reserve-to-estimate rates by region, vehicle type and claimant age band, computed weekly from recommendation runs, with an alert on a gap beyond a set limit; age band would need a declared field the prototype does not hold |
-| Feedback loop | Store each adjuster override of a recommendation, fact or coverage result with a reason code; review overrides monthly before any rule or prompt change, which then goes through the ai gate |
-| Operations dashboard | Claim volume, cycle time, fast-track rate, referrals, payouts above authority, queue depth, error rates, token use and cost, from the audit, run and payment tables (W126) |
+What is built of each is in [scope-matrix.md](scope-matrix.md) §5; the column on the right says it in short.
+
+| Item | Design | Built today |
+|---|---|---|
+| Multi-agent orchestration | Keep one copilot agent; the stages stay deterministic services sharing the claim record. Separate agents would be added only for a stage where an agent measurably beats the service on the evaluation set | Not built; one agent (ADR-075) |
+| Catastrophe mode | A surge flag per event (peril, region, dates) raises worker limits, puts claims of the event in their own queue, applies the same fast-track rule (ADR-060) and assigns claims to adjusters by open workload | Not built |
+| Letter drafting | Templates for acknowledgement, document request and settlement letters, filled from stored facts; the model only rephrases; every letter passes the no-rejection check (W75) and waits for an adjuster's sign-off | Not built (W75) |
+| LLM-as-judge | A judge prompt scores summaries and letters for faithfulness to the cited pages; calibrated on a human-graded sample before its score is trusted | Partly: a judge for copilot answers (ADR-133), run only with the stand-in model; summaries and letters not judged |
+| Fairness monitoring | Fast-track, referral and reserve-to-estimate rates by region, vehicle type and claimant age band, computed weekly from recommendation runs, with an alert on a gap beyond a set limit; age band would need a declared field the prototype does not hold | Not built; the AI monitoring view watches input drift on six features, not outcome rates by segment (ADR-127) |
+| Feedback loop | Store each adjuster override of a recommendation, fact or coverage result with a reason code; review overrides monthly before any rule or prompt change, which then goes through the ai gate | Not built |
+| Operations dashboard | Claim volume, cycle time, fast-track rate, referrals, payouts above authority, queue depth, error rates, token use and cost, from the audit, run and payment tables (W126) | Partly: the AI side (model calls, tokens, cost, latency, holds, drift; ADR-127); claims metrics not computed (W126) |
 
 ### 4.4 Health data hosting and long-term retention (designed only)
 
