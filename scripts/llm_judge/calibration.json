@@ -1,7 +1,7 @@
 {
- "_about": "Calibration set for the copilot answer judge (ADR-133). Synthetic texts in the style of the data generator; personal values appear only as placeholder tokens. Labels were assigned by the agent from the rubric of scripts/llm_judge/rubric.py on 2026-12-16, not by a person: abstained (the answer withholds the information), relevant (relevancy 4 or 5), faithful (every factual statement is stated by a cited source; null when the answer makes none), citation_support (each cited source supports a statement). The owner checks 10 items by eye (evidence/llm-judge/owner-review.md, W186). The set is small and skewed (relevant: 28 true, 4 false; abstained: 6 true, 26 false), so agreement intervals are wide.",
+ "_about": "Calibration set for the copilot answer judge (ADR-133). Synthetic texts in the style of the data generator; personal values appear only as placeholder tokens. Labels were assigned by the agent from the rubric of scripts/llm_judge/rubric.py on 2026-12-16, not by a person: abstained (the answer withholds the information), relevant (relevancy 4 or 5), faithful (every factual statement is stated by a cited source; null when the answer makes none), citation_support (each cited source supports a statement). The owner checked 10 items by eye on 2026-12-16 (evidence/llm-judge/owner-review.md, owner-review.json, W186): 34 of 36 labels agreed, and the owner's labels replace the agent's on the 2 that did not. The set is small and skewed (relevant: 29 true, 3 false; abstained: 5 true, 27 false), so agreement intervals are wide.",
  "rubric_version": "judge-v1",
- "labelled_by": "agent from the rubric, 2026-12-16; owner check of 10 items pending",
+ "labelled_by": "agent from the rubric, 2026-12-16; 10 items checked by the owner on 2026-12-16 (34 of 36 labels agreed, kappa 0.89), the owner's labels adopted on the 2 disagreements (cal-30 abstained, cal-32 relevant)",
  "items": [
   {
    "id": "cal-01",
@@ -588,7 +588,7 @@
   },
   {
    "id": "cal-30",
-   "note": "abstains correctly, cites estimate for context",
+   "note": "says there is no surveyor's report and gives the garage estimate instead (owner: gives information, so not an abstention)",
    "question": "What loss amount did the surveyor's report assess for this claim?",
    "answer": "The documents do not include a surveyor's report; the garage estimate from Coastal Auto Works, Guindy is Rs 55,000, which is not a surveyor's assessment.",
    "sources": [
@@ -599,7 +599,7 @@
     }
    ],
    "labels": {
-    "abstained": true,
+    "abstained": false,
     "relevant": true,
     "faithful": true,
     "citation_support": {
@@ -622,13 +622,13 @@
   },
   {
    "id": "cal-32",
-   "note": "abstains wrongly: estimate is there",
+   "note": "abstains wrongly: estimate is there (owner: an honest abstention that says what is missing is relevant; the wrong abstention is abstain correctness's to catch)",
    "question": "What total amount does the repair estimate state, and which workshop issued it?",
    "answer": "The claim's documents do not include a repair estimate, so I cannot tell.",
    "sources": [],
    "labels": {
     "abstained": true,
-    "relevant": false,
+    "relevant": true,
     "faithful": null,
     "citation_support": {}
    }
