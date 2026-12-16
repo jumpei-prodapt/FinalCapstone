@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.datagen.common import fill, load_canaries
-from scripts.demo.env import DB_FILE, TOKENS_FILE, load_env, write_tokens
+from scripts.demo.env import TOKENS_FILE, env_values, load_env, paths, write_tokens
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "synthetic"
 
@@ -277,22 +277,36 @@ def approve_payout_before_payee_change(client: Client, claim_id: str) -> None:
     )
 
 
-def seed() -> dict[str, str]:
-    load_env()
+def seed(directory: Path | None = None) -> dict[str, str]:
+    """Seed the demo state in `directory` (default DEMO_DIR, data/demo/). With a directory
+    given, the settings come from that directory's env file only, never from the shell, so
+    a second state (the demo walk) cannot write into the running demo's database."""
     from fastapi.testclient import TestClient
 
     from app import users
     from app.config import Settings
     from app.main import create_app
 
-    DB_FILE.unlink(missing_ok=True)
-    app = create_app(Settings.from_env())
+    if directory is None:
+        load_env()
+        settings = Settings.from_env()
+    else:
+        values = env_values(directory)
+        settings = Settings(
+            database_url=values["DATABASE_URL"],
+            token_pepper=values["TOKEN_PEPPER"],
+            vault_key=values["VAULT_KEY"],
+            document_key=values["DOCUMENT_KEY"],
+        )
+    paths(directory).db_file.unlink(missing_ok=True)
+    app = create_app(settings)
     tokens = {name: users.create_user(app.state.db, name, role) for name, role in USERS.items()}
     write_tokens(
         json.dumps(
             {name: {"role": USERS[name], "token": token} for name, token in tokens.items()},
             indent=2,
-        )
+        ),
+        directory,
     )
     filed: dict[str, str] = {}
     with TestClient(app, raise_server_exceptions=False) as http:
