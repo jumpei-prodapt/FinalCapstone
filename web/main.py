@@ -2,12 +2,11 @@
 
     uv run python -m web.serve --port 8700        (make demo starts it next to Streamlit)
 
-Screens (ADR-151, five): the worklist, the claim (what it waits on and whose turn it is;
-tabs for the recommendation and reserve, coverage, documents, photos, payouts and
-investigation), the Copilot panel pinned on the right, the approval queue, and the demo
-identity switch. First notice, payee change, fraud cases, audit and trace, AI monitoring
-and every reveal stay in the Streamlit workbench. Routes: web/claim_screens.py and
-web/other_screens.py.
+Screens (ADR-151): the worklist, the claim (what it waits on and whose turn it is; tabs for
+the recommendation and reserve, coverage, documents, photos, payouts, payee change,
+investigation, audit and trace), the Copilot panel pinned on the right, the approval queue,
+first notice, fraud cases, security events, AI monitoring, the reveals and the demo identity
+switch. Routes: web/claim_screens.py and web/other_screens.py.
 
 The web process decides nothing. Every page and every POST is one or more calls to the API
 with the chosen user's bearer token; refusals, holds and conflicts are shown as the API's
