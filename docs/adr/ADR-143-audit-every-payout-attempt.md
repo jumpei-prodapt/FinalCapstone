@@ -3,8 +3,9 @@ id: ADR-143
 title: Audit refused payout attempts that today leave no row (a stale approval above all); record replays in the log, not the audit, and define the audit log as state changes plus refusals
 importance: high
 criteria: [red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the business-logic-checks session on 2026-12-16 ("案4で修正して": option 4, after the decision advisor''s two reviews); part A built in this branch, part B not built before the freeze'
 date: 2026-12-16
 sources:
   - "command: PAYMENT_WALK_SEEDS=1 uv run pytest tests/integration/test_payment_random_walk.py (with the ADR-143 entries removed from KNOWN_UNAUDITED: seed 1 fails I4 at step 12)"
@@ -20,7 +21,7 @@ sources:
   - docs/adr/ADR-016-idempotency-keys.md
   - docs/business-rules.md (rule P8)
   - evidence/business-logic.md (E27)
-revisit_when: The owner decides; or a payout, payee or case route gains a new refusal path
+revisit_when: Part B is built; or a payout, payee or case route gains a new refusal path
 ---
 
 ## Context
@@ -121,7 +122,10 @@ presentation.
 
 ## Decision
 
-Not decided. Recommendation: **option 4.** It closes the gap that matters (a stale
+**Option 4**, chosen by the owner on 2026-12-16. Part A is built (below); part B is not,
+and what it leaves stays open in W215.
+
+Why option 4, as recommended to the owner: it closes the gap that matters (a stale
 approval by the requester or an under-limit approver is recorded, under its real reason),
 matches the payee steps (`app/payees.py` runs `_decider_checks` before its state check),
 keeps replays read-only as ADR-016 promises, and says in one sentence what the audit log
@@ -134,20 +138,26 @@ and the decision that a payment is still proposed stays in the locked compare-an
 `_approve`. The only answers that change are 409 -> 403 for the requester or an
 under-limit approver pressing approve on a payment that is not proposed.
 
-Delivery, if option 4 is chosen:
+Delivery:
 
-- **A (required, small):** the reorder in `approve`; denied rows for the stale press and
+- **A (required, small), built:** the reorder in `approve`; denied rows for the stale press and
   the lost race; `log_event` for both replays, ids only (`claim_id`, `payment_id`,
   `actor`, all in `ALLOWED_FIELDS`); the walk's entries updated as in Consequences.
-- **B (optional, before the freeze only if A is green early):** the 404, the key reuse,
+- **B (optional), not built:** the 404, the key reuse,
   `RecognitionFailed` and the `open_case` refusals. What B leaves is named in W215.
-- **Fallback:** if A is not green by Thursday 2026-12-17 late morning IST, the code stays
-  as option 3, the walk's entries point to W215, and this ADR records "option 4 decided,
-  built after the freeze".
+- **Fallback (not needed: A was green on 2026-12-16):** if A had not been green by Thursday
+  2026-12-17 late morning IST, the code would have stayed as option 3.
 
 ## Consequences
 
-The walk's `KNOWN_UNAUDITED` list follows the decision, in the same commit as the fix:
+Built for part A: `tests/integration/test_payout_attempt_audit.py` (the stale press by the
+requester, an under-limit approver and an approver with authority, each on an approved
+and a paid payment; the lost race; both replays, with their log line and no audit row),
+then the change in `app/payments.py` (`approve`, `_approve`, `propose`, `execute`,
+`_execute`). The walk's `KNOWN_UNAUDITED` list followed the decision in the same commit
+(option 4's row below): the approve entry is gone and 40 of 40 seeds pass without it.
+
+The table as it was put to the owner:
 
 | Option | `approve` 409 entry | `propose` replay entry | `execute` paid-replay entry |
 |---|---|---|---|

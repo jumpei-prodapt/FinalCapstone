@@ -73,16 +73,26 @@ I4 failed on the first seed. Three outcomes leave no audit row:
 | Re-send a proposal with the same Idempotency-Key and body | 200, the stored payment |
 | Execute a payment that is already paid | 200 `paid` |
 
-No money moved wrongly: I1-I3 and I5-I7 held in every seed. Fixing it means changing
-what the payout service writes, a red-line-3 control, so it is the owner's decision:
-[ADR-143](../docs/adr/ADR-143-audit-every-payout-attempt.md) (proposed), W215. Until then the
-walk lists exactly these three outcomes in `KNOWN_UNAUDITED` (the execute entry only for a
-payment already paid before the call, the proposal entry only for a 200 naming a payment
-that existed before the call); with the list emptied, 37 of the 40 fixed seeds
-fail I4, and leaving out one entry at a time fails 32 (approve), 25 (proposal replay) and
-13 (execution replay) seeds (re-run on 2026-12-16 with the final walk). The ADR's
-recommendation (option 4) audits the stale approval and logs replays without auditing
-them.
+No money moved wrongly: I1-I3 and I5-I7 held in every seed. Fixing it meant changing
+what the payout service writes, a red-line-3 control, so it was the owner's decision:
+[ADR-143](../docs/adr/ADR-143-audit-every-payout-attempt.md). Before the fix, with all three
+outcomes exempt in `KNOWN_UNAUDITED` and the list then emptied, 37 of the 40 fixed seeds
+failed I4, and leaving out one entry at a time failed 32 (approve), 25 (proposal replay)
+and 13 (execution replay) seeds (2026-12-16).
+
+**Fixed (2026-12-16, owner chose option 4, part A).** `approve` checks `self_approval`
+and `authority_limit` before the status, and every state refusal, the lost race included,
+leaves a denied row; the two replays return the first result, write nothing and are
+logged with ids only. `tests/integration/test_payout_attempt_audit.py` (9 cases) failed
+before the change and passes after it. The walk's approve exemption is gone and seeds
+1-40 pass. The two replay entries stay, now by definition (logged, not audited), and
+only for a payment that existed (proposal) or was paid (execution) before the call; a
+step whose calls were all replays must write no audit row. What part B leaves (an id
+that does not exist, a reused key, `RecognitionFailed`, a refused case citation): W215.
+On PostgreSQL 16 (own database in the local container, dropped afterwards) the walk, the
+new tests, the gap tests and `tests/acceptance/test_payment_flow.py`: 91 passed in 84 s
+(the race test pins SQLite, as the existing race tests do). `make check` on SQLite: 2073
+passed, exit 0, 246 s.
 
 ## 2. Positive controls: does a broken rule make the tests fail?
 
@@ -117,17 +127,42 @@ Reading the table:
 
 - Every rule, switched off in all its layers, fails at least two related tests and at
   least four walk seeds.
-- Two single layers fail nothing in the walk, by design: with only the execution
+- Two single layers failed nothing in the walk, by design: with only the execution
   binding check off, the payee change still voids the approval first; with only the
   "already paid" return off, the compare-and-set from approved or held refuses the second
   execution (`approval_required`). The related tests do fail for the binding layer (31);
-  for the "already paid" return no test fails, because nothing observable changes except
-  the refusal code. W218.
+  for the "already paid" return no test failed, because nothing observable changed except
+  the refusal code. After the ADR-143 fix that layer is caught too (below). W218.
 - The walk finds the approval-time rules in about half or more of the seeds (I7 sees a
   bad approval even if it is never executed). It finds the hold and the payee binding in
   only 5 and 4 of 40 seeds: they need a longer order (approve, then a case or a full
   payee change, then execute). The dedicated tests are the main check for those; the walk
   adds orders nobody wrote down. W217.
+
+### Re-run after the ADR-143 fix (2026-12-16)
+
+The same nine patches, adapted to the changed `_execute` (the "already paid" return now
+also logs the replay), on the code after ADR-143 part A. The related tests now also
+include `tests/integration/test_payout_attempt_audit.py`: 315 tests, all passing on the
+unchanged code. `app/` was restored after each patch.
+
+| Patch | Related tests failing (of 315) | Walk seeds failing | Change from the first run |
+|---|---|---|---|
+| self-approval, approval time | 4 | 22 / 40 (I7), seed 1 step 25 | +2 tests: the stale press by the requester (approved, paid) |
+| self-approval, all layers | 5 | 22 / 40 | +2 tests, same |
+| authority limit, approval time | 6 | 30 / 40 (I7), seed 1 step 36 | +2 tests: the stale press under the limit |
+| authority limit, all layers | 7 | 30 / 40 | +2 tests, same |
+| investigation hold | 6 | 5 / 40 (I2), seed 1 step 13 | none |
+| payee binding, execution | 31 | 0 / 40 | none |
+| payee binding, all layers | 41 | 4 / 40 (I1), seed 3 step 43 | none |
+| idempotent execution, "already paid" return | **1** (`test_an_execution_resent_after_payment_answers_paid_and_is_logged_not_audited`) | **12 / 40** (I4: a step of replays wrote an audit row), seed 4 step 14 | was 0 and 0 |
+| idempotent execution, all layers | 3 | 13 / 40 (I3), seed 4 step 6 | +1 test, +3 seeds |
+
+The shortest sequence for the "already paid" return alone is 4 steps: `propose injury 1L
+excess_code`, `approve adj_a`, `execute_twice settlement`, `execute settlement`: the last
+execution of a paid payment is refused and audited instead of answered as a replay.
+Every rule and every single layer except the execution binding check (still covered by 31
+tests) now fails the walk.
 
 ## 3. Restoring `app/`
 
