@@ -505,7 +505,7 @@ def test_a_name_word_inside_a_token_or_another_word_is_not_a_hit() -> None:
 
 
 def test_a_lower_case_name_after_a_cue_is_held_without_the_tripwire() -> None:
-    """Closed by ADR-154: the recognisers read a lower-case name after "spoke to", and the
+    """Closed by ADR-156: the recognisers read a lower-case name after "spoke to", and the
     gateway runs the same recognisers."""
     text = f"caller: i spoke to {canary('personal.name').lower()} yesterday."
     gateway, model, _ = _gateway(Tripwire.off())

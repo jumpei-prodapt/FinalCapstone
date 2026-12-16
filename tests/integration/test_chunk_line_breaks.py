@@ -3,7 +3,7 @@
 Joining lines with spaces made one phrase of two lines that most recognisers keep apart
 at a line break, and held extraction: a schedule's "India" + "Limitations" (the
 wording-set claims) and CL-30418's invoice scan (I15's W114). A name split across two
-lines is measured on both paths, the prompt and the embedding (W132, ADR-154)."""
+lines is measured on both paths, the prompt and the embedding (W132, ADR-156)."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def test_an_undeclared_name_split_across_two_lines_measured(api: Api, fake_llm: 
     response = api.extract(claim_id)
     sent = " ".join(m["content"] for c in fake_llm.of("extraction") for m in c.messages)
     # Measured 2026-12-15 (W132): intake did not tokenise a name split over lines, and
-    # both model paths held it. Since ADR-154 the listed word "Meenakshi" takes the
+    # both model paths held it. Since ADR-156 the listed word "Meenakshi" takes the
     # name-like word beside it, across the line break, so intake tokenises both parts:
     # neither is stored or sent, and the call goes ahead.
     assert first not in stored and surname not in stored

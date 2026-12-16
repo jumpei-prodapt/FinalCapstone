@@ -1,4 +1,4 @@
-"""Names in any case and damaged identifiers after their class word (ADR-154, W195,
+"""Names in any case and damaged identifiers after their class word (ADR-156, W195,
 W196, W206).
 
 Values are the canaries (eval/canaries.json), written the way transcripts, OCR and

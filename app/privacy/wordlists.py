@@ -168,7 +168,7 @@ FUNCTION_WORDS = _words(
 )
 
 # Ordinary English words of claim letters, calls and survey notes that are never a
-# person's name on their own (ADR-154). The name rules that read names in any case (after
+# person's name on their own (ADR-156). The name rules that read names in any case (after
 # a cue, before "called" or "said", beside a listed name word) stop at one of these, or at
 # a word of FUNCTION_WORDS, COMMON_CAPITALISED or NAME_TITLES, so "insured vehicle",
 # "spoke to the surveyor" and "rajesh called" keep their ordinary words. Written from
@@ -245,7 +245,7 @@ ORDINARY_WORDS = _words(
 )
 
 # Verbs that take a person as their subject ("rahul sharma called twice"): a run of
-# name-like words in any case right before one of them is read as a name (ADR-154).
+# name-like words in any case right before one of them is read as a name (ADR-156).
 # Verbs a document can be the subject of ("the report says", "the policy states") are
 # left out.
 PERSON_VERBS = _words(

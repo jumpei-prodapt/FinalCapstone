@@ -201,11 +201,11 @@ are read are read confidently (W209).
 - The tripwire knows the sample's values in any spacing or case, not misread ones. A
   prompt with a misread value that the recognisers miss is counted by neither.
 
-## 7. Names by context and damaged identifiers (ADR-154, 2026-12-16)
+## 7. Names by context and damaged identifiers (ADR-156, 2026-12-16)
 
 Measured 2026-12-16, offline, no key. Before: main at b1b69da (after ADR-138). After: this
-branch (`task/pii-names-misreads`). Files: [pii-recall/adr-154/](pii-recall/adr-154/).
-ADR-154 is high and proposed; the numbers below are what it would put on main.
+branch (`task/pii-names-misreads`). Files: [pii-recall/adr-156/](pii-recall/adr-156/).
+ADR-156 is high and proposed; the numbers below are what it would put on main.
 
 What changed (`app/privacy`):
 

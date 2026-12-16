@@ -7,7 +7,7 @@ measure_recall.py counts every class in its own sentences. This adds, for names 
 misread identifiers:
 
 - a held-out sentence set (HELD_OUT below), written by the same author before the
-  ADR-154 name rules; no rule or word list was changed on its results, so a rule tuned
+  ADR-156 name rules; no rule or word list was changed on its results, so a rule tuned
   to measure_recall's sentences shows up as a gap between the two sets;
 - passed_gateway: a leaked value whose tokenised sentence the gateway's own check
   (`holds_clear_value`) passes, so it would be sent in production;
@@ -49,7 +49,7 @@ CLASSES = (
     "financial.ifsc",
 )
 
-# Written on 2026-12-16 before the ADR-154 rules, from claim letters, survey notes,
+# Written on 2026-12-16 before the ADR-156 rules, from claim letters, survey notes,
 # signatures and call notes as they come in; kept out of rule writing.
 HELD_OUT: dict[str, tuple[str, ...]] = {
     "personal.name": (

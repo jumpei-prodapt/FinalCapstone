@@ -1,5 +1,5 @@
 ---
-id: ADR-154
+id: ADR-156
 title: Read names in any case by context, and damaged identifiers after their class word, at intake
 importance: high
 criteria: [red_line_control]

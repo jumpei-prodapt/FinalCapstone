@@ -446,7 +446,7 @@ def misread_values(text: str) -> Iterator[Span]:
 # character lost ("PAN: UXWPG466H"), a look-alike in a place the strict rules and
 # misread_values do not fold, or a separator moved ("IFSC code UTIB 005049"). The cue says
 # what the value is, so a value of about the right length and mix of letters and digits
-# is masked as that class (ADR-154). Exact values are found by the rules before this one.
+# is masked as that class (ADR-156). Exact values are found by the rules before this one.
 _NEAR_CUES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "personal.pan",
@@ -672,7 +672,7 @@ _CAP_WORD = r"[A-Z][A-Z]?[a-z][A-Za-z'\-]{0,30}"
 _NAME_RUN = re.compile(rf"(?<![A-Za-z'\-]){_CAP_WORD}(?:[ \t]{{1,3}}{_CAP_WORD}){{1,3}}")
 _INITIALS = re.compile(rf"(?<![A-Za-z])(?:[A-Z]\.[ \t]?){{1,3}}{_CAP_WORD}(?:[ \t]{_CAP_WORD})?")
 # One initial in lower case, as OCR gives it ("k. Pavithra"); not a run of them ("e.g.",
-# "a.m."), which the dot before excludes (ADR-154).
+# "a.m."), which the dot before excludes (ADR-156).
 _LOWER_INITIAL = re.compile(rf"(?<![A-Za-z.])[a-z]\.[ \t]?{_CAP_WORD}(?:[ \t]{_CAP_WORD})?")
 _NAME_CUE = re.compile(
     r"(?:\b(?i:" + "|".join(NAME_TITLES) + r")\.?|\b(?i:i\s+am|i'm|my\s+name\s+is|name\s*(?:is|:)"
@@ -817,7 +817,7 @@ def letters_view(text: str) -> str:
     return "".join(chars)
 
 
-# --- names in any case, read by context (ADR-154) ---
+# --- names in any case, read by context (ADR-156) ---
 #
 # Transcripts, OCR and hurried letters lose capitals ("insured: tushar shinde", "MY
 # BROTHER KAVYA BHAT"), so after a cue, before a verb of speaking, and beside a listed
@@ -993,7 +993,7 @@ def _listed_with_neighbours(text: str) -> Iterator[Span]:
     """A listed given name or surname in any case or misread, with no cue and no capital
     ("spoke to rajesh", "RAJESH called"), and the name-like words right beside it
     ("rajesh sundaram", "Meenakshi<line break>Sundaram"): the whole run is one name, so no
-    part of it is left in clear (ADR-138, widened by ADR-154: before, a listed word beside
+    part of it is left in clear (ADR-138, widened by ADR-156: before, a listed word beside
     an unlisted one was left for the gateway to hold)."""
     words = list(_WORD.finditer(text))
     for i, word in enumerate(words):
@@ -1077,7 +1077,7 @@ RULES: tuple[Rule, ...] = (
     shaped_values,  # licence before plate and phone: a licence starts like a plate
     split_values,  # the same shapes written in pieces
     misread_values,  # the same shapes misread by OCR (ADR-138)
-    cued_near_values,  # a damaged value right after its class word (ADR-154)
+    cued_near_values,  # a damaged value right after its class word (ADR-156)
     addresses,  # before names: "17 Gandhi Road" is an address, not a name
     diagnoses,  # before names: "Canary-grade" style capitals inside a diagnosis
     names,

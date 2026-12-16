@@ -169,7 +169,7 @@ def test_a_listed_word_and_the_possible_name_word_beside_it_are_one_name(
     gap: str,
 ) -> None:
     """Tokenising the listed part alone would leave the other part in clear. Before
-    ADR-154 both were left for the gateway to hold; now the run is tokenised as one name,
+    ADR-156 both were left for the gateway to hold; now the run is tokenised as one name,
     so nothing of it is left and the call can go ahead
     (tests/integration/test_chunk_line_breaks.py)."""
     given = sorted(GIVEN_NAMES)[0]
