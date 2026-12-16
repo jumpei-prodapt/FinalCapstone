@@ -3,8 +3,8 @@ id: ADR-152
 title: A read-only ai_ops role reads the AI monitoring report only, without payout, payee, unmask, data-load or security-event rights
 importance: high
 criteria: [red_line_control, spec_change]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - "command: grep -n 'MONITORING_VIEW_ROLES' app/monitoring/api.py (claims_manager only, ADR-127)"
@@ -15,6 +15,7 @@ sources:
   - "command: uv run pytest -q tests/access_negative/test_ai_ops_role.py tests/integration/test_ai_ops_role.py"
 revisit_when: Real authentication or SSO replaces the demo identities, the platform team names who runs model operations, or security operations need their own read of the security events
 reviewed: false
+approved_in: "Owner in the PM chat on 2026-12-16 chose the scope 「AI 監視だけ」 (no security events); then in the ai-ops-role session, answering 「両方を承認」 to the question 「ADR-152（AI 監視だけ）と、ADR-127 への注記を承認しますか？」"
 ---
 
 ## Context
@@ -59,11 +60,12 @@ authority. `claims_manager` keeps the view, because the operations lead decides 
 business response (for example, pausing fast-track). The security events, the per-claim
 audit trail and the per-claim trace keep their readers (ADR-115).
 
-Recorded as `proposed` until the owner approves it in this ADR's chat. It changes an
-accepted high decision (ADR-127's readers), so the implementation commit and the commit
-that adds the amendment note to ADR-127 carry `Decision-Approved: ADR-152`.
+Approved by the owner on 2026-12-16, with the amendment note on ADR-127. It changes an
+accepted high decision (ADR-127's readers), so the implementation commit carries
+`Decision-Approved: ADR-152`, and the commit that adds the note to ADR-127 also
+`Decision-Approved: ADR-127`.
 
-## Plan if approved
+## Plan (built)
 
 - **Code:**
   - `app/domain.py`: `Role.AI_OPS = "ai_ops"`. It is in no role set, so every other check
