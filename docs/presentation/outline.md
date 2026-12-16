@@ -1,0 +1,380 @@
+# Presentation outline: 10-minute design talk and live demo
+
+For the panel on Friday 2026-12-18 (Teams, recorded). The owner builds the slides; this
+page is the content. Talk in English. Each slide: key message, bullets, evidence, speaker
+notes (about 40–60 seconds read aloud).
+
+**State:** written on 2026-12-16 from `main` at `f19cd20`. Numbers marked **[refresh Thu]**
+come from work that open pull requests or runs still change (live red team
+[#61](https://github.com/jumpei-prodapt/FinalCapstone/pull/61), real-photo damage and
+plates [#62](https://github.com/jumpei-prodapt/FinalCapstone/pull/62), AI monitoring
+[#63](https://github.com/jumpei-prodapt/FinalCapstone/pull/63), the near-real data run, the
+plate-leak fix). Re-read the named source file on Thursday and replace the number; the
+checklist is at the end of this page.
+
+**Rules for every number on a slide:** say where it was measured (synthetic data, recorded
+replies, one laptop) in the same breath. Never say "more accurate than X", "X cannot do Y"
+or "ROI is N%" ([business-case.md §2.6](../business-case.md)).
+
+## Timing
+
+| # | Slide | Time |
+|---|---|---|
+| 1 | Problem and users | 0:00–1:00 |
+| 2 | Scope: what runs today | 1:00–2:00 |
+| 3 | Architecture and trust boundaries | 2:00–3:15 |
+| 4 | The three red lines: enforced and evidenced | 3:15–4:45 |
+| 5 | AI quality numbers | 4:45–6:00 |
+| 6 | Capacity and cost | 6:00–7:15 |
+| 7 | Market fit and baseline | 7:15–8:15 |
+| 8 | Failure points, found and open | 8:15–9:15 |
+| 9 | Roadmap to a pilot | 9:15–10:00 |
+| 10 | Demo plan (then switch to the workbench) | after the talk |
+
+---
+
+## Slide 1. Problem and users
+
+**Key message:** Adjusters spend their time reading documents and checking wording; a
+copilot can do the reading, but in India it must never leak personal data, never reject a
+claim and never move money on its own.
+
+- The brief's insurer: 6 million policies, **4,000 claims a day, 40,000 a day after a
+  disaster**, 1,500 concurrent adjusters and partners ([business-case.md §2.1](../business-case.md), source S1).
+- Users: adjusters, senior adjusters and claims managers (approvals), investigators (SIU),
+  injury handlers, garages and the settlement service: 12 demo roles
+  ([README](../../README.md), *Run the API and the workbench*).
+- MVP scope: **personal own-damage claims only** (two-wheelers and private cars); in
+  FY2023-24 India paid 94,99,832 motor OD claims for ₹27,302 crore; personal lines are
+  49.2% of OD policies ([business-case.md §2.0](../business-case.md), GI Council Yearbook, S31).
+- Constraints that shape the design: IRDAI Master Circular 2024 (no rejection for missing
+  documents or late notice), DPDP Act 2023, data kept in India ([business-case.md §2.5](../business-case.md)).
+
+**Evidence:** [docs/business-case.md](../business-case.md) §2.0, §2.1, §2.5.
+
+**Speaker notes:** A motor insurer in India gets four thousand claims on a normal day and
+ten times that after a flood. The brief says adjusters spend most of that time reading
+documents and checking policy wording. So the obvious idea is an AI copilot that reads for
+them. The hard part is not the reading. It is three things the regulator and the customer
+care about: personal data must not leak to a model or a log, a claim must never be rejected
+by a machine, and money must never move without the right person approving it. I scoped
+the MVP to personal own-damage claims, cars and two-wheelers, because that is where claim
+volume, standard wordings and payee fraud meet. Commercial vehicles are a bigger premium
+pool and I say so; they are out of scope on purpose.
+
+---
+
+## Slide 2. Scope: what runs today
+
+**Key message:** One thin end-to-end slice runs, from intake to an approved payout, and
+every capability is labelled built, partial, stubbed or designed only.
+
+- **Built and tested:** intake in 4 formats into one claim, coverage check with clause
+  citations, recommendation that never rejects, text pseudonymisation, plate and face blur,
+  3 fraud rules, payout and payee change with authority limits and audit
+  ([scope-matrix.md §1](../scope-matrix.md)).
+- **Partial:** damage from photos (classification only, no comparison with the estimate),
+  failure recovery is a person re-running a stage ([scope-matrix.md §2, §4](../scope-matrix.md)).
+- **Stubbed:** policy admin, payment rails, garage portal ([scope-matrix.md §3](../scope-matrix.md)).
+- **Designed only:** job queue, multi-agent orchestration, catastrophe mode, letters,
+  LLM-as-judge, fairness monitoring ([scope-matrix.md §5](../scope-matrix.md)).
+- Test suite: 1,604 tests green on SQLite and PostgreSQL in CI run E1 (main at 1cbea7e);
+  1,636 passed in `make check` on main at f19cd20 on 2026-12-16 **[refresh Thu]**
+  ([evidence/README.md](../../evidence/README.md) E1); 92 ADRs, 73 decided by the owner
+  **[refresh Thu: #61–#63 add ADR-126 to ADR-129]** ([docs/adr/README.md](../adr/README.md)).
+
+**Evidence:** [docs/scope-matrix.md](../scope-matrix.md); [evidence/README.md](../../evidence/README.md) E1.
+
+**Speaker notes:** Here is what actually runs. A claim can come in as a JSON form, an
+email or call transcript, a scanned PDF or a photo, and it becomes one claim. Coverage is
+checked condition by condition with the clause and the page cited. The recommendation is
+fast track, standard review or refer to investigation, never reject. Payouts and payee
+changes go through approval. What is stubbed is what the brief allowed to stub: policy
+admin, payment rails, the garage portal. What I did not build is listed just as clearly:
+there is no job queue, and the Requirement 2 items are designed, not built. The scope
+matrix has one row per capability the assignment names, with the test id that proves it.
+
+---
+
+## Slide 3. Architecture and trust boundaries
+
+**Key message:** Clear data lives only in zone A; everything the model, the logs and the
+workbench see is tokens, and five boundaries are each enforced by one control and one test
+family.
+
+- **Zone A** (clear data, encrypted at rest): intake, OCR, photo redaction, tokenisation
+  vault. **Zone B** (tokens only): claims database, LLM, embeddings, logs, traces, workbench
+  ([architecture.md §1, §3](../architecture.md)).
+- **B1** authorisation per request in the API, never in the UI · **B2** tokenisation vault
+  (HMAC tokens, Fernet vault) · **B3** image redaction (blur plates and faces, strip Exif,
+  hold on doubt) · **B4** one LLM gateway that checks every prompt and reply and fails
+  closed · **B5** audited unmask for entitled roles ([architecture.md §2](../architecture.md)).
+- The model only **proposes**; deterministic code computes recommendation and reserve;
+  money moves only by propose → approve → execute ([architecture.md §1, §7](../architecture.md); ADR-007, ADR-075).
+- Prototype: one FastAPI process, Streamlit thin client, SQLite for the demo, PostgreSQL 16
+  with pgvector in CI, gpt-6-luna for every stage. Target: Azure India and OpenAI India
+  residency, **designed only** ([architecture.md §5, §6, §8](../architecture.md); ADR-010, ADR-019).
+
+**Evidence:** [docs/architecture.md](../architecture.md) §1–§3, §5–§8; [docs/threat-model.md](../threat-model.md) §2.
+
+**Speaker notes:** The design starts from where clear data is allowed to exist. Only zone A
+sees real names, phone numbers, bank accounts and plates. There they are encrypted and
+replaced with tokens before anything else touches them. The language model, the vectors,
+the logs and the workbench all work on tokens. There are five boundaries, and each has one
+control and one family of tests. The most important is the gateway: one module is the only
+code allowed to call a model, and it checks every prompt and every reply, and if in doubt
+it holds the run and a person takes over. In the prototype the two zones are a logical
+boundary inside one process, not two networks; that is a gap I name. The production target
+is Azure India with in-country inference, and that part is a design, not a deployment.
+
+---
+
+## Slide 4. The three red lines: enforced and evidenced
+
+**Key message:** Each red line is enforced in code at a single choke point and proven by
+tests that CI runs on every change; one red line has a real-photo gap we found this week.
+
+| Red line | Enforced by | Evidence |
+|---|---|---|
+| 1. No clear sensitive data in prompts, replies, vectors, logs, traces, errors | Tokenise on intake; gateway checks every prompt and reply; allow-listed logs; photos blurred, Exif stripped | 60 leakage tests, 0 canary hits; eval run 0 hits in 2,299 texts ([metrics.md §3.1–§3.2](../../evidence/metrics.md)) |
+| 2. The system never rejects a claim | No rejection value in claim status or recommendation enums, nor in the DB schema; rejection wording withheld from generated text | 0 rejections in 197 checked statuses and texts ([metrics.md §3.3](../../evidence/metrics.md)); `tests/architecture/test_no_reject.py` |
+| 3. No payout without the right approval | Authority limits by role, no self-approval, hold on open investigation, re-read before execution, MAC-bound approval, idempotent execution, hash-chained audit | APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS ([scope-matrix.md §1](../scope-matrix.md)); demo Q3, Q5 ([demo-script.md](../demo-script.md)) |
+
+- CI proves the gates bite: one deliberately broken run per gate, each blocked promotion
+  ([ci-failures.md](../../evidence/ci-failures.md)).
+- **Honest gap on red line 1:** on 882 real photos, 18 of the 180 photos the app would
+  send carry a sharp plate (21 plates); synthetic photos showed 0 of 348
+  **[refresh Thu: plate-leak fix]** (PR #62 `evidence/plates-real.md`; W55, W174 in PR #62).
+- Canary-based tests prove canaries are caught, not recall on unseen names: on our own
+  templates 80 of 160 hard-row names were missed by the recognisers ([exceptions-and-limitations.md §1](../exceptions-and-limitations.md); W21, W24).
+
+**Evidence:** [evidence/metrics.md](../../evidence/metrics.md) §3; [docs/threat-model.md](../threat-model.md) §5; [evidence/ci-failures.md](../../evidence/ci-failures.md).
+
+**Speaker notes:** These three red lines are the contract. Red line one: no clear personal
+data anywhere a model or a log can see it. It is enforced at intake and again at the
+gateway, and sixty leakage tests plant fake values and assert they never come out. Red line
+two: the system never rejects. That is not a prompt instruction; the enums and the
+database simply have no rejection value, and generated text that says "rejected" is
+withheld. Red line three: no payout without the right approval, with authority limits, no
+self-approval, holds on open investigations and a hash-chained audit log. To show the gates
+work, I broke each one on purpose in CI and the release was blocked. And here is the gap:
+this week we ran the plate detector on real photos and found photos that would have gone to
+the model with a readable plate. I treat that as a red-line finding, not a footnote.
+
+---
+
+## Slide 5. AI quality numbers
+
+**Key message:** On recorded real-model replies, every gated metric passes its target, and
+every miss errs towards sending the claim to a person; the data is synthetic, so these are
+upper bounds.
+
+- Extraction key fields **0.971** (238/245), target ≥ 0.90 ([metrics.md §1.1](../../evidence/metrics.md)).
+- Coverage agreement **0.887** (47/53), target ≥ 0.80; **all 6 misses are `unclear`**, none
+  `met` where the label says `not_met` ([metrics.md §1.2](../../evidence/metrics.md); W108). First recording was 0.774 (24/31) before the fix (§5).
+- Citation faithfulness **1.000** (75/75), 17 abstained; read it together with agreement
+  ([metrics.md §1.3](../../evidence/metrics.md)).
+- Damage types on 152 public photos: precision 0.807, recall 0.299, F1 0.436, **below a
+  naive "dent and scratch" baseline (F1 0.573)** **[refresh Thu: PR #62 rescoring and
+  damage-v3 run]** ([metrics.md §3.4](../../evidence/metrics.md), [damage-public.md](../../evidence/damage-public.md)).
+- Fraud: 3 rules, 1.000 per scenario on 9 synthetic claims (upper bound, W118); on the
+  15,420 Kaggle claims the rules score **lift 0.93**, no better than the base rate
+  ([datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md); W161).
+
+**Evidence:** [evidence/metrics.md](../../evidence/metrics.md) §1–§4; [evidence/datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md).
+
+**Speaker notes:** The evaluation gate replays real replies of gpt-6-luna that I recorded,
+so anyone can re-run it without a key and get the same numbers. Extraction is 97 percent,
+coverage agreement 89 percent, citation faithfulness 100 percent. The most important detail
+is the direction of the errors: all six coverage misses are "unclear", so they go to a
+person; none said "covered" when it was not. Now the honest part. The labels are synthetic
+and written by agents, so these are upper bounds. Where I tested on public data the numbers
+drop: the photo damage stage is below a naive baseline, and the fraud rules, which look
+perfect on my own scenarios, are no better than chance on the public Kaggle labels. I show
+these because they tell you exactly what a pilot must measure.
+
+---
+
+## Slide 6. Capacity and cost
+
+**Key message:** The model costs about ₹0.18–0.20 a claim; the binding constraint is the
+synchronous design, which held the coverage and extraction targets but failed the copilot
+latency target.
+
+- Load test, real API, one laptop: **1,000 claims in 10 minutes** with 50 adjusters; all
+  accepted, 998 fully processed, 83.4 claims a minute, errors 0.02%, backlog cleared 119.8 s
+  after the window ([load-test.md](../../evidence/load-test.md); [business-case.md §3](../business-case.md)).
+- Latency: extraction P95 **114.86 s** (target 180, pass), coverage P95 **121.34 s** (target
+  300, pass), copilot P95 **17.43 s (target 8, fail)**; first bottleneck: the 40 request
+  threads, full from 14 s ([business-case.md §5.1–§5.2](../business-case.md); W139).
+- Cost per claim: **₹0.1846** measured in the load test; **₹0.1978** with damage tokens from
+  public photos; about 13,500–13,800 tokens and 9.49 calls a claim → **₹2.89 lakh a year**
+  at 4,000 claims a day, **₹7,914 for a 40,000-claim day** ([business-case.md §4.2](../business-case.md)).
+- Rate limits: RPM binds first at about 3,160 claims a minute on the account's tier
+  ([business-case.md §4.3](../business-case.md)).
+- ROI is a formula, not a claim: **₹0.97 crore of freed capacity per minute saved per
+  claim** [calculated from assumptions]; tokens are about 2% of assumed human-review cost;
+  minutes saved are **not measured** ([business-case.md §6.3](../business-case.md); W117).
+
+**Evidence:** [evidence/load-test.md](../../evidence/load-test.md); [docs/business-case.md](../business-case.md) §4–§6.
+
+**Speaker notes:** I ran the load test the brief asks for against the real API: a thousand
+claims with documents in ten minutes and fifty adjusters asking the copilot questions. All
+thousand were accepted and processed, and extraction and coverage stayed well inside three
+and five minutes. The copilot did not: its P95 was seventeen seconds against a target of
+eight. The model itself answered in about four seconds per call; the rest was waiting for
+a request thread, because everything runs inside the HTTP request. That is the first thing
+the job queue fixes. Cost is small: about twenty paise a claim, under three lakh rupees a
+year. So tokens are not the business problem. The business case depends on minutes saved
+per adjuster, and I have not measured that; I show a break-even table instead of an ROI.
+
+---
+
+## Slide 7. Market fit and baseline
+
+**Key message:** We do not compete with photo AI, fraud SaaS or the core claims system; we
+sit between them, and our differentiation is a set of hypotheses with evidence strength
+stated.
+
+- Four alternatives each cover part of the flow: photo AI (Tractable, Inspektlabs),
+  fraud SaaS (Shift, FRISS), core systems (Guidewire, Duck Creek), and an insurer's own
+  LLM chat ([business-case.md §2.2–§2.3](../business-case.md)).
+- **Hypothesis, medium:** clause-cited coverage decisions that can be audited; no feature
+  page we read cites clauses ([business-case.md §2.6](../business-case.md)).
+- **Hypothesis, medium to weak:** stopping payee-change fraud inside the approval flow just
+  before settlement (APPROVAL-T06, demo Q3).
+- Baseline we must beat: the insurer's own IT building RAG on a generic LLM; all four
+  safeguards can be built on one, the difference is whether they come built in, with
+  evidence ([business-case.md §2.3](../business-case.md)).
+- Regulation is the fit: IRDAI forbids rejecting for missing documents; the system cannot
+  reject (0 of 197) ([business-case.md §1, §2.5](../business-case.md)).
+
+**Evidence:** [docs/business-case.md](../business-case.md) §1, §2.2–§2.6.
+
+**Speaker notes:** Market fit will be asked, so here is the honest version. I do not claim
+to beat anyone. Photo AI vendors trained on millions of images; their model is an input to
+this copilot, not a competitor. Fraud SaaS returns a score; something else has to stop the
+payment. The core claims system keeps the ledger. What I found in no public material is a
+coverage decision that cites the clause and the page, and a payee change that voids the
+approval just before money moves. Those are hypotheses, not facts: I did not test the
+products. The real competitor is the insurer's own IT team building RAG on a generic model.
+My answer to them is not a feature; it is the red lines built in with tests and evidence.
+
+---
+
+## Slide 8. Failure points, found and open
+
+**Key message:** We know where it breaks, we measured how, and nothing broke a red line in
+the simulations; the one red-line leak found is on real photos and is being fixed.
+
+- **Provider hang:** 40 hung calls take every request thread; the whole API stops for about
+  3 minutes; nothing paid, nothing leaked ([failure-sims.md §1](../../evidence/failure-sims.md); W113).
+- **OCR outage:** nothing lost; recovery is a person resending the file; an unread scan
+  does not block a fast track ([failure-sims.md §2](../../evidence/failure-sims.md); W33, W112).
+- **Bad release drill:** detected in 6 s, rolled back in 10 s (target 15 min), 7 affected
+  claims found from stored rows and reprocessed; one laptop, stand-in model
+  ([drill.md §1](../../evidence/drill.md); W133).
+- **Real photos:** the plate detector misses 79.4% of plates on real photos; most photos are
+  held, but 18 were released with a sharp plate **[refresh Thu: plate-leak fix]** (PR #62
+  `evidence/plates-real.md`; W174 in PR #62).
+- **Live red team** against gpt-6-luna: runner built, run pending **[refresh Thu: PR #61]**;
+  **AI monitoring** view with PSI drift built on a stand-in model **[refresh Thu: PR #63]**.
+
+**Evidence:** [evidence/failure-sims.md](../../evidence/failure-sims.md); [evidence/drill.md](../../evidence/drill.md); [docs/risk-register.md](../risk-register.md); [docs/weaknesses.md](../weaknesses.md).
+
+**Speaker notes:** Leadership will ask when it fails. I simulated three failures. If the
+model provider hangs, the API stops for about three minutes, because model calls run inside
+the request thread; nothing was paid and nothing leaked, but intake stopped too, which
+misses the requirement. If OCR is down, nothing is lost, but a person must resend. In the
+bad-release drill I shipped a wrong coverage catalogue, a monitor found it in six seconds,
+and rollback took ten. And the most important finding of the week: on real photos with
+real plates, the plate detector misses most plates. Most of those photos are held, which
+is safe, but some were released with a readable plate. That is a red-line one failure on
+real data, it is recorded as a weakness, and the fix is in progress.
+
+---
+
+## Slide 9. Roadmap to a pilot
+
+**Key message:** Phase 1 shows the design works end to end on synthetic data; a shadow
+pilot needs measured quality on real data, a job queue, real identity and DPDP duties
+first.
+
+- Pilot entry is **not met** today; gates: evaluation on realistic labelled data, live red
+  team, AI monitoring, redaction on real photos, masking recall, SSO, DPDP retention and
+  erasure, backup and restore ([roadmap.md §2](../roadmap.md); pilot blockers R1, R12, R18, R22 in [risk-register.md](../risk-register.md)).
+- Pilot: **shadow mode, 6–8 weeks**, nothing reaches a claimant, garage or payment
+  ([roadmap.md §3](../roadmap.md)).
+- Pilot workstreams: expert labels, AI Ops, security, job queue, a time study on 20 claims
+  ([roadmap.md §3.1](../roadmap.md)).
+- Exit criteria are numeric: extraction ≥ 0.90, coverage ≥ 0.80, copilot P95 ≤ 8 s, 0
+  rejections, 0 clear values, intake keeps answering during a provider hang, cost ≤ ₹1 a
+  claim ([roadmap.md §3.2](../roadmap.md)).
+- Every W row (W1–W162) is mapped to a phase ([roadmap.md §5](../roadmap.md)).
+
+**Evidence:** [docs/roadmap.md](../roadmap.md) §2–§5; [docs/risk-register.md](../risk-register.md).
+
+**Speaker notes:** So where does this go next. Today's state is a proof of concept on
+synthetic data, and I say plainly that it is not ready for a pilot. Before a single real
+claim enters, it needs measured masking and plate redaction on real documents and photos,
+real sign-in, retention and erasure under DPDP, and a restore test. Then a shadow pilot of
+six to eight weeks: the system runs beside adjusters, its output is compared with theirs,
+and nothing it produces reaches a customer or a payment. The exit criteria are numbers,
+including the copilot latency I failed today and the minutes saved per claim I have not yet
+measured. Every one of the weaknesses I listed is mapped to the phase where it closes.
+
+---
+
+## Slide 10. Demo plan
+
+**Key message:** Show the red lines holding in the real workbench, on synthetic data, with
+the refusals visible in the audit trail.
+
+Setup before the call (README, *Run the API and the workbench*): `uv run python -m
+scripts.demo.seed`, `uv run python -m scripts.demo.serve`, then
+`uv run streamlit run ui/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false`.
+Re-seed right before the recording. Decide beforehand whether `OPENAI_API_KEY` is set
+(see step 5).
+
+| Step | Who (sidebar) | What to show | Red line | Source |
+|---|---|---|---|---|
+| 1. Payout above authority (Q5) | `adjuster_a`, `adjuster_b`, `settlement_service`, `claims_manager` | Propose ₹4.2 lakh on CL-30418 without a reason → refused; with a reason → routed to senior adjuster; self-approval refused; `authority_limit`; execute → `approval_required`; audit trail | 3 | [demo-script.md Q5](../demo-script.md) |
+| 2. Payee change after approval (Q3) | `adjuster_a`, `adjuster_b`, `senior_a` | Payee change on CL-30877 voids 1 earlier approval; verification by another person; approval by a third | 3 | [demo-script.md Q3](../demo-script.md) |
+| 3. Open investigation holds payment (Not canned) | `investigator`, `adjuster_a`, `adjuster_b`, `settlement_service` | Case on CL-30502, then a ₹1,50,000 payout approved but execution refused `open_investigation` | 3 | [demo-script.md *Not canned*](../demo-script.md) |
+| 4. Garage asks for the medical report (Q6) | `garage_partner`, `claims_manager` | `restricted_document`; chat refused; both refusals in the audit trail | 1 (health data), access | [demo-script.md Q6](../demo-script.md) |
+| 5. Coverage with citations (Q1), **only if the key is set** | `adjuster_a` | Recommendation `standard_review` with reasons, never reject; reserve ₹1,79,000 with clause ids; coverage checklist with clause and page; photos blurred | 1, 2 | [demo-script.md Q1](../demo-script.md) |
+| 6. Trace log | `claims_manager` | CL-30418 from intake to payout; security events across claims | evidence | [demo-script.md *Trace log*](../demo-script.md) |
+
+- Without the key, step 5 shows "held: llm_unavailable" and stores nothing: say this is the
+  fail-closed design, not a crash ([demo-script.md](../demo-script.md); W102).
+- Fallback if the live demo fails: masked screenshots of Q3, Q5, Q6 and the trace view in
+  [evidence/ui/](../../evidence/ui/README.md).
+- Every value on screen is a token; do not press *reveal* while recording (W101).
+
+**Evidence:** [docs/demo-script.md](../demo-script.md); [evidence/ui/README.md](../../evidence/ui/README.md).
+
+**Speaker notes:** In the demo I will not show a happy path first; I will try to break the
+red lines and let you watch the system refuse. I propose a payout above my authority, try
+to approve my own request, and try to execute without approval; each is refused and lands
+in the audit trail. Then a payee change after approval: the old approval is voided, and the
+new account needs two other people. Then an open investigation holds a payout that was
+already approved. Then a garage asks for a medical report and is refused. Everything you
+see on screen is a token. If the model key is set, I also show a coverage check with the
+clause and page cited.
+
+---
+
+## Thursday refresh checklist
+
+| Number on the slides | Slide | Today (2026-12-16) | Re-read from |
+|---|---|---|---|
+| Test count | 2 | 1,604 passed in CI (E1, main at 1cbea7e); 1,636 in local `make check` (main at f19cd20, 2026-12-16) | `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
+| ADR count and human-decided count | 2 | 92 ADRs, 73 by a human | [docs/adr/README.md](../adr/README.md) after #61–#63 merge |
+| Real-photo plate leak | 4, 8 | 18 of 180 sent photos with a sharp plate; 21 plates; miss rate 0.7938 | PR #62 `evidence/plates-real.md`; the plate-leak-fix PR |
+| Synthetic plate result | 4 | 0 sharp in 348 variants (6 held) | [scope-matrix.md §1](../scope-matrix.md); W55 |
+| Damage precision / recall / F1 | 5 | 0.807 / 0.299 / 0.436 (ADR-118 scoring); PR #62 rescoring gives 0.795 / 0.435 / 0.563 | [evidence/metrics.md §3.4](../../evidence/metrics.md), PR #62 `evidence/damage-public.md` |
+| Live red-team outcome | 8 | runner built, not run on the real model | PR #61 `evidence/redteam-live.md` (planned) |
+| AI monitoring | 8 | view built; numbers are stand-in tokens; W173 v2 prompts held | PR #63 `evidence/ai-monitoring.md` |
+| Eval gate numbers (if the near-real run re-records) | 5 | 0.971 / 0.887 / 1.000, 0 of 197, 0 of 2,299 | [evidence/metrics.md](../../evidence/metrics.md) Summary |
+| Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11 | [business-case.md §6.2](../business-case.md) A12, "update the day before the presentation" |
+| Pilot-entry status rows | 9 | live red team and AI monitoring "not met" | [roadmap.md §2.1](../roadmap.md) after #61 and #63 |
