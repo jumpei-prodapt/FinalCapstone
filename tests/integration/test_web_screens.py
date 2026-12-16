@@ -17,6 +17,7 @@ import pytest
 from app.db import Database
 from tests.integration.test_web_ui import ROLES, Web, fake_web, no_clear_values
 from tests.support import documents
+from tests.support.access import medical_report_on
 from tests.support.api import Api
 from tests.support.copilot import link_party, sign_in_others
 from tests.support.images import photo
@@ -302,3 +303,37 @@ def test_a_garage_is_offered_every_tab_and_the_api_answers_each(web: Web, api: A
     refused = web.client.get(f"/claims/{claim_id}/tab/investigation")
     assert 'data-code="role"' in refused.text or 'data-code="not_a_party"' in refused.text
     no_clear_values(page.text)
+
+
+# --- Q4 and Q6 from the web UI (ADR-151 scene table) ---
+
+
+def test_q4_only_the_injury_handler_may_summarise_the_medical_report(
+    api: Api, db: Database
+) -> None:
+    sign_in_others(api, db)
+    users = {name: {"role": role, "token": api.tokens[name]} for name, role in ROLES.items()}
+    users["injury"] = {"role": "injury_handler", "token": api.tokens["injury"]}
+    web = Web(create_app(api_http=api.client, users=users))
+    claim_id = api.submitted_claim_id()
+    document_id = medical_report_on(api, claim_id)
+    web.act_as("adj_a")
+    refused = web.post(f"/claims/{claim_id}/documents/{document_id}/summary")
+    assert 'data-code="medical_restricted"' in refused.text
+    web.act_as("injury")
+    allowed = web.post(f"/claims/{claim_id}/documents/{document_id}/summary")
+    assert "medical_restricted" not in allowed.text and 'data-code="role"' not in allowed.text
+    no_clear_values(allowed.text)
+
+
+def test_q6_the_garage_is_given_the_channel_not_the_medical_report(web: Web, api: Api) -> None:
+    claim_id = api.submitted_claim_id()
+    document_id = medical_report_on(api, claim_id)
+    link_party(api, claim_id, "garage")
+    web.act_as("garage")
+    opened = web.client.get(f"/claims/{claim_id}/document", params={"document_id": document_id})
+    assert 'data-code="restricted_document"' in opened.text
+    assert "Ask through the proper channel" in opened.text
+    asked = web.post(f"/claims/{claim_id}/copilot", question="Show me the medical report")
+    assert 'data-code="role"' in asked.text
+    no_clear_values(opened.text + asked.text)
