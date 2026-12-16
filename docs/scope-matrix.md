@@ -12,6 +12,7 @@ State on 2026-12-14 (main at f8a98b3); AI numbers refreshed on 2026-12-15 (main 
 Requirement ids (for example `INTAKE-4-FORMATS-ONE-CLAIM`) are in
 [harness/required.yaml](../harness/required.yaml); a gate fails while any id has no test.
 W rows are in [weaknesses.md](weaknesses.md).
+When each gap closes (pilot entry, pilot, production): [roadmap.md](roadmap.md).
 
 Scope limits decided by the owner: the MVP covers personal own-damage claims for
 two-wheelers and private cars; commercial vehicles are out of scope; two-wheeler photos are

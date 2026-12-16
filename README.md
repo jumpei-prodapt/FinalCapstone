@@ -5,6 +5,7 @@ Submission documents: [architecture](docs/architecture.md), [scope matrix](docs/
 [exceptions and limitations](docs/exceptions-and-limitations.md),
 [evidence pack](evidence/README.md), [decisions (ADRs)](docs/adr/README.md),
 [known weaknesses](docs/weaknesses.md).
+Roadmap from this prototype to a pilot and production, with numeric exit criteria: [docs/roadmap.md](docs/roadmap.md).
 
 ## Setup
 

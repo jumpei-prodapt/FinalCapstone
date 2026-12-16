@@ -9,6 +9,7 @@ machine with synthetic data and must not process real claims.
 Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md),
 [exceptions-and-limitations.md](exceptions-and-limitations.md),
 [risk-register.md](risk-register.md), [evidence/README.md](../evidence/README.md).
+Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roadmap.md).
 
 ## 1. What is in this release
 
