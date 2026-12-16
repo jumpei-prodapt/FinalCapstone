@@ -143,6 +143,40 @@ Needs `OPENAI_API_KEY` on the API server for an answer; without it step 2 shows
    Switch the sidebar identity to `senior_a`: the panel closes and `adjuster_a`'s history is
    deleted from the session.
 
+## Alternative path: the HTMX web UI (ADR-151)
+
+`make demo` prints a second URL, "Web UI" (port 8700). It is the same API behind a second
+thin client; the Streamlit workbench stays the fallback for every scene. Whether the HTMX UI
+becomes the main one is the owner's decision on 2026-12-17 12:00 IST; until then present the
+workbench and show the web UI as the next step of the UI path (Streamlit → HTMX → React only
+if offline use, real-time co-editing, complex client state, a mobile app or a front-end team
+is needed). If the web UI is not running or misbehaves, switch to the workbench and say so.
+
+Pick the user in the identity box at the top right of each page (the same demo users).
+
+1. **Q1** (walked in a browser, E33): `adjuster_a` → **Worklist** → `CL-30418`. The header
+   shows what the claim waits on and who acts next (a label the UI works out from the status
+   and the payouts, W266). Open *Masked identifiers*: tokens only. *Assessment* → *Compute*:
+   `standard_review`, reserve ₹1,79,000.00. *Coverage* → *Run*: "held: llm_unavailable"
+   without the key. A suggested Copilot question only fills the box; *Ask* sends it.
+2. **Q5**: `CL-30418` → *Payouts* tab → propose 420000.00 without a reason: `excess_reason_required`;
+   again with `supplementary_estimate`: routed to `senior_adjuster`. **Approval queue**:
+   *Approve* as `adjuster_a` → `self_approval`, as `adjuster_b` → `authority_limit`; execute as
+   `settlement_service` → `approval_required`, not paid.
+3. **Q3**: `adjuster_a` → `CL-30877` → *Payee change* (the scenario's account is ticked) →
+   earlier approvals voided: 1. *Record verification* as `adjuster_a` → `self_verification`;
+   as `adjuster_b` → verified; *Approve* as `adjuster_b` → `role`; as `senior_a` → approved.
+   The bank details can be revealed by `claims_manager` (or an investigator with an open case), audited; `adjuster_a` is refused.
+4. **Q6**: `garage_partner` → `CL-29915`: the overview and the *Documents*, *Photos* and
+   *Payouts* tabs only (the API answers what a garage may see); opening the medical report
+   by id answers `restricted_document`.
+5. **Hold**: `investigator` → `CL-30502` → *Investigation* → open a case; then a payout on that
+   claim executed by `settlement_service` answers `open_investigation`.
+
+Every action is a POST that the web UI forwards to the API with a CSRF token; the label of a
+refusal is the API's code (`data-code` in the page). Steps 2 to 5 are checked in
+`tests/integration/test_web_screens.py` through the API's test client, not in a browser (W262).
+
 ## UX directions: what is live, what is a mock, what is designed
 
 Say which of the three you are showing, every time.

@@ -278,6 +278,26 @@ as a reference. See [Workbench UI design and scope](docs/workbench-v3-ui.md).
 The launcher is for a local demo on one machine and needs to bind local ports (W212). The
 manual steps below do the same by hand, as a fallback.
 
+### The HTMX web UI (ADR-151)
+
+`make demo` also starts a second UI, a FastAPI + Jinja + [htmx](https://htmx.org/) web UI in
+`web/`, on 127.0.0.1 port 8700 (or the next free one), and prints its URL as "Web UI". It is a
+thin client of the same API, like the workbench: every decision and every refusal comes from
+the API. It has every screen of the workbench: worklist, claim (overview, what the claim waits
+on, tabs for assessment, coverage, documents, photos, payouts, payee change, investigation and
+audit, and the Copilot panel), approval queue, fraud cases, security events, AI monitoring and
+first notice. Pick the user in the identity box at the top of each page. If the web UI does
+not start, the demo keeps running: use the workbench (the fallback).
+
+- Start it by hand, beside an API that is already running:
+  `uv run python -m web.serve --api-url http://127.0.0.1:8000` (port 8700; `--port` to change).
+- `uv run python -m scripts.demo.launch --no-web` starts the demo without it.
+- The browser walk of Q1 (outside `make check`; needs Google Chrome; installs Playwright into
+  the `browser` dependency group; no browser download):
+  `uv run --group browser python -m pytest -p no:cacheprovider web/browser_tests`
+  (`WEB_EVIDENCE=1` also saves the screenshots in `evidence/web-ui/`). See
+  [evidence/web-ui.md](evidence/web-ui.md).
+
 ### Manual start (fallback)
 
 No model key is needed. Load the data:
