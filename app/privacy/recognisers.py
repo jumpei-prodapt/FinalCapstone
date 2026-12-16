@@ -276,6 +276,8 @@ _JOINED_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("financial.account", re.compile(r"\d{12,18}")),
 )
 _PIECE = re.compile(r"[A-Za-z0-9]+")
+# The shortest joined or misread shape: a plate, two letters, one digit and four digits.
+_SHORTEST_SHAPE = 7
 _JOIN_GAP = re.compile(r"[ \t\r\n.\-/]{1,3}")
 _MAX_PIECES = 6
 
@@ -305,6 +307,8 @@ def split_values(text: str) -> Iterator[Span]:
             joined += pieces[j].group()
             if len(joined) > 20:
                 break
+            if len(joined) < _SHORTEST_SHAPE:
+                continue  # no shape is this short
             data_class = _joined_class(joined)
             # A VIN is the loosest shape: it replaces a shorter, specific match only when
             # the pieces it adds hold a digit, so "<PAN pieces> CLAIMED" stays a PAN and
@@ -412,6 +416,7 @@ def misread_values(text: str) -> Iterator[Span]:
         first = pieces[i]
         best: tuple[int, Span] | None = None
         joined = ""
+        has_lower = False
         lone: set[int] = set()
         for j in range(i, min(len(pieces), i + _MAX_PIECES)):
             piece = pieces[j].group()
@@ -422,10 +427,12 @@ def misread_values(text: str) -> Iterator[Span]:
             if len(piece) == 1:
                 lone.add(len(joined))
             joined += piece
+            has_lower = has_lower or any(c.islower() for c in piece)
             if len(joined) > 20:
                 break
-            lower_pieces = j > i and any(c.islower() for c in joined)
-            data_class = _misread_class(joined, lone, lower_pieces)
+            if len(joined) < _SHORTEST_SHAPE:
+                continue  # no shape is this short
+            data_class = _misread_class(joined, lone, j > i and has_lower)
             if data_class is not None:
                 best = (j, Span(first.start(), pieces[j].end(), data_class))
         if best is None:
@@ -894,16 +901,43 @@ def _real_phrase(words: list[re.Match[str]]) -> bool:
     return bool(long_words) or len(words) > 1 or words[0].group().endswith(".")
 
 
+# The first word of every cue above: the cue patterns are tried only where one starts, so
+# a long text costs one pass of a simple word pattern (ADR-031: linear time).
+_CUE_FIRST_WORDS = frozenset(
+    """
+    mr mrs ms miss dr shri sri smt kumari kum my name i i'm this speaking s d w c son daughter
+    wife husband care father father's his her our their your the brother sister mother uncle
+    aunt cousin nephew niece friend neighbour neighbor colleague spouse regards sincerely
+    faithfully truly thanking signed spoke spoken talked speak met contact contacted attn
+    attention reported told informed driven attended accompanied handed statement on to with
+    """.split()
+)
+_ROLE_FIRST_WORDS = frozenset(
+    """
+    driver owner claimant insured assured customer caller witness nominee complainant
+    applicant proposer policy policyholder beneficiary payee account
+    """.split()
+)
+_CUE_START = re.compile(r"(?<![A-Za-z])[A-Za-z][A-Za-z']*")
+
+
 def _cued_any_case(text: str) -> Iterator[Span]:
-    for cue in _ANY_CASE_CUE.finditer(text):
-        if cue.group().lower() in ("to", "with") and not _after_speaking(text, cue.start()):
-            continue
-        yield from _phrase_after(text, cue.end(), lower_ok=True)
-    for cue in _ROLE_CUE.finditer(text):
-        tail = _CUE_TAIL.match(text, cue.end())
-        line_start = not text[text.rfind("\n", 0, cue.start()) + 1 : cue.start()].strip()
-        label = bool(cue.group("label")) or line_start or bool(tail and tail.group().strip())
-        yield from _phrase_after(text, cue.end(), lower_ok=label)
+    for word in _CUE_START.finditer(text):
+        first = word.group().lower()
+        if first in _CUE_FIRST_WORDS:
+            cue = _ANY_CASE_CUE.match(text, word.start())
+            if cue is not None and not (
+                cue.group().lower() in ("to", "with") and not _after_speaking(text, cue.start())
+            ):
+                yield from _phrase_after(text, cue.end(), lower_ok=True)
+        if first.removesuffix("'s") in _ROLE_FIRST_WORDS:
+            role = _ROLE_CUE.match(text, word.start())
+            if role is None:
+                continue
+            tail = _CUE_TAIL.match(text, role.end())
+            line_start = not text[text.rfind("\n", 0, role.start()) + 1 : role.start()].strip()
+            label = bool(role.group("label")) or line_start or bool(tail and tail.group().strip())
+            yield from _phrase_after(text, role.end(), lower_ok=label)
 
 
 def _phrase_after(text: str, cue_end: int, lower_ok: bool) -> Iterator[Span]:
@@ -924,27 +958,33 @@ def _after_speaking(text: str, at: int) -> bool:
     return _SPEAKING.search(text, max(0, at - 12), at) is not None
 
 
+_PERSON_VERB = re.compile(
+    r"(?<![A-Za-z0-9'\-])(?i:" + "|".join(sorted(PERSON_VERBS)) + r")(?![A-Za-z0-9'\-])"
+)
+
+
 def _before_person_verbs(text: str) -> Iterator[Span]:
-    """One to three name-like words right before "called", "said", "told" and the like
-    ("manasi gaikwad called twice"), after the start of a line or an ordinary word."""
-    words = [
-        w
-        for w in _NAME_WORD.finditer(text)
-        if not (w.start() > 0 and text[w.start() - 1].isalnum())
-        and not (w.end() < len(text) and text[w.end()].isalnum())
-    ]
-    for k, verb in enumerate(words):
-        if verb.group().rstrip(".").lower() not in PERSON_VERBS:
-            continue
-        first = k
-        while (
-            first > 0
-            and k - first < 3
-            and _PHRASE_GAP.fullmatch(text, words[first - 1].end(), words[first].start())
-            and _name_like(words[first - 1].group())
-        ):
-            first -= 1
-        run = words[first:k]
+    """One to three name-like words right before "called", "told" and the like ("manasi
+    gaikwad called twice"), after the start of a line or an ordinary word."""
+    for verb in _PERSON_VERB.finditer(text):
+        window = max(0, verb.start() - 120)
+        before = list(_NAME_WORD.finditer(text, window, verb.start()))
+        run: list[re.Match[str]] = []
+        edge = verb.start()
+        for word in reversed(before):
+            glued = (word.start() > 0 and text[word.start() - 1].isalnum()) or (
+                word.end() < len(text) and text[word.end()].isalnum()
+            )
+            if (
+                len(run) == 3
+                or glued
+                or (word.start() == window and window > 0)
+                or not _PHRASE_GAP.fullmatch(text, word.end(), edge)
+                or not _name_like(word.group())
+            ):
+                break
+            run.insert(0, word)
+            edge = word.start()
         if run and _real_phrase(run):
             yield Span(run[0].start(), run[-1].end(), "personal.name")
 
