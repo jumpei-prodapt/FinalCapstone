@@ -124,6 +124,10 @@ def register(app: FastAPI, ui: Ui) -> None:
         if tab not in TABS:
             tab = TABS[0]
         claim = ui.get(request, f"/claims/{claim_id}")
+        if not claim.ok:
+            # The API refused or does not know the claim: its answer only, no tabs, no panel,
+            # and nothing else asked (a role no screen names, such as ai_ops, lands here).
+            return ui.render(request, "claim.html", claim_id=claim_id, claim=claim)
         pays = ui.get(request, f"/claims/{claim_id}/payments")
         payments = pays.body if pays.ok and isinstance(pays.body, list) else []
         body = claim.body if claim.ok and isinstance(claim.body, dict) else {}

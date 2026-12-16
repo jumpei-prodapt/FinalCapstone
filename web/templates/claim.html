@@ -6,7 +6,11 @@
 <section class="claim-main">
   <p class="crumb"><a href="/" class="link">Worklist</a> › {{ claim_id }}</p>
   <h1>Claim <span data-testid="claim-id">{{ claim_id }}</span> <span class="jp">請求</span></h1>
+  {% if claim.status == 403 and claim.code == "role" %}
+  {% include "partials/nothing_to_see.html" %}
+  {% else %}
   {% with r=claim, prefix="Claim" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
   {% if claim.ok %}
   <div class="card hub" data-testid="waiting-on">
     <div><span class="label">Status</span><span class="badge s-{{ c.status }}">{{ c.status }}</span></div>
@@ -43,6 +47,7 @@
   {% include "partials/claim_tabs.html" %}
   {% endif %}
 </section>
+{% if claim.ok %}
 <aside class="copilot" aria-label="Copilot" data-testid="copilot-panel">
   <h2>Copilot <span class="jp">この請求について聞く</span></h2>
   <p class="note">Answers about {{ claim_id }} only. The copilot proposes; it never approves or pays, and it never decides a claim. Suggested questions only fill the box.</p>
@@ -58,5 +63,6 @@
   </form>
   <div id="copilot-answer" aria-live="polite"></div>
 </aside>
+{% endif %}
 </div>
 {% endblock %}
