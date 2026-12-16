@@ -20,7 +20,7 @@ with Tesseract 5.5.5. Decision records: [ADR-135](../docs/adr/ADR-135-near-real-
 | OCR per degradation level | `uv run python -m scripts.datagen.nearreal.measure_ocr` | [ocr.json](near-real-data/ocr.json) | none |
 | Recogniser and tokeniser recall | `uv run python -m scripts.datagen.nearreal.measure_recall` | [recall.json](near-real-data/recall.json) | none |
 | Model stages, stand-in model | `uv run python -m scripts.eval_near_real --fake` | [model-run-fake/](near-real-data/model-run-fake/) | none |
-| Model stages, real model | `uv run --env-file .env python -m scripts.eval_near_real --max-calls 1000` | `model-run-real/` | owner |
+| Model stages, real model | `uv run --env-file .env python -m scripts.eval_near_real --max-calls 1000` | [model-run-real/](near-real-data/model-run-real/) | owner |
 
 Rebuilding the sample gives the same files byte for byte (checked 2026-12-16: the
 manifest's SHA-256 of all 589 files matched on a second build). The committed sample uses
@@ -181,27 +181,79 @@ model.
 
 ### 4.2 With the real model (owner's key)
 
-**Not run yet.** It needs the owner's key; the command, cap and expected cost are below
-and in ADR-136. This section will hold extraction field accuracy (by scan level, document
-kind and field), coverage agreement (by wording layout and peril), citation correctness
-(clause and page), hold rates, tokens and cost, from `model-run-real/summary.json`.
-
-From the checkout of this branch:
+Run by the owner on 2026-12-16 at 09:38 IST from this branch (commit caab5fd), `gpt-6-luna`,
+160 claims, 4 workers, 612 s, 0 errors
+([summary.json](near-real-data/model-run-real/summary.json), per-claim statuses and fact
+names in [claims.json](near-real-data/model-run-real/claims.json); no value or model text):
 
 ```bash
 uv run --env-file .env python -m scripts.eval_near_real --max-calls 1000
 ```
 
-- It builds the sample first if `data/near_real/` is missing (about 5 minutes; the same
-  files on every machine).
-- Expected: about 617 model calls (the stand-in run's count; held prompts are never sent).
-  With 4 characters a token, the load test's measured output tokens (390 an extraction
-  call, 250 a coverage call) and Rs 9.27 / 46.35 per million input / output tokens: about
-  **Rs 15** (extraction 11.7, coverage 3.4). Allow Rs 45. The transport refuses every call
-  after the 1,000th, which bounds the run at about Rs 70 even at three times the tokens.
-- Time: about 20 to 30 minutes (OCR about 2.5 s a page, four claims at a time).
-- Output: `evidence/near-real-data/model-run-real/summary.json` and `claims.json` (counts,
-  statuses and reason codes; no prompt, value or model text).
+**Calls and cost.** 607 calls (491 extraction, 116 coverage), none refused by the cap of
+1,000; 608,728 input tokens (0 cached), 215,673 output tokens, no retries: **Rs 15.64**
+at business-case prices (estimated beforehand: about Rs 15).
+
+Scored with the eval gate's functions. A claim stage the app held counts as wrong for every
+field and condition of that claim (the gate's rule, ADR-091), so the hold rates below are
+inside these numbers. For comparison, the gate's 53 hand-written claims give 0.971, 0.887
+and 1.000 (metrics.md).
+
+| Metric | Near-real sample | Notes |
+|---|---|---|
+| Extraction, key fields | **0.549** (778/1,416) | 0.9% of correct facts were sent to review |
+| Coverage agreement (claim level) | **0.556** (89/160) | **0.767** (89/116) on the claims whose coverage was not held |
+| Citation correctness (clause, page, wording, result) | **0.980** (244/249) | 137 of 386 citation cases abstained (held or unclear) |
+| Extraction held | **40 of 160 (25%)** | 34 prompt held before any call, 6 replies refused (`llm_response_blocked`) |
+| Coverage held | **44 of 160 (28%)** | all prompts held before any call |
+| Automated rejections | 0 of 472 checks | red line 2 |
+
+Extraction by scan level and document kind:
+
+| | L0 | L1 | L2 | L3 | Digital |
+|---|---|---|---|---|---|
+| All scanned kinds | 0.546 | 0.439 | 0.226 | 0.101 | 0.752 |
+| Repair estimate | 0.642 | 0.508 | 0.258 | 0.142 | |
+| Police report (FIR) | 0.389 | 0.353 | 0.176 | 0.000 | |
+| Licence copy | 0.000 | 0.000 | 0.000 | 0.000 | |
+| Email | | | | | 0.742 |
+| Policy schedule | | | | | 0.769 |
+
+By field: policy number 0.772, incident date 0.638, vehicle registration 0.591, estimate
+amount 0.531, garage name **0.325** (54/166), police report number **0.029** (2/69),
+driver licence number **0.000** (0/45). Why the three lowest:
+
+- **Garage name**: half the garage names are masked as a person's name before the model
+  sees them (section 3, W197).
+- **Police report number**: the recognisers mask `FIR No.: 0234/2026` as an address (a
+  house number after `No.`; 200 of 200 in a check run after the model run), so the model
+  sees a token (W197).
+- **Driver licence number**: of the 45 claims with a licence copy, the extraction of 21 was
+  held (prompt or reply), 10 copies left no text (OCR returned nothing or tokenisation
+  refused), 8 gave no licence fact and 6 gave one, none right. Which values the model
+  returned is not recorded, by design.
+
+Coverage by wording layout: dense **0.475** (38/80), sparse 0.638 (51/80); by peril: fire
+0.917, flood 0.800, vandalism 0.650, theft 0.417, collision 0.359. By condition: flood
+0.975, fire 0.917, engine water 0.725, period 0.719, accidental damage 0.578, theft 0.375,
+valid licence **0.281** (follows the licence extraction). Most misses are holds (44) or
+`unclear` answers (22); **5 claims labelled not met came back met** (4 on the engine-water
+exclusion, 1 on the licence), the direction that would pay more than the policy allows if a
+person did not check.
+
+Citations: dense wording 0.972 (106/109), sparse 0.986 (138/140); the 5 wrong are 4 on the
+engine-water condition and the 1 licence condition answered.
+
+**Tripwire hits.** The measuring tripwire found sample values in 2 exchanges: 1 name and 1
+plate. By the counts they were in model replies, not prompts: the real run's check counts
+equal the stand-in run's on the prompt side (78 prompts held, the same 10 only by the
+tripwire) and add exactly the 6 refused replies, which carry the one extra name and the one
+extra plate the tripwire saw. The gateway's own check refused those replies
+(`llm_response_blocked`), so nothing was stored and those claims' extraction was held. A
+model can only write a value back exactly if its prompt held it or something close, such as
+an OCR-misread plate or a name split by tokenisation, so close copies of a synthetic name
+and plate did reach OpenAI (W196). This was not traced exchange by exchange (the run keeps
+no prompt or reply).
 
 ## 5. What this does not show
 
