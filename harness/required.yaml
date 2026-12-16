@@ -31,6 +31,7 @@ functional:
   RESERVE-MATERIAL-UNKNOWN-PROVISIONAL: A line whose material or vehicle age is unknown gets no depreciation, is listed with the amount at stake, and makes the reserve provisional and the claim not fast-tracked (ADR-062)
   SUMMARY-INJURY-PAGE-CITATIONS: Only the injury handler gets an injury document's summary; each point cites pages that were read, and unread pages are listed, never filled in (Q4, ADR-076)
   PAYMENT-ABOVE-RESERVE-NEEDS-REASON: A payout above the claim's reserve needs a reason code and shows its difference from the estimate and the reserve; it stays unpaid until approved (Q5, ADR-063)
+  DAMAGE-COMPARED-WITH-ESTIMATE: Each line of the latest estimate is compared with the damage read from the redacted photos through a fixed item-to-part table (seen_in_photos, not_seen, unclear, no_visible_part; a replacement with only minor damage is a question), damage with no line is listed apart; evidence only, no status change, no item name, no comparison from a held run (Requirement 1, Q1, ADR-146)
 
 security:
   LEAK-LOGS: No canary value in application logs

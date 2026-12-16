@@ -549,10 +549,11 @@ def _install_routes(app: FastAPI) -> None:
         gateway: GatewayDep,
         cipher: CipherDep,
         detectors: DetectorsDep,
+        tokenizer: TokenizerDep,
         user: UserDep,
     ) -> DamageRunOut:
         _require_role(db, user, ANALYSIS_ROLES, "damage.run", claim_id)
-        run = damage.run(db, gateway, cipher, detectors, claim_id, user)
+        run = damage.run(db, gateway, cipher, detectors, tokenizer, claim_id, user)
         if run.status == "held":
             response.status_code = 202
         return run
