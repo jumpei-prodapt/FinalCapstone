@@ -167,6 +167,92 @@ FUNCTION_WORDS = _words(
     "which who also no not without nil neither nor denied negative any"
 )
 
+# Ordinary English words of claim letters, calls and survey notes that are never a
+# person's name on their own (ADR-154). The name rules that read names in any case (after
+# a cue, before "called" or "said", beside a listed name word) stop at one of these, or at
+# a word of FUNCTION_WORDS, COMMON_CAPITALISED or NAME_TITLES, so "insured vehicle",
+# "spoke to the surveyor" and "rajesh called" keep their ordinary words. Written from
+# general English and the claim vocabulary, not from test sentences; tests/unit checks that
+# it shares no word with the name lists. A word missing here can be masked as a name when
+# it follows a cue (over-masking, measured in evidence/pii-recall.md).
+ORDINARY_WORDS = _words(
+    # pronouns, determiners, quantities, people in general
+    "me myself us ourselves yourself him himself herself them themselves it itself "
+    "someone somebody anyone anybody everyone everybody nobody none nothing something "
+    "anything everything one ones two three four five six seven eight nine ten both "
+    "either other others another same such some many much more most few less least "
+    "several only own just even still yet very too quite rather again ever never always "
+    "sometimes often once twice already soon now later earlier before after ago "
+    "person people family relative relatives friend friends neighbour neighbours "
+    "neighbor neighbors colleague colleagues relation husband wife son daughter father "
+    "mother brother sister uncle aunt cousin nephew niece spouse child children kid kids "
+    "boy girl man woman men women gentleman lady ladies guy sir madam ji"
+    # auxiliaries, modals, common verbs and their forms
+    " am do does did done doing can could will would shall should may might must need "
+    "needs needed get gets getting go goes went gone going come comes came coming see saw "
+    "seen look looked looking make made making take took taken taking give gave given "
+    "giving keep kept put let say says said tell told ask asked asking know knew known "
+    "think thought want wanted wants like liked try tried trying use used using find "
+    "found send sent sending call called calling calls phoned rang spoke spoken speak "
+    "talked talk inform informed informing intimated intimate report reported reporting "
+    "state stated confirm confirmed request requested requesting reply replied mention "
+    "mentioned visit visited visiting meet met wrote write writing submit submitted "
+    "attach attaching enclose enclosing process processed processing settle settled "
+    "arrange arranged check checked inspect inspected repair repaired replace replaced "
+    "hit hits struck crashed collided damaged broken broke cracked dented scratched "
+    "stolen parked driving drove driven riding rode stop stopped stopping turn turned "
+    "turning reverse reversing overtaking overtook skidded lost happened occurred caused "
+    "towed lodged filed registered issued paid pay paying received receive waiting wait "
+    "regarding concerning following attached enclosed signed agreed refused denied "
+    "accepted rejected approved cancelled closed opened opening open close help helped "
+    "share shared sharing update updated forward forwarded note noted kindly please "
+    "sorry unable able sure aware glad happy unhappy sad thankful grateful"
+    # adjectives and adverbs of claim text
+    " good bad poor fine okay heavy light minor major severe serious small big large "
+    "huge little long short high low full empty fast slow late early wrong correct "
+    "true false real fake actual exact approx approximately nearly about around almost "
+    "near far next last previous current present above below behind ahead inside "
+    "outside across along against between beside opposite immediately urgent urgently "
+    "quickly properly completely totally partially fully badly slightly further "
+    "together alone safe unsafe injured hurt fit unfit available unavailable ready "
+    "valid invalid due same different separate entire whole self na unknown applicable "
+    "provided drunk sober because since while unless though although whether however "
+    "therefore hence thus till until upto via per than"
+    # things, places and events of a motor claim
+    " vehicle vehicles auto autorickshaw rickshaw bus lorry van tempo tractor jeep cab "
+    "taxi suv sedan hatchback two wheeler four wheeler motorcycle cycle tow crane "
+    "pole wall tree divider pothole speed breaker gate pillar building shop market "
+    "temple school office home house flat apartment society village town city place "
+    "spot site area location route way traffic signal accident mishap incident event "
+    "case matter issue problem complaint query feedback info information document "
+    "documents papers proof photos photo pictures picture video images image file "
+    "files copy copies letter mail message whatsapp sms call callback number contact "
+    "address id card care centre center desk help helpline toll free service time "
+    "times day days week weeks month months year years hour hours minute minutes "
+    "morning night noon evening tonight date period rain water night smoke cost costs "
+    "price money cash cheque transfer neft rtgs imps work job part parts item items "
+    "total balance damage damages loss injury injuries treatment hospital bill bills "
+    "estimate estimates quotation quote quotes survey surveyor inspection assessment "
+    "settlement decision approval rejection reason reasons details detail question "
+    "questions answer answers response side front back top bottom middle centre corner "
+    "edge end start beginning lawyer advocate mechanic technician manager staff "
+    "employee boss doctor nurse officer constable inspector cop police person driver "
+    "owner customer client agent broker dealer insurer company name names surname "
+    "father's mother's husband's"
+    # salutations and closings beyond COMMON_CAPITALISED
+    " regards best warm kind thanking yours faithfully sincerely truly respectfully "
+    "cordially cheers"
+)
+
+# Verbs that take a person as their subject ("rahul sharma called twice"): a run of
+# name-like words in any case right before one of them is read as a name (ADR-154).
+# Verbs a document can be the subject of ("the report says", "the policy states") are
+# left out.
+PERSON_VERBS = _words(
+    "called phoned rang told informed spoke asked requested replied visited emailed "
+    "messaged complained"
+)
+
 # Street words that make a numbered phrase an address.
 STREET_WORDS = tuple(
     "Road Rd Street St Lane Ln Nagar Marg Avenue Ave Salai Colony Layout Cross Main Block "
