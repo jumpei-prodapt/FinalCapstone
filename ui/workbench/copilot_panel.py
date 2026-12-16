@@ -107,12 +107,19 @@ def _body(claim_id: str) -> None:
     st.markdown(f"**Copilot · claim {claim_id}**")
     st.caption(STATELESS_NOTE)
     left, right = st.columns(2)
-    left.button(
+    pin = left.button(
         "Unpin (open as dialog)" if is_pinned() else "Pin beside the claim",
         key="copilot_pin",
-        on_click=_toggle_pin,
     )
-    right.button("Close Copilot", key="copilot_close", on_click=_close)
+    close = right.button("Close Copilot", key="copilot_close")
+    if pin or close:
+        # The layout of the whole screen changes (column or dialog, or no panel), so the
+        # app reruns, not only this fragment: a callback would redraw the panel alone.
+        if pin:
+            _toggle_pin()
+        else:
+            _close()
+        st.rerun()
 
     key = history_key(claim_id)
     for index, turn in enumerate(st.session_state.get(key, [])):
