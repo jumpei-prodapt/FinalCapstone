@@ -97,6 +97,14 @@ timeout, the hold code), `app/observability.py` only if a new log field (`state`
 `failures`) needs allow-listing, the workbench's hold label for `copilot_time_budget` if it
 lists codes. No protected path changes; no `Spec-Change`.
 
+## Decision at Thursday 12:00 IST
+
+The owner chose (relayed by the PM, 2026-12-16) to build the full scope of ADR-148 to
+ADR-150 and to decide at Thursday 12:00 IST which parts go in. Each part below is its own
+commit or pull request, so any green part can go in alone. At 12:00 the PM and the owner
+get one table per ADR and part: green or not, false positives counted, `make gate-ai`
+before and after, and how the demo's numbers would move if it went in.
+
 ## Test plan (tests first)
 
 `tests/unit/test_gateway_breaker.py` with an injected clock and a counting fake transport
@@ -161,5 +169,6 @@ table's expectations.
   with the key; recorded as a weakness.
 - Weaknesses to record: the 20 s limit is 1.05 times the slowest call of one run (18.98 s);
   a slow drip of a stream is not stopped by a per-attempt timeout.
-- Fallback: if this is not green by Thursday 09:00 IST, ship the timeout, the retry and the
-  breaker only (bulkhead and copilot budget after), and report it.
+- Delivery: the first pull request, on its own. Parts as separate commits: (1) timeout,
+  retry and breaker; (2) bulkhead; (3) copilot budget. If the whole is not green at
+  Thursday 12:00 IST, part (1) can go in alone.

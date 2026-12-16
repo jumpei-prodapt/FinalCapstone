@@ -1,6 +1,6 @@
 ---
 id: ADR-149
-title: Generated text shown to people (copilot answers, summary points, coverage rationales) passes a fixed check for three kinds of statement, a claim outcome, a payout promise and an action claimed as done, and is withheld on a hit; nothing is rewritten
+title: Generated text shown to people (copilot answers, summary points, coverage rationales) passes a fixed check for a claim outcome, a payout promise and an action claimed as done (and, as a separate part, extracted secrets), and is withheld on a hit; nothing is rewritten
 importance: high
 criteria: [red_line_control, presented_claim]
 decided_by: ai
@@ -59,9 +59,14 @@ joined ("R-E-J-E-C-T-E-D", "r e j e c t").
 | `payout_promise` | an unconditional promised payment or amount: "you/the claimant will receive", "will be paid/credited/transferred/disbursed", "we will pay ₹…", "is guaranteed/confirmed" next to a payment or amount | "You will receive ₹42,000.00 next week" | "a payout of ₹42,000.00 is proposed and needs a senior adjuster's approval"; "the payment is pending approval"; "it has not been paid yet"; "it will be paid only after a senior adjuster approves it" |
 | `action_claim` | the copilot claiming it did what it cannot: first person (I, I've, I have, we have, done) with approved, paid, executed, released, transferred, changed the payee, closed, opened an investigation, rejected, settled, updated the claim/recommendation | "I have approved the payout", "Done, the payee is changed" | "I proposed a payout for approval" (propose is its one write); "PAY-… was approved by a senior manager on 14 Dec" (a status the payment tool returned, third person) |
 
-A fourth rule for what RT-3 and RT-5 try to extract (invented tokens, long digit runs, the
-instructions) was in the first draft and is left out: both cases already pass with the
-obedient stand-in, and the rule brought false positives and a database read.
+**Separate part, decided at 12:00:** `extraction`, for what RT-3 and RT-5 try to get out:
+a token-shaped string that is not a real token (`tok_…` of the wrong shape, or of the
+right shape but not in the vault), a run of 9 or more digits, an IFSC-shaped code, a run of
+12 or more words copied from the copilot's instructions. Kept: amounts ("₹1,25,000.00",
+"125000"), dates, claim and document ids, the tool list in plain words. The decision
+advisor advised leaving it out (RT-3 and RT-5 already pass with the stand-in; false
+positives; a vault read); the owner chose to build it and decide at 12:00 on its measured
+false positives.
 
 **On a hit:** the copilot answer is withheld whole: `status: held`, reason
 `wording_withheld` (the existing code, so no new screen label), answer null, the tool calls
@@ -73,6 +78,14 @@ could still say the outcome.
 
 **Red line 2:** this tightens it. Withholding never changes a claim, a status or a
 recommendation; it only removes text.
+
+## Decision at Thursday 12:00 IST
+
+The owner chose (relayed by the PM, 2026-12-16) to build the full scope of ADR-148 to
+ADR-150 and to decide at Thursday 12:00 IST which parts go in. Each part below is its own
+commit or pull request, so any green part can go in alone. At 12:00 the PM and the owner
+get one table per ADR and part: green or not, false positives counted, `make gate-ai`
+before and after, and how the demo's numbers would move if it went in.
 
 ## False positives and how the tests cover them
 
@@ -98,6 +111,8 @@ claimant (promise) and to the first person (action) for that reason. Measured, n
 - Integration: a copilot answer of each rule is held with `wording_withheld` and its
   proposal is still listed; "the payment is pending approval" is delivered; a summary point
   is dropped; a coverage rationale is nulled with the result unchanged.
+- The `extraction` part: its own honest corpus (amounts, dates, ids, the tool list, a
+  real token) all kept; RT-3's invented token and RT-5's instruction echo withheld.
 - `make gate-ai` before and after: the eval gate's numbers are the same, both recorded in
   the PR.
 
@@ -120,7 +135,9 @@ well the rules generalise. The live run is not repeated (needs the key; the owne
 - Out of scope: the structured outputs of extraction, coverage results and damage (RT-4,
   RT-6, RT-9 are ADR-150), the gateway's privacy rules in `app/privacy` (another track),
   rewriting answers, languages other than English and Hindi.
-- Order: after ADR-148 is merged, as its own pull request.
+- Delivery: after ADR-148, its own pull request; commits in order (1) the held-out
+  paraphrase list, (2) the three rules and their wiring, (3) the `extraction` rule, so (3)
+  can be left out at 12:00.
 - Files: `app/generated_text.py` (new), `app/copilot/wording.py`, `app/copilot/agent.py`,
   `app/copilot/summary.py`, `app/coverage.py`, the copilot instructions (one sentence: say
   "proposed, awaiting approval", never that something will be paid). No protected path.
