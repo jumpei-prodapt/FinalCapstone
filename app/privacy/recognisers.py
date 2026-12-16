@@ -37,6 +37,7 @@ from app.privacy.wordlists import (
     BUSINESS_SUFFIXES,
     COMMON_CAPITALISED,
     FUNCTION_WORDS,
+    HINGLISH_WORDS,
     MEDICAL_TERMS,
     MONEY_WORDS,
     NAME_TITLES,
@@ -892,9 +893,9 @@ def letters_view(text: str) -> str:
 # Transcripts, OCR and hurried letters lose capitals ("insured: tushar shinde", "MY
 # BROTHER KAVYA BHAT"), so after a cue, before a verb of speaking, and beside a listed
 # name word, the words are read in any case. A word stops the name when it is an ordinary
-# word (FUNCTION_WORDS, COMMON_CAPITALISED, NAME_TITLES, ORDINARY_WORDS), a lower-case word
-# ending in -ing or -ly ("i am writing", "kindly"), or holds a digit; a comma, a line break
-# or other punctuation ends it too.
+# word (FUNCTION_WORDS, COMMON_CAPITALISED, NAME_TITLES, ORDINARY_WORDS), a lower-case
+# Hinglish word (HINGLISH_WORDS), a lower-case word ending in -ing or -ly ("i am writing",
+# "kindly"), or holds a digit; a comma, a line break or other punctuation ends it too.
 
 _ORDINARY = FUNCTION_WORDS | COMMON_CAPITALISED | ORDINARY_WORDS | frozenset(NAME_TITLES)
 _RELATIONS = (
@@ -926,6 +927,8 @@ _ROLE_CUE = re.compile(r"(?<![A-Za-z])(?i:(?:" + _ROLES + r")(?P<label>'?s?\s+na
 _CUE_TAIL = re.compile(r"[ \t]{0,3}(?:[,:\-][ \t]{0,3})?(?:\r?\n[ \t]{0,3})?")
 _PHRASE_GAP = re.compile(r"[ \t]{1,3}")
 _MAX_NAME_WORDS = 5
+# A name written in lower case has at most three words beside its initials.
+_MAX_LOWER_NAME_WORDS = 4
 
 
 def _name_like(word: str, lower_ok: bool = True) -> bool:
@@ -939,7 +942,7 @@ def _name_like(word: str, lower_ok: bool = True) -> bool:
     if key in _ORDINARY:
         return False
     if bare.islower():
-        return lower_ok and not key.endswith(("ing", "ly"))
+        return lower_ok and key not in HINGLISH_WORDS and not key.endswith(("ing", "ly"))
     return True
 
 
@@ -1005,9 +1008,22 @@ def _cued_any_case(text: str) -> Iterator[Span]:
             if role is None:
                 continue
             tail = _CUE_TAIL.match(text, role.end())
-            line_start = not text[text.rfind("\n", 0, role.start()) + 1 : role.start()].strip()
-            label = bool(role.group("label")) or line_start or bool(tail and tail.group().strip())
+            label = (
+                bool(role.group("label"))
+                or _starts_line(text, role.start())
+                or bool(tail and tail.group().strip())
+            )
             yield from _phrase_after(text, role.end(), lower_ok=label)
+
+
+def _starts_line(text: str, at: int) -> bool:
+    """Whether only white space stands between the start of the line and `at`. It reads
+    back over the white space alone, so a long line with many role words costs each
+    character once, not once per role word (review 2026-12-16: "driver is " repeated)."""
+    k = at
+    while k > 0 and text[k - 1] != "\n" and text[k - 1].isspace():
+        k -= 1
+    return k == 0 or text[k - 1] == "\n"
 
 
 def _phrase_after(text: str, cue_end: int, lower_ok: bool) -> Iterator[Span]:
@@ -1016,6 +1032,9 @@ def _phrase_after(text: str, cue_end: int, lower_ok: bool) -> Iterator[Span]:
     if start == cue_end and text[cue_end - 1] != ",":
         return  # a cue glued to the next word is not one
     words = _phrase_words(text, start, lower_ok)
+    lower_words = sum(1 for w in words if len(w.group().rstrip(".")) > 1 and w.group().islower())
+    if lower_words >= _MAX_LOWER_NAME_WORDS:
+        return  # four lower-case words in a row are a sentence ("driver ne bola brake fail")
     if words and _real_phrase(words):
         yield Span(words[0].start(), words[-1].end(), "personal.name")
 

@@ -242,6 +242,40 @@ ORDINARY_WORDS = _words(
     # salutations and closings beyond COMMON_CAPITALISED
     " regards best warm kind thanking yours faithfully sincerely truly respectfully "
     "cordially cheers"
+    # insurers, banks and authorities named after "spoke to", "on behalf of", "reported by"
+    " hdfc icici lombard ergo bajaj allianz aig rto rsa sbi lic iffco tokio cholamandalam "
+    "chola kotak acko digit reliance oriental united national assurance insurers banks "
+    "irdai thana chowki"
+    # more verbs in the past tense, and words of forms and offices
+    " added advised allowed answered appeared applied arrived assumed avoided borrowed "
+    "braked brought bumped carried caught changed cleaned climbed collected crossed "
+    "decided delivered described dropped entered escaped explained failed fell felt "
+    "fixed followed forgot guessed handed heard held hurried jumped knocked landed "
+    "learned lifted listened lived loaded locked moved noticed offered ordered owned "
+    "passed picked placed planned played pressed promised pulled pushed raised reached "
+    "realised realized recalled recovered remembered removed rented reversed rushed "
+    "saved seemed served shifted shouted showed slipped smashed started stayed suffered "
+    "suggested supported suspected swerved switched threw touched travelled traveled "
+    "waited walked warned washed watched worked worried facts fact official officials "
+    "passerby passersby individual mismatch mismatched discharge voucher authorised "
+    "authorized showroom department dept division advisor adviser operator stationary"
+)
+
+# Hinglish written in Latin letters, as calls and notes give it ("driver ne bola", "gaadi
+# garage mein hai"). A name rule stops at one of these only in lower case: a capitalised or
+# ALL-CAPS "Ka", "Pe" or "SE" is more often a piece of a misread name than a Hindi word
+# (review of ADR-156, 2026-12-16). Honorifics that are part of names ("bhai", "ben",
+# "saab") are left out.
+HINGLISH_WORDS = _words(
+    "ne ka ki ke ko se mein par pe hai hain tha thi raha rahi rahe gaya "
+    "gayi gaye hua hui hue ho hona kar kiya kiye karna karke "
+    "bola boli bole gaadi gadi bahut pareshan koi nahi nahin haan kal "
+    "aaj raat subah shaam abhi phir aur lekin kyunki toh bhi sirf "
+    "wala wali wale mera meri mere tera teri uska uski uske unka "
+    "unki unke hum hamara hamari aap aapka aapki chot lagi laga lage "
+    "toot tooti toota khadi khada khade bheja bheji bheje diya diye dekha "
+    "dekhi chala chalaya chalate chalana takkar thoka maara papa mummy beta beti "
+    "yeh woh wahan yahan kya kaise kab kyun"
 )
 
 # Verbs that take a person as their subject ("rahul sharma called twice"): a run of
