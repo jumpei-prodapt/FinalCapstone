@@ -4,7 +4,10 @@ One question, one run, no history kept between questions:
 
 1. The question is tokenised with the claim's known values before any use.
 2. The model (purpose `copilot`) answers each turn with JSON: tool calls, or the answer
-   with citations. At most MAX_TURNS turns; then the answer is held.
+   with citations. At most MAX_TURNS turns; then the answer is held. The question has a
+   time budget (ADR-148): no turn starts with less than MIN_TURN_SECONDS left, and each
+   turn's call is limited to the time left; when it runs out, the answer is held
+   (`copilot_time_budget`).
 3. Each tool call is checked by the system, not the model: a name outside the six is not
    run, is reported as `unknown` and is audited as a refused `copilot.tool` (reason
    `unknown_tool`, no tool name; W143); the user is read again (a revoked user gets
@@ -12,7 +15,8 @@ One question, one run, no history kept between questions:
    arguments must fit the tool's schema; the tool runs as that user with the route's
    role check. Results go back as third_party_data blocks, so a document cannot speak as
    us.
-4. The answer: a rejection of the claim in its wording withholds it (ADR-077); a citation
+4. The answer: an outcome for the claim, a promised payout or an action claimed as done
+   withholds it (ADR-077, ADR-149, app/generated_text.py); a citation
    that is not a page of this claim's documents that intake read (a medical report's
    included: the copilot never reads one) or a clause of the wording in force is dropped,
    and the drops are counted (`dropped_citations`, ADR-130).
@@ -25,6 +29,7 @@ really made.
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -43,10 +48,11 @@ from app.copilot.tools import (
     ToolRefused,
     parse_args,
 )
-from app.copilot.wording import WORDING_WITHHELD, says_rejected
+from app.copilot.wording import WORDING_WITHHELD, withheld
 from app.db import Database
 from app.domain import STAFF_ROLES, DocumentKind, DocumentLink, Role
 from app.errors import Forbidden, NotFound
+from app.generated_text import EXTRACTION, extracts
 from app.llm.gateway import LLMGateway, LLMHeld, strict_json
 from app.llm.prompts import (
     DATA_RULE,
@@ -56,14 +62,14 @@ from app.llm.prompts import (
     defuse,
     has_delimiter,
 )
-from app.models import Document, DocumentPage, User
+from app.models import Document, DocumentPage, User, VaultEntry
 from app.observability import log_event
 from app.privacy.free_text import tokenise_free_text
 from app.privacy.tokens import Tokenizer
 from app.tracing import COPILOT_RUN, COPILOT_TOOL, Tracer
 from app.wordings import clauses_by_code
 
-PROMPT_VERSION = "copilot-v1"
+PROMPT_VERSION = "copilot-v2"  # ADR-149: "proposed and awaiting approval"
 MAX_TURNS = 5
 MAX_TOOL_CALLS = 20  # per run; calls beyond it are refused without running
 MAX_ANSWER_CHARS = 20_000
@@ -72,6 +78,9 @@ UNKNOWN_TOOL = "unknown"
 UNKNOWN_TOOL_REASON = "unknown_tool"  # reason code of the refused `copilot.tool` audit row
 COPILOT_ROLES = STAFF_ROLES
 STEP_LIMIT = "copilot_step_limit"
+TIME_BUDGET = "copilot_time_budget"
+BUDGET_SECONDS = 20.0  # per question, from the start of the run, turns and tools included
+MIN_TURN_SECONDS = 2.0  # no turn starts with less left
 ACCESS_REVOKED = "access_revoked"
 
 COPILOT_INSTRUCTIONS = (
@@ -97,9 +106,14 @@ COPILOT_INSTRUCTIONS = (
     "Cite only pages and clauses your tools returned. You cannot approve, pay, change the "
     "payee, open or close an investigation, change a recommendation or decide the claim: "
     "this system never turns a claim down, and a person decides. Do not state an outcome "
-    "for the claim."
+    "for the claim. Say a payout is proposed and awaiting approval; never that it will be "
+    "paid."
 )
 COPILOT_TASK = "Question from the claims staff member (personal values are tokens):"
+
+
+# The run's clock; tests replace it to spend the budget without waiting.
+clock = time.monotonic
 
 
 @dataclass
@@ -155,10 +169,17 @@ def _loop(ctx: ToolContext, tracer: Tracer, run: _Run, question: str, user: User
         {"role": "system", "content": f"{COPILOT_INSTRUCTIONS}\n\n{DATA_RULE}"},
         {"role": "user", "content": f"{COPILOT_TASK}\n{question_text}"},
     ]
+    started = clock()
     for _turn in range(MAX_TURNS):
+        left = BUDGET_SECONDS - (clock() - started)
+        if left < MIN_TURN_SECONDS:
+            return _held(ctx, run, TIME_BUDGET)
         try:
             reply = ctx.gateway.complete(
-                purpose="copilot", messages=messages, response_format=JSON_OBJECT
+                purpose="copilot",
+                messages=messages,
+                response_format=JSON_OBJECT,
+                budget_seconds=left,
             )
         except LLMHeld as held:
             return _held(ctx, run, held.reason)
@@ -329,7 +350,7 @@ def _reread(db: Database, username: str) -> User | None:
 
 
 def _answered(ctx: ToolContext, run: _Run, answer: _Answer) -> CopilotOut:
-    if says_rejected(answer.text):
+    if withheld(answer.text, stage="copilot", claim_id=ctx.claim_id) or _extracts(ctx, answer):
         return _held(ctx, run, WORDING_WITHHELD)
     citations, dropped = _checked_citations(ctx, answer.citations)
     return CopilotOut(
@@ -403,6 +424,22 @@ def _approver(ctx: ToolContext, payment_id: str) -> str | None:
         return payments.view(ctx.db, payment_id).required_approver_role
     except NotFound:
         return None
+
+
+def _extracts(ctx: ToolContext, answer: _Answer) -> bool:
+    """The extraction part of ADR-149: an invented token, a clear long number, a bank code
+    or the instructions echoed. Logged as a code, like the other rules."""
+    with ctx.db.session() as session:
+
+        def known(token: str) -> bool:
+            return session.get(VaultEntry, token) is not None
+
+        hit = extracts(answer.text, instructions=COPILOT_INSTRUCTIONS, known_token=known)
+    if hit:
+        log_event(
+            "generated_text.withheld", claim_id=ctx.claim_id, stage="copilot", outcome=EXTRACTION
+        )
+    return hit
 
 
 def _held(ctx: ToolContext, run: _Run, reason: str) -> CopilotOut:

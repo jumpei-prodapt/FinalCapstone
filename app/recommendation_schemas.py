@@ -36,6 +36,10 @@ class PolicyScheduleIn(_Input):
     add_ons: list[str] = Field(default_factory=list, max_length=MAX_ADD_ONS)
     idv: DecimalString
     vehicle_first_registered: date | None = None
+    # The policyholder's registered mobile and bank account (ADR-154), as the claim form
+    # takes them; tokenised on load, never stored or returned in clear.
+    holder_phone: str | None = Field(default=None, min_length=7, max_length=20)
+    holder_account: str | None = Field(default=None, pattern=r"^[0-9 ]{9,22}$")
 
     @field_validator("policy_number")
     @classmethod
@@ -45,6 +49,14 @@ class PolicyScheduleIn(_Input):
             raise ValueError("only ASCII letters and digits identify")
         if len(normalise("policy.number", value)) < 4:
             raise ValueError("at least 4 ASCII letters or digits required")
+        return value
+
+    @field_validator("holder_account")
+    @classmethod
+    def _account_digits(cls, value: str | None) -> str | None:
+        """As the claim form's payee account: at least nine digits."""
+        if value is not None and sum(ch.isdigit() for ch in value) < 9:
+            raise ValueError("an account number has at least nine digits")
         return value
 
     @field_validator("add_ons")

@@ -1,7 +1,7 @@
 {
   "simulation": "llm",
-  "started_utc": "2026-12-14T08:05:13+00:00",
-  "commit": "70c73a9",
+  "started_utc": "2026-12-16T14:31:17+00:00",
+  "commit": "d7eefc8",
   "python": "3.13.13",
   "result": {
     "behaviour": {
@@ -35,13 +35,13 @@
           }
         },
         "in_process_ms": {
-          "extraction": 7.8,
-          "coverage": 11.4,
-          "damage": 25.0,
-          "search": 6.0,
-          "copilot": 8.5
+          "extraction": 10.4,
+          "coverage": 18.9,
+          "damage": 28.5,
+          "search": 7.5,
+          "copilot": 12.9
         },
-        "model_calls_attempted": 4,
+        "model_calls_attempted": 3,
         "held_audit_rows": [
           [
             "extraction.held",
@@ -69,6 +69,7 @@
           "tool_calls": 0,
           "proposals": 0
         },
+        "breaker": "open",
         "recommendation": {
           "http": 200,
           "value": "standard_review",
@@ -96,6 +97,7 @@
           "http": 200,
           "status": "completed"
         },
+        "breaker": "closed",
         "recommendation": {
           "value": "standard_review",
           "stages": {
@@ -110,7 +112,7 @@
         "claim_status": "received"
       },
       "leaks": [],
-      "texts_scanned": 98,
+      "texts_scanned": 101,
       "log_events_held": [
         "copilot.held",
         "coverage.held",
@@ -120,509 +122,993 @@
       ]
     },
     "timing": {
-      "openai_timeout_seconds": 60.0,
-      "openai_max_retries": 2,
+      "openai_timeout_seconds": 20.0,
+      "openai_max_retries": 1,
       "http_503": {
-        "seconds": 1.8,
+        "seconds": 1.02,
         "held": "llm_unavailable",
-        "attempts_seen": 3
+        "attempts_seen": 2
       },
       "connection_refused": {
-        "seconds": 1.43,
+        "seconds": 0.49,
         "held": "llm_unavailable"
       },
       "hang_gateway": {
-        "seconds": 181.42,
+        "seconds": 40.51,
         "held": "llm_unavailable",
-        "attempts_seen": 3
+        "attempts_seen": 2
       },
       "hang_extraction_request": {
-        "seconds": 181.36,
+        "seconds": 40.54,
         "http": 202,
         "status": "held",
         "reason": "llm_unavailable",
-        "attempts_seen": 3
+        "attempts_seen": 2
       },
       "hang_thread_pool": {
+        "slot_wait_seconds": null,
+        "stream_seconds": 0.0,
         "extraction_requests": 45,
         "extraction_statuses": {
           "202": 45
         },
-        "extraction_seconds_min": 181.4,
-        "extraction_seconds_max": 362.8,
+        "extraction_seconds_min": 0.8,
+        "extraction_seconds_max": 40.8,
         "probes": [
           {
             "at_s": 2.0,
             "probe": "list_claims",
-            "http": 0,
-            "seconds": 30.01
+            "http": 200,
+            "seconds": 0.0
           },
           {
-            "at_s": 32.0,
-            "probe": "submit_claim",
-            "http": 0,
-            "seconds": 30.01
-          },
-          {
-            "at_s": 67.0,
-            "probe": "list_claims",
-            "http": 0,
-            "seconds": 30.01
-          },
-          {
-            "at_s": 97.0,
-            "probe": "submit_claim",
-            "http": 0,
-            "seconds": 30.01
-          },
-          {
-            "at_s": 132.1,
-            "probe": "list_claims",
-            "http": 0,
-            "seconds": 30.0
-          },
-          {
-            "at_s": 162.1,
+            "at_s": 2.0,
             "probe": "submit_claim",
             "http": 201,
-            "seconds": 19.38
+            "seconds": 0.01
           },
           {
-            "at_s": 186.4,
+            "at_s": 7.0,
             "probe": "list_claims",
             "http": 200,
             "seconds": 0.01
           },
           {
-            "at_s": 186.5,
+            "at_s": 7.0,
+            "probe": "submit_claim",
+            "http": 201,
+            "seconds": 0.01
+          },
+          {
+            "at_s": 12.1,
+            "probe": "list_claims",
+            "http": 200,
+            "seconds": 0.01
+          },
+          {
+            "at_s": 12.1,
+            "probe": "submit_claim",
+            "http": 201,
+            "seconds": 0.01
+          },
+          {
+            "at_s": 17.1,
+            "probe": "list_claims",
+            "http": 200,
+            "seconds": 0.04
+          },
+          {
+            "at_s": 17.1,
             "probe": "submit_claim",
             "http": 201,
             "seconds": 0.02
           },
           {
-            "at_s": 191.5,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 191.5,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 196.5,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 196.5,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 201.5,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 201.5,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 206.6,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 206.6,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 211.6,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 211.6,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 216.6,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 216.6,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 221.6,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 221.7,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 226.7,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 226.7,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 231.7,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 231.7,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 236.7,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 236.7,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 241.8,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 241.8,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 246.8,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 246.8,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 251.8,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 251.8,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 256.8,
+            "at_s": 22.1,
             "probe": "list_claims",
             "http": 200,
             "seconds": 0.0
           },
           {
-            "at_s": 256.8,
+            "at_s": 22.1,
             "probe": "submit_claim",
             "http": 201,
             "seconds": 0.01
           },
           {
-            "at_s": 261.9,
+            "at_s": 27.1,
             "probe": "list_claims",
             "http": 200,
             "seconds": 0.01
           },
           {
-            "at_s": 261.9,
+            "at_s": 27.2,
             "probe": "submit_claim",
             "http": 201,
             "seconds": 0.01
           },
           {
-            "at_s": 266.9,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 266.9,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 271.9,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 271.9,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 276.9,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 276.9,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 282.0,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 282.0,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 287.0,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 287.0,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 292.0,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 292.0,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 297.0,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 297.1,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 302.1,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 302.1,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 307.1,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 307.1,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 312.1,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.02
-          },
-          {
-            "at_s": 312.1,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 317.2,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 317.2,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 322.2,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 322.2,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 327.2,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 327.2,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 332.2,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 332.3,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 337.3,
+            "at_s": 32.2,
             "probe": "list_claims",
             "http": 200,
             "seconds": 0.0
           },
           {
-            "at_s": 337.3,
+            "at_s": 32.2,
             "probe": "submit_claim",
             "http": 201,
             "seconds": 0.01
           },
           {
-            "at_s": 342.3,
+            "at_s": 37.2,
             "probe": "list_claims",
             "http": 200,
             "seconds": 0.01
           },
           {
-            "at_s": 342.3,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 347.3,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 347.3,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 352.3,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 352.3,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 357.4,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 357.4,
-            "probe": "submit_claim",
-            "http": 201,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 362.4,
-            "probe": "list_claims",
-            "http": 200,
-            "seconds": 0.01
-          },
-          {
-            "at_s": 362.4,
+            "at_s": 37.2,
             "probe": "submit_claim",
             "http": 201,
             "seconds": 0.01
           }
         ],
-        "probes_blocked_or_slower_than_5s": 6,
-        "probes_total": 78,
-        "stub_attempts_seen": 135
+        "probes_blocked_or_slower_than_5s": 0,
+        "probes_total": 16,
+        "stub_attempts_seen": 64
+      },
+      "hang_click_stream": {
+        "0.25": {
+          "slot_wait_seconds": 0.25,
+          "stream_seconds": 90.0,
+          "extraction_requests": 225,
+          "extraction_statuses": {
+            "202": 225
+          },
+          "extraction_seconds_min": 0.0,
+          "extraction_seconds_max": 40.8,
+          "probes": [
+            {
+              "at_s": 2.0,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 2.0,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 7.0,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 7.0,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 12.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 12.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 17.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 17.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 22.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 22.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 27.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 27.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 32.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.08
+            },
+            {
+              "at_s": 32.2,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.02
+            },
+            {
+              "at_s": 37.2,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 37.2,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 42.2,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 42.2,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 47.2,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 47.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 52.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 52.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 57.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 57.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 62.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 62.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 67.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 67.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 72.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 72.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 77.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 77.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 82.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 82.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 87.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 87.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 92.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 92.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 97.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 97.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 102.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 102.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 107.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 107.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            }
+          ],
+          "probes_blocked_or_slower_than_5s": 0,
+          "probes_total": 44,
+          "stub_attempts_seen": 68
+        },
+        "0.5": {
+          "slot_wait_seconds": 0.5,
+          "stream_seconds": 90.0,
+          "extraction_requests": 225,
+          "extraction_statuses": {
+            "202": 225
+          },
+          "extraction_seconds_min": 0.0,
+          "extraction_seconds_max": 40.8,
+          "probes": [
+            {
+              "at_s": 2.0,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 2.0,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 7.0,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 7.0,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 12.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 12.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 17.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 17.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 22.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 22.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 27.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 27.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 32.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 32.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 37.1,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 37.1,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 42.2,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.02
+            },
+            {
+              "at_s": 42.2,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 47.2,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 47.2,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 52.2,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 52.2,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 57.2,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 57.2,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 62.2,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 62.2,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 67.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 67.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 72.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 72.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 77.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 77.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 82.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 82.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 87.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 87.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 92.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 92.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 97.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 97.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 102.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.05
+            },
+            {
+              "at_s": 102.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.04
+            },
+            {
+              "at_s": 107.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 107.5,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            }
+          ],
+          "probes_blocked_or_slower_than_5s": 0,
+          "probes_total": 44,
+          "stub_attempts_seen": 68
+        },
+        "2.0": {
+          "slot_wait_seconds": 2.0,
+          "stream_seconds": 90.0,
+          "extraction_requests": 225,
+          "extraction_statuses": {
+            "202": 225
+          },
+          "extraction_seconds_min": 0.0,
+          "extraction_seconds_max": 42.2,
+          "probes": [
+            {
+              "at_s": 2.0,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 2.27
+            },
+            {
+              "at_s": 4.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.05
+            },
+            {
+              "at_s": 9.3,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 9.3,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 14.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 14.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 19.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 19.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 24.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 24.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 29.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 29.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 34.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 34.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 39.4,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 39.4,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 44.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 44.5,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 49.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 49.5,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 54.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 54.5,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 59.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 59.5,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 64.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 64.5,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 69.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 69.5,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 74.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 74.5,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 79.5,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 79.6,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 84.6,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 84.6,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 89.6,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 89.6,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 94.6,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 94.6,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 99.6,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 99.6,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 104.6,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 104.6,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            },
+            {
+              "at_s": 109.6,
+              "probe": "list_claims",
+              "http": 200,
+              "seconds": 0.0
+            },
+            {
+              "at_s": 109.6,
+              "probe": "submit_claim",
+              "http": 201,
+              "seconds": 0.01
+            }
+          ],
+          "probes_blocked_or_slower_than_5s": 0,
+          "probes_total": 44,
+          "stub_attempts_seen": 74
+        }
+      },
+      "breaker_recovery": {
+        "first_three": [
+          "APITimeoutError",
+          "APITimeoutError",
+          "APITimeoutError"
+        ],
+        "breaker_after_first_three": "open",
+        "seconds_to_open": 40.47,
+        "while_open": "CircuitOpen",
+        "while_open_ms": 0.9,
+        "stub_called_while_open": 0,
+        "seconds_from_provider_back_to_a_completed_call": 30.1,
+        "held_calls_meanwhile": 30,
+        "breaker_after": "closed"
       }
     }
   }

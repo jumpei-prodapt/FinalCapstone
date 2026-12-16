@@ -4,7 +4,7 @@
 {% set b = action.body if action.body is mapping else {} %}
 <div class="msg ok" role="status" data-code="done">
   {{ done_label or "Done" }}: done (HTTP {{ action.status }}).
-  {% if b.status is defined %} Status <strong>{{ b.status }}</strong>.{% endif %}
+  {% if b.status is defined %} Status <strong>{{ label(b.status) }}</strong>.{% endif %}
   {% if b.amount is defined %} Amount {{ rupees(b.amount) }}.{% endif %}
   {% if b.required_approver_role is defined %} Routed to <strong>{{ b.required_approver_role }}</strong>; not executed.{% endif %}
   {% if b.payee_version is defined %} Payee version {{ b.payee_version }}.{% endif %}

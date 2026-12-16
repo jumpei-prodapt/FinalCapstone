@@ -1,5 +1,6 @@
 """What every screen of the web UI shares (ADR-151): rendering with autoescape, the session,
-the CSRF check, form reading, the per-form idempotency key and the API client.
+the CSRF check, form reading, the per-form idempotency key, the API client and the store
+for revealed photos.
 
 Nothing here decides anything about a claim: the API does, on every call.
 """
@@ -9,7 +10,10 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import threading
+import time
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -63,14 +67,54 @@ def environment() -> Environment:
     )
     env.globals["rupees"] = display.rupees
     env.globals["explain"] = display.explain
+    env.globals["label"] = display.label
+    env.filters["label"] = display.label
     env.globals["new_key"] = new_key
     return env
+
+
+@dataclass
+class Blob:
+    sid: str
+    media_type: str
+    content: bytes = field(repr=False)
+    until: float
+
+
+class Blobs:
+    """Revealed originals (ADR-073), kept in memory for the session that revealed them, for a
+    minute. The CSP allows images from 'self' only, so a revealed photo is served from an
+    unguessable URL instead of a data: URI; it is never written to disk. Reading it changes
+    nothing (no GET changes state); it expires on its own."""
+
+    TTL = 60.0
+
+    def __init__(self) -> None:
+        self._items: dict[str, Blob] = {}
+        self._lock = threading.Lock()
+
+    def put(self, sid: str, media_type: str, content: bytes) -> str:
+        key = secrets.token_urlsafe(24)
+        now = time.monotonic()
+        with self._lock:
+            for old in [k for k, b in self._items.items() if b.until < now]:
+                del self._items[old]
+            self._items[key] = Blob(sid, media_type, content, now + self.TTL)
+        return key
+
+    def get(self, sid: str, key: str) -> Blob | None:
+        with self._lock:
+            blob = self._items.get(key)
+        if blob is None or blob.sid != sid or blob.until < time.monotonic():
+            return None
+        return blob
 
 
 class Ui:
     def __init__(self, api: ApiClient, users: Users | Callable[[], Users], tokens: Path) -> None:
         self.api = api
         self.sessions = SessionStore()
+        self.blobs = Blobs()
         self.env = environment()
         self._users = users
         self._tokens = tokens

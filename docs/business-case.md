@@ -402,12 +402,12 @@ load because OCR, the API and the load generator share one machine with its CPU 
 
 ### 5.2 What breaks first (measured so far)
 
-- **A hanging LLM provider stops the whole API for about 3 minutes** when 40 extraction
-  requests wait at once: model calls run inside the request thread (W113, measured in
-  [failure-sims §1](../evidence/failure-sims.md)). Nothing leaked; two claim submissions that
-  timed out at the client were not checked against the database. The fix (a
-  job queue with its own worker limit, short deadlines and a circuit breaker) is designed,
-  not built.
+- **A hanging LLM provider stopped the whole API for about 3 minutes** when 40 extraction
+  requests waited at once: model calls run inside the request thread (W113, measured in
+  [failure-sims §1](../evidence/failure-sims.md)). Nothing leaked. Since ADR-148 a call is
+  cut after 20 s, at most 32 run at once and a circuit breaker stops calls after 3
+  failures; in the re-run the API kept answering. The job queue that would re-run held
+  stages on its own is designed, not built.
 - **OCR runs inside the upload request** (W33). At 20 parallel clients, scan p50 was 2.7 s
   and p95 3.3 s; JSON claims stayed at p50 93 ms [measured, failure-sims §3]. At disaster
   scale this needs the queue of PLAN.md 2.6.
@@ -547,7 +547,8 @@ The full list, with impact and the production fix for each item, is
   labels (lift 0.93, W161); the shared account or phone rule (ADR-145) is measured only
   against the generator's own injection (W225).
 - **No job queue yet.** OCR and model calls run inside the request; a hanging provider
-  stops the API (W33, W113). The queue is designed (PLAN.md 2.6), not built.
+  no longer stops the API since ADR-148, but held stages wait for a person (W33, W113). The
+  queue is designed (PLAN.md 2.6), not built.
 - **Scanned documents and photos are not scored** (W95). Unread scans do not block a
   fast-track (W112).
 - **Personal own damage only.** Commercial vehicles, third-party and MACT claims are out
