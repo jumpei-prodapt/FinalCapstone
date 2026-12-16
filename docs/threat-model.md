@@ -1,5 +1,7 @@
 # Threat model
 
+**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+
 Written on 2026-12-15 (main at 348b994). Evidence references, the shared-account row DF-9
 and the top residual risks updated on 2026-12-16 (main at f9c6454); the other threat rows
 were not reviewed again. Which attacks we considered, what stops each one,

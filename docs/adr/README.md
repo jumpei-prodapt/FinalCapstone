@@ -69,12 +69,15 @@ with them.
 
 ## Numbers with no ADR, and open ones
 
-- **001, 005, 006, 011, 012** were candidates in `PLAN.md` section 3 that were never written
-  as their own ADR. What they would have said is in others: 001 (a fixed pipeline and one
-  copilot agent, not multi-agent) in ADR-075, ADR-060 and `docs/architecture.md` §8; 005
-  (PostgreSQL for data, vectors and the queue) in ADR-004 and ADR-014 (the queue is not
-  built, W33); 006 (rules, not a trained model, for fraud) in ADR-049, ADR-123 and ADR-145;
-  011 (Streamlit) in ADR-097; 012 (making the public data Indian) in ADR-124.
+- **001 and 006** were candidates in `PLAN.md` section 3 written late, on 2026-12-16, as
+  proposed decisions the owner has not decided yet (pull request #85): 001, a fixed pipeline
+  and one copilot agent, not multi-agent (also in ADR-075, ADR-060 and
+  `docs/architecture.md` §8); 006, rules, not a trained model, for fraud (also in ADR-049,
+  ADR-123 and ADR-145).
+- **005, 011, 012** were candidates in `PLAN.md` section 3 that were never written as their
+  own ADR. What they would have said is in others: 005 (PostgreSQL for data, vectors and the
+  queue) in ADR-004 and ADR-014 (the queue is not built, W33); 011 (Streamlit) in ADR-097;
+  012 (making the public data Indian) in ADR-124.
 - **141** is reserved for building ADR-140's claimant check in the prototype, which the owner
   declined before the freeze (see ADR-140).
 - **Other gaps** (032, 033, 044, 045, 052 to 054, 059, 064, 067 to 069, 074, 081 to 084, 095,

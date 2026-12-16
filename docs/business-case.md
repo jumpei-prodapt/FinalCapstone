@@ -136,7 +136,7 @@ in the official material** (this does not mean "cannot"); ? = not researched.
 | Intake of several formats, one claim | △ photos and video | △ document extraction (Shift) | ◎ intake to close (Guidewire) | △ build it yourself | ◎ built: JSON, email, transcript, scan, photo ([tests/acceptance](../tests/acceptance), INTAKE-4-FORMATS-ONE-CLAIM) |
 | **Coverage decision citing clauses** | – | – | – (ProNavigator gives guidance, S20) | △ Q&A yes; verifying citations is up to you | built and measured: agreement 0.887, citation faithfulness 1.000 ([metrics](../evidence/metrics.md) §1) |
 | Photo damage assessment | ◎ | – | – | △ image input exists (S6) | △ an LLM baseline, unscored (W95) |
-| Fraud correlation | △ image fraud (Inspektlabs, S15) | ◎ scores, document tampering, networks (S18, S19) | – (connects to partners, S19) | – | △ three rules (ADR-049), measured on 9 synthetic claims ([metrics](../evidence/metrics.md) §2) |
+| Fraud correlation | △ image fraud (Inspektlabs, S15) | ◎ scores, document tampering, networks (S18, S19) | – (connects to partners, S19) | – | △ four rules (ADR-049, ADR-145: photo reuse, inflated estimate, payee change before settlement, accounts or phones shared across claims), measured on 9 synthetic claims, the v2 set and the Kaggle labels ([metrics](../evidence/metrics.md) §2, [shared-accounts](../evidence/shared-accounts.md)) |
 | **Approved payouts, payee-change control** | – | – (returns a score; something else stops the payment) | △ has workflow; payee-change control not described | – | △ built: authority limits, no self-approval, hold on investigation, payee change voids approval (APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS). Not built: a check that the claimant is the policyholder; the account given at intake is paid as filed (W211) |
 | Pseudonymisation and image blur by design | ? | ? | ? | ? build it yourself | ◎ built and tested (60 leakage tests, [metrics](../evidence/metrics.md) §3) |
 
@@ -176,7 +176,7 @@ Information Bureau's platform [secondary, S26; original not read].
   networks. They do not describe stopping a payment inside the approval flow. A signal in
   the copilot becomes an investigation an investigator opens, and the open case holds
   the payout at execution (FRAUD-SIGNAL-TO-HOLD, APPROVAL-T03).
-- **Honest weakness:** three rules, no trained model and no cross-insurer network. These
+- **Honest weakness:** four rules (the fourth, accounts or phones shared across claims, ADR-145, measured only against our own generator's injection), no trained model and no cross-insurer network. These
   products probably detect more [hypothesis]. Our strengths: each signal is explained by
   its code and the claims it links, it keeps working when the LLM is down, and it can be
   measured against labels.
@@ -462,7 +462,7 @@ saving. **We do not claim headcount reduction.**
 | A9 | Operations C_ops | ₹1 / 3 / 10 crore a year | [assumption] | Replace with a cloud estimate and a staffing plan |
 | A10 | Human review r, m_r | r = 30%, m_r = 5 min | [assumption] | Gives C_review ≈ ₹1.46 crore a year [calculated: 1,460,000 × 0.3 × 5 × ₹6.65]. Replace r with the measured share sent to a person |
 | A11 | LLM tokens per claim | **about 14,235 (9.49 calls)** | [measured] | Real run (13,491), with damage tokens from 152 public photos, prompt damage-v3 (2026-12-16); the 2 copilot questions and 5% summary a claim are [assumption] |
-| A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Update the day before the presentation |
+| A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Update the day before the presentation [owner: update 12/17] |
 | A13 | Build cost C_build | **not set** | [unconfirmed] | Needed only for payback, which is shown only when N > 0 |
 
 ### 6.3 Worked examples (illustrations of the formula under the assumptions, not results)
@@ -541,9 +541,11 @@ The full list, with impact and the production fix for each item, is
 - **Coverage agreement meets the target only on synthetic labels** (0.887 against 0.80;
   W108, W94). The six misses are `unclear` and go to a person; the labels were written by
   agents, not claims experts.
-- **Fraud is three rules on 9 synthetic claims.** No trained model, no cross-insurer
-  network, no inflation check for non-collision claims (W50), and no measure on claims
-  we did not build ourselves (W118).
+- **Fraud is four rules, measured on data we built.** No trained model, no cross-insurer
+  network, no inflation check for non-collision claims (W50). The three earlier rules score
+  1.000 per scenario on 9 synthetic claims (W118) and the base rate on the public Kaggle
+  labels (lift 0.93, W161); the shared account or phone rule (ADR-145) is measured only
+  against the generator's own injection (W225).
 - **No job queue yet.** OCR and model calls run inside the request; a hanging provider
   stops the API (W33, W113). The queue is designed (PLAN.md 2.6), not built.
 - **Scanned documents and photos are not scored** (W95). Unread scans do not block a
