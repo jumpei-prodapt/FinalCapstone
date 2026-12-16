@@ -1,5 +1,5 @@
-"""GET /monitoring/ai (ADR-127): who may read it, what it counts from real requests, and
-that it carries no claim id, actor or clear value."""
+"""GET /monitoring/ai (ADR-127, readers widened by ADR-152): who may read it, what it
+counts from real requests, and that it carries no claim id, actor or clear value."""
 
 from __future__ import annotations
 
@@ -43,8 +43,9 @@ def _checks(body: dict[str, Any]) -> dict[str, dict[str, Any]]:
 # --- negative access ---
 
 
+# STAFF has no ai_ops user: its read is tested in tests/integration/test_ai_ops_role.py (ADR-152).
 @pytest.mark.parametrize("user", sorted(set(STAFF) - {"manager"}))
-def test_every_role_but_the_claims_manager_is_refused_and_audited(
+def test_every_staff_role_but_the_claims_manager_is_refused_and_audited(
     api: Api, db: Database, user: str
 ) -> None:
     refused = api.call(user, "GET", PATH)

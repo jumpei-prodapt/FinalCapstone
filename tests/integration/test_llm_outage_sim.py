@@ -38,6 +38,8 @@ def test_an_llm_outage_holds_every_model_stage_and_decides_nothing() -> None:
     assert recommendation["value"] == Recommendation.STANDARD_REVIEW.value, "a person decides"
     assert {recommendation["stages"][s] for s in ("extraction", "coverage", "damage")} == {"held"}
     assert during["payment_requests"] == 0 and during["payment_audit"] == []
+    assert during["model_calls_attempted"] == 3, "the breaker opened after three failures"
+    assert during["breaker"] == "open"
     assert during["claim_status"] == ClaimStatus.RECEIVED.value
 
 
@@ -49,6 +51,7 @@ def test_after_an_llm_outage_a_rerun_by_hand_completes_and_still_moves_no_money(
     assert after["held_rows_unchanged_until_rerun"], "nothing re-runs on its own"
     assert after["extraction"] == {"http": 200, "status": "completed"}
     assert after["coverage"] == {"http": 200, "status": "completed"}
+    assert after["breaker"] == "closed", "the first re-run probed and closed it"
     assert after["recommendation"]["value"] in {r.value for r in Recommendation}
     assert after["payment_requests"] == 0 and after["payment_audit"] == []
 
