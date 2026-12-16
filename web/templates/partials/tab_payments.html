@@ -1,0 +1,51 @@
+<div class="tabpane" data-testid="tab-payments">
+  {% include "partials/action.html" %}
+  <details class="card"{% if action is defined and done_label == "Propose payout" %} open{% endif %}>
+    <summary>Propose a payout (a proposal moves no money)</summary>
+    <form method="post" action="/claims/{{ claim_id }}/payments" hx-post="/claims/{{ claim_id }}/payments" hx-target="#tab-body" class="formgrid" data-testid="propose-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
+      <label>Amount (INR) <input type="text" name="amount" value="420000.00" inputmode="decimal" maxlength="20"></label>
+      <label>Reason <input type="text" name="reason" value="Garage estimate plus supplementary invoice for hidden damage" maxlength="1000"></label>
+      <label>Policy clause <input type="text" name="policy_clause" value="OD-2.1" maxlength="20"></label>
+      <label>Reason code if above the reserve <select name="excess_reason_code"><option value="">(none given)</option>{% for r in excess_reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
+      <button type="submit" class="btn primary">Propose payout</button>
+    </form>
+  </details>
+  {% if pays.ok %}
+  {% for p in pays.body %}
+  <div class="card pay" data-testid="payout">
+    <div class="between">
+      <strong class="num">{{ rupees(p.amount) }}</strong>
+      <span><span class="badge p-{{ p.status }}">{{ p.status }}</span> · executed <strong>{{ "yes" if p.executed else "no" }}</strong></span>
+    </div>
+    {% if p.required_approver_role is defined %}
+    <p>Needs <strong>{{ p.required_approver_role }}</strong> · clause <code>{{ p.policy_clause }}</code> · requested by {{ p.requested_by }}</p>
+    <p class="note">Above the garage estimate by {{ rupees(p.exceeds_estimate_by) }} · reserve {{ rupees(p.reserve) }} · above the reserve by {{ rupees(p.exceeds_reserve_by) }} · excess reason <code>{{ p.excess_reason_code or "—" }}</code> · hold <code>{{ p.hold_reason or "—" }}</code></p>
+    {% if p.approvals %}
+    <table class="grid small">
+      <thead><tr><th>Approver</th><th>Role</th><th>Payee version</th><th>Valid</th><th>Voided because</th></tr></thead>
+      <tbody>{% for a in p.approvals %}<tr><td>{{ a.approver }}</td><td>{{ a.approver_role }}</td><td>v{{ a.payee_version }}</td><td>{{ "yes" if a.valid else "no" }}</td><td>{{ a.voided_reason or "—" }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+    <div class="actions">
+      <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-target="#tab-body">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+        <button type="submit" class="btn">Approve</button>
+      </form>
+      <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-target="#tab-body">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+        <button type="submit" class="btn">Execute</button>
+      </form>
+      <span class="note">The API decides: authority by role, no self-approval, the hold while an investigation is open, the approval bound to the amount and payee version.</span>
+    </div>
+    {% endif %}
+    <p class="note mono">payment {{ p.payment_id }}</p>
+  </div>
+  {% else %}
+  <p class="muted">No payouts on this claim yet.</p>
+  {% endfor %}
+  {% else %}
+  {% with r=pays, prefix="Payouts" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+</div>

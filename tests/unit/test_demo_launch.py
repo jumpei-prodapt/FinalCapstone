@@ -269,3 +269,65 @@ def test_demo_warm_fills_the_lasting_folder_and_never_prints_error_text(
     assert warm.main() == 1
     out = capsys.readouterr().out
     assert "failed (OSError)" in out and FAKE_KEY not in out
+
+
+# --- the optional web UI (ADR-151) ---
+
+
+def test_the_web_ui_never_gets_the_key_and_is_wired_to_the_api_port(tmp_path: Path) -> None:
+    shell = {"PATH": "/usr/bin", "OPENAI_API_KEY": FAKE_KEY, "UV_ENV_FILE": ".env"}
+    env = launch.web_env(shell, "http://127.0.0.1:8003", tmp_path / "tokens.json")
+    assert FAKE_KEY not in repr(env) and "UV_ENV_FILE" not in env
+    assert env["WEB_API_URL"] == "http://127.0.0.1:8003"
+    assert env["WEB_TOKENS_FILE"] == str(tmp_path / "tokens.json")
+    command = launch.web_command(8700)
+    assert command[1:3] == ["-m", "web.serve"] and command[-2:] == ["--port", "8700"]
+    assert "127.0.0.1" in command
+
+
+def test_a_web_ui_that_fails_to_start_is_reported_and_does_not_stop_the_demo(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    child = Child("web UI", [sys.executable, "-c", "raise SystemExit(4)"], dict(os.environ))
+    assert launch.start_optional(child, lambda: False, timeout=30, interval=0.05) is False
+    said = capsys.readouterr().out
+    assert "web UI did not start" in said and "Streamlit workbench" in said
+    assert child.exit_code() == 4
+
+
+def test_watch_goes_on_when_the_optional_web_ui_exits(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    web = Child("web UI", [sys.executable, "-c", "raise SystemExit(2)"], dict(os.environ))
+    api = _child("import time; time.sleep(1.0); raise SystemExit(7)")
+    web.start()
+    api.start()
+    try:
+        assert launch.watch([api], interval=0.05, optional=[web]) == ("api", 7)
+    finally:
+        launch.stop([api, web])
+    assert "web UI exited with code 2" in capsys.readouterr().out
+
+
+def test_the_summary_names_the_web_ui_or_says_it_is_not_running(tmp_path: Path) -> None:
+    on = launch.summary("u", "a", "set", tmp_path / "t.json", seeded=True, web_url="http://w")
+    assert "Web UI:     http://w" in on
+    off = launch.summary("u", "a", "set", tmp_path / "t.json", seeded=True)
+    assert "Web UI:     not running" in off
+
+
+def test_no_web_is_parsed() -> None:
+    assert launch.parse_args([]).web is True
+    assert launch.parse_args(["--no-web"]).web is False
+    assert launch.parse_args([]).web_port == launch.WEB_PORT
+
+
+def test_the_workbench_opens_first_until_the_owner_decides_go() -> None:
+    """ADR-151 Go/No-Go: No-Go keeps the workbench first; Go is one constant."""
+    assert launch.OPEN_FIRST == "workbench"
+    assert launch.first_url("http://wb", "http://web") == "http://wb"
+
+
+def test_go_opens_the_web_ui_first_only_while_it_is_running() -> None:
+    assert launch.first_url("http://wb", "http://web", open_first="web") == "http://web"
+    assert launch.first_url("http://wb", None, open_first="web") == "http://wb"
