@@ -4,12 +4,14 @@
     uv run --env-file .env python -m scripts.llm_judge --live --max-inr 150
     uv run --env-file .env python -m scripts.llm_judge --live --source near-real --max-inr 300
 
-1. Calibration: the judge scores the hand-labelled items of calibration.json; agreement with
-   the labels (accuracy, Cohen's kappa) is reported per metric.
+1. Calibration: the judge scores the items of calibration.json (labelled by the agent from
+   the rubric; the owner checks 10 of them, ADR-133); agreement with the labels (accuracy,
+   Cohen's kappa, 95% intervals, per-class counts) is reported per metric, with the items
+   the gateway held counted, never dropped.
 2. Each claim of the source goes into its own SQLite database the way the eval gate's do
    (harness/eval_run.py): wording, schedule record, POST /claims, each document through
-   POST /intake/documents. No extraction or coverage run: the copilot reads documents
-   through its tools.
+   POST /intake/documents, then POST /claims/{id}/extraction, which indexes the pages the
+   copilot's document_search reads (as in the workbench). No coverage run.
 3. The template questions of questions.py go to POST /claims/{id}/copilot as the adjuster.
    The copilot runs on the application's model (gpt-6-luna, ADR-010).
 4. Each completed answer is judged through the gateway (purpose `judge`) on --judge-model,
@@ -17,16 +19,21 @@
    from the question and answer; grounding from the answer and the tokenised text of the
    pages and clauses it cites, read from the store.
 
-Red line 1: the judge gets only what the gateway checks: the copilot's answer (tokenised),
-our template question, and page and clause text as stored (tokenised at intake). The
-results file holds ids, codes, booleans and numbers, never a text.
+Red line 1: the judge gets only what the gateway checks: the copilot's answer, our template
+question, and page and clause text as stored after intake's tokenisation. Tokenisation and
+the gateway's check are both detection-based (recognisers, name list, tripwire): a value
+neither detects would reach the judge as it reaches the copilot (recall measured in E25,
+PR #66). The results file holds ids, codes, booleans and numbers, never a text. The
+near-real tripwire list is written to a temporary folder, never under evidence/.
 
 Sources: `eval` is eval/cases.json (read-only). `near-real` is the sample of
 `python -m scripts.datagen.nearreal` (data/near_real/, PR #66, ADR-135); its sensitive
 values are loaded as the gateway's tripwire, as scripts/eval_near_real.py does.
 
-Hard cap (live): budget.CappedTransport refuses any call past --max-calls or past --max-inr
-on a worst-case estimate; refused calls are held answers, counted as capped.
+Spending stop (live): budget.CappedTransport refuses any call past --max-calls, or when the
+measured spend (llm.usage) plus the reservations of calls in flight would pass --max-inr;
+refused calls are held answers, counted as capped. Not a hard cap: no output limit is sent
+to the API (budget.py says by how much a run can overshoot).
 """
 
 from __future__ import annotations
@@ -64,6 +71,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CALIBRATION_FILE = Path(__file__).resolve().parent / "calibration.json"
 NEAR_REAL_SAMPLE = ROOT / "data" / "near_real"
 DEFAULT_JUDGE_MODEL = "gpt-6.1-terra"  # offline evaluation (owner, 2026-12-16, ADR-133)
+# The judge models ADR-133 names: terra for offline evaluation, luna for always-on use.
+JUDGE_MODELS = ("gpt-6.1-terra", "gpt-6-luna")
 DEFAULT_MAX_CALLS = 2_000
 DEFAULT_MAX_INR = Decimal("150")
 ABSTAIN_CONDITION = "accidental_external_damage"
@@ -84,21 +93,22 @@ def judge_gateway(state: Any, model: str) -> Any:
 
 
 def calibrate(gateway: Any, path: Path = CALIBRATION_FILE) -> dict[str, Any]:
-    """The judge on the hand-labelled items; agreement per metric. Held items are
-    counted and left out of the pairs."""
+    """The judge on the calibration items; agreement per metric. An item the gateway holds
+    is counted as held for every metric it is labelled on, never silently dropped."""
     from app.llm.gateway import LLMHeld
 
     items = json.loads(path.read_text("utf-8"))["items"]
-    pairs: dict[str, list[tuple[bool, bool]]] = {
-        "abstained": [],
-        "relevant": [],
-        "faithful": [],
-        "citation_support": [],
-    }
+    names = ("abstained", "relevant", "faithful", "citation_support")
+    pairs: dict[str, list[tuple[bool, bool]]] = {name: [] for name in names}
+    labelled = dict.fromkeys(names, 0)
     rows: list[dict[str, Any]] = []
-    held = 0
+    held_items = 0
     for item in items:
         labels = item["labels"]
+        labelled["abstained"] += 1
+        labelled["relevant"] += 1
+        labelled["faithful"] += labels["faithful"] is not None
+        labelled["citation_support"] += len(labels["citation_support"])
         sources = [Source(s["label"], s["kind"], s["text"]) for s in item["sources"]]
         row: dict[str, Any] = {"id": item["id"]}
         try:
@@ -118,13 +128,23 @@ def calibrate(gateway: Any, path: Path = CALIBRATION_FILE) -> dict[str, Any]:
                 # Statements with nothing cited: unsupported by construction, no call.
                 pairs["faithful"].append((False, labels["faithful"]))
         except LLMHeld as error:
-            held += 1
+            held_items += 1
             row["held"] = error.reason
         rows.append(row)
+    agreement_by: dict[str, Any] = {}
+    for name in names:
+        judged = len(pairs[name])
+        agreement_by[name] = {
+            "labelled": labelled[name],
+            "held": labelled[name] - judged,
+            "judged": judged,
+            **agreement(pairs[name]),
+        }
     return {
         "items": len(items),
-        "held": held,
-        "agreement": {name: agreement(p) for name, p in pairs.items()},
+        "held_items": held_items,
+        "labels": "agent-labelled from the rubric; the owner checks 10 items (ADR-133)",
+        "agreement": agreement_by,
         "rows": rows,
     }
 
@@ -193,13 +213,18 @@ def ask_and_judge(
         try:
             rel = judge_relevance(judge, question.text, answer)
             score.abstained, score.relevancy = rel.abstained, rel.relevancy
-            sources = _sources(state, loaded.ref, citations)
+            sources, unresolved = _sources(state, loaded.ref, citations)
+            # A citation whose page or clause cannot be read supports nothing.
+            score.unresolved_citations = unresolved
+            score.citation_support = [False] * unresolved
             if sources:
                 ground = judge_grounding(judge, answer, sources)
                 score.statements, score.supported = ground.statements, ground.supported
-                score.citation_support = [ground.sources[s.label] for s in sources]
+                score.citation_support = [ground.sources[s.label] for s in sources] + [
+                    False
+                ] * unresolved
             elif not rel.abstained:
-                # It answers with nothing cited: no statement can be grounded.
+                # It answers with nothing readable cited: no statement can be grounded.
                 score.statements, score.supported = 1, 0
         except LLMHeld as error:
             score.status, score.held_reason = "judge_held", error.reason
@@ -217,14 +242,19 @@ def _cites_expected(
     return False
 
 
-def _sources(state: Any, claim_ref: str, citations: list[dict[str, Any]]) -> list[Source]:
-    """The cited pages and clauses as stored (tokenised), labelled S1, S2, ..."""
+def _sources(
+    state: Any, claim_ref: str, citations: list[dict[str, Any]]
+) -> tuple[list[Source], int]:
+    """The cited pages and clauses as stored (tokenised), labelled S1, S2, ..., and how
+    many citations could not be read (a page or clause not found, or a page with no text);
+    the caller counts those as unsupported, never skips them."""
     from app.claim_wording import wording_for
     from app.claims import get_claim
     from app.models import DocumentPage
     from app.wordings import clauses_by_code
 
     found: list[Source] = []
+    unresolved = 0
     with state.db.session() as session:
         claim = get_claim(session, claim_ref)
         wording, _ = wording_for(session, claim)
@@ -239,6 +269,8 @@ def _sources(state: Any, claim_ref: str, citations: list[dict[str, Any]]) -> lis
                             label, "clause", f"{clause.clause_code} {clause.title}. {clause.text}"
                         )
                     )
+                else:
+                    unresolved += 1
                 continue
             text = session.scalars(
                 select(DocumentPage.text_tokenised).where(
@@ -248,7 +280,9 @@ def _sources(state: Any, claim_ref: str, citations: list[dict[str, Any]]) -> lis
             ).first()
             if text:
                 found.append(Source(label, "page", text))
-    return found
+            else:
+                unresolved += 1
+    return found, unresolved
 
 
 # --- claim sources ---
@@ -430,7 +464,10 @@ def _quiet() -> None:
                 handler.setLevel(logging.WARNING)
 
 
-def _source(args: argparse.Namespace) -> tuple[dict[str, Any], Path | None]:
+def _source(args: argparse.Namespace, scratch: Path) -> tuple[dict[str, Any], Path | None]:
+    """The claims to run. For near-real, the sample's sensitive values and the canaries are
+    written as the gateway's tripwire list to `scratch`, a temporary folder deleted after the
+    run: never to --out, which defaults to evidence/ in a public repository."""
     if args.source == "eval":
         from harness.eval_gate import load_data
 
@@ -442,8 +479,7 @@ def _source(args: argparse.Namespace) -> tuple[dict[str, Any], Path | None]:
     planted = json.loads((sample / "tripwire.json").read_text("utf-8"))["canaries"]
     repo = json.loads((ROOT / "eval" / "canaries.json").read_text("utf-8"))["canaries"]
     merged = planted + [{"data_class": c["data_class"], "value": c["value"]} for c in repo]
-    tripwire = Path(args.out) / "tripwire.json"
-    tripwire.parent.mkdir(parents=True, exist_ok=True)
+    tripwire = scratch / "tripwire.json"
     tripwire.write_text(json.dumps({"canaries": merged}, ensure_ascii=False), "utf-8")
     os.environ["LLM_TRIPWIRE_FILE"] = str(tripwire)
     return json.loads((sample / "cases.json").read_text("utf-8")), sample
@@ -458,7 +494,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--live", action="store_true", help="real model (needs OPENAI_API_KEY)")
     parser.add_argument("--source", choices=("eval", "near-real"), default="eval")
     parser.add_argument("--sample", default=str(NEAR_REAL_SAMPLE))
-    parser.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL)
+    parser.add_argument("--judge-model", choices=JUDGE_MODELS, default=DEFAULT_JUDGE_MODEL)
     parser.add_argument("--max-claims", type=int, default=0, help="0 = every claim")
     parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS)
     parser.add_argument("--max-inr", type=Decimal, default=DEFAULT_MAX_INR)
@@ -479,14 +515,18 @@ def main(argv: list[str] | None = None) -> int:
         inner: Any = default_transport()
     else:
         inner = StandInModel()
-    transport = CappedTransport(inner, max_calls=args.max_calls, max_inr=args.max_inr)
-
-    data, sample = _source(args)
-    claims = data["claims"][: args.max_claims or None]
     usage = Usage()
-    logging.getLogger().addHandler(usage)
+    transport = CappedTransport(
+        inner, usage, max_calls=args.max_calls, max_inr=args.max_inr, measured=args.live
+    )
+
+    scratch = tempfile.TemporaryDirectory()
+    tripwire_before = os.environ.get("LLM_TRIPWIRE_FILE")
+    logging.getLogger("app").addHandler(usage)
     started = datetime.now(UTC)
     try:
+        data, sample = _source(args, Path(scratch.name))
+        claims = data["claims"][: args.max_claims or None]
         calibration = None
         if not args.skip_calibration:
             with tempfile.TemporaryDirectory() as tmp:
@@ -502,7 +542,12 @@ def main(argv: list[str] | None = None) -> int:
                 pool.map(lambda c: run_claim(c, data, transport, args.judge_model, sample), claims)
             )
     finally:
-        logging.getLogger().removeHandler(usage)
+        logging.getLogger("app").removeHandler(usage)
+        if tripwire_before is None:
+            os.environ.pop("LLM_TRIPWIRE_FILE", None)
+        else:
+            os.environ["LLM_TRIPWIRE_FILE"] = tripwire_before
+        scratch.cleanup()
     scores = [s for group in per_claim for s in group]
     summary = summarise(scores)
     answers = max(1, summary["completed"])
@@ -524,7 +569,9 @@ def main(argv: list[str] | None = None) -> int:
             "max_inr": str(args.max_inr),
             "calls": transport.calls,
             "capped_calls": transport.capped,
-            "estimated_inr_upper_bound": str(transport.estimated_inr.quantize(Decimal("0.01"))),
+            "rule": "stop rule on measured spend plus reservations; not a hard cap",
+            "spent_inr_at_end": str(transport.spent_inr().quantize(Decimal("0.01"))),
+            "spent_basis": "measured llm.usage" if args.live else "stand-in estimate",
         },
         "usage": usage.summary(),
         "calibration": calibration,

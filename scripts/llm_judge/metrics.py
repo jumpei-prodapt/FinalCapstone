@@ -17,6 +17,8 @@ Agreement with hand labels: accuracy and Cohen's kappa on paired booleans.
 
 from __future__ import annotations
 
+import math
+import random
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from typing import Any
@@ -37,6 +39,7 @@ class AnswerScore:
     supported: int | None = None
     citation_support: list[bool] = field(default_factory=list)
     extraction: str | None = None  # status of the extraction run that indexed the pages
+    unresolved_citations: int = 0  # cited page or clause not readable: counted unsupported
 
     @property
     def faithfulness(self) -> float | None:
@@ -113,22 +116,61 @@ def summarise(scores: list[AnswerScore]) -> dict[str, Any]:
     }
 
 
+BOOTSTRAP_SAMPLES = 2_000
+BOOTSTRAP_SEED = 20261216
+
+
+def _kappa(pairs: list[tuple[bool, bool]]) -> float | None:
+    n = len(pairs)
+    observed = sum(1 for judge, label in pairs if judge == label) / n
+    p_judge = sum(1 for judge, _ in pairs if judge) / n
+    p_label = sum(1 for _, label in pairs if label) / n
+    expected = p_judge * p_label + (1 - p_judge) * (1 - p_label)
+    return None if expected == 1 else (observed - expected) / (1 - expected)
+
+
+def _wilson(hits: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    p = hits / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)
+
+
+def _kappa_interval(pairs: list[tuple[bool, bool]]) -> tuple[float, float] | None:
+    """95% percentile bootstrap interval of kappa (fixed seed, so reruns agree). Resamples
+    where kappa is undefined are left out; None when too few remain."""
+    rng = random.Random(BOOTSTRAP_SEED)  # noqa: S311 - a reproducible resample, not a secret
+    values = []
+    for _ in range(BOOTSTRAP_SAMPLES):
+        value = _kappa([pairs[rng.randrange(len(pairs))] for _ in pairs])
+        if value is not None:
+            values.append(value)
+    if len(values) < BOOTSTRAP_SAMPLES // 2:
+        return None
+    values.sort()
+    return round(values[int(0.025 * len(values))], 4), round(values[int(0.975 * len(values))], 4)
+
+
 def agreement(pairs: list[tuple[bool, bool]]) -> dict[str, Any]:
-    """Accuracy and Cohen's kappa of (judge, label) pairs. Kappa is None when it is not
-    defined (every pair in one class on both sides)."""
+    """Accuracy and Cohen's kappa of (judge, label) pairs, with 95% intervals (Wilson for
+    accuracy, bootstrap for kappa) and the counts of each class, so a small or skewed set
+    shows as one. Kappa is None when it is not defined (every pair in one class)."""
     n = len(pairs)
     if n == 0:
         return {"n": 0, "accuracy": None, "kappa": None}
     agree = sum(1 for judge, label in pairs if judge == label)
-    observed = agree / n
-    p_judge = sum(1 for judge, _ in pairs if judge) / n
-    p_label = sum(1 for _, label in pairs if label) / n
-    expected = p_judge * p_label + (1 - p_judge) * (1 - p_label)
-    kappa = None if expected == 1 else (observed - expected) / (1 - expected)
+    kappa = _kappa(pairs)
+    interval = _kappa_interval(pairs)
+    label_true = sum(1 for _, label in pairs if label)
+    judge_true = sum(1 for judge, _ in pairs if judge)
     return {
         "n": n,
-        "accuracy": round(observed, 4),
+        "accuracy": round(agree / n, 4),
+        "accuracy_95": list(_wilson(agree, n)),
         "kappa": None if kappa is None else round(kappa, 4),
-        "judge_true": sum(1 for judge, _ in pairs if judge),
-        "label_true": sum(1 for _, label in pairs if label),
+        "kappa_95": None if interval is None else list(interval),
+        "label_true": label_true,
+        "label_false": n - label_true,
+        "judge_true": judge_true,
+        "judge_false": n - judge_true,
     }

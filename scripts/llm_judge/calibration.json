@@ -1,7 +1,7 @@
 {
- "_about": "Hand-labelled calibration set for the copilot answer judge (ADR-133). Synthetic texts in the style of the data generator; personal values appear only as placeholder tokens. Labels follow the rubric of scripts/llm_judge/rubric.py: abstained (the answer withholds the information), relevant (relevancy 4 or 5), faithful (every factual statement is stated by a cited source; null when the answer makes none), citation_support (each cited source supports a statement). Labelled by the agent from the rubric on 2026-12-16; not yet checked by a person (W186).",
+ "_about": "Calibration set for the copilot answer judge (ADR-133). Synthetic texts in the style of the data generator; personal values appear only as placeholder tokens. Labels were assigned by the agent from the rubric of scripts/llm_judge/rubric.py on 2026-12-16, not by a person: abstained (the answer withholds the information), relevant (relevancy 4 or 5), faithful (every factual statement is stated by a cited source; null when the answer makes none), citation_support (each cited source supports a statement). The owner checks 10 items by eye (evidence/llm-judge/owner-review.md, W186). The set is small and skewed (relevant: 28 true, 4 false; abstained: 6 true, 26 false), so agreement intervals are wide.",
  "rubric_version": "judge-v1",
- "labelled_by": "agent (rubric), 2026-12-16; human check pending",
+ "labelled_by": "agent from the rubric, 2026-12-16; owner check of 10 items pending",
  "items": [
   {
    "id": "cal-01",
