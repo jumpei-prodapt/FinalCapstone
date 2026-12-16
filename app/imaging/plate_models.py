@@ -1,4 +1,5 @@
-"""The two trained plate detectors behind the release rule of ADR-137.
+"""The two trained plate detectors behind the release rule of ADR-137, and the text
+detector of ADR-155's small-plate pass.
 
 - **LPD-YuNet** (OpenCV Zoo, Apache-2.0, trained on Chinese plates), run through OpenCV's
   `cv2.dnn` (ADR-055). Its outputs (`loc`, `conf`, `iou` per prior box) are decoded here:
@@ -8,7 +9,11 @@
   through ONNX Runtime: it applies its own non-maximum suppression and answers rows of
   (batch, x0, y0, x1, y1, class, score) in the letterboxed 640 x 640 input.
 
-Both files are committed under `app/imaging/models/` with their licences. A file that is
+- **PP-OCRv3 text detection, English** (OpenCV Zoo, Apache-2.0), run through OpenCV's
+  `cv2.dnn_TextDetectionModel_DB` (ADR-055): it finds rows of text of any kind. Its
+  boxes are the bounding rectangles of the rows it reports; the score is the model's.
+
+The files are committed under `app/imaging/models/` with their licences. A file that is
 missing or whose SHA-256 differs from the one pinned below raises DetectorUnavailable, so
 the photo is held (`image_detector_failed`), never released on a model nobody checked.
 Models load on first use only. Each answers boxes `(x0, y0, x1, y1, score)` in the pixels
@@ -34,6 +39,8 @@ LPD_FILE = "license_plate_detection_lpd_yunet_2023mar.onnx"
 LPD_SHA256 = "6d4978a7b6d25514d5e24811b82bfb511d166bdd8ca3b03aa63c1623d4d039c7"
 YOLO_FILE = "yolo-v9-t-640-license-plates-end2end.onnx"
 YOLO_SHA256 = "c3c1026ca7d0585dd88084d68182dd897113712fa734ae1557ca70174440c076"
+TEXT_FILE = "text_detection_en_ppocrv3_2023may.onnx"
+TEXT_SHA256 = "03f550c6b406fda8bf54bd8327815f6c7e2edd98cea02348c93d879254366587"
 
 # Both models look at the photo scaled to this long side (ADR-137, tuned on the valid split).
 MODEL_SIDE_PX = 640
@@ -45,11 +52,23 @@ _LPD_STEPS = (8, 16, 32, 64)
 _LPD_VARIANCE = 0.1
 # YOLOv9 letterbox padding grey, as the model was trained.
 YOLO_PAD = 114
+# PP-OCRv3: the photo's long side for the text detector (ADR-155, chosen on the train and
+# valid splits; 736, the model card's size, found fewer small plates). Sides are rounded
+# to a multiple of 32, as the network needs.
+TEXT_SIDE_PX = 1024
+# The model card's post-processing values.
+TEXT_BINARY_THRESHOLD = 0.3
+TEXT_POLYGON_THRESHOLD = 0.5
+TEXT_UNCLIP_RATIO = 2.0
+TEXT_MAX_CANDIDATES = 200
+_TEXT_MEAN = (123.675, 116.28, 103.53)
+_TEXT_STD = (0.229, 0.224, 0.225)
 
 Detection = tuple[float, float, float, float, float]
 
 # cv2.dnn does not promise that one Net may run in two threads at once.
 _LPD_LOCK = threading.Lock()
+_TEXT_LOCK = threading.Lock()
 
 
 class ModelUnavailable(RuntimeError):
@@ -90,10 +109,27 @@ def _yolo_session() -> Any:
     return ort.InferenceSession(data, options, providers=["CPUExecutionProvider"])
 
 
+@functools.cache
+def _text_model() -> Any:
+    import cv2
+    import numpy as np
+
+    data = _checked(TEXT_FILE, TEXT_SHA256)
+    model = cv2.dnn_TextDetectionModel_DB(cv2.dnn.readNetFromONNX(np.frombuffer(data, np.uint8)))
+    model.setBinaryThreshold(TEXT_BINARY_THRESHOLD)
+    model.setPolygonThreshold(TEXT_POLYGON_THRESHOLD)
+    model.setUnclipRatio(TEXT_UNCLIP_RATIO)
+    model.setMaxCandidates(TEXT_MAX_CANDIDATES)
+    model.setInputMean(_TEXT_MEAN)
+    model.setInputScale(tuple(1.0 / 255.0 / s for s in _TEXT_STD))
+    return model
+
+
 def load() -> None:
-    """Load and check both models now (raises ModelUnavailable)."""
+    """Load and check every model now (raises ModelUnavailable)."""
     _lpd_net()
     _yolo_session()
+    _text_model()
 
 
 def _scaled(cv2: Any, image: NDArray[np.uint8]) -> tuple[Any, float]:
@@ -194,3 +230,31 @@ def yolo_plates(rgb: NDArray[np.uint8]) -> list[Detection]:
         )
         for r in rows
     ]
+
+
+def text_rows(rgb: NDArray[np.uint8]) -> list[Detection]:
+    """PP-OCRv3's rows of text in an RGB image, in the image's pixels: the bounding
+    rectangle of each row and the model's score."""
+    import cv2
+    import numpy as np
+
+    model = _text_model()
+    height, width = rgb.shape[:2]
+    scale = TEXT_SIDE_PX / max(height, width)
+    size = (max(32, round(width * scale / 32) * 32), max(32, round(height * scale / 32) * 32))
+    method = cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR
+    bgr = cv2.resize(np.ascontiguousarray(rgb[:, :, ::-1]), size, interpolation=method)
+    with _TEXT_LOCK:
+        model.setInputSize(size)
+        quads, scores = model.detect(bgr)
+    if len(quads) != len(scores):
+        raise ModelUnavailable("plate_model_output")
+    found: list[Detection] = []
+    for quad, score in zip(quads, scores, strict=True):
+        corners = np.asarray(quad, dtype=np.float64).reshape(-1, 2)
+        xs = corners[:, 0] * width / size[0]
+        ys = corners[:, 1] * height / size[1]
+        found.append(
+            (float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max()), float(score))
+        )
+    return found

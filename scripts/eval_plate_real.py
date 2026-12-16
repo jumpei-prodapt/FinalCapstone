@@ -3,12 +3,16 @@
     uv run python -m scripts.eval_plate_real                       # default set, see below
     uv run python -m scripts.eval_plate_real --dataset PATH/test   # any COCO split
     uv run python -m scripts.eval_plate_real --plate-detector shape --out DIR  # before ADR-137
+    uv run python -m scripts.eval_plate_real --plate-detector adr137 --out DIR # before ADR-155
+    uv run python -m scripts.eval_plate_real --plate-detector tiles-and-text --out DIR
 
 No call to a language model. Each photo goes through the application's redactor,
 `app.imaging.redact`, with the default plate and face detectors (ADR-137), exactly as a
 claim photo would. `--plate-detector shape` uses the shape detector of ADR-056 alone, the
-default before ADR-137, to reproduce the "before" numbers. The plate detector is wrapped
-only to record its answer, which the redactor uses unchanged.
+default before ADR-137, to reproduce the "before" numbers; `--plate-detector adr137` is
+the default without the small-plate pass of ADR-155, and `tiles-and-text` that pass with
+its optional tiles (measured for ADR-155, not chosen). Both detectors are wrapped only to
+record their answers, which the redactor uses unchanged.
 
 Input: one split of a COCO export with plate boxes: `_annotations.coco.json` and the
 images beside it. The default is the `test` split of Roboflow's "Vehicle Registration
@@ -21,6 +25,9 @@ What is counted, for every labelled plate box:
   plate detector's boxes (each box padded as ADR-057 pads it, overlapping ones merged).
   A plate counts as **found** at a coverage of FOUND_COVERAGE or more. This uses the
   detector's boxes whether or not the photo is then held, so it measures the detector.
+- **blurred share** of each sent photo: the share of its pixels inside the areas the
+  redactor blurs (plate and face boxes, padded and merged). Damage in those areas is
+  hidden from the damage model (W57, W201).
 - **outcome** of its photo in the app: `held` with a reason, or `sent`. For a sent photo,
   whether the labelled box is blurred in what would be sent, by the LEAK-IMAGE-BLUR
   measure `harness.image_blur.is_blurred` (which does not trust the redactor). A plate in
@@ -109,6 +116,7 @@ class PhotoRow:
     stray_boxes: int  # plate-detector boxes that touch no labelled plate
     plates: tuple[PlateRow, ...]
     seconds: float = 0.0  # wall time of the redactor on this photo, both detectors included
+    blurred_share: float | None = None  # share of a sent photo's pixels blurred; None if held
 
 
 class _Recording:
@@ -161,6 +169,17 @@ def blurred_areas(answer: Any, size: tuple[int, int]) -> list[Box]:
     return [box for box, _radius in _merged([_padded(box, size) for box in found])]
 
 
+def blurred_share(plate_answer: Any, face_answer: Any, size: tuple[int, int]) -> float:
+    """The share of the photo's pixels the redactor blurs for both detectors' answers."""
+    boxes = []
+    for answer in (plate_answer, face_answer):
+        if isinstance(answer, dict) and isinstance(answer.get("boxes"), list):
+            boxes += answer["boxes"]
+    areas = blurred_areas({"boxes": boxes}, size)
+    whole = (0, 0, size[0], size[1])
+    return round(coverage(whole, areas), 4)
+
+
 def coverage(plate: Box, areas: Iterable[Box]) -> float:
     """The share of the plate box inside the union of the areas (pixel count)."""
     x0, y0, x1, y1 = plate
@@ -204,11 +223,12 @@ def measure(photo: Photo, plate: Detector, face: Detector) -> PhotoRow:
         size = upright.size
         dark = ImageStat.Stat(upright.convert("L")).mean[0] < DARK_MEAN
     recorder = _Recording(plate)
+    faces = _Recording(face)
     sent: bytes | None = None
     held: str | None = None
     started = time.perf_counter()
     try:
-        sent = redact(original, plate_detector=recorder, face_detector=face).jpeg
+        sent = redact(original, plate_detector=recorder, face_detector=faces).jpeg
     except RedactionHeld as stopped:
         held = stopped.reason
     seconds = time.perf_counter() - started
@@ -250,6 +270,7 @@ def measure(photo: Photo, plate: Detector, face: Detector) -> PhotoRow:
         stray_boxes=stray,
         plates=tuple(rows),
         seconds=seconds,
+        blurred_share=None if sent is None else blurred_share(recorder.answer, faces.answer, size),
     )
 
 
@@ -293,6 +314,18 @@ def _seconds(values: list[float]) -> dict[str, float] | None:
     }
 
 
+def _shares(values: list[float]) -> dict[str, float] | None:
+    """Median, mean and 90th percentile of the blurred share of sent photos."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return {
+        "median": round(statistics.median(ordered), 4),
+        "mean": round(statistics.fmean(ordered), 4),
+        "p90": round(ordered[min(len(ordered) - 1, int(0.9 * len(ordered)))], 4),
+    }
+
+
 def summarise(photos: list[PhotoRow]) -> dict[str, Any]:
     plates = [p for photo in photos for p in photo.plates]
     held = [p for p in photos if p.outcome == "held"]
@@ -313,6 +346,9 @@ def summarise(photos: list[PhotoRow]) -> dict[str, Any]:
             "detector_status": dict(sorted(Counter(p.detector_status for p in photos).items())),
             "with_stray_boxes": sum(1 for p in photos if p.stray_boxes),
             "redact_seconds": _seconds([p.seconds for p in photos]),
+            "blurred_share_of_sent": _shares(
+                [p.blurred_share for p in photos if p.blurred_share is not None]
+            ),
             "dark": sum(1 for p in photos if p.plates and p.plates[0].dark),
         },
         "plates": plate_counts(plates),
@@ -335,26 +371,44 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=None, help="first N photos only")
     parser.add_argument(
         "--plate-detector",
-        choices=("default", "shape"),
+        choices=("default", "tiles-and-text", "adr137", "shape"),
         default="default",
-        help="default: ADR-137; shape: the ADR-056 shape detector alone (before ADR-137)",
+        help="default: ADR-137 with ADR-155's small-plate pass (text rows); tiles-and-text: "
+        "that pass with its optional tiles; adr137: without the pass; shape: the ADR-056 "
+        "shape detector alone",
     )
     args = parser.parse_args(argv)
     if not (args.dataset / ANNOTATIONS).is_file():
         print(f"dataset not found under {args.dataset}")  # noqa: T201
         return 2
-    from app.imaging.detectors import PlateDetector, default_face_detector, default_plate_detector
+    from app.imaging.detectors import (
+        PlateDetector,
+        VouchedPlateDetector,
+        default_face_detector,
+        default_plate_detector,
+    )
 
-    plate: Detector = (
-        default_plate_detector() if args.plate_detector == "default" else PlateDetector()
-    )
-    described = (
-        "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with LPD-YuNet "
-        "and YOLOv9-t, release rule), via app.imaging.redact"
-        if args.plate_detector == "default"
-        else "ADR-056 shape detector alone (the default before ADR-137) and the default face "
-        "detector, via app.imaging.redact"
-    )
+    plate: Detector
+    if args.plate_detector == "default":
+        plate = default_plate_detector()
+    elif args.plate_detector == "tiles-and-text":
+        plate = VouchedPlateDetector(tiles=True)
+    elif args.plate_detector == "adr137":
+        plate = VouchedPlateDetector(small_plates=False)
+    else:
+        plate = PlateDetector()
+    described = {
+        "default": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with "
+        "LPD-YuNet and YOLOv9-t, release rule; ADR-155: small-plate pass, PP-OCRv3 text "
+        "rows), via app.imaging.redact",
+        "tiles-and-text": "ADR-137 with ADR-155's small-plate pass and its optional tiles "
+        "(both plate models on 2 x 2 tiles, PP-OCRv3 text rows) and the default face "
+        "detector, via app.imaging.redact",
+        "adr137": "ADR-137 without ADR-155's small-plate pass (the default before ADR-155) "
+        "and the default face detector, via app.imaging.redact",
+        "shape": "ADR-056 shape detector alone (the default before ADR-137) and the default "
+        "face detector, via app.imaging.redact",
+    }[args.plate_detector]
 
     photos = load(args.dataset)
     if args.limit is not None:
