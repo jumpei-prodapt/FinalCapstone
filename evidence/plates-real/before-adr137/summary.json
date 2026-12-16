@@ -1,0 +1,219 @@
+{
+ "dataset": "Vehicle Registration Plates v1 (Augmented Startups, Roboflow Universe), CC BY 4.0, test split, via Hugging Face keremberke/license-plate-object-detection",
+ "dataset_url": "https://huggingface.co/datasets/keremberke/license-plate-object-detection",
+ "date": "2026-12-16",
+ "model_calls": 0,
+ "detectors": "ADR-056 shape detector alone (the default before ADR-137) and the default face detector, via app.imaging.redact",
+ "found_coverage": 0.9,
+ "dark_mean_grey_below": 70.0,
+ "photos": {
+  "count": 882,
+  "sent": 180,
+  "held": 702,
+  "held_rate": 0.7959,
+  "held_reasons": {
+   "image_detection_uncertain": 43,
+   "image_plate_not_found": 659
+  },
+  "detector_status": {
+   "ok": 839,
+   "uncertain": 43
+  },
+  "with_stray_boxes": 39,
+  "redact_seconds": {
+   "median": 0.057,
+   "p95": 0.261,
+   "max": 0.871
+  },
+  "dark": 100
+ },
+ "plates": {
+  "plates": 902,
+  "found": 186,
+  "missed": 716,
+  "miss_rate": 0.7938,
+  "coverage": {
+   "none": 711,
+   "under_0.5": 4,
+   "0.5_to_0.9": 1,
+   "0.9_up": 186
+  },
+  "mean_coverage": 0.2075,
+  "sent_blurred": 162,
+  "sent_sharp": 21,
+  "sent_unjudged": 0,
+  "held": 719,
+  "sent_sharp_rate": 0.0233
+ },
+ "plates_by": {
+  "dark": {
+   "dark": {
+    "plates": 100,
+    "found": 1,
+    "missed": 99,
+    "miss_rate": 0.99,
+    "coverage": {
+     "none": 98,
+     "under_0.5": 0,
+     "0.5_to_0.9": 1,
+     "0.9_up": 1
+    },
+    "mean_coverage": 0.0183,
+    "sent_blurred": 1,
+    "sent_sharp": 4,
+    "sent_unjudged": 0,
+    "held": 95,
+    "sent_sharp_rate": 0.04
+   },
+   "not_dark": {
+    "plates": 802,
+    "found": 185,
+    "missed": 617,
+    "miss_rate": 0.7693,
+    "coverage": {
+     "none": 613,
+     "under_0.5": 4,
+     "0.5_to_0.9": 0,
+     "0.9_up": 185
+    },
+    "mean_coverage": 0.2311,
+    "sent_blurred": 161,
+    "sent_sharp": 17,
+    "sent_unjudged": 0,
+    "held": 624,
+    "sent_sharp_rate": 0.0212
+   }
+  },
+  "width": {
+   "160px_up": {
+    "plates": 24,
+    "found": 10,
+    "missed": 14,
+    "miss_rate": 0.5833,
+    "coverage": {
+     "none": 13,
+     "under_0.5": 1,
+     "0.5_to_0.9": 0,
+     "0.9_up": 10
+    },
+    "mean_coverage": 0.418,
+    "sent_blurred": 10,
+    "sent_sharp": 2,
+    "sent_unjudged": 0,
+    "held": 12,
+    "sent_sharp_rate": 0.0833
+   },
+   "40_to_79px": {
+    "plates": 252,
+    "found": 70,
+    "missed": 182,
+    "miss_rate": 0.7222,
+    "coverage": {
+     "none": 182,
+     "under_0.5": 0,
+     "0.5_to_0.9": 0,
+     "0.9_up": 70
+    },
+    "mean_coverage": 0.2778,
+    "sent_blurred": 59,
+    "sent_sharp": 6,
+    "sent_unjudged": 0,
+    "held": 187,
+    "sent_sharp_rate": 0.0238
+   },
+   "80_to_159px": {
+    "plates": 569,
+    "found": 97,
+    "missed": 472,
+    "miss_rate": 0.8295,
+    "coverage": {
+     "none": 468,
+     "under_0.5": 3,
+     "0.5_to_0.9": 1,
+     "0.9_up": 97
+    },
+    "mean_coverage": 0.1725,
+    "sent_blurred": 84,
+    "sent_sharp": 7,
+    "sent_unjudged": 0,
+    "held": 478,
+    "sent_sharp_rate": 0.0123
+   },
+   "under_40px": {
+    "plates": 57,
+    "found": 9,
+    "missed": 48,
+    "miss_rate": 0.8421,
+    "coverage": {
+     "none": 48,
+     "under_0.5": 0,
+     "0.5_to_0.9": 0,
+     "0.9_up": 9
+    },
+    "mean_coverage": 0.1579,
+    "sent_blurred": 9,
+    "sent_sharp": 6,
+    "sent_unjudged": 0,
+    "held": 42,
+    "sent_sharp_rate": 0.1053
+   }
+  },
+  "shape": {
+   "2_to_3": {
+    "plates": 172,
+    "found": 8,
+    "missed": 164,
+    "miss_rate": 0.9535,
+    "coverage": {
+     "none": 163,
+     "under_0.5": 1,
+     "0.5_to_0.9": 0,
+     "0.9_up": 8
+    },
+    "mean_coverage": 0.0468,
+    "sent_blurred": 4,
+    "sent_sharp": 7,
+    "sent_unjudged": 0,
+    "held": 161,
+    "sent_sharp_rate": 0.0407
+   },
+   "3_up": {
+    "plates": 345,
+    "found": 4,
+    "missed": 341,
+    "miss_rate": 0.9884,
+    "coverage": {
+     "none": 339,
+     "under_0.5": 2,
+     "0.5_to_0.9": 0,
+     "0.9_up": 4
+    },
+    "mean_coverage": 0.0127,
+    "sent_blurred": 2,
+    "sent_sharp": 9,
+    "sent_unjudged": 0,
+    "held": 334,
+    "sent_sharp_rate": 0.0261
+   },
+   "under_2": {
+    "plates": 385,
+    "found": 174,
+    "missed": 211,
+    "miss_rate": 0.5481,
+    "coverage": {
+     "none": 209,
+     "under_0.5": 1,
+     "0.5_to_0.9": 1,
+     "0.9_up": 174
+    },
+    "mean_coverage": 0.4539,
+    "sent_blurred": 156,
+    "sent_sharp": 5,
+    "sent_unjudged": 0,
+    "held": 224,
+    "sent_sharp_rate": 0.013
+   }
+  }
+ },
+ "sent_with_a_sharp_plate": 18
+}

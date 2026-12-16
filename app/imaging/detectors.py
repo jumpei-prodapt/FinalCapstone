@@ -1,4 +1,9 @@
-"""The default plate and face detectors (ADR-056), on OpenCV 4.14 (ADR-055).
+"""The default plate and face detectors (ADR-056, ADR-137), on OpenCV 4.14 (ADR-055).
+
+The default plate detector is `VouchedPlateDetector` (ADR-137, end of this module): the
+shape detector described below, plus two trained plate detectors, and a rule that releases
+a photo only when a plate is vouched for. The shape detector alone (`PlateDetector`) took
+stickers for plates and let real plates go sharp on real photos (W174).
 
 Both follow the detector contract of ADR-047: `detect(image: bytes) -> {"status": "ok" |
 "uncertain", "boxes": [{"box": [x0, y0, x1, y1], "confidence": float}]}` in the pixels of
@@ -36,6 +41,7 @@ import functools
 import io
 import math
 import threading
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from PIL import Image
@@ -45,6 +51,7 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
 Box = tuple[int, int, int, int]
+Detection = tuple[float, float, float, float, float]  # x0, y0, x1, y1, score
 
 # A photo whose short side is under this many pixels cannot be judged.
 MIN_SIDE_PX = 64
@@ -67,6 +74,14 @@ PLATE_DARK_SHARE = (0.08, 0.50)  # share of dark (character) pixels inside the r
 PLATE_MIN_AREA_PX = 400
 PLATE_MAX_AREA_SHARE = 0.25  # of the image: a close-up of a plate still counts
 PLATE_MIN_SIDE_PX = 12
+
+# The release rule (ADR-137), tuned on the valid split of ADR-129's set.
+LPD_BLUR_MIN = 0.1  # LPD-YuNet boxes from this score are blurred
+YOLO_BLUR_MIN = 0.05  # YOLOv9-t boxes from this score are blurred
+VOUCH_MIN = 0.7  # a model box from this score vouches for a plate on its own
+AGREE_MIN = 0.2  # a model box from this score vouches for a shape box it overlaps
+MODEL_BOX_ASPECT = (0.5, 10.0)  # width over height of a model box that can be a plate
+MODEL_BOX_MAX_AREA_SHARE = 0.25  # of the photo
 
 # Faces (ADR-056).
 FACE_CASCADES = ("haarcascade_frontalface_default.xml", "haarcascade_profileface.xml")
@@ -308,9 +323,99 @@ def _cascades() -> tuple[Any, Any]:
     return loaded[0], loaded[1]
 
 
+class VouchedPlateDetector:
+    """The default plate detector (ADR-137): the shape detector above and two trained plate
+    detectors (`app.imaging.plate_models`), with a release rule.
+
+    Every candidate of any of the three is reported, so every one is blurred: the shape
+    detector's boxes, LPD-YuNet's from LPD_BLUR_MIN and YOLOv9-t's from YOLO_BLUR_MIN, the
+    models' only when the box has a plate's geometry (MODEL_BOX_ASPECT, at most
+    MODEL_BOX_MAX_AREA_SHARE of the photo). The answer is "ok" only when a plate is vouched
+    for: a model box at VOUCH_MIN or more, or a shape box that a model box at AGREE_MIN or
+    more overlaps (two independent detectors agree). Otherwise:
+
+    - candidates but none vouched for: "uncertain", so the photo is held
+      (`image_detection_uncertain`). This is what stops W174's leak: a sticker the shape
+      detector takes for a plate no longer releases a photo whose real plate was missed;
+    - no candidate at all: "ok" with no box, held as `image_plate_not_found` (ADR-047);
+    - the shape detector unsure (one-level candidate, or a photo it cannot judge):
+      "uncertain", as before (ADR-056).
+
+    A model that cannot be loaded or answers out of contract raises; the redactor holds the
+    photo as `image_detector_failed`.
+    """
+
+    def __init__(
+        self,
+        shape: Any = None,
+        lpd: Callable[[Any], list[Detection]] | None = None,
+        yolo: Callable[[Any], list[Detection]] | None = None,
+    ) -> None:
+        from app.imaging import plate_models
+
+        self._shape = shape if shape is not None else PlateDetector()
+        self._lpd = lpd if lpd is not None else plate_models.lpd_yunet
+        self._yolo = yolo if yolo is not None else plate_models.yolo_plates
+
+    def __repr__(self) -> str:
+        return "VouchedPlateDetector()"
+
+    def detect(self, image: bytes) -> dict[str, Any]:
+        import numpy as np
+
+        shape = self._shape.detect(image)
+        shape_boxes = [(tuple(item["box"]), float(item["confidence"])) for item in shape["boxes"]]
+        with Image.open(io.BytesIO(image)) as opened:
+            rgb = np.asarray(opened.convert("RGB"), dtype=np.uint8)
+        height, width = rgb.shape[:2]
+        lpd = _plate_like(self._lpd(rgb), width, height)
+        yolo = _plate_like(self._yolo(rgb), width, height)
+        blurred = [d for d in lpd if d[4] >= LPD_BLUR_MIN]
+        blurred += [d for d in yolo if d[4] >= YOLO_BLUR_MIN]
+        boxes = [(list(box), conf) for box, conf in shape_boxes]
+        boxes += [(_whole(d, width, height), d[4]) for d in blurred]
+        boxes = [(box, conf) for box, conf in boxes if box[0] < box[2] and box[1] < box[3]]
+        if shape["status"] != "ok":
+            return _answer("uncertain", boxes)
+        if not boxes:
+            return _answer("ok", [])
+        models = lpd + yolo
+        vouched = any(d[4] >= VOUCH_MIN for d in models) or any(
+            _overlap(box, d) for box, _ in shape_boxes for d in models if d[4] >= AGREE_MIN
+        )
+        return _answer("ok" if vouched else "uncertain", boxes)
+
+
+def _plate_like(found: list[Detection], width: int, height: int) -> list[Detection]:
+    """Model boxes with a plate's geometry: a box the size of half the photo, or a sliver,
+    is not a plate, and merged into the blur it would hide the damage."""
+    kept = []
+    for d in found:
+        w, h = d[2] - d[0], d[3] - d[1]
+        if w <= 0 or h <= 0 or w * h > MODEL_BOX_MAX_AREA_SHARE * width * height:
+            continue
+        if MODEL_BOX_ASPECT[0] <= w / h <= MODEL_BOX_ASPECT[1]:
+            kept.append(d)
+    return kept
+
+
+def _whole(d: Detection, width: int, height: int) -> list[int]:
+    """A model box in whole pixels, clipped to the image."""
+    return [
+        max(0, math.floor(d[0])),
+        max(0, math.floor(d[1])),
+        min(width, math.ceil(d[2])),
+        min(height, math.ceil(d[3])),
+    ]
+
+
+def _overlap(box: tuple[int, ...], d: Detection) -> bool:
+    return box[0] < d[2] and d[0] < box[2] and box[1] < d[3] and d[1] < box[3]
+
+
 @functools.cache
-def default_plate_detector() -> PlateDetector:
-    return PlateDetector()
+def default_plate_detector() -> VouchedPlateDetector:
+    return VouchedPlateDetector()
 
 
 @functools.cache
