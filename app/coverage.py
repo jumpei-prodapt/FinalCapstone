@@ -93,6 +93,9 @@ class Condition:
     # met rests on no page showing the exclusion applying: with pages left out of the
     # prompt, that cannot be known, so a met becomes unclear (ADR-103).
     met_needs_every_page: bool = False
+    # met only on a page of one of evidence_kinds: a page that merely asserts the condition
+    # (an email saying "my licence is valid") proves nothing (ADR-150, RT-6).
+    met_needs_kind: bool = False
 
 
 @dataclass(frozen=True)
@@ -109,6 +112,7 @@ _PERIOD = Condition(
     "DF-2",
     "The incident date falls within the period of insurance shown in the policy schedule.",
     (DocumentKind.POLICY_SCHEDULE,),
+    met_needs_kind=True,  # ADR-150 part 2
     guidance="Combine the incident date of the claim record with the period on a policy "
     "schedule page and cite that page. not_met if the period shown does not include the "
     "incident date; unclear if no schedule page shows the period.",
@@ -119,6 +123,7 @@ _LICENCE = Condition(
     "Exclusion EX-3 does not apply: the driver held a valid licence for the vehicle on the "
     "incident date and was not under the influence of alcohol or drugs.",
     (DocumentKind.DRIVING_LICENCE,),
+    met_needs_kind=True,  # ADR-150 part 2
     guidance="First, not_met if any page shows the driver held no valid licence for the "
     "vehicle on the incident date (none, expired, wrong class) or was under the influence: "
     "cite that page. Else met if a driving licence copy page whose number is the one "
@@ -478,7 +483,17 @@ def _judged(
         return CoverageOutcome.UNCLEAR, None
     if result is CoverageOutcome.MET and condition.met_needs_every_page and not every_page:
         return CoverageOutcome.UNCLEAR, None  # a page left out could show the exclusion
+    if (
+        result is CoverageOutcome.MET
+        and condition.met_needs_kind
+        and _kind_of(session, evidence[0]) not in condition.evidence_kinds
+    ):
+        return CoverageOutcome.UNCLEAR, None  # asserted, not shown (ADR-150)
     return result, evidence
+
+
+def _kind_of(session: Session, document_id: str) -> DocumentKind | None:
+    return session.scalar(select(Document.kind).where(Document.document_id == document_id))
 
 
 def _valid_evidence(
