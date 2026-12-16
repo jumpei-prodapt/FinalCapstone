@@ -48,15 +48,10 @@ def recommendations(
             assert response.status_code == 200, (claim_id, response.status_code)
             result[claim_id] = response.json()
         with app.state.db.session() as session:
-            result["_scans"] = {
-                "statuses": {
-                    str(document_id): (str(claim_id), str(status))
-                    for document_id, claim_id, status in session.execute(
-                        select(Document.document_id, Document.claim_id, Document.ocr_status)
-                        .where(Document.source_format == "scan")
-                    )
-                }
-            }
+            scans = select(Document.claim_id, Document.ocr_status).where(
+                Document.source_format == "scan"
+            )
+            result["_scans"] = {"rows": [(str(c), str(s)) for c, s in session.execute(scans)]}
     app.state.db.engine.dispose()
     yield result
 
@@ -70,7 +65,7 @@ def test_q1_scan_is_read_and_q1_carries_no_unread_document(
 ) -> None:
     _, filed = seeded
     q1 = filed["CL-30418"]
-    scans = [s for c, s in recommendations["_scans"]["statuses"].values() if c == q1]
+    scans = [status for claim, status in recommendations["_scans"]["rows"] if claim == q1]
     assert scans == ["done"], scans
     body = recommendations[q1]
     assert body["recommendation"] == "standard_review"
