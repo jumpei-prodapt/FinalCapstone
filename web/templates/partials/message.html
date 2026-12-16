@@ -1,0 +1,5 @@
+{# A refusal, hold or conflict as the API's code, the HTTP status and a plain sentence. #}
+<div class="msg {% if status in (401, 403) %}error{% elif status in (202, 409) %}warn{% else %}error{% endif %}" role="alert" data-code="{{ code }}">
+  {% if prefix %}{{ prefix }}: {% endif %}<strong>{{ code }}</strong>{% if status %} (HTTP {{ status }}){% endif %}. {{ explain(code, held is defined and held or status == 202) }}
+  {% if channel %}<br>Ask through the proper channel: <strong>{{ channel }}</strong>.{% endif %}
+</div>

@@ -10,6 +10,10 @@ its own process group, on 127.0.0.1 only: port 8000 (API) and 8501 (workbench), 
 free one. The workbench is pointed at the API port actually used. Ctrl-C stops both; if one
 exits, the other is stopped and the exit code is reported.
 
+The HTMX web UI (web.serve, ADR-151) starts after them on port 8700 or the next free one. It
+is optional: if it does not answer, or exits later, the launcher says so and the API and
+the workbench keep running (the Streamlit workbench is the fallback).
+
 The model key: the launcher never reads a key file and never prints a key. With ENV_FILE,
 `uv run --env-file` loads the file into the API process; a separate short-lived process
 loaded the same way answers only "set" or "not set" through its exit code. The workbench
@@ -41,6 +45,11 @@ from scripts.demo.env import ROOT, TOKENS_FILE
 HOST = "127.0.0.1"
 API_PORT = 8000
 WORKBENCH_PORT = 8501
+WEB_PORT = 8700
+# Which UI the browser opens first (ADR-151, Go/No-Go on 2026-12-17 12:00 IST by the owner).
+# No-Go keeps "workbench"; Go is the one-line commit that sets "web". The workbench is
+# opened whenever the web UI is not running.
+OPEN_FIRST = "workbench"
 PORT_TRIES = 20
 READY_TIMEOUT_SECONDS = 120.0
 STOP_TIMEOUT_SECONDS = 10.0
@@ -117,6 +126,23 @@ def workbench_env(environ: Mapping[str, str], api_url: str, tokens_file: Path) -
     env["WORKBENCH_API_URL"] = api_url
     env["WORKBENCH_TOKENS_FILE"] = str(tokens_file)
     return env
+
+
+def web_env(environ: Mapping[str, str], api_url: str, tokens_file: Path) -> dict[str, str]:
+    """The web UI's environment: like the workbench's, never the model key."""
+    env = withheld(environ)
+    env["WEB_API_URL"] = api_url
+    env["WEB_TOKENS_FILE"] = str(tokens_file)
+    return env
+
+
+def first_url(workbench_url: str, web_url: str | None, open_first: str = OPEN_FIRST) -> str:
+    """The URL the browser opens: the web UI only if chosen and running."""
+    return web_url if open_first == "web" and web_url else workbench_url
+
+
+def web_command(port: int) -> list[str]:
+    return [sys.executable, "-m", "web.serve", "--host", HOST, "--port", str(port)]
 
 
 def python_command(module: str, *args: str, env_file: Path | None, uv: str | None) -> list[str]:
@@ -243,12 +269,26 @@ def checklist(key: str) -> list[str]:
     return lines
 
 
-def summary(workbench_url: str, api_url: str, key: str, tokens_file: Path, *, seeded: bool) -> str:
+def summary(
+    workbench_url: str,
+    api_url: str,
+    key: str,
+    tokens_file: Path,
+    *,
+    seeded: bool,
+    web_url: str | None = None,
+) -> str:
     rule = "=" * 72
+    web_line = (
+        f"  Web UI:     {web_url}  (HTMX web UI; the Streamlit workbench is the fallback)"
+        if web_url
+        else "  Web UI:     not running (use the workbench)"
+    )
     lines = [
         rule,
         "Demo is running (local only, 127.0.0.1). Ctrl-C stops both.",
         f"  Workbench:  {workbench_url}",
+        web_line,
         f"  API:        {api_url}",
         f"  Model key:  {key}",
         f"  Tokens:     {tokens_file}",
@@ -321,6 +361,31 @@ def api_ready(url: str) -> bool:
         return False
 
 
+def web_ready(url: str) -> bool:
+    try:
+        reply = httpx.get(f"{url}/healthz", timeout=2.0)
+        return reply.status_code == 200 and reply.json().get("status") == "ok"
+    except (httpx.HTTPError, ValueError):
+        return False
+
+
+def start_optional(
+    child: Child, ready: Callable[[], bool], timeout: float, interval: float = 0.5
+) -> bool:
+    """Start a child the demo can run without (the web UI). False, with the child stopped
+    and a message, if it exits or does not answer in time; never raises a LaunchError."""
+    try:
+        child.start()
+        wait_ready([(child, ready)], timeout=timeout, interval=interval)
+    except (LaunchError, OSError) as error:
+        reason = str(error) if isinstance(error, LaunchError) else type(error).__name__
+        say(f"demo: the {child.name} did not start ({reason}); the API and the workbench keep")
+        say("      running: use the Streamlit workbench (the fallback, ADR-151)")
+        stop([child])
+        return False
+    return True
+
+
 def workbench_ready(url: str) -> bool:
     try:
         return httpx.get(f"{url}/_stcore/health", timeout=2.0).status_code == 200
@@ -350,13 +415,23 @@ def wait_ready(
             time.sleep(interval)
 
 
-def watch(children: Sequence[Child], interval: float = 0.5) -> tuple[str, int]:
-    """Block until a child exits; return its name and exit code."""
+def watch(
+    children: Sequence[Child], interval: float = 0.5, optional: Sequence[Child] = ()
+) -> tuple[str, int]:
+    """Block until a child exits; return its name and exit code. An optional child that
+    exits is reported once and the watch goes on."""
+    left = list(optional)
     while True:
         for child in children:
             code = child.exit_code()
             if code is not None:
                 return child.name, code
+        for child in list(left):
+            code = child.exit_code()
+            if code is not None:
+                say(f"demo: the {child.name} exited with code {code}; the API and the workbench")
+                say("      keep running: use the Streamlit workbench (the fallback, ADR-151)")
+                left.remove(child)
         time.sleep(interval)
 
 
@@ -376,6 +451,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--api-port", type=int, default=API_PORT)
     parser.add_argument("--workbench-port", type=int, default=WORKBENCH_PORT)
+    parser.add_argument("--web-port", type=int, default=WEB_PORT)
+    parser.add_argument(
+        "--no-web", dest="web", action="store_false", help="do not start the HTMX web UI"
+    )
     parser.add_argument("--timeout", type=float, default=READY_TIMEOUT_SECONDS)
     return parser.parse_args(argv)
 
@@ -438,15 +517,31 @@ def main(argv: Sequence[str] | None = None) -> int:
             [(api, lambda: api_ready(api_url)), (ui, lambda: workbench_ready(ui_url))],
             timeout=args.timeout,
         )
-        say(summary(ui_url, api_url, key, TOKENS_FILE, seeded=not args.keep))
-        if args.open:
+        web_url: str | None = None
+        optional: list[Child] = []
+        if args.web:
             try:
-                opened = webbrowser.open(ui_url)
+                web_port = pick_port(args.web_port, taken=(api_port, ui_port))
+            except LaunchError as error:
+                say(f"demo: no web UI ({error}); use the Streamlit workbench")
+            else:
+                candidate = f"http://{HOST}:{web_port}"
+                web = Child("web UI", web_command(web_port), web_env(environ, api_url, TOKENS_FILE))
+                children.append(web)
+                say(f"demo: starting the web UI on {web_port} (optional)")
+                if start_optional(web, lambda: web_ready(candidate), timeout=args.timeout):
+                    web_url = candidate
+                    optional.append(web)
+        say(summary(ui_url, api_url, key, TOKENS_FILE, seeded=not args.keep, web_url=web_url))
+        if args.open:
+            url = first_url(ui_url, web_url)
+            try:
+                opened = webbrowser.open(url)
             except webbrowser.Error:
                 opened = False
             if not opened:
-                say(f"demo: could not open a browser; open {ui_url} yourself")
-        name, code = watch(children)
+                say(f"demo: could not open a browser; open {url} yourself")
+        name, code = watch([api, ui], optional=optional)
         other = "workbench" if name == "api" else "api"
         say(f"demo: {name} exited with code {code}; stopping the {other}")
         return 1
