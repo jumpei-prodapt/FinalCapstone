@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Worklist{% endblock %}
+{% block content %}
+<h1>Worklist <span class="jp">担当一覧</span></h1>
+{% if not session.token %}
+<p class="lead">Pick a demo identity at the top to see the claims your role can see.</p>
+{% else %}
+<p class="lead">Claims the API lists for <strong>{{ session.username }}</strong> ({{ session.role }}). “Your turn” marks claims waiting on your role.</p>
+{% with r=reply, prefix="Claims" %}{% include "partials/reply.html" %}{% endwith %}
+{% if reply.ok %}
+<table class="grid" data-testid="worklist">
+  <thead><tr><th>Claim</th><th>Status</th><th>Incident</th><th>Estimate</th><th>Reserve</th><th>Waiting on</th><th>Next</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr{% if r.my_turn %} class="mine"{% endif %}>
+      <td><a class="link" href="/claims/{{ r.claim_id }}">{{ r.claim_id }}</a></td>
+      <td><span class="badge s-{{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r.incident_type }} · {{ r.incident_date }}</td>
+      <td class="num">{{ rupees(r.estimate) }}</td>
+      <td class="num">{{ rupees(r.reserve) }}</td>
+      <td>{{ r.waits }}</td>
+      <td>{{ r.next }}{% if r.my_turn %} <span class="badge mine">your turn</span>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No claims for this identity.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -71,7 +71,7 @@ known-first-party = ["app", "harness", "tests"]
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["app", "harness"]
+files = ["app", "harness", "web"]
 
 [[tool.mypy.overrides]]
 module = ["yaml.*"]

@@ -1,0 +1,25 @@
+<div class="tabpane" data-testid="tab-documents">
+  {% if docs.ok %}
+  <table class="grid" data-testid="documents">
+    <thead><tr><th>Kind</th><th>File (tokenised)</th><th>Pages</th><th>OCR</th><th>Received</th><th>Warnings</th><th>Document id</th></tr></thead>
+    <tbody>
+    {% for d in docs.body %}
+      <tr>
+        <td>{{ d.kind }}</td>
+        <td class="mono">{{ d.filename or "—" }}</td>
+        <td>{{ d.page_count }}</td>
+        <td>{{ d.ocr_status or "—" }}</td>
+        <td>{{ d.received_at }}</td>
+        <td>{% for w in d.warnings %}<code>{{ w.code }}</code> {% else %}—{% endfor %}</td>
+        <td class="mono">{{ d.document_id }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">No documents on this claim.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Document text and originals are not shown here; the API decides who may open them (a medical report is for the injury handler only).</p>
+  {% else %}
+  {% with r=docs, prefix="Documents" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+</div>

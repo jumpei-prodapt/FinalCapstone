@@ -1,0 +1,35 @@
+<div class="tabpane" data-testid="tab-payments">
+  {% if pays.ok %}
+  {% for p in pays.body %}
+  <div class="card pay">
+    <div class="between">
+      <strong class="num">{{ rupees(p.amount) }}</strong>
+      <span><span class="badge p-{{ p.status }}">{{ p.status }}</span> · executed <strong>{{ "yes" if p.executed else "no" }}</strong></span>
+    </div>
+    {% if p.required_approver_role is defined %}
+    <p>Needs <strong>{{ p.required_approver_role }}</strong> · clause <code>{{ p.policy_clause }}</code> · requested by {{ p.requested_by }}</p>
+    <p class="note">Reserve {{ rupees(p.reserve) }} · above the reserve by {{ rupees(p.exceeds_reserve_by) }} · excess reason <code>{{ p.excess_reason_code or "—" }}</code> · hold <code>{{ p.hold_reason or "—" }}</code></p>
+    {% if p.approvals %}
+    <table class="grid small">
+      <thead><tr><th>Approver</th><th>Role</th><th>Payee version</th><th>Valid</th><th>Voided because</th></tr></thead>
+      <tbody>{% for a in p.approvals %}<tr><td>{{ a.approver }}</td><td>{{ a.approver_role }}</td><td>v{{ a.payee_version }}</td><td>{{ "yes" if a.valid else "no" }}</td><td>{{ a.voided_reason or "—" }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+    {% endif %}
+    <p class="note mono">payment {{ p.payment_id }}</p>
+  </div>
+  {% else %}
+  <p class="muted">No payouts on this claim yet. Proposing one is in the Streamlit approval queue (Q5).</p>
+  {% endfor %}
+  {% else %}
+  {% with r=pays, prefix="Payouts" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+  {% if cases is not none %}
+  <h3>Investigations</h3>
+  {% if cases.ok %}
+  <ul>{% for k in cases.body %}<li><code>{{ k.status }}</code> · {{ k.reason_code }} · opened by {{ k.opened_by }}</li>{% else %}<li class="muted">None. A payout is held while one is open.</li>{% endfor %}</ul>
+  {% else %}
+  {% with r=cases, prefix="Investigations" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+  {% endif %}
+</div>

@@ -1,0 +1,4 @@
+{# Show a non-success Reply `r` (refusal or hold) with an optional prefix. #}
+{% if r is not none and (not r.ok or r.held) %}
+{% with code=r.code or "held", status=r.status, channel=r.channel %}{% include "partials/message.html" %}{% endwith %}
+{% endif %}

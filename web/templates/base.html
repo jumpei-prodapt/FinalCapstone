@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Motor Claims Copilot{% endblock %} · web UI</title>
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true,"historyCacheSize":0,"responseHandling":[{"code":"204","swap":false},{"code":"[2345]..","swap":true}]}'>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ session.csrf }}"}'>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav id="side" aria-label="Screens">
+    <div class="brand">Motor Claims<br><span>Copilot · 請求</span></div>
+    <a href="/" class="navitem{% if path == '/' or path.startswith('/claims') %} on{% endif %}">Worklist 担当一覧</a>
+    <a href="/approvals" class="navitem{% if path == '/approvals' %} on{% endif %}">Approval queue 承認キュー</a>
+    <p class="navnote">Phone intake, fraud, payee change, audit, trace and unmasking stay in the Streamlit workbench.</p>
+  </nav>
+  <header id="top">
+    <form method="post" action="/identity" class="identity" data-testid="identity-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <label for="username">Demo identity</label>
+      <select id="username" name="username">
+        {% for name, role in users %}
+        <option value="{{ name }}"{% if name == session.username %} selected{% endif %}>{{ name }} ({{ role }})</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn">Switch</button>
+    </form>
+    <p class="who">
+      {% if session.username %}Acting as <strong data-testid="acting-as">{{ session.username }}</strong> · {{ session.role }}{% else %}No identity chosen{% endif %}
+      <span class="muted"> · demo only: no real sign-in; the API decides every request, a hidden button is cosmetic.</span>
+    </p>
+  </header>
+  <main id="main" class="{% block mainclass %}{% endblock %}">
+    {% if not users %}
+    <div class="msg error">No demo users. Run <code>make demo</code> (or <code>uv run python -m scripts.demo.seed</code>), then reload.</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

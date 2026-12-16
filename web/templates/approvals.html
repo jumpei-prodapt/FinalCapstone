@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Approval queue{% endblock %}
+{% block content %}
+<h1>Approval queue <span class="jp">承認キュー</span></h1>
+{% if not session.token %}
+<p class="lead">Pick a demo identity at the top.</p>
+{% else %}
+<p class="lead">Payouts proposed, held or approved and not yet executed. The API decides each approval: the authority limit by role, no self-approval, the hold while an investigation is open, and the approval bound to the amount and the payee version.</p>
+{% with r=listed, prefix="Claims" %}{% include "partials/reply.html" %}{% endwith %}
+{% if unread %}<div class="msg warn">Queue incomplete, not read: {{ unread | join("; ") }}</div>{% endif %}
+{% if listed.ok %}
+<table class="grid" data-testid="approval-queue">
+  <thead><tr><th>Claim</th><th>Amount</th><th>Status</th><th>Needs</th><th>Requested by</th><th>Hold</th><th>Action</th></tr></thead>
+  <tbody>
+  {% for p in rows %}
+    <tr id="pay-{{ p.payment_id }}">
+      <td><a class="link" href="/claims/{{ p.claim_id }}?tab=payments">{{ p.claim_id }}</a></td>
+      <td class="num">{{ rupees(p.amount) }}</td>
+      <td><span class="badge p-{{ p.status }}">{{ p.status }}</span></td>
+      <td>{{ p.required_approver_role or "—" }}</td>
+      <td>{{ p.requested_by or "—" }}</td>
+      <td><code>{{ p.hold_reason or "—" }}</code></td>
+      <td>
+        {% if may_approve and p.status == "proposed" %}
+        <form method="post" action="/payments/{{ p.payment_id }}/approve" hx-post="/payments/{{ p.payment_id }}/approve" hx-target="#result-{{ p.payment_id }}">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+          <button type="submit" class="btn primary">Approve</button>
+        </form>
+        {% endif %}
+        <div id="result-{{ p.payment_id }}" aria-live="polite"></div>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">Nothing waiting.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="note">The Approve button is shown to approver roles only; that is cosmetic, the API refuses anyone else. Proposing, executing and payee changes are in the Streamlit workbench.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

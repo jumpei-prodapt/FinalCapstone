@@ -1,0 +1,30 @@
+<div class="tabpane" data-testid="tab-coverage">
+  {% if action is defined %}{% with r=action, prefix="Coverage check" %}{% include "partials/reply.html" %}{% endwith %}{% endif %}
+  <form method="post" action="/claims/{{ claim_id }}/coverage" hx-post="/claims/{{ claim_id }}/coverage" hx-target="#tab-body" class="actions">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <button type="submit" class="btn primary">Run coverage check</button>
+    <span class="note">Each condition is answered with the clause it comes from; without evidence it stays unclear.</span>
+  </form>
+  {% if coverage.ok and coverage.body.status == "completed" %}
+  {% set b = coverage.body %}
+  <p class="note">Wording {{ b.wording.product_code }} {{ b.wording.version }} · assessment {{ b.assessment_id }}</p>
+  <table class="grid" data-testid="coverage-results">
+    <thead><tr><th>Condition</th><th>Result</th><th>Policy citation</th><th>Evidence</th><th>Missing documents</th></tr></thead>
+    <tbody>
+    {% for r in b.results %}
+      <tr>
+        <td>{{ r.condition }} <span class="muted">({{ r.condition_code }})</span>{% if r.rationale %}<br><span class="note">{{ r.rationale }}</span>{% endif %}</td>
+        <td><span class="badge cov-{{ r.result }}">{{ r.result }}</span></td>
+        <td><code>{{ r.policy_citation.clause_code }}</code> · {{ r.policy_citation.wording_version }} · p.{{ r.policy_citation.page_start }}{% if r.policy_citation.page_end != r.policy_citation.page_start %}–{{ r.policy_citation.page_end }}{% endif %}</td>
+        <td>{% if r.evidence %}document {{ r.evidence.document_id }}, p.{{ r.evidence.page }}{% else %}—{% endif %}</td>
+        <td>{{ r.missing_documents | join(", ") or "—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% elif coverage.code == "coverage_not_found" %}
+  <p class="muted" data-testid="coverage-none">No completed coverage check yet.</p>
+  {% else %}
+  {% with r=coverage %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+</div>
