@@ -72,6 +72,18 @@ def test_the_reply_becomes_codes_of_the_stage_vocabulary_only(
                 ],
             }
         ],
+        # No estimate on this claim: every damage on a vocabulary part is listed, never
+        # `other` (ADR-146).
+        "estimate_comparison": {
+            "status": "no_estimate",
+            "table_version": "items-v1",
+            "estimate_id": None,
+            "lines": [],
+            "seen_without_estimate_line": [
+                {"part": "rear_bumper", "severity": "severe"},
+                {"part": "tail_lamp", "severity": "unclear"},
+            ],
+        },
     }
     [call] = fake_llm.of("damage")
     assert call.response_format == {"type": "json_object"}
@@ -116,6 +128,7 @@ def test_a_model_that_is_down_holds_the_run_with_nothing_returned(
         "status": "held",
         "reason": "llm_unavailable",
         "photos": [],
+        "estimate_comparison": None,
     }
     held = [e for e in audit.events(db, claim_id) if e.action == "damage.held"]
     assert [e.reason for e in held] == ["llm_unavailable"]
