@@ -164,8 +164,10 @@ are arithmetic on stated assumptions.
   against about 0.7 s alone (stated in the evidence text, not in the saved raw output); a
   draft run at 50 clients, not kept as evidence, gave p50 5.7 s. JSON forms stayed at p50
   93 ms ([failure-sims.md](../evidence/failure-sims.md) section 3, W33). A hanging model
-  provider holds a worker thread for 181 s; 45 such requests at once stopped the whole API
-  for about 3 minutes (section 1, W113). The two were not compared under the same load.
+  provider held a worker thread for 181 s; 45 such requests at once stopped the whole API
+  for about 3 minutes (section 1, W113). Since ADR-148 a hung call is held after 40.5 s, at
+  most 32 calls hang at once and a breaker stops calls for 30 s after 3 failures; the re-run
+  kept every probe under 0.08 s. The two were not compared under the same load.
 - **Design response:** intake stores the encrypted original and returns; OCR, extraction,
   coverage and damage become jobs in the PostgreSQL job table above, each worker pool with
   its own concurrency limit, so a surge becomes a queue whose depth and drain time can be
@@ -330,7 +332,7 @@ flowchart LR
 |---|---|---|---|
 | Hosting | Azure India, managed PostgreSQL, Key Vault | One laptop; SQLite for the demo, PostgreSQL 16 + pgvector in CI | W128 |
 | Processing | Job queue with lease, retry, dead letter; worker pools | Synchronous in the request; OCR in the upload request; stages on button press | W33, W42, W113 |
-| LLM endpoint | OpenAI India residency, zero data retention, circuit breaker, per-call deadline | Standard OpenAI API; 60 s timeout, 2 retries; no breaker | ADR-010, W113 |
+| LLM endpoint | OpenAI India residency, zero data retention, circuit breaker, per-call deadline | Standard OpenAI API; 20 s timeout, 1 retry, circuit breaker and 32 call slots in one process (ADR-148) | ADR-010, ADR-148, W113 |
 | Identity | SSO (OIDC), short-lived tokens, verified party linking; claimant checked against the policy admin system's registered contact | Hashed bearer tokens, no expiry; demo picker; the claimant is not checked, and the out-of-band call goes to the phone given at intake | W5, W72, W100, W211 |
 | Keys | Key Vault, rotation | Environment variables; demo keys in a 0600 file | W9, W100 |
 | Audit integrity | Hash chain plus signed WORM checkpoints | Hash chain in the same database | W12 |

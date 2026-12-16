@@ -28,6 +28,14 @@ JPEG bytes as `images`; a text-only call passes no `images` keyword.
 Usage (ADR-108): the OpenAI transport logs each answered call's token counts and retries
 as `llm.usage`, numbers only. A call that raises has no usage to count.
 
+A failing provider (ADR-148): every model call has a time limit (20 s an attempt and one
+retry; a copilot turn 15 s, no retry, or less when the question's budget is nearly spent),
+at most 32 calls are in flight per gateway (a call waits 0.5 s for a slot), and a circuit
+breaker stops calling the provider after 3 failures in a row: for 30 s every call is held
+at once, then one call probes it. Every stop is the existing hold `llm_unavailable`; the
+log's error_type says `CircuitOpen`, `Saturated` or the error's class. One call goes:
+prompt checks, breaker, slot, transport, reply checks.
+
 This is the only module that may import an LLM SDK (tests/architecture).
 """
 
@@ -35,12 +43,14 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import contextvars
 import json
 import math
 import os
 import threading
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import Any, Literal, Protocol, get_args
 
 from app.imaging import RedactedImage
@@ -76,8 +86,16 @@ IMAGE_PURPOSES = frozenset({"damage"})
 MAX_IMAGES = 10
 JSON_FORMATS = frozenset({"json_object", "json_schema"})
 RESPONSE_FORMATS = JSON_FORMATS | {"text"}
-OPENAI_TIMEOUT_SECONDS = 60.0
-OPENAI_MAX_RETRIES = 2
+# ADR-148: a time limit per attempt above the slowest of 7,436 measured calls (18.98 s),
+# and one retry. The copilot's turns have their own, shorter limit and no retry.
+OPENAI_TIMEOUT_SECONDS = 20.0
+OPENAI_MAX_RETRIES = 1
+STAGE_TIMEOUT_SECONDS: dict[str, float] = {"copilot": 15.0}
+STAGE_RETRIES: dict[str, int] = {"copilot": 0}
+BREAKER_FAILURES = 3  # in a row, any stage (the owner's choice)
+BREAKER_OPEN_SECONDS = 30.0
+MAX_IN_FLIGHT = 32  # model calls at once, per gateway
+SLOT_WAIT_SECONDS = 0.5
 
 
 class LLMHeld(Exception):  # noqa: N818 - the name is the spec (ADR-003)
@@ -147,6 +165,131 @@ class Embedder(Protocol):
     def embed(self, texts: list[str]) -> list[list[float]]: ...
 
 
+@dataclass(frozen=True)
+class CallLimit:
+    """The time limit and retries of the call in progress, read by OpenAITransport."""
+
+    timeout: float
+    retries: int
+
+
+# Set by the gateway around each transport call, so the transport protocol (and the tests'
+# fakes) keep their signature.
+CALL_LIMIT: contextvars.ContextVar[CallLimit | None] = contextvars.ContextVar(
+    "llm_call_limit", default=None
+)
+
+
+class CircuitOpen(RuntimeError):
+    """The breaker is open or probing: the provider is not called. Carries no data."""
+
+
+class Saturated(RuntimeError):
+    """No call slot came free in time. Carries no data."""
+
+
+# Breaker states, as logged (`llm.breaker`, field status).
+CLOSED, OPEN, HALF_OPEN = "closed", "open", "half_open"
+# What a finished call tells the breaker.
+SUCCESS, FAILURE, NEUTRAL = "success", "failure", "neutral"
+
+
+class CircuitBreaker:
+    """Stops calls to a provider that keeps failing (ADR-148). One per gateway; every change
+    of state happens under one lock.
+
+    closed: calls go through; `failures` failures in a row open it.
+    open: every call is refused; after `open_seconds` the next admission makes it half-open.
+    half_open: one call (the probe) goes through, every other is refused; the probe's
+    success closes it, its failure opens it again, and a probe that never reached the
+    provider gives its turn back."""
+
+    def __init__(
+        self,
+        clock: Callable[[], float],
+        *,
+        failures: int = BREAKER_FAILURES,
+        open_seconds: float = BREAKER_OPEN_SECONDS,
+    ) -> None:
+        self._clock = clock
+        self._failures = failures
+        self._open_seconds = open_seconds
+        self._lock = threading.Lock()
+        self._state = CLOSED
+        self._count = 0
+        self._opened_at = 0.0
+        self._probing = False
+
+    @property
+    def state(self) -> str:
+        with self._lock:
+            return self._state
+
+    def admit(self, *, may_probe: bool) -> bool:
+        """True when the call may go ahead as the probe, False as an ordinary call.
+        Raises CircuitOpen when it may not go ahead."""
+        with self._lock:
+            if self._state == OPEN and self._clock() - self._opened_at >= self._open_seconds:
+                self._move(HALF_OPEN, "open_elapsed")
+            if self._state == CLOSED:
+                return False
+            if self._state == HALF_OPEN and may_probe and not self._probing:
+                self._probing = True
+                return True
+        raise CircuitOpen("circuit_open")
+
+    def record(self, *, probe: bool, outcome: str) -> None:
+        with self._lock:
+            if probe:
+                self._probing = False
+                if outcome == SUCCESS:
+                    self._count = 0
+                    self._move(CLOSED, "probe_succeeded")
+                elif outcome == FAILURE:
+                    self._open("probe_failed")
+                return
+            if self._state != CLOSED:
+                return  # a call admitted before the breaker opened says nothing new
+            if outcome == SUCCESS:
+                self._count = 0
+            elif outcome == FAILURE:
+                self._count += 1
+                if self._count >= self._failures:
+                    self._open("failures")
+
+    def _open(self, reason: str) -> None:
+        self._opened_at = self._clock()
+        self._count = 0
+        self._move(OPEN, reason)
+
+    def _move(self, state: str, reason: str) -> None:
+        self._state = state
+        with contextlib.suppress(Exception):  # a broken log never changes the call
+            log_event("llm.breaker", status=state, reason=reason)
+
+
+def breaker_outcome(error: BaseException | None) -> str:
+    """What a call's end says about the provider's health (ADR-148). None: it answered."""
+    if error is None or isinstance(error, InvalidReply):
+        return SUCCESS  # the provider answered, even if the answer is unusable
+    if isinstance(error, TransportUnavailable | CircuitOpen | Saturated):
+        return NEUTRAL
+    if type(error).__module__.split(".")[0] == "openai":
+        import openai
+
+        counted = (
+            openai.APITimeoutError,
+            openai.APIConnectionError,
+            openai.InternalServerError,
+            openai.RateLimitError,
+        )
+        if isinstance(error, counted):
+            return FAILURE
+        if isinstance(error, openai.APIStatusError):
+            return NEUTRAL  # another 4xx: our request, not the provider's health
+    return FAILURE  # timeouts, connection errors and anything unknown: fail closed
+
+
 class _State(Protocol):
     """The part of `app.state` the gateway reads on every call."""
 
@@ -165,11 +308,17 @@ class LLMGateway:
         *,
         model: str = MODEL,
         clock: Callable[[], float] = time.monotonic,
+        breaker: CircuitBreaker | None = None,
+        max_in_flight: int = MAX_IN_FLIGHT,
+        slot_wait: float = SLOT_WAIT_SECONDS,
     ) -> None:
         self._state = state
         self._tripwire = tripwire
         self._model = model
         self._clock = clock
+        self.breaker = breaker if breaker is not None else CircuitBreaker(clock)
+        self._slots = threading.BoundedSemaphore(max_in_flight)
+        self._slot_wait = slot_wait
         # Spans go to state.span_exporter, read when each ends (ADR-079).
         self._tracer = state_tracer(state)
 
@@ -185,10 +334,13 @@ class LLMGateway:
         messages: Sequence[dict[str, str]],
         response_format: dict[str, Any] | None = None,
         images: list[RedactedImage] | tuple[RedactedImage, ...] | None = None,
+        budget_seconds: float | None = None,
     ) -> str:
         """The model's reply to checked messages, itself checked. JSON is required when
         response_format asks for it. `images` only for the damage stage, only as the
-        redactor's RedactedImage (ADR-046). Raises LLMHeld."""
+        redactor's RedactedImage (ADR-046). `budget_seconds`: the caller's time left
+        (the copilot's question budget); a call it shortens has no retry, is not counted
+        by the breaker and never probes it (ADR-148). Raises LLMHeld."""
         stage = purpose if isinstance(purpose, str) and purpose in PURPOSES else "unknown"
         held: LLMHeld | None = None
         reply = ""
@@ -196,7 +348,7 @@ class LLMGateway:
         with self._tracer.span(LLM_COMPLETE, stage=stage, model=self._model) as span:
             try:
                 started = self._clock()
-                reply = self._complete(purpose, messages, response_format, images)
+                reply = self._complete(purpose, messages, response_format, images, budget_seconds)
             except LLMHeld as raised:
                 held = raised
             except Exception as error:  # fail closed: an error here is a hold, without its text
@@ -216,6 +368,7 @@ class LLMGateway:
         messages: Sequence[dict[str, str]],
         response_format: dict[str, Any] | None,
         images: list[RedactedImage] | tuple[RedactedImage, ...] | None,
+        budget_seconds: float | None = None,
     ) -> str:
         jpegs = _redacted_jpegs(purpose, images)
         prepared = self._prepared(purpose, messages, response_format)
@@ -225,10 +378,59 @@ class LLMGateway:
             raise LLMHeld("llm_prompt_blocked")
         if self._blocked(*(m["content"] for m in prepared), *_format_texts(response_format)):
             raise LLMHeld("llm_prompt_blocked")
+        limit, shortened = _call_limit(purpose, budget_seconds)
+        result = self._admitted_call(purpose, prepared, response_format, jpegs, limit, shortened)
+        if isinstance(result, LLMHeld):
+            raise result
+        self._check_reply(result, _wants_json(response_format))
+        return result
+
+    def _admitted_call(
+        self,
+        purpose: str,
+        prepared: list[dict[str, str]],
+        response_format: dict[str, Any] | None,
+        jpegs: list[bytes],
+        limit: CallLimit,
+        shortened: bool,
+    ) -> str | LLMHeld:
+        """The transport's reply, or the hold that replaces it: breaker, slot, call. The
+        probe's turn and the slot are always given back (ADR-148)."""
+        try:
+            probe = self.breaker.admit(may_probe=not shortened)
+        except CircuitOpen as refused:
+            return _unavailable(refused)
+        outcome = NEUTRAL
+        try:
+            if not self._slots.acquire(timeout=self._slot_wait):
+                return _unavailable(Saturated("no_slot"))
+            try:
+                reply, error = self._send(purpose, prepared, response_format, jpegs, limit)
+            finally:
+                self._slots.release()
+            outcome = breaker_outcome(error)
+            if shortened and outcome == FAILURE:
+                outcome = NEUTRAL  # the caller's budget, not the provider, cut it short
+            if error is None:
+                return reply
+            if isinstance(error, InvalidReply):
+                return LLMHeld("llm_output_invalid")
+            return _unavailable(error)
+        finally:
+            self.breaker.record(probe=probe, outcome=outcome)
+
+    def _send(
+        self,
+        purpose: str,
+        prepared: list[dict[str, str]],
+        response_format: dict[str, Any] | None,
+        jpegs: list[bytes],
+        limit: CallLimit,
+    ) -> tuple[str, Exception | None]:
         transport: Transport = self._state.llm_transport
         # A text-only call passes no images keyword, so transports that predate ADR-046 work.
         extra: dict[str, Any] = {"images": jpegs} if jpegs else {}
-        failure: LLMHeld | None = None
+        token = CALL_LIMIT.set(limit)
         try:
             reply = transport.complete(
                 purpose=purpose,
@@ -237,14 +439,11 @@ class LLMGateway:
                 response_format=response_format,
                 **extra,
             )
-        except InvalidReply:
-            failure = LLMHeld("llm_output_invalid")
         except Exception as error:  # noqa: BLE001 - any failure of the provider holds
-            failure = _unavailable(error)
-        if failure is not None:
-            raise failure
-        self._check_reply(reply, _wants_json(response_format))
-        return reply
+            return "", error
+        finally:
+            CALL_LIMIT.reset(token)
+        return reply, None
 
     def _prepared(
         self,
@@ -363,6 +562,15 @@ def _redacted_jpegs(purpose: str, images: object) -> list[bytes]:
             raise LLMHeld("image_not_redacted")
         jpegs.append(image.jpeg)
     return jpegs
+
+
+def _call_limit(purpose: str, budget_seconds: float | None) -> tuple[CallLimit, bool]:
+    """The call's time limit and retries, and whether the caller's budget shortened it."""
+    full = STAGE_TIMEOUT_SECONDS.get(purpose, OPENAI_TIMEOUT_SECONDS)
+    retries = STAGE_RETRIES.get(purpose, OPENAI_MAX_RETRIES)
+    if budget_seconds is not None and budget_seconds < full:
+        return CallLimit(timeout=max(budget_seconds, 0.001), retries=0), True
+    return CallLimit(timeout=full, retries=retries), False
 
 
 def _unavailable(error: Exception) -> LLMHeld:
@@ -548,7 +756,11 @@ class OpenAITransport:
         options: dict[str, Any] = {"model": model, "messages": sent}
         if response_format is not None:
             options["response_format"] = response_format
-        raw = self._get_client().chat.completions.with_raw_response.create(**options)
+        client = self._get_client()
+        limit = CALL_LIMIT.get()
+        if limit is not None:  # the gateway's limit for this call (ADR-148)
+            client = client.with_options(timeout=limit.timeout, max_retries=limit.retries)
+        raw = client.chat.completions.with_raw_response.create(**options)
         completion = raw.parse()
         # Before the reply is judged: an unusable reply was paid for too (ADR-108).
         _log_usage(purpose, model, completion, raw)
