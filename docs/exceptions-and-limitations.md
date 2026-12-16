@@ -110,17 +110,27 @@ promoted CI run on main (run [49448626213](https://github.com/jumpei-prodapt/Fin
 
 ## 4. Dataset volume against the assignment
 
-The assignment's dataset table asks for about 100,000 records. The prototype runs on a small
-committed set and generates larger sets only for the load test; the design does not depend on
-the test volume. Counted on main on 2026-12-15 (`find tests/fixtures/synthetic ...`).
+The assignment's dataset table asks for about 100,000 records. The tests, the eval gate and
+the demo run on the small committed set (generator v1, 28 claims). The volume set is
+generator v2 ([scripts/datagen/v2](../scripts/datagen/v2/README.md), W142): generated outside
+git from the three public datasets with seed 20261215 and run through the API offline on
+2026-12-15 (fake model and embedder, no model call, SQLite). "Generated" counts come from
+[evidence/datagen-v2/manifest.json](../evidence/datagen-v2/manifest.json); "in the app" from
+[load-results.json](../evidence/datagen-v2/load-results.json), what the database held after
+the run.
 
-| Assignment row | Asked | What the prototype has | Verdict |
-|---|---|---|---|
-| Claims (structured), public dataset 1 | About 15,000, CSV, with fraud labels | The Kaggle CSV (15,420 rows) is documented and downloaded but not read by the generator (W142). 28 generated claims are committed (10 from generator v1, 18 on the new wordings); the load test generates 1,000 per run and does not keep them | **Not met** |
-| Policies and customers, public dataset 2 | About 1,000 detailed records plus synthetic policy numbers and add-ons | 13 synthetic policies on 10 wordings (`contracts.json`); the Mendeley CSV (1,000 rows) is not read (W142) | **Not met** |
-| Damage photos, public dataset 3 | About 1,500 JPG, some reused across claims | 12 committed photos derived from the Roboflow set (2,116 images downloaded), one reused across claims for the photo-reuse scenario; the load test derives one photo per claim (1,000 per run) | Partial |
-| Fraud and catastrophe scenarios | 5 labelled scenarios with 100+ alerts each | 3 scenarios (photo reuse, inflated estimate at one garage, payee change) on 9 labelled claims, 5 of them positive; 4 signals in the demo; no flood-surge or staged-accident scenario, no 100+ alerts (W49, W103, W118) | Partial |
-| Documents | About 1,000 PDF and scanned images | 2 committed non-policy PDFs (one an image-only scan) and document content for 28 claims; the load test generates a two-page scan and an estimate per claim (2,000 per run) | Partial |
-| Policy wordings | 10 PDF | 10 synthetic wordings, each as PDF and JSON | Met |
-| Emails | 2,000 EML | 1 committed EML; the eval builder renders emails for some cases from the same template; the load test sends 1,000 per run (W121) | **Not met** |
+| Assignment row | Asked | Generated (v2) | In the app after the run | Verdict |
+|---|---|---|---|---|
+| Claims (structured), public dataset 1 | About 15,000, CSV, with fraud labels | 15,420 claims, one per Kaggle row, the fraud label kept as ground truth (923 positive); plus 1,000 Mendeley claims (247 positive) and 2,600 Chennai flood claims: 19,020 | 19,020 claims, each with its garage estimate (19,020) and a fraud check | **Met** for volume and labels; the rows are US data relocated (W159), dates rebuilt (W160) |
+| Policies and customers, public dataset 2 | About 1,000 detailed records plus synthetic policy numbers and add-ons | 1,000 detailed policies with their customers from the Mendeley rows (synthetic policy numbers, products and add-ons on the ten wordings); 18,020 more claim-level schedules for the Kaggle and flood claims | 19,020 policy schedules loaded; customer detail is in the generated set, not in an app table | **Met** (customer attributes are not loaded into the app) |
+| Damage photos, public dataset 3 | About 1,500 JPG, some reused across claims | 1,500 JPG on 1,004 claims from the 814 Roboflow source images: 190 deliberate reuses across claims, 496 close-ups of a claim's own picture | 1,500 photos stored; 310 photo-reuse warnings on 190 claims, all on the deliberate reuses (no accidental match among the 814 pictures) | **Met**; no number plates on them, so plate redaction was not exercised (W162) |
+| Fraud and catastrophe scenarios | 5 labelled scenarios with 100+ alerts each | 5 scenarios with 120, 130, 110, 140 (Chennai flood, inside 2,600 claims) and 120 expected alerts | Alerts raised on the expected claims: photo-reuse ring 120 of 120, garage inflation 130 of 130, payee change 110 of 110, Chennai flood 140 of 140 (no other flood claim alerted), staged accident 0 of 120. Outside the scenarios 447 inflated-estimate alerts, all on Mendeley claims (an artefact of scaling their amounts, W161) | **Partly met**: labelled and injected at volume; the app raises the alerts of three scenarios, not the staged accident or shared accounts (W161, ADR-123) |
+| Documents | About 1,000 PDF and scanned images | 1,000 PDF: 350 estimates, 250 invoices, 250 police reports, 150 hospital bills; 432 image-only scans, 568 text PDFs; from templates, not an LLM | 1,000 documents stored, every one read (`ocr_status` done; 150 declared medical reports) | **Met** for volume; templates, little variety (W162) |
+| Policy wordings | 10 PDF | unchanged: 10 synthetic wordings, each as PDF and JSON | 10 loaded | Met |
+| Emails | 2,000 EML | 2,000 EML: 135 payee-change requests, 600 flood notices, 827 first notices, 438 follow-ups | 2,000 emails stored and attached to their claims | **Met** for volume; single messages, no threads or attachments (W162) |
+| Total | About 100,000 records | 62,560 top-level records (19,020 claims, 19,020 policies, 1,000 customers, 19,020 estimates, 1,500 photos, 1,000 documents, 2,000 emails); 106,232 when the 62,692 estimate lines are counted instead of the estimates | as above | **Partly met**: the count depends on what a record is |
+
+Not run on the volume set: extraction, coverage, damage, recommendations and the copilot (the
+model stages need the owner's key; with the fake model their results would be empty), and
+the demo still seeds the reduced set (W103).
 

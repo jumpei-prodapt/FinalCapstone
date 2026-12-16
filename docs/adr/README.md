@@ -103,5 +103,7 @@ The table below is generated (`make adr-index`).
 | [ADR-118](ADR-118-damage-public-eval.md) | Measure the damage stage on Roboflow's labelled photos, sending plate-less photos for the evaluation only | high | human | accepted |
 | [ADR-119](ADR-119-seeded-vulnerability-severity-scale.md) | Rate the seeded vulnerability on a four-level red-line scale (S1 to S4), with the CVSS v3.1 base score recorded beside it | high | human | accepted |
 | [ADR-122](ADR-122-self-hosted-ci-runner.md) | CI runs on a self-hosted runner in an isolated Lima VM on the owner's Mac, a push to main runs only protected-paths, and GitHub-hosted runners stay as a fallback | high | human | superseded |
+| [ADR-123](ADR-123-late-reporting-signal.md) | Late reporting is shown to the adjuster (days to report, policy age) and raises no fraud signal | high | human | accepted |
+| [ADR-124](ADR-124-datagen-v2-public-mapping.md) | Generator v2: one claim on its own policy per Kaggle row, the Mendeley rows as the 1,000 detailed policies, scenarios drawn without the public label, templates instead of an LLM | high | human | accepted |
 | [ADR-125](ADR-125-hosted-runners-public-repo.md) | CI goes back to GitHub-hosted ubuntu-latest with the full gates on push to main, and the self-hosted runner is removed before the repository is made public | high | human | accepted |
 <!-- adr-index:end -->

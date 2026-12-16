@@ -44,6 +44,14 @@ def show_claim(claim: dict[str, Any]) -> None:
             "approver or free text are sent to this role."
         )
         return
+    # Information for the adjuster, never a fraud signal (ADR-123 option 4).
+    age = claim.get("policy_age_days")
+    policy = "schedule not loaded" if age is None else f"{age} days old at the incident"
+    st.caption(
+        f"Reported {claim.get('days_to_report', '—')} days after the incident"
+        f" (notice over 7 days means standard review, CN-1) · policy {policy}."
+        " Shown for context only; it does not change the recommendation."
+    )
     left, right = st.columns(2)
     with left:
         # Claim text comes from forms and emails: shown literally (ADR-097).

@@ -1,0 +1,133 @@
+{
+  "generator": "scripts.datagen.v2",
+  "seed": 20261215,
+  "inputs": {
+    "fraud_oracle.csv": {
+      "rows": 15420,
+      "sha256": "8b6aa59764ef4f8b058598d3e8f325ef3623f52f4b1cd4ef946baebb5ccfa9a6"
+    },
+    "insurance_claims.csv": {
+      "rows": 1000,
+      "sha256": "be11b9370c0cda353a4519832803d07bb90a494e91dfd9d56a85aa4093ba5378"
+    },
+    "roboflow_sources": 814
+  },
+  "counts": {
+    "claims": {
+      "kaggle": 15420,
+      "mendeley": 1000,
+      "flood": 2600,
+      "total": 19020
+    },
+    "claims_with_public_fraud_label": 16420,
+    "public_fraud_positive": 1170,
+    "policies": {
+      "detailed_with_customer": 1000,
+      "claim_level": 18020,
+      "total": 19020
+    },
+    "customers_detailed": 1000,
+    "estimates": 19020,
+    "estimate_lines": 62692,
+    "photos": {
+      "sources_available": 814,
+      "reused_uploads": 190,
+      "close_ups": 496,
+      "files": 1500,
+      "claims_with_photos": 1004
+    },
+    "documents": {
+      "repair_estimate": 350,
+      "scans": 432,
+      "text_pdfs": 568,
+      "repair_invoice": 250,
+      "police_report": 250,
+      "medical_bill": 150,
+      "files": 1000
+    },
+    "emails": {
+      "payee_change": 135,
+      "flood": 600,
+      "first_notice": 827,
+      "follow_up": 438,
+      "files": 2000
+    },
+    "scenarios": {
+      "photo_reuse_ring": {
+        "claims": 160,
+        "expected_alerts": 120
+      },
+      "garage_inflation": {
+        "claims": 190,
+        "expected_alerts": 130
+      },
+      "payee_change": {
+        "claims": 110,
+        "expected_alerts": 110
+      },
+      "staged_accident": {
+        "claims": 120,
+        "expected_alerts": 120
+      },
+      "flood_surge": {
+        "claims": 170,
+        "expected_alerts": 140
+      }
+    },
+    "payee_changes": 135,
+    "known_values": 211245
+  },
+  "mendeley_rupees_per_dollar": 4.276,
+  "folders": {
+    "ATTRIBUTION.md": {
+      "files": 1,
+      "sha256_of_files": "184c69a1929716eb4a4a9f0cc3f1304f6237878932b937b9963e7463c44b928b"
+    },
+    "claims.jsonl": {
+      "files": 1,
+      "sha256_of_files": "6d20259e1e520b149783f66819ac55523582052dd005840789793b8991a8274b"
+    },
+    "customers.jsonl": {
+      "files": 1,
+      "sha256_of_files": "fd360a318879d1d9500fabb46b33d929b2773f512fa01e324fb12e5f6348447e"
+    },
+    "documents": {
+      "files": 1000,
+      "sha256_of_files": "dd9af82cc291481a85800a6a9b79ead571c4664678c62246a22c190f79e5bd84"
+    },
+    "emails": {
+      "files": 2000,
+      "sha256_of_files": "f5d2b54b145f432aa0d879be0d05daf2b0826a1cacf8898498f6a0154378bbea"
+    },
+    "labels": {
+      "files": 3,
+      "sha256_of_files": "3d229846cde085b1d724c3a771d66604de23d9c454c663dbda7b409e027c3c9f"
+    },
+    "photos": {
+      "files": 1500,
+      "sha256_of_files": "0dbe378eb677b511c9760b12dbfcb4db73552fc0ba415ef2bf8b1a73e0bd264f"
+    },
+    "policies.jsonl": {
+      "files": 1,
+      "sha256_of_files": "ec4332962cc3f41103f44e4b97d4f0a8e630d1b806a85f195549683973cc1462"
+    },
+    "reference": {
+      "files": 2,
+      "sha256_of_files": "0ef8095cc28febd59d8cbc1ea383f1676b88ef3125ccaff230c684c3a5f637bb"
+    }
+  },
+  "canary_claims": [
+    "CL-100051",
+    "CL-100052",
+    "CL-100015",
+    "CL-100081",
+    "CL-100085",
+    "CL-100263",
+    "CL-300030",
+    "CL-300043",
+    "CL-100127",
+    "CL-100179",
+    "CL-100001",
+    "CL-100002"
+  ]
+}
