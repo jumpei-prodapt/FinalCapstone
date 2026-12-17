@@ -2,7 +2,8 @@
 
 > **Internal process note, not a description of the system.** The prompt that started the author's
 > project-management session (in Japanese): how the work was organised, as of 2026-12-12. For the
-> system itself start at the [README](../README.md).
+> system itself start at the [README](../README.md). The Streamlit screens it names were later
+> replaced by the web UI in `web/` (ADR-151) and removed on 2026-12-17 (ADR-169).
 
 このリポジトリで新しいセッションを開き、下の線より後ろをそのまま最初のメッセージとして貼る。
 PM セッションはこのリポジトリのフォルダで動かす（worktree なし）。サブタスクは PM がそれぞれ別の worktree に立てる。
