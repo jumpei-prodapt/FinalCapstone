@@ -1,0 +1,719 @@
+{
+ "date": "2026-12-17",
+ "label": "stack without LPD-YuNet",
+ "sent_set": 38,
+ "scored_common": 32,
+ "scored_variant_strict_sent": 29,
+ "variant": {
+  "app_commit": "1e128ff",
+  "strict_outcomes": {
+   "held:image_detection_uncertain": 4,
+   "held:image_plate_not_found": 3,
+   "sent": 31
+  },
+  "held_by_redactor": 4,
+  "runs": [
+   {
+    "rep": 1,
+    "app_commit": "1e128ff",
+    "common": {
+     "photos": 32,
+     "assessed": 32,
+     "held": 0,
+     "tp": 39,
+     "fp": 14,
+     "fn": 44,
+     "precision": 0.7358,
+     "recall": 0.4699,
+     "f1": 0.5735,
+     "recall_by_type": {
+      "scratch": 0.7333,
+      "dent": 0.7391,
+      "broken": 0.3077,
+      "missing": 0.1667,
+      "crack": 0.0
+     }
+    },
+    "variant_strict_sent": {
+     "photos": 29,
+     "assessed": 29,
+     "held": 0,
+     "tp": 34,
+     "fp": 12,
+     "fn": 40,
+     "precision": 0.7391,
+     "recall": 0.4595,
+     "f1": 0.5667,
+     "recall_by_type": {
+      "scratch": 0.7143,
+      "dent": 0.7143,
+      "broken": 0.2609,
+      "missing": 0.2,
+      "crack": 0.0
+     }
+    },
+    "inr": "1.6145",
+    "errors": {}
+   },
+   {
+    "rep": 2,
+    "app_commit": "1e128ff",
+    "common": {
+     "photos": 32,
+     "assessed": 32,
+     "held": 0,
+     "tp": 42,
+     "fp": 11,
+     "fn": 41,
+     "precision": 0.7925,
+     "recall": 0.506,
+     "f1": 0.6176,
+     "recall_by_type": {
+      "scratch": 0.8,
+      "dent": 0.6957,
+      "broken": 0.3846,
+      "missing": 0.2222,
+      "crack": 0.0
+     }
+    },
+    "variant_strict_sent": {
+     "photos": 29,
+     "assessed": 29,
+     "held": 0,
+     "tp": 37,
+     "fp": 10,
+     "fn": 37,
+     "precision": 0.7872,
+     "recall": 0.5,
+     "f1": 0.6116,
+     "recall_by_type": {
+      "scratch": 0.8571,
+      "dent": 0.6667,
+      "broken": 0.3043,
+      "missing": 0.2667,
+      "crack": 0.0
+     }
+    },
+    "inr": "1.3105",
+    "errors": {
+     "APITimeoutError": 1
+    }
+   },
+   {
+    "rep": 3,
+    "app_commit": "1e128ff",
+    "common": {
+     "photos": 32,
+     "assessed": 32,
+     "held": 0,
+     "tp": 42,
+     "fp": 11,
+     "fn": 41,
+     "precision": 0.7925,
+     "recall": 0.506,
+     "f1": 0.6176,
+     "recall_by_type": {
+      "scratch": 0.8667,
+      "dent": 0.6522,
+      "broken": 0.4231,
+      "missing": 0.1667,
+      "crack": 0.0
+     }
+    },
+    "variant_strict_sent": {
+     "photos": 29,
+     "assessed": 29,
+     "held": 0,
+     "tp": 37,
+     "fp": 10,
+     "fn": 37,
+     "precision": 0.7872,
+     "recall": 0.5,
+     "f1": 0.6116,
+     "recall_by_type": {
+      "scratch": 0.9286,
+      "dent": 0.619,
+      "broken": 0.3478,
+      "missing": 0.2,
+      "crack": 0.0
+     }
+    },
+    "inr": "1.3568",
+    "errors": {}
+   },
+   {
+    "rep": 4,
+    "app_commit": "1e128ff",
+    "common": {
+     "photos": 32,
+     "assessed": 32,
+     "held": 0,
+     "tp": 42,
+     "fp": 11,
+     "fn": 41,
+     "precision": 0.7925,
+     "recall": 0.506,
+     "f1": 0.6176,
+     "recall_by_type": {
+      "scratch": 0.7333,
+      "dent": 0.6957,
+      "broken": 0.4231,
+      "missing": 0.2222,
+      "crack": 0.0
+     }
+    },
+    "variant_strict_sent": {
+     "photos": 29,
+     "assessed": 29,
+     "held": 0,
+     "tp": 38,
+     "fp": 10,
+     "fn": 36,
+     "precision": 0.7917,
+     "recall": 0.5135,
+     "f1": 0.623,
+     "recall_by_type": {
+      "scratch": 0.7857,
+      "dent": 0.6667,
+      "broken": 0.3913,
+      "missing": 0.2667,
+      "crack": 0.0
+     }
+    },
+    "inr": "1.3605",
+    "errors": {}
+   },
+   {
+    "rep": 5,
+    "app_commit": "1e128ff",
+    "common": {
+     "photos": 32,
+     "assessed": 32,
+     "held": 0,
+     "tp": 44,
+     "fp": 11,
+     "fn": 39,
+     "precision": 0.8,
+     "recall": 0.5301,
+     "f1": 0.6377,
+     "recall_by_type": {
+      "scratch": 0.7333,
+      "dent": 0.6957,
+      "broken": 0.5,
+      "missing": 0.2222,
+      "crack": 0.0
+     }
+    },
+    "variant_strict_sent": {
+     "photos": 29,
+     "assessed": 29,
+     "held": 0,
+     "tp": 39,
+     "fp": 10,
+     "fn": 35,
+     "precision": 0.7959,
+     "recall": 0.527,
+     "f1": 0.6341,
+     "recall_by_type": {
+      "scratch": 0.7857,
+      "dent": 0.6667,
+      "broken": 0.4348,
+      "missing": 0.2667,
+      "crack": 0.0
+     }
+    },
+    "inr": "1.3151",
+    "errors": {
+     "APITimeoutError": 1
+    }
+   }
+  ],
+  "inr": "6.9574",
+  "common_recall": [
+   0.4699,
+   0.5301
+  ],
+  "common_precision": [
+   0.7358,
+   0.8
+  ],
+  "variant_strict_sent_recall": [
+   0.4595,
+   0.527
+  ],
+  "variant_strict_sent_precision": [
+   0.7391,
+   0.7959
+  ]
+ },
+ "base": {
+  "P1": {
+   "strict_outcomes": {
+    "held:image_plate_not_found": 3,
+    "sent": 35
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 26,
+      "fp": 11,
+      "fn": 57,
+      "precision": 0.7027,
+      "recall": 0.3133,
+      "f1": 0.4334,
+      "recall_by_type": {
+       "scratch": 0.5333,
+       "dent": 0.4348,
+       "broken": 0.2308,
+       "missing": 0.1111,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 22,
+      "fp": 8,
+      "fn": 52,
+      "precision": 0.7333,
+      "recall": 0.2973,
+      "f1": 0.4231,
+      "recall_by_type": {
+       "scratch": 0.5714,
+       "dent": 0.381,
+       "broken": 0.1739,
+       "missing": 0.1333,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.3808",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 32,
+      "fp": 8,
+      "fn": 51,
+      "precision": 0.8,
+      "recall": 0.3855,
+      "f1": 0.5203,
+      "recall_by_type": {
+       "scratch": 0.5333,
+       "dent": 0.4348,
+       "broken": 0.4231,
+       "missing": 0.1111,
+       "crack": 1.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 27,
+      "fp": 7,
+      "fn": 47,
+      "precision": 0.7941,
+      "recall": 0.3649,
+      "f1": 0.5,
+      "recall_by_type": {
+       "scratch": 0.5714,
+       "dent": 0.381,
+       "broken": 0.3478,
+       "missing": 0.1333,
+       "crack": 1.0
+      }
+     },
+     "inr": "1.1279",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 25,
+      "fp": 14,
+      "fn": 58,
+      "precision": 0.641,
+      "recall": 0.3012,
+      "f1": 0.4098,
+      "recall_by_type": {
+       "scratch": 0.4667,
+       "dent": 0.4348,
+       "broken": 0.2692,
+       "missing": 0.0556,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 21,
+      "fp": 11,
+      "fn": 53,
+      "precision": 0.6562,
+      "recall": 0.2838,
+      "f1": 0.3962,
+      "recall_by_type": {
+       "scratch": 0.5,
+       "dent": 0.381,
+       "broken": 0.2174,
+       "missing": 0.0667,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.1784",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 27,
+      "fp": 9,
+      "fn": 56,
+      "precision": 0.75,
+      "recall": 0.3253,
+      "f1": 0.4538,
+      "recall_by_type": {
+       "scratch": 0.5333,
+       "dent": 0.3913,
+       "broken": 0.3077,
+       "missing": 0.1111,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 21,
+      "fp": 8,
+      "fn": 53,
+      "precision": 0.7241,
+      "recall": 0.2838,
+      "f1": 0.4078,
+      "recall_by_type": {
+       "scratch": 0.5714,
+       "dent": 0.3333,
+       "broken": 0.2174,
+       "missing": 0.0667,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.2410",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 28,
+      "fp": 10,
+      "fn": 55,
+      "precision": 0.7368,
+      "recall": 0.3373,
+      "f1": 0.4628,
+      "recall_by_type": {
+       "scratch": 0.4667,
+       "dent": 0.4783,
+       "broken": 0.3462,
+       "missing": 0.0556,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 23,
+      "fp": 9,
+      "fn": 51,
+      "precision": 0.7188,
+      "recall": 0.3108,
+      "f1": 0.434,
+      "recall_by_type": {
+       "scratch": 0.5,
+       "dent": 0.4286,
+       "broken": 0.2609,
+       "missing": 0.0667,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.1986",
+     "errors": {}
+    }
+   ],
+   "common_recall": [
+    0.3012,
+    0.3855
+   ],
+   "common_precision": [
+    0.641,
+    0.8
+   ],
+   "variant_strict_sent_recall": [
+    0.2838,
+    0.3649
+   ],
+   "variant_strict_sent_precision": [
+    0.6562,
+    0.7941
+   ]
+  },
+  "P4b": {
+   "strict_outcomes": {
+    "held:image_plate_not_found": 3,
+    "sent": 35
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 37,
+      "fp": 12,
+      "fn": 46,
+      "precision": 0.7551,
+      "recall": 0.4458,
+      "f1": 0.5606,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.6957,
+       "broken": 0.3077,
+       "missing": 0.1667,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 33,
+      "fp": 11,
+      "fn": 41,
+      "precision": 0.75,
+      "recall": 0.4459,
+      "f1": 0.5593,
+      "recall_by_type": {
+       "scratch": 0.7143,
+       "dent": 0.6667,
+       "broken": 0.2609,
+       "missing": 0.2,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.5481",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 38,
+      "fp": 15,
+      "fn": 45,
+      "precision": 0.717,
+      "recall": 0.4578,
+      "f1": 0.5588,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.6522,
+       "broken": 0.4231,
+       "missing": 0.1111,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 34,
+      "fp": 13,
+      "fn": 40,
+      "precision": 0.7234,
+      "recall": 0.4595,
+      "f1": 0.562,
+      "recall_by_type": {
+       "scratch": 0.7143,
+       "dent": 0.619,
+       "broken": 0.3913,
+       "missing": 0.1333,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.5713",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 40,
+      "fp": 12,
+      "fn": 43,
+      "precision": 0.7692,
+      "recall": 0.4819,
+      "f1": 0.5926,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.6522,
+       "broken": 0.3846,
+       "missing": 0.2778,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 35,
+      "fp": 11,
+      "fn": 39,
+      "precision": 0.7609,
+      "recall": 0.473,
+      "f1": 0.5834,
+      "recall_by_type": {
+       "scratch": 0.7143,
+       "dent": 0.619,
+       "broken": 0.3478,
+       "missing": 0.2667,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.4349",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 39,
+      "fp": 12,
+      "fn": 44,
+      "precision": 0.7647,
+      "recall": 0.4699,
+      "f1": 0.5821,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.6957,
+       "broken": 0.3462,
+       "missing": 0.2222,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 33,
+      "fp": 11,
+      "fn": 41,
+      "precision": 0.75,
+      "recall": 0.4459,
+      "f1": 0.5593,
+      "recall_by_type": {
+       "scratch": 0.7143,
+       "dent": 0.6667,
+       "broken": 0.2609,
+       "missing": 0.2,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.6033",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "app_commit": "1e128ff",
+     "common": {
+      "photos": 32,
+      "assessed": 32,
+      "held": 0,
+      "tp": 41,
+      "fp": 13,
+      "fn": 42,
+      "precision": 0.7593,
+      "recall": 0.494,
+      "f1": 0.5986,
+      "recall_by_type": {
+       "scratch": 0.7333,
+       "dent": 0.6957,
+       "broken": 0.4231,
+       "missing": 0.1667,
+       "crack": 0.0
+      }
+     },
+     "variant_strict_sent": {
+      "photos": 29,
+      "assessed": 29,
+      "held": 0,
+      "tp": 36,
+      "fp": 11,
+      "fn": 38,
+      "precision": 0.766,
+      "recall": 0.4865,
+      "f1": 0.5951,
+      "recall_by_type": {
+       "scratch": 0.7857,
+       "dent": 0.6667,
+       "broken": 0.3478,
+       "missing": 0.2,
+       "crack": 0.0
+      }
+     },
+     "inr": "1.4904",
+     "errors": {}
+    }
+   ],
+   "common_recall": [
+    0.4458,
+    0.494
+   ],
+   "common_precision": [
+    0.717,
+    0.7692
+   ],
+   "variant_strict_sent_recall": [
+    0.4459,
+    0.4865
+   ],
+   "variant_strict_sent_precision": [
+    0.7234,
+    0.766
+   ]
+  }
+ }
+}
