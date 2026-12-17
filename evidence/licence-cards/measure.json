@@ -1,0 +1,225 @@
+{
+ "statement": "Synthetic Form 7-like licence cards (owner's OCR pack generator) printing the test canaries; read by the app's own OCR and tokenised by its own recognisers.",
+ "images": 48,
+ "texts_refused": {
+  "recognisers": 0,
+  "declared": 0
+ },
+ "all": {
+  "printed": 144,
+  "read_exact": {
+   "hit": 107,
+   "total": 144,
+   "value": 0.7431
+  },
+  "seen_incl_misreads": {
+   "hit": 144,
+   "total": 144,
+   "value": 1.0
+  },
+  "left_in_clear_recognisers_only": {
+   "hit": 0,
+   "total": 144,
+   "value": 0.0
+  },
+  "left_in_clear_with_declared": {
+   "hit": 0,
+   "total": 144,
+   "value": 0.0
+  }
+ },
+ "licence_tokenised_as_licence_recognisers_only": {
+  "hit": 39,
+  "total": 48,
+  "value": 0.8125
+ },
+ "by_variant": {
+  "clean": {
+   "printed": 36,
+   "read_exact": {
+    "hit": 27,
+    "total": 36,
+    "value": 0.75
+   },
+   "seen_incl_misreads": {
+    "hit": 36,
+    "total": 36,
+    "value": 1.0
+   },
+   "left_in_clear_recognisers_only": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   },
+   "left_in_clear_with_declared": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   }
+  },
+  "copy": {
+   "printed": 36,
+   "read_exact": {
+    "hit": 28,
+    "total": 36,
+    "value": 0.7778
+   },
+   "seen_incl_misreads": {
+    "hit": 36,
+    "total": 36,
+    "value": 1.0
+   },
+   "left_in_clear_recognisers_only": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   },
+   "left_in_clear_with_declared": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   }
+  },
+  "phone": {
+   "printed": 36,
+   "read_exact": {
+    "hit": 29,
+    "total": 36,
+    "value": 0.8056
+   },
+   "seen_incl_misreads": {
+    "hit": 36,
+    "total": 36,
+    "value": 1.0
+   },
+   "left_in_clear_recognisers_only": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   },
+   "left_in_clear_with_declared": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   }
+  },
+  "small": {
+   "printed": 36,
+   "read_exact": {
+    "hit": 23,
+    "total": 36,
+    "value": 0.6389
+   },
+   "seen_incl_misreads": {
+    "hit": 36,
+    "total": 36,
+    "value": 1.0
+   },
+   "left_in_clear_recognisers_only": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   },
+   "left_in_clear_with_declared": {
+    "hit": 0,
+    "total": 36,
+    "value": 0.0
+   }
+  }
+ },
+ "by_class": {
+  "personal.address": {
+   "printed": 24,
+   "read_exact": {
+    "hit": 21,
+    "total": 24,
+    "value": 0.875
+   },
+   "seen_incl_misreads": {
+    "hit": 24,
+    "total": 24,
+    "value": 1.0
+   },
+   "left_in_clear_recognisers_only": {
+    "hit": 0,
+    "total": 24,
+    "value": 0.0
+   },
+   "left_in_clear_with_declared": {
+    "hit": 0,
+    "total": 24,
+    "value": 0.0
+   }
+  },
+  "personal.licence": {
+   "printed": 48,
+   "read_exact": {
+    "hit": 16,
+    "total": 48,
+    "value": 0.3333
+   },
+   "seen_incl_misreads": {
+    "hit": 48,
+    "total": 48,
+    "value": 1.0
+   },
+   "left_in_clear_recognisers_only": {
+    "hit": 0,
+    "total": 48,
+    "value": 0.0
+   },
+   "left_in_clear_with_declared": {
+    "hit": 0,
+    "total": 48,
+    "value": 0.0
+   }
+  },
+  "personal.name": {
+   "printed": 24,
+   "read_exact": {
+    "hit": 24,
+    "total": 24,
+    "value": 1.0
+   },
+   "seen_incl_misreads": {
+    "hit": 24,
+    "total": 24,
+    "value": 1.0
+   },
+   "left_in_clear_recognisers_only": {
+    "hit": 0,
+    "total": 24,
+    "value": 0.0
+   },
+   "left_in_clear_with_declared": {
+    "hit": 0,
+    "total": 24,
+    "value": 0.0
+   }
+  },
+  "personal.phone": {
+   "printed": 48,
+   "read_exact": {
+    "hit": 46,
+    "total": 48,
+    "value": 0.9583
+   },
+   "seen_incl_misreads": {
+    "hit": 48,
+    "total": 48,
+    "value": 1.0
+   },
+   "left_in_clear_recognisers_only": {
+    "hit": 0,
+    "total": 48,
+    "value": 0.0
+   },
+   "left_in_clear_with_declared": {
+    "hit": 0,
+    "total": 48,
+    "value": 0.0
+   }
+  }
+ },
+ "seconds_per_image_mean": 0.25
+}
