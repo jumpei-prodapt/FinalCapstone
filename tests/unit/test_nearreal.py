@@ -295,3 +295,23 @@ def test_collision_fir_carries_the_2022_accident_form_fields() -> None:
     assert "Investigating Officer" not in " ".join(
         c.text for row in theft.pages[0].rows for c in row.cells
     )
+
+
+def test_public_ocr_score_counts_words_total_and_items() -> None:
+    """The CORD score (ADR-161) counts what it says, and empty OCR text misses everything."""
+    from scripts.datagen.nearreal import measure_public_ocr as m
+
+    truth = {
+        "valid_line": [{"words": [{"text": "NASI"}, {"text": "GORENG"}, {"text": "25.000"}]}],
+        "gt_parse": {"menu": [{"nm": "Nasi Goreng"}], "total": {"total_price": "25.000"}},
+    }
+    full = m.score(truth, "nasi goreng\nTOTAL 25,000")
+    assert full == {
+        "words": 3, "words_read": 3, "total": True, "total_read": True, "items": 1,
+        "items_read": 1,
+    }  # fmt: skip
+    empty = m.score(truth, "")
+    assert (empty["words_read"], empty["total_read"], empty["items_read"]) == (0, False, 0)
+    summary = m.summarise([full, empty], [0.1, 0.1], failed=1)
+    assert summary["documents"] == 2 and summary["ocr_returned_no_text"] == 1
+    assert summary["word_recall"] == {"hit": 3, "total": 6, "value": 0.5}
