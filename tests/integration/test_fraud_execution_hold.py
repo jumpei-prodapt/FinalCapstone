@@ -9,21 +9,27 @@ from sqlalchemy import select
 
 from app import payments
 from app.db import Database
-from app.fraud import service
+from app.fraud import lifecycle, service
 from app.fraud.models import FraudCheck
 from app.models import AuditEvent
 from tests.support.api import Api
 
 
+@pytest.mark.parametrize(
+    ("module", "name"),
+    [(service, "run_locked"), (lifecycle, "open_signals")],
+    ids=["check", "read"],
+)
 def test_a_check_that_fails_holds_the_payout_with_a_fixed_code(
-    api: Api, db: Database, monkeypatch: pytest.MonkeyPatch
+    api: Api, db: Database, monkeypatch: pytest.MonkeyPatch, module: object, name: str
 ) -> None:
+    """The check itself, or the read of open signals after it, raises: both end held."""
     claim_id, payment_id = api.approved_payment()
 
     def broken(*_args: object, **_kwargs: object) -> None:
         raise RuntimeError("canary text that must not leave the process")
 
-    monkeypatch.setattr(service, "run_locked", broken)
+    monkeypatch.setattr(module, name, broken)
     executed = api.execute(payment_id)
 
     assert executed.status_code == 409, executed.text
