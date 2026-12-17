@@ -165,16 +165,18 @@ def test_a_listed_name_word_in_any_case_or_misread_is_a_name() -> None:
 
 
 @pytest.mark.parametrize("gap", [" ", "\n"])
-def test_a_listed_word_beside_another_possible_name_word_is_left_for_the_gateway(
+def test_a_listed_word_and_the_possible_name_word_beside_it_are_one_name(
     gap: str,
 ) -> None:
-    """Tokenising the listed part alone would leave the other part in clear and let the
-    prompt pass the gateway (tests/integration/test_chunk_line_breaks.py): the listed word
-    stays, so the gateway still holds the call."""
+    """Tokenising the listed part alone would leave the other part in clear. Before
+    ADR-156 both were left for the gateway to hold; now the run is tokenised as one name,
+    so nothing of it is left and the call can go ahead
+    (tests/integration/test_chunk_line_breaks.py)."""
     given = sorted(GIVEN_NAMES)[0]
-    text = f"the witness is {given}{gap}zyxwvut who saw it"
-    assert not [s for s in find_spans(text) if s.data_class == "personal.name"]
-    assert holds_clear_value(tokenise_for_measurement_only(TOKENIZER, text).text)
+    value = f"{given}{gap}zyxwvut"
+    text = f"the witness is {value} who saw it"
+    assert classes_over(text, value) == {"personal.name"}
+    assert not holds_clear_value(tokenise_for_measurement_only(TOKENIZER, text).text)
 
 
 def test_letters_view_puts_back_letters_only_inside_words() -> None:
