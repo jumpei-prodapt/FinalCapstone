@@ -1,11 +1,11 @@
 ---
 id: ADR-160
-title: Cap a plate-model box at 0.059 of the photo (the 95th percentile of plate size, not 0.25) so less damage is blurred, under five conditions (a high-score above-cap box is not dropped; the evaluation never sends a photo emptied by the cap; every plate evaluation shows 0 sent sharp; damage recall re-measured; a separate pull request by 15:00 IST or applied after the presentation)
+title: Cap a plate-model box at 0.059 of the photo (the 95th percentile of plate size, not 0.25) so less damage is blurred, under five conditions (a high-score above-cap box is not dropped; the evaluation never sends a photo emptied by the cap; 0 sent sharp on test, relit, held-out, fixtures and demo claims, and no new leak on any split; damage recall re-measured; a separate pull request by 15:00 IST or applied after the presentation)
 importance: high
 criteria: [red_line_control, presented_claim]
 decided_by: human
 status: accepted
-approved_in: 'Owner in chat in the blur-damage-tradeoff session on 2026-12-17 ("B（条件つき）": option B with the conditions (a) to (e) the PM proposed, put to the owner in that chat). The owner had first picked B in the PM session''s chat at about 07:10 IST; that was recorded only once the owner answered in this one'
+approved_in: 'Owner in chat in the blur-damage-tradeoff session on 2026-12-17 ("B（条件つき）": option B with the conditions (a) to (e) the PM proposed, put to the owner in that chat). The owner had first picked B in the PM session''s chat at about 07:10 IST; that was recorded only once the owner answered in this one. Condition (c) was then reworded at the PM''s request, approved by the owner in the same chat ("PM 案で直す")'
 date: 2026-12-17
 sources:
   - evidence/blur-damage-tradeoff.md and evidence/blur-damage-tradeoff.json (measured 2026-12-17, real model, 5 runs a pattern)
@@ -123,9 +123,12 @@ evidence:
 - **(b) The evaluation never sends what the cap emptied (risk 3).** `--accept-no-plate`
   (`scripts/eval_damage_public.py`, ADR-118) never sends a photo whose only boxes were
   dropped by the cap.
-- **(c) Every plate evaluation, re-run on the implementation, sends 0 plates sharp:** the
-  test, valid and train small-plate splits, the lighting and held-out sets, the 12 fixtures
-  and the demo claims Q1 to Q6. Any plate sent sharp means the change is not merged.
+- **(c) The plate evaluations, re-run on the implementation, show no new leak:** 0 plates
+  sent sharp on the test split, the lighting (relit) and held-out sets, the 12 fixtures and
+  the demo claims Q1 to Q6; and on every split (valid and train's small plates included),
+  no photo newly sent with a sharp plate compared with the current redactor. Otherwise the
+  change is not merged. (The current redactor already sends 6 plates sharp on valid and 16
+  on train's small plates, W288, so "0 everywhere" could not be met by any change.)
 - **(d) Damage recall is measured again** for the final variant with the real model in the
   sandbox (5 runs on the same 38 photos), inside the existing ₹300 cap (₹51.08 used).
 - **(e) The implementation is its own code pull request from main**, after PR #102 is
