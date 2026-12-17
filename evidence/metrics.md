@@ -331,7 +331,8 @@ Before ADR-137, the 161 found plates in sent photos had an edge-energy ratio med
 - **Scanned-document (OCR) extraction accuracy**: not in the gated set (W95). OCR alone
   is now measured outside the gate on the near-real sample (E25,
   [near-real-data.md](near-real-data.md) section 2): printed fields read exactly 0.967 on
-  clean scans, 0.957 mild, 0.242 moderate, 0.128 severe (280 synthetic documents). The
+  clean scans, 0.940 mild, 0.233 moderate, 0.133 severe (280 synthetic documents; re-measured
+  2026-12-17 after the GST split, ADR-161). The
   model's extraction from them was measured in the owner's run (E25 section 4.2): 0.546
   on clean scans, 0.439 mild, 0.226 moderate, 0.101 severe. The photo
   damage stage is measured outside the gate, on public photos (§3.4); part and severity are

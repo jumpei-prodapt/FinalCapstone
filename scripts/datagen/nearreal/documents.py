@@ -170,7 +170,12 @@ def estimate(
     )
     rows += [
         _row(Cell("Sub Total", 600), Cell(est.rupees(e.subtotal, rng), 960, value=True)),
-        _row(Cell("GST @ 18%", 600), Cell(est.rupees(e.gst, rng), 960, value=True)),
+        _row(Cell("GST on parts @ 28%", 560), Cell(est.rupees(e.parts_gst, rng), 960, value=True)),
+        _row(
+            # Fixed format, no draw: the random stream (and so the rest of the set) is unchanged.
+            Cell("GST on labour @ 18%", 560),
+            Cell(f"Rs {est.indian_grouping(e.labour_gst)}", 960, value=True),
+        ),
         _row(
             Cell("Grand Total (incl. GST)", 520, bold=True),
             Cell(total_text, 960, value=True, bold=True),
@@ -276,8 +281,24 @@ def police_report(
             Cell(f"Ref: {claim_id}", 760),
             rule=True,
         ),
-        _row(Cell("Brief facts:", 80, bold=True)),
     ]
+    if incident == "collision":
+        # Fields of the accident report form in the CMV (Fifth Amendment) Rules 2022 (ADR-161):
+        # vehicles involved, victims, investigating officer, intimation to the Claims Tribunal.
+        rows += [
+            _row(
+                Cell("Vehicles involved:", 80),
+                Cell(f"(1) {plate} (2) Goods carrier, not traced", 380),
+            ),
+            _row(Cell("Injured / deceased:", 80), Cell("Nil", 380, value=True)),
+            _row(Cell("Investigating Officer:", 80), Cell(f"S.I., P.S. {station}", 380)),
+            _row(
+                Cell("FAR to Claims Tribunal within 48 hrs:", 80),
+                Cell("Yes", 620),
+                rule=True,
+            ),
+        ]
+    rows += [_row(Cell("Brief facts:", 80, bold=True))]
     words = facts.split()
     line, lines = "", []
     for word in words:
