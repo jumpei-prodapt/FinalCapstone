@@ -18,7 +18,6 @@ dependencies = [
     "fastembed>=0.9.1",
     "opencv-python-headless>=4.14,<5",  # ADR-055: 5.x dropped the bundled face cascades
     "onnxruntime>=1.32,<2",  # ADR-137: the YOLOv9-t plate detector (was locked via fastembed)
-    "streamlit>=1.40",
     "jinja2>=3.1",
 ]
 
