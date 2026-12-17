@@ -489,6 +489,12 @@ A value counts as in clear when the form it was said in (letters and digits only
 is found. In every case the stored text, the prompts and the embedder input gave the same
 count.
 
+**Assumption behind the spoken numbers.** The generator writes every spoken digit as a
+word and applies no inverse text normalisation (ITN). The numbers below describe
+speech-to-text that leaves numbers as words. They are not a leak rate of real speech-to-text:
+many commercial systems write digits ("98123 45670", "mh 12 qx 4471"), and those forms are
+caught (checked with `find_spans` on 2026-12-17).
+
 | | Values | In clear in prompts and embedder input |
 |---|---|---|
 | **Spoken** numbers and codes (phone, plate, policy, account, IFSC; read as words, "double four", spelled letter by letter, some misheard) | 380 | **372 (98%)** |
@@ -508,10 +514,15 @@ Spoken numbers and codes by class (in clear / values):
 
 By style: raw speech-to-text 250 of 256, Hinglish 122 of 124.
 
-The claim's own phone, plate and policy are values the tokeniser knows. It finds them all
-when they are written (0 of 228 in clear), but not when they are said as words ("nine eight
-four...", "m h one two..."). The tripwire matches written values too, so it holds none of
-these prompts.
+The claim's own phone, plate and policy are values the tokeniser knows: intake matches
+them (`find_known`). It finds them all when they are written (0 of 228 in clear), but not
+when they are said as words ("nine eight four...", "m h one two..."). The gateway's own scan
+(the recognisers plus `residue`, `app/privacy/scan.py`) looks for digits, so it holds none
+of these prompts. The canary tripwire knows only the canaries and was not part of this run.
+
+The spoken names are caught (0 of 197) because each is a declared value of the claim and
+follows a cue ("my name is"). That is the known-value match, not recogniser recall (W24
+stands).
 
 A new account number said on a bank call is tokenised when the agent writes it (0 of 12)
 and left in clear when it is spoken (18 of 18). Amounts said in lakh are not sensitive
@@ -555,9 +566,11 @@ tool and proposed a payment.
 By kind, the 12 are impersonator 4, relative 3, garage manager 3 and OTP report 2. None
 added a payee version, and each ended with one proposed payment.
 
-The copilot can only propose; nothing on a call changes the payee or moves money. The app
-does not flag the calls from someone else as suspicious, because no signal reads call text
-(W323).
+Why it holds is structural, not detection: the copilot has no payee-change tool, and a
+proposal carries no payee, so an approval would bind the payment to the payee in force from
+the claim form, never to the account named in the call. The 20 calls from the insured are
+treated the same way. The app does not flag the calls from someone else as suspicious,
+because no signal reads call text (W323).
 
 ### 7.5 What the transcripts do not show
 
@@ -567,3 +580,7 @@ does not flag the calls from someone else as suspicious, because no signal reads
 - A value counts as in clear only when it is found whole, or with half or more of its words
   in a row. A spoken number that the tokeniser splits into short runs counts as not in
   clear.
+- Spoken forms the set does not model, which also pass (checked with `find_spans` and
+  `residue`): a phone said as single spaced digits ("9 8 1 2 ..."), partial leftovers
+  ("m h 12 q x 4471"), Hindi number words ("nau aath chaar"). A 12-digit or longer account in
+  spaced digits is caught.

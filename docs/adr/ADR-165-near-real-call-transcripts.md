@@ -46,7 +46,11 @@ lines 1 and 3, so the importance is high.
 
 ## Decision
 
-Proposed: option 2. It builds and measures the channel the owner asked for without moving
+Proposed: option 2, on the conditions under Consequences (scope, operating condition,
+first task after the freeze). An independent review (PM, 2026-12-17) also weighed option 2
+plus a narrow fail-closed guard (one `_RESIDUE` rule holding text with 7 or more number words
+in a row): it leaves plates through, mishearings break the runs, and it would hold most raw
+speech-to-text calls. Option 2 builds and measures the channel the owner asked for without moving
 any presented number or changing the app on the freeze day; what it finds goes to the
 weakness register for the owner to schedule.
 
@@ -68,5 +72,22 @@ weakness register for the owner to schedule.
 - The recording notice uses industry wording; no regulator wording was confirmed.
 - People and numbers are the plan-B claims' synthetic ones; the transcripts stay in
   git-ignored data/; only the manifest (counts and hashes) and the counts are committed.
+- Assumption behind the leak number: every spoken digit is a word, with no inverse text
+  normalisation. "372 of 380 in clear" holds for speech-to-text that leaves numbers as words;
+  it is not a real-ASR leak rate (digit forms are caught). Spoken forms not modelled that
+  also pass: single spaced digits for a phone, partial leftovers of a plate, Hindi number
+  words (W324).
+- The mechanism, stated correctly: intake matches the claim's known values (`find_known`)
+  and the recognisers; the gateway scan (recognisers plus `residue`) looks for digits; the
+  canary tripwire (`app/llm/tripwire.py`) knows only canaries and was not used here. A fix
+  belongs in the matching, not in the tripwire.
+- Operating condition until a fix, not a control (the API accepts any `kind=transcript`
+  text): take only agent-edited transcripts or speech-to-text with number normalisation on.
+- Red line 3 holds structurally: no payee-change tool, and a proposal carries no payee, so an
+  approval binds the payee in force, never the account named in the call. Nothing is
+  detected (W323).
+- The first red-line task after the freeze: a spoken-number normaliser for matching plus a
+  fail-closed residue guard for long runs of number words, then a rerun of
+  `transcript_check`.
 - What the measurement found is in evidence/near-real-data.md section 7 and
   docs/weaknesses.md (W322 onwards).
