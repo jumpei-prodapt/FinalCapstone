@@ -1093,8 +1093,9 @@ def arms_photos(args: argparse.Namespace) -> int:
         doc["arms"][name] = {"photos_sent_with_a_sharp_plate": sharp}
         print(f"{args.split} {name}: {len(sharp)} photos sharp", file=sys.stderr)  # noqa: T201
     if len(args.arms) == 2:
-        a, b = (set(x["i"] for x in doc["arms"][n]["photos_sent_with_a_sharp_plate"])
-                for n in args.arms)
+        a, b = (
+            set(x["i"] for x in doc["arms"][n]["photos_sent_with_a_sharp_plate"]) for n in args.arms
+        )
         doc[f"sharp_in_{args.arms[1]}_not_{args.arms[0]}"] = sorted(b - a)
         doc[f"sharp_in_{args.arms[0]}_not_{args.arms[1]}"] = sorted(a - b)
     _write(args.out / f"{args.prefix}-{args.split}.json", doc)
