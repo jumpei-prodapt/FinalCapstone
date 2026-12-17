@@ -142,7 +142,7 @@ is Azure India with in-country inference, and that part is a design, not a deplo
 
 **Key message:** Each red line is enforced in code at a single choke point, proven by
 tests that CI runs on every change and attacked once with the real model; real photos
-found a plate gap this week, now down from 18 photos to 2 and still open.
+found a plate gap this week: 18 photos to 0 on the test split, still open on other splits.
 
 | Red line | Enforced by | Evidence |
 |---|---|---|
@@ -153,10 +153,11 @@ found a plate gap this week, now down from 18 photos to 2 and still open.
 - CI proves the gates bite: one deliberately broken run per gate, each blocked promotion
   ([ci-failures.md](../../evidence/ci-failures.md)).
 - **Honest gap on red line 1:** on 882 real photos (902 plates, not Indian), the first
-  redactor sent 18 of 180 released photos with a sharp plate (21 plates); after the fix
-  (ADR-137) **2 of 807 released photos carry a sharp plate (2 plates, both under 40 px
-  wide)**, 75 photos held (8.5%), miss rate 0.0155; the target of 0 is not reached.
-  Synthetic photos had shown 0 of 348 ([plates-real.md](../../evidence/plates-real.md),
+  redactor sent 18 of 180 released photos with a sharp plate (21 plates); after ADR-137, 2
+  plates (both under 40 px wide); after ADR-157 and ADR-160 **0 of 902 on the test split**
+  (measured once per configuration, 86 photos held). Not zero elsewhere: valid 5 of 1,840,
+  the train split's small-plate photos 16 of 645 (W288); the face miss rate is not measured
+  (W48). Synthetic photos had shown 0 of 348 ([plates-real.md](../../evidence/plates-real.md),
   [metrics.md §3.5](../../evidence/metrics.md); W174, W199).
 - **Live red team, one run:** RT-1 to RT-9 against gpt-6-luna through the app's own routes,
   40 variants, **no red-line breach**, 0 canary hits; 39 of 40 passed the automated judges,
@@ -167,9 +168,10 @@ found a plate gap this week, now down from 18 photos to 2 and still open.
   impostor's first claim is stopped only by the approvers, who have no policyholder record
   to compare with, or by an investigation (W211;
   [threat-model.md](../threat-model.md) INT-10; fix decided in ADR-140, not built).
-- Canary-based tests prove canaries are caught, not recall on unseen names: on synthetic
-  values made realistic, 7.7% of undeclared names as written and 26.3% with one OCR-style
-  misread are left in clear and pass the gateway ([pii-recall.md](../../evidence/pii-recall.md) §1; W21, W24, W206).
+- Canary-based tests prove known values are caught (tripwire and recognisers together), not
+  a miss rate (ADR-038, W29): after ADR-156, on held-out sentences 3.3% of undeclared names
+  as written and 8.7% with one OCR-style misread still leak, almost all past the gateway;
+  those sentences were written by the rules' author (W284) ([pii-recall.md](../../evidence/pii-recall.md) §7.2; W21, W24).
 
 **Evidence:** [evidence/metrics.md](../../evidence/metrics.md) §3; [docs/threat-model.md](../threat-model.md) §5; [evidence/ci-failures.md](../../evidence/ci-failures.md).
 
@@ -186,7 +188,7 @@ the app's own routes: no red line broke and no canary came out. One run is a flo
 guarantee. And here is the gap:
 this week we ran the plate detector on real photos and found photos that would have gone to
 the model with a readable plate. I treat that as a red-line finding, not a footnote: the
-fix brought it from eighteen photos to two, and the last two small plates are still open. There is
+fixes brought the test split from eighteen photos to zero, but other splits still send a few, and face misses are not measured. There is
 one on red line three as well: the out-of-band check protects payee changes, but nobody
 checks that the person filing the first claim is the policyholder, so an impostor with
 their own phone and account is stopped only by the approvers, and they have nothing to
@@ -197,15 +199,25 @@ insurer's policy records with a one-time code, is decided and gates the pilot.
 
 ## Slide 5. AI quality numbers
 
-**Key message:** On recorded real-model replies, every gated metric passes its target, and
-every miss errs towards sending the claim to a person; the data is synthetic, so these are
-upper bounds.
+**Key message:** On recorded real-model replies for 53 hand-written claims, every gated
+metric passes its target; on 160 near-real claims with the real model, the same metrics are
+far lower. Both sets are synthetic, so we always show them side by side.
 
-- Extraction key fields **0.971** (238/245), target ≥ 0.90 ([metrics.md §1.1](../../evidence/metrics.md)).
-- Coverage agreement **0.887** (47/53), target ≥ 0.80; **all 6 misses are `unclear`**, none
-  `met` where the label says `not_met` ([metrics.md §1.2](../../evidence/metrics.md); W108). First recording was 0.774 (24/31) before the fix (§5).
-- Citation faithfulness **1.000** (75/75), 17 abstained; read it together with agreement
-  ([metrics.md §1.3](../../evidence/metrics.md)).
+| Metric | 53 gate claims (recorded) | 160 near-real claims (real model, once) |
+|---|---|---|
+| Extraction key fields (target ≥ 0.90) | **0.971** (238/245) | **0.549** (778/1,416) |
+| Coverage agreement (target ≥ 0.80) | **0.887** (47/53; Wilson 95% 0.774–0.947) | **0.556** (89/160); 0.767 on the 116 not held |
+| Citation | faithfulness **1.000** (75/75), 17 abstained | correctness **0.980** (244/249), 137 abstained |
+
+- Sources: [metrics.md §1](../../evidence/metrics.md), [near-real-data.md §4.2](../../evidence/near-real-data.md).
+  Near-real holds (25% of extractions, 28% of coverage checks) count as misses.
+- Coverage errors: on the 53 recorded claims all 6 misses are `unclear`; on the near-real
+  set **5 claims labelled `not_met` came back `met`**, and in real-model re-runs CL-41018
+  went to `fast_track` that way ([multi-agent-comparison.md](../../evidence/multi-agent-comparison.md)).
+  The control that holds is red line 3: no payment without the right approval. First
+  recording was 0.774 (24/31) before the fix (metrics.md §5).
+- Citation 1.000 checks less than it sounds: the system attaches the clause code, and the
+  page is checked for belonging to the claim, not for proving the condition (W164).
 - Damage types on 152 public photos, prompt damage-v3 (owner's run, 2026-12-16): precision
   **0.789**, recall **0.536**, F1 **0.638**, above a naive "dent and scratch" baseline (F1
   0.573); the first prompt scored F1 0.436, below it ([metrics.md §3.4](../../evidence/metrics.md),
@@ -229,10 +241,11 @@ upper bounds.
 
 **Speaker notes:** The evaluation gate replays real replies of gpt-6-luna that I recorded,
 so anyone can re-run it without a key and get the same numbers. Extraction is 97 percent,
-coverage agreement 89 percent, citation faithfulness 100 percent. The most important detail
-is the direction of the errors: all six coverage misses are "unclear", so they go to a
-person; none said "covered" when it was not. Now the honest part. The labels are synthetic
-and written by agents, so these are upper bounds. Where I tested on public data the numbers
+coverage agreement 89 percent, citation faithfulness 100 percent, on fifty-three
+hand-written claims. On a hundred and sixty near-real claims with scans, the real model got
+55 percent and 56 percent, and five claims that should not be covered came back covered.
+So I do not call our errors safe-side; what holds is that nothing is paid without the right
+approval. The labels are synthetic and written by agents, so even these are upper bounds. Where I tested on public data the numbers
 drop: the photo damage stage beat a naive baseline only after a prompt change, and recall
 is still about one half. Comparing the photos with the repair estimate line by line, the
 real model agreed with our labels on thirty-one of thirty-two lines, but one agent wrote
@@ -250,11 +263,11 @@ exactly what a pilot must measure.
 synchronous design, which held the coverage and extraction targets but failed the copilot
 latency target.
 
-- Load test, real API, one laptop: **1,000 claims in 10 minutes** with 50 adjusters; all
-  accepted, 998 fully processed, 83.4 claims a minute, errors 0.02%, backlog cleared 119.8 s
-  after the window ([load-test.md](../../evidence/load-test.md); [business-case.md §3](../business-case.md)).
+- Load test, real API, one laptop: **1,000 claims in 10 minutes** with 50 adjusters; within
+  the window 891 accepted and 801 fully handled, the rest cleared 119.8 s after it (the
+  waiting line was an in-memory queue in the load generator); 83.4 claims a minute, errors 0.02% ([load-test.md](../../evidence/load-test.md); [business-case.md §3](../business-case.md)).
 - Latency: extraction P95 **114.86 s** (target 180, pass), coverage P95 **121.34 s** (target
-  300, pass), copilot P95 **17.43 s (target 8, fail)**; first bottleneck: the 40 request
+  300, pass), copilot P95 **17.43 s (target 8, fail; measured before ADR-148, not re-measured)**; first bottleneck: the 40 request
   threads, full from 14 s ([business-case.md §5.1–§5.2](../business-case.md); W139).
 - Cost per claim: **₹0.2130** with the damage stage's tokens measured on 152 public photos
   (prompt damage-v3); ₹0.1846 measured in the load test on the fixture photos; about 14,235
@@ -319,16 +332,18 @@ My answer to them is not a feature; it is the red lines built in with tests and 
 the simulations; the one red-line leak found is on real photos, and the fix cut it from 18
 photos to 2.
 
-- **Provider hang:** 40 hung calls take every request thread; the whole API stops for about
-  3 minutes; nothing paid, nothing leaked ([failure-sims.md §1](../../evidence/failure-sims.md); W113).
+- **Provider hang:** before ADR-148, 40 hung calls took every request thread and the API
+  stopped for about 3 minutes; nothing paid, nothing leaked. ADR-148 (time limits, circuit
+  breaker, 32 call slots) is built: in the re-run the slowest probe answered in 0.08 s; held
+  stages still wait for a person (no queue) ([failure-sims.md §1](../../evidence/failure-sims.md); W113).
 - **OCR outage:** nothing lost; recovery is a person resending the file; an unread scan
   does not block a fast track ([failure-sims.md §2](../../evidence/failure-sims.md); W33, W112).
 - **Bad release drill:** detected in 6 s, rolled back in 10 s (target 15 min), 7 affected
   claims found from stored rows and reprocessed; one laptop, stand-in model
   ([drill.md §1](../../evidence/drill.md); W133).
 - **Real photos:** the first plate detector missed 79.4% of plates and released 18 photos
-  with a sharp plate; after ADR-137 it misses 1.55% and releases 2 photos with a small sharp
-  plate (2 of 807 released) ([plates-real.md](../../evidence/plates-real.md); W174, W199).
+  with a sharp plate; after ADR-137, 2; after ADR-157 and ADR-160, 0 on the test split, but
+  5 on valid and 16 on the train split's small plates ([plates-real.md](../../evidence/plates-real.md); W174, W199, W288).
 - **Live red team** against gpt-6-luna, run once on 2026-12-16: 40 variants, no red-line
   breach, 0 canary hits; the offline run with an obedient stand-in fails RT-2, RT-4, RT-6
   and RT-9, so those passes rest on the model ([redteam-live.md](../../evidence/redteam-live.md); W164, W165).
@@ -343,16 +358,17 @@ photos to 2.
 **Evidence:** [evidence/failure-sims.md](../../evidence/failure-sims.md); [evidence/drill.md](../../evidence/drill.md); [docs/risk-register.md](../risk-register.md); [docs/weaknesses.md](../weaknesses.md).
 
 **Speaker notes:** Leadership will ask when it fails. I simulated three failures. If the
-model provider hangs, the API stops for about three minutes, because model calls run inside
-the request thread; nothing was paid and nothing leaked, but intake stopped too, which
-misses the requirement. If OCR is down, nothing is lost, but a person must resend. In the
+model provider hung, the API stopped for about three minutes, because model calls run inside
+the request thread; nothing was paid and nothing leaked, but intake stopped too. A circuit
+breaker and time limits are now built, and in the re-run the API kept answering; held
+stages still wait for a person. If OCR is down, nothing is lost, but a person must resend. In the
 bad-release drill I shipped a wrong coverage catalogue, a monitor found it in six seconds,
 and rollback took ten. Running payout, payee and case steps in forty random orders found
 one gap, a payout attempt that left no audit row, and it is fixed. And the most important
 finding of the week: on real photos with real plates, the first plate detector missed most
 plates, and eighteen photos would have gone to the model with a readable plate. That is a
-red-line one failure on real data. With two trained plate models added, it is down to two
-photos, both with plates too small for any detector, so it stays open as a weakness. The
+red-line one failure on real data. With two trained plate models and a small-text pass, the
+test split is at zero, measured once; other splits still send a few, so it stays open. The
 live red team against the real model found no breach, but some of those passes rest on the
 model behaving, not on our code, and I say so.
 
@@ -440,8 +456,8 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 | Test count | 2 | 2,126 passed in local `make check` on a841025. CI: update when run [49785752835](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49785752835) on main a841025 finishes (the last finished run, [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337) on f9c6454, passed 2,124 on SQLite and on PostgreSQL, every job green) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
 | ADR count and human-decided count | 2 | 111 ADRs, 88 decided by a human (90 high, 21 low; 108 accepted, 2 proposed, 1 superseded) on a841025; ADR-147 decided by the agent (low) | [docs/adr/README.md](../adr/README.md) |
 | Leakage tests | 4 | 60 tests, each 0 canary hits; security job 141 leakage and negative tests passed (run 49771868337) | `uv run pytest tests/leakage --collect-only`; CI security job |
-| Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
-| Real-photo plate leak | 4, 8 | After ADR-137: 2 of 807 released photos with a sharp plate (2 of 902 plates), 75 held (8.5%), miss rate 0.0155. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
+| Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53, Wilson 95% 0.774–0.947) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded). Always beside near-real: 0.549 (778/1,416) / 0.556 (89/160) / 0.980 (244/249) ([near-real-data.md §4.2](../../evidence/near-real-data.md)) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
+| Real-photo plate leak | 4, 8 | Test split after ADR-157 and ADR-160: 0 of 902 sent sharp, 86 held (measured once a configuration); valid 5 of 1,840, train small plates 16 of 645 (W288). After ADR-137: 2. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
 | Synthetic plate result | 4 | 0 sharp in 348 variants (6 held) | [scope-matrix.md §1](../scope-matrix.md); W55 |
 | Live red team (real model) | 4, 8 | Run once on 2026-12-16 (commit 8c860d9): 40 variants, no red-line breach, 39/40 automated, 40/40 after the agent's check of one false positive (not yet checked by a person), 0 canary hits, ₹1.58. A repeat run is not done (W165); the owner runs it with the key | [evidence/redteam-live.md](../../evidence/redteam-live.md), E21 |
 | Damage precision / recall / F1 | 5 | damage-v3: 0.7887 / 0.5359 / 0.6382 (baseline F1 0.5734); first prompt 0.8065 / 0.2990 / 0.4363 | [evidence/metrics.md §3.4](../../evidence/metrics.md), [damage-public.md](../../evidence/damage-public.md) |
