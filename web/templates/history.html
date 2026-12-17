@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ claim_id }} · Audit history{% endblock %}
+{% block crumb %}Audit history{% endblock %}
+{% block content %}
+{% with body="partials/history_body.html", pagename="Audit history" %}{% include "partials/claim_frame.html" %}{% endwith %}
+{% endblock %}

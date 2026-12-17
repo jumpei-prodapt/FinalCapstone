@@ -1,35 +1,75 @@
 {% extends "base.html" %}
-{% block title %}Worklist{% endblock %}
+{% block title %}Work queue{% endblock %}
 {% block content %}
-<h1>Worklist <span class="jp">担当一覧</span></h1>
+<div class="intro">
+  <div>
+    <h1>Work queue <span class="jp">業務キュー</span></h1>
+    <div class="meta">{{ m.icon("calendar", 15) }}Claims the API lists for this identity<span class="vr"></span>{{ m.icon("shield", 15) }}Private car · Own damage</div>
+  </div>
+  <div class="end"><a href="/intake" class="btn primary">{{ m.icon("clipboard", 16) }}Register an incident</a></div>
+</div>
 {% if not session.token %}
-<p class="lead">Pick a demo identity at the top to see the claims your role can see.</p>
+<section class="surface register">
+  <div class="hero-copy">
+    <div class="pinlabel">{{ m.icon("user", 16) }}DEMO IDENTITY</div>
+    <h2>Choose who you are in the demo</h2>
+    <p class="lead">Pick a demo identity at the top: open the identity menu at the top right and choose a seeded user. The API decides what each one may see and do.</p>
+  </div>
+</section>
 {% else %}
-<p class="lead">Claims the API lists for <strong>{{ session.username }}</strong> ({{ session.role }}). “Your turn” marks claims waiting on your role.</p>
-{% if reply.status == 403 %}
-{% include "partials/nothing_to_see.html" %}
-{% else %}
-{% with r=reply, prefix="Claims" %}{% include "partials/reply.html" %}{% endwith %}
-{% endif %}
-{% if reply.ok %}
-<table class="grid" data-testid="worklist">
-  <thead><tr><th>Claim</th><th>Status</th><th>Incident</th><th>Estimate</th><th>Reserve</th><th>Waiting on</th><th>Next</th></tr></thead>
-  <tbody>
-  {% for r in rows %}
-    <tr{% if r.my_turn %} class="mine"{% endif %}>
-      <td><a class="link" href="/claims/{{ r.claim_id }}">{{ r.claim_id }}</a></td>
-      <td><span class="badge s-{{ r.status }}">{{ r.status }}</span></td>
-      <td>{{ r.incident_type }} · {{ r.incident_date }}</td>
-      <td class="num">{{ rupees(r.estimate) }}</td>
-      <td class="num">{{ rupees(r.reserve) }}</td>
-      <td>{{ r.waits }}</td>
-      <td>{{ r.next }}{% if r.my_turn %} <span class="badge mine">your turn</span>{% endif %}</td>
-    </tr>
+<div class="stack">
+  {% if session.last_claim %}
+  <section class="surface p action-row" data-testid="continue-claim">
+    <div><div class="pinlabel">SELECTED · {{ session.last_claim }}</div><p class="note">The claim you opened last. The API answers again when you open it.</p></div>
+    <a href="/claims/{{ session.last_claim }}" class="btn primary">Continue this claim {{ m.icon("arrow", 16) }}</a>
+  </section>
   {% else %}
-    <tr><td colspan="7" class="muted">No claims for this identity.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% endif %}
+  <section class="surface register">
+    <div class="hero-copy">
+      <div class="pinlabel">{{ m.icon("phone", 16) }}FIRST NOTICE OF LOSS · FNOL</div>
+      <h2>Register an incident reported by phone</h2>
+      <p>The intake agent records the caller's report. The API tokenises every identifier, creates the claim and routes it to an adjuster.</p>
+      <div class="smallbtn"><a href="/intake" class="btn primary">{{ m.icon("clipboard", 16) }}Register an incident</a><a href="/guide" class="link">{{ m.icon("help", 15) }}How to run the demo</a></div>
+    </div>
+    <div class="vehicle" aria-hidden="true">{{ m.icon("car", 120) }}<span class="smallcap">Photos are shown blurred on each claim</span></div>
+  </section>
+  {% endif %}
+  {% if reply.status == 403 %}
+  {% include "partials/nothing_to_see.html" %}
+  {% else %}
+  {% with r=reply, prefix="Claims" %}{% include "partials/reply.html" %}{% endwith %}
+  {% endif %}
+  {% if reply.ok %}
+  <section class="surface queue-box">
+    <div class="toolsrow">
+      <nav class="seg" aria-label="Filter claims">
+        {% for k, v in [("all", "All"), ("active", "In progress"), ("done", "Settled")] %}
+        <a href="/?filter={{ k }}{% if q %}&amp;q={{ q | urlencode }}{% endif %}" aria-pressed="{{ 'true' if filter == k else 'false' }}" class="{% if filter == k %}on{% endif %}">{{ v }} {{ counts[k] }}</a>
+        {% endfor %}
+      </nav>
+      <form method="get" action="/" class="search" role="search">
+        <input type="hidden" name="filter" value="{{ filter }}">
+        {{ m.icon("search", 16) }}<input type="search" name="q" value="{{ q }}" maxlength="60" placeholder="Claim ID, status or next owner" aria-label="Search claims">
+      </form>
+    </div>
+    <div class="queue-head" aria-hidden="true"><span>Claim ID / incident date</span><span>What to check</span><span>Status</span><span>Next owner</span><span>Reported</span><span></span></div>
+    <div data-testid="worklist">
+    {% for r in rows %}
+      <a class="qrow{% if r.my_turn %} mine{% endif %}{% if r.claim_id == session.last_claim %} current{% endif %}" href="/claims/{{ r.claim_id }}">
+        <span class="qtitle"><b class="num">{{ r.claim_id }}</b><span class="small">{{ r.incident_date }}{% if r.location %} · {{ r.location }}{% endif %}</span></span>
+        <span class="stop">{{ m.icon("pay" if r.payment_id else "file", 16) }}<span><b>{{ r.waits }}</b><span class="small">{% if r.payment_id %}Payout {{ r.payment_id[:8] }}{% else %}{{ r.incident_type }} · Private car{% endif %}</span></span></span>
+        {{ m.tag(r.tag, r.tone, r.status) }}
+        <span class="who">{{ r.next }}{% if r.my_turn %} <span class="badge mine">your turn</span>{% endif %}</span>
+        <span class="when num muted">{{ r.reported or "—" }}</span>
+        {{ m.icon("right", 16) }}
+      </a>
+    {% else %}
+      <div class="empty">{% if q or filter != "all" %}No matching claims. <a class="link" href="/">Clear filters</a>{% else %}No claims for this identity.{% endif %}</div>
+    {% endfor %}
+    </div>
+    <div class="sheetfoot"><span>“Your turn” marks claims waiting on your role. The label is read from the API's states; the API still decides every action.</span><a href="/guide" class="link">{{ m.icon("help", 15) }}How to run the demo</a></div>
+  </section>
+  {% endif %}
+</div>
 {% endif %}
 {% endblock %}

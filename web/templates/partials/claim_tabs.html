@@ -1,7 +1,16 @@
-{# The tab bar and the open tab, swapped together so the marked tab is the one shown. #}
-<div id="claim-tabs">
+{% import "macros.html" as m %}
+{# The tab bar and the open tab, swapped together so the marked tab is the one shown. The V3
+   mock's three tabs first; every other tab stays one click away under "More". #}
+<section class="surface casepanel" id="claim-tabs" tabindex="-1">
   <nav class="tabs" role="tablist" aria-label="Claim tabs">
-    {% for t in tabs %}
+    {% for t in primary %}
+    <a role="tab" id="tab-{{ t }}" href="/claims/{{ claim_id }}?tab={{ t }}" class="tab{% if t == tab %} on{% endif %}" aria-selected="{{ 'true' if t == tab else 'false' }}"
+       hx-get="/claims/{{ claim_id }}/tab/{{ t }}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ labels[t] }} <span class="jp">{{ jp[t] }}</span></a>
+    {% endfor %}
+  </nav>
+  <nav class="tabs more-tabs" aria-label="More for this claim">
+    <span class="small muted">More:</span>
+    {% for t in secondary %}
     <a role="tab" id="tab-{{ t }}" href="/claims/{{ claim_id }}?tab={{ t }}" class="tab{% if t == tab %} on{% endif %}" aria-selected="{{ 'true' if t == tab else 'false' }}"
        hx-get="/claims/{{ claim_id }}/tab/{{ t }}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ labels[t] }}</a>
     {% endfor %}
@@ -9,4 +18,4 @@
   <div id="tab-body" role="tabpanel" aria-labelledby="tab-{{ tab }}">
     {% include "partials/tab_" ~ tab ~ ".html" %}
   </div>
-</div>
+</section>

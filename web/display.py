@@ -30,6 +30,10 @@ MESSAGES: dict[str, str] = {
     "state_changed": "Not executed: the claim changed after approval (for example the payee); "
     "it needs a new approval.",
     "payee_change_pending": "Not executed: a payee change is waiting for verification or approval.",
+    "open_fraud_signal": "Held: a fraud signal on this claim is open. An investigator looks at "
+    "it and either dismisses it with a reason or opens an investigation; the payout waits.",
+    "fraud_check_failed": "Held: the fraud check could not run, so the payout waits until it "
+    "runs again. Nothing about the claim was decided.",
     "llm_unavailable": "Held: the model is not available (no OPENAI_API_KEY on the API "
     "server, or the provider did not answer). Nothing was stored.",
     "llm_prompt_blocked": "Held: the privacy check stopped the model call because the text "
@@ -37,6 +41,9 @@ MESSAGES: dict[str, str] = {
     "llm_response_blocked": "Held: the model's answer failed the privacy check and was not used.",
     "llm_output_invalid": "Held: the model's answer was not in the expected form.",
     "claim_not_found": "No such claim.",
+    "fraud_check_not_found": "No fraud check has run on this claim yet.",
+    "confirm_required": "Tick the box to say you checked the evidence, the amount and the "
+    "payee version. Nothing was sent to the API.",
     "recommendation_not_found": "No recommendation has been computed for this claim yet.",
     "coverage_not_found": "No completed coverage check for this claim yet.",
     "api_unreachable": "The API cannot be reached. Is it running (make demo)?",
@@ -147,3 +154,87 @@ def waiting_on(status: str, payments: Iterable[Mapping[str, Any]] = ()) -> tuple
             return (f"Payout held: {p.get('hold_reason') or 'held'}", "investigator")
         return (f"Execution of an approved {rupees(p.get('amount'))} payout", "settlement_service")
     return STATUS_WAITING.get(status, (status, "—"))
+
+
+# Claim status -> (screen label, tone). Labels only; the API's status is shown beside it.
+STATUS_TAGS: dict[str, tuple[str, str]] = {
+    "received": ("Received", "info"),
+    "pending_docs": ("Documents pending", "warn"),
+    "in_review": ("In review", "info"),
+    "investigation": ("Payment on hold", "error"),
+    "approved": ("Payment approved", "info"),
+    "paid": ("Paid", "ok"),
+    "closed": ("Closed", "ok"),
+}
+SETTLED = frozenset({"paid", "closed"})
+STAGES = ("Intake", "Assessment", "Payment request", "Approval", "Settlement")
+
+
+def status_tag(status: str) -> tuple[str, str]:
+    return STATUS_TAGS.get(status, (status or "—", "fine"))
+
+
+def stage(status: str, payments: Iterable[Mapping[str, Any]] = (), assessed: bool = False) -> int:
+    """Where the claim stands on the stage bar, 0-4: a label read from the API's claim status
+    and payout states (and whether a recommendation exists). It decides nothing."""
+    pays = [p for p in payments if isinstance(p, Mapping)]
+    if status in SETTLED or any(p.get("executed") for p in pays):
+        return 4
+    if any(p.get("status") in ("approved", "held") for p in pays) or status == "approved":
+        return 3
+    if any(p.get("status") == "proposed" for p in pays):
+        return 2
+    if assessed or status == "in_review":
+        return 1
+    return 0
+
+
+def open_payment(payments: Iterable[Mapping[str, Any]]) -> Mapping[str, Any] | None:
+    """The payout a reader looks at first: the newest one not executed, else the newest."""
+    pays = [p for p in payments if isinstance(p, Mapping)]
+    for p in reversed(pays):
+        if not p.get("executed") and p.get("status") in OPEN_PAYMENT:
+            return p
+    return pays[-1] if pays else None
+
+
+def ratio(part: Any, whole: Any) -> int:
+    """A bar length 0-100 for the amounts compared (Decimal, never float)."""
+    try:
+        a, b = Decimal(str(part)), Decimal(str(whole))
+    except InvalidOperation:
+        return 0
+    if not a.is_finite() or not b.is_finite() or b <= 0 or a <= 0:
+        return 0
+    return int(min(a / b, Decimal(1)) * 100)
+
+
+# The recommendation's codes as the V3 mock words them; the code is kept beside the label.
+REC_LABELS = {
+    "fast_track": "Fast-track candidate",
+    "standard_review": "Standard review",
+    "refer_to_investigation": "Refer for investigation",
+}
+
+
+def bars(pairs: Iterable[tuple[str, Any]]) -> list[tuple[str, Any, int]]:
+    """(label, amount, length 0-100) for amounts compared side by side, scaled to the largest."""
+    items = list(pairs)
+    largest: Decimal = Decimal(0)
+    for _, value in items:
+        try:
+            amount = Decimal(str(value))
+        except InvalidOperation:
+            continue
+        if amount.is_finite() and amount > largest:
+            largest = amount
+    return [(name, value, ratio(value, largest)) for name, value in items]
+
+
+def positive(value: Any) -> bool:
+    """True for an API amount above zero (Decimal, never float)."""
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation:
+        return False
+    return amount.is_finite() and amount > 0

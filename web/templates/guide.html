@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Demo guide{% endblock %}
+{% block content %}
+<div class="intro"><div><h1>Start here <span class="jp">デモの進め方</span></h1><div class="meta">Every step calls the real API; nothing on these screens is simulated.</div></div></div>
+<div class="cols">
+  <div class="stack">
+    <section class="surface p">
+      <ol class="timeline">
+        <li><span class="stage">1</span><div><b>Intake agent · intake_agent</b><p>Register an incident reported by phone. The API tokenises every identifier and creates the claim id.</p></div></li>
+        <li><span class="stage">2</span><div><b>Adjuster · adjuster_a</b><p>Open CL-30418 from the work queue. Read the intake documents, run the assessment (recommendation and reserve), check the coverage evidence, ask the Copilot, and propose a payout on Payment status.</p></div></li>
+        <li><span class="stage">3</span><div><b>Approver · adjuster_b, senior_a or claims_manager</b><p>Open the claim's Payment approval. Compare the amounts, read the cited clause, tick the check and approve. The API stops the requester and anyone above their limit.</p></div></li>
+        <li><span class="stage">4</span><div><b>Settlement service · settlement_service</b><p>Execute the approved payment. The API checks the approval, the amount, the payee version and every hold again.</p></div></li>
+        <li><span class="stage">5</span><div><b>Payee change and investigation</b><p>From the same claim, try Change payee (request, verify out of band, approve) or Investigation and payment hold. Each voids or holds the payout as the API decides.</p></div></li>
+      </ol>
+    </section>
+  </div>
+  <div class="stack decision">
+    <section class="surface p"><h2>Roles</h2><p class="note">Switch the demo identity from the menu at the top right, or from the purple “Switch to … (demo)” button on a claim. It is not a sign-in: the API decides what each identity may see and do, and records each attempt.</p></section>
+    <section class="surface p"><h2>Fallback</h2><p class="note">The Streamlit workbench shows the same data from the same API. If this UI misbehaves on stage, continue there.</p></section>
+  </div>
+</div>
+{% endblock %}

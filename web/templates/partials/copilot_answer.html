@@ -1,14 +1,24 @@
+{# One turn of the conversation, appended to the log: the question as typed in this browser,
+   then the API's answer (or its hold). The box is emptied out of band. #}
+{% if asked is defined and asked %}
+<div class="cp-turn user"><span class="cp-speaker">You</span><p class="plain">{{ asked }}</p></div>
+{% endif %}
+<div class="cp-turn staff">
+<span class="cp-speaker">Copilot · API answer</span>
 {% with r=answer, prefix="Copilot" %}{% include "partials/reply.html" %}{% endwith %}
 {% if answer.ok and not answer.held %}
-<div class="card answer" data-testid="copilot-answer">
+<div class="answer" data-testid="copilot-answer">
   <p class="plain">{{ answer.body.answer }}</p>
   {% if answer.body.citations %}
-  <p class="label">Citations (checked by the API)</p>
-  <ul>
+  <div class="cp-refs" aria-label="Citations (checked by the API)">
     {% for c in answer.body.citations %}
-    <li>{% if c.clause_code is defined %}clause {{ c.clause_code }}{% else %}document {{ c.document_id }}, page {{ c.page }}{% endif %}</li>
+    {% if c.clause_code is defined and c.clause_code %}
+    <a class="cp-cite" href="/claims/{{ claim_id }}/cited?clause={{ c.clause_code }}" hx-get="/claims/{{ claim_id }}/cited?clause={{ c.clause_code }}" hx-target="#cp-source">clause {{ c.clause_code }}</a>
+    {% elif c.document_id is defined %}
+    <a class="cp-cite" href="/claims/{{ claim_id }}/cited?document_id={{ c.document_id }}&amp;page={{ c.page }}" hx-get="/claims/{{ claim_id }}/cited?document_id={{ c.document_id }}&amp;page={{ c.page }}" hx-target="#cp-source">document {{ c.document_id[:8] }}, page {{ c.page }}</a>
+    {% endif %}
     {% endfor %}
-  </ul>
+  </div>
   {% endif %}
   {% if answer.body.dropped_citations %}<p class="note">{{ answer.body.dropped_citations }} citation(s) could not be verified and were dropped.</p>{% endif %}
   {% for p in answer.body.proposals %}
@@ -16,3 +26,5 @@
   {% endfor %}
 </div>
 {% endif %}
+</div>
+{% with question="", oob=true %}{% include "partials/copilot_input.html" %}{% endwith %}

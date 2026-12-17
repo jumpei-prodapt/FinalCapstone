@@ -24,8 +24,8 @@
       <tr>
         <td>{{ r.condition }} <span class="muted">({{ r.condition_code }})</span>{% if r.rationale %}<br><span class="note">{{ r.rationale }}</span>{% endif %}</td>
         <td><span class="badge cov-{{ r.result }}">{{ r.result }}</span></td>
-        <td><a class="link" href="/claims/{{ claim_id }}/cited?clause={{ r.policy_citation.clause_code }}" hx-get="/claims/{{ claim_id }}/cited?clause={{ r.policy_citation.clause_code }}" hx-target="#cited">{{ r.policy_citation.clause_code }}</a> · {{ r.policy_citation.wording_version }} · p.{{ r.policy_citation.page_start }}{% if r.policy_citation.page_end != r.policy_citation.page_start %}–{{ r.policy_citation.page_end }}{% endif %}</td>
-        <td>{% if r.evidence %}<a class="link" href="/claims/{{ claim_id }}/cited?document_id={{ r.evidence.document_id }}&amp;page={{ r.evidence.page }}" hx-get="/claims/{{ claim_id }}/cited?document_id={{ r.evidence.document_id }}&amp;page={{ r.evidence.page }}" hx-target="#cited">document {{ r.evidence.document_id[:8] }}, p.{{ r.evidence.page }}</a>{% else %}—{% endif %}</td>
+        <td><a class="link" href="/claims/{{ claim_id }}/cited?clause={{ r.policy_citation.clause_code }}" hx-get="/claims/{{ claim_id }}/cited?clause={{ r.policy_citation.clause_code }}" hx-target="#cp-source">{{ r.policy_citation.clause_code }}</a> · {{ r.policy_citation.wording_version }} · p.{{ r.policy_citation.page_start }}{% if r.policy_citation.page_end != r.policy_citation.page_start %}–{{ r.policy_citation.page_end }}{% endif %}</td>
+        <td>{% if r.evidence %}<a class="link" href="/claims/{{ claim_id }}/cited?document_id={{ r.evidence.document_id }}&amp;page={{ r.evidence.page }}" hx-get="/claims/{{ claim_id }}/cited?document_id={{ r.evidence.document_id }}&amp;page={{ r.evidence.page }}" hx-target="#cp-source">document {{ r.evidence.document_id[:8] }}, p.{{ r.evidence.page }}</a>{% else %}—{% endif %}</td>
         <td>{{ r.missing_documents | join(", ") or "—" }}</td>
       </tr>
     {% endfor %}
@@ -33,7 +33,6 @@
   </table>
   {% set missing = b.results | map(attribute="missing_documents") | sum(start=[]) | unique | list %}
   {% if missing %}<div class="msg warn">Documents still missing: {{ missing | join(", ") }}</div>{% endif %}
-  <div id="cited" aria-live="polite"></div>
   {% elif coverage.code == "coverage_not_found" %}
   <p class="muted" data-testid="coverage-none">No completed coverage check yet. Coverage is not assumed.</p>
   {% else %}

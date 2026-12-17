@@ -1,36 +1,36 @@
 {% import "macros.html" as m %}
+{# Intake documents as the V3 mock lists them: kind, pages, the API's OCR state, a summary. #}
+{% set OCR = {"done": ("All pages readable", "ok"), "failed": ("Not readable", "warn"), "pending": ("OCR pending", "info"), "not_required": ("No OCR needed", "fine")} %}
+{% set ICON = {"photo": "image", "email": "file", "transcript": "phone", "form": "clipboard", "document": "scan"} %}
 <div class="tabpane" data-testid="tab-documents">
   {% if docs.ok %}
-  <table class="grid" data-testid="documents">
-    <thead><tr><th>Kind</th><th>File (tokenised)</th><th>Pages</th><th>OCR</th><th>Received</th><th>Document id</th><th></th></tr></thead>
-    <tbody>
+  {% set unread = docs.body | selectattr("ocr_status", "equalto", "failed") | list %}
+  <div class="docbox between"><div><h3>Intake documents <span class="jp">受付書類</span></h3><p class="note">Every document linked to {{ claim_id }}, as the API lists it. Photos are drawn blurred; names are tokenised.</p></div>{{ m.tag(("1 unreadable document" if unread | length == 1 else (unread | length) ~ " unreadable documents") if unread else "All readable", "warn" if unread else "ok") }}</div>
+  <div data-testid="documents">
     {% for d in docs.body %}
-      <tr>
-        <td>{{ d.kind }}</td>
-        <td class="mono">{{ d.filename or "—" }}</td>
-        <td>{{ d.page_count }}</td>
-        <td>{{ d.ocr_status or "—" }}</td>
-        <td>{{ d.received_at }}</td>
-        <td class="mono">{{ d.document_id }}</td>
-        <td>
-          <form method="post" action="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-post="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-target="#doc-view">
-            <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-            <button type="submit" class="btn">Summarise</button>
-          </form></td>
-      </tr>
+    {% set o = OCR.get(d.ocr_status, (d.ocr_status or "—", "fine")) %}
+    <div class="touchrow" data-kind="{{ d.kind }}">
+      <span class="iconbox">{{ m.icon(ICON.get(d.kind, "file"), 18) }}</span>
+      <span class="grow"><strong>{{ d.kind | capitalize }} · <span class="mono">{{ d.filename or "no file name" }}</span></strong><span class="small">{{ d.page_count }} page{{ "" if d.page_count == 1 else "s" }} · received {{ (d.received_at | string)[:16] | replace("T", " ") }} · id <span class="mono">{{ d.document_id[:8] }}</span></span></span>
+      {{ m.tag(o[0], o[1], d.ocr_status) }}
+      {% if d.kind == "photo" %}<a class="btn sm" href="/claims/{{ claim_id }}?tab=photos">Photos</a>{% else %}
+      <form method="post" action="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-post="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-target="#doc-view">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+        <button type="submit" class="btn sm">Summarise</button>
+      </form>{% endif %}
+    </div>
     {% else %}
-      <tr><td colspan="7" class="muted">No documents on this claim.</td></tr>
+    <div class="empty">No documents on this claim.</div>
     {% endfor %}
-    </tbody>
-  </table>
+  </div>
   {% else %}
   {% with r=docs, prefix="Documents" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
-  <h3>Open a document by id</h3>
-  <p class="note">Asks the API for the document. A party asking for one outside its list (a medical report, say) is not given it: the API names the proper channel and records the attempt.</p>
+  <div id="doc-view" aria-live="polite"></div>
+  <h3>Check document access <span class="jp">書類アクセス</span></h3>
+  <p class="note">Open a document by id. A party asking for one outside its list (a medical report, say) is not given it: the API names the proper channel and records the attempt.</p>
   <form method="get" action="/claims/{{ claim_id }}/document" hx-get="/claims/{{ claim_id }}/document" hx-target="#doc-view" class="actions">
     <input type="text" name="document_id" maxlength="40" aria-label="Document id" class="grow mono">
     <button type="submit" class="btn">Open document</button>
   </form>
-  <div id="doc-view" aria-live="polite"></div>
 </div>

@@ -3,43 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Motor Claims Copilot{% endblock %} · web UI</title>
+  <title>{% block title %}Motor Claims Copilot{% endblock %} | Motor Claims Copilot</title>
   <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true,"historyCacheSize":0,"responseHandling":[{"code":"204","swap":false},{"code":"[2345]..","swap":true}]}'>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/htmx.min.js" defer></script>
 </head>
+{% import "macros.html" as m %}
+{% set here = path %}
+{% set current = claim_id if claim_id is defined and claim_id else session.last_claim %}
 <body hx-history="false" hx-headers='{"X-CSRF-Token": "{{ session.csrf }}"}'>
-  <a class="skip" href="#main">Skip to content</a>
-  <nav id="side" aria-label="Screens">
-    <div class="brand">Motor Claims<br><span>Copilot · 請求</span></div>
-    {% set nav = [("/", "Worklist 担当一覧"), ("/intake", "First notice 受付"), ("/approvals", "Approval queue 承認キュー"), ("/fraud", "Fraud cases 不正案件"), ("/security", "Security events 監査"), ("/monitoring", "AI monitoring AI監視")] %}
-    {% for href, text in nav %}
-    <a href="{{ href }}" class="navitem{% if path == href or (href == '/' and path.startswith('/claims')) %} on{% endif %}">{{ text }}</a>
+  <a class="skip" href="#main">Skip to main content</a>
+  <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Open the workbench menu">
+  <nav id="side" aria-label="Workbench navigation">
+    <div class="brand">{{ m.mark() }}<span><strong>Motor</strong><br><small>Claims Copilot</small></span></div>
+    <div class="sectioncap">Claims workspace <span class="jp">業務</span></div>
+    <a href="/" class="navitem{% if here == '/' %} on{% endif %}"{% if here == '/' %} aria-current="page"{% endif %}>{{ m.icon("queue") }}Work queue{% if counts is defined and counts %}<span class="count" data-testid="count-queue">{{ counts.queue }}</span>{% endif %}</a>
+    {% if current %}
+    <a href="/claims/{{ current }}" class="navitem{% if here.startswith('/claims/') and not here.endswith('/approval') %} on{% endif %}"{% if here.startswith('/claims/') and not here.endswith('/approval') %} aria-current="page"{% endif %}>{{ m.icon("clipboard") }}Claim details</a>
+    {% else %}
+    <span class="navitem off" title="Select a claim from the queue">{{ m.icon("clipboard") }}Claim details</span>
+    {% endif %}
+    <a href="/approvals" class="navitem{% if here == '/approvals' or here.endswith('/approval') %} on{% endif %}"{% if here == '/approvals' or here.endswith('/approval') %} aria-current="page"{% endif %}>{{ m.icon("pay") }}Approval queue{% if counts is defined and counts %}<span class="count" data-testid="count-approvals">{{ counts.approvals }}</span>{% endif %}</a>
+    <div class="sectioncap">More screens <span class="jp">その他</span></div>
+    {% for href, icon, text in [("/intake", "phone", "Register an incident"), ("/fraud", "search", "Fraud cases"), ("/security", "shield", "Security events"), ("/monitoring", "spark", "AI monitoring")] %}
+    <a href="{{ href }}" class="navitem{% if here == href %} on{% endif %}"{% if here == href %} aria-current="page"{% endif %}>{{ m.icon(icon) }}{{ text }}</a>
     {% endfor %}
-    <p class="navnote">The same API as the Streamlit workbench: either UI can be used, and the API decides for both.</p>
+    {% if current %}
+    <div class="casepin" data-testid="selected-claim"><small>Selected claim</small><b class="num">{{ current }}</b><a class="link" href="/claims/{{ current }}/history">Audit history ›</a></div>
+    {% else %}
+    <div class="casepin"><small>Current claim</small>Select a claim in the queue or register an incident.</div>
+    {% endif %}
+    <div class="spacer"></div>
+    <div class="sectioncap">Demo tools</div>
+    <a href="/guide" class="navitem{% if here == '/guide' %} on{% endif %}">{{ m.icon("help") }}Demo guide</a>
+    <a href="/gaps" class="navitem{% if here == '/gaps' %} on{% endif %}">{{ m.icon("compare") }}Current app gaps</a>
+    <div class="foot"><span><i class="dot green"></i> FINAL CAPSTONE · V3</span>Motor insurance · India</div>
   </nav>
-  <header id="top">
-    <form method="post" action="/identity" class="identity" data-testid="identity-form">
-      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-      <label for="username">Demo identity</label>
-      <select id="username" name="username">
-        {% for name, role in users %}
-        <option value="{{ name }}"{% if name == session.username %} selected{% endif %}>{{ name }} ({{ role }})</option>
-        {% endfor %}
-      </select>
-      <button type="submit" class="btn">Switch</button>
-    </form>
-    <p class="who">
-      {% if session.username %}Acting as <strong data-testid="acting-as">{{ session.username }}</strong> · {{ session.role }}{% else %}No identity chosen{% endif %}
-      <span class="muted"> · demo only: no real sign-in; every role sees every control and the API decides each request.</span>
-    </p>
+  <label for="menu-toggle" class="backdrop" aria-hidden="true"></label>
+  <header id="bar">
+    <div class="crumb">
+      <label for="menu-toggle" class="bare hide-desk" aria-label="Workbench menu">{{ m.icon("menu", 22) }}</label>
+      <a href="/" class="muted hide-mobile">Claims desk</a>{{ m.icon("right", 14) }}<b>{% block crumb %}{{ self.title() }}{% endblock %}</b>
+    </div>
+    <div class="tools">
+      <span class="proto"><i class="dot green"></i>Synthetic data · Demo</span>
+      <a href="/guide" class="link muted hide-mobile">{{ m.icon("help", 15) }}Demo guide</a>
+      <details class="rolemenu" data-testid="identity-form">
+        <summary class="role" aria-label="Switch demo identity">
+          {% if session.username %}<span class="avatar">{{ m.initials(session.username) }}</span><span><strong data-testid="acting-as">{{ session.username }}</strong> <small>· {{ session.role }} · Demo</small></span>{% else %}<span class="avatar">?</span><span>Choose a demo identity</span>{% endif %}{{ m.icon("down", 14) }}
+        </summary>
+        <div class="rolepanel">
+          <p class="note"><strong>Demo identity only.</strong> No real sign-in. Switching keeps the page you are on; the API decides what this identity may see and do. <span class="jp">デモ用の切り替え</span></p>
+          {% if not users %}<p class="note">No demo users. Run <code>make demo</code>, then reload.</p>{% endif %}
+          <div class="switchgrid">
+          {% for name, role in users %}
+            <form method="post" action="/identity">
+              <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+              <input type="hidden" name="username" value="{{ name }}">
+              <input type="hidden" name="next" value="{{ here }}">
+              <button type="submit" class="{% if name == session.username %}active{% endif %}" data-user="{{ name }}"><span class="avatar">{{ m.initials(name) }}</span><span><b>{{ name }}</b><span class="small">{{ role }}{% if name == session.username %} · current{% endif %}</span></span></button>
+            </form>
+          {% endfor %}
+          </div>
+        </div>
+      </details>
+    </div>
   </header>
   <main id="main" class="{% block mainclass %}{% endblock %}">
     {% if not users %}
     <div class="msg error">No demo users. Run <code>make demo</code> (or <code>uv run python -m scripts.demo.seed</code>), then reload.</div>
     {% endif %}
     {% block content %}{% endblock %}
+    <footer class="legend"><span>Synthetic data only. Every decision is the API's: the same API as the Streamlit workbench, which stays as the fallback.</span><a href="/gaps" class="link muted">{{ m.icon("compare", 15) }}Differences from the V3 mock</a></footer>
   </main>
 </body>
 </html>

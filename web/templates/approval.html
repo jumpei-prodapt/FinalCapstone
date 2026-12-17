@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ claim_id }} · Payment approval{% endblock %}
+{% block crumb %}Approval queue{% endblock %}
+{% block content %}
+{% with body="partials/approval_body.html", pagename="Payment approval" %}{% include "partials/claim_frame.html" %}{% endwith %}
+{% endblock %}

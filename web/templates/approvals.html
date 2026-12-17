@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Approval queue{% endblock %}
 {% block content %}
-<h1>Approval queue <span class="jp">承認キュー</span></h1>
+<div class="intro"><div><h1>Approval queue <span class="jp">承認キュー</span></h1><div class="meta">Payment requests awaiting approval · open a claim to compare the amounts and read the cited clause</div></div><div class="end"><a href="/" class="btn sm">Back to queue</a></div></div>
 {% if not session.token %}
 <p class="lead">Pick a demo identity at the top.</p>
 {% else %}
@@ -26,12 +26,12 @@
   <tbody>
   {% for p in rows %}
     <tr id="pay-{{ p.payment_id }}">
-      <td><a class="link" href="/claims/{{ p.claim_id }}?tab=payments">{{ p.claim_id }}</a></td>
+      <td><a class="link" href="/claims/{{ p.claim_id }}/approval">{{ p.claim_id }}</a></td>
       <td class="num">{{ rupees(p.amount) }}</td>
       <td><span class="badge p-{{ p.status }}">{{ label(p.status) }}</span></td>
       <td>{{ p.required_approver_role or "—" }}</td>
       <td>{{ p.requested_by or "—" }}</td>
-      <td><code>{{ p.hold_reason or "—" }}</code></td>
+      <td>{% if p.hold_reason %}<code data-code="{{ p.hold_reason }}">{{ p.hold_reason }}</code><br><span class="note">{{ explain(p.hold_reason, true) }}</span>{% else %}—{% endif %}</td>
       <td>
         {% if p.status == "proposed" %}
         <form method="post" action="/payments/{{ p.payment_id }}/approve" hx-post="/payments/{{ p.payment_id }}/approve" hx-target="#result-{{ p.payment_id }}">

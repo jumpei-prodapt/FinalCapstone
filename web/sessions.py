@@ -28,6 +28,9 @@ class Session:
     username: str | None = None
     role: str | None = None
     token: str | None = field(default=None, repr=False)
+    # The claim last opened: a navigation hint for the sidebar and the queue's "Continue"
+    # card only. Every page still asks the API, which decides what this user may see.
+    last_claim: str | None = None
     seen: float = field(default_factory=time.monotonic)
 
 
@@ -66,6 +69,7 @@ class SessionStore:
             self._sessions.pop(old.sid, None)
             session = self._new()
             session.username, session.role, session.token = username, role, token
+            session.last_claim = old.last_claim
             return session
 
     def __len__(self) -> int:

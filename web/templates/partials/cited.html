@@ -1,13 +1,19 @@
+{% import "macros.html" as m %}
 {% with r=cited, prefix="Citation" %}{% include "partials/reply.html" %}{% endwith %}
 {% if cited.ok %}{% set c = cited.body %}
-<div class="card" data-testid="cited">
+<section class="surface cited" data-testid="cited" tabindex="-1" aria-labelledby="cited-title">
   {% if c.clause_code is defined %}
-  <p class="label">Clause {{ c.clause_code }} · {{ c.wording }} · pp.{{ c.page_start }}–{{ c.page_end }}</p>
-  <h3>{{ c.title }}</h3>
+  <span class="small">{{ c.claim_id }} · Policy clause · {{ c.wording }} · pp.{{ c.page_start }}–{{ c.page_end }}</span>
+  <h2 id="cited-title">Clause {{ c.clause_code }} · {{ c.title }}</h2>
   <p class="plain">{{ c.text }}</p>
   {% else %}
-  <p class="label">Document {{ c.document_id }} ({{ c.kind }}) · page {{ c.page }} of {{ c.page_count }} · {{ c.state }}</p>
+  <span class="small">{{ c.claim_id }} · Intake document ({{ c.kind }}) · {{ c.state }}</span>
+  <h2 id="cited-title">Document {{ c.document_id[:8] }} · page {{ c.page }} of {{ c.page_count }}</h2>
   {% if c.text %}<p class="plain">{{ c.text }}</p>{% else %}<p class="muted">This page was not read; nothing is filled in.</p>{% endif %}
   {% endif %}
-</div>
+  <p class="small">Opened from a citation; the API checked that it belongs to this claim.</p>
+  {% if claim_id is defined %}
+  <div class="cp-source-tools"><button type="button" class="btn sm" hx-get="/claims/{{ claim_id }}/cited/close" hx-target="#cp-source">{{ m.icon("close", 15) }}Close evidence</button><label for="cp-open" class="btn sm">{{ m.icon("spark", 15) }}Back to Copilot</label></div>
+  {% endif %}
+</section>
 {% endif %}

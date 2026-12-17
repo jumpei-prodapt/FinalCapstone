@@ -24,6 +24,7 @@ in web/static, its history cache off; no-store on every page and fragment.
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
 
@@ -45,6 +46,10 @@ API_URL = os.environ.get("WEB_API_URL", "http://127.0.0.1:8000")
 TOKENS_FILE = Path(os.environ.get("WEB_TOKENS_FILE", str(ROOT / "data" / "demo" / "tokens.json")))
 
 SUGGESTED = claim_screens.SUGGESTED
+FILTERS = {"all": "All", "active": "In progress", "done": "Settled"}
+SEARCHED = ("claim_id", "status", "tag", "next", "waits", "incident_type", "location")
+# Where an identity switch may return to: the queue, the approval queue or a claim's pages.
+RETURN_TO = re.compile(r"^/(approvals|claims/CL-[0-9]{5,8}(/approval|/history)?)?$")
 # The names the demo serves on; a request for any other Host is refused (DNS rebinding).
 HOSTS = ("127.0.0.1", "localhost", "[::1]")
 CSP = (
@@ -115,12 +120,19 @@ def create_app(
         request.state.session = ui.sessions.sign_in(
             ui.session(request), username, entry["role"], entry["token"]
         )
-        return RedirectResponse("/", status_code=303)
+        # Back to the page the switch was made from, if it is one of ours (never a URL).
+        back = await ui.field(request, "next", 80)
+        return RedirectResponse(back if RETURN_TO.match(back) else "/", status_code=303)
 
     @app.get("/", response_class=HTMLResponse)
-    def worklist(request: Request) -> HTMLResponse:
+    def worklist(request: Request, filter: str = "all", q: str = "") -> HTMLResponse:
+        """The work queue as in the V3 mock: filter, search, what to check, who acts next.
+        Every value is read from the API; the filter and the search only pick rows."""
+        if filter not in FILTERS:
+            filter = "all"
+        q = q.strip()[:60]
         if ui.token(request) is None:
-            return ui.render(request, "worklist.html", rows=[], reply=None)
+            return ui.render(request, "worklist.html", rows=[], reply=None, filter=filter, q=q)
         listed, ids = ui.list_claims(request)
         status = {
             str(i.get("claim_id")): str(i.get("status", ""))
@@ -134,20 +146,53 @@ def create_app(
             payments = pays.body if pays.ok and isinstance(pays.body, list) else []
             body = detail.body if detail.ok and isinstance(detail.body, dict) else {}
             waits, next_actor = display.waiting_on(status.get(claim_id, ""), payments)
+            pay = display.open_payment(payments)
+            text, tone = display.status_tag(status.get(claim_id, ""))
             rows.append(
                 {
                     "claim_id": claim_id,
                     "status": status.get(claim_id, ""),
+                    "tag": text,
+                    "tone": tone,
+                    "settled": status.get(claim_id, "") in display.SETTLED,
                     "incident_type": body.get("incident_type", "—"),
                     "incident_date": body.get("incident_date", "—"),
+                    "location": body.get("location", ""),
                     "estimate": body.get("estimate_amount"),
                     "reserve": body.get("reserve"),
+                    "payment_id": pay.get("payment_id") if pay else None,
                     "waits": waits,
                     "next": next_actor,
+                    # No "updated" time on the claim list (W309); the report date stands in.
+                    "reported": body.get("reported_date", ""),
                     "my_turn": next_actor == ui.role(request),
+                    "awaiting": any(
+                        isinstance(p, dict) and p.get("status") == "proposed" for p in payments
+                    ),
                 }
             )
-        return ui.render(request, "worklist.html", rows=rows, reply=listed)
+        counts = {
+            "all": len(rows),
+            "active": sum(1 for r in rows if not r["settled"]),
+            "done": sum(1 for r in rows if r["settled"]),
+            "queue": len(rows),
+            "approvals": sum(1 for r in rows if r["awaiting"]),
+        }
+        shown = [
+            r
+            for r in rows
+            if (filter == "all" or (filter == "done") == r["settled"])
+            and (not q or q.lower() in " ".join(str(r[k]) for k in SEARCHED).lower())
+        ]
+        return ui.render(
+            request,
+            "worklist.html",
+            rows=shown,
+            reply=listed,
+            filter=filter,
+            q=q,
+            counts=counts,
+        )
 
     claim_screens.register(app, ui)
     other_screens.register(app, ui)

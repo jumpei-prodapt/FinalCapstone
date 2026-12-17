@@ -70,6 +70,10 @@ def environment() -> Environment:
     env.globals["label"] = display.label
     env.filters["label"] = display.label
     env.globals["new_key"] = new_key
+    env.globals["stages"] = display.STAGES
+    env.globals["status_tag"] = display.status_tag
+    env.globals["bars"] = display.bars
+    env.globals["positive"] = display.positive
     return env
 
 

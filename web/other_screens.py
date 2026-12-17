@@ -66,6 +66,16 @@ def register(app: FastAPI, ui: Ui) -> None:
                 unread.append(f"{claim_id} payee changes ({changes.code})")
         return {"listed": listed, "rows": rows, "payee_rows": payee_rows, "unread": unread}
 
+    @app.get("/guide", response_class=HTMLResponse)
+    def guide(request: Request) -> HTMLResponse:
+        """How to run the demo (the V3 mock's guide, on the real flow)."""
+        return ui.render(request, "guide.html")
+
+    @app.get("/gaps", response_class=HTMLResponse)
+    def gaps(request: Request) -> HTMLResponse:
+        """What the V3 mock shows that this UI does not do, and why (docs/workbench-v3-ui.md)."""
+        return ui.render(request, "gaps.html")
+
     @app.get("/approvals", response_class=HTMLResponse)
     def approvals(request: Request) -> HTMLResponse:
         if ui.token(request) is None:

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Current app gaps{% endblock %}
+{% block content %}
+<div class="intro"><div><h1>The V3 mock and this UI <span class="jp">モックとの差分</span></h1><div class="meta">What the mock shows that the live API does not do yet. Each is listed in docs/weaknesses.md.</div></div></div>
+<section class="surface p">
+  <div class="banner warn">{% import "macros.html" as m %}{{ m.icon("alert", 17) }}<div><strong>The mock simulates; this UI does not.</strong> Where the mock shows something the API cannot do, this UI shows the real state and the gap is listed here.</div></div>
+  <div class="lineitem"><h3>Intake channel (phone, email, in person)</h3><p>The claim does not record the channel of the first report, so the queue and the header do not show it.</p></div>
+  <div class="lineitem"><h3>Document-only intake and unlinked documents</h3><p>The API links a document to a claim id; there is no list of documents waiting for a match and no matching by policy, vehicle and date.</p></div>
+  <div class="lineitem"><h3>First notice without an estimate or payee</h3><p>The API needs the estimate, the VIN, the claimant and the payee at intake (ADR-131 is proposed, not built).</p></div>
+  <div class="lineitem"><h3>Evidence review step and stale assessments</h3><p>There is no recorded “evidence checked” step, and the API gives no flag when a document arrives after the assessment.</p></div>
+  <div class="lineitem"><h3>Approval bound to the payee version the approver saw</h3><p>The API binds an approval to the payee version current when it is approved and checks it again at execution; it does not compare with the version drawn on the approver's screen.</p></div>
+  <div class="lineitem"><h3>Ledger entry id</h3><p>An executed payout shows as executed; there is no ledger id to show.</p></div>
+  <div class="lineitem"><h3>Unclassified documents held until classified</h3><p>A party is not given documents outside its list, but an undeclared medical document is not held back from staff views (E-03).</p></div>
+  <div class="lineitem"><h3>Conversation across screens</h3><p>The Copilot keeps the conversation while you change tabs; a new page starts a new one.</p></div>
+  <div class="lineitem"><h3>Not built on purpose</h3><p>The mock's offline Copilot replies, demo reset, simulated payee change, simulated duplicate photo and simulated access record. This UI calls the real API for each step.</p></div>
+</section>
+{% endblock %}

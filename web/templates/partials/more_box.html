@@ -1,0 +1,9 @@
+{% import "macros.html" as m %}
+<section class="surface p morebox" data-testid="more-box">
+  <div class="more">
+    <a class="link" href="/claims/{{ claim_id }}?tab=payee">{{ m.icon("bank", 15) }}Change payee <span class="jp">振込先変更</span>{{ m.icon("right", 15) }}</a>
+    <a class="link" href="/claims/{{ claim_id }}?tab=investigation">{{ m.icon("search", 15) }}Investigation and payment hold{{ m.icon("right", 15) }}</a>
+    <a class="link" href="/claims/{{ claim_id }}?tab=documents">{{ m.icon("lock", 15) }}Check document access{{ m.icon("right", 15) }}</a>
+    <a class="link" href="/claims/{{ claim_id }}/history">{{ m.icon("audit", 15) }}Audit history for this claim{{ m.icon("right", 15) }}</a>
+  </div>
+</section>

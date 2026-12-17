@@ -1,0 +1,60 @@
+{% import "macros.html" as m %}
+{# The next-action card of the V3 mock. Its title and button are read from the API's claim
+   status, payouts and recommendation (labels and links only); the owner is the "next to act"
+   label. Every role sees it; the API decides when the button is pressed. #}
+{% set st = c.status if c is mapping else "" %}
+{% set p = pay %}
+{% set tone = "" %}
+<section class="surface p action" data-testid="waiting-on">
+  {% if p and p.status == "held" and not p.executed %}{% set tone = "error" %}
+  {% elif p and p.status == "proposed" %}{% set tone = "warn" %}{% endif %}
+  <div class="actionline {{ tone }}">{{ m.icon("alert" if tone == "warn" else "pause" if tone == "error" else "clipboard", 18) }}Next action <span class="jp">次の作業</span></div>
+  {% if p and p.executed %}
+    <h2>Payout executed</h2>
+    <p>{{ rupees(p.amount) }} was executed once for this claim. The audit history has every step.</p>
+    {% set cta = ("/claims/" ~ claim_id ~ "/history", "View history from intake", "audit") %}
+  {% elif p and p.status == "held" %}
+    <h2>Payment on hold</h2>
+    <p>{{ explain(p.hold_reason or "held", true) }}</p>
+    <p class="note">Hold reason code: <code data-code="{{ p.hold_reason }}">{{ p.hold_reason or "—" }}</code></p>
+    {% set cta = ("/claims/" ~ claim_id ~ "?tab=investigation", "View investigation status", "pause") %}
+  {% elif p and p.status == "approved" %}
+    <h2>{% if screen == "approval" %}Final checks before settlement{% else %}Hand off to the settlement service{% endif %}</h2>
+    <p>Approved, not paid. At execution the API checks the approval, the amount, the payee version and every hold again.</p>
+    {% set cta = ("/claims/" ~ claim_id ~ "/approval", "Open payment for this claim", "pay") %}
+  {% elif p and p.status == "proposed" %}
+    <h2>Review payment for this claim</h2>
+    <p>A {{ rupees(p.amount) }} payout waits for approval. Someone other than the requester approves it; the API checks the authority limit.</p>
+    {% set cta = ("/claims/" ~ claim_id ~ "/approval", "Open payment for this claim", "pay") %}
+  {% elif st == "investigation" %}
+    <h2>Investigation open</h2>
+    <p>Payouts on this claim are held while the investigation is open.</p>
+    {% set cta = ("/claims/" ~ claim_id ~ "?tab=investigation", "View investigation status", "pause") %}
+  {% elif not summary_rec.ok %}
+    <h2>Assess coverage and calculate reserve</h2>
+    <p>Compute the recommendation and the reserve from the documents on file. The recommendation is advice; it never decides the claim.</p>
+    {% set cta = none %}
+  {% else %}
+    <h2>Review the evidence, then request a payout</h2>
+    <p>Recommendation: <strong>{{ rec_labels.get(summary_rec.body.recommendation, summary_rec.body.recommendation) }}</strong>. Check the coverage evidence, then propose an amount. The requester cannot approve their own payout.</p>
+    {% set cta = ("/claims/" ~ claim_id ~ "?tab=payments", "Create payment request", "pay") %}
+  {% endif %}
+  <div class="between owner"><span class="muted">{{ m.icon("user", 15) }} Next owner</span><b data-testid="next-actor">{{ next_actor }}</b>{% if next_actor == session.role %}<span class="badge mine">your turn</span>{% endif %}</div>
+  <p class="note">Waiting on: {{ waits }}</p>
+  {% if cta %}
+  <a href="{{ cta[0] }}" class="btn primary wide">{{ m.icon(cta[2], 16) }}{{ cta[1] }}</a>
+  {% elif not summary_rec.ok %}
+  <form method="post" action="/claims/{{ claim_id }}/recommendation" hx-post="/claims/{{ claim_id }}/recommendation" hx-target="#tab-body">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <button type="submit" class="btn primary wide">{{ m.icon("check", 16) }}Run assessment</button>
+  </form>
+  {% endif %}
+  {% if switch_to %}
+  <form method="post" action="/identity" class="mt8">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <input type="hidden" name="username" value="{{ switch_to }}">
+    <input type="hidden" name="next" value="{{ path }}">
+    <button type="submit" class="btn demo wide" data-testid="switch-to">{{ m.icon("compare", 16) }}Switch to {{ switch_to }} (demo)</button>
+  </form>
+  {% endif %}
+</section>

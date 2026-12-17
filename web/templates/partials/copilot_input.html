@@ -1,1 +1,1 @@
-<textarea id="copilot-input" name="question" rows="3" maxlength="2000" placeholder="Ask about this claim" aria-label="Question">{{ question }}</textarea>
+<textarea id="copilot-input" name="question" rows="2" maxlength="2000" placeholder="Ask about coverage or payment…" aria-label="Ask a question about this claim"{% if oob is defined and oob %} hx-swap-oob="true"{% endif %}>{{ question }}</textarea>
