@@ -447,7 +447,7 @@ class ClaimSummaryOut(BaseModel):
 
 class DocumentWarningOut(BaseModel):
     code: str
-    claim_id: str
+    claim_id: str | None  # the other claim; none for text_withheld (ADR-167)
 
 
 class DocumentSummaryOut(BaseModel):
