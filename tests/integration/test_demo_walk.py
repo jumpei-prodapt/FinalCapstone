@@ -1,7 +1,9 @@
 """The demo walk of `make demo-check` (ADR-142), in process: a fresh seed in a temporary
 directory, the API app built on it with no model key, and the scenes of docs/demo-script.md
-(Q1, Q5, Q3, the open-investigation hold, Q6, the trace view) with their audit rows. No
-port is bound; nothing touches data/demo/."""
+in the presentation's order (slide 10: Q5, Q3, the open-investigation hold, Q6, Q1; then
+Q2, Q4, the Copilot panel, AI monitoring and the trace view) with their audit rows. No
+port is bound; nothing touches data/demo/. The demo script's own order and the stand-in
+model's outcomes are in tests/integration/test_demo_outcomes.py."""
 
 from __future__ import annotations
 
@@ -46,7 +48,21 @@ def test_every_demo_step_gives_the_expected_code(steps: list[walk.Step]) -> None
 
 
 def test_every_scene_of_the_demo_script_is_walked(steps: list[walk.Step]) -> None:
-    assert {s.scene for s in steps} == {"Q1", "Q5", "Q3", "Hold", "Q6", "Trace"}
+    assert {s.scene for s in steps} == {
+        "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Role", "Hold", "Trace", "Copilot", "AIops",
+    }  # fmt: skip
+
+
+def test_the_walk_follows_the_presentation_and_q5_comes_before_q1(
+    steps: list[walk.Step],
+) -> None:
+    """Slide 10 shows Q5 first: the seed's reserve makes its refusal hold without Q1."""
+    assert walk.SCENES[:5] == (walk.q5, walk.q3, walk.hold, walk.q6, walk.q1)
+    scenes = [s.scene for s in steps]
+    assert scenes.index("Q5") < scenes.index("Q1")
+    # Q3 ran before Q2 here: CL-30877's payee-change signal is the fifth lead.
+    shown = {(s.scene, s.what): s.actual for s in steps}
+    assert shown[("Q2", "signals (leads)")] == "5"
 
 
 @pytest.mark.parametrize(
@@ -64,7 +80,21 @@ def test_every_scene_of_the_demo_script_is_walked(steps: list[walk.Step]) -> Non
         ("Trace", "adjuster_a reads the claim's trace", "role"),
         ("Q1", "recommendation", "standard_review"),
         ("Q1", "reserve (INR)", "179000.00"),
+        ("Q1", "reserve steps cite clauses", "OD-1, ZD-1, DF-1, OD-4"),
         ("Q1", "coverage check without the key", "llm_unavailable"),
+        ("Q1", "damage assessment without the key", "llm_unavailable"),
+        ("Q1", "photos served blurred (not held)", "3"),
+        ("Q2", "fast-track candidates without the key", "none"),
+        ("Q2", "CL-29915 never fast-tracked (ADR-154)", "document_unread"),
+        ("Q3", "seeded payout", "182000.00 approved, route adjuster"),
+        ("Q4", "adjuster_a summarises the medical report", "medical_restricted"),
+        ("Q4", "injury_handler without the key", "llm_unavailable"),
+        ("Q4", "pages not read", "7, 8, 19"),
+        ("Role", "adjuster_a reads the notes", "role"),
+        ("Role", "adjuster_a shows the audit trail", "role"),
+        ("Copilot", "ask without the key", "llm_unavailable"),
+        ("AIops", "ai_ops reads AI monitoring", "HTTP 200"),
+        ("AIops", "ai_ops opens a claim", "role"),
     ],
 )
 def test_the_task_list_of_demo_check_is_covered(
