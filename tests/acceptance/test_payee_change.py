@@ -584,6 +584,8 @@ def test_the_workflow_puts_no_clear_value_in_responses_audit_or_logs(
     assert hits == [], "\n".join(map(str, hits))
     right = change.last4(new_payee())
     events: list[AuditEvent] = audit.events(db)
+    # A UUID can hold the digits by chance; ids are checked for their form instead (ADR-162).
+    assert change.odd_target_ids(events) == [], "a target_id of an unknown form"
     for digits in (right, wrong):
-        assert not any(digits in f"{e.reason} {e.target_id}" for e in events), "not in audit"
-        assert not any(digits in value for value in _payee_log_values(log_capture)), "logged"
+        assert not change.audit_shows(digits, events), "not in audit"
+        assert not any(change.shown(digits, v) for v in _payee_log_values(log_capture)), "logged"
