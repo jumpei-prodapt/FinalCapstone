@@ -1,0 +1,6657 @@
+{
+ "about": "Retrieval evaluation (ADR-170). Synthetic eval set, labels by agents. Ids and numbers only.",
+ "started_at": "2026-12-17T11:06:02+00:00",
+ "claims": 53,
+ "pages": 112,
+ "documents": 112,
+ "embedding_model": "BAAI/bge-small-en-v1.5 (fastembed, app.llm.embeddings)",
+ "rerankers": [
+  "Xenova/ms-marco-MiniLM-L-6-v2",
+  "BAAI/bge-reranker-base"
+ ],
+ "rerank_depth": 20,
+ "ks": [
+  1,
+  3,
+  5,
+  10
+ ],
+ "configs": [
+  {
+   "chunk_chars": 400,
+   "overlap_words": 0,
+   "chunks": 169,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 3.0,
+   "chunks_per_claim_max": 8,
+   "embed_index_seconds": 18.15,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 772.4536,
+     "context_chars@5": 931.0387,
+     "context_chars@10": 959.6186,
+     "queries": 388,
+     "latency_ms_p50": 12.96,
+     "latency_ms_p95": 30.54
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.9124,
+     "doc_recall@3": 0.9948,
+     "doc_recall@5": 0.9974,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9553,
+     "doc_ndcg@5": 0.9657,
+     "page_recall@1": 0.9124,
+     "page_recall@3": 0.9948,
+     "page_recall@5": 0.9974,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9553,
+     "page_ndcg@5": 0.9657,
+     "context_chars@3": 744.9201,
+     "context_chars@5": 934.067,
+     "context_chars@10": 959.6186,
+     "queries": 388,
+     "latency_ms_p50": 0.03,
+     "latency_ms_p95": 0.04
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9923,
+     "doc_recall@3": 0.9974,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9957,
+     "doc_ndcg@5": 0.9968,
+     "page_recall@1": 0.9923,
+     "page_recall@3": 0.9974,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9957,
+     "page_ndcg@5": 0.9968,
+     "context_chars@3": 746.3814,
+     "context_chars@5": 928.6108,
+     "context_chars@10": 959.6186,
+     "queries": 388,
+     "latency_ms_p50": 12.99,
+     "latency_ms_p95": 30.58
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.85,
+     "doc_recall@3": 0.8833,
+     "doc_recall@5": 0.89,
+     "doc_recall@10": 0.94,
+     "doc_mrr": 0.8849,
+     "doc_ndcg@5": 0.883,
+     "page_recall@1": 0.85,
+     "page_recall@3": 0.8833,
+     "page_recall@5": 0.89,
+     "page_recall@10": 0.94,
+     "page_mrr": 0.8849,
+     "page_ndcg@5": 0.883,
+     "context_chars@3": 931.95,
+     "context_chars@5": 1546.25,
+     "context_chars@10": 3008.25,
+     "queries": 20,
+     "latency_ms_p50": 12.97,
+     "latency_ms_p95": 27.12
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.65,
+     "doc_recall@3": 0.7,
+     "doc_recall@5": 0.72,
+     "doc_recall@10": 0.7733,
+     "doc_mrr": 0.7405,
+     "doc_ndcg@5": 0.6932,
+     "page_recall@1": 0.65,
+     "page_recall@3": 0.7,
+     "page_recall@5": 0.72,
+     "page_recall@10": 0.7733,
+     "page_mrr": 0.7405,
+     "page_ndcg@5": 0.6932,
+     "context_chars@3": 1038.85,
+     "context_chars@5": 1723.65,
+     "context_chars@10": 3234.4,
+     "queries": 20,
+     "latency_ms_p50": 0.35,
+     "latency_ms_p95": 0.69
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.9,
+     "doc_recall@3": 0.8833,
+     "doc_recall@5": 0.94,
+     "doc_recall@10": 0.9572,
+     "doc_mrr": 0.92,
+     "doc_ndcg@5": 0.9109,
+     "page_recall@1": 0.9,
+     "page_recall@3": 0.8833,
+     "page_recall@5": 0.94,
+     "page_recall@10": 0.9572,
+     "page_mrr": 0.92,
+     "page_ndcg@5": 0.9109,
+     "context_chars@3": 913.0,
+     "context_chars@5": 1538.25,
+     "context_chars@10": 3100.3,
+     "queries": 20,
+     "latency_ms_p50": 13.48,
+     "latency_ms_p95": 27.99
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9712
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 0.3333
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.8141
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 0.9808,
+     "doc_mrr": 0.9583
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9872
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.1429
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9211
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6607
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.8
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 0.2
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0556
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 0.2
+    }
+   }
+  },
+  {
+   "chunk_chars": 400,
+   "overlap_words": 12,
+   "chunks": 171,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 3.0,
+   "chunks_per_claim_max": 10,
+   "embed_index_seconds": 18.59,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 817.1211,
+     "context_chars@5": 1016.3943,
+     "context_chars@10": 1070.5412,
+     "queries": 388,
+     "latency_ms_p50": 13.81,
+     "latency_ms_p95": 30.87
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.9124,
+     "doc_recall@3": 0.9948,
+     "doc_recall@5": 0.9974,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9553,
+     "doc_ndcg@5": 0.9657,
+     "page_recall@1": 0.9124,
+     "page_recall@3": 0.9948,
+     "page_recall@5": 0.9974,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9553,
+     "page_ndcg@5": 0.9657,
+     "context_chars@3": 800.7809,
+     "context_chars@5": 1013.4613,
+     "context_chars@10": 1070.5412,
+     "queries": 388,
+     "latency_ms_p50": 0.03,
+     "latency_ms_p95": 0.05
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9871,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9936,
+     "doc_ndcg@5": 0.9952,
+     "page_recall@1": 0.9871,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9936,
+     "page_ndcg@5": 0.9952,
+     "context_chars@3": 800.3479,
+     "context_chars@5": 1013.6856,
+     "context_chars@10": 1070.5412,
+     "queries": 388,
+     "latency_ms_p50": 13.85,
+     "latency_ms_p95": 30.92
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.85,
+     "doc_recall@3": 0.8833,
+     "doc_recall@5": 0.89,
+     "doc_recall@10": 0.94,
+     "doc_mrr": 0.8853,
+     "doc_ndcg@5": 0.883,
+     "page_recall@1": 0.85,
+     "page_recall@3": 0.8833,
+     "page_recall@5": 0.89,
+     "page_recall@10": 0.94,
+     "page_mrr": 0.8853,
+     "page_ndcg@5": 0.883,
+     "context_chars@3": 951.05,
+     "context_chars@5": 1581.7,
+     "context_chars@10": 3104.0,
+     "queries": 20,
+     "latency_ms_p50": 12.96,
+     "latency_ms_p95": 27.84
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.55,
+     "doc_recall@3": 0.65,
+     "doc_recall@5": 0.71,
+     "doc_recall@10": 0.7839,
+     "doc_mrr": 0.698,
+     "doc_ndcg@5": 0.6654,
+     "page_recall@1": 0.55,
+     "page_recall@3": 0.65,
+     "page_recall@5": 0.71,
+     "page_recall@10": 0.7839,
+     "page_mrr": 0.698,
+     "page_ndcg@5": 0.6654,
+     "context_chars@3": 1008.4,
+     "context_chars@5": 1677.75,
+     "context_chars@10": 3174.25,
+     "queries": 20,
+     "latency_ms_p50": 0.41,
+     "latency_ms_p95": 0.65
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.95,
+     "doc_recall@3": 0.9333,
+     "doc_recall@5": 0.96,
+     "doc_recall@10": 0.9528,
+     "doc_mrr": 0.96,
+     "doc_ndcg@5": 0.9404,
+     "page_recall@1": 0.95,
+     "page_recall@3": 0.9333,
+     "page_recall@5": 0.96,
+     "page_recall@10": 0.9528,
+     "page_mrr": 0.96,
+     "page_ndcg@5": 0.9404,
+     "context_chars@3": 935.75,
+     "context_chars@5": 1557.95,
+     "context_chars@10": 3132.55,
+     "queries": 20,
+     "latency_ms_p50": 13.46,
+     "latency_ms_p95": 28.6
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9712
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 0.25
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.8141
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.25
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 0.9808,
+     "doc_mrr": 0.9583
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.1429
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9474
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6607
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.8
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 0.25
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9444
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0625
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 1.0
+    }
+   }
+  },
+  {
+   "chunk_chars": 400,
+   "overlap_words": 40,
+   "chunks": 406,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 3.0,
+   "chunks_per_claim_max": 102,
+   "embed_index_seconds": 47.04,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9716,
+     "doc_recall@3": 0.9974,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9854,
+     "doc_ndcg@5": 0.9892,
+     "page_recall@1": 0.9716,
+     "page_recall@3": 0.9974,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9854,
+     "page_ndcg@5": 0.9892,
+     "context_chars@3": 883.7809,
+     "context_chars@5": 1261.0902,
+     "context_chars@10": 2150.5438,
+     "queries": 388,
+     "latency_ms_p50": 10.04,
+     "latency_ms_p95": 21.61
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.9691,
+     "doc_recall@3": 0.9858,
+     "doc_recall@5": 0.9974,
+     "doc_recall@10": 0.9974,
+     "doc_mrr": 0.9841,
+     "doc_ndcg@5": 0.987,
+     "page_recall@1": 0.9691,
+     "page_recall@3": 0.9858,
+     "page_recall@5": 0.9974,
+     "page_recall@10": 0.9974,
+     "page_mrr": 0.9841,
+     "page_ndcg@5": 0.987,
+     "context_chars@3": 874.4253,
+     "context_chars@5": 1237.3814,
+     "context_chars@10": 2132.9923,
+     "queries": 388,
+     "latency_ms_p50": 0.03,
+     "latency_ms_p95": 0.07
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9665,
+     "doc_recall@3": 0.9987,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9832,
+     "doc_ndcg@5": 0.9876,
+     "page_recall@1": 0.9665,
+     "page_recall@3": 0.9987,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9832,
+     "page_ndcg@5": 0.9876,
+     "context_chars@3": 882.6856,
+     "context_chars@5": 1258.4046,
+     "context_chars@10": 2134.5928,
+     "queries": 388,
+     "latency_ms_p50": 10.08,
+     "latency_ms_p95": 21.65
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.8,
+     "doc_recall@3": 0.8333,
+     "doc_recall@5": 0.82,
+     "doc_recall@10": 0.85,
+     "doc_mrr": 0.8475,
+     "doc_ndcg@5": 0.8199,
+     "page_recall@1": 0.8,
+     "page_recall@3": 0.8333,
+     "page_recall@5": 0.82,
+     "page_recall@10": 0.85,
+     "page_mrr": 0.8475,
+     "page_ndcg@5": 0.8199,
+     "context_chars@3": 943.2,
+     "context_chars@5": 1582.25,
+     "context_chars@10": 3171.65,
+     "queries": 20,
+     "latency_ms_p50": 11.65,
+     "latency_ms_p95": 17.13
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.6,
+     "doc_recall@3": 0.6167,
+     "doc_recall@5": 0.68,
+     "doc_recall@10": 0.7428,
+     "doc_mrr": 0.7483,
+     "doc_ndcg@5": 0.6782,
+     "page_recall@1": 0.6,
+     "page_recall@3": 0.6167,
+     "page_recall@5": 0.68,
+     "page_recall@10": 0.7428,
+     "page_mrr": 0.7483,
+     "page_ndcg@5": 0.6782,
+     "context_chars@3": 1023.3,
+     "context_chars@5": 1684.4,
+     "context_chars@10": 3311.25,
+     "queries": 20,
+     "latency_ms_p50": 0.95,
+     "latency_ms_p95": 1.6
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.9,
+     "doc_recall@3": 0.95,
+     "doc_recall@5": 0.93,
+     "doc_recall@10": 0.9544,
+     "doc_mrr": 0.9417,
+     "doc_ndcg@5": 0.9172,
+     "page_recall@1": 0.9,
+     "page_recall@3": 0.95,
+     "page_recall@5": 0.93,
+     "page_recall@10": 0.9544,
+     "page_mrr": 0.9417,
+     "page_ndcg@5": 0.9172,
+     "context_chars@3": 904.9,
+     "context_chars@5": 1522.2,
+     "context_chars@10": 3094.4,
+     "queries": 20,
+     "latency_ms_p50": 13.31,
+     "latency_ms_p95": 18.57
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9679
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9808
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9327
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 0.9808,
+     "doc_mrr": 0.9679
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9327
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.2
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.2
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6667
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.8333
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9839
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.2
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9839
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9444
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0833
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    }
+   }
+  },
+  {
+   "chunk_chars": 800,
+   "overlap_words": 0,
+   "chunks": 133,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 3.0,
+   "chunks_per_claim_max": 5,
+   "embed_index_seconds": 25.7,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 909.8479,
+     "context_chars@5": 961.1314,
+     "context_chars@10": 961.1314,
+     "queries": 388,
+     "latency_ms_p50": 11.57,
+     "latency_ms_p95": 20.29
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.9124,
+     "doc_recall@3": 0.9948,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9553,
+     "doc_ndcg@5": 0.967,
+     "page_recall@1": 0.9124,
+     "page_recall@3": 0.9948,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9553,
+     "page_ndcg@5": 0.967,
+     "context_chars@3": 891.7062,
+     "context_chars@5": 961.1314,
+     "context_chars@10": 961.1314,
+     "queries": 388,
+     "latency_ms_p50": 0.03,
+     "latency_ms_p95": 0.04
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9923,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9961,
+     "doc_ndcg@5": 0.9971,
+     "page_recall@1": 0.9923,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9961,
+     "page_ndcg@5": 0.9971,
+     "context_chars@3": 898.4588,
+     "context_chars@5": 961.1314,
+     "context_chars@10": 961.1314,
+     "queries": 388,
+     "latency_ms_p50": 11.61,
+     "latency_ms_p95": 20.33
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.85,
+     "doc_recall@3": 0.8833,
+     "doc_recall@5": 0.89,
+     "doc_recall@10": 0.94,
+     "doc_mrr": 0.8849,
+     "doc_ndcg@5": 0.883,
+     "page_recall@1": 0.85,
+     "page_recall@3": 0.8833,
+     "page_recall@5": 0.89,
+     "page_recall@10": 0.94,
+     "page_mrr": 0.8849,
+     "page_ndcg@5": 0.883,
+     "context_chars@3": 1149.6,
+     "context_chars@5": 1904.5,
+     "context_chars@10": 3698.95,
+     "queries": 20,
+     "latency_ms_p50": 11.06,
+     "latency_ms_p95": 21.16
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.6,
+     "doc_recall@3": 0.6833,
+     "doc_recall@5": 0.72,
+     "doc_recall@10": 0.8039,
+     "doc_mrr": 0.718,
+     "doc_ndcg@5": 0.6828,
+     "page_recall@1": 0.6,
+     "page_recall@3": 0.6833,
+     "page_recall@5": 0.72,
+     "page_recall@10": 0.8039,
+     "page_mrr": 0.718,
+     "page_ndcg@5": 0.6828,
+     "context_chars@3": 1422.7,
+     "context_chars@5": 2289.6,
+     "context_chars@10": 4401.75,
+     "queries": 20,
+     "latency_ms_p50": 0.34,
+     "latency_ms_p95": 0.65
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.9,
+     "doc_recall@3": 0.9,
+     "doc_recall@5": 0.95,
+     "doc_recall@10": 0.9628,
+     "doc_mrr": 0.9267,
+     "doc_ndcg@5": 0.9193,
+     "page_recall@1": 0.9,
+     "page_recall@3": 0.9,
+     "page_recall@5": 0.95,
+     "page_recall@10": 0.9628,
+     "page_mrr": 0.9267,
+     "page_ndcg@5": 0.9193,
+     "context_chars@3": 1164.0,
+     "context_chars@5": 1917.6,
+     "context_chars@10": 3908.25,
+     "queries": 20,
+     "latency_ms_p50": 11.5,
+     "latency_ms_p95": 21.89
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9615
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 0.3333
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.8333
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9583
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.1429
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9211
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6607
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.9,
+     "doc_mrr": 0.8
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 0.25
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9444
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0556
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 0.3333
+    }
+   }
+  },
+  {
+   "chunk_chars": 800,
+   "overlap_words": 12,
+   "chunks": 133,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 3.0,
+   "chunks_per_claim_max": 5,
+   "embed_index_seconds": 27.53,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 942.3737,
+     "context_chars@5": 1003.5876,
+     "context_chars@10": 1003.5876,
+     "queries": 388,
+     "latency_ms_p50": 14.72,
+     "latency_ms_p95": 90.91
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.9149,
+     "doc_recall@3": 0.9948,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9566,
+     "doc_ndcg@5": 0.9679,
+     "page_recall@1": 0.9149,
+     "page_recall@3": 0.9948,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9566,
+     "page_ndcg@5": 0.9679,
+     "context_chars@3": 926.4124,
+     "context_chars@5": 1003.5876,
+     "context_chars@10": 1003.5876,
+     "queries": 388,
+     "latency_ms_p50": 0.03,
+     "latency_ms_p95": 0.13
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9923,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9961,
+     "doc_ndcg@5": 0.9971,
+     "page_recall@1": 0.9923,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9961,
+     "page_ndcg@5": 0.9971,
+     "context_chars@3": 933.8015,
+     "context_chars@5": 1003.5876,
+     "context_chars@10": 1003.5876,
+     "queries": 388,
+     "latency_ms_p50": 14.77,
+     "latency_ms_p95": 91.67
+    },
+    "per_claim|vector+rerank:minilm": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 922.366,
+     "context_chars@5": 1003.5876,
+     "context_chars@10": 1003.5876,
+     "queries": 388,
+     "latency_ms_p50": 157.05,
+     "latency_ms_p95": 407.31
+    },
+    "per_claim|hybrid+rerank:minilm": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 922.366,
+     "context_chars@5": 1003.5876,
+     "context_chars@10": 1003.5876,
+     "queries": 388,
+     "latency_ms_p50": 143.69,
+     "latency_ms_p95": 400.0
+    },
+    "per_claim|vector+rerank:bge-base": {
+     "doc_recall@1": 0.9897,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9948,
+     "doc_ndcg@5": 0.9962,
+     "page_recall@1": 0.9897,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9948,
+     "page_ndcg@5": 0.9962,
+     "context_chars@3": 928.0129,
+     "context_chars@5": 1003.5876,
+     "context_chars@10": 1003.5876,
+     "queries": 388,
+     "latency_ms_p50": 777.88,
+     "latency_ms_p95": 2278.64
+    },
+    "per_claim|hybrid+rerank:bge-base": {
+     "doc_recall@1": 0.9897,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9948,
+     "doc_ndcg@5": 0.9962,
+     "page_recall@1": 0.9897,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9948,
+     "page_ndcg@5": 0.9962,
+     "context_chars@3": 928.0129,
+     "context_chars@5": 1003.5876,
+     "context_chars@10": 1003.5876,
+     "queries": 388,
+     "latency_ms_p50": 758.57,
+     "latency_ms_p95": 2171.6
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.85,
+     "doc_recall@3": 0.8833,
+     "doc_recall@5": 0.89,
+     "doc_recall@10": 0.94,
+     "doc_mrr": 0.8846,
+     "doc_ndcg@5": 0.883,
+     "page_recall@1": 0.85,
+     "page_recall@3": 0.8833,
+     "page_recall@5": 0.89,
+     "page_recall@10": 0.94,
+     "page_mrr": 0.8846,
+     "page_ndcg@5": 0.883,
+     "context_chars@3": 1163.5,
+     "context_chars@5": 1919.3,
+     "context_chars@10": 3767.75,
+     "queries": 20,
+     "latency_ms_p50": 17.87,
+     "latency_ms_p95": 55.92
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.6,
+     "doc_recall@3": 0.6667,
+     "doc_recall@5": 0.72,
+     "doc_recall@10": 0.8039,
+     "doc_mrr": 0.718,
+     "doc_ndcg@5": 0.6816,
+     "page_recall@1": 0.6,
+     "page_recall@3": 0.6667,
+     "page_recall@5": 0.72,
+     "page_recall@10": 0.8039,
+     "page_mrr": 0.718,
+     "page_ndcg@5": 0.6816,
+     "context_chars@3": 1455.8,
+     "context_chars@5": 2320.1,
+     "context_chars@10": 4453.6,
+     "queries": 20,
+     "latency_ms_p50": 0.62,
+     "latency_ms_p95": 3.35
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.9,
+     "doc_recall@3": 0.8833,
+     "doc_recall@5": 0.94,
+     "doc_recall@10": 0.9622,
+     "doc_mrr": 0.9225,
+     "doc_ndcg@5": 0.9109,
+     "page_recall@1": 0.9,
+     "page_recall@3": 0.8833,
+     "page_recall@5": 0.94,
+     "page_recall@10": 0.9622,
+     "page_mrr": 0.9225,
+     "page_ndcg@5": 0.9109,
+     "context_chars@3": 1180.35,
+     "context_chars@5": 1943.1,
+     "context_chars@10": 3929.7,
+     "queries": 20,
+     "latency_ms_p50": 18.82,
+     "latency_ms_p95": 57.06
+    },
+    "pooled|vector+rerank:minilm": {
+     "doc_recall@1": 1.0,
+     "doc_recall@3": 0.95,
+     "doc_recall@5": 0.95,
+     "doc_recall@10": 0.9556,
+     "doc_mrr": 1.0,
+     "doc_ndcg@5": 0.9585,
+     "page_recall@1": 1.0,
+     "page_recall@3": 0.95,
+     "page_recall@5": 0.95,
+     "page_recall@10": 0.9556,
+     "page_mrr": 1.0,
+     "page_ndcg@5": 0.9585,
+     "context_chars@3": 1114.55,
+     "context_chars@5": 1878.45,
+     "context_chars@10": 3767.85,
+     "queries": 20,
+     "latency_ms_p50": 1094.76,
+     "latency_ms_p95": 2283.53
+    },
+    "pooled|hybrid+rerank:minilm": {
+     "doc_recall@1": 1.0,
+     "doc_recall@3": 0.9833,
+     "doc_recall@5": 0.99,
+     "doc_recall@10": 0.9944,
+     "doc_mrr": 1.0,
+     "doc_ndcg@5": 0.9915,
+     "page_recall@1": 1.0,
+     "page_recall@3": 0.9833,
+     "page_recall@5": 0.99,
+     "page_recall@10": 0.9944,
+     "page_mrr": 1.0,
+     "page_ndcg@5": 0.9915,
+     "context_chars@3": 1113.35,
+     "context_chars@5": 1841.25,
+     "context_chars@10": 3821.9,
+     "queries": 20,
+     "latency_ms_p50": 1549.63,
+     "latency_ms_p95": 2438.87
+    },
+    "pooled|vector+rerank:bge-base": {
+     "doc_recall@1": 1.0,
+     "doc_recall@3": 0.9667,
+     "doc_recall@5": 0.96,
+     "doc_recall@10": 0.9556,
+     "doc_mrr": 1.0,
+     "doc_ndcg@5": 0.967,
+     "page_recall@1": 1.0,
+     "page_recall@3": 0.9667,
+     "page_recall@5": 0.96,
+     "page_recall@10": 0.9556,
+     "page_mrr": 1.0,
+     "page_ndcg@5": 0.967,
+     "context_chars@3": 1307.1,
+     "context_chars@5": 2202.95,
+     "context_chars@10": 4297.25,
+     "queries": 20,
+     "latency_ms_p50": 7167.12,
+     "latency_ms_p95": 15408.96
+    },
+    "pooled|hybrid+rerank:bge-base": {
+     "doc_recall@1": 0.95,
+     "doc_recall@3": 0.9833,
+     "doc_recall@5": 0.99,
+     "doc_recall@10": 0.9894,
+     "doc_mrr": 0.975,
+     "doc_ndcg@5": 0.983,
+     "page_recall@1": 0.95,
+     "page_recall@3": 0.9833,
+     "page_recall@5": 0.99,
+     "page_recall@10": 0.9894,
+     "page_mrr": 0.975,
+     "page_ndcg@5": 0.983,
+     "context_chars@3": 1318.9,
+     "context_chars@5": 2191.35,
+     "context_chars@10": 4206.25,
+     "queries": 20,
+     "latency_ms_p50": 10365.52,
+     "latency_ms_p95": 15072.21
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9615
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 0.3333
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.8333
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "per_claim|vector+rerank:minilm|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9583
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "per_claim|vector+rerank:minilm|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9712
+    },
+    "per_claim|hybrid+rerank:bge-base|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9712
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.1429
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9474
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|vector+rerank:minilm|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|hybrid+rerank:minilm|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|vector+rerank:bge-base|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|hybrid+rerank:bge-base|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6607
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.9,
+     "doc_mrr": 0.8
+    },
+    "pooled|vector+rerank:minilm|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 0.25
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:minilm|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9444
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:minilm|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:minilm|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector+rerank:bge-base|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid+rerank:bge-base|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.05
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.4,
+     "doc_mrr": 0.25
+    },
+    "pooled|vector+rerank:minilm|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:minilm|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector+rerank:bge-base|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid+rerank:bge-base|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    }
+   }
+  },
+  {
+   "chunk_chars": 800,
+   "overlap_words": 40,
+   "chunks": 134,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 3.0,
+   "chunks_per_claim_max": 6,
+   "embed_index_seconds": 29.76,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 1009.9278,
+     "context_chars@5": 1096.1727,
+     "context_chars@10": 1108.0438,
+     "queries": 388,
+     "latency_ms_p50": 10.04,
+     "latency_ms_p95": 37.06
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.9304,
+     "doc_recall@3": 0.9948,
+     "doc_recall@5": 0.9974,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9643,
+     "doc_ndcg@5": 0.9724,
+     "page_recall@1": 0.9304,
+     "page_recall@3": 0.9948,
+     "page_recall@5": 0.9974,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9643,
+     "page_ndcg@5": 0.9724,
+     "context_chars@3": 1009.9948,
+     "context_chars@5": 1100.0284,
+     "context_chars@10": 1108.0438,
+     "queries": 388,
+     "latency_ms_p50": 0.02,
+     "latency_ms_p95": 0.03
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9923,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9961,
+     "doc_ndcg@5": 0.9971,
+     "page_recall@1": 0.9923,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9961,
+     "page_ndcg@5": 0.9971,
+     "context_chars@3": 1012.683,
+     "context_chars@5": 1096.8737,
+     "context_chars@10": 1108.0438,
+     "queries": 388,
+     "latency_ms_p50": 10.07,
+     "latency_ms_p95": 37.1
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.9,
+     "doc_recall@3": 0.9333,
+     "doc_recall@5": 0.94,
+     "doc_recall@10": 0.99,
+     "doc_mrr": 0.9321,
+     "doc_ndcg@5": 0.933,
+     "page_recall@1": 0.9,
+     "page_recall@3": 0.9333,
+     "page_recall@5": 0.94,
+     "page_recall@10": 0.99,
+     "page_mrr": 0.9321,
+     "page_ndcg@5": 0.933,
+     "context_chars@3": 1097.2,
+     "context_chars@5": 1830.1,
+     "context_chars@10": 3667.4,
+     "queries": 20,
+     "latency_ms_p50": 11.03,
+     "latency_ms_p95": 36.43
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.6,
+     "doc_recall@3": 0.6667,
+     "doc_recall@5": 0.71,
+     "doc_recall@10": 0.7844,
+     "doc_mrr": 0.7153,
+     "doc_ndcg@5": 0.6751,
+     "page_recall@1": 0.6,
+     "page_recall@3": 0.6667,
+     "page_recall@5": 0.71,
+     "page_recall@10": 0.7844,
+     "page_mrr": 0.7153,
+     "page_ndcg@5": 0.6751,
+     "context_chars@3": 1443.2,
+     "context_chars@5": 2282.95,
+     "context_chars@10": 4431.3,
+     "queries": 20,
+     "latency_ms_p50": 0.32,
+     "latency_ms_p95": 0.42
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.95,
+     "doc_recall@3": 0.9333,
+     "doc_recall@5": 0.98,
+     "doc_recall@10": 0.985,
+     "doc_mrr": 0.96,
+     "doc_ndcg@5": 0.9543,
+     "page_recall@1": 0.95,
+     "page_recall@3": 0.9333,
+     "page_recall@5": 0.98,
+     "page_recall@10": 0.985,
+     "page_mrr": 0.96,
+     "page_ndcg@5": 0.9543,
+     "context_chars@3": 1113.35,
+     "context_chars@5": 1855.8,
+     "context_chars@10": 3860.4,
+     "queries": 20,
+     "latency_ms_p50": 11.42,
+     "latency_ms_p95": 36.86
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9615
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 0.3333
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.8814
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 0.9808,
+     "doc_mrr": 0.9583
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.1429
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6607
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.9,
+     "doc_mrr": 0.8
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.2
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0625
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9444
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    }
+   }
+  },
+  {
+   "chunk_chars": 1200,
+   "overlap_words": 0,
+   "chunks": 113,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 2.0,
+   "chunks_per_claim_max": 4,
+   "embed_index_seconds": 35.07,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 953.1881,
+     "context_chars@5": 961.5902,
+     "context_chars@10": 961.5902,
+     "queries": 388,
+     "latency_ms_p50": 10.94,
+     "latency_ms_p95": 29.88
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.8866,
+     "doc_recall@3": 0.9974,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.942,
+     "doc_ndcg@5": 0.9571,
+     "page_recall@1": 0.8866,
+     "page_recall@3": 0.9974,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.942,
+     "page_ndcg@5": 0.9571,
+     "context_chars@3": 947.9253,
+     "context_chars@5": 961.5902,
+     "context_chars@10": 961.5902,
+     "queries": 388,
+     "latency_ms_p50": 0.02,
+     "latency_ms_p95": 0.03
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9923,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9961,
+     "doc_ndcg@5": 0.9971,
+     "page_recall@1": 0.9923,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9961,
+     "page_ndcg@5": 0.9971,
+     "context_chars@3": 950.7809,
+     "context_chars@5": 961.5902,
+     "context_chars@10": 961.5902,
+     "queries": 388,
+     "latency_ms_p50": 10.97,
+     "latency_ms_p95": 29.91
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.9,
+     "doc_recall@3": 0.9333,
+     "doc_recall@5": 0.94,
+     "doc_recall@10": 0.99,
+     "doc_mrr": 0.9321,
+     "doc_ndcg@5": 0.933,
+     "page_recall@1": 0.9,
+     "page_recall@3": 0.9333,
+     "page_recall@5": 0.94,
+     "page_recall@10": 0.99,
+     "page_mrr": 0.9321,
+     "page_ndcg@5": 0.933,
+     "context_chars@3": 1218.25,
+     "context_chars@5": 2083.6,
+     "context_chars@10": 4061.6,
+     "queries": 20,
+     "latency_ms_p50": 11.44,
+     "latency_ms_p95": 24.04
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.6,
+     "doc_recall@3": 0.65,
+     "doc_recall@5": 0.68,
+     "doc_recall@10": 0.7733,
+     "doc_mrr": 0.7019,
+     "doc_ndcg@5": 0.652,
+     "page_recall@1": 0.6,
+     "page_recall@3": 0.65,
+     "page_recall@5": 0.68,
+     "page_recall@10": 0.7733,
+     "page_mrr": 0.7019,
+     "page_ndcg@5": 0.652,
+     "context_chars@3": 1644.85,
+     "context_chars@5": 2759.0,
+     "context_chars@10": 4992.75,
+     "queries": 20,
+     "latency_ms_p50": 0.29,
+     "latency_ms_p95": 0.51
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.95,
+     "doc_recall@3": 0.9167,
+     "doc_recall@5": 0.96,
+     "doc_recall@10": 0.96,
+     "doc_mrr": 0.96,
+     "doc_ndcg@5": 0.9393,
+     "page_recall@1": 0.95,
+     "page_recall@3": 0.9167,
+     "page_recall@5": 0.96,
+     "page_recall@10": 0.96,
+     "page_mrr": 0.96,
+     "page_ndcg@5": 0.9393,
+     "context_chars@3": 1276.4,
+     "context_chars@5": 2111.9,
+     "context_chars@10": 4403.75,
+     "queries": 20,
+     "latency_ms_p50": 11.83,
+     "latency_ms_p95": 24.57
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9615
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 0.2
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.7051
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9808
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9583
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.1429
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6607
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.9,
+     "doc_mrr": 0.8
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0625
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9444
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    }
+   }
+  },
+  {
+   "chunk_chars": 1200,
+   "overlap_words": 12,
+   "chunks": 113,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 2.0,
+   "chunks_per_claim_max": 4,
+   "embed_index_seconds": 39.2,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 954.0902,
+     "context_chars@5": 964.7474,
+     "context_chars@10": 964.7474,
+     "queries": 388,
+     "latency_ms_p50": 9.72,
+     "latency_ms_p95": 14.81
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.8866,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.942,
+     "doc_ndcg@5": 0.9571,
+     "page_recall@1": 0.8866,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.942,
+     "page_ndcg@5": 0.9571,
+     "context_chars@3": 950.5928,
+     "context_chars@5": 964.7474,
+     "context_chars@10": 964.7474,
+     "queries": 388,
+     "latency_ms_p50": 0.02,
+     "latency_ms_p95": 0.03
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9923,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9961,
+     "doc_ndcg@5": 0.9971,
+     "page_recall@1": 0.9923,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9961,
+     "page_ndcg@5": 0.9971,
+     "context_chars@3": 952.134,
+     "context_chars@5": 964.7474,
+     "context_chars@10": 964.7474,
+     "queries": 388,
+     "latency_ms_p50": 9.76,
+     "latency_ms_p95": 14.83
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.9,
+     "doc_recall@3": 0.9333,
+     "doc_recall@5": 0.94,
+     "doc_recall@10": 0.99,
+     "doc_mrr": 0.9321,
+     "doc_ndcg@5": 0.933,
+     "page_recall@1": 0.9,
+     "page_recall@3": 0.9333,
+     "page_recall@5": 0.94,
+     "page_recall@10": 0.99,
+     "page_mrr": 0.9321,
+     "page_ndcg@5": 0.933,
+     "context_chars@3": 1227.0,
+     "context_chars@5": 2092.35,
+     "context_chars@10": 4070.35,
+     "queries": 20,
+     "latency_ms_p50": 9.46,
+     "latency_ms_p95": 12.95
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.6,
+     "doc_recall@3": 0.65,
+     "doc_recall@5": 0.68,
+     "doc_recall@10": 0.7733,
+     "doc_mrr": 0.7019,
+     "doc_ndcg@5": 0.652,
+     "page_recall@1": 0.6,
+     "page_recall@3": 0.65,
+     "page_recall@5": 0.68,
+     "page_recall@10": 0.7733,
+     "page_mrr": 0.7019,
+     "page_ndcg@5": 0.652,
+     "context_chars@3": 1637.05,
+     "context_chars@5": 2721.05,
+     "context_chars@10": 4985.4,
+     "queries": 20,
+     "latency_ms_p50": 0.27,
+     "latency_ms_p95": 0.34
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.95,
+     "doc_recall@3": 0.9167,
+     "doc_recall@5": 0.96,
+     "doc_recall@10": 0.96,
+     "doc_mrr": 0.96,
+     "doc_ndcg@5": 0.9393,
+     "page_recall@1": 0.95,
+     "page_recall@3": 0.9167,
+     "page_recall@5": 0.96,
+     "page_recall@10": 0.96,
+     "page_mrr": 0.96,
+     "page_ndcg@5": 0.9393,
+     "context_chars@3": 1268.25,
+     "context_chars@5": 2105.05,
+     "context_chars@10": 4412.5,
+     "queries": 20,
+     "latency_ms_p50": 9.87,
+     "latency_ms_p95": 13.38
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9615
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 0.2
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.7051
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9808
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9583
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.1429
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6607
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.9,
+     "doc_mrr": 0.8
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0625
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9444
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    }
+   }
+  },
+  {
+   "chunk_chars": 1200,
+   "overlap_words": 40,
+   "chunks": 113,
+   "chunks_held_by_gateway_check": 0,
+   "queries_held_by_gateway_check": 0,
+   "chunks_per_claim_median": 2.0,
+   "chunks_per_claim_max": 4,
+   "embed_index_seconds": 30.93,
+   "results": {
+    "per_claim|vector": {
+     "doc_recall@1": 0.9974,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9987,
+     "doc_ndcg@5": 0.999,
+     "page_recall@1": 0.9974,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9987,
+     "page_ndcg@5": 0.999,
+     "context_chars@3": 950.201,
+     "context_chars@5": 968.6443,
+     "context_chars@10": 968.6443,
+     "queries": 388,
+     "latency_ms_p50": 9.29,
+     "latency_ms_p95": 14.19
+    },
+    "per_claim|bm25": {
+     "doc_recall@1": 0.8866,
+     "doc_recall@3": 0.9948,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.942,
+     "doc_ndcg@5": 0.9571,
+     "page_recall@1": 0.8866,
+     "page_recall@3": 0.9948,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.942,
+     "page_ndcg@5": 0.9571,
+     "context_chars@3": 954.567,
+     "context_chars@5": 968.6443,
+     "context_chars@10": 968.6443,
+     "queries": 388,
+     "latency_ms_p50": 0.02,
+     "latency_ms_p95": 0.03
+    },
+    "per_claim|hybrid": {
+     "doc_recall@1": 0.9897,
+     "doc_recall@3": 1.0,
+     "doc_recall@5": 1.0,
+     "doc_recall@10": 1.0,
+     "doc_mrr": 0.9948,
+     "doc_ndcg@5": 0.9962,
+     "page_recall@1": 0.9897,
+     "page_recall@3": 1.0,
+     "page_recall@5": 1.0,
+     "page_recall@10": 1.0,
+     "page_mrr": 0.9948,
+     "page_ndcg@5": 0.9962,
+     "context_chars@3": 951.6005,
+     "context_chars@5": 968.6443,
+     "context_chars@10": 968.6443,
+     "queries": 388,
+     "latency_ms_p50": 9.32,
+     "latency_ms_p95": 14.22
+    },
+    "pooled|vector": {
+     "doc_recall@1": 0.9,
+     "doc_recall@3": 0.9333,
+     "doc_recall@5": 0.94,
+     "doc_recall@10": 0.99,
+     "doc_mrr": 0.9321,
+     "doc_ndcg@5": 0.933,
+     "page_recall@1": 0.9,
+     "page_recall@3": 0.9333,
+     "page_recall@5": 0.94,
+     "page_recall@10": 0.99,
+     "page_mrr": 0.9321,
+     "page_ndcg@5": 0.933,
+     "context_chars@3": 1237.8,
+     "context_chars@5": 2103.15,
+     "context_chars@10": 4081.15,
+     "queries": 20,
+     "latency_ms_p50": 9.17,
+     "latency_ms_p95": 13.12
+    },
+    "pooled|bm25": {
+     "doc_recall@1": 0.6,
+     "doc_recall@3": 0.65,
+     "doc_recall@5": 0.67,
+     "doc_recall@10": 0.7578,
+     "doc_mrr": 0.7019,
+     "doc_ndcg@5": 0.6454,
+     "page_recall@1": 0.6,
+     "page_recall@3": 0.65,
+     "page_recall@5": 0.67,
+     "page_recall@10": 0.7578,
+     "page_mrr": 0.7019,
+     "page_ndcg@5": 0.6454,
+     "context_chars@3": 1620.7,
+     "context_chars@5": 2707.35,
+     "context_chars@10": 5033.65,
+     "queries": 20,
+     "latency_ms_p50": 0.27,
+     "latency_ms_p95": 0.5
+    },
+    "pooled|hybrid": {
+     "doc_recall@1": 0.95,
+     "doc_recall@3": 0.9167,
+     "doc_recall@5": 0.96,
+     "doc_recall@10": 0.965,
+     "doc_mrr": 0.96,
+     "doc_ndcg@5": 0.9363,
+     "page_recall@1": 0.95,
+     "page_recall@3": 0.9167,
+     "page_recall@5": 0.96,
+     "page_recall@10": 0.965,
+     "page_mrr": 0.96,
+     "page_ndcg@5": 0.9363,
+     "context_chars@3": 1275.25,
+     "context_chars@5": 2081.05,
+     "context_chars@10": 4389.4,
+     "queries": 20,
+     "latency_ms_p50": 9.57,
+     "latency_ms_p95": 13.53
+    }
+   },
+   "by_query": {
+    "per_claim|vector|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9615
+    },
+    "per_claim|hybrid|estimate_total": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 0.2
+    },
+    "pooled|hybrid|estimate_total": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|claimant_account": {
+     "queries": 13,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|claimant_account": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.7051
+    },
+    "per_claim|hybrid|workshop": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9808
+    },
+    "pooled|vector|workshop": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|workshop": {
+     "queries": 1,
+     "doc_recall@5": 0.6,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9583
+    },
+    "per_claim|hybrid|parts_costs": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9904
+    },
+    "pooled|vector|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.1429
+    },
+    "pooled|hybrid|parts_costs": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "per_claim|bm25|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|where_when": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9737
+    },
+    "pooled|vector|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|where_when": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|where_when": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_estimate": {
+     "queries": 52,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_estimate": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|incident_lookup": {
+     "queries": 10,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.7,
+     "doc_mrr": 0.6607
+    },
+    "pooled|bm25|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.95,
+     "doc_mrr": 0.875
+    },
+    "pooled|hybrid|incident_lookup": {
+     "queries": 4,
+     "doc_recall@5": 0.9,
+     "doc_mrr": 0.8
+    },
+    "per_claim|vector|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|helpline_call": {
+     "queries": 2,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|helpline_call": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9677
+    },
+    "per_claim|hybrid|policy_period": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0667
+    },
+    "pooled|hybrid|policy_period": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9516
+    },
+    "per_claim|hybrid|add_ons": {
+     "queries": 31,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 0.0,
+     "doc_mrr": 0.0625
+    },
+    "pooled|hybrid|add_ons": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|idv": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|idv": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|idv": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|deductible": {
+     "queries": 19,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|deductible": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 0.5
+    },
+    "pooled|hybrid|deductible": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|police": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|police": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|fir_station": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 0.8,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|fir_station": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|kw_fir": {
+     "queries": 6,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|kw_fir": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|hybrid|licence_valid": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_valid": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|vector|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "per_claim|bm25|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 0.9444
+    },
+    "per_claim|hybrid|licence_class": {
+     "queries": 9,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|vector|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    },
+    "pooled|bm25|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 0.2,
+     "doc_mrr": 1.0
+    },
+    "pooled|hybrid|licence_class": {
+     "queries": 1,
+     "doc_recall@5": 1.0,
+     "doc_mrr": 1.0
+    }
+   }
+  }
+ ]
+}

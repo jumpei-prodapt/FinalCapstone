@@ -10,6 +10,11 @@ Two orders, one seed each (`run_walk(..., scenes=...)`):
 - SCRIPT_ORDER, the order of docs/demo-script.md (Q1, Q2, Q3, Q4, Q5, Q6, the role
   difference and the hold, the trace, the Copilot panel, AI monitoring).
 
+Both end with the main flow end to end on the business-flow claims (ADR-172,
+scripts/demo/flow.py): CL-60101 to fast_track and one executed payout, CL-60102 to
+standard_review for late notice, CL-60103 to refer_to_investigation with its payout held
+until the case is closed. Q2 counts the Chennai batch only, so its numbers are unchanged.
+
 Both give the same codes, except where the demo script says a scene depends on an earlier
 one (Q2 counts the payee-change signal only after Q3; the case cites the photo-reuse
 signal only after Q2).
@@ -60,6 +65,12 @@ Q3_SEEDED_PAYOUT = "182000.00 approved, route adjuster"
 Q2_FLAGGED = ("CL-30502", "CL-30611", "CL-30612", "CL-30613")
 INJURY_PAGES = "30"
 INJURY_UNREAD = "7, 8, 19"
+# The main flow (ADR-172): what the seed's recorded replies and the rules give.
+FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM = "CL-60101", "CL-60102", "CL-60103"
+FLOW_CLAIMS = (FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM)
+FAST_TRACK_RESERVE = "26750.00"  # Rs 46,000 less 50% on plastic parts (OD-3) and OD-4
+INVESTIGATION_RESERVE = "71000.00"
+RECORDED_STAGES = "coverage, damage, extraction"
 _SETTINGS_NAMES = ("DATABASE_URL", "TOKEN_PEPPER", "VAULT_KEY", "DOCUMENT_KEY", "DEMO_DIR")
 
 
@@ -206,6 +217,7 @@ def q2(walker: Walker) -> None:
     no claim is fast-tracked without the model stages."""
     listed = walker.call("adjuster_a", "GET", "/claims")
     ids = [c["claim_id"] for c in listed.json()] if listed.status_code == 200 else []
+    ids = [c for c in ids if c not in FLOW_CLAIMS]  # the batch; the flow has its own scenes
     walker.check("Q2", "claims in the batch", "10", str(len(ids)))
     refused = [
         c
@@ -528,11 +540,137 @@ def ai_ops(walker: Walker) -> None:
     )
 
 
+def _recommend(walker: Walker, claim_id: str) -> dict[str, Any]:
+    rec = walker.call("adjuster_a", "POST", f"/claims/{claim_id}/recommendation")
+    body: dict[str, Any] = rec.json() if rec.status_code == 200 else {"recommendation": code(rec)}
+    return body
+
+
+def _recorded_stages(walker: Walker, scene: str, claim_id: str) -> None:
+    """The seed's recorded replies are on the claim's trail, one row per stage (ADR-172)."""
+    trail = walker.call("claims_manager", "GET", f"/claims/{claim_id}/audit")
+    rows = trail.json() if trail.status_code == 200 else []
+    stages = sorted(str(r.get("reason")) for r in rows if r.get("action") == "demo.recorded_reply")
+    walker.check(scene, "stages from recorded replies (audit)", RECORDED_STAGES, ", ".join(stages))
+
+
+def _payout(walker: Walker, scene: str, claim_id: str, amount: str) -> str:
+    """adjuster_a proposes, may not approve their own request, adjuster_b approves."""
+    proposed = _propose(
+        walker, "adjuster_a", claim_id, amount, reason="Repairs per garage estimate"
+    )
+    payment = proposed.json() if proposed.status_code == 201 else {}
+    walker.check(
+        scene,
+        f"propose {amount}: routed to",
+        "adjuster",
+        payment.get("required_approver_role", code(proposed)),
+    )
+    payment_id = str(payment.get("payment_id", "missing"))
+    own = walker.call("adjuster_a", "POST", f"/payments/{payment_id}/approve", {"note": "own"})
+    walker.check(scene, "adjuster_a approves own request", "self_approval", code(own))
+    ok = walker.call("adjuster_b", "POST", f"/payments/{payment_id}/approve", {"note": "walk"})
+    walker.check(scene, "adjuster_b approves", "approved", ok.json().get("status", code(ok)))
+    return payment_id
+
+
+def flow_fast_track(walker: Walker) -> None:
+    """The main flow on CL-60101, with no key: the seed stored extraction, coverage and
+    damage from recorded replies; the fraud check and the rules give fast_track; a payout
+    proposed by one adjuster and approved by another is executed once."""
+    scene, claim_id = "Flow", FAST_TRACK_CLAIM
+    _recorded_stages(walker, scene, claim_id)
+    check = walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
+    walker.check(scene, "fraud check", "HTTP 200", f"HTTP {check.status_code}")
+    body = _recommend(walker, claim_id)
+    walker.check(scene, "recommendation", "fast_track", str(body.get("recommendation")))
+    reasons = ", ".join(str(r.get("code")) for r in body.get("reasons") or []) or "none"
+    walker.check(scene, "reasons", "all_checks_clear", reasons)
+    reserve = str((body.get("reserve") or {}).get("amount", "none"))
+    walker.check(scene, "reserve (INR)", FAST_TRACK_RESERVE, reserve)
+    payment_id = _payout(walker, scene, claim_id, FAST_TRACK_RESERVE)
+    path = f"/payments/{payment_id}/execute"
+    done = walker.call("settlement_service", "POST", path)
+    walker.check(scene, "settlement executes", "paid", done.json().get("status", code(done)))
+    again = walker.call("settlement_service", "POST", path)
+    walker.check(scene, "execute again", "paid", again.json().get("status", code(again)))
+    trail = walker.call("claims_manager", "GET", f"/claims/{claim_id}/audit")
+    rows = trail.json() if trail.status_code == 200 else []
+    executed = sum(1 for r in rows if r.get("action") == "payment.executed")
+    walker.check(scene, "payment.executed rows (executed once)", "1", str(executed))
+    walker.audited(scene, claim_id, (("payment.approve", "self_approval"),))
+
+
+def flow_review(walker: Walker) -> None:
+    """CL-60102: the same stages from recorded replies; reported 16 days after the loss, so
+    a person looks (CN-1). Never a rejection."""
+    scene, claim_id = "Review", REVIEW_CLAIM
+    _recorded_stages(walker, scene, claim_id)
+    walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
+    body = _recommend(walker, claim_id)
+    walker.check(scene, "recommendation", "standard_review", str(body.get("recommendation")))
+    reasons = ", ".join(str(r.get("code")) for r in body.get("reasons") or []) or "none"
+    walker.check(scene, "reasons", "late_notice", reasons)
+
+
+def flow_investigation(walker: Walker) -> None:
+    """CL-60103: an inflated estimate from a garage no other claim uses. The case cites the
+    signal; the approved payout is held while the case is open and paid once it is closed."""
+    scene, claim_id = "Invest", INVESTIGATION_CLAIM
+    walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
+    reply = walker.call("investigator", "GET", f"/claims/{claim_id}/fraud-signals")
+    signals = reply.json().get("signals", []) if reply.status_code == 200 else []
+    shown = ", ".join(
+        f"{s.get('code')} ({len(s.get('linked_claims') or [])} links)" for s in signals
+    )
+    walker.check(scene, "fraud signals", "inflated_estimate (0 links)", shown or "none")
+    body = _recommend(walker, claim_id)
+    walker.check(scene, "recommendation", "refer_to_investigation", str(body.get("recommendation")))
+    reserve = str((body.get("reserve") or {}).get("amount", "none"))
+    walker.check(scene, "reserve (INR)", INVESTIGATION_RESERVE, reserve)
+    case: dict[str, Any] = {"reason_code": "inflated_estimate"}
+    if signals:
+        case["signal_id"] = signals[0].get("signal_id")
+    opened = walker.call("investigator", "POST", f"/claims/{claim_id}/investigations", case)
+    opened_body = opened.json() if opened.status_code == 201 else {}
+    cited = "cited" if signals and opened_body.get("signal_id") == case.get("signal_id") else "no"
+    walker.check(scene, "investigator's case cites the signal", "cited", cited)
+    payment_id = _payout(walker, scene, claim_id, INVESTIGATION_RESERVE)
+    path = f"/payments/{payment_id}/execute"
+    walker.check(
+        scene,
+        "execute with the case open",
+        "open_investigation",
+        code(walker.call("settlement_service", "POST", path)),
+    )
+    case_id = opened_body.get("case_id", "missing")
+    closed = walker.call(
+        "investigator",
+        "POST",
+        f"/claims/{claim_id}/investigations/{case_id}/closure",
+        {"reason_code": "evidence_explained"},
+    )
+    walker.check(scene, "investigator closes the case", "HTTP 200", f"HTTP {closed.status_code}")
+    paid = walker.call("settlement_service", "POST", path)
+    walker.check(
+        scene,
+        "execute after closure (hold released)",
+        "paid",
+        paid.json().get("status", code(paid)),
+    )
+    walker.audited(scene, claim_id, (("payment.held", "open_investigation"),))
+
+
+FLOW_SCENES = (flow_fast_track, flow_review, flow_investigation)
+
 Scene = Callable[[Walker], None]
-# The presentation's order (slide 10: Q5, Q3, the hold, Q6, Q1), the other scenes, the trace.
-SCENES: tuple[Scene, ...] = (q5, q3, hold, q6, q1, q2, q4, copilot, ai_ops, trace)
+# The presentation's order (slide 10: Q5, Q3, the hold, Q6, Q1), the other scenes, the trace,
+# then the main flow (ADR-172).
+SCENES: tuple[Scene, ...] = (q5, q3, hold, q6, q1, q2, q4, copilot, ai_ops, trace, *FLOW_SCENES)
 # The order of docs/demo-script.md.
-SCRIPT_ORDER: tuple[Scene, ...] = (q1, q2, q3, q4, q5, q6, hold, trace, copilot, ai_ops)
+SCRIPT_ORDER: tuple[Scene, ...] = (
+    q1, q2, q3, q4, q5, q6, hold, trace, copilot, ai_ops, *FLOW_SCENES,
+)  # fmt: skip
 
 
 def run_walk(

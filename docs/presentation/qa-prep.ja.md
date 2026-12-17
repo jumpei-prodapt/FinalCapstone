@@ -532,13 +532,25 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 - **English:** "One exit, checked every time, failing closed." / "The price is false-positive holds that send work to people."
 - **根拠:** [architecture.md §2, §8](../architecture.md)、[ADR-003](../adr/ADR-003-llm-gateway-boundary.md)、W37、W87
 
-### Q31. なぜ Streamlit？ 本番に耐えるのか？
+### Q31. なぜ HTMX の Web 画面？ 本番に耐えるのか？
 
-- **回答:** 本番 UI ではない。1 週間で全画面を出すための薄いクライアントで、全画面が HTTP API を
-  呼ぶ。認可は API 側で毎リクエスト判断するので、UI を差し替えても制御は変わらない。本番は
-  React と SSO（W101、W100）。
-- **English:** "The workbench is a thin client; every decision is made in the API." / "Replacing the UI changes no control."
-- **根拠:** [ADR-097](../adr/ADR-097-workbench-thin-client-and-demo-identity.md)、[scope-matrix.md §4](../scope-matrix.md)（Adjuster workbench 行）
+- **回答:** 本番 UI ではない。FastAPI＋Jinja＋HTMX の薄いクライアント（`web/`）で、全画面が
+  HTTP API を呼ぶ。認可は API 側で毎リクエスト判断するので、UI を差し替えても制御は変わらない。
+  最初は Streamlit で作り、業務の流れに合わせて HTMX で作り直し（ADR-151）、今は Web 画面だけ
+  （ADR-169）。本番は React と SSO（W100、W265）。
+- **English:** "The web UI is a thin client; every decision is made in the API." / "Replacing the UI changes no control."
+- **根拠:** [ADR-097](../adr/ADR-097-workbench-thin-client-and-demo-identity.md)、ADR-151、ADR-169、[scope-matrix.md §4](../scope-matrix.md)（Adjuster workbench 行）
+
+### Q31a. 発表の前日に Streamlit を消したのはなぜ？
+
+- **回答:** オーナーの判断（ADR-169、2026-12-17）。Web 画面がデモの全場面（Q1〜Q6、保留、
+  トレース）をすでに持っていたので、画面を 1 つにした。練習・説明・提出する画面が 1 つになり、
+  約 2,200 行の UI コードと依存 1 つが減る。代償は、発表で使える 2 つ目の画面がないこと（W340）。
+  Web 画面が壊れたら、`make demo-check` で各場面のコードを画面なしで示せる。Streamlit に戻すなら、
+  それを含むコミット c90f00a を別のフォルダで起動する。Streamlit の画面はスクリーンショット
+  で残した（`evidence/streamlit-ui/`）。
+- **English:** "Every scene already ran in the web UI, so we kept one UI." / "The cost is no second UI on stage; the way back is one commit."
+- **根拠:** ADR-169、W340、[demo-script.md](../demo-script.md)（"If the web UI misbehaves on stage"）
 
 ### Q32. なぜ PostgreSQL + pgvector？ 専用のベクトル DB ではないのか？
 

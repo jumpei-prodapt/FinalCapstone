@@ -5,8 +5,8 @@ money format reads the API's decimal strings with Decimal (never float); the "wa
 label reads the claim status and the payout states the API returned and names whose turn
 it is, as a label. The API still refuses anyone else who tries.
 
-The sentences are a copy of a subset of ui/workbench/messages.py (that module imports
-Streamlit); keeping the two in step is a known cost of two UIs (W264).
+The sentences began as a copy of a subset of the removed workbench's messages
+(W261, closed by ADR-169: this is now the only copy).
 """
 
 from __future__ import annotations
