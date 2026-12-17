@@ -78,8 +78,9 @@ from app.withheld import withheld
 
 # v2: an unread document keeps a claim off fast_track; v3: so does a claimant whose
 # intake phone or account is not the policyholder's on the schedule (ADR-154); v4: a signal
-# an investigator dismissed no longer refers to investigation (ADR-155).
-RULES_VERSION = "recommendation-v4"
+# an investigator dismissed no longer refers to investigation (ADR-155); v5: a document
+# whose text intake withheld (review F06) counts as unread (ADR-167).
+RULES_VERSION = "recommendation-v5"
 # CN-1: notice more than this many days after the loss goes to a person.
 NOTICE_DAYS = 7
 NOTICE_CLAUSE = "CN-1"
