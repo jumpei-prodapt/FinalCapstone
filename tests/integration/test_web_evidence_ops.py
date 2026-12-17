@@ -6,7 +6,9 @@ from fastapi import FastAPI
 from tests.integration.test_web_replaces_workbench import LABELS, _filed
 from tests.integration.test_web_ui import Web, fake_web, no_clear_values
 from tests.integration.test_web_ui import web as web
+from tests.support.access import medical_report_on
 from tests.support.api import Api
+from tests.support.fraud import file_claim
 from tests.support.llm import FakeLLM
 
 
@@ -14,6 +16,7 @@ def test_photos_are_inspectable_without_sending_to_a_model(
     app: FastAPI, api: Api, web: Web
 ) -> None:
     claim = _filed(api, app)
+    medical_report_on(api, claim)
     web.act_as("adj_a")
     docs = api.call("adj_a", "GET", f"/claims/{claim}/documents").json()
     photos = [row["document_id"] for row in docs if row["kind"] == "photo"]
@@ -27,8 +30,23 @@ def test_photos_are_inspectable_without_sending_to_a_model(
         assert f'src="/claims/{claim}/photos/{doc}"' in page
         assert f"/documents/{doc}/summary" not in page
         assert f"/document?document_id={doc}" not in page
+    preview = f"/claims/{claim}/photo-view"
+    detail = web.client.get(f"{preview}/{photos[0]}")
+    assert detail.status_code == 200
+    assert f'src="/claims/{claim}/photos/{photos[0]}"' in detail.text
+    assert "/original" not in detail.text
+    paper = next(row["document_id"] for row in docs if row["kind"] != "photo")
+    assert web.client.get(f"{preview}/{paper}").status_code == 404
+    assert web.client.get(f"{preview}/invalid").status_code == 400
+    other = file_claim(api, "CL-30502")
+    assert web.client.get(f"/claims/{other}/photo-view/{photos[0]}").status_code == 404
+    web.act_as("settlement")
+    denied = web.client.get(f"{preview}/{photos[0]}")
+    assert denied.status_code == 403
+    assert "<img" not in denied.text
     assert not web.api_posts()
     no_clear_values(page)
+    no_clear_values(detail.text)
 
 
 def test_no_photos_has_an_empty_state_without_an_analysis_action(api: Api, web: Web) -> None:
