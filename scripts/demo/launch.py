@@ -49,7 +49,7 @@ WEB_PORT = 8700
 # Which UI the browser opens first (ADR-151, Go/No-Go on 2026-12-17 12:00 IST by the owner).
 # No-Go keeps "workbench"; Go is the one-line commit that sets "web". The workbench is
 # opened whenever the web UI is not running.
-OPEN_FIRST = "workbench"
+OPEN_FIRST = "web"
 PORT_TRIES = 20
 READY_TIMEOUT_SECONDS = 120.0
 STOP_TIMEOUT_SECONDS = 10.0

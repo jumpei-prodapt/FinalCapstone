@@ -6,7 +6,7 @@ criteria: [presented_claim]
 decided_by: human
 status: accepted
 date: 2026-12-16
-approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"
+approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"; Go on 2026-12-17: the owner asked in the PM session's chat "HTMX を最初に開くように変えて", so `make demo` opens the HTMX UI first
 sources:
   - ADR-097 (the workbench is a thin HTTP client; demo identity is a picker over seeded tokens kept server-side)
   - AGENTS.md (authorisation is decided in the API on every request, never in the UI)

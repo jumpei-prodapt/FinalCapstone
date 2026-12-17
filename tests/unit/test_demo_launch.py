@@ -322,10 +322,11 @@ def test_no_web_is_parsed() -> None:
     assert launch.parse_args([]).web_port == launch.WEB_PORT
 
 
-def test_the_workbench_opens_first_until_the_owner_decides_go() -> None:
-    """ADR-151 Go/No-Go: No-Go keeps the workbench first; Go is one constant."""
-    assert launch.OPEN_FIRST == "workbench"
-    assert launch.first_url("http://wb", "http://web") == "http://wb"
+def test_the_web_ui_opens_first_after_the_owner_decided_go() -> None:
+    """ADR-151 Go (2026-12-17): the HTMX web UI opens first; the workbench when it is down."""
+    assert launch.OPEN_FIRST == "web"
+    assert launch.first_url("http://wb", "http://web") == "http://web"
+    assert launch.first_url("http://wb", None) == "http://wb"
 
 
 def test_go_opens_the_web_ui_first_only_while_it_is_running() -> None:
