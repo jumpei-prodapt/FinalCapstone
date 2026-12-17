@@ -395,7 +395,10 @@ The stand-in column is a **baseline that the real judge has to beat**.
   support (0.60).
   - **The faithfulness and citation-support scores on this page are estimates** from a
     judge of moderate agreement.
-  - The options and the agent's recommendation are in ADR-168 (proposed, for the owner).
+  - ADR-168 records the owner's decision of 2026-12-17: keep the judge for the
+    presentation and report these two scores as estimates (option 1). Then find the cause
+    by storing per-source verdicts and re-running the calibration (option 2, a task of its
+    own).
   - ADR-133 itself is unchanged.
 
 ## 4. Near-real sample (stand-in, 6 claims)
