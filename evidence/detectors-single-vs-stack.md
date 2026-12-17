@@ -25,9 +25,11 @@ differ), and main does not have it yet. Counts and rates:
 - **Time:** the stack takes 0.252 s a photo (median) and 0.508 s (p95), against 0.027 s for
   the shape detector alone.
 
-Real-model damage recall per arm was **not** measured. The owner has not decided whether to
-spend on it. If it is run, only arms with 0 plates sharp on test may send damage photos to
-the model. Today that is the stack alone.
+Real-model damage recall per arm: **approved, not run.** The owner approved it on
+2026-12-17, in the PM session's chat, relayed to this one. The rule is that only an arm
+with 0 plates sharp on test may send damage photos to the model, and no arm except the stack
+meets it. The stack is P1, already measured 5 times in
+[blur-damage-tradeoff.md](blur-damage-tradeoff.md). So nothing was spent on the single arms.
 
 ## The rule, fixed before measuring
 
@@ -141,6 +143,47 @@ same photos in another run, so compare arms within this table, not across runs.
 The face cascades ship with OpenCV (Apache-2.0) and run in every arm. Sizes and licences are
 from `app/imaging/models/README.md`.
 
+## The stack without one part (leave-one-out, no model)
+
+At the PM's request, the stack was also measured with one of its four parts finding nothing,
+under the stack's own release rule ([JSON](detectors-leave-one-out.json), counts only). Same
+redactor, splits and photos as above; the stack's rows are the ones above.
+
+| Arm | Test: sharp | missed | photos held (882) | Valid: sharp | Train small: sharp | Damage blurred (163) | Damage photos sent (163) | Median s | p95 s |
+|---|---|---|---|---|---|---|---|---|---|
+| Stack | **0** | 10 | 75 | 6 | 16 | 68.4% | 40 | 0.358 | 0.579 |
+| Without the shape detector | **0** | 10 | 34 | 5 | 20 | 68.4% | 41 | 0.271 | 0.488 |
+| Without LPD-YuNet | **0** | 14 | 88 | 6 | 15 | **9.2%** | 34 | 0.235 | 0.522 |
+| Without YOLOv9-t | 4 | 48 | 243 | 10 | 23 | 67.0% | 21 | 0.156 | 0.416 |
+| Without the text rows | 2 | 14 | 75 | 6 | 20 | 68.4% | 40 | 0.230 | 0.528 |
+
+- **Without LPD-YuNet, the stack still sends 0 plates sharp on test, and the damage blur
+  drops from 68.4% to 9.2%.** It misses 4 more plates on test (14, none of them sent sharp) and
+  holds 13 more test photos (88). On valid it sends 6 sharp, as the stack does, and on
+  train's small plates 15, one fewer. On the damage close-ups it sends 34 photos, not 40:
+  56 are held because no plate was found (the stack: 3), and 73 as uncertain. This is the
+  measurement W304 asked for, in its strongest form (LPD-YuNet removed, not retuned).
+- **Without the shape detector, the stack also sends 0 sharp on test and holds far fewer
+  photos** (34, not 75): the shape detector's doubt ("uncertain") is what holds most of the
+  stack's photos. It sends 5 sharp on valid but 20 on train's small plates, 4 more than the
+  stack, and the damage blur is unchanged.
+- **YOLOv9-t and the text rows are what keep test at 0.** Without YOLOv9-t, 4 plates are
+  sent sharp on test and 243 photos are held. Without the text rows, 2 are sent sharp (both
+  under 40 px), which is what the text-row pass was added for (ADR-157).
+- **"0 sharp" here is a count, not "the same photos".** The JSON gives counts per split, not
+  which photos leak, so whether an arm sends sharp a photo the stack does not (the test of
+  ADR-160's condition (c)) is not shown for valid and train. On test, both 0-sharp arms send
+  none.
+- **Time:** measured in one run, 150 test photos, nothing cached, one warm-up photo per arm.
+  The stack took 0.358 s in this run and 0.252 s in the run above, so compare arms within
+  one table only. Some light commands of this session (git, the ADR check) ran during this
+  run.
+
+Real-model damage recall for these arms was **not** measured: whether to spend on the arms
+with 0 plates sharp on test (without the shape detector, without LPD-YuNet) is the owner's
+decision, which the PM is asking for. A redactor without LPD-YuNet would also be a red-line
+change (ADR-137), needing the plate evaluations of ADR-160's condition (c).
+
 ## How to reproduce
 
 From a checkout of that redactor, with the datasets under `data/` (no key needed):
@@ -152,6 +195,13 @@ uv run python -m scripts.experiments.blur_damage_tradeoff arms --split train-sma
 uv run python -m scripts.experiments.blur_damage_tradeoff arms --split damage
 uv run python -m scripts.experiments.blur_damage_tradeoff arms-time --limit 150
 uv run python -m scripts.experiments.blur_damage_tradeoff arms-report
+# the leave-one-out arms, in their own files:
+uv run python -m scripts.experiments.blur_damage_tradeoff arms --split test \
+  --arms no_shape no_lpd no_yolo no_text --prefix ablation   # and valid, train-small, damage
+uv run python -m scripts.experiments.blur_damage_tradeoff arms-time --limit 150 \
+  --arms no_shape no_lpd no_yolo no_text stack --prefix ablation
+uv run python -m scripts.experiments.blur_damage_tradeoff arms-report --prefix ablation \
+  --report evidence/detectors-leave-one-out.json
 ```
 
 Each `arms` run computes each model once per photo and reuses the answer for every arm
@@ -159,12 +209,14 @@ Each `arms` run computes each model once per photo and reuses the answer for eve
 
 ## What was not measured
 
-- **Damage recall per arm with the model**: waiting for the owner's decision on spending.
-  Only arms with 0 plates sharp on test may send photos (the stack alone today).
+- **Damage recall per arm with the model**: approved, not run. No arm except the stack
+  sends 0 plates sharp on test, and the stack is P1, already measured.
+- **Damage recall of the leave-one-out arms with the model**: waiting for the owner's
+  decision. Only the arms without the shape detector and without LPD-YuNet qualify.
 - **Other rules for a single detector**, such as lower vouch thresholds, or other pairs
   (shape with one model, a model with the text rows).
-- **LPD-YuNet changed alone** (a higher blur floor or a size cap for it only, YOLOv9-t
-  unchanged), which this table suggests is where the damage blur could be cut. A change
+- **LPD-YuNet retuned alone** (a higher blur floor or a size cap for it only, YOLOv9-t
+  unchanged). Only its removal was measured (the leave-one-out table above). A change
   of the redactor is a red-line decision (ADR-160) and would need the plate evaluations
   again.
 - **Indian plates** (W175), the lighting and held-out sets, and the fixtures were not run
