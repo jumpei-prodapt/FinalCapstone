@@ -629,7 +629,7 @@ def test_the_language_switch_needs_the_csrf_token_and_a_page_of_ours(web: Web) -
     assert away.headers["location"] == "/"
 
 
-def test_the_approval_screen_compares_amounts_and_asks_for_the_check_first(
+def test_the_approval_screen_compares_amounts_and_its_check_box_is_the_browsers_only(
     web: Web, api: Api
 ) -> None:
     claim_id = api.submitted_claim_id()
@@ -638,14 +638,33 @@ def test_the_approval_screen_compares_amounts_and_asks_for_the_check_first(
     page = web.client.get(f"/claims/{claim_id}/approval").text
     assert 'data-testid="amounts"' in page and "₹1,50,000.00" in page
     assert 'name="checked" value="on" required' in page
+    assert 'data-testid="check-not-recorded"' in page, "the screen says the tick is not kept"
     no_clear_values(page)
-    calls = len(web.api_calls)
-    unticked = web.post(f"/claims/{claim_id}/approval/{payment_id}/approve")
-    assert 'data-code="confirm_required"' in unticked.text
-    assert f"/payments/{payment_id}/approve" not in [p for _, p in web.api_calls[calls:]]
-    done = web.post(f"/claims/{claim_id}/approval/{payment_id}/approve", checked="on")
+    # The web UI does not refuse on its own: without the tick the API still decides.
+    web.api_calls.clear()
+    done = web.post(f"/claims/{claim_id}/approval/{payment_id}/approve")
+    assert web.api_posts() == [f"/payments/{payment_id}/approve"]
     assert 'data-code="approved"' in done.text
     assert api.payment(payment_id)["status"] == "approved"
+
+
+def test_the_claim_page_reads_the_documents_once(web: Web, api: Api) -> None:
+    claim_id = api.submitted_claim_id()
+    web.act_as("adj_a")
+    web.api_calls.clear()
+    web.client.get(f"/claims/{claim_id}")
+    gets = [path for method, path in web.api_calls if method == "GET"]
+    assert gets.count(f"/claims/{claim_id}/documents") == 1
+    assert len(gets) == len(web.api_calls) == 4, gets
+
+
+def test_an_identity_switch_forgets_the_last_claim(web: Web, api: Api) -> None:
+    claim_id = api.submitted_claim_id()
+    web.act_as("adj_a")
+    web.client.get(f"/claims/{claim_id}")
+    assert 'data-testid="continue-claim"' in web.client.get("/").text
+    web.act_as("adj_b")
+    assert 'data-testid="continue-claim"' not in web.client.get("/").text
 
 
 def test_the_history_page_shows_the_apis_audit_rows(web: Web, api: Api) -> None:
@@ -654,6 +673,71 @@ def test_the_history_page_shows_the_apis_audit_rows(web: Web, api: Api) -> None:
     page = web.client.get(f"/claims/{claim_id}/history")
     assert page.status_code == 200
     assert 'data-testid="history"' in page.text or 'data-code="role"' in page.text
+    no_clear_values(page.text)
+
+
+def recorded_bodies(web: Web) -> list[tuple[str, str, Any]]:
+    """Record what the web UI sends to the API from here on: method, path and JSON body."""
+    sent: list[tuple[str, str, Any]] = []
+    api_client = web.app.state.api
+    inner = api_client.call
+
+    def call(token: Any, method: str, path: str, **kw: Any) -> Any:
+        sent.append((method, path, kw.get("json_body")))
+        return inner(token, method, path, **kw)
+
+    api_client.call = call
+    return sent
+
+
+def test_a_role_the_api_refuses_sees_the_refusal_and_the_case_stays_open(
+    web: Web, api: Api
+) -> None:
+    claim_id = api.submitted_claim_id()
+    case_id = api.open_investigation(claim_id).json()["case_id"]
+    web.act_as("adj_a")
+    page = web.post(
+        f"/claims/{claim_id}/investigations/closure",
+        case_id=case_id,
+        reason_code="evidence_explained",
+    )
+    assert re.search(r'data-code="(role|forbidden)"', page.text), page.text[:400]
+    cases = api.call("investigator", "GET", f"/claims/{claim_id}/investigations").json()
+    assert [c["status"] for c in cases if c["case_id"] == case_id] == ["open"]
+
+
+def test_an_investigator_closes_a_case_with_only_its_id_and_a_reason_code(
+    web: Web, api: Api
+) -> None:
+    claim_id = api.submitted_claim_id()
+    case_id = api.open_investigation(claim_id).json()["case_id"]
+    web.act_as("investigator")
+    stale = web.client.post(
+        f"/claims/{claim_id}/investigations/closure",
+        data={"case_id": case_id, "reason_code": "evidence_explained"},
+    )
+    assert stale.status_code == 403, "behind the CSRF token"
+    sent = recorded_bodies(web)
+    page = web.post(
+        f"/claims/{claim_id}/investigations/closure",
+        case_id=case_id,
+        reason_code="evidence_explained",
+        note="anything else the form might carry",
+    )
+    posts = [(path, body) for method, path, body in sent if method == "POST"]
+    assert posts == [
+        (
+            f"/claims/{claim_id}/investigations/{case_id}/closure",
+            {"reason_code": "evidence_explained"},
+        )
+    ]
+    # The page shows the cases as the API lists them after the closure; it says nothing of
+    # its own about the hold.
+    after = api.call("investigator", "GET", f"/claims/{claim_id}/investigations").json()
+    status = next(c["status"] for c in after if c["case_id"] == case_id)
+    assert status != "open"
+    assert f">{status}<" in page.text or f'data-code="{status}"' in page.text
+    assert "hold lifted" not in page.text.lower()
     no_clear_values(page.text)
 
 
