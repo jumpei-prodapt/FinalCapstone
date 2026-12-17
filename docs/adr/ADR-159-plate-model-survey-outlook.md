@@ -17,6 +17,7 @@ sources:
   - https://data.mendeley.com/datasets/sxrnr7hwtk/1 (NPDS / IURS, 19,309 Indian images, COCO; checked 2026-12-17)
   - https://arxiv.org/pdf/2111.06054 (Indian Licence Plate Dataset in the wild, 16,192 images, 4-point labels; checked 2026-12-17)
   - https://arxiv.org/pdf/2211.13194 (YOLOv7 on Indian commercial plates, F1 0.95 reported by the authors; checked 2026-12-17)
+  - evidence/detectors-single-vs-stack.md, evidence/detectors-leave-one-out.json, evidence/no-lpd-damage-recall.md (measured after this decision, 2026-12-17)
 revisit_when: After the presentation; an Indian plate set with a usable licence is in hand (W175); the masking-versus-damage trade-off is measured in the sandbox (W201, W287); or the YOLOv9-t provenance question (W200) is answered
 reviewed: false
 ---
@@ -72,3 +73,24 @@ change should be judged on both sides of that trade-off.
 - Follow-up: download one Apache-2.0 candidate and the NPDS set, check both licences on
   the primary pages, and run `scripts/eval_plate_real.py`, `scripts/eval_blur_damage.py`
   and the sandbox damage evaluation with it beside the current stack.
+
+## Measured since (2026-12-17, does not change the decision)
+
+The trade-off this ADR asked for was measured on redactor `1e128ff`
+([detectors-single-vs-stack.md](../../evidence/detectors-single-vs-stack.md),
+[no-lpd-damage-recall.md](../../evidence/no-lpd-damage-recall.md)):
+
+- **The damage blur is LPD-YuNet's.** On the 163 damage close-ups LPD-YuNet alone hides
+  66.2% of the labelled damage, YOLOv9-t alone 9.0%, the stack 68.4%. Without LPD-YuNet
+  the stack hides 9.2%, and damage recall with the model rises from 0.325 (P1) to 0.506
+  median (0.470-0.530, 5 runs).
+- **No detector is safe alone**, and removing LPD-YuNet is not a safe drop-in: test still
+  0 photos sharp, but on valid 2 photos the stack blurs are sent sharp (ADR-160 (c) fails).
+- **What this means for the outlook.** The choice inside the current stack is between
+  YOLOv9-t, which has the open provenance and licence doubt (W200) but costs little
+  damage, and LPD-YuNet, which has clean provenance but hides most of the damage. That
+  strengthens option 5: one detector trained on Indian plates with confident boxes could
+  remove both the provenance doubt and the damage blur. Short of that, the next step is to
+  narrow LPD-YuNet's role (for example, only to vouch, or only its high-score boxes) and
+  check per photo that the 2 valid photos stay blurred: a red-line change, by a new high
+  ADR after the presentation (W304).
