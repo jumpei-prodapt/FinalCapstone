@@ -1,5 +1,5 @@
 {
-  "_about": "Known sensitive test values. Test data and the data generator seed these values; the leak scanner (harness/leak_scan.py) asserts they never appear in LLM prompts or responses, embeddings or vector payloads, logs, traces, audit details or error messages. All values are synthetic. The PAN is format-valid (holder type P, fifth letter the canary surname's initial) and matches no known person. The Aadhaar number is a public test UID that UIDAI publishes for developers (https://uidai.gov.in/916-developer-section/data-and-downloads-section/11350-testing-data-and-license-keys.html), so it is no resident's number; it passes the Verhoeff check, as recognisers require. Every class in required_data_classes needs at least one canary (checked on load). Protected file: changing it needs a Spec-Change line. The policy.number canaries after the first are the policies of the wording-set claims (ADR-104): the n-th canary of a class is written {{data.class#n}} in case files.",
+  "_about": "Known sensitive test values. Test data and the data generator seed these values; the leak scanner (harness/leak_scan.py) asserts they never appear in LLM prompts or responses, embeddings or vector payloads, logs, traces, audit details or error messages. All values are synthetic. The PAN is format-valid (holder type P, fifth letter the canary surname's initial) and matches no known person. The Aadhaar number is a public test UID that UIDAI publishes for developers (https://uidai.gov.in/916-developer-section/data-and-downloads-section/11350-testing-data-and-license-keys.html), so it is no resident's number; it passes the Verhoeff check, as recognisers require. Every class in required_data_classes needs at least one canary (checked on load). Protected file: changing it needs a Spec-Change line. The policy.number canaries after the first are the policies of the wording-set claims (ADR-104): the n-th canary of a class is written {{data.class#n}} in case files. The second to sixth canaries of personal.name, personal.phone, personal.address and personal.licence print the licence cards of scripts/datagen/licence_cards (one card each; licence years fit the card scenarios).",
   "canaries": [
     {"data_class": "personal.name", "value": "Ravikumar Canaryswamy"},
     {"data_class": "personal.phone", "value": "+91 98450 13579"},
@@ -29,7 +29,27 @@
     {"data_class": "policy.number", "value": "POL-MTR-CANARY-7790"},
     {"data_class": "policy.number", "value": "POL-MTR-CANARY-7791"},
     {"data_class": "policy.number", "value": "POL-MTR-CANARY-7792"},
-    {"data_class": "policy.number", "value": "POL-MTR-CANARY-7793"}
+    {"data_class": "policy.number", "value": "POL-MTR-CANARY-7793"},
+    {"data_class": "personal.name", "value": "Meenakshi Canaryraman"},
+    {"data_class": "personal.name", "value": "Gurpreet Canarywal"},
+    {"data_class": "personal.name", "value": "Ayesha Canarybi"},
+    {"data_class": "personal.name", "value": "Sourav Canaryjee"},
+    {"data_class": "personal.name", "value": "Prasanna Canarygowda"},
+    {"data_class": "personal.phone", "value": "+91 98450 24680"},
+    {"data_class": "personal.phone", "value": "+91 99001 13572"},
+    {"data_class": "personal.phone", "value": "+91 87654 09753"},
+    {"data_class": "personal.phone", "value": "+91 70221 35791"},
+    {"data_class": "personal.phone", "value": "+91 63609 86420"},
+    {"data_class": "personal.address", "value": "42 Canary Street, Koramangala, Bengaluru 560034"},
+    {"data_class": "personal.address", "value": "8 Canary Nagar, Kothrud, Pune 411038"},
+    {"data_class": "personal.address", "value": "103 Canary Road, Salt Lake, Kolkata 700091"},
+    {"data_class": "personal.address", "value": "5 Canary Colony, Banjara Hills, Hyderabad 500034"},
+    {"data_class": "personal.address", "value": "21 Canary Marg, Lajpat Nagar, New Delhi 110024"},
+    {"data_class": "personal.licence", "value": "KA05 20090054321"},
+    {"data_class": "personal.licence", "value": "MH12 20160098765"},
+    {"data_class": "personal.licence", "value": "DL03 20210011223"},
+    {"data_class": "personal.licence", "value": "WB02 20110033445"},
+    {"data_class": "personal.licence", "value": "TS09 20180066778"}
   ],
   "required_data_classes": [
     "personal.name",
