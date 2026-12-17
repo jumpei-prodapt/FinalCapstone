@@ -25,7 +25,7 @@ help:
 	@echo "           make review-summary          pull request body: what to review, in order"
 	@echo "Decisions: make adr-review   agent decisions waiting for a human skim"
 	@echo "           make adr-index    regenerate the index in docs/adr/README.md"
-	@echo "Demo:      make demo [KEEP=1] [ENV_FILE=.env] [OPEN=0]   seed, start API + workbench"
+	@echo "Demo:      make demo [KEEP=1] [ENV_FILE=.env] [OPEN=0]   seed, start API + web UI"
 	@echo "           make demo-check   walk the demo scenes on its own seed (pass/fail per step)"
 	@echo "           make demo-warm    download the embedding model once (needs the network)"
 	@echo "Other:     make check-protected RANGE=a..b | db-up | db-down | sim | load"
@@ -112,8 +112,8 @@ db-down:
 # --- Demo (docs/demo-script.md, ADR-142): local only, binds 127.0.0.1 ---
 
 # Re-seeds data/demo/ (KEEP=1 keeps it), starts the API (port 8000 or the next free one) and
-# the workbench (8501 or the next free one), waits until both answer, prints the URLs and
-# what to check, opens the browser (OPEN=0 does not). Ctrl-C stops both. ENV_FILE is loaded
+# the HTMX web UI (8700 or the next free one; ADR-169), waits until both answer, prints the
+# URLs and what to check, opens the web UI (OPEN=0 does not). Ctrl-C stops both. ENV_FILE is loaded
 # by the API process only (uv run --env-file); the key is never read or printed.
 KEEP ?=
 ENV_FILE ?=

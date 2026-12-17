@@ -18,7 +18,7 @@ Related documents: [scope-matrix.md](scope-matrix.md) (what is built),
 Every claim input enters **zone A**, the only zone where clear personal, financial, health
 and vehicle data exists. There it is stored encrypted, read (OCR), redacted (photos) and
 tokenised. Everything downstream (**zone B**: the claims database, the LLM, embeddings,
-logs, traces and the workbench by default) is designed to see tokens only; the exceptions
+logs, traces and the web UI by default) is designed to see tokens only; the exceptions
 are listed in section 3. In the prototype the two zones are a logical boundary inside one
 process, not separate processes or networks. Text and images reach a model
 through one gateway that checks every prompt, reply and embedding input and holds the run
@@ -51,7 +51,7 @@ are in [threat-model.md](threat-model.md).
 | Original documents and photos (`document_originals`) | The uploaded bytes | Fernet-encrypted behind an opaque reference (ADR-026); uploads read only into memory, never spooled to disk (ADR-037) | Original photo: B5 only. Original documents are read by OCR inside zone A |
 | Request memory during intake, OCR and redaction | The upload while it is parsed, read and tokenised | In-process only; no request bodies, exception text or tracebacks in logs or error responses | The process |
 | The unmask / unblur response | One clear value or one original photo | Audited per reveal, purpose code (ADR-073) | Claims manager; investigator with an open case on that claim |
-| Workbench screen after a reveal | The revealed value until the next action | None in the app (W101: a screenshot while it is shown would capture it) | The entitled user |
+| Web UI screen after a reveal | The revealed value until the section or the page is drawn again ("not kept by the web UI") | None in the app (a screenshot while it is shown would capture it, as W101 recorded for the removed workbench) | The entitled user |
 | Service memory, briefly (zone B code) | The claim's own declared values, decrypted to mask them in new free text (payment reason, search query, copilot question: `app/claims.py` `known_values`); the last four account digits at payee verification (`app/payees.py`); the original photo decrypted for redaction (`app/damage.py`) | Never returned or logged; dropped after use | The process |
 | Values the recognisers miss | A name, engine number or diagnosis written in a form the rule-based recognisers do not find is stored and can be sent in clear (after ADR-156, on a held-out sentence set written by the rules' own author: 10 of 300 undeclared names as written and 25 of 300 with one misread were left in clear and passed by the gateway, [pii-recall.md](../evidence/pii-recall.md) §7.2, W284; on the 160 near-real claims with the stand-in model, 4 prompts are held only by the measuring tripwire after ADR-156 (10 before ADR-138), none with a person's name, [pii-recall.md](../evidence/pii-recall.md) §7.4; the one real-model run on them, before those fixes, let close copies of one synthetic name and one plate reach the model and was not repeated, [near-real-data.md](../evidence/near-real-data.md), W196; hospital identifiers on synthetic medical documents stay in clear and reach the injury summary prompt, W317) | Gateway name word list as a second check (ADR-040) | Anyone who can read the text (W21, W24, W27, W98, W196, W317) |
 | Demo identity and keys (prototype only) | Bearer tokens, pepper, vault key, document key | Files with mode 0600, git-ignored (`data/demo/`) | Whoever has the presenter's machine (W100) |
@@ -271,7 +271,7 @@ Nothing in this subsection is built (W127).
 ```mermaid
 flowchart LR
   subgraph LOCAL[One laptop, 127.0.0.1]
-    UI[Web UI in web/: FastAPI, Jinja and HTMX, demo identity picker; Streamlit workbench as fallback]
+    UI[Web UI in web/: FastAPI, Jinja and HTMX, demo identity picker]
     subgraph API[FastAPI, one uvicorn process]
       AUTHZ[Authorisation per request]
       subgraph ZA[Zone A in process]
@@ -318,17 +318,17 @@ flowchart LR
 ```
 
 - **Runs as:** `make demo` (ADR-142): one command that re-seeds the demo data, starts the API
-  and the workbench on 127.0.0.1 and prints the URL; underneath it runs `scripts.demo.seed`,
-  `scripts.demo.serve`, the web UI (`web.serve`, port 8700, ADR-151) and
-  `streamlit run ui/app.py` as the fallback, which can also be started by hand (README).
+  and the web UI on 127.0.0.1 and prints the URL; underneath it runs `scripts.demo.seed`,
+  `scripts.demo.serve` and the web UI (`web.serve`, port 8700, ADR-151), which can also be
+  started by hand (README). The web UI is the only UI since ADR-169.
   Graders get the same demo as a Docker Compose stack (`docker-compose.demo.yml`, ADR-153). `make demo-check` walks the demo scenes over HTTP (E26). Stages run synchronously inside the HTTP request when a person presses the
   button (ADR-034); there is no queue and no worker.
 - **Model:** the gateway calls the standard OpenAI API with synthetic, pseudonymised data
   when `OPENAI_API_KEY` is set; without it every model stage is held `llm_unavailable` and
   stores nothing (W102). Tests and CI replace only the transport behind the gateway's
   checks (ADR-003); the ai gate replays recorded real-model replies offline (ADR-090).
-- **Identity:** hashed bearer tokens, no expiry (W5); the workbench picks a seeded demo
-  user (ADR-097, W100).
+- **Identity:** hashed bearer tokens, no expiry (W5); the web UI's account menu picks a
+  seeded demo user (ADR-097, W100, W265).
 
 ## 6. Differences between production and prototype
 

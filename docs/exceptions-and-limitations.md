@@ -78,7 +78,7 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 
 | Requirement | Why it is missed or weak | Plan to close | W |
 |---|---|---|---|
-| Real authentication (SSO), expiry and revocation of sessions | Hashed bearer tokens without expiry stand in; the workbench picks a demo user | OIDC with short-lived tokens; never serve the demo beyond 127.0.0.1 | W5, W100 |
+| Real authentication (SSO), expiry and revocation of sessions | Hashed bearer tokens without expiry stand in; the web UI's account menu picks a demo user | OIDC with short-lived tokens; never serve the demo beyond 127.0.0.1 | W5, W100, W265 |
 | Consistent pseudonymisation of names everywhere | Own rule-based recognisers (no NER): names are read by context since ADR-156; on synthetic values made realistic, 0 of 300 undeclared names as written and 13 of 300 with one misread are left in clear and pass the gateway on the rules' own sentences, 10 and 25 of 300 on a held-out set by the same author ([evidence/pii-recall.md](../evidence/pii-recall.md) §7.2, W284); recall on documents not written by us is unmeasured; business names can carry a person's name | NER for names; measure recall on real documents | W21, W24, W98, W99, W206, W284 |
 | Vehicle identifiers tokenised | Engine numbers without the word "engine" are not found; glued or lower-case split values are missed | Cue-less shapes when the evaluation measures them | W27, W38 |
 | Faces blurred before any model call | The real face detector's miss rate is unmeasured (tested with a scripted detector) | A hand-labelled face set through `harness.image_blur.miss_rate` | W48 |
@@ -97,9 +97,9 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 | API surface | `/docs`, `/redoc`, `/openapi.json` are open without authentication | Disable or protect outside development | W14 |
 | Secrets scanning | No full-history scan; pushes to main scan nothing | One full-history scan; a CI job for it | W17 |
 | Branch protection | Main is protected only by local hooks (GitHub Pro needed for a private repository) | Branch protection if the plan changes | W16 |
-| UI code scanned | `ui/` and `scripts/` are not type-checked or scanned by bandit | Spec change for the owner | W104 |
+| UI code scanned | `web/` is type-checked but not scanned by bandit; `scripts/` is neither | Spec change for the owner | W104 |
 
-### 2.3 Workflow and workbench (owner's UX handoff, 2026-12-16)
+### 2.3 Workflow and UI (owner's UX handoff, 2026-12-16)
 
 The offline HTML mock shown in the presentation is a mock with simulated replies. It is not
 evidence of any row below.
@@ -108,9 +108,9 @@ evidence of any row below.
 |---|---|---|---|
 | A first notice of loss gets a claim id before the estimate and payee exist | `POST /claims` requires a positive estimate, a payee, full claimant details and the VIN | Designed only (ADR-131, proposed): a first-notice route; estimate and payee added later to the same claim; never zero or a dummy account. Not built before the presentation | W183 |
 | No payout while the payee is missing or unverified, with a reason a person can act on | Approval and execution already refuse with no payee in force, but approval answers a bare 404; a form-intake payee is in force without an out-of-band check | Designed only (ADR-132, proposed): 409 `estimate_missing` and `payee_missing`; the first later payee through the ADR-070 workflow | W184 |
-| Copilot opened from the claim, beside the claim's views | The panel is built (pinned or unpinned, ADR-130, PR #67; answers tested with a stand-in model, and the demo's questions answered by the real model through the API on 2026-12-17, 33 of 35; cited answers and proposals not walked in a browser). The web UI's claim screen is the hub (header with what the claim waits for and whose turn it is, tabs; ADR-151 rev. 3); the Streamlit workbench has the tabs, not the header | Streamlit stays the fallback | W182, W190, W192 |
-| A conversation the copilot remembers | Each question reaches the model alone; the history is display only | Not planned before the presentation; separate decision | W180 |
-| A citation shows only what was read | Built (ADR-130, PR #67): citations to unread pages are dropped and counted, and an unread page opens as "not readable" (`tests/integration/test_copilot_citations.py`). Left: `dropped_citations` is one count for every reason, so the panel cannot say which citation was dropped or why | — | W181, W191 |
+| Copilot opened from the claim, beside the claim's views | Built in the web UI: the Copilot pane sits beside the claim screen, which is the hub (header with what the claim waits for and whose turn it is, tabs; ADR-151 rev. 3). Answers tested with a stand-in model, and the demo's questions answered by the real model through the API on 2026-12-17, 33 of 35; cited answers and proposals not walked in a browser. The pane has no unpinned dialog and does not open a citation | The web UI is the only UI (ADR-169, no fallback UI: W340); link the pane's citations (W341) | W190, W192, W340, W341 |
+| A conversation the copilot remembers | Each question reaches the model alone; the web UI's pane shows only the latest answer | Not planned before the presentation; separate decision | W180 |
+| A citation shows only what was read | Built (ADR-130, PR #67): citations to unread pages are dropped and counted, and an unread page opens as "not readable" (`tests/integration/test_copilot_citations.py`). Left: `dropped_citations` is one count for every reason, so the pane cannot say which citation was dropped or why | — | W181, W191 |
 
 ## 3. Pending evidence (not done; not claimed)
 

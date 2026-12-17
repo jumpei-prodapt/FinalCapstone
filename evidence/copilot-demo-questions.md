@@ -213,7 +213,8 @@ script that can be driven over the API without a browser:
 - **D2 created the payout proposal in 1 of 3 runs, but its answer was held.** The
   workbench panel shows a held run's proposal. **The web UI's panel does not: it shows
   only the hold** (W335). The ₹50,000 proposal still waits for an adjuster in the
-  Approvals queue, so red line 3 holds.
+  Approvals queue, so red line 3 holds. (Later on 2026-12-17 the web pane was changed to
+  show a held run's proposal, W335 fixed; the workbench was removed by ADR-169.)
 - **Q1 coverage on CL-30418, the same in 3 of 3 runs** (wording MOTOR-PKG 2026.1):
 
   | Condition | Result | Clause (pages) | Evidence | Missing |

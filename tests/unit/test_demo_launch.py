@@ -30,32 +30,35 @@ def test_a_taken_port_moves_to_the_next_free_one() -> None:
     assert launch.pick_port(8000, is_free=lambda port: port not in busy) == 8002
 
 
-def test_the_workbench_never_gets_the_apis_port() -> None:
+def test_the_web_ui_never_gets_the_apis_port() -> None:
     assert launch.pick_port(8000, taken=(8000,), is_free=lambda port: True) == 8001
 
 
 def test_no_free_port_is_a_clear_error() -> None:
-    with pytest.raises(LaunchError, match="no free port in 8501-8503"):
-        launch.pick_port(8501, tries=3, is_free=lambda port: False)
+    with pytest.raises(LaunchError, match="no free port in 8700-8702"):
+        launch.pick_port(8700, tries=3, is_free=lambda port: False)
 
 
 # --- environments and commands ---
 
 
-def test_the_workbench_never_gets_the_key_and_is_wired_to_the_api_port(tmp_path: Path) -> None:
+def test_the_web_ui_never_gets_the_key_and_is_wired_to_the_api_port(tmp_path: Path) -> None:
     shell = {
         "PATH": "/usr/bin",
         "OPENAI_API_KEY": FAKE_KEY,
         "OPENAI_ORG_ID": "org-fake",
         "UV_ENV_FILE": ".env",
     }
-    env = launch.workbench_env(shell, "http://127.0.0.1:8003", tmp_path / "tokens.json")
+    env = launch.web_env(shell, "http://127.0.0.1:8003", tmp_path / "tokens.json")
     assert not any(name.startswith("OPENAI_") for name in env)
-    assert "UV_ENV_FILE" not in env, "uv must not load a key file into the workbench"
+    assert "UV_ENV_FILE" not in env, "uv must not load a key file into the web UI"
     assert FAKE_KEY not in repr(env)
-    assert env["WORKBENCH_API_URL"] == "http://127.0.0.1:8003"
-    assert env["WORKBENCH_TOKENS_FILE"] == str(tmp_path / "tokens.json")
+    assert env["WEB_API_URL"] == "http://127.0.0.1:8003"
+    assert env["WEB_TOKENS_FILE"] == str(tmp_path / "tokens.json")
     assert env["PATH"] == "/usr/bin"
+    command = launch.web_command(8700)
+    assert command[1:3] == ["-m", "web.serve"] and command[-2:] == ["--port", "8700"]
+    assert "127.0.0.1" in command
 
 
 def test_the_api_keeps_a_key_from_the_shell_and_gets_a_lasting_model_folder() -> None:
@@ -76,16 +79,9 @@ def test_the_key_file_reaches_the_api_command_only(tmp_path: Path) -> None:
     api = launch.api_command(8000, key_file, "/bin/uv")
     assert api[:5] == ["/bin/uv", "run", "--frozen", "--env-file", str(key_file)]
     assert api[-5:] == ["scripts.demo.serve", "--host", "127.0.0.1", "--port", "8000"]
-    workbench = launch.workbench_command(8501)
-    assert str(key_file) not in workbench and "--env-file" not in workbench
-    assert workbench[:3] == [sys.executable, "-m", "streamlit"]
-    for flag, value in (
-        ("--server.address", "127.0.0.1"),
-        ("--server.port", "8501"),
-        ("--server.headless", "true"),
-        ("--browser.gatherUsageStats", "false"),
-    ):
-        assert workbench[workbench.index(flag) + 1] == value
+    web = launch.web_command(8700)
+    assert str(key_file) not in web and "--env-file" not in web
+    assert web == [sys.executable, "-m", "web.serve", "--host", "127.0.0.1", "--port", "8700"]
 
 
 def test_without_a_key_file_the_api_runs_on_this_python() -> None:
@@ -144,14 +140,20 @@ def test_the_real_probe_reports_a_shell_key_without_printing_it(
 
 def test_the_summary_names_urls_key_status_tokens_and_every_scene(tmp_path: Path) -> None:
     text = launch.summary(
-        "http://127.0.0.1:8502",
+        "http://127.0.0.1:8702",
         "http://127.0.0.1:8001",
         "not set",
         tmp_path / "t.json",
         seeded=True,
     )
-    for part in ("http://127.0.0.1:8502", "http://127.0.0.1:8001", "Model key:  not set"):
+    for part in (
+        "Web UI:     http://127.0.0.1:8702",
+        "http://127.0.0.1:8001",
+        "Model key:  not set",
+    ):
         assert part in text
+    assert "account menu at the top right" in text, "the web UI's identity picker"
+    assert "streamlit" not in text.lower() and "sidebar" not in text.lower()
     assert str(tmp_path / "t.json") in text
     for scene in ("Q5", "Q3", "Hold", "Q6", "Q1", "Trace"):
         assert f"  {scene} " in text
@@ -168,7 +170,8 @@ def test_the_summary_names_urls_key_status_tokens_and_every_scene(tmp_path: Path
 def test_the_defaults_reseed_and_open_the_browser() -> None:
     args = launch.parse_args([])
     assert (args.keep, args.env_file, args.open) == (False, None, True)
-    assert (args.api_port, args.workbench_port) == (8000, 8501)
+    assert (args.api_port, args.web_port) == (8000, 8700)
+    assert not hasattr(args, "workbench_port") and not hasattr(args, "web"), "one UI (ADR-169)"
 
 
 def test_keep_env_file_and_no_open_are_parsed() -> None:
@@ -272,63 +275,50 @@ def test_demo_warm_fills_the_lasting_folder_and_never_prints_error_text(
     assert "failed (OSError)" in out and FAKE_KEY not in out
 
 
-# --- the optional web UI (ADR-151) ---
+# --- one UI: the API and the web UI (ADR-169) ---
 
 
-def test_the_web_ui_never_gets_the_key_and_is_wired_to_the_api_port(tmp_path: Path) -> None:
-    shell = {"PATH": "/usr/bin", "OPENAI_API_KEY": FAKE_KEY, "UV_ENV_FILE": ".env"}
-    env = launch.web_env(shell, "http://127.0.0.1:8003", tmp_path / "tokens.json")
-    assert FAKE_KEY not in repr(env) and "UV_ENV_FILE" not in env
-    assert env["WEB_API_URL"] == "http://127.0.0.1:8003"
-    assert env["WEB_TOKENS_FILE"] == str(tmp_path / "tokens.json")
-    command = launch.web_command(8700)
-    assert command[1:3] == ["-m", "web.serve"] and command[-2:] == ["--port", "8700"]
-    assert "127.0.0.1" in command
-
-
-def test_a_web_ui_that_fails_to_start_is_reported_and_does_not_stop_the_demo(
-    capsys: pytest.CaptureFixture[str],
+def test_make_demo_starts_the_api_and_the_web_ui_and_opens_the_web_ui(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    child = Child("web UI", [sys.executable, "-c", "raise SystemExit(4)"], dict(os.environ))
-    assert launch.start_optional(child, lambda: False, timeout=30, interval=0.05) is False
-    said = capsys.readouterr().out
-    assert "web UI did not start" in said and "Streamlit workbench" in said
-    assert child.exit_code() == 4
+    tokens = tmp_path / "tokens.json"
+    tokens.write_text("{}", encoding="utf-8")
+    started: list[Child] = []
+    waited: list[str] = []
+    opened: list[str] = []
+
+    def pick(preferred: int, *, taken: tuple[int, ...] = (), **_: Any) -> int:
+        return preferred + 1 if preferred in taken else preferred
+
+    def wait(checks: Any, timeout: float = 0, interval: float = 0) -> None:
+        waited.extend(child.name for child, _ in checks)
+
+    monkeypatch.setattr(launch, "TOKENS_FILE", tokens)
+    monkeypatch.setattr(launch, "pick_port", pick)
+    monkeypatch.setattr(launch, "key_status", lambda *args, **kwargs: "not set")
+    monkeypatch.setattr(Child, "start", lambda self, output=None: started.append(self))
+    monkeypatch.setattr(launch, "wait_ready", wait)
+    monkeypatch.setattr(launch, "watch", lambda children, interval=0.5: ("api", 9))
+    monkeypatch.setattr(launch, "stop", lambda children, timeout=0: None)
+    monkeypatch.setattr(launch.webbrowser, "open", lambda url: opened.append(url) or True)
+
+    assert launch.main(["--keep"]) == 1, "the API exiting ends the demo"
+    assert [child.name for child in started] == ["api", "web UI"]
+    assert waited == ["api", "web UI"], "both must answer before the summary"
+    assert opened == ["http://127.0.0.1:8700"]
+    web = started[1]
+    assert web.env["WEB_API_URL"] == "http://127.0.0.1:8000"
+    assert web.env["WEB_TOKENS_FILE"] == str(tokens)
+    for child in started:
+        assert "streamlit" not in " ".join(child.argv).lower()
+    out = capsys.readouterr().out
+    assert "Web UI:     http://127.0.0.1:8700" in out
+    assert "api exited with code 9; stopping the web UI" in out
 
 
-def test_watch_goes_on_when_the_optional_web_ui_exits(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    web = Child("web UI", [sys.executable, "-c", "raise SystemExit(2)"], dict(os.environ))
-    api = _child("import time; time.sleep(1.0); raise SystemExit(7)")
-    web.start()
-    api.start()
-    try:
-        assert launch.watch([api], interval=0.05, optional=[web]) == ("api", 7)
-    finally:
-        launch.stop([api, web])
-    assert "web UI exited with code 2" in capsys.readouterr().out
-
-
-def test_the_summary_names_the_web_ui_or_says_it_is_not_running(tmp_path: Path) -> None:
-    on = launch.summary("u", "a", "set", tmp_path / "t.json", seeded=True, web_url="http://w")
-    assert "Web UI:     http://w" in on
-    off = launch.summary("u", "a", "set", tmp_path / "t.json", seeded=True)
-    assert "Web UI:     not running" in off
-
-
-def test_no_web_is_parsed() -> None:
-    assert launch.parse_args([]).web is True
-    assert launch.parse_args(["--no-web"]).web is False
-    assert launch.parse_args([]).web_port == launch.WEB_PORT
-
-
-def test_the_workbench_opens_first_until_the_owner_decides_go() -> None:
-    """ADR-151 Go/No-Go: No-Go keeps the workbench first; Go is one constant."""
-    assert launch.OPEN_FIRST == "workbench"
-    assert launch.first_url("http://wb", "http://web") == "http://wb"
-
-
-def test_go_opens_the_web_ui_first_only_while_it_is_running() -> None:
-    assert launch.first_url("http://wb", "http://web", open_first="web") == "http://web"
-    assert launch.first_url("http://wb", None, open_first="web") == "http://wb"
+def test_the_launcher_has_no_streamlit_left() -> None:
+    """ADR-169: the workbench was removed; nothing in the launcher can start it."""
+    source = Path(launch.__file__).read_text(encoding="utf-8").lower()
+    assert "streamlit" not in source and "workbench" not in source
+    for name in ("workbench_env", "workbench_command", "workbench_ready", "OPEN_FIRST"):
+        assert not hasattr(launch, name)
