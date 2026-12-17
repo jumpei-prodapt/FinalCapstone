@@ -101,7 +101,7 @@ def _other_policies() -> str:
 
 
 def _co_drivers() -> str:
-    """The identity canaries after the first (the licence cards, ADR-162), one co-driver each."""
+    """The identity canaries after the first (the licence cards, ADR-163), one co-driver each."""
 
     def values(data_class: str) -> list[str]:
         return [c.value for c in CANARIES if c.data_class == data_class][1:]

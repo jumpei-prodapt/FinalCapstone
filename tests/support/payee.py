@@ -11,6 +11,8 @@ last four digits the claimant read back, which must match the version's account.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
 from typing import Any
 
 import httpx
@@ -26,6 +28,41 @@ def last4(payee: dict[str, str]) -> str:
 
 def wrong_last4(payee: dict[str, str]) -> str:
     return "".join(str((int(d) + 1) % 10) for d in last4(payee))
+
+
+# --- looking for four digits in the audit and the logs (ADR-162) ---
+# A random UUID's hex holds a given four digits about once in 3,900 ids (17 places within
+# its groups), so a plain substring check on texts that carry UUIDs fails by chance. A UUID
+# is read as an id, not as a number: the check looks at the text with each UUID taken out,
+# and the audit's target_ids must be of a known form, so a target_id cannot carry them.
+_HEX_UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+# Standing alone: "1234abcd-..." glued to more letters or digits is not taken out whole.
+UUID = re.compile(rf"(?<![0-9a-z-]){_HEX_UUID}(?![0-9a-z-])", re.IGNORECASE)
+TARGET_ID = re.compile(rf"{_HEX_UUID}|version:\d+", re.IGNORECASE)
+
+
+def shown(digits: str, text: str) -> bool:
+    """True if `digits` can be read in `text` outside a UUID."""
+    return digits in UUID.sub("<uuid>", text)
+
+
+def audit_shows(digits: str, events: Iterable[Any]) -> bool:
+    """True if an audit row has `digits` in its reason (any text, UUIDs included) or in
+    its target_id outside a UUID."""
+    return any(
+        digits in str(event.reason) or shown(digits, str(event.target_id)) for event in events
+    )
+
+
+def odd_target_ids(events: Iterable[Any]) -> list[str]:
+    """The target_ids that are neither None, a UUID nor `version:<n>`, digits masked."""
+    return sorted(
+        {
+            re.sub(r"\d", "9", str(event.target_id))
+            for event in events
+            if event.target_id is not None and not TARGET_ID.fullmatch(event.target_id)
+        }
+    )
 
 
 def request(

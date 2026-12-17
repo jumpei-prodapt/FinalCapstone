@@ -1,4 +1,4 @@
-# Licence cards: the app's OCR and recognisers (ADR-162)
+# Licence cards: the app's OCR and recognisers (ADR-163)
 
 Synthetic Form 7-like cards from the owner's OCR pack generator, printing the test
 canaries (6 cases x front/back x clean/phone/small/copy = 48 images). Re-run:
