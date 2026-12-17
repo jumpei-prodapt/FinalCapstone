@@ -453,3 +453,35 @@ Re-seed before each run-through: the payouts below stay paid.
 `make demo-check` walks these three tables (scenes `Flow`, `Review`, `Invest`) with no key;
 `tests/integration/test_demo_outcomes.py` pins them, a missing recording (held) and a
 tampered recorded reply (still blocked by the gateway).
+
+## Add a missing document from the claim screen (ADR-175)
+
+An adjuster adds a document a claim lacks, sees it masked at once, and runs the stages
+again. The screen passes the file to the API's own intake as the signed-in user (ADR-175):
+the API decides who may upload, tokenises the text, keeps the original encrypted and
+audits the upload. Until the business-flow claim stopped for a missing document lands
+(demo-flow-data), use **CL-30418**, which lacks `policy_schedule` and `driving_licence`.
+
+**Before the session:** write the two sample PDFs (synthetic values of CL-30418's form) to
+a folder outside git, for example the demo's own data folder:
+`PYTHONPATH=. .venv/bin/python -m scripts.demo.upload_samples --out data/demo/uploads`.
+They hold the synthetic values in clear, as a real scan would; never put them in the repo.
+
+| Step | Both | B: no key | A: with the key |
+|---|---|---|---|
+| 1. `adjuster_a` → **Claim** → `CL-30418` → *Evidence* → *2. Run coverage check* | — | held `llm_unavailable`, "No completed coverage check yet." | as Q1 step 2: `within_policy_period` **unclear**, missing `policy_schedule`; `valid_driving_licence` **unclear**, missing `driving_licence` |
+| 2. Same tab, *Received documents* → *Add a missing document* → choose `driving_licence.pdf` → *Upload and mask* | "Document added and masked", the new row (kind `document`, 1 page), and its text below: name and licence number as tokens (`tok_name_…`, `tok_lic_…`), the rest readable (walked in a browser on an isolated demo, pattern B, 2026-12-18). Say: *the original is kept encrypted; only an entitled role can reveal it, and every reveal is audited.* *History* (as `claims_manager`) shows `document.received` with no value from the file | — | — |
+| 3. Repeat step 2 with `policy_schedule.pdf` | policy number, name and registration as tokens | — | — |
+| 4. *1. Extract facts from documents*, then *2. Run coverage check* | — | both **held `llm_unavailable`** (walked in a browser), nothing stored; the claim stays where it was. This is the fail-closed design: the API has no model, and an uploaded document makes a new prompt for which no recorded reply exists (the seed's recordings, ADR-172, cover only the prompts made before the session), so nothing may answer it (W392) | the model reads the new pages; **not measured** (no real-model run was made for this scene). Expected: `within_policy_period` and `valid_driving_licence` can become **met**, citing the new documents; if the model leaves one unclear, the missing list still names the kind (the upload is stored as kind `other`, W391) |
+| 5. *Assessment* → *Compute recommendation and reserve again* | reserve by fixed rules, ₹1,79,000.00 | `standard_review`, `stage_not_checked` as in Q1 | `coverage_unclear` drops out when every condition is met; `standard_review` stays while damage or fraud is not checked (Q1, Q2) |
+| 6. *Payout* → propose, approve as another adjuster or above, execute as `settlement_service` | the normal approvals of Q5: no self-approval, the authority limit, idempotent execution | — | — |
+
+**A refusal to show:** switch to `investigator` (it may read the claim but not add to it)
+and try *Upload and mask*: the API answers `role` (HTTP 403), the attempt is audited,
+nothing is stored (walked in a browser). `settlement_service` has no claim screen at all;
+its upload, sent directly, gets the same `role` (tested). Files other than PDF
+or JPG, empty files and files over 10 MB are refused by the screen before the API is called.
+
+Pinned by `tests/integration/test_web_document_upload.py` (stand-in model): no canary from
+the uploaded PDF in the screen, the logs, the audit rows or the prompts; the refused role;
+the held re-run without a model; coverage completing over the new page.

@@ -234,4 +234,5 @@ The table below is generated (`make adr-index`).
 | [ADR-172](ADR-172-demo-flow-recorded-model-replies.md) | The demo seed adds one claim per recommendation and stores the model stages of two of them from the real model's recorded replies (keyed by the tokenised prompt, a published demo pepper, fail closed), disclosed by an audit row per stage and in the demo script | high | human | accepted |
 | [ADR-173](ADR-173-claim-work-guidance.md) | Show the same next task in My work and the claim, with a checklist from the last calculation | low | ai (not yet reviewed) | accepted |
 | [ADR-174](ADR-174-evidence-monitoring.md) | Give masked photos a viewer and order the monitoring report by action | low | ai (not yet reviewed) | accepted |
+| [ADR-175](ADR-175-web-document-upload.md) | The claim screen's Evidence tab takes a PDF or JPG document for the claim and passes it, in memory and under a 10 MB cap, to the API's existing intake as the signed-in user; intake tokenises it and nothing else changes in the API | high | human | accepted |
 <!-- adr-index:end -->
