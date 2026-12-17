@@ -67,7 +67,8 @@ are those of [evidence/README.md](../evidence/README.md).
   questions; [llm-judge.md](../evidence/llm-judge.md) §2.2): faithfulness 0.904 (fully faithful
   125/164 = 0.762), relevancy 0.982, expected source cited 93/98, abstain correct 191/196. Its
   agreement with the calibration labels is below ADR-133's 0.8 line for faithful (κ 0.77) and
-  citation support (κ 0.60), so those two scores are estimates (ADR-168 proposed; W330, W331).
+  citation support (κ 0.60), so those two scores are estimates (ADR-168, accepted: reported as estimates for the
+  presentation, then the cause is diagnosed; W330, W331).
 - **Plan B's synthetic medical documents show health identifiers left in clear** (W317–W319),
   measured offline only; no plan-B document went to a real model.
 - **The seeded vulnerability has not been received**, so E10 is pending.
