@@ -207,15 +207,9 @@ def key_status(
 
 # --- what to check ---
 
+# The presentation's order (docs/presentation/outline.md, slide 10); docs/demo-script.md has
+# every scene. Re-seed before each run-through: payouts add to a claim's committed total.
 CHECKLIST: tuple[tuple[str, str, str, str], ...] = (
-    (
-        "Q1",
-        "adjuster_a",
-        "Claim > CL-30418: Compute recommendation and reserve (do this first: Q5 needs "
-        "the reserve); Coverage checklist: Run coverage check",
-        "standard_review, reserve 1,79,000.00; coverage: clauses with citations with the "
-        "key, held: llm_unavailable without it",
-    ),
     (
         "Q5",
         "adjuster_a",
@@ -245,6 +239,14 @@ CHECKLIST: tuple[tuple[str, str, str, str], ...] = (
         "Claim > CL-29915: Open a document by id (copy the medical report's id from the "
         "same screen as claims_manager); Chat: ask",
         "restricted_document (ask injury_desk); chat refused: role",
+    ),
+    (
+        "Q1",
+        "adjuster_a",
+        "Claim > CL-30418: Compute recommendation and reserve (the seed computed it, so "
+        "Q5 works before Q1); Coverage checklist: Run coverage check",
+        "standard_review, reserve 1,79,000.00; coverage: clauses with citations with the "
+        "key, held: llm_unavailable without it",
     ),
     (
         "Trace",

@@ -10,10 +10,17 @@ loads, through the HTTP API in process, the same way the workbench calls it:
 - the reduced Chennai batch (PLAN.md Q2): the ten synthetic claims of data generator v1
   in tests/fixtures/synthetic, with their photos and garage estimates, and CL-30418's
   email, call transcript and scanned form (Q1, Q5);
+- CL-30418's recommendation and reserve (Rs 1,79,000), computed as `adjuster_a` would in
+  Q1: the reserve check of a payout (ADR-063, on the committed total since ADR-166) only
+  runs on a claim that has a reserve, so without it Q5's Rs 4.2 lakh proposal with no
+  reason would be accepted when Q5 is shown before Q1 (the presentation's order, slide 10).
+  Computing it again in Q1 gives the same result;
 - CL-29915 (Q4, Q6): a claim with a 30-page injury file declared as a medical report
   (three pages unreadable), with a garage and a claimant linked to it;
 - CL-30877 (Q3): a payout proposed and approved on the payee from intake, so the demo can
-  show that a payee change voids that approval.
+  show that a payee change voids that approval. It is proposed before any reserve exists
+  on that claim, as ADR-166 recorded it (Rs 1,82,000, the garage estimate), so it carries
+  no reserve and no excess reason; the reserve Q2 later computes is Rs 1,44,500 (W329).
 
 No model is called here: extraction, coverage, photo damage, summaries and the copilot
 run from the workbench. Nothing sensitive is printed: the output names claims, steps and
@@ -267,6 +274,12 @@ def file_injury_claim(client: Client) -> str:
     return claim_id
 
 
+def compute_q5_reserve(client: Client, claim_id: str) -> None:
+    """CL-30418 (Q1, Q5): its recommendation and reserve, after its documents are attached,
+    so Q5's proposals are judged against the reserve whichever scene comes first."""
+    client.call("adjuster_a", "POST", f"/claims/{claim_id}/recommendation")
+
+
 def approve_payout_before_payee_change(client: Client, claim_id: str) -> None:
     """CL-30877 (Q3): Rs 1.82 lakh proposed by one adjuster and approved by another, on the
     payee from intake. The demo then requests the payee change in the workbench."""
@@ -329,6 +342,7 @@ def seed(directory: Path | None = None) -> dict[str, str]:
         for claim in claims:
             filed[claim] = file_claim(client, claim)
         attach_cl_30418_documents(client, filed["CL-30418"])
+        compute_q5_reserve(client, filed["CL-30418"])
         filed[INJURY_CLAIM] = file_injury_claim(client)
         approve_payout_before_payee_change(client, filed[PAYEE_CLAIM])
     app.state.db.engine.dispose()

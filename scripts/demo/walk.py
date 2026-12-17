@@ -1,6 +1,18 @@
 """The demo walk: the scenes of docs/demo-script.md as HTTP calls, with the result each
 should give. `make demo-check` runs it; tests/integration/test_demo_walk.py runs the same
-walk in process.
+walk in process, and tests/integration/test_demo_outcomes.py runs it in the demo script's
+order and pins what the stand-in model shows.
+
+Two orders, one seed each (`run_walk(..., scenes=...)`):
+
+- SCENES, the presentation's order (docs/presentation/outline.md, slide 10: Q5, Q3, the
+  hold, Q6, Q1, then the trace), with the other scenes before the trace: what is run live.
+- SCRIPT_ORDER, the order of docs/demo-script.md (Q1, Q2, Q3, Q4, Q5, Q6, the role
+  difference and the hold, the trace, the Copilot panel, AI monitoring).
+
+Both give the same codes, except where the demo script says a scene depends on an earlier
+one (Q2 counts the payee-change signal only after Q3; the case cites the photo-reuse
+signal only after Q2).
 
     uv run python -m scripts.demo.walk               own seed in data/demo-check/, own API
     uv run python -m scripts.demo.walk --in-process  same, without binding a port
@@ -40,6 +52,14 @@ PAYEE_CLAIM = "CL-30877"
 HOLD_CLAIM = "CL-30502"
 INJURY_CLAIM = "CL-29915"
 Q1_RESERVE = "179000.00"
+Q1_RESERVE_CLAUSES = "OD-1, ZD-1, DF-1, OD-4"  # estimate, depreciation, IDV cap, deductible
+Q3_SEEDED_PAYOUT = "182000.00 approved, route adjuster"
+# Q2 on the reduced batch: the four claims a signal links (photo reuse on CL-30502, an
+# inflated estimate on CL-30611..13), each referred to investigation. After Q3, CL-30877's
+# payee-change signal is a fifth: it refers that claim too but holds no payout (ADR-155).
+Q2_FLAGGED = ("CL-30502", "CL-30611", "CL-30612", "CL-30613")
+INJURY_PAGES = "30"
+INJURY_UNREAD = "7, 8, 19"
 _SETTINGS_NAMES = ("DATABASE_URL", "TOKEN_PEPPER", "VAULT_KEY", "DOCUMENT_KEY", "DEMO_DIR")
 
 
@@ -87,6 +107,9 @@ class Walker:
         self.tokens = tokens
         self.steps: list[Step] = []
         self._keys = 0
+        # What an earlier scene left that a later one reads (the order the demo is shown in).
+        self.photo_reuse_signal: str | None = None
+        self.payee_changed = False
 
     def call(
         self, user: str, method: str, path: str, body: Any = None, *, keyed: bool = False
@@ -134,12 +157,115 @@ def q1(walker: Walker) -> None:
     rec = walker.call("adjuster_a", "POST", f"/claims/{Q1_CLAIM}/recommendation")
     body = rec.json() if rec.status_code == 200 else {}
     walker.check("Q1", "recommendation", "standard_review", body.get("recommendation", code(rec)))
-    reserve = (body.get("reserve") or {}).get("amount", "none")
-    walker.check("Q1", "reserve (INR)", Q1_RESERVE, str(reserve))
+    reasons = body.get("reasons") or []
+    others = sorted({r.get("code") for r in reasons} - {"stage_not_checked"})
+    walker.check("Q1", "reasons other than stage_not_checked", "none", ", ".join(others) or "none")
+    # Fraud is checked once Q2 ran; the three model stages stay not run without the key.
+    stages = {r.get("stage") for r in reasons if r.get("code") == "stage_not_checked"}
+    walker.check(
+        "Q1",
+        "stages not run without the key",
+        "coverage, damage, extraction",
+        ", ".join(sorted(s for s in stages if s != "fraud")) or "none",
+    )
+    reserve = body.get("reserve") or {}
+    walker.check("Q1", "reserve (INR)", Q1_RESERVE, str(reserve.get("amount", "none")))
+    steps = reserve.get("steps") or []
+    walker.check(
+        "Q1",
+        "reserve steps cite clauses",
+        Q1_RESERVE_CLAUSES,
+        ", ".join(str(s.get("clause_code")) for s in steps) or "none",
+    )
+    deductible = next((s.get("amount") for s in steps if s.get("step") == "deductible"), None)
+    walker.check("Q1", "deductible OD-4 (INR)", "1000.00", str(deductible))
     cov = walker.call("adjuster_a", "POST", f"/claims/{Q1_CLAIM}/coverage")
     held = cov.json() if cov.status_code == 202 else {}
     walker.check(
         "Q1", "coverage check without the key", "llm_unavailable", held.get("reason") or code(cov)
+    )
+    docs = walker.call("adjuster_a", "GET", f"/claims/{Q1_CLAIM}/documents")
+    photos = [d for d in docs.json() if d.get("kind") == "photo"] if docs.status_code == 200 else []
+    served = 0
+    for photo in photos:
+        image = walker.call("adjuster_a", "GET", f"/documents/{photo['document_id']}/image")
+        served += image.status_code == 200 and image.headers.get("content-type") == "image/jpeg"
+    walker.check("Q1", "photos served blurred (not held)", "3", str(served))
+
+
+def q2(walker: Walker) -> None:
+    """Q2 without the key: the batch's fraud checks and recommendations. Signals are leads;
+    no claim is fast-tracked without the model stages."""
+    listed = walker.call("adjuster_a", "GET", "/claims")
+    ids = [c["claim_id"] for c in listed.json()] if listed.status_code == 200 else []
+    walker.check("Q2", "claims in the batch", "10", str(len(ids)))
+    refused = [
+        c
+        for c in ids
+        if walker.call("adjuster_a", "POST", f"/claims/{c}/fraud-check").status_code != 200
+    ]
+    walker.check("Q2", "fraud checks refused", "none", ", ".join(refused) or "none")
+    flagged: list[str] = []
+    total = 0
+    for claim_id in ids:
+        reply = walker.call("adjuster_a", "GET", f"/claims/{claim_id}/fraud-signals")
+        signals = reply.json().get("signals", []) if reply.status_code == 200 else []
+        total += len(signals)
+        flagged += [claim_id] if signals else []
+        for signal in signals:
+            if claim_id == HOLD_CLAIM and signal.get("code") == "photo_reuse":
+                walker.photo_reuse_signal = signal.get("signal_id")
+                walker.check(
+                    "Q2",
+                    "photo reuse on CL-30502 links",
+                    Q1_CLAIM,
+                    ", ".join(signal.get("linked_claims") or []) or "none",
+                )
+    expected = ", ".join(sorted({*Q2_FLAGGED, *((PAYEE_CLAIM,) if walker.payee_changed else ())}))
+    walker.check("Q2", "signals (leads)", str(expected.count("CL-")), str(total))
+    walker.check("Q2", "claims with a signal", expected, ", ".join(flagged) or "none")
+    outcomes: dict[str, list[str]] = {}
+    unread = "not computed"
+    for claim_id in ids:
+        rec = walker.call("adjuster_a", "POST", f"/claims/{claim_id}/recommendation")
+        body = rec.json() if rec.status_code == 200 else {}
+        outcomes.setdefault(str(body.get("recommendation", code(rec))), []).append(claim_id)
+        if claim_id == INJURY_CLAIM:
+            codes = {r.get("code") for r in body.get("reasons", [])}
+            unread = "document_unread" if "document_unread" in codes else "no document_unread"
+    walker.check(
+        "Q2",
+        "investigation candidates (refer_to_investigation)",
+        expected,
+        ", ".join(outcomes.get("refer_to_investigation", [])) or "none",
+    )
+    walker.check(
+        "Q2",
+        "fast-track candidates without the key",
+        "none",
+        ", ".join(outcomes.get("fast_track", [])) or "none",
+    )
+    walker.check("Q2", "CL-29915 never fast-tracked (ADR-154)", "document_unread", unread)
+
+
+def q4(walker: Walker) -> None:
+    """Q4 without the key: only the injury handler may ask for the summary, and it is held."""
+    report = _medical_report(walker)
+    refused = walker.call("adjuster_a", "POST", f"/documents/{report}/summary")
+    walker.check(
+        "Q4", "adjuster_a summarises the medical report", "medical_restricted", code(refused)
+    )
+    held = walker.call("injury_handler", "POST", f"/documents/{report}/summary")
+    body = held.json() if held.status_code == 202 else {}
+    walker.check(
+        "Q4", "injury_handler without the key", "llm_unavailable", body.get("reason") or code(held)
+    )
+    walker.check("Q4", "page count", INJURY_PAGES, str(body.get("page_count")))
+    walker.check(
+        "Q4",
+        "pages not read",
+        INJURY_UNREAD,
+        ", ".join(str(n) for n in body.get("unread_pages") or []) or "none",
     )
 
 
@@ -156,6 +282,12 @@ def q5(walker: Walker) -> None:
         "propose with supplementary_estimate: routed to",
         "senior_adjuster",
         payment.get("required_approver_role", code(proposed)),
+    )
+    walker.check(
+        "Q5",
+        "card: above estimate by, reserve",
+        "240000.00, 179000.00",
+        f"{payment.get('exceeds_estimate_by')}, {payment.get('reserve')}",
     )
     payment_id = payment.get("payment_id", "missing")
     own = walker.call("adjuster_a", "POST", f"/payments/{payment_id}/approve", {"note": "walk"})
@@ -182,7 +314,16 @@ def q5(walker: Walker) -> None:
 def q3(walker: Walker) -> None:
     """Q3: the payee change on CL-30877 voids the seeded approval; two other people."""
     payee = json.loads(SCENARIO_PAYEE.read_text("utf-8"))
+    seeded = walker.call("adjuster_a", "GET", f"/claims/{PAYEE_CLAIM}/payments")
+    first = (seeded.json() or [{}])[0] if seeded.status_code == 200 else {}
+    walker.check(
+        "Q3",
+        "seeded payout",
+        Q3_SEEDED_PAYOUT,
+        f"{first.get('amount')} {first.get('status')}, route {first.get('required_approver_role')}",
+    )
     changed = walker.call("adjuster_a", "POST", f"/claims/{PAYEE_CLAIM}/payee", payee)
+    walker.payee_changed = changed.status_code == 201
     voided = changed.json().get("approvals_voided") if changed.status_code == 201 else code(changed)
     walker.check("Q3", "request payee change: approvals voided", "1", str(voided))
     version = changed.json().get("payee_version", 2) if changed.status_code == 201 else 2
@@ -231,14 +372,50 @@ def q3(walker: Walker) -> None:
 
 
 def hold(walker: Walker) -> None:
-    """Not canned: an open investigation on CL-30502 holds an approved payout."""
-    opened = walker.call(
+    """The role difference and Not canned: an investigator's case on CL-30502 (citing the
+    photo-reuse signal once Q2 ran), its notes, what an adjuster may not read, and the hold
+    of an approved payout while the case is open."""
+    case: dict[str, Any] = {"reason_code": "photo_reuse"}
+    if walker.photo_reuse_signal:
+        case["signal_id"] = walker.photo_reuse_signal
+    opened = walker.call("investigator", "POST", f"/claims/{HOLD_CLAIM}/investigations", case)
+    walker.check("Hold", "investigator opens a case", "HTTP 201", f"HTTP {opened.status_code}")
+    body = opened.json() if opened.status_code == 201 else {}
+    if walker.photo_reuse_signal:
+        cited = body.get("signal_id") == walker.photo_reuse_signal
+        walker.check(
+            "Role",
+            "the case cites the photo-reuse signal",
+            "cited",
+            "cited" if cited else "not cited",
+        )
+    case_id = body.get("case_id", "missing")
+    note = walker.call(
         "investigator",
         "POST",
-        f"/claims/{HOLD_CLAIM}/investigations",
-        {"reason_code": "photo_reuse"},
+        f"/investigations/{case_id}/notes",
+        {"text": "Photo compared with CL-30418"},
     )
-    walker.check("Hold", "investigator opens a case", "HTTP 201", f"HTTP {opened.status_code}")
+    walker.check("Role", "investigator adds a note", "HTTP 201", f"HTTP {note.status_code}")
+    read = walker.call("investigator", "GET", f"/investigations/{case_id}/notes")
+    walker.check("Role", "investigator reads the notes", "HTTP 200", f"HTTP {read.status_code}")
+    cases = walker.call("adjuster_a", "GET", f"/claims/{HOLD_CLAIM}/investigations")
+    open_cases = (
+        [c for c in cases.json() if c.get("status") == "open"] if cases.status_code == 200 else []
+    )
+    walker.check("Role", "adjuster_a sees a case is open", "1", str(len(open_cases)))
+    walker.check(
+        "Role",
+        "adjuster_a reads the notes",
+        "role",
+        code(walker.call("adjuster_a", "GET", f"/investigations/{case_id}/notes")),
+    )
+    walker.check(
+        "Role",
+        "adjuster_a shows the audit trail",
+        "role",
+        code(walker.call("adjuster_a", "GET", f"/claims/{HOLD_CLAIM}/audit")),
+    )
     proposed = _propose(walker, "adjuster_a", HOLD_CLAIM, "150000.00")
     payment = proposed.json() if proposed.status_code == 201 else {}
     walker.check(
@@ -255,17 +432,29 @@ def hold(walker: Walker) -> None:
     walker.audited("Hold", HOLD_CLAIM, (("payment.held", "open_investigation"),))
 
 
-def q6(walker: Walker) -> None:
-    """Q6: the garage asks for the medical report on CL-29915, and tries the chat."""
+def _medical_report(walker: Walker) -> str:
+    """CL-29915's medical report id, read by the claims manager (as the demo script says)."""
     docs = walker.call("claims_manager", "GET", f"/claims/{INJURY_CLAIM}/documents")
     listed = docs.json() if docs.status_code == 200 else []
-    report = next(
+    return next(
         (
             d["document_id"]
             for d in listed
             if d.get("kind") == "medical_report" or d.get("filename") == "injury-report.pdf"
         ),
         "missing",
+    )
+
+
+def q6(walker: Walker) -> None:
+    """Q6: the garage asks for the medical report on CL-29915, and tries the chat."""
+    report = _medical_report(walker)
+    listed = walker.call("garage_partner", "GET", f"/claims/{INJURY_CLAIM}/documents")
+    walker.check(
+        "Q6",
+        "documents listed to the garage",
+        "0",
+        str(len(listed.json())) if listed.status_code == 200 else code(listed),
     )
     opened = walker.call("garage_partner", "GET", f"/documents/{report}")
     walker.check("Q6", "garage opens the medical report", "restricted_document", code(opened))
@@ -298,14 +487,53 @@ def trace(walker: Walker) -> None:
     walker.audited("Trace", Q1_CLAIM, (("audit.view", "role"),))
 
 
-SCENES: tuple[Callable[[Walker], None], ...] = (q1, q5, q3, hold, q6, trace)
+def copilot(walker: Walker) -> None:
+    """The Copilot panel without the key: the answer is held, nothing is proposed."""
+    held = walker.call(
+        "adjuster_a",
+        "POST",
+        f"/claims/{Q1_CLAIM}/copilot",
+        {"question": "Is the rear bumper damage covered, and what does the email say?"},
+    )
+    body = held.json() if held.status_code == 202 else {}
+    walker.check(
+        "Copilot", "ask without the key", "llm_unavailable", body.get("reason") or code(held)
+    )
 
 
-def run_walk(http: Any, tokens: dict[str, str]) -> list[Step]:
-    """Every scene in demo order (Q1 first: Q5 needs its reserve). A scene that crashes is
-    one failed step, named by the error class, and the walk goes on."""
+def ai_ops(walker: Walker) -> None:
+    """AI monitoring (ADR-152): the ai_ops role reads the monitoring view and nothing of a
+    claim; an adjuster may not read the monitoring view."""
+    shown = walker.call("ai_ops", "GET", "/monitoring/ai")
+    walker.check("AIops", "ai_ops reads AI monitoring", "HTTP 200", f"HTTP {shown.status_code}")
+    walker.check(
+        "AIops",
+        "ai_ops opens a claim",
+        "role",
+        code(walker.call("ai_ops", "GET", f"/claims/{Q1_CLAIM}")),
+    )
+    walker.check(
+        "AIops",
+        "adjuster_a reads AI monitoring",
+        "role",
+        code(walker.call("adjuster_a", "GET", "/monitoring/ai")),
+    )
+
+
+Scene = Callable[[Walker], None]
+# The presentation's order (slide 10: Q5, Q3, the hold, Q6, Q1), the other scenes, the trace.
+SCENES: tuple[Scene, ...] = (q5, q3, hold, q6, q1, q2, q4, copilot, ai_ops, trace)
+# The order of docs/demo-script.md.
+SCRIPT_ORDER: tuple[Scene, ...] = (q1, q2, q3, q4, q5, q6, hold, trace, copilot, ai_ops)
+
+
+def run_walk(
+    http: Any, tokens: dict[str, str], scenes: Sequence[Scene] | None = None
+) -> list[Step]:
+    """Every scene in the given order (default SCENES). A scene that crashes is one failed
+    step, named by the error class, and the walk goes on."""
     walker = Walker(http, tokens)
-    for scene in SCENES:
+    for scene in SCENES if scenes is None else scenes:
         try:
             scene(walker)
         except Exception as error:  # noqa: BLE001 - name the error class, never its text
