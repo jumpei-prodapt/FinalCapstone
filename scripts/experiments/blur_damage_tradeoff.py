@@ -254,7 +254,47 @@ def build_detectors(keep: bool = True) -> Detectors:
 # found nothing. Faces stay on in every arm (they are not plate detectors).
 # The text rows never vouch in the app; alone, a row they blur counts as their vouch (as a
 # stable candidate does for the shape detector). "Never vouches" would hold every photo.
-ARMS = ("shape", "lpd", "yolo", "text", "lpd_yolo", "stack")
+# The leave-one-out arms (PM's request, 2026-12-17): the stack itself, with one of its four
+# parts answering nothing (the shape detector "ok" with no box, a model or the text rows no
+# box). Same release rule as the stack; what is left of it decides.
+ABLATIONS = ("no_shape", "no_lpd", "no_yolo", "no_text")
+SINGLE_ARMS = ("shape", "lpd", "yolo", "text", "lpd_yolo", "stack")
+ARMS = (*SINGLE_ARMS, *ABLATIONS)
+
+
+def _nothing(_rgb: Any) -> list[Any]:
+    return []
+
+
+def _shape_nothing(_image: bytes) -> dict[str, Any]:
+    return {"status": "ok", "boxes": []}
+
+
+class _ShapeNothing:
+    detect = staticmethod(_shape_nothing)
+
+
+def ablated(name: str, det: Detectors) -> Any:
+    """The stack without one part: VouchedPlateDetector on the same cached models, with the
+    named part replaced by one that finds nothing."""
+    from app.imaging.detectors import VouchedPlateDetector
+
+    if name not in ABLATIONS:
+        raise ValueError("unknown ablation")
+    parts: dict[str, Any] = {"shape": det.shape, "lpd": det.lpd, "yolo": det.yolo, "text": det.text}
+    parts[name.removeprefix("no_")] = _ShapeNothing() if name == "no_shape" else _nothing
+    if not has_text_rows():
+        del parts["text"]  # a redactor without the text-row pass: no_text is the stack
+    return VouchedPlateDetector(**parts)
+
+
+def has_text_rows() -> bool:
+    """Whether the redactor under test has the text-row pass (PR #102)."""
+    import inspect
+
+    from app.imaging.detectors import VouchedPlateDetector
+
+    return "text" in inspect.signature(VouchedPlateDetector).parameters
 
 
 def arm_answer(
@@ -292,6 +332,7 @@ class Arm:
         if name not in ARMS:
             raise ValueError("unknown arm")
         self.name, self._det = name, det
+        self._ablated = ablated(name, det) if name in ABLATIONS else None
 
     def detect(self, image: bytes) -> Any:
         import numpy as np
@@ -301,6 +342,8 @@ class Arm:
 
         if self.name == "stack":
             return self._det.plate.detect(image)
+        if self._ablated is not None:
+            return self._ablated.detect(image)
         if self.name == "shape":
             return self._det.shape.detect(image)
         with Image.open(io.BytesIO(image)) as opened:
@@ -979,7 +1022,7 @@ def arms(args: argparse.Namespace) -> int:
     from scripts import eval_plate_real as epr
 
     det = build_detectors()
-    names = args.arms or list(ARMS)
+    names = args.arms or list(SINGLE_ARMS)
     doc: dict[str, Any] = {
         "date": datetime.now(UTC).date().isoformat(),
         "app_commit": _commit(),
@@ -1008,7 +1051,7 @@ def arms(args: argparse.Namespace) -> int:
                 f"{args.split} {name}: sharp {p['sent_sharp']} missed {p['missed']}",
                 file=sys.stderr,
             )
-    _write(args.out / f"arms-{args.split}.json", doc)
+    _write(args.out / f"{args.prefix}-{args.split}.json", doc)
     return 0
 
 
@@ -1028,7 +1071,7 @@ def arms_time(args: argparse.Namespace) -> int:
         "process, sequential, no cache, one warm-up photo per arm",
         "seconds": {},
     }
-    for name in args.arms or list(ARMS):
+    for name in args.arms or list(SINGLE_ARMS):
         arm = Arm(name, det)
         epr.evaluate(photos[:1], arm, det.face)  # warm-up: models load on first use
         rows = epr.evaluate(photos, arm, det.face)
@@ -1038,7 +1081,7 @@ def arms_time(args: argparse.Namespace) -> int:
             "p95": round(percentile(seconds, 0.95), 3),
         }
         print(f"time {name}: {doc['seconds'][name]}", file=sys.stderr)  # noqa: T201
-    _write(args.out / "arms-time.json", doc)
+    _write(args.out / f"{args.prefix}-time.json", doc)
     return 0
 
 
@@ -1055,6 +1098,10 @@ ARM_MODELS: dict[str, list[dict[str, Any]]] = {
 }  # fmt: skip
 ARM_MODELS["lpd_yolo"] = ARM_MODELS["lpd"] + ARM_MODELS["yolo"]
 ARM_MODELS["stack"] = ARM_MODELS["lpd_yolo"] + ARM_MODELS["text"]
+ARM_MODELS["no_shape"] = ARM_MODELS["stack"]
+ARM_MODELS["no_lpd"] = ARM_MODELS["yolo"] + ARM_MODELS["text"]
+ARM_MODELS["no_yolo"] = ARM_MODELS["lpd"] + ARM_MODELS["text"]
+ARM_MODELS["no_text"] = ARM_MODELS["lpd_yolo"]
 
 
 def arms_report(args: argparse.Namespace) -> int:
@@ -1063,16 +1110,20 @@ def arms_report(args: argparse.Namespace) -> int:
         "rule": "each arm blurs its own boxes from the app's blur thresholds (ADR-137; text "
         "rows with ADR-157's width limit) and releases a photo only on its own vouch (the "
         "app's vouch threshold; the shape detector's own ok; text rows alone: any row they "
-        "blur). Faces on in every arm.",
+        "blur). The no_* arms are the stack with that part finding nothing, under the "
+        "stack's own rule. Faces on in every arm.",
         "model_calls": 0,
         "splits": {},
     }
     for split in ARM_SPLITS:
-        doc["splits"][split] = json.loads((args.out / f"arms-{split}.json").read_text("utf-8"))
-    doc["seconds"] = json.loads((args.out / "arms-time.json").read_text("utf-8"))
+        path = args.out / f"{args.prefix}-{split}.json"
+        doc["splits"][split] = json.loads(path.read_text("utf-8"))
+    doc["seconds"] = json.loads((args.out / f"{args.prefix}-time.json").read_text("utf-8"))
+    names = set(doc["seconds"]["seconds"])
     doc["models"] = {
         name: {"files": files, "bytes": sum(f["bytes"] for f in files)}
         for name, files in ARM_MODELS.items()
+        if name in names
     }
     _write(args.report, doc)
     print(f"-> {args.report}")  # noqa: T201
@@ -1100,11 +1151,14 @@ def main(argv: list[str] | None = None) -> int:
     arm = sub.add_parser("arms")
     arm.add_argument("--split", choices=ARM_SPLITS, required=True)
     arm.add_argument("--arms", nargs="*", choices=ARMS)
+    arm.add_argument("--prefix", default="arms")
     tim = sub.add_parser("arms-time")
     tim.add_argument("--arms", nargs="*", choices=ARMS)
+    tim.add_argument("--prefix", default="arms")
     tim.add_argument("--limit", type=int, default=150)
     arp = sub.add_parser("arms-report")
     arp.add_argument("--report", type=Path, default=ROOT / "detectors-single-vs-stack.json")
+    arp.add_argument("--prefix", default="arms")
     rep = sub.add_parser("report")
     rep.add_argument("--report", type=Path, default=ROOT / "blur-damage-tradeoff.json")
     args = parser.parse_args(argv)

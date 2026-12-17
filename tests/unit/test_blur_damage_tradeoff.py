@@ -193,7 +193,9 @@ def test_scores_use_the_damage_eval_definition() -> None:
 
 
 def test_arms_are_fixed() -> None:
-    assert bd.ARMS == ("shape", "lpd", "yolo", "text", "lpd_yolo", "stack")
+    assert bd.SINGLE_ARMS == ("shape", "lpd", "yolo", "text", "lpd_yolo", "stack")
+    assert bd.ABLATIONS == ("no_shape", "no_lpd", "no_yolo", "no_text")
+    assert bd.ARMS == bd.SINGLE_ARMS + bd.ABLATIONS
     with pytest.raises(ValueError):
         bd.Arm("faces", None)  # type: ignore[arg-type]
 
@@ -269,3 +271,67 @@ def test_every_arm_lists_its_model_files() -> None:
     assert {f["file"] for f in bd.ARM_MODELS["stack"]} == {
         f["file"] for name in ("lpd", "yolo", "text") for f in bd.ARM_MODELS[name]
     }
+
+
+# --- the leave-one-out arms ---
+
+
+def _png(width: int = 200, height: int = 200) -> bytes:
+    import io
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), (128, 128, 128)).save(out, format="PNG")
+    return out.getvalue()
+
+
+def _stub_detectors(shape_status: str = "ok") -> bd.Detectors:
+    plate = (10.0, 10.0, 50.0, 25.0)
+
+    class Shape:
+        def detect(self, _image: bytes) -> dict[str, Any]:
+            return {"status": shape_status, "boxes": []}
+
+    def lpd(_rgb: Any) -> list[Any]:
+        return [(*plate, 0.9)]  # vouches on its own
+
+    def yolo(_rgb: Any) -> list[Any]:
+        return [(100.0, 100.0, 140.0, 115.0, 0.3)]  # blurred, never vouches
+
+    def text(_rgb: Any) -> list[Any]:
+        return [(150.0, 20.0, 160.0, 30.0, 0.5)]
+
+    parts = {"shape": Shape(), "lpd": lpd, "yolo": yolo, "text": text}
+    used = parts if bd.has_text_rows() else {k: v for k, v in parts.items() if k != "text"}
+    stack = detectors.VouchedPlateDetector(**used)
+    return bd.Detectors(stack, None, *parts.values(), None)  # type: ignore[arg-type]
+
+
+def test_an_ablation_is_the_stack_with_one_part_finding_nothing() -> None:
+    det = _stub_detectors()
+    image = _png()
+    rows = 1 if bd.has_text_rows() else 0  # the text-row pass exists only with PR #102
+    stack = bd.Arm("stack", det).detect(image)
+    assert stack["status"] == "ok" and len(stack["boxes"]) == 2 + rows
+    # Without LPD-YuNet, the only vouching box is gone: held as uncertain, rest blurred.
+    no_lpd = bd.Arm("no_lpd", det).detect(image)
+    assert no_lpd["status"] == "uncertain" and len(no_lpd["boxes"]) == 1 + rows
+    assert len(bd.Arm("no_yolo", det).detect(image)["boxes"]) == 1 + rows
+    assert len(bd.Arm("no_text", det).detect(image)["boxes"]) == 2
+    with pytest.raises(ValueError):
+        bd.ablated("stack", det)
+
+
+def test_without_the_shape_detector_its_doubt_no_longer_holds_the_photo() -> None:
+    det = _stub_detectors(shape_status="uncertain")
+    image = _png()
+    assert bd.Arm("stack", det).detect(image)["status"] == "uncertain"
+    assert bd.Arm("no_shape", det).detect(image)["status"] == "ok"
+
+
+def test_each_ablation_loads_the_stacks_files_less_its_own() -> None:
+    files = {name: {f["file"] for f in bd.ARM_MODELS[name]} for name in bd.ARMS}
+    assert files["no_shape"] == files["stack"]
+    for part in ("lpd", "yolo", "text"):
+        assert files[f"no_{part}"] == files["stack"] - files[part]
