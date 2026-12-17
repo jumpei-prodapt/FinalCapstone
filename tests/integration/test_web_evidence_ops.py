@@ -69,6 +69,10 @@ def test_each_result_is_shown_with_its_photo_and_held_runs_show_no_findings(
     assert 'data-testid="photo-findings"' in result
     for term in ("リアバンパー", "へこみ", "中程度", "見積との照合"):
         assert term in result
+    matched = result.split('data-outcome="seen_in_photos"', 1)[1].split("</article>", 1)[0]
+    assert "リアバンパー" in matched and 'for="shot-1"' in matched
+    unmatched = result.split('data-outcome="not_seen_in_photos"', 1)[1].split("</article>", 1)[0]
+    assert 'for="shot-' not in unmatched
     no_clear_values(result)
     fake_llm.respond("damage", ConnectionError())
     held = web.post(f"/claims/{claim}/damage").text
