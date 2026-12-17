@@ -300,3 +300,145 @@ no prompt or reply).
   medical report), so the document-kind routing is not tested here.
 - Sample size: 160 claims, 40 estimates per scan level; differences of a few points
   between levels or arms are within chance.
+
+## 6. Plan B: 1,000 documents with synthetic medical documents (ADR-164, offline, no key)
+
+A second profile of the generator, measured on its own. **These numbers are never compared
+with or added to the 160-claim numbers above.** Medical documents are oversampled on
+purpose (120 of 1,000, 12%) so the app's handling of health data can be measured; the share
+does not describe real claims. Every page of a medical document is marked SYNTHETIC; the
+hospitals, doctors and numbers are made up. No plan-B document went to a real model.
+
+```
+uv run python -m scripts.datagen.nearreal --profile plan-b
+uv run python -m scripts.datagen.nearreal.measure_ocr --sample data/near_real_1000 --out evidence/near-real-data/plan-b/ocr.json
+uv run python -m scripts.datagen.nearreal.medical_leak_check
+```
+
+Files: [plan-b/manifest.json](near-real-data/plan-b/manifest.json),
+[plan-b/ocr.json](near-real-data/plan-b/ocr.json),
+[plan-b/medical_leak.json](near-real-data/plan-b/medical_leak.json). The default profile is
+unchanged: built with this code and with origin/main's code, the two manifests (which list
+every file's SHA-256, 589 files) are byte-identical (command in ADR-164).
+
+### 6.1 What was built (66.4 s, one process, MacBook, 2026-12-17)
+
+320 claims (collision 128, flood 80, theft 48, vandalism 40, fire 24); 1,000 documents
+plus 320 e-mails outside the count.
+
+| Kind | Documents | L1 | L2 | L3 | Digital PDF |
+|---|---|---|---|---|---|
+| repair_estimate | 320 | 54 | 53 | 53 | 160 |
+| repair_invoice | 200 | 27 | 27 | 26 | 120 |
+| police_report (FIR) | 160 | 48 | 48 | 48 | 16 |
+| medical_report | 120 | 24 | 24 | 24 | 48 |
+| driving_licence | 100 | 34 | 33 | 33 | 0 |
+| policy_schedule | 100 | 0 | 0 | 0 | 100 |
+
+Medical: 30 injured collision claims; MLC 30, discharge summary 28, final bill 28, pharmacy
+bill 14, fitness certificate 14, disability certificate 6. 15 of the 30 FIRs also describe
+the injury. Ground-truth cases: extraction 1,200, citation 556, coverage 320, medical 120,
+amount source 320.
+
+### 6.2 OCR per kind and level (556 scans, the app's reader)
+
+| Level | Documents | CER mean | Printed field read exactly | Confidence mean | Under 0.8 |
+|---|---|---|---|---|---|
+| L1 | 187 | 0.035 | 0.900 (959/1,066) | 0.903 | 1 |
+| L2 | 185 | 0.562 | 0.252 (264/1,048) | 0.805 | 40 |
+| L3 | 184 | 0.608 | 0.130 (136/1,049) | 0.598 | 182 |
+
+CER by kind (L1 / L2 / L3): licence 0.050 / 0.906 / 0.794; medical 0.018 / 0.513 / 0.609;
+FIR 0.029 / 0.509 / 0.588; estimate 0.040 / 0.460 / 0.537; invoice 0.031 / 0.481 / 0.553.
+
+### 6.3 Exact read per field (all scan levels; L1 in brackets)
+
+| Field | Read exactly | Field | Read exactly |
+|---|---|---|---|
+| Estimate total (GST-inclusive) | 0.66 (0.91) | FIR number | 0.29 (0.88) |
+| Invoice total (GST-inclusive) | 0.60 (0.89) | FIR date | 0.66 (0.90) |
+| Final bill total | 0.56 (1.00) | Plate on FIR | 0.49 (0.81) |
+| Licence number | 0.23 (0.68) | Plate on estimate | 0.26 (0.76) |
+| Licence valid till | 0.32 (0.91) | Plate on invoice | 0.30 (0.85) |
+| UHID | 0.33 (0.95) | Claim ref on estimate | 0.25 (0.74) |
+| IP number | 0.18 (0.50) | Estimate line items | 0.34 (0.98) |
+| MLC number | 0.33 (0.83) | Doctor's registration | 0.74 (1.00) |
+| Discharge date | 0.78 (1.00) | Patient name | 0.31 (0.88) |
+
+Weakest: the IP number (0.18), the licence number (0.23), claim references (0.23-0.25),
+plates on estimates and invoices (0.26-0.30) and the FIR number (0.29); at L2 and L3 every
+one of them, and every line item, is read 0 times, as in section 2 (the spine shadow).
+The VIN is printed only on the policy schedule, which plan B never scans, so its OCR is not measured.
+
+### 6.4 Does the app know when it misread? (page confidence, ADR-139)
+
+| Documents | Count | Under the 0.8 review threshold | No confidence |
+|---|---|---|---|
+| Misread (CER 0.2 or more) | 369 | **222 (60%)** | 5 |
+| In between | 33 | 1 | 0 |
+| Read well (CER under 0.05) | 154 | 0 | 0 |
+
+The threshold never flags a well-read page, but 142 of the 369 misread documents pass it
+as confident (most at L2, where the mean confidence is 0.805).
+
+### 6.5 Medical values through the app (offline leak check)
+
+Every claim with medical documents (30 claims, 120 documents) is driven through the app
+twice with a stand-in model that extracts nothing and a stand-in embedder. A count is the
+number of the claims' distinct known values found on that surface, letters and digits
+only, the whole value; a value partly tokenised or misread by the OCR counts as not found.
+
+| Surface | Declared (`medical_report`) | Undeclared (stored as `other`) |
+|---|---|---|
+| Extraction, coverage and copilot prompts | **0** | UHID 3, MLC 1, registration 13 |
+| Injury handler's summary prompt (ADR-076) | UHID 4, MLC 1, registration 15 | UHID 4, MLC 1, registration 15 |
+| Embedder input | 0 | UHID 3, MLC 1, registration 13 |
+| Search for injury words: hits on medical pages | 0 | 32 hits (UHID 1, MLC 1, registration 8) |
+| Garage's list and view | 0 (403 on all 120) | 0 (403 on all 120) |
+| Logs, audit rows | 0 | 0 |
+| Database, `document_pages` | UHID 4, MLC 1, registration 16 | same |
+| Database, `document_chunks` | 0 | UHID 3, MLC 1, registration 13 |
+
+Known values: 30 patient names, 30 diagnoses, 30 UHIDs, 28 IP numbers, 30 MLC numbers, 30
+registration numbers. **Patient names, diagnoses and IP numbers were found on no surface in
+either arm**; the IP number is misread by the OCR most often (6.3). FIR injury descriptions
+(15): found whole on no surface in either arm, neither in a prompt.
+
+Document view (each of 120 documents): declared, only the injury handler reads it (200), and
+garage, claimant, adjuster, claims manager and investigator get 403, with 480 refusals
+audited as `medical_restricted`. Undeclared, adjuster, claims manager and investigator read
+the text too; garage and claimant are still refused (403).
+
+Text kept: 56 of the 120 medical documents are stored with no text because a page could
+not be tokenised and the app keeps none for that document (fail closed, review F06): MLC 20
+of 30, discharge summary 15 of 28, final bill 13 of 28, fitness certificate 8 of 14. The
+injury handler's summary is held for those (64 held, 56 completed).
+
+OCR side ([plan-b/ocr.json](near-real-data/plan-b/ocr.json), scans only): of the medical
+values the OCR read, these stay in clear after the app tokenises the page: registration 18
+of 19, IP number 9 of 39, UHID 4 of 7, MLC 2 of 2; diagnosis 0 of 8, patient name 0 of 11.
+
+Reading: declared, the red-line-1 surfaces (prompts other than the injury summary,
+embeddings, logs, audit) carry no medical value, but UHID, IP and MLC numbers are kept in
+clear in the stored page text and reach the injury handler's summary prompt (W317).
+Undeclared, the same identifiers also reach extraction prompts, chunks, the embedder and
+search, and three more roles can read the text (W318).
+
+### 6.6 Invoice against estimate
+
+200 claims carry both an estimate and an invoice, and on all 200 the totals differ. The
+ground truth says the estimate's total is the expected `estimate_amount` on each claim.
+How often extraction takes the invoice's total instead is **not measured**: the stand-in
+model extracts nothing, and no plan-B document goes to a real model.
+
+### 6.7 What plan B does not show
+
+- No real model: extraction, coverage, the copilot and the summary were driven with a
+  stand-in that extracts nothing, so the model's own replies (and anything it would repeat)
+  are not measured, nor the invoice/estimate confusion.
+- The documents are generated: realistic in structure, not in the variety of real hospital
+  and garage paperwork. The SYNTHETIC mark is printed on medical pages and is read by the
+  OCR like any other text.
+- The leak check matches whole values; a value split across lines or partly misread is
+  counted as not found even if parts of it reach a surface.
+- RC and surveyor reports are not generated: the app reads neither (W321).
