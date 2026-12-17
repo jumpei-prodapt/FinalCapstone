@@ -8,9 +8,14 @@ answers. A second model, the **judge**, scores them against a written rubric.
 agreement with the calibration labels (section 3: 100 items labelled by the agent, Codex and Antigravity, 10 of them checked by the owner), and no judge score is a gate threshold:
 `eval/` and `eval/thresholds.yaml` are unchanged.
 
-Status on 2026-12-16: the full pipeline is built and runs offline with the stand-in
-model. **The real-model run has not been done yet.** It is one command for the owner
-(section 5). No number on this page comes from a real model.
+Status on 2026-12-17: **the real-model run is done.**
+
+- Section 2.2 has the copilot's answers on `gpt-6-luna`, judged by `gpt-6.1-terra`.
+- Section 3.4 has the real judge's agreement with the calibration labels.
+- Section 5 has the measured cost: ₹61.18 for the run.
+- The demo's own copilot questions were asked with the real model too:
+  [copilot-demo-questions.md](copilot-demo-questions.md).
+- The stand-in run of 2026-12-16 stays in section 2.1 as the baseline.
 
 ## 1. Method
 
@@ -89,7 +94,9 @@ Red line 1 holds in the following ways.
   everything that was sent and the results file: they find 0 canary values and no
   document or answer text.
 
-## 2. Offline run on the eval set (stand-in model, no cost)
+## 2. Runs on the eval set
+
+### 2.1 Offline run (stand-in model, no cost)
 
 `uv run python -m scripts.llm_judge` ran on 2026-12-16 at 09:05 UTC, on branch
 `task/adr-133-wording`. It was re-run because the calibration set grew to 100 items and took the adopted labels. The
@@ -114,6 +121,86 @@ supported when its numbers and tokens appear in the source. The run shows that e
 works through the real application and the gateway: loading, extraction and indexing, the
 copilot's tools, citation checks, the judge's two calls, parsing, the metrics and the
 files.
+
+### 2.2 Real run (copilot `gpt-6-luna`, judge `gpt-6.1-terra`)
+
+**How it ran.**
+
+- Command: `uv run --env-file .env python -m scripts.llm_judge --live --max-inr 150 --out …`.
+- When: 2026-12-17, 08:14–08:42 UTC (27.7 minutes, 4 workers).
+- Where: in the owner's sandbox folder outside the repository, with the owner's key passed
+  to the process only. The application was imported from a read-only worktree of `main`
+  at `a0495d9`, as in [multi-agent-comparison.md](multi-agent-comparison.md).
+- Each claim ran in its own temporary SQLite database, as in 2.1. The owner's demo
+  database was not touched.
+- Output: [llm-judge/eval-live/results.json](llm-judge/eval-live/results.json). It holds
+  ids, codes, booleans and numbers only. The leak scan (`harness/leak_scan.py`) found 0
+  canary values in it.
+
+**Results.**
+
+| | Value |
+|---|---|
+| Claims, answers | 53 claims, 198 questions; the copilot completed 198 of 198 |
+| Judged | 196 of 198. The copilot completed all 198 answers and held none. On 2 answers (CL-30611 police, CL-3061201 surveyor), the judge's relevance call completed (both answers abstained, as expected), but its grounding call was held `llm_unavailable`: the gateway's hold when the provider does not answer in time or fails (ADR-148). Which of the two it was is not recorded, because the run logs only warnings. These 2 are counted as held, not scored |
+| Extraction before the copilot | completed on 53 of 53 claims |
+| Calls | 1,299: copilot 636, extraction 112, judge 549 (calibration included); 0 stopped by the cap |
+| Faithfulness | **0.904**: the mean of supported / statements over 164 answers with a statement to judge |
+| Fully faithful | **0.762** (125/164): every statement supported. This binary verdict is what the calibration kappa of 0.77 measures (3.4) |
+| Answer relevancy | **0.982** (n 196) |
+| Citation correctness, deterministic | **0.949** (93/98) |
+| Citation correctness, judged | 1.000 (173/173): the judge's verdict that each cited source supports a statement. Its kappa with the labels is 0.60 (3.4), so this is an estimate, not a check |
+| Abstain correctness | **0.974** (191/196) |
+| Abstains when it should | 98/98 (police report, surveyor report) |
+| Answers when it should | 93/98 |
+| Measured cost | ₹61.18: copilot ₹6.83, extraction ₹1.47, judge ₹52.87 |
+
+Note on `by_template` in results.json: police and surveyor show completed 52 with n 53
+for abstain correctness. The per-template count includes the 2 judge-held answers, whose
+relevance verdict exists. The overall 191/196 counts completed answers only. Both are as
+the code computes them (`scripts/llm_judge/metrics.py`). The overall figure is the one
+reported.
+
+**Read these with their limits.**
+
+- This is **one run**. Its run-to-run spread is not measured.
+- It ran on the **synthetic eval set** (53 claims, 5 template questions, W187).
+- The **expected answers are written by the agent**: which document holds the answer, and
+  when to abstain.
+- Every score is the **judge's**, read with its agreement in 3.4.
+
+These numbers say that the copilot works with the real model on this set. They do not
+say how it does on real claims.
+
+**Where it misses.**
+
+- **The 5 wrong abstentions are all on the estimate-total question:** CL-30702, CL-30704,
+  CL-3070401, CL-40002 and CL-40014. The judge scored all 5 as abstentions, none of them
+  cites a page, and extraction had completed on each of these claims. The answers' text was
+  not kept, so why the search missed the estimate is not known (W189 is the nearest
+  known cause). W331 records it. That is also why the
+  deterministic citation score is 93/98.
+- **The unfaithful answers are mostly abstentions with side remarks.** Of the 39 answers
+  with a faithfulness below 1:
+  - 16 are on the police question and 13 on the surveyor question. Both expect an
+    abstention, and all 98 that were judged did abstain. The judge marks an added remark that the cited
+    page does not state as unsupported. By the owner's reading of the rubric (3.3), a
+    plain abstention's side remark is not a factual statement, so these 29 are partly the
+    rubric's wording and partly real extra claims.
+  - 10 are on the estimate question.
+
+**Compared with the stand-in.** The stand-in quotes one line and is judged lexically, so
+its numbers say only that the pipeline works (2.1). On the real model:
+
+| Metric | Stand-in | Real |
+|---|---|---|
+| Faithfulness (mean) | 0.725 | 0.904 |
+| Fully faithful | 0.442 (46/104) | 0.762 (125/164) |
+| Answer relevancy | 0.612 | 0.982 |
+| Abstain correctness | 0.970 | 0.974 |
+
+Read these with the judge's agreement in 3.4: on faithfulness and citation support it is
+below ADR-133's 0.8 line.
 
 ## 3. Calibration: judge agreement with the calibration labels
 
@@ -239,7 +326,9 @@ which already hold the owner's label on cal-30 and cal-32.
     Codex and Antigravity on 35 each.
   - Where the owner's reading of the rubric goes beyond its text, the labellers follow
     the text. The owner set two such readings: an answer that gives other information
-    does not abstain, and a source that supports one statement supports the answer.
+    does not abstain, and a plain abstention's side remark is not a factual statement.
+    A third reading, that a source supporting one statement supports the answer, is
+    already in the rubric's text (`rubric.py`, grounding step 3).
 - **Adopted** (`uv run python -m scripts.llm_judge.labellers --adopt`,
   [labellers/adopted.json](llm-judge/labellers/adopted.json)):
   - 38 labels from the owner's check of 10 items;
@@ -266,12 +355,15 @@ Per class on the 100 items:
 | Faithful | 42 | 45 | 13 |
 | Citation support | 77 | 16 | — |
 
-| Metric | Labelled / held / judged | Stand-in (lexical) judge: accuracy [95%] | kappa [95%] | Real judge (`gpt-6.1-terra`) |
-|---|---|---|---|---|
-| Abstained | 100 / 0 / 100 | 0.920 [0.850, 0.959] | 0.647 [0.388, 0.851] | not run |
-| Relevant | 100 / 0 / 100 | 0.680 [0.583, 0.763] | 0.252 [0.091, 0.418] | not run |
-| Faithful | 87 / 0 / 87 | 0.655 [0.551, 0.747] | 0.321 [0.155, 0.498] | not run |
-| Citation support | 93 / 0 / 93 | 0.763 [0.668, 0.838] | 0.307 [0.079, 0.526] | not run |
+| Metric | Labelled / held / judged | Stand-in (lexical) judge: accuracy [95%] | kappa [95%] | Real judge (`gpt-6.1-terra`): accuracy [95%] | kappa [95%] |
+|---|---|---|---|---|---|
+| Abstained | 100 / 0 / 100 | 0.920 [0.850, 0.959] | 0.647 [0.388, 0.851] | 0.950 [0.888, 0.979] | **0.810** [0.607, 0.960] |
+| Relevant | 100 / 0 / 100 | 0.680 [0.583, 0.763] | 0.252 [0.091, 0.418] | 0.960 [0.902, 0.984] | **0.834** [0.641, 0.965] |
+| Faithful | 87 / 0 / 87 | 0.655 [0.551, 0.747] | 0.321 [0.155, 0.498] | 0.885 [0.801, 0.936] | **0.769** [0.626, 0.885] |
+| Citation support | 93 / 0 / 93 | 0.763 [0.668, 0.838] | 0.307 [0.079, 0.526] | 0.860 [0.775, 0.917] | **0.599** [0.394, 0.774] |
+
+The real judge ran on 2026-12-17 in the run of 2.2. The gateway held none of its
+calibration calls.
 
 The stand-in column is a **baseline that the real judge has to beat**.
 - A word-matching rule catches most abstentions (kappa 0.65).
@@ -279,8 +371,32 @@ The stand-in column is a **baseline that the real judge has to beat**.
   each.
 - The intervals are narrower than on the first 32 items (relevant: 0.09 to 0.42, was 0.00
   to 0.56).
-- ADR-133 says to revisit the decision if the real judge's agreement on any metric is
-  below 0.8.
+
+**The real judge beats the baseline on every metric**, but not by the same margin:
+
+- **Abstained and relevant**: kappa 0.81 and 0.83. Only the point estimates are above
+  ADR-133's 0.8 line: the intervals start at 0.61 and 0.64. The judge calls 17 items
+  abstentions where the labels have 14.
+- **Faithful: kappa 0.77, below 0.8.** The judge and the labels differ on 10 of 87 items.
+  - On 7 the judge is stricter: cal-30, cal-69, cal-74, cal-79, cal-81, cal-84 and
+    cal-100.
+  - On 3 it is more lenient: cal-82, cal-86 and cal-88.
+  - In all, it calls 38 items faithful where the labels have 42.
+- **Citation support: kappa 0.60, below 0.8**, and the interval reaches down to 0.39. The
+  judge and the labels differ on 13 of 93 sources.
+  - From the counts (68 judged as supporting against 77 labelled), 11 of the 13 are the
+    judge saying "does not support" where the label says "supports", and 2 are the
+    reverse.
+  - Per-source verdicts are not stored, so which sources these are is not known.
+  - So the 173/173 of 2.2 is the judge's verdict, not a check. Most of its known errors go
+    the other way, but not all of them.
+- **ADR-133's revisit condition is met.** ADR-133 says to revisit the judge if its
+  agreement on any metric is below 0.8. Two metrics are: faithful (0.77) and citation
+  support (0.60).
+  - **The faithfulness and citation-support scores on this page are estimates** from a
+    judge of moderate agreement.
+  - The options and the agent's recommendation are in ADR-168 (proposed, for the owner).
+  - ADR-133 itself is unchanged.
 
 ## 4. Near-real sample (stand-in, 6 claims)
 
@@ -335,22 +451,34 @@ the SDK retries is not in `llm.usage`. The overshoot is bounded by the calls in 
 most 4) and the model's own output limit. The measured cost is written to `usage` in the
 results.
 
-The owner's command, from a checkout of this branch (from a worktree, use
-`--env-file ../../../.env`):
+The command (from a worktree, use `--env-file ../../../.env`):
 
     uv run --env-file .env python -m scripts.llm_judge --live --max-inr 150
 
-The output goes to `evidence/llm-judge/eval-live/results.json`. The run should take about
-10–25 minutes with 4 workers. After it, fill section 3's last column and add a real-run
-table to section 2.
+The output goes to `evidence/llm-judge/eval-live/results.json`.
+
+**Measured on 2026-12-17 (2.2).** The real run cost **₹61.18** and took 27.7 minutes. The
+cost comes from the gateway's `llm.usage` records, at the prices above.
+
+| Purpose | Calls | Tokens in (cached) | Tokens out | ₹ |
+|---|---|---|---|---|
+| Copilot (`gpt-6-luna`) | 636 | 664,953 (185,218) | 47,727 | 6.83 |
+| Extraction (`gpt-6-luna`) | 112 | 50,514 (0) | 21,674 | 1.47 |
+| Judge (`gpt-6.1-terra`) | 549 | 265,224 (0) | 61,029 | 52.87 |
+
+- The run cost less than the ₹65–70 estimate. The copilot used 3.2 calls per question,
+  where the stand-in used 2.
+- **The judge cost about ₹18 per 100 items judged:** ₹52.87 for 196 answers and 100
+  calibration items. That is inside the estimate of ₹18–20. Judge output was 111 tokens a
+  call, where the estimate assumed 150.
+- **The copilot's own cost: ₹0.035 a question** (₹6.83 / 198).
 
 ## 6. Not done, and what limits the numbers
 
-- **Not run with a real model**:
-  - copilot answers;
-  - judge verdicts;
-  - judge agreement;
-  - measured cost.
+- **One real run, not repeated.** The eval-set run of 2.2 was made once. Its
+  run-to-run spread is not measured. The demo questions were asked three times
+  ([copilot-demo-questions.md](copilot-demo-questions.md)).
+- **Judge agreement below 0.8** on faithful (0.77) and citation support (0.60): see 3.4.
 - **The judge's own bias** (W185): self-preference, verbosity and position effects. The
   judge, `gpt-6.1-terra`, is from the same provider and family as the copilot's
   `gpt-6-luna`.
@@ -358,7 +486,7 @@ table to section 2.
   from the judge's own rubric. Only 10 were checked by a person, the owner (W186).
 - **The questions** are 5 templates on synthetic claims. They are not real adjusters'
   questions (W187).
-- **Cost** is estimated from the stand-in's prompt sizes (W188).
+- **Cost** was measured once, on the synthetic eval claims (2.2, W188).
 - **Not built**:
   - result management (run history, dataset versions, dashboards, regression alerts);
   - always-on sampling of production answers.
