@@ -100,6 +100,9 @@ SPELLINGS = {
     "battery": ("batery", "battary"),
     "wheel": ("wheal", "rim"),
 }
+# GST as Indian garages bill it: parts and labour on separate rates (ADR-156).
+PARTS_GST_RATE = 0.28
+LABOUR_GST_RATE = 0.18
 SIDES = ("R/H", "L/H", "RH", "LH", "Right", "Left")
 
 
@@ -118,8 +121,10 @@ class Estimate:
     labour_hours: float
     labour_amount: int
     subtotal: int
-    gst: int
+    gst: int  # parts_gst + labour_gst
     total: int
+    parts_gst: int = 0  # parts at 28% (GST Council circular 217/11/2024; ADR-156)
+    labour_gst: int = 0  # labour (a service) at 18%
 
 
 def misspell(item: str, rng: random.Random, rate: float) -> str:
@@ -195,9 +200,22 @@ def draw(
         lines.append(Line(item, misspell(item, rng, misspell_rate), written_qty, amount))
     hours = rng.choice((4, 6, 8, 10.5, 12, 16))
     labour = round(hours * LABOUR_RATE)
-    subtotal = sum(line.amount for line in lines) + labour
-    gst = round(subtotal * 0.18)
-    return Estimate(peril_list, tuple(lines), hours, labour, subtotal, gst, subtotal + gst)
+    parts = sum(line.amount for line in lines)
+    subtotal = parts + labour
+    parts_gst = round(parts * PARTS_GST_RATE)
+    labour_gst = round(labour * LABOUR_GST_RATE)
+    gst = parts_gst + labour_gst
+    return Estimate(
+        peril_list,
+        tuple(lines),
+        hours,
+        labour,
+        subtotal,
+        gst,
+        subtotal + gst,
+        parts_gst,
+        labour_gst,
+    )
 
 
 def labour_line(estimate: Estimate, rng: random.Random) -> tuple[str, str]:
