@@ -100,7 +100,7 @@ SPELLINGS = {
     "battery": ("batery", "battary"),
     "wheel": ("wheal", "rim"),
 }
-# GST as Indian garages bill it: parts and labour on separate rates (ADR-156).
+# GST as Indian garages bill it: parts and labour on separate rates (ADR-160).
 PARTS_GST_RATE = 0.28
 LABOUR_GST_RATE = 0.18
 SIDES = ("R/H", "L/H", "RH", "LH", "Right", "Left")
@@ -123,7 +123,7 @@ class Estimate:
     subtotal: int
     gst: int  # parts_gst + labour_gst
     total: int
-    parts_gst: int = 0  # parts at 28% (GST Council circular 217/11/2024; ADR-156)
+    parts_gst: int = 0  # parts at 28% (GST Council circular 217/11/2024; ADR-160)
     labour_gst: int = 0  # labour (a service) at 18%
 
 

@@ -38,7 +38,7 @@ Sources (checked 2026-12-17):
 ## Owner's picks
 
 Owner, in chat, 2026-12-17: build items 1, 2, 3 and 4 before the freeze; items 5 and 6
-recorded for later (W306); wordings option 2 deferred (W305). Decision: ADR-156.
+recorded for later (W306); wordings option 2 deferred (W305). Decision: ADR-160.
 
 Built in this pull request: item 3 (GST split, `scripts/datagen/nearreal/estimates.py`) and
 item 2 (2022 accident-report fields on collision FIRs; FIRs already cited BNS/BNSS). Items

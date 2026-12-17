@@ -283,7 +283,7 @@ def police_report(
         ),
     ]
     if incident == "collision":
-        # Fields of the accident report form in the CMV (Fifth Amendment) Rules 2022 (ADR-156):
+        # Fields of the accident report form in the CMV (Fifth Amendment) Rules 2022 (ADR-160):
         # vehicles involved, victims, investigating officer, intimation to the Claims Tribunal.
         rows += [
             _row(

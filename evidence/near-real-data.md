@@ -56,7 +56,7 @@ local Tesseract), 280 documents.
 | L2 moderate | 69 | 5 | 0.545 / 0.480 | **0.233** (101/434) | 0.5 |
 | L3 severe | 69 | 1 | 0.583 / 0.566 | **0.133** (57/428) | 0.6 |
 
-Re-measured 2026-12-17 after ADR-156 (estimates split GST into parts 28% and labour 18%,
+Re-measured 2026-12-17 after ADR-160 (estimates split GST into parts 28% and labour 18%,
 so each estimate and invoice has one more printed row; collision FIRs carry the 2022
 accident-report fields). The same generator before the change, measured on the same day
 with the current app, gives exactly the earlier field rates (0.967, 0.957, 0.242, 0.128), so

@@ -281,7 +281,7 @@ def test_call_cap_refuses_past_the_cap() -> None:
 
 
 def test_collision_fir_carries_the_2022_accident_form_fields() -> None:
-    """A collision FIR has the CMV (Fifth Amendment) Rules 2022 fields and cites BNS (ADR-156)."""
+    """A collision FIR has the CMV (Fifth Amendment) Rules 2022 fields and cites BNS (ADR-160)."""
     rng = random.Random(5)  # noqa: S311
     ident = values.identity(rng)
     args = ("CLM-1", "collision", date(2026, 11, 2), "MG Road", ["bumper"], rng, "A. Kumar")

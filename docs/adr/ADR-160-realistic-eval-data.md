@@ -1,5 +1,5 @@
 ---
-id: ADR-156
+id: ADR-160
 title: Near-real estimates split GST (parts 28%, labour 18%) and collision FIRs carry the 2022 accident-report fields; the current policy wordings stay and a real-format one is only added
 importance: high
 criteria: [presented_claim]
