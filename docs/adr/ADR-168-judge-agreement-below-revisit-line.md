@@ -1,10 +1,10 @@
 ---
 id: ADR-168
-title: "ADR-133's revisit condition is met: the real judge agrees with the calibration labels below 0.8 on faithful (kappa 0.77) and citation support (0.60); proposed: keep the judge for the presentation and report those two scores as estimates, then find the cause before changing the rubric"
+title: "ADR-133's revisit condition is met: the real judge agrees with the calibration labels below 0.8 on faithful (kappa 0.77) and citation support (0.60); keep the judge for the presentation and report those two scores as estimates, then find the cause before changing the rubric"
 importance: high
 criteria: [presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-17
 sources:
   - "command: uv run --env-file .env python -m scripts.llm_judge --live --max-inr 150 (run 2026-12-17 08:14-08:42 UTC, app main a0495d9; output evidence/llm-judge/eval-live/results.json, keys calibration.agreement and calibration.rows)"
@@ -13,7 +13,7 @@ sources:
   - evidence/llm-judge.md sections 3.3 (the owner's readings) and 3.4 (agreement table)
   - docs/adr/ADR-133-llm-judge-for-copilot-answers.md (revisit_when)
 revisit_when: The owner decides; or a re-run of calibration with a changed rubric or judge model
-reviewed: false
+approved_in: "Owner in chat in the copilot-real-run session on 2026-12-17, answering which option of ADR-168 to take: 「推奨案で承認」 (the agent's recommendation: option 1 for the presentation, then option 2)"
 ---
 
 ## Context
@@ -94,8 +94,9 @@ calibration items with `gpt-6.1-terra` as the judge:
 
 ## Decision
 
-Proposed, waiting for the owner. The agent recommends **option 1 for the presentation,
-then option 2**, and options 3 or 4 only if option 2 shows what to change.
+**Accepted by the owner on 2026-12-17: option 1 for the presentation, then option 2.**
+Options 3 or 4 follow only if option 2 shows what to change. This was the agent's
+recommendation; the owner approved it in chat.
 
 - This replaces the agent's first recommendation of 1 then 3. That one rested on a cause,
   "the rubric lacks the reading 'one statement supports the answer'", which was wrong: the
