@@ -436,7 +436,9 @@ def register(app: FastAPI, ui: Ui) -> None:
             return stop
         if not UUID.match(payment_id):
             return ui.refused(request, "invalid_input", 400)
-        done = ui.post(request, f"/payments/{payment_id}/approve", {"note": "checked in web UI"})
+        done = ui.post(
+            request, f"/payments/{payment_id}/approve", {"note": "approved in the web UI"}
+        )
         return draw_tab(request, claim_id, "payments", action=done, done_label="Approve")
 
     @app.post("/claims/{claim_id}/payments/{payment_id}/execute", response_class=HTMLResponse)

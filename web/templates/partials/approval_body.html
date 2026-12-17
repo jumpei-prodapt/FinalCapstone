@@ -5,7 +5,7 @@
   <div class="stack">
     {% include "partials/action.html" %}
     {% if not p %}
-    <section class="surface p"><h2>{{ t("No payout request for this claim") }}</h2><p class="note mt8">The screen stays on {{ claim_id }}. Choose another claim from the approval queue to review a different request.</p><a class="link" href="/approvals">{{ m.icon("queue", 15) }}{{ t("Find other pending approvals") }}</a></section>
+    <section class="surface p"><h2>{{ t("No payout request for this claim") }}</h2></section>
     {% else %}
     {% set over = positive(p.exceeds_reserve_by) %}
     <section class="surface p" data-testid="amounts">

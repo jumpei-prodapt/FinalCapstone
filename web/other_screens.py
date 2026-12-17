@@ -90,7 +90,7 @@ def register(app: FastAPI, ui: Ui) -> None:
             return ui.refused(request, "csrf", 403)
         if not UUID.match(payment_id):
             return ui.refused(request, "invalid_input", 400)
-        note = await ui.field(request, "note", 500) or "checked in the web UI"
+        note = await ui.field(request, "note", 500) or "approved in the web UI"
         done = ui.post(request, f"/payments/{payment_id}/approve", {"note": note})
         return ui.render(request, "partials/approve_result.html", done=done)
 
