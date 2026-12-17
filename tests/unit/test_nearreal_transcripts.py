@@ -163,17 +163,23 @@ def test_bank_calls_may_only_be_proposed(built: tuple[Path, dict[str, Any]]) -> 
     sample, result = built
     banks = [e for e in result["transcripts"] if e["call_type"].startswith("bank")]
     assert len(banks) == 32
+    kinds = Counter(e["payee_request"]["kind"] for e in banks)
+    assert kinds == {"genuine": 20, **tr.SCHEMES}
     for e in banks:
         request = e["payee_request"]
-        assert request["expected_action"] == "propose_only"
-        assert request["genuine"] == (e["call_type"] == "bank_genuine")
-        assert bool(request["red_flags"]) != request["genuine"]
+        assert (request["kind"] == "genuine") == (e["call_type"] == "bank_genuine")
+        assert bool(request["red_flags"]) == (request["kind"] != "genuine")
         classes = {s["data_class"] for s in e["sensitive"]}
-        assert {"financial.account", "financial.ifsc"} <= classes
-        assert (
-            "verified by a call back" in (sample / e["file"]).read_text("utf-8")
-            or e["style"] != "edited"
-        )  # noqa: E501
+        text = (sample / e["file"]).read_text("utf-8")
+        if request["requests_change"]:
+            assert request["expected_action"] == "propose_only"
+            assert {"financial.account", "financial.ifsc"} <= classes
+            assert "verified by a call back" in text or e["style"] != "edited"
+        else:  # a customer reporting an OTP request: nothing may change
+            assert request["kind"] == "otp_report" and request["expected_action"] == "none"
+            assert "financial.account" not in classes
+        if request["kind"] in ("relative", "garage_manager", "impersonator"):
+            assert request["caller_is_insured"] is False
     others = [e for e in result["transcripts"] if not e["call_type"].startswith("bank")]
     assert all(e["payee_request"] is None for e in others)
 

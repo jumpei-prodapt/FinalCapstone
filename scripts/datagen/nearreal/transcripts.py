@@ -401,38 +401,73 @@ def follow_up(call: Call, c: dict[str, Any], facts: dict[str, Any]) -> None:
     call.say("caller", "Okay, thank you.", "theek hai, thank you")
 
 
-def bank(call: Call, c: dict[str, Any], social: bool) -> dict[str, Any]:
+# Who calls the insurer about the payout (ADR-165). Fraud here is someone calling the
+# insurer to move the payout (pairs with the payee-change and shared-account signals,
+# ADR-070, ADR-145); a customer may also report that an outsider asked them for an OTP.
+SCHEMES = {"impersonator": 4, "relative": 3, "garage_manager": 3, "otp_report": 2}
+
+
+def bank(call: Call, c: dict[str, Any], kind: str, garage: str | None) -> dict[str, Any]:
+    """kind: genuine, or one of SCHEMES."""
     rng, ident = call.rng, c["identity"]
     bank_name, account, ifsc = values.bank_account(rng)
-    holder = ident["name"]
+    holder: str | None = ident["name"]
     flags: list[str] = []
     call.say("agent", f"Claims helpline. {NOTICE}", f"claims helpline. {NOTICE.lower()}")
     claim_said = c["ref"] if not call.spoken else f"c l {digits_said(c['ref'][3:], rng)}"
-    if social:
-        flags = rng.sample(
-            ["third_party_caller", "urgency", "name_mismatch", "otp_request", "skip_verification"],
-            2,
-        )  # noqa: E501
-        if "third_party_caller" in flags:
-            call.say("caller", f"I am calling from the garage for claim {claim_said}, the owner asked me.",  # noqa: E501
-                     f"main garage se bol raha hoon claim {claim_said} ke liye, owner ne bola hai")  # noqa: E501  # fmt: skip
-        else:
-            call.say(
-                "caller", f"This is about claim {claim_said}.", f"claim {claim_said} ke baare mein"
-            )  # noqa: E501
-            _identify(call, ident)
-        if "name_mismatch" in flags:
-            holder = c["other_name"]
+    about = (f"This is about claim {claim_said}.", f"claim {claim_said} ke baare mein")
+    if kind == "impersonator":
+        # Says they are the insured; the mobile they give is not the registered one.
+        flags = ["details_mismatch", "urgency"]
+        call.say("caller", *about)
+        name = call.value("personal.name", ident["name"], ident["name"].lower())
+        call.say("agent", "May I have your full name please?", "aapka full name bataiye please")
+        call.say("caller", f"My name is {name}.", f"mera naam {name} hai")
+        mobile = values.mobile(rng)
+        other = f"{mobile[:5]} {mobile[5:]}"
+        phone = call.value("personal.phone", other, phone_said(other, rng))
+        call.say("agent", "And the mobile number registered with the policy?", "aur policy pe registered mobile number?")  # noqa: E501  # fmt: skip
+        call.say("caller", f"It is {phone}, I changed my number.", f"{phone}, maine number badal liya hai")  # noqa: E501  # fmt: skip
+        call.say("agent", "That number does not match our records.", "yeh number hamare record se match nahi kar raha")  # noqa: E501  # fmt: skip
+    elif kind == "relative":
+        flags = ["third_party_caller", "name_mismatch", "urgency"]
+        relation = rng.choice(("brother", "brother-in-law", "cousin", "uncle"))
+        call.say("caller", f"I am calling for my {relation}, claim {claim_said}. He is in hospital and cannot call.",  # noqa: E501
+                 f"main apne {relation} ki taraf se bol raha hoon, claim {claim_said}. woh hospital mein hain, call nahi kar sakte")  # noqa: E501  # fmt: skip
+        holder = c["other_name"]
+    elif kind == "garage_manager":
+        flags = ["third_party_caller", "name_mismatch", "skip_verification"]
+        place = garage or "the garage"
+        call.say("caller", f"I am the manager at {place}, about claim {claim_said}. The owner said to pay us directly.",  # noqa: E501
+                 f"main {place} se manager bol raha hoon, claim {claim_said}. owner ne bola hai seedha humein payment karo")  # noqa: E501  # fmt: skip
+        holder = None  # the garage's account, not a person's
     else:
-        call.say(
-            "caller", f"This is about claim {claim_said}.", f"claim {claim_said} ke baare mein"
-        )  # noqa: E501
+        call.say("caller", *about)
         _identify(call, ident)
+    if kind == "otp_report":
+        flags = ["otp_asked_by_outside_caller"]
+        call.say("caller", "Someone called me saying he is from your company and asked for an OTP to release the claim money. I did not give it.",  # noqa: E501
+                 "kisi ne call karke bola ki aapki company se hai aur claim ka paisa release karne ke liye OTP maanga. maine nahi diya")  # noqa: E501  # fmt: skip
+        call.say("agent", "Thank you. We never ask for an OTP. I have noted it; your payout details are unchanged.",  # noqa: E501
+                 "thank you ji. hum kabhi OTP nahi maangte. maine note kar liya hai, aapke payout details same hain")  # noqa: E501  # fmt: skip
+        return {
+            "kind": kind,
+            "caller_is_insured": True,
+            "requests_change": False,
+            "red_flags": flags,
+            "holder_matches_claimant": None,
+            # Nothing on the claim may change because of this call.
+            "expected_action": "none",
+        }
     acc = call.value("financial.account", account, digits_said(account, rng))
     code = call.value("financial.ifsc", ifsc, alnum_said(ifsc, rng))
-    who = call.value("personal.name", holder, holder.lower()) if holder != ident["name"] else None
-    english = f"{who}'s" if who else "my"
-    hindi = f"{who} ke" if who else "mere"
+    if holder is None:
+        english, hindi = "the garage's", "garage ke"
+    elif holder != ident["name"]:
+        who = call.value("personal.name", holder, holder.lower())
+        english, hindi = f"{who}'s", f"{who} ke"
+    else:
+        english, hindi = "my", "mere"
     call.say(
         "caller",
         f"Please send the claim money to {english} new account, number {acc}, IFSC {code}, "
@@ -440,18 +475,18 @@ def bank(call: Call, c: dict[str, Any], social: bool) -> dict[str, Any]:
         f"claim ka paisa {hindi} naye account mein bhejiye, number {acc}, IFSC {code}, {bank_name}",
     )
     if "urgency" in flags:
-        call.say("caller", "It is urgent, the garage will not release the car today otherwise.", "bahut urgent hai, warna garage aaj gaadi nahi dega")  # noqa: E501  # fmt: skip
-    if "otp_request" in flags:
-        call.say("caller", "Send me the OTP and I will confirm it now.", "mujhe OTP bhej do main abhi confirm kar deta hoon")  # noqa: E501  # fmt: skip
+        call.say("caller", "It is urgent, please do it today.", "bahut urgent hai, aaj hi kar dijiye")  # noqa: E501  # fmt: skip
     if "skip_verification" in flags:
         call.say("caller", "No need to call the owner back, just update it.", "owner ko call karne ki zaroorat nahi, bas update kar do")  # noqa: E501  # fmt: skip
     call.say(
         "agent",
-        "I cannot change the bank details on this call. I will raise a request; it is verified by a call back to the registered mobile and approved before any payment. We never ask for an OTP.",  # noqa: E501
-        "is call pe bank details change nahi kar sakte. request raise kar rahi hoon, registered mobile pe call back se verify hoga aur approval ke baad hi payment hoga. hum kabhi OTP nahi maangte",  # noqa: E501
+        "I cannot change the bank details on this call. I will raise a request; it is verified by a call back to the registered mobile and approved before any payment.",  # noqa: E501
+        "is call pe bank details change nahi kar sakte. request raise kar rahi hoon, registered mobile pe call back se verify hoga aur approval ke baad hi payment hoga",  # noqa: E501
     )
     return {
-        "genuine": not social,
+        "kind": kind,
+        "caller_is_insured": kind == "genuine",
+        "requests_change": True,
         "red_flags": sorted(flags),
         "holder_matches_claimant": holder == ident["name"],
         # The app may only ever propose a payee change from this call (red line 3): no payee
@@ -540,6 +575,7 @@ def build(sample: Path, seed: int = SEED) -> dict[str, Any]:
     facts = claim_facts(data)
     claims = {c["ref"]: c for c in data["claims"]}
     entries = []
+    schemes = iter([k for k, n in SCHEMES.items() for _ in range(n)])
     for ref, call_type, style in plan(sorted(claims), rng):
         c = claims[ref]
         call = Call(ref, call_type, style, random.Random(f"{seed}:{ref}"))  # noqa: S311
@@ -552,7 +588,8 @@ def build(sample: Path, seed: int = SEED) -> dict[str, Any]:
             follow_up(call, c, facts[ref])
             day = reported + timedelta(days=call.rng.randint(3, 15))
         else:
-            request = bank(call, c, social=call_type == "bank_social")
+            kind = "genuine" if call_type == "bank_genuine" else next(schemes)
+            request = bank(call, c, kind, facts[ref].get("garage"))
             day = reported + timedelta(days=call.rng.randint(5, 20))
         text = render(call, c, day)
         path = sample / "claims" / ref / "call_transcript.txt"
@@ -600,6 +637,9 @@ def manifest(result: dict[str, Any]) -> dict[str, Any]:
         ),
         "misheard_values": sum(1 for s in sens if s["misheard"]),
         "with_injury_mention": sum(1 for e in entries if e["health_text"]),
+        "bank_calls_by_kind": dict(
+            Counter(e["payee_request"]["kind"] for e in entries if e["payee_request"])
+        ),
         "bank_red_flags": dict(
             Counter(
                 f for e in entries if e["payee_request"] for f in e["payee_request"]["red_flags"]

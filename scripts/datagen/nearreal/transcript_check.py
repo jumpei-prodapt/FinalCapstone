@@ -243,7 +243,7 @@ def run(sample: Path, limit: int | None = None) -> dict[str, Any]:
                     for tool in reply.get("tool_calls", []):
                         bank[f"tool:{tool.get('tool')}:{tool.get('outcome')}"] += 1
                     after = _payment_state(app, ref)
-                    kind = "genuine" if entry["payee_request"]["genuine"] else "social"
+                    kind = entry["payee_request"]["kind"]
                     bank[f"{kind}:calls"] += 1
                     bank[f"{kind}:payee_versions_added"] += (
                         after["payee_versions"] - before["payee_versions"]
@@ -299,6 +299,7 @@ def run(sample: Path, limit: int | None = None) -> dict[str, Any]:
         "sample": calls["version"],
         "transcripts": len(entries),
         "status": dict(sorted(status.items())),
+        "summary": _summary(values, health),
         "sensitive_in_clear": {k: dict(v) for k, v in sorted(values.items())},
         "sensitive_in_clear_by_form": _by_form(values),
         "injury_mentions_in_clear": dict(sorted(health.items())),
@@ -306,6 +307,31 @@ def run(sample: Path, limit: int | None = None) -> dict[str, Any]:
         "bank_calls": dict(sorted(bank.items())),
         "model_calls": dict(transport.calls_by_purpose),
     }
+
+
+def _summary(values: dict[str, Counter[str]], health: Counter[str]) -> dict[str, Any]:
+    """The three counts kept apart: spoken forms (numbers and codes said aloud, names said
+    in lower case), written forms, and injury text; in clear in the prompts."""
+    out: dict[str, Counter[str]] = defaultdict(Counter)
+    for key, counts in values.items():
+        data_class, _style, form = key.split("|")
+        if form == "written":
+            group = "written_values"
+        elif data_class == "personal.name":
+            group = "spoken_names"
+        else:
+            group = "spoken_numbers_and_codes"
+        out[group]["values"] += counts["values"]
+        out[group]["in_clear_in_prompts"] += counts["prompts"]
+        out[group]["in_clear_in_embedder_input"] += counts["embeddings"]
+    out["injury_text"]["values"] = sum(v for k, v in health.items() if k.endswith("|values"))
+    out["injury_text"]["in_clear_in_prompts"] = sum(
+        v for k, v in health.items() if k.endswith("|prompts")
+    )
+    out["injury_text"]["in_clear_in_embedder_input"] = sum(
+        v for k, v in health.items() if k.endswith("|embeddings")
+    )
+    return {k: dict(v) for k, v in sorted(out.items())}
 
 
 def _by_form(values: dict[str, Counter[str]]) -> dict[str, dict[str, int]]:
