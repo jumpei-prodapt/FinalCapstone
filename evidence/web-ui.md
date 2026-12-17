@@ -29,7 +29,9 @@ of its browser walk, `web/browser_tests/test_q1_walk.py`, which is outside `make
    is held `llm_unavailable` and the box empties.
 7. *Payment status*: the tab is the one marked (`aria-selected`, one only) and the
    conversation is still there.
-8. The claim's payment approval page and the approval queue.
+8. A payout of ₹1,50,000.00 (within the reserve) is proposed on *Payment status*; the claim's
+   payment approval page compares it with the estimate and the reserve and shows the check
+   box with the sentence that the tick is not recorded; then the approval queue.
 9. The same claim in Japanese (the switch), then back to English.
 10. At the end, the page's localStorage is empty (htmx history cache off).
 
