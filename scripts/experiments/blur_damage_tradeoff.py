@@ -782,11 +782,12 @@ def send(args: argparse.Namespace) -> int:
     photos = [p for p in load_damage(args.damage) if p.index in positions]
     if args.limit:
         photos = photos[: args.limit]
-    ledger = Ledger(args.out / "ledger.json", CAP_INR, real=not args.fake)
+    cap = Decimal(str(args.cap_inr)) if args.cap_inr is not None else CAP_INR
+    ledger = Ledger(args.out / "ledger.json", cap, real=not args.fake)
     if not args.fake:
         need = Decimal(str(args.inr_per_photo)) * len(photos) * ESTIMATE_MARGIN
         print(f"spent so far Rs {ledger.spent:.4f}; this run estimated Rs {need:.2f}")  # noqa: T201
-        if ledger.spent + need > CAP_INR:
+        if ledger.spent + need > cap:
             print("refused: the estimate would cross the cap")  # noqa: T201
             return 3
     app_logger = logging.getLogger("app")
@@ -797,10 +798,11 @@ def send(args: argparse.Namespace) -> int:
     app_logger.setLevel(logging.INFO)
     gateway, metered = build_gateway(args.fake, ledger)
     det = build_detectors()
+    arm = Arm(args.arm, det) if args.arm else None  # an arm's own blur, not the stack's
     staged = []
     with applied(pattern, caps):
         for photo in photos:
-            row, result, image = redact_one(photo, det, pattern)
+            row, result, image = redact_one(photo, det, pattern, arm)
             staged.append((photo, row, result, image))
     to_send = [(result, image) for _p, _r, result, image in staged if image is not None]
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
@@ -809,6 +811,7 @@ def send(args: argparse.Namespace) -> int:
     m = metered.meter
     doc = {
         "pattern": args.pattern,
+        "arm": args.arm,
         "rep": args.rep,
         "mode": "fake" if args.fake else "real",
         "model": "fake" if args.fake else _model(),
@@ -834,7 +837,8 @@ def send(args: argparse.Namespace) -> int:
         ],
     }
     tag = "fake" if args.fake else "real"
-    _write(args.out / tag / f"{args.pattern}-r{args.rep}.json", doc)
+    name = args.arm or args.pattern
+    _write(args.out / tag / f"{name}-r{args.rep}.json", doc)
     print(  # noqa: T201
         f"{args.pattern} r{args.rep}: {m.calls} calls, Rs {doc['inr']}, ledger "
         f"Rs {doc['ledger_spent_inr_after']}; errors {dict(m.errors)}"
@@ -1055,6 +1059,48 @@ def arms(args: argparse.Namespace) -> int:
     return 0
 
 
+def arms_photos(args: argparse.Namespace) -> int:
+    """Per photo (ADR-160 condition (c)): which photos each arm sends with a labelled plate
+    sharp, as positions in the split's sorted photo list and the first 12 hex characters of
+    the file's SHA-256. No file name, box, pixel or plate text. No model call."""
+    import hashlib
+
+    from scripts import eval_plate_real as epr
+
+    det = build_detectors()
+    split = "train" if args.split == "train-small" else args.split
+    photos = epr.load(args.plates / split)
+    positions = list(range(len(photos)))
+    if args.split == "train-small":
+        small = {id(p) for p in small_plate_photos(photos)}
+        positions = [i for i in positions if id(photos[i]) in small]
+    doc: dict[str, Any] = {
+        "date": datetime.now(UTC).date().isoformat(),
+        "app_commit": _commit(),
+        "model_calls": 0,
+        "split": args.split,
+        "photos": len(positions),
+        "arms": {},
+    }
+    for name in args.arms:
+        arm = Arm(name, det)
+        rows = epr.evaluate([photos[i] for i in positions], arm, det.face)
+        sharp = [
+            {"i": i, "sha256_12": hashlib.sha256(photos[i].path.read_bytes()).hexdigest()[:12]}
+            for i, row in zip(positions, rows, strict=True)
+            if row.outcome == "sent" and any(p.outcome == "sent_sharp" for p in row.plates)
+        ]
+        doc["arms"][name] = {"photos_sent_with_a_sharp_plate": sharp}
+        print(f"{args.split} {name}: {len(sharp)} photos sharp", file=sys.stderr)  # noqa: T201
+    if len(args.arms) == 2:
+        a, b = (set(x["i"] for x in doc["arms"][n]["photos_sent_with_a_sharp_plate"])
+                for n in args.arms)
+        doc[f"sharp_in_{args.arms[1]}_not_{args.arms[0]}"] = sorted(b - a)
+        doc[f"sharp_in_{args.arms[0]}_not_{args.arms[1]}"] = sorted(a - b)
+    _write(args.out / f"{args.prefix}-{args.split}.json", doc)
+    return 0
+
+
 def arms_time(args: argparse.Namespace) -> int:
     """Redaction seconds per photo for every arm: the app's `redact` (plate arm and face
     detector) timed on the first --limit photos of the plate test split, one photo at a
@@ -1137,7 +1183,7 @@ def real_runs(out: Path, pattern: str, photos: int) -> list[dict[str, Any]]:
     """The real runs of one pattern in a results folder, on the full sent set, by repeat."""
     docs = [json.loads(p.read_text(encoding="utf-8")) for p in (out / "real").glob("*.json")]
     return sorted(
-        (d for d in docs if d["pattern"] == pattern and d["photos"] == photos),
+        (d for d in docs if (d.get("arm") or d["pattern"]) == pattern and d["photos"] == photos),
         key=lambda d: d["rep"],
     )
 
@@ -1155,7 +1201,7 @@ def variant_report(args: argparse.Namespace) -> int:
     part of them. Counts only."""
     plan = json.loads((args.out / "offline.json").read_text(encoding="utf-8"))
     n = len(plan["_send_positions"])
-    variant = real_runs(args.variant_out, "P1", n)
+    variant = real_runs(args.variant_out, args.variant_name, n)
     base = {name: real_runs(args.out, name, n) for name in args.compare}
     common = assessed_in_all([*variant, *(d for docs in base.values() for d in docs)])
     first = variant[0]["rows"] if variant else []
@@ -1223,6 +1269,12 @@ def main(argv: list[str] | None = None) -> int:
     snd.add_argument("--fake", action="store_true")
     snd.add_argument("--concurrency", type=int, default=4)
     snd.add_argument("--inr-per-photo", type=float, default=0.10)
+    snd.add_argument("--arm", choices=ARMS, default=None, help="blur with this arm, not the stack")
+    snd.add_argument("--cap-inr", type=float, default=None, help="cap for this ledger")
+    aph = sub.add_parser("arms-photos")
+    aph.add_argument("--split", choices=[s for s in ARM_SPLITS if s != "damage"], required=True)
+    aph.add_argument("--arms", nargs="*", choices=ARMS, default=["stack", "no_lpd"])
+    aph.add_argument("--prefix", default="photos")
     arm = sub.add_parser("arms")
     arm.add_argument("--split", choices=ARM_SPLITS, required=True)
     arm.add_argument("--arms", nargs="*", choices=ARMS)
@@ -1237,6 +1289,7 @@ def main(argv: list[str] | None = None) -> int:
     var = sub.add_parser("variant-report")
     var.add_argument("--variant-out", type=Path, required=True)
     var.add_argument("--label", required=True)
+    var.add_argument("--variant-name", default="P1", help="the run files' name (a pattern or arm)")
     var.add_argument("--compare", nargs="*", default=["P1", "P4b"], choices=list(PATTERNS))
     var.add_argument("--report", type=Path, required=True)
     rep = sub.add_parser("report")
@@ -1252,6 +1305,8 @@ def main(argv: list[str] | None = None) -> int:
         return arms_report(args)
     if args.command == "variant-report":
         return variant_report(args)
+    if args.command == "arms-photos":
+        return arms_photos(args)
     if args.command == "arms-time":
         return arms_time(args)
     if args.command == "send":
