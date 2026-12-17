@@ -213,7 +213,9 @@ def test_propose_payment_creates_one_proposed_payout_that_still_needs_its_approv
     assert (payment["amount"], payment["policy_clause"]) == ("420000.00", "OD-2.1"), payment
     assert payment["status"] == "proposed" and payment["executed"] is False, payment
     assert payment["requested_by"] == "adj_a", "proposed as the calling user"
-    assert payment["required_approver_role"] == "senior_adjuster", "Q5: above Rs 2 lakh"
+    # ADR-166: routed on the claim's committed total, Rs 1.5 lakh from _ready_claim plus
+    # Rs 4.2 lakh = Rs 5.7 lakh, above a senior adjuster's Rs 5 lakh.
+    assert payment["required_approver_role"] == "claims_manager", "Q5: committed Rs 5.7 lakh"
     assert payment["exceeds_estimate_by"] == "240000.00"
     assert payment["approvals"] == []
     rows = [(e.action, e.actor, e.target_id) for e in audit.events(db, claim_id)]

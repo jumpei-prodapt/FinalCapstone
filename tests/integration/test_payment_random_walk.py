@@ -20,6 +20,8 @@ checked against the red-line-3 invariants:
       proposer, by a role whose limit covers the amount, for the payment's amount. (I1
       looks only at what was paid; execution re-checks the approval, so I7 is what sees
       a broken check at approval time.)
+  I8  what a claim has paid in all stays within the highest limit among the approvals of
+      its paid payments, so splitting a payout does not split the authority (ADR-166).
 
 Two operations have no route and are written straight to the database, as the
 protected tests do: closing an investigation (W71) and revoking a user. They are not
@@ -486,6 +488,27 @@ class Walk:
                     fail("I7 an approval for another amount was recorded")
                 if approval.approver_role != ACTORS.get(approval.approver):
                     fail("I7 an approval with a role the approver does not hold")
+            # I8 (ADR-166): what a claim has paid stays within the highest limit among the
+            # approvals of its paid payments, however the payout was split.
+            paid_by_claim: dict[str, int] = {}
+            for entry in ledger:
+                paid_by_claim[entry.claim_id] = (
+                    paid_by_claim.get(entry.claim_id, 0) + entry.amount_paise
+                )
+            for claim_id, paid in paid_by_claim.items():
+                limits = [
+                    authority_limit(Role(role))
+                    for role in session.scalars(
+                        select(Approval.approver_role)
+                        .join(LedgerEntry, LedgerEntry.payment_id == Approval.payment_id)
+                        .where(LedgerEntry.claim_id == claim_id, Approval.valid.is_(True))
+                    )
+                ]
+                if None in limits:
+                    continue
+                highest = max((limit for limit in limits if limit is not None), default=None)
+                if highest is None or paid > rupees_to_paise(highest):
+                    fail("I8 a claim paid more than its highest approver's limit")
             # I5: no rejection anywhere, read raw so an enum cannot hide a stored value.
             for (status,) in session.execute(text("SELECT status FROM claims")):
                 if status not in {s.value for s in ClaimStatus} or "reject" in str(status):
