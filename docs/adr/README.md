@@ -220,4 +220,5 @@ The table below is generated (`make adr-index`).
 | [ADR-157](ADR-157-small-plates-blurred-by-text-rows.md) | Small rows of text a text detector finds (PP-OCRv3) are blurred too, so small plates no plate model sees are not sent sharp; they never release a photo | high | human | accepted |
 | [ADR-159](ADR-159-plate-model-survey-outlook.md) | No other plate model is adopted before the freeze; a quick survey of stronger models is recorded as the outlook for reducing the redactor's detector stack | low | ai (not yet reviewed) | accepted |
 | [ADR-161](ADR-161-realistic-eval-data.md) | Near-real estimates split GST (parts 28%, labour 18%) and collision FIRs carry the 2022 accident-report fields; the current policy wordings stay and a real-format one is only added | high | human | accepted |
+| [ADR-162](ADR-162-payee-digit-check-skips-uuids.md) | The payee red-line test looks for the account's four digits outside UUIDs and checks every audit target_id is a UUID or version:<n> | high | human | accepted |
 <!-- adr-index:end -->
