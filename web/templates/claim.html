@@ -43,7 +43,7 @@
       <div><dt>{{ t("Incident") }}</dt><dd>{{ c.incident_type }} · {{ c.incident_date }}</dd></div>
       <div><dt>{{ t("Reported") }}</dt><dd>{{ c.reported_date }}{% if c.days_to_report is not none %} ({{ c.days_to_report }} {{ t("days later") }}){% endif %}</dd></div>
       {% if c.location is defined %}
-      <div><dt>{{ t("Location") }}</dt><dd>{{ c.location }}</dd></div>
+      <div><dt>{{ t("Location") }}</dt><dd>{% if c.location is token %}<span class="muted">{{ t("hidden value") }}</span>{% else %}{{ c.location }}{% endif %}</dd></div>
       <div><dt>{{ t("Garage estimate") }}</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>
       <div><dt>{{ t("Reserve") }}</dt><dd class="num">{{ rupees(c.reserve) }}</dd></div>
       <div><dt>{{ t("Policy age") }}</dt><dd>{% if c.policy_age_days is not none %}{{ c.policy_age_days }} {{ t("days") }}{% else %}—{% endif %}</dd></div>

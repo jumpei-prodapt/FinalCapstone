@@ -11,6 +11,7 @@ Streamlit); keeping the two in step is a known cost of two UIs (W264).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -235,3 +236,13 @@ def meters(pairs: Iterable[tuple[str, Any]]) -> list[tuple[str, Any, str, str]]:
         (name, value, f"{a:.2f}" if a is not None and a > 0 else "0", f"{largest:.2f}")
         for name, value, a in items
     ]
+
+
+# The API's token shape (app/privacy/free_text.py TOKEN), copied: web/ imports nothing from
+# app/. A field that is wholly a token (a place word a recogniser took for a name) is shown
+# as "hidden value" in the lists; the masked-identifiers panel still shows the tokens.
+TOKEN = re.compile(r"^tok_[a-z]+_[a-z2-7]{20}$")
+
+
+def is_token(value: Any) -> bool:
+    return isinstance(value, str) and TOKEN.match(value) is not None

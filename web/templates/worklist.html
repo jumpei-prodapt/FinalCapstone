@@ -30,7 +30,7 @@
       <li><a class="item{% if chosen and chosen.claim_id == r.claim_id %} on{% endif %}" href="/?c={{ r.claim_id }}">
         <span class="title">{{ r.claim_id }}</span>
         <span class="end"><span class="tag {{ r.tone }}">{{ t(r.tag) }}</span></span>
-        <span class="sub">{{ r.incident_type }} · {{ r.incident_date }}{% if r.location %} · {{ r.location }}{% endif %}</span>
+        <span class="sub">{{ r.incident_type }} · {{ r.incident_date }}{% if r.location is token %} · {{ t("hidden value") }}{% elif r.location %} · {{ r.location }}{% endif %}</span>
         <span class="sub">{{ t("Waiting on") }}: {{ r.waits }}</span>
       </a></li>
       {% else %}

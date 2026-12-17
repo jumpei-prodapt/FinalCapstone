@@ -71,6 +71,7 @@ def environment() -> Environment:
     env.filters["label"] = display.label
     env.globals["new_key"] = new_key
     env.globals["t"] = i18n.t
+    env.tests["token"] = display.is_token
     env.globals["status_tag"] = display.status_tag
     env.globals["steps"] = display.STEPS
     env.globals["meters"] = display.meters
