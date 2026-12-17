@@ -1,5 +1,5 @@
 {% if done.ok %}
-<div class="msg ok" role="status" data-code="approved">Approved by you: status <strong>{{ done.body.status }}</strong>. Not executed (the settlement service executes).</div>
+<div class="msg ok" role="status" data-code="approved">{{ t("Approved by you: status") }} <strong>{{ done.body.status }}</strong>{{ t(". Not executed (the settlement service executes).") }}</div>
 {% else %}
-{% with r=done, prefix="Approve" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=done, prefix=t("Approve") %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}

@@ -1,12 +1,13 @@
 {% import "macros.html" as m %}
-<div class="tabpane" data-testid="tab-documents">
+<section class="sec" id="sec-documents" data-testid="tab-documents">
+  <h2 class="sechead">{{ t("Documents") }}</h2>
   {% if docs.ok %}
   <table class="grid" data-testid="documents">
-    <thead><tr><th>Kind</th><th>File (tokenised)</th><th>Pages</th><th>OCR</th><th>Received</th><th>Document id</th><th></th></tr></thead>
+    <thead><tr><th>{{ t("Kind") }}</th><th>{{ t("File (tokenised)") }}</th><th>{{ t("Pages") }}</th><th>OCR</th><th>{{ t("Received") }}</th><th>{{ t("Document id") }}</th><th></th></tr></thead>
     <tbody>
     {% for d in docs.body %}
       <tr>
-        <td>{{ d.kind }}</td>
+        <td>{{ d.kind }}{% if d.kind == "medical_report" %} <span class="tag warn">{{ t("restricted") }}</span>{% endif %}</td>
         <td class="mono">{{ d.filename or "—" }}</td>
         <td>{{ d.page_count }}</td>
         <td>{{ d.ocr_status or "—" }}</td>
@@ -15,22 +16,25 @@
         <td>
           <form method="post" action="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-post="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-target="#doc-view">
             <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-            <button type="submit" class="btn">Summarise</button>
+            <button type="submit" class="btn tonal">{{ t("Summarise") }}</button>
           </form></td>
       </tr>
     {% else %}
-      <tr><td colspan="7" class="muted">No documents on this claim.</td></tr>
+      <tr><td colspan="7" class="muted">{{ t("No documents on this claim.") }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
+  <p class="note">{{ t("A medical report is summarised only for the injury handler; the summary cites the page of every point and drops a point with no page that was read.") }}</p>
   {% else %}
-  {% with r=docs, prefix="Documents" %}{% include "partials/reply.html" %}{% endwith %}
+  {% with r=docs, prefix=t("Documents") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
-  <h3>Open a document by id</h3>
-  <p class="note">Asks the API for the document. A party asking for one outside its list (a medical report, say) is not given it: the API names the proper channel and records the attempt.</p>
-  <form method="get" action="/claims/{{ claim_id }}/document" hx-get="/claims/{{ claim_id }}/document" hx-target="#doc-view" class="actions">
-    <input type="text" name="document_id" maxlength="40" aria-label="Document id" class="grow mono">
-    <button type="submit" class="btn">Open document</button>
-  </form>
   <div id="doc-view" aria-live="polite"></div>
-</div>
+  <details class="card filled">
+    <summary>{{ t("Open a document by id") }}</summary>
+    <p class="note">{{ t("Asks the API for the document. A party asking for one outside its list (a medical report, say) is not given it: the API names the proper channel and records the attempt.") }}</p>
+    <form method="get" action="/claims/{{ claim_id }}/document" hx-get="/claims/{{ claim_id }}/document" hx-target="#doc-view" class="actions">
+      <input type="text" name="document_id" maxlength="40" aria-label="{{ t('Document id') }}" class="grow mono">
+      <button type="submit" class="btn">{{ t("Open document") }}</button>
+    </form>
+  </details>
+</section>

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Claims") }}{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>{{ t("Claims") }}</h1>
+    {% if session.token %}<p class="lead">{{ t("Every claim the API lists for this identity. The filter and the search only pick rows; nothing is decided here.") }}</p>{% endif %}
+  </div>
+</div>
+{% if not session.token %}
+<div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
+{% elif reply.status == 403 %}
+{% include "partials/nothing_to_see.html" %}
+{% else %}
+{% with r=reply, prefix=t("Claims") %}{% include "partials/reply.html" %}{% endwith %}
+<div class="between">
+  <nav class="chips" aria-label="{{ t('Filter') }}">
+    {% for key, text in filters.items() %}
+    <a class="chip{% if filter == key %} on{% endif %}" href="/claims?filter={{ key }}{% if q %}&amp;q={{ q | urlencode }}{% endif %}"{% if filter == key %} aria-current="true"{% endif %}>{{ t(text) }}</a>
+    {% endfor %}
+  </nav>
+  <form method="get" action="/claims" class="actions">
+    <input type="hidden" name="filter" value="{{ filter }}">
+    <input type="search" name="q" value="{{ q }}" maxlength="40" placeholder="{{ t('Claim id, status or place') }}" aria-label="{{ t('Search claims') }}">
+    <button type="submit" class="btn">{{ t("Search") }}</button>
+  </form>
+</div>
+{% if reply.ok %}
+<table class="grid" data-testid="claims">
+  <thead><tr><th>{{ t("Claim") }}</th><th>{{ t("Status") }}</th><th>{{ t("Incident") }}</th><th class="num">{{ t("Garage estimate") }}</th><th class="num">{{ t("Reserve") }}</th><th>{{ t("Waiting on") }}</th><th>{{ t("Next to act") }}</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr{% if r.my_turn %} class="mine"{% endif %}>
+      <td><a href="/claims/{{ r.claim_id }}">{{ r.claim_id }}</a></td>
+      <td><span class="tag {{ r.tone }}">{{ t(r.tag) }}</span> <span class="code">{{ r.status }}</span></td>
+      <td>{{ r.incident_type }} · {{ r.incident_date }}</td>
+      <td class="num">{{ rupees(r.estimate) }}</td>
+      <td class="num">{{ rupees(r.reserve) }}</td>
+      <td>{{ r.waits }}</td>
+      <td>{{ r.next }}{% if r.my_turn %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">{{ t("No claims match.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+{% endblock %}

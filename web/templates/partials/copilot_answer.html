@@ -1,9 +1,9 @@
-{% with r=answer, prefix="Copilot" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=answer, prefix=t("Copilot") %}{% include "partials/reply.html" %}{% endwith %}
 {% if answer.ok and not answer.held %}
 <div class="card answer" data-testid="copilot-answer">
   <p class="plain">{{ answer.body.answer }}</p>
   {% if answer.body.citations %}
-  <p class="label">Citations (checked by the API)</p>
+  <p class="label">{{ t("Citations (checked by the API)") }}</p>
   <ul>
     {% for c in answer.body.citations %}
     <li>{% if c.clause_code is defined %}clause {{ c.clause_code }}{% else %}document {{ c.document_id }}, page {{ c.page }}{% endif %}</li>

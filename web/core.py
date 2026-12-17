@@ -22,7 +22,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 from jinja2 import Environment, FileSystemLoader
 
-from web import display
+from web import display, i18n
 from web.api import ApiClient, Reply
 from web.sessions import Session, SessionStore
 
@@ -70,6 +70,13 @@ def environment() -> Environment:
     env.globals["label"] = display.label
     env.filters["label"] = display.label
     env.globals["new_key"] = new_key
+    env.globals["t"] = i18n.t
+    env.tests["token"] = display.is_token
+    env.globals["status_tag"] = display.status_tag
+    env.globals["steps"] = display.STEPS
+    env.globals["meters"] = display.meters
+    env.globals["positive"] = display.positive
+    env.globals["rec_label"] = lambda code: display.REC_LABELS.get(code, code)
     return env
 
 

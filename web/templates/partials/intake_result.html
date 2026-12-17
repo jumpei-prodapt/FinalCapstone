@@ -1,8 +1,12 @@
 {% if done.ok %}
-<div class="msg ok" role="status" data-code="filed">
-  First notice recorded: claim <a class="link" href="/claims/{{ done.body.claim_id }}">{{ done.body.claim_id }}</a>, status <strong>{{ done.body.status }}</strong>{% if done.body.created is defined and not done.body.created %} (the same incident was already filed: linked, not duplicated){% endif %}.
-  The personal values were tokenised by the API; this page does not keep them.
+{% set linked = done.body.created is defined and not done.body.created %}
+<div class="msg ok nextstep" role="status" data-code="filed">
+  <div class="what">
+    <strong>{% if linked %}{{ t("Linked to the claim already filed for this incident") }}{% else %}{{ t("New claim recorded") }}{% endif %}: {{ done.body.claim_id }}</strong>
+    <span>{{ t("Status") }} <span class="code">{{ done.body.status }}</span>. {{ t("The personal values were tokenised by the API; this page does not keep them.") }}</span>
+  </div>
+  <a class="btn tonal" href="/claims/{{ done.body.claim_id }}">{{ t("Open claim") }}</a>
 </div>
 {% else %}
-{% with r=done, prefix="First notice" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=done, prefix=t("New claim") %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}
