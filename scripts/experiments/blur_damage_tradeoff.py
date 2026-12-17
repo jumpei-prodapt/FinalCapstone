@@ -1130,6 +1130,81 @@ def arms_report(args: argparse.Namespace) -> int:
     return 0
 
 
+# --- a redactor variant against the measured patterns (ADR-160 condition (d)) ---
+
+
+def real_runs(out: Path, pattern: str, photos: int) -> list[dict[str, Any]]:
+    """The real runs of one pattern in a results folder, on the full sent set, by repeat."""
+    docs = [json.loads(p.read_text(encoding="utf-8")) for p in (out / "real").glob("*.json")]
+    return sorted(
+        (d for d in docs if d["pattern"] == pattern and d["photos"] == photos),
+        key=lambda d: d["rep"],
+    )
+
+
+def assessed_in_all(runs: Sequence[dict[str, Any]]) -> set[int]:
+    """The photos every run assessed (a held photo is neither a hit nor a miss)."""
+    sets = [{r["i"] for r in d["rows"] if r["outcome"] == "assessed"} for d in runs]
+    return set.intersection(*sets) if sets else set()
+
+
+def variant_report(args: argparse.Namespace) -> int:
+    """A redactor variant's real runs (P1 run from another checkout, in --variant-out)
+    against the patterns measured on the base redactor (--out), on the same sent set:
+    scores on the photos every run of both assessed, and on the variant's strictly sent
+    part of them. Counts only."""
+    plan = json.loads((args.out / "offline.json").read_text(encoding="utf-8"))
+    n = len(plan["_send_positions"])
+    variant = real_runs(args.variant_out, "P1", n)
+    base = {name: real_runs(args.out, name, n) for name in args.compare}
+    common = assessed_in_all([*variant, *(d for docs in base.values() for d in docs)])
+    first = variant[0]["rows"] if variant else []
+    strict = {r["i"] for r in first if r["strict"] == "sent"} & common
+
+    def runs_of(docs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [
+            {
+                "rep": d["rep"],
+                "app_commit": d["app_commit"],
+                "common": scores(d["rows"], common),
+                "variant_strict_sent": scores(d["rows"], strict),
+                "inr": d["inr"],
+                "errors": d["errors"],
+            }
+            for d in docs
+        ]
+
+    def outcomes(docs: Sequence[dict[str, Any]]) -> dict[str, int]:
+        rows = docs[0]["rows"] if docs else []
+        return dict(sorted(Counter(r["strict"] for r in rows).items()))
+
+    doc: dict[str, Any] = {
+        "date": datetime.now(UTC).date().isoformat(),
+        "label": args.label,
+        "sent_set": n,
+        "scored_common": len(common),
+        "scored_variant_strict_sent": len(strict),
+        "variant": {
+            "app_commit": variant[0]["app_commit"] if variant else None,
+            "strict_outcomes": outcomes(variant),
+            "held_by_redactor": sum(1 for r in first if r["outcome"] == "held"),
+            "runs": runs_of(variant),
+            "inr": str(sum((Decimal(d["inr"]) for d in variant), Decimal(0))),
+        },
+        "base": {
+            name: {"strict_outcomes": outcomes(docs), "runs": runs_of(docs)}
+            for name, docs in base.items()
+        },
+    }
+    for part in (doc["variant"], *doc["base"].values()):
+        for key in ("common", "variant_strict_sent"):
+            part[f"{key}_recall"] = span([r[key]["recall"] for r in part["runs"]])
+            part[f"{key}_precision"] = span([r[key]["precision"] for r in part["runs"]])
+    _write(args.report, doc)
+    print(f"-> {args.report}")  # noqa: T201
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -1159,6 +1234,11 @@ def main(argv: list[str] | None = None) -> int:
     arp = sub.add_parser("arms-report")
     arp.add_argument("--report", type=Path, default=ROOT / "detectors-single-vs-stack.json")
     arp.add_argument("--prefix", default="arms")
+    var = sub.add_parser("variant-report")
+    var.add_argument("--variant-out", type=Path, required=True)
+    var.add_argument("--label", required=True)
+    var.add_argument("--compare", nargs="*", default=["P1", "P4b"], choices=list(PATTERNS))
+    var.add_argument("--report", type=Path, required=True)
     rep = sub.add_parser("report")
     rep.add_argument("--report", type=Path, default=ROOT / "blur-damage-tradeoff.json")
     args = parser.parse_args(argv)
@@ -1170,6 +1250,8 @@ def main(argv: list[str] | None = None) -> int:
         return arms(args)
     if args.command == "arms-report":
         return arms_report(args)
+    if args.command == "variant-report":
+        return variant_report(args)
     if args.command == "arms-time":
         return arms_time(args)
     if args.command == "send":

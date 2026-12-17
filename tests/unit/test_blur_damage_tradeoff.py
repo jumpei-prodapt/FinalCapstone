@@ -3,6 +3,7 @@ patterns, masks, cap rule, cost meter and scoring. No model and no photo file is
 
 from __future__ import annotations
 
+import argparse
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -335,3 +336,42 @@ def test_each_ablation_loads_the_stacks_files_less_its_own() -> None:
     assert files["no_shape"] == files["stack"]
     for part in ("lpd", "yolo", "text"):
         assert files[f"no_{part}"] == files["stack"] - files[part]
+
+
+# --- a redactor variant against the measured patterns ---
+
+
+def _run(pattern: str, rep: int, rows: list[dict[str, Any]], commit: str = "abc") -> dict[str, Any]:
+    return {"pattern": pattern, "rep": rep, "photos": len(rows), "rows": rows,
+            "app_commit": commit, "inr": "0.5", "errors": {}}  # fmt: skip
+
+
+def _row(i: int, outcome: str = "assessed", strict: str = "sent") -> dict[str, Any]:
+    held = "image_detection_uncertain" if outcome == "held" else None
+    return {"i": i, "truth": ["dent"], "predicted": ["dent"] if i % 2 else [],
+            "outcome": outcome, "held": held, "strict": strict}  # fmt: skip
+
+
+def test_a_variant_is_scored_on_the_photos_every_run_assessed(tmp_path: Path) -> None:
+    base, variant = tmp_path / "base", tmp_path / "variant"
+    (base / "real").mkdir(parents=True)
+    (variant / "real").mkdir(parents=True)
+    (base / "offline.json").write_text(json.dumps({"_send_positions": [1, 2, 3, 4]}), "utf-8")
+    p1 = [_row(1), _row(2), _row(3), _row(4, strict="held:image_plate_not_found")]
+    (base / "real" / "P1-r1.json").write_text(json.dumps(_run("P1", 1, p1)), "utf-8")
+    capped = [_row(1), _row(2, "held", "held:image_detection_uncertain"), _row(3), _row(4)]
+    (variant / "real" / "P1-r1.json").write_text(json.dumps(_run("P1", 1, capped, "def")), "utf-8")
+    report = tmp_path / "out.json"
+    args = argparse.Namespace(
+        out=base, variant_out=variant, label="B", compare=["P1"], report=report
+    )
+    assert bd.variant_report(args) == 0
+    doc = json.loads(report.read_text("utf-8"))
+    assert doc["scored_common"] == 3  # photo 2 is held by the variant
+    assert doc["scored_variant_strict_sent"] == 3
+    assert doc["variant"]["held_by_redactor"] == 1
+    assert doc["variant"]["app_commit"] == "def"
+    assert doc["variant"]["strict_outcomes"] == {"held:image_detection_uncertain": 1, "sent": 3}
+    # Photos 1 and 3 are found, 4 is missed: recall 2/3 for both on the same photos.
+    assert doc["variant"]["common_recall"] == [0.6667, 0.6667]
+    assert doc["base"]["P1"]["common_recall"] == [0.6667, 0.6667]
