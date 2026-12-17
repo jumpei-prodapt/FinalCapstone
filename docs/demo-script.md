@@ -160,18 +160,18 @@ UI's identity box (top of the page in the web UI, the sidebar in the workbench).
 
 | Scene | UI | Steps |
 |---|---|---|
-| Q1 CL-30418 | HTMX | `adjuster_a` → **Worklist** → `CL-30418`: *Waiting on* and *Next to act* (a label, W266); *Masked identifiers* shows tokens. *Recommendation & reserve* → *Compute*: `standard_review`, ₹1,79,000.00. *Coverage* → *Run*: held `llm_unavailable` without the key. A suggested Copilot question only fills the box; *Ask* sends it (held without the key). Walked in a browser (E33). |
+| Q1 CL-30418 | HTMX | `adjuster_a` (identity menu, top right) → **Work queue** → `CL-30418`: the stage bar and *Next action* with the next owner (a label, W266); *Masked identifiers* shows tokens. *Run assessment*: `standard_review`, ₹1,79,000.00. *Coverage and evidence* → *Run*: held `llm_unavailable` without the key. A suggested Copilot question only fills the box; *Ask* sends it (held without the key). Walked in a browser (E33). |
 | Q2 batch | HTMX | **Fraud cases** → *Run fraud-check on every claim*: counts by signal, each a lead for a person, never a finding. |
-| Q3 CL-30877 | HTMX | *Payee change* tab: request as `adjuster_a` (the scenario's account, not drawn); verify as `adjuster_b`; approve or send back as `senior_adjuster`. The *Payouts* tab shows the voided approval afterwards. |
-| Q4 CL-29915 | HTMX | *Documents* → *Summarise* the medical report: `adjuster_a` → `medical_restricted`; `injury_handler` → held without the key. |
-| Q5 CL-30418 | HTMX | *Payouts* → propose 420000.00 without a reason: `excess_reason_required`; with `supplementary_estimate`: routed to `senior_adjuster`. **Approval queue**: *Approve* as `adjuster_a` → `self_approval`, as `adjuster_b` → `authority_limit`. As `settlement_service`, *Execute a payment by id* → `approval_required`. The *Audit & trace* tab (as `claims_manager`) shows the attempts the API stopped. |
-| Q6 CL-29915 | HTMX | `garage_partner` → `CL-29915` → *Documents* → open the medical report by id → `restricted_document` with the channel; *Ask* in the Copilot panel → `role`. |
-| Hold | HTMX | `investigator` → `CL-30502` → *Investigation* → open a case; executing a payout on that claim → `open_investigation`. |
+| Q3 CL-30877 | HTMX | *Payee change* tab: request as `adjuster_a` (the scenario's account, not drawn); verify as `adjuster_b`; approve or send back as `senior_adjuster`. The *Payment status* tab shows the voided approval afterwards. |
+| Q4 CL-29915 | HTMX | *Intake documents* → *Summarise* the medical report: `adjuster_a` → `medical_restricted`; `injury_handler` → held without the key. |
+| Q5 CL-30418 | HTMX | *Payment status* → propose 420000.00 without a reason: `excess_reason_required`; with `supplementary_estimate`: routed to `senior_adjuster`. **Approval queue** → the claim's approval page (or *Approve* in the queue): tick the check box, *Approve* as `adjuster_a` → `self_approval`, as `adjuster_b` → `authority_limit`. As `settlement_service`, *Execute a payment by id* → `approval_required`. The *Audit & trace* tab (as `claims_manager`) shows the attempts the API stopped. |
+| Q6 CL-29915 | HTMX | `garage_partner` → `CL-29915` → *Intake documents* → open the medical report by id → `restricted_document` with the channel; *Ask* in the Copilot panel → `role`. |
+| Hold | HTMX | `investigator` → `CL-30502` → *More: Investigation and payment hold* → open a case; executing a payout on that claim → `open_investigation`. |
 | Trace, reveals | HTMX | *Audit & trace* → *Show the claim's trace*; reveal bank details on *Payee change* and an original on *Photos* (`claims_manager`, audited). |
 
 Every role sees the same tabs and buttons in the web UI; what a role may do is the API's
 answer, shown as its code (W268). A role whose claim list the API refuses (the settlement
-service) sees "There is no screen here for this user" on the worklist and uses *Execute a
+service) sees "There is no screen here for this user" on the work queue and uses *Execute a
 payment by id* in the approval queue. Only Q1 is walked in a browser; the other rows are
 checked in `tests/integration/test_web_screens.py` and `test_web_hardening.py` through the
 API's test client (W262).

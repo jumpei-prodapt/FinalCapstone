@@ -329,12 +329,16 @@ manual steps below do the same by hand, as a fallback.
 `make demo` also starts a second UI, a FastAPI + Jinja + [htmx](https://htmx.org/) web UI in
 `web/`, on 127.0.0.1 port 8700 (or the next free one), and prints its URL as "Web UI". It is a
 thin client of the same API, like the workbench: every decision and every refusal comes from
-the API. It has every screen of the workbench: the worklist, the claim (overview, what it
-waits on, tabs for recommendation and reserve, coverage, documents, photos, payouts, payee
-change, investigation, audit and trace), the Copilot panel, the approval queue (payouts and
-payee changes), first notice, fraud cases, security events, AI monitoring, the reveals and
-the identity switch. (ADR-151 records five screens first; the other seven came in a second
-pull request, whose merge is the owner's scope decision.) Pick the user in the identity box at the top of each page. If the web UI does
+the API. Since ADR-151's third revision it follows the layout and flow of the owner's V3
+Copilot mock: a sidebar with the work queue, the selected claim's details and the approval
+queue; claim details with a stage bar, the next action and three main tabs (intake
+documents, coverage and evidence, payment status; the others under *More*); a payment
+approval page per claim; an audit history page; a Copilot drawer; and the other screens
+(first notice, fraud cases, security events, AI monitoring). An EN / 日本語 switch at the
+top changes the screen wording (English with Japanese subtitles by default). What the mock
+simulates is not built, and what needs the API to change is listed in
+[docs/workbench-v3-ui.md](docs/workbench-v3-ui.md) (W308–W316). Pick the user in the
+identity menu at the top right. If the web UI does
 not start, the demo keeps running: use the workbench (the fallback).
 
 - Start it by hand, beside an API that is already running:
