@@ -95,6 +95,16 @@ class InvestigationReason(StrEnum):
     OTHER = "other"
 
 
+class SignalDismissalReason(StrEnum):
+    """Why an investigator dismisses a fraud signal or closes a case as cleared (ADR-155).
+    Codes only, never text: the reason goes into the audit row (red line 1)."""
+
+    KNOWN_RELATIONSHIP = "known_relationship"  # family, household, joint account
+    VERIFIED_WITH_CLAIMANT = "verified_with_claimant"
+    EVIDENCE_EXPLAINED = "evidence_explained"  # the photo, estimate or change is accounted for
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+
+
 class PayeeVerification(StrEnum):
     """Whether a payee version's account was confirmed with the claimant (ADR-070)."""
 
