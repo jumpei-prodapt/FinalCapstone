@@ -148,7 +148,7 @@ Re-running `scripts.demo.seed` deletes the demo database in `data/demo/`.
 In a folder unzipped from `git archive` on 2026-12-16 (main at 78c288a), `make check` passed
 (1,703 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop that
 was also running another test job. The PostgreSQL targets took 13 to 15 minutes each
-([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). On main at SNAPSHOT (2026-12-17) TESTCOUNT tests are collected, and CI run CIRUN passed
+([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). On main at 8138e9e (2026-12-17) 2,956 tests are collected, and CI run [50014651630](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50014651630) passed
 every job; the zip dry run has not been repeated on that main.
 
 `make help` lists the rest. Results of each are summarised in

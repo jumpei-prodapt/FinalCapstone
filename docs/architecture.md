@@ -1,6 +1,6 @@
 # Architecture: target production and prototype
 
-**Numbers as of 2026-12-17, main at `SNAPSHOT`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right. Load-test figures are from the real run of 2026-12-15 (main at 14357e9), before ADR-148, and were not re-measured since.
+**Numbers as of 2026-12-17, main at `8138e9e`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right. Load-test figures are from the real run of 2026-12-15 (main at 14357e9), before ADR-148, and were not re-measured since.
 
 Two architectures are described here: the **target production**
 system the insurer needs, and the **prototype** in this repository. Section 6 lists every

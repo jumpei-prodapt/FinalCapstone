@@ -1,8 +1,8 @@
 # Residual risk register
 
-**Numbers as of 2026-12-17, main at `SNAPSHOT`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
-State on 2026-12-17 (main at SNAPSHOT); load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148). Open risks that remain if this design went to a pilot, drawn from
+State on 2026-12-17 (main at 8138e9e); load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148). Open risks that remain if this design went to a pilot, drawn from
 [weaknesses.md](weaknesses.md). Likelihood and impact are our judgement (High / Medium /
 Low), not measurements; the measured facts behind each risk are in the W row it cites.
 Owners are roles in the insurer's delivery team.

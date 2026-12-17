@@ -1,11 +1,11 @@
 # Threat model
 
-**Numbers as of 2026-12-17, main at `SNAPSHOT`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 Written on 2026-12-15 (main at 348b994). Evidence references, the shared-account row DF-9
 and the top residual risks updated on 2026-12-16 (main at f9c6454); on 2026-12-17 the rows
 TOK-1, IMG-1, PAY-1, the attack-path table and the top residual risks were brought to main at
-SNAPSHOT; the other threat rows were not reviewed again. Which attacks we considered, what stops each one,
+8138e9e; the other threat rows were not reviewed again. Which attacks we considered, what stops each one,
 which test proves it, and what is left. Written by an AI agent from reading the code, the
 tests and the documents of this repository; no security specialist has reviewed it and no
 penetration test or fuzzing has run (W156). No real model was called to write it.

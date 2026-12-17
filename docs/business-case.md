@@ -1,6 +1,6 @@
 # Business case: market fit, ROI, capacity and cost
 
-Status: **draft for the M3 panel, 2026-12-14; AI numbers refreshed 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148); quality and limitation lines checked on 2026-12-17 (main at SNAPSHOT).** It is built from the owner's own research
+Status: **draft for the M3 panel, 2026-12-14; AI numbers refreshed 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148); quality and limitation lines checked on 2026-12-17 (main at 8138e9e).** It is built from the owner's own research
 (sources checked on 2026-12-12 unless a row says otherwise; S31 on 2026-12-14) and from what this repository
 measured. Numbers that depend on the load test come from [evidence/load-test.md](../evidence/load-test.md), the real run against the OpenAI API on
 2026-12-15. Where that run did not measure something (the account's usage tier, regional

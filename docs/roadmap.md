@@ -1,8 +1,8 @@
 # Roadmap: from this prototype to production
 
-**Numbers as of 2026-12-17, main at `SNAPSHOT`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
-State on 2026-12-17 (main at SNAPSHOT). This page says where the prototype stands, what has
+State on 2026-12-17 (main at 8138e9e). This page says where the prototype stands, what has
 to be true before a pilot, what the pilot must prove, and what production needs. It adds no
 new measurement: every number below is either quoted from a measured evidence item, taken
 from a source named next to it, or marked **assumption**.
@@ -27,7 +27,7 @@ are those of [evidence/README.md](../evidence/README.md).
 
 | Shown | Evidence |
 |---|---|
-| CI with functional, security and AI-quality gates, green on main (run [50006158517](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50006158517), main at ca5d5b3, 2026-12-17; TESTCOUNT tests collected on main at SNAPSHOT) | E1 |
+| CI with functional, security and AI-quality gates, green on main (run [50014651630](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50014651630), main at 8138e9e, 2026-12-17: 2,956 tests passed on SQLite and on PostgreSQL) | E1 |
 | One intentionally failed run per gate; a red gate stops promotion | E2 |
 | Extraction 0.971 (238/245), coverage agreement 0.887 (47/53), citation faithfulness 1.000 (75/75, 17 abstained), 0 automated rejections of 197, 0 leaks in 2,299 texts, on the recorded real-model replies | E3, E4 |
 | No canary at any sink (prompts, replies, embeddings, vectors, logs, traces, errors, images) | E5 |
@@ -63,7 +63,7 @@ are those of [evidence/README.md](../evidence/README.md).
   numbers; no alert reaches anyone (W169–W172); the claims side is not built (W126).
 - **The live-model red team ran once.** 40 variants, each once, on synthetic documents
   (E21; W165); no repeat on real-format documents.
-- **The copilot-answer judge has not run on the real model** (E24; W185–W189). COPILOT_JUDGE_PLACEHOLDER
+- **The copilot-answer judge has not run on the real model** (E24; W185–W189).
 - **Plan B's synthetic medical documents show health identifiers left in clear** (W317–W319),
   measured offline only; no plan-B document went to a real model.
 - **The seeded vulnerability has not been received**, so E10 is pending.
@@ -175,7 +175,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-The table covers W1–W162 and W211. W163 and later came in on main after it was written and are not mapped here: read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id WMAXID on main at SNAPSHOT, 2026-12-17). **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162 and W211. W163 and later came in on main after it was written and are not mapped here: read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id W328 on main at 8138e9e, 2026-12-17). **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 
