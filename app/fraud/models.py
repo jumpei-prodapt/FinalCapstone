@@ -28,7 +28,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.domain import InvestigationReason
+from app.domain import InvestigationReason, SignalDismissalReason
 from app.models import Base, _db_enum, utcnow
 
 
@@ -179,3 +179,51 @@ class InvestigationCitation(Base):
     case_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
     signal_id: Mapped[str] = mapped_column(String(36), unique=True)
+
+
+# One database type for both tables, so PostgreSQL creates it once.
+_DISMISSAL_REASON = _db_enum(SignalDismissalReason, "signal_dismissal_reason")
+
+
+class FraudSignalDismissal(Base):
+    """An investigator's dismissal of a signal (ADR-155), or the dismissal a case closed as
+    cleared writes for the signal it cites (case_id set). It also covers later copies of
+    the signal: same code, no new linked claim, no new input of the kind the rule reads
+    (app/fraud/lifecycle.py). A code, never text."""
+
+    __tablename__ = "fraud_signal_dismissals"
+    __table_args__ = (
+        Index("ix_fraud_signal_dismissals_claim", "claim_id"),
+        ForeignKeyConstraint(
+            ["signal_id", "claim_id"],
+            ["fraud_signals.signal_id", "fraud_signals.claim_id"],
+            name="fk_dismissal_signal_same_claim",
+        ),
+    )
+
+    signal_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    reason_code: Mapped[SignalDismissalReason] = mapped_column(_DISMISSAL_REASON)
+    dismissed_by: Mapped[str] = mapped_column(String(64))
+    dismissed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    case_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+
+
+class InvestigationClosure(Base):
+    """A case closed as cleared (ADR-155): who closed it, when and why. A case that finds
+    fraud stays open, so its payouts stay held; the next step is a person's (red line 2)."""
+
+    __tablename__ = "investigation_closures"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["case_id", "claim_id"],
+            ["investigation_cases.case_id", "investigation_cases.claim_id"],
+            name="fk_closure_case_same_claim",
+        ),
+    )
+
+    case_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("claims.claim_id"))
+    reason_code: Mapped[SignalDismissalReason] = mapped_column(_DISMISSAL_REASON)
+    closed_by: Mapped[str] = mapped_column(String(64))
+    closed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

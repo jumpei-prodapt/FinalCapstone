@@ -53,7 +53,8 @@ from app.domain import (
     authority_limit,
 )
 from app.errors import Forbidden, NotFound
-from app.fraud.models import FraudCheck, FraudSignal, InvestigationCitation
+from app.fraud import lifecycle as fraud_lifecycle
+from app.fraud.models import FraudCheck
 from app.models import (
     AuditEvent,
     Claim,
@@ -75,8 +76,9 @@ from app.privacy.tokens import Tokenizer
 from app.recommendation_schemas import RecommendationOut
 
 # v2: an unread document keeps a claim off fast_track; v3: so does a claimant whose
-# intake phone or account is not the policyholder's on the schedule (ADR-154).
-RULES_VERSION = "recommendation-v3"
+# intake phone or account is not the policyholder's on the schedule (ADR-154); v4: a signal
+# an investigator dismissed no longer refers to investigation (ADR-155).
+RULES_VERSION = "recommendation-v4"
 # CN-1: notice more than this many days after the loss goes to a person.
 NOTICE_DAYS = 7
 NOTICE_CLAUSE = "CN-1"
@@ -257,15 +259,9 @@ def _fraud_reasons(session: Session, claim_id: str) -> list[dict[str, Any]]:
                 ({"type": "investigation_case", "id": case} for case in cases),
             )
         )
-    # A signal stays open until a case cites it, even when a later check no longer raises
-    # it (owner, 2026-12-13): every check's signals count, not only the latest.
-    signals = session.scalars(
-        select(FraudSignal.signal_id)
-        .join(FraudCheck, FraudCheck.check_id == FraudSignal.check_id)
-        .outerjoin(InvestigationCitation, InvestigationCitation.signal_id == FraudSignal.signal_id)
-        .where(FraudSignal.claim_id == claim_id, InvestigationCitation.signal_id.is_(None))
-        .order_by(FraudCheck.id, FraudSignal.position)
-    ).all()
+    # A signal stays open until a case cites it or an investigator dismisses it, even when a
+    # later check no longer raises it (owner, 2026-12-13; ADR-155): one definition of open.
+    signals = fraud_lifecycle.open_signal_ids(session, claim_id)
     if signals:
         reasons.append(
             _reason(
