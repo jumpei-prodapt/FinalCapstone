@@ -352,37 +352,52 @@ def run_check(db: Database, tokenizer: Tokenizer, claim_id: str, user: User) -> 
     _authorise(db, user, CHECK_ROLES, "fraud.check", claim_id)
     with db.session() as session:
         lock_claim(session, claim_id)
-        # Uploads do not take the claim lock: read the audit head before the inputs, so a
-        # document committed during the run counts as unseen (ADR-066).
-        read_seq = audit.head_seq(session)
-        rate_set_id, rates = _current_rates(session, tokenizer)
-        estimate_id, found = _signals(session, claim_id, rates)
-        check_id = str(uuid.uuid4())
-        session.add(
-            FraudCheck(
-                check_id=check_id,
-                claim_id=claim_id,
-                rate_set_id=rate_set_id,
-                estimate_id=estimate_id,
-                run_by=user.username,
-                read_seq=read_seq,
-            )
-        )
-        session.flush()
-        signals = [
-            _store_signal(session, check_id, claim_id, position, code, linked, user)
-            for position, (code, linked) in enumerate(found)
-        ]
-        audit.record(
-            session,
-            actor=user.username,
-            action="fraud.checked",
-            claim_id=claim_id,
-            target_id=check_id,
-            reason=f"signals:{len(signals)}",
-        )
-    log_event("fraud.checked", claim_id=claim_id, actor=user.username, outcome=len(signals))
+        signals = run_locked(session, tokenizer, claim_id, user.username)
     return FraudCheckOut(claim_id=claim_id, signals=signals)
+
+
+def run_locked(
+    session: Session,
+    tokenizer: Tokenizer,
+    claim_id: str,
+    actor: str,
+    trigger: str | None = None,
+) -> list[FraudSignalOut]:
+    """The check itself, in the caller's transaction: the caller holds the claim lock
+    (run_check above, or a step that runs it on its own, ADR-155). `trigger` names that
+    step on the audit row; no role is checked here, the caller's step decided that."""
+    # Uploads do not take the claim lock: read the audit head before the inputs, so a
+    # document committed during the run counts as unseen (ADR-066).
+    read_seq = audit.head_seq(session)
+    rate_set_id, rates = _current_rates(session, tokenizer)
+    estimate_id, found = _signals(session, claim_id, rates)
+    check_id = str(uuid.uuid4())
+    session.add(
+        FraudCheck(
+            check_id=check_id,
+            claim_id=claim_id,
+            rate_set_id=rate_set_id,
+            estimate_id=estimate_id,
+            run_by=actor,
+            read_seq=read_seq,
+        )
+    )
+    session.flush()
+    signals = [
+        _store_signal(session, check_id, claim_id, position, code, linked, actor)
+        for position, (code, linked) in enumerate(found)
+    ]
+    reason = f"signals:{len(signals)}"
+    audit.record(
+        session,
+        actor=actor,
+        action="fraud.checked",
+        claim_id=claim_id,
+        target_id=check_id,
+        reason=reason if trigger is None else f"{reason};trigger:{trigger}",
+    )
+    log_event("fraud.checked", claim_id=claim_id, actor=actor, outcome=len(signals))
+    return signals
 
 
 def _store_signal(
@@ -392,7 +407,7 @@ def _store_signal(
     position: int,
     code: InvestigationReason,
     linked: list[str],
-    user: User,
+    actor: str,
 ) -> FraudSignalOut:
     signal_id = str(uuid.uuid4())
     session.add(
@@ -404,7 +419,7 @@ def _store_signal(
     session.add_all(FraudSignalLink(signal_id=signal_id, linked_claim_id=other) for other in linked)
     audit.record(
         session,
-        actor=user.username,
+        actor=actor,
         action="fraud.signal_raised",
         claim_id=claim_id,
         target_id=signal_id,
