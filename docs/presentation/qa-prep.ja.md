@@ -196,6 +196,76 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 - **English:** "We found it ourselves, offline, before any real claim photo was involved." / "Eighteen of the 180 photos the app would send carried a readable plate: that breaks red line one, and we treat it as such." / "After the fix, two small plates in 807 released photos remain; the target is zero, so it stays open." / "Synthetic photos showed zero; real photos did not. That is exactly why we test on real data."
 - **根拠:** [plates-real.md](../../evidence/plates-real.md)、[metrics.md §3.5](../../evidence/metrics.md)、[scope-matrix.md §1](../scope-matrix.md)（合成 348 枚）、W55、W56、W174、W199
 
+### Q18a. 小さいプレートの残り 2 件はどうなった？ 用語と評価データは？（2026-12-17、ADR-157: ① 文字検出のみを採用）
+
+- **回答:** 2 件（23×13 px、赤地に白文字の 34×44 px）は、どちらのプレート検出モデルも倍率を
+  3.5 倍まで上げても見つけなかった。文字列検出（PP-OCRv3、Apache-2.0）を足し、写真幅の 8% 以下の
+  文字列だけをぼかす（写真を送ってよいかの判定には使わない）と、test で鮮明なまま送信は 2 → 0。
+  - ① 文字検出のみ: 見逃し 14 → 10、1 枚あたり +0.14 秒（中央値 0.209 → 0.347 秒）。
+  - ② 文字検出 + タイル（写真を 4 分割して両モデルを再実行）: 見逃し 14 → 5、1 枚あたり +0.66 秒（中央値 0.209 → 0.870 秒）。
+  - 保留はどちらも 75 枚で変わらない。オーナーは ①「文字検出のみ」を採用した（ADR-157。赤線 1 の結果は
+    どちらも 0 で、遅延の増え方が ② より小さい）。タイルは評価用のオプションとして残す。
+  - 正確な数字は [plates-real.md](../../evidence/plates-real.md) を正とする。
+- **用語:**
+  - 「見逃し」は、正解のプレートのうちぼかし範囲がプレートの 90% 未満しか覆っていないもの。
+    写真が保留されたか送られたかに関係なく数える、検出器の取りこぼしの数。
+  - 「鮮明なまま送信」は、実際にモデルへ送られる写真でプレートがぼけていないもの。
+    赤線 1 の違反そのもので、送信後の画像のエッジの強さで判定する。
+  - 見逃しても、写真が保留されるか、9 割近く覆われていれば漏れにはならない。
+- **評価データ（どれも git 管理外。件数と率だけを `evidence/` に置き、画像・ファイル名・座標は置かない）:**
+  - ナンバープレートの実写真: Roboflow「Vehicle Registration Plates」（CC BY 4.0、インドのプレートではない）。
+    - test 882 枚・902 プレート: 最終計測。各構成で 1 回ずつ。
+    - valid 1,765 枚・1,840 プレート: 調整と、ぼかし面積（コスト）の確認。
+    - train 6,176 枚・6,413 プレート: うち 40 px 未満のプレートを含む 453 枚を調整に使用。
+    - 保存先は `data/plates-vrp/`。
+  - 損傷写真: Roboflow「Car Damages Kaggle v1」（CC BY 4.0）の test と valid、計 163 枚。
+    ぼかしが損傷をどれだけ隠すかを測った。
+  - デモ用の合成写真: フィクスチャ 12 枚と、明るさを変えた派生画像 348 枚。
+- **英語のフレーズ:** "Neither plate model saw those two at any scale, so we added a text detector that blurs small rows of text; it never releases a photo." / "On the test split, plates sent sharp went from two to zero." / "A miss means the blur covers less than 90% of a labelled plate; a leak means the photo actually sent still shows it."
+- **根拠:** [plates-real.md](../../evidence/plates-real.md)、ADR-157、W199、W288
+
+### Q18b. 検出器を 4 つも重ねるのは過剰では？ もっと良いモデルはないのか？
+
+- **回答:** 重ねているのは意図的で、層ごとに他の層の取りこぼしを拾うことを測って確かめている。
+  ただし簡素化の余地はある。
+  - **測ったもの:** 調べて実際に測ったのは ADR-137 のモデルだけ。LPD-YuNet と YOLOv9-t、それに
+    Tesseract（送信前の OCR 確認案。不採用）。
+  - **簡易調査（測っていない）:** 次の候補を ADR-159 に記録した。
+    - 同じ系列の大きいモデル（yolo-v9-s-608）。
+    - RT-DETR / RF-DETR / RTMDet のプレート検出モデル（ロシア・韓国のプレート、Apache-2.0）。
+    - SAHI（タイル推論のライブラリ）。
+    - インドのプレートのデータセット（NPDS 19,309 枚など）。
+  - **最有力:** インドのプレートで 1 つの検出器を追加学習すること。複数の検出器を 1 つに置き換えられる
+    可能性があり、低スコアの余計な枠が減れば損傷を隠す量も減る（Q18c）。W175 にも答える。
+    凍結前には測れないので展望とした。
+  - 候補の数字は作者側の公表値で、私たちの計測ではないので言わない。
+- **英語のフレーズ:** "Each layer is there because we measured it catching what the others missed." / "We have only measured the models in ADR-137; the rest is a desk survey, not a result." / "The next step is one detector fine-tuned on Indian plates, which could replace several of these."
+- **根拠:** ADR-137、ADR-157、ADR-159、W175、W200、W201
+
+### Q18c. ぼかしで損傷まで隠れていないか？
+
+- **回答:** 隠れている。弱点として認めている（W287）。損傷のアップ写真 163 枚（Car Damages Kaggle v1 の
+  test と valid）で、ぼかされる範囲とラベル付きの損傷が重なるかを、モデル呼び出しなしで測った。
+  - **全体:** 写真面積の中央値 50% がぼかされ、損傷画素の 68% がぼかしの中に入る。
+  - **原因はプレート検出モデル 2 つ（ADR-137）:** LPD-YuNet と YOLOv9-t が低いスコアでも出す枠（ぼかし用の
+    閾値は 0.1 と 0.05）が凹みや傷に重なり、余白を足して重なった枠をまとめると大きな四角になる。
+    - モデルの枠だけで写真の 47.5% をぼかし、損傷画素の 67.5% を隠す。
+    - 形状検出は 1.1%、顔検出は 2.2% しか隠さない。
+  - **今回の小さいプレート対策（文字検出）の影響はわずか:** 幅 8% 以下の文字列だけをぼかすため。
+  - **送られる写真に限ると:** この 163 枚のうちアプリが実際に送るのは 40 枚。残りはプレートが
+    見つからないため保留される。
+- **なぜこうなったか:** 赤線 1 を優先し、ぼかしの閾値を低くした（ADR-137）。ぼかしすぎは損傷判定の
+  精度を下げるだけで、漏洩は取り返しがつかない。その非対称で選んだ。
+- **次の手:** マスキングと損傷判定の入力のトレードオフを、精度検証用のサンドボックス環境で
+  複数パターン検証する（2026-12-17 に依頼済み）。候補は次のとおり。
+  - ぼかし用の閾値を、プレートらしさの強い枠に限る。
+  - 重なった枠を一つの大きな四角にまとめず、個別にぼかす。
+  - プレートが写っていない損傷のアップ写真の扱いを決める（W150）。
+  - 損傷判定の再現率と組で測る（W57、W177、W201）。
+- **英語のフレーズ:** "Yes, the blur hides damage, and we measured how much: on 163 damage close-ups, 68% of damaged pixels fall inside a blur area." / "Almost all of it comes from low-confidence plate-model boxes, not from faces or the small-plate pass." / "We chose that side on purpose: a missed plate is a privacy leak, an over-blurred dent is a weaker assessment." / "We are now measuring that trade-off with several patterns, with the damage model in the loop."
+- **根拠:** [by-detector.json](../../evidence/plates-real/blur-on-damage/by-detector.json)（`uv run python -m scripts.eval_blur_damage_split`）、
+  `evidence/plates-real/blur-on-damage/`、ADR-137、ADR-157、W57、W150、W177、W201、W287
+
 ### Q19. プロンプトインジェクションで支払が起きないか？
 
 - **回答:** 起きない。コパイロットの唯一の書き込みは「支払の提案」で、別の承認者が必要。

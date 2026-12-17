@@ -2,8 +2,10 @@
 
 The default plate detector is `VouchedPlateDetector` (ADR-137, end of this module): the
 shape detector described below, plus two trained plate detectors, and a rule that releases
-a photo only when a plate is vouched for. The shape detector alone (`PlateDetector`) took
-stickers for plates and let real plates go sharp on real photos (W174).
+a photo only when a plate is vouched for. Since ADR-157 a text detector runs as well and
+small rows of text are blurred, so small plates no plate model sees are blurred (W199).
+The shape detector alone (`PlateDetector`) took stickers for plates and let real plates go
+sharp on real photos (W174).
 
 Both follow the detector contract of ADR-047: `detect(image: bytes) -> {"status": "ok" |
 "uncertain", "boxes": [{"box": [x0, y0, x1, y1], "confidence": float}]}` in the pixels of
@@ -82,6 +84,21 @@ VOUCH_MIN = 0.7  # a model box from this score vouches for a plate on its own
 AGREE_MIN = 0.2  # a model box from this score vouches for a shape box it overlaps
 MODEL_BOX_ASPECT = (0.5, 10.0)  # width over height of a model box that can be a plate
 MODEL_BOX_MAX_AREA_SHARE = 0.25  # of the photo
+
+# The small-plate pass (ADR-157, W199), chosen on the train and valid splits. Its boxes
+# are only blurred; they never vouch for a plate.
+# (1) Optional (`tiles=True`, off by default, ADR-157): both plate models again on a
+# 2 x 2 grid of overlapping tiles, each TILE_SHARE of the photo's width and height, so
+# each tile reaches the model about 1.6 times larger. The floors are the whole photo's.
+TILE_SHARE = 0.625  # tiles overlap by a quarter of the photo: a plate narrower fits one
+TILE_LPD_BLUR_MIN = LPD_BLUR_MIN
+TILE_YOLO_BLUR_MIN = YOLO_BLUR_MIN
+# (2) On by default: rows of text a text detector finds (any text: plates no plate model
+# sees, such as a light-on-red one, and badges or stickers too).
+# Boxes of either part wider than this share of the photo are not blurred: the pass is for
+# small plates (under 40 px on the evaluation set's usual 472 px photos), and wide boxes
+# would hide damage (W201).
+SMALL_BOX_MAX_WIDTH_SHARE = 0.08
 
 # Faces (ADR-056).
 FACE_CASCADES = ("haarcascade_frontalface_default.xml", "haarcascade_profileface.xml")
@@ -341,6 +358,14 @@ class VouchedPlateDetector:
     - the shape detector unsure (one-level candidate, or a photo it cannot judge):
       "uncertain", as before (ADR-056).
 
+    The small-plate pass (ADR-157, W199; `small_plates=False` turns it off) blurs the rows
+    of text the text detector finds that are at most SMALL_BOX_MAX_WIDTH_SHARE of the
+    photo's width. With `tiles=True` it also blurs plate-like boxes both models find on a
+    2 x 2 grid of overlapping tiles (from TILE_LPD_BLUR_MIN / TILE_YOLO_BLUR_MIN): measured
+    for ADR-157 (fewer misses, about 0.5 s more a photo) and not the default, the owner's
+    choice. These boxes never vouch for a plate: the pass adds blur, and cannot release a
+    photo the rule above would hold.
+
     A model that cannot be loaded or answers out of contract raises; the redactor holds the
     photo as `image_detector_failed`.
     """
@@ -350,12 +375,19 @@ class VouchedPlateDetector:
         shape: Any = None,
         lpd: Callable[[Any], list[Detection]] | None = None,
         yolo: Callable[[Any], list[Detection]] | None = None,
+        text: Callable[[Any], list[Detection]] | None = None,
+        *,
+        small_plates: bool = True,
+        tiles: bool = False,
     ) -> None:
         from app.imaging import plate_models
 
         self._shape = shape if shape is not None else PlateDetector()
         self._lpd = lpd if lpd is not None else plate_models.lpd_yunet
         self._yolo = yolo if yolo is not None else plate_models.yolo_plates
+        self._text = text if text is not None else plate_models.text_rows
+        self._small_plates = small_plates
+        self._tiles = tiles
 
     def __repr__(self) -> str:
         return "VouchedPlateDetector()"
@@ -374,6 +406,8 @@ class VouchedPlateDetector:
         blurred += [d for d in yolo if d[4] >= YOLO_BLUR_MIN]
         boxes = [(list(box), conf) for box, conf in shape_boxes]
         boxes += [(_whole(d, width, height), d[4]) for d in blurred]
+        if self._small_plates:
+            boxes += [(_whole(d, width, height), d[4]) for d in self._small(rgb)]
         boxes = [(box, conf) for box, conf in boxes if box[0] < box[2] and box[1] < box[3]]
         if shape["status"] != "ok":
             return _answer("uncertain", boxes)
@@ -384,6 +418,31 @@ class VouchedPlateDetector:
             _overlap(box, d) for box, _ in shape_boxes for d in models if d[4] >= AGREE_MIN
         )
         return _answer("ok" if vouched else "uncertain", boxes)
+
+    def _small(self, rgb: NDArray[np.uint8]) -> list[Detection]:
+        """The small-plate pass (ADR-157, W199), in the photo's pixels: rows of text, and
+        plate-like boxes both models find on a 2 x 2 grid of overlapping tiles. They are
+        blurred only; the release rule above never counts them."""
+        import numpy as np
+
+        height, width = rgb.shape[:2]
+        found = [d for d in self._text(rgb) if d[2] > d[0] and d[3] > d[1]]
+        tiled: list[Detection] = []
+        tile_w, tile_h = math.ceil(width * TILE_SHARE), math.ceil(height * TILE_SHARE)
+        for x0 in (0, width - tile_w) if self._tiles else ():
+            for y0 in (0, height - tile_h):
+                tile = np.ascontiguousarray(rgb[y0 : y0 + tile_h, x0 : x0 + tile_w])
+                for model, floor in (
+                    (self._lpd, TILE_LPD_BLUR_MIN),
+                    (self._yolo, TILE_YOLO_BLUR_MIN),
+                ):
+                    tiled += [
+                        (d[0] + x0, d[1] + y0, d[2] + x0, d[3] + y0, d[4])
+                        for d in model(tile)
+                        if d[4] >= floor
+                    ]
+        found += _plate_like(tiled, width, height)
+        return [d for d in found if d[2] - d[0] <= SMALL_BOX_MAX_WIDTH_SHARE * width]
 
 
 def _plate_like(found: list[Detection], width: int, height: int) -> list[Detection]:
