@@ -6,7 +6,7 @@ criteria: [presented_claim]
 decided_by: human
 status: accepted
 date: 2026-12-16
-approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"; and on 2026-12-17 in the same chat, asked to approve the third revision (the V3 mock's layout and flow, work going on past 12:00 IST, pull request green by 15:00, freeze 20:00) and to choose the language, answered "全て作成。日本語と英語の切り替えも追加" and then "APIの追加等は一旦保留。" (every UI-only item of the gap list, a Japanese/English switch, no API change for now)
+approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"; and on 2026-12-17 in the same chat, asked to approve the third revision (the V3 mock's layout and flow, work going on past 12:00 IST, pull request green by 15:00, freeze 20:00) and to choose the language, answered "全て作成。日本語と英語の切り替えも追加" and then "APIの追加等は一旦保留。" (every UI-only item of the gap list, a Japanese/English switch, no API change for now); and later that day, asked whether to add the go rule and the conditions of the PM's independent review to the third revision, chose "承認する (推奨)"
 sources:
   - ADR-097 (the workbench is a thin HTTP client; demo identity is a picker over seeded tokens kept server-side)
   - AGENTS.md (authorisation is decided in the API on every request, never in the UI)
@@ -83,6 +83,27 @@ nothing is simulated, a refusal is shown as the API's code. The 12:00 IST stop b
 lifted: the pull request is due green by 15:00 IST and the feature freeze is 20:00 IST. The
 risk is the demo: it must be rehearsed again on the new layout, and Streamlit stays the
 fallback.
+
+Go rule, in place of the 12:00 IST go/no-go: the HTMX UI opens first only if the owner has
+walked Q1 on the new layout before the 20:00 IST freeze and said so in chat; otherwise
+`OPEN_FIRST` in `scripts/demo/launch.py` stays `"workbench"` and `make demo` opens what it
+opens today.
+
+Conditions of the third revision (from the PM's independent review, 2026-12-17):
+- No change to `app/`, to protected paths, to the CSP, to the cookie or CSRF handling, or to
+  the Streamlit workbench.
+- No inline script and no `hx-on`; no SVG or wording copied from the mock.
+- The new pages (approval, history, guide, gaps) send only GETs to the API; no page makes
+  more reads than it did before except the claim page's recommendation for its summary
+  (four reads; the same refusals as the old default tab).
+- The web session keeps only a claim id (`last_claim`, cleared on an identity switch) and
+  the language (`en` or `ja`): no answers, no tokenised values, no images.
+- The stage bar, the next owner and the approval check box are display only. The check
+  box is the browser's `required`; web/ sends the approval either way and the page says the
+  tick is not recorded (W312).
+- The switch-role button posts `/identity` with a seeded demo user taken from the users
+  file by role; no role name is written in `web/`.
+- The 8 tab URLs and their test ids stay. No test is deleted and no assertion loosened.
 
 **Scope: every screen of the workbench.** The worklist, the claim (overview, what it waits
 on and who acts next, masked identifiers, tabs for recommendation and reserve, coverage,
