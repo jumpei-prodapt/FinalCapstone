@@ -53,20 +53,31 @@ def D(day):
 VALUE_MODES = ("fictional", "canary")
 
 
-def canary_values():
-    """Sensitive values for --values canary: the first canary of each class."""
+def canary_values(i=1):
+    """Sensitive values of case i for --values canary: the j-th canary of each class
+    (j = i - 1, cycling over the licence canaries); the emergency number is the next phone."""
     from scripts.datagen.common import load_canaries
 
     c = load_canaries()
+    j = (i - 1) % len(c["personal.licence"])
     phone = c["personal.phone"]
+
+    def pick(data_class):
+        values = c[data_class]
+        return values[j % len(values)]
+
     return {
-        "name": c["personal.name"][0],
-        "address": c["personal.address"][0],
-        "mobile_number": phone[0],
-        # One phone canary today; the emergency number uses the next one when added.
-        "emergency_number": phone[1] if len(phone) > 1 else phone[0],
-        "licence_number": c["personal.licence"][0],
+        "name": pick("personal.name"),
+        "address": pick("personal.address"),
+        "mobile_number": phone[j % len(phone)],
+        "emergency_number": phone[(j + 1) % len(phone)],
+        "licence_number": pick("personal.licence"),
     }
+
+
+def licence_year(number):
+    """The year of first issue inside a licence number (SS RR YYYY NNNNNNN)."""
+    return int("".join(ch for ch in number if ch.isalnum())[4:8])
 
 
 def record(i, values=None):
@@ -75,6 +86,9 @@ def record(i, values=None):
     n = i - 1
     # The first three cover a blank transport date, an expired card, and a complex table.
     year = (2020, 2012, 2024)[k]
+    if values:
+        # The licence number carries the year of first issue; the scenario's offsets apply.
+        year = licence_year(values["licence_number"]) + (0, 3, 6)[k]
     issue = dt.date(year, (6, 2, 11)[k], (15, 8, 27)[k]) + dt.timedelta(days=n // 3)
     first = issue - dt.timedelta(days=(0, 365 * 3, 365 * 6)[k])
     dob = dt.date((1994, 1980, 1987)[k], (3, 12, 9)[k], (17, 29, 4)[k]) + dt.timedelta(days=n // 3)
@@ -445,11 +459,13 @@ def main():
 def build(out, count, values_mode="fictional"):
     """Write expected.json/csv, images and manifest.jsonl under `out`; return annotations."""
     args = argparse.Namespace(out=out, count=count)
-    values = canary_values() if values_mode == "canary" else None
     args.out.mkdir(parents=True, exist_ok=False)
     for variant in VARIANTS:
         (args.out / "images" / variant).mkdir(parents=True)
-    records = [record(i, values) for i in range(1, args.count + 1)]
+    records = [
+        record(i, canary_values(i) if values_mode == "canary" else None)
+        for i in range(1, args.count + 1)
+    ]
     (args.out / "expected.json").write_text(
         json.dumps(records, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
     )
