@@ -16,12 +16,18 @@ of `main` at `c90f00a` (the same `app/`, `harness/` and `eval/` as `8674ec3`). F
 - **Per claim, as the app searches, the eval set cannot tell rankers apart.** At today's
   settings (800 characters, 12 words of overlap) the 53 eval claims hold 133 chunks: a
   median of 3 a claim, at most 5. `TOP_K = 5` returns every chunk of the claim whatever the
-  ranking, so Recall@5 is 100% for every ranker, as it would be for a random one (W350).
-  - This rules ranking out as the cause of W331's five abstentions on the estimate total:
-    the estimate's chunk was in every search result on the eval set.
+  ranking, so Recall@5 is 100% for every ranker **by construction**, as it would be for a
+  random one (W350). Only the order inside the five differs: R@1 is 99.7% for vector,
+  99.2% for hybrid and 99.0% for bge-reranker-base. The 388 (claim, query) pairs are 17
+  templates over 53 claims, so they are not independent.
+  - On W331's five abstentions on the estimate total: the estimate's chunk was among the
+    five chunks returned on every eval claim, so **inclusion** in Top-5 is ruled out as the
+    cause. The order within the five was not measured as a cause, and neither were the
+    copilot's own search queries (the model writes them, not these templates).
   - The judge's eval-set run ranked by a hash stand-in, not the real embedder (W352). Its
     93 of 98 "cites the expected source" is not a retrieval number.
-- **Pooled across all claims (a harder stress test, 133 chunks, 20 queries):**
+- **Pooled across all claims (a harder stress test, 133 chunks, n = 20 queries, no
+  confidence interval and no paired significance test):**
 
   | Ranker | doc Recall@5 | doc MRR | nDCG@5 | latency p50 / p95 |
   |---|---:|---:|---:|---:|
@@ -31,18 +37,28 @@ of `main` at `c90f00a` (the same `app/`, `harness/` and `eval/` as `8674ec3`). F
   | hybrid + MiniLM re-rank | 99.0% | 100.0% | 99.2% | 1.5 / 2.4 s |
   | hybrid + bge-reranker-base | 99.0% | 97.5% | 98.3% | 10.4 / 15.1 s |
 
-  One query moves Recall@5 by 5 points: hybrid's gain over vector is one query, the
-  re-rankers' about two more (W351).
+  One query moves Recall@5 by 5 points (W351). Hybrid's +5 points over vector is the net
+  of three moves: `incident_lookup` 70 → 90% over 4 queries, `licence_class` 0 → 40%, and
+  `workshop` 100 → 80%, a regression. The 4 incident queries are verbatim text of their
+  target page, which favours BM25; without them, on 16 queries, Recall@5 is vector 93.75%
+  against hybrid 95.0%. The re-rankers gain about two queries more.
+- **Pooled labels test kind discrimination.** A pooled query's relevant set is every
+  document of the right kind in any claim (`scripts/retrieval_eval/run.py`, `make_tasks`):
+  it measures whether search tells, say, an estimate from a schedule among 133 chunks,
+  not how it ranks inside one long claim.
 - **Chunk size and overlap:** no setting changes per-claim results. Pooled, vector search
-  goes from 89% to 94% at 1,200 characters or at 40 words of overlap: one query.
+  goes from 89% to 94% at 1,200 characters or at 40 words of overlap: one query, the same
+  size as hybrid's gain, so within noise.
 - **Top-K:** per claim, K = 3, 5 and 10 all reach 100%; the copilot is handed about 1,000
   characters at K = 5. Pooled, vector Recall goes 88.3 / 89.0 / 94.0% at K = 3 / 5 / 10.
 - **Red line 1:** every text was tokenised by the app's own intake and passed the gateway's
   check before it was embedded, indexed or re-ranked: 0 chunks and 0 queries held. The
   canary scan of both output files found 0 of the `eval/canaries.json` values.
-- **Decision (ADR-170, high, approved by the owner on 2026-12-17):** adopt nothing before the
-  presentation. The measurable gains are on a stress test the app does not run, and are one
-  to three queries. Measure on claims with more chunks than Top-K first.
+- **Decision (ADR-170, high):** adopt nothing before the presentation. The measurable
+  gains are on a stress test the app does not run, and are one to three queries with no
+  significance test. Measure first on longer, adjuster-labelled claims; any adoption needs
+  its own ADR with `red_line_control` (a keyword index is a new store of chunk text; a
+  re-ranker is a model outside the gateway).
 
 ## 1. What was measured
 
@@ -236,7 +252,13 @@ would need that reviewed (W353).
 - One synthetic set; labels written by agents; 20 pooled queries (W351).
 - Every eval document is one short page, so page-level results equal document-level ones
   and chunk size has little to act on.
-- Per-claim pools are 2 to 5 chunks, so per-claim results cannot separate rankers (W350).
+- Per-claim pools are at most 5 chunks (median 3; the minimum was not recorded), so
+  per-claim Recall@5 is 100% by construction and cannot separate rankers (W350); the 388
+  pairs are not independent.
+- Pooled: n = 20, no confidence interval, no paired test; relevance is by document kind
+  across claims, so it tests kind discrimination.
+- The re-rankers were handed text checked with the gateway's private `_blocked` check,
+  outside the gateway's own paths: acceptable for an offline experiment only (W353).
 - The pooled setting is a stress test, not a way the app searches.
 - Latency was measured on a shared laptop CPU; the re-rankers would be slower or faster on
   the production host, and nothing was measured on PostgreSQL.
