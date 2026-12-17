@@ -1,10 +1,12 @@
 """What happens to a fraud signal after the check raised it (ADR-155).
 
-- An investigator dismisses a signal, or closes a case as cleared, with a reason code.
-  Separation of duties: nobody who proposed or approved a payout on the claim, or
-  requested, verified or approved a payee change on it.
-- The dismissal covers later copies of the signal (each check stores its candidates
-  again) as long as nothing new backs them.
+- The check runs on its own inside payout execution, every time, under the claim lock and
+  after the approval was read; an open signal holds the execution (`open_fraud_signal`),
+  as an open case does, except a payee-change signal (its control is the payee workflow).
+- An investigator dismisses a signal with a reason code. Separation of duties: nobody who
+  proposed or approved a payout on the claim, or requested, verified or approved a payee
+  change on it. The dismissal covers later copies of the
+  signal (each check stores its candidates again) as long as nothing new backs them.
 
 A signal is open when no case cites it and no dismissal covers it. Nothing here rejects a
 claim or changes its status (red line 2); nothing here reads or writes free text.
@@ -24,6 +26,7 @@ from app.claims import lock_claim
 from app.db import Database
 from app.domain import InvestigationReason, Role, SignalDismissalReason
 from app.errors import Conflict, DomainError, Forbidden, NotFound
+from app.fraud import service
 from app.fraud.models import (
     FraudCheck,
     FraudSignal,
@@ -33,8 +36,16 @@ from app.fraud.models import (
 )
 from app.models import Approval, AuditEvent, Payee, PaymentRequest, User
 from app.observability import log_event
+from app.privacy.tokens import Tokenizer
 
 DISMISS_ROLES = frozenset({Role.INVESTIGATOR})
+HOLD_REASON = "open_fraud_signal"
+CHECK_FAILED = "fraud_check_failed"
+# Codes that hold payout execution. A payee change before settlement does not: the payee
+# workflow is already its control (ADR-070: out-of-band check, a second approver, and the
+# voided payout approved again), so a verified and approved change pays. It still refers
+# the claim to investigation in the recommendation.
+HOLDING = frozenset(InvestigationReason) - {InvestigationReason.PAYEE_CHANGE_BEFORE_SETTLEMENT}
 
 # The claim's own inputs, by kind, and which kinds each rule reads. A new input of a kind
 # the rule reads opens a dismissed candidate again; a kind it does not read does not.
@@ -54,6 +65,25 @@ REOPENED_BY: dict[InvestigationReason, frozenset[str]] = {
     # The claimant phone is fixed at intake: only a new linked claim opens it again.
     InvestigationReason.SHARED_PHONE: frozenset(),
 }
+
+
+# --- running on its own ---
+
+
+def payout_hold(session: Session, tokenizer: Tokenizer, claim_id: str, actor: str) -> str | None:
+    """Right before execution, claim lock held, approval already read: run the check on the
+    state about to be paid (every time, ADR-155) and hold while a holding signal is open.
+    Fails closed: a check, or the read of open signals, that raises is rolled back to its
+    savepoint and holds with a fixed code, never the exception's text. Returns the hold
+    reason or None."""
+    try:
+        with session.begin_nested():
+            service.run_locked(session, tokenizer, claim_id, actor, "execution")
+            holding = [s for s in open_signals(session, claim_id) if s.code in HOLDING]
+    except Exception:  # noqa: BLE001 - any failure holds the payout (fail closed)
+        log_event("fraud.check_failed", claim_id=claim_id, actor=actor)
+        return CHECK_FAILED
+    return HOLD_REASON if holding else None
 
 
 # --- which signals are open ---

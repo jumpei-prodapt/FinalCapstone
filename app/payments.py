@@ -4,7 +4,8 @@ propose -> approve (authority limit, no self-approval; the approval carries a ke
 every payment term, the exact payee and the approver's identity) -> execute (re-reads state:
 an open investigation holds; the approval must still match the terms and payee, and its
 approver must still be active and hold the authority; an approval that no longer stands is
-voided and the payment goes back for approval).
+voided and the payment goes back for approval; then the fraud check runs and an open
+signal holds, ADR-155).
 
 A payout above the claim's reserve needs a reason code (ADR-063): the reserve and the code
 are fixed on the payment when it is proposed and bound into every approval.
@@ -43,6 +44,7 @@ from app.domain import (
     required_approver_role,
 )
 from app.errors import Conflict, Forbidden, NotFound
+from app.fraud import lifecycle as fraud_lifecycle
 from app.models import (
     Approval,
     InvestigationCase,
@@ -568,6 +570,24 @@ def execute(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
         return ExecutionResult(payment_id, PaymentStatus.PAID, None)
 
 
+def _hold(session: Session, payment: PaymentRequest, user: User, reason: str) -> bool:
+    """Hold an executable payment, audited. False when its state changed meanwhile."""
+    if not _transition(session, payment, _EXECUTABLE, PaymentStatus.HELD, hold_reason=reason):
+        return False
+    audit.record(
+        session,
+        actor=user.username,
+        action="payment.held",
+        claim_id=payment.claim_id,
+        target_id=payment.payment_id,
+        reason=reason,
+    )
+    log_event(
+        "payment.held", claim_id=payment.claim_id, payment_id=payment.payment_id, reason=reason
+    )
+    return True
+
+
 def _execute(
     db: Database, tokenizer: Tokenizer, claim_id: str, payment_id: str, user: User
 ) -> ExecutionResult:
@@ -581,27 +601,7 @@ def _execute(
         if payment.status in _EXECUTABLE:
             payees = payee_state(session, claim_id)
             if open_investigation(session, claim_id):
-                if _transition(
-                    session,
-                    payment,
-                    _EXECUTABLE,
-                    PaymentStatus.HELD,
-                    hold_reason="open_investigation",
-                ):
-                    audit.record(
-                        session,
-                        actor=user.username,
-                        action="payment.held",
-                        claim_id=claim_id,
-                        target_id=payment_id,
-                        reason="open_investigation",
-                    )
-                    log_event(
-                        "payment.held",
-                        claim_id=claim_id,
-                        payment_id=payment_id,
-                        reason="open_investigation",
-                    )
+                if _hold(session, payment, user, "open_investigation"):
                     return ExecutionResult(payment_id, PaymentStatus.HELD, "open_investigation")
                 reason = "state_changed"
             elif payees.open is not None:
@@ -613,7 +613,14 @@ def _execute(
                 and (payee := payees.in_force) is not None
                 and (approval := _valid_approval(session, tokenizer, payment, payee)) is not None
             ):
-                if _transition(
+                # ADR-155: the fraud check runs on the state about to be paid, after the
+                # approval was read (its audit rows come last), and an open signal holds.
+                hold = fraud_lifecycle.payout_hold(session, tokenizer, claim_id, user.username)
+                if hold is not None:
+                    if _hold(session, payment, user, hold):
+                        return ExecutionResult(payment_id, PaymentStatus.HELD, hold)
+                    reason = "state_changed"
+                elif _transition(
                     session,
                     payment,
                     _EXECUTABLE,
@@ -639,7 +646,8 @@ def _execute(
                     )
                     log_event("payment.executed", claim_id=claim_id, payment_id=payment_id)
                     return ExecutionResult(payment_id, PaymentStatus.PAID, None)
-                reason = "state_changed"
+                else:
+                    reason = "state_changed"
             else:
                 # The approval no longer stands (approver revoked or demoted, terms or payee
                 # changed, payee rows no step wrote): void it so the payment can be
