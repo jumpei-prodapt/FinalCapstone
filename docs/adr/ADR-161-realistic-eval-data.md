@@ -13,6 +13,8 @@ sources:
   - https://taxguru.in/wp-content/uploads/2022/03/Central-Motor-Vehicles-fifth-Amendment-Rules-2022-FORM.pdf (checked 2026-12-17)
   - "command: grep -rni gst app (only a word list in app/privacy/wordlists.py; no business rule reads GST)"
   - "command: uv run python -m scripts.datagen.nearreal.measure_ocr (re-measured after the change; evidence/near-real-data/ocr.json)"
+  - https://huggingface.co/datasets/naver-clova-ix/cord-v2 (licence cc-by-4.0 in the dataset card, checked 2026-12-17)
+  - "command: uv run python -m scripts.datagen.nearreal.measure_public_ocr (evidence/near-real-data/public_ocr.json)"
 revisit_when: A partner supplies real estimates or FIRs, or the GST rate on motor parts changes
 reviewed: false
 ---
@@ -42,3 +44,6 @@ a real-format one measured separately; option 3 recorded as deferred (roadmap, W
 OCR and recall numbers in evidence/near-real-data.md are from the regenerated set. No
 business rule reads GST, so app behaviour is unchanged. Estimate vs final tax invoice (only
 the invoice proves GST paid) is not modelled.
+
+Item 4 added: the app's OCR measured on CORD v2 test receipts (CC BY 4.0), a new presented
+number kept separate from the near-real levels (evidence/near-real-data.md section 2.1).
