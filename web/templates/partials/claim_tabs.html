@@ -8,8 +8,11 @@
     {% endfor %}
   </nav>
   <div id="tab-body"{% if lead %} class="lead"{% endif %} role="tabpanel" aria-labelledby="tab-{{ tab }}">
-    {% for name in sections %}
-    {% include "partials/tab_" ~ name ~ ".html" %}
-    {% endfor %}
+    {% if tab == "coverage" %}
+      {% include "partials/evidence.html" %}
+    {% else %}
+      {% for name in sections %}{% include "partials/tab_" ~ name ~ ".html" %}{% endfor %}
+    {% endif %}
   </div>
 </div>
+{% if refresh %}{% include "partials/claim_progress.html" %}{% endif %}

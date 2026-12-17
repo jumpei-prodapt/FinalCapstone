@@ -55,7 +55,7 @@
     <details class="menu"{% if not session.token %} open{% endif %}>
       <summary aria-label="{{ t('Account and demo identity') }}">
         <span class="avatar">{{ (session.username or "?")[:1] | upper }}</span>
-        <span class="who">{% if session.username %}<strong data-testid="acting-as">{{ session.username }}</strong><small>{{ session.role }}</small>{% else %}<strong>{{ t("No identity") }}</strong><small>{{ t("demo") }}</small>{% endif %}</span>
+        <span class="who">{% if session.username %}<strong data-testid="acting-as">{{ session.username }}</strong><small>{{ t(session.role) }}</small>{% else %}<strong>{{ t("No identity") }}</strong><small>{{ t("demo") }}</small>{% endif %}</span>
       </summary>
       <div class="sheet">
         <form method="post" action="/identity" data-testid="identity-form">
@@ -65,13 +65,12 @@
           <div class="row">
             <select id="username" name="username">
               {% for name, role in users %}
-              <option value="{{ name }}"{% if name == session.username %} selected{% endif %}>{{ name }} ({{ role }})</option>
+              <option value="{{ name }}"{% if name == session.username %} selected{% endif %}>{{ name }} ({{ t(role) }})</option>
               {% endfor %}
             </select>
-            <button type="submit" class="btn tonal">{{ t("Switch") }}</button>
+            <button type="submit" class="btn tonal">{{ t("Switch user") }}</button>
           </div>
         </form>
-        <p class="note">{{ t("Demo only: there is no real sign-in. The API decides every request for the identity chosen here, whatever the screen shows.") }}</p>
       </div>
     </details>
   </header>

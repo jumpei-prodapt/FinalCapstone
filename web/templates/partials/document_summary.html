@@ -7,6 +7,5 @@
   </div>
   <ul>{% for p in b.points %}<li><span class="plain">{{ p.text }}</span> <span class="tag">p.{{ p.pages | join(", ") }}</span></li>{% endfor %}</ul>
   {% if b.dropped_points %}<p class="note">{{ b.dropped_points }} {{ t("point(s) without a page that was read were dropped.") }}</p>{% endif %}
-  <p class="note">{{ t("A summary for a person to read, made by the model on tokenised text. It decides nothing about the claim.") }}</p>
 </div>
 {% endif %}

@@ -1,0 +1,19 @@
+<div id="evidence" data-start="{{ 'photos' if photo_view else 'documents' }}">
+  <nav class="evidence-nav" aria-label="{{ t('Evidence') }}">
+    <a href="#sec-documents" data-testid="view-documents" aria-controls="paper-panel">
+      {% if party %}{{ t("Documents") }}{% else %}{{ t("Documents and coverage") }}{% endif %}
+      {% if docs.ok %}<span>{{ papers | length }}</span>{% endif %}
+    </a>
+    <a href="#sec-photos" data-testid="view-photos" aria-controls="sec-photos">
+      {% if photos %}<img src="/claims/{{ claim_id }}/photos/{{ photos[0].document_id }}" width="40" height="32" alt="">{% endif %}
+      {{ t("Damage photos") }}{% if docs.ok %}<span>{{ photos | length }}</span>{% endif %}
+    </a>
+  </nav>
+  <div id="paper-panel">
+    {% include "partials/tab_documents.html" %}
+    {% include "partials/tab_coverage.html" %}
+  </div>
+  <div id="sec-photos" tabindex="-1">
+    {% include "partials/tab_photos.html" %}
+  </div>
+</div>

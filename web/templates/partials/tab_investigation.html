@@ -1,6 +1,19 @@
 {% import "macros.html" as m %}
 <section class="sec" id="sec-investigation" data-testid="tab-investigation">
   {% include "partials/action.html" %}
+  <div class="card" id="fraud-check">
+    <h2 class="sechead">{{ t("Fraud signals") }}</h2>
+    {% if signals.ok %}
+    {{ m.table(signals.body.signals, [("code", t("Signal")), ("linked_claims", t("Linked claims")), ("signal_id", t("Signal id"))], testid="claim-signals", mono=("signal_id",), empty=t("No signals in the last check."), small=true) }}
+    {% elif signals.code != "fraud_check_not_found" %}
+    {% with r=signals, prefix=t("Fraud signals") %}{% include "partials/reply.html" %}{% endwith %}
+    {% endif %}
+    <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/fraud-check" hx-post="/claims/{{ claim_id }}/fraud-check" hx-target="#sec-investigation" hx-swap="outerHTML" class="actions">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <button type="submit" class="btn primary">{{ t("Check this claim for links to other claims") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
+      <a class="btn text" href="/claims/{{ claim_id }}?tab=assessment#calculate">{{ t("Return to assessment") }} →</a>
+    </form>
+  </div>
   <h3>{{ t("Investigation cases") }}</h3>
   {% if cases.ok %}
   {{ m.table(cases.body, [("case_id", t("Case")),("status", t("Status")),("reason_code", t("Reason")),("opened_by", t("Opened by")),("opened_at", t("Opened at"))], testid="cases", mono=("case_id",), empty=t("None. A payout is held while a case is open."), small=true) }}

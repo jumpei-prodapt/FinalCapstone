@@ -1,0 +1,43 @@
+{# Each choice refers only to the masked image delivered by the API. #}
+{% set ids = photos | map(attribute="document_id") | list %}
+{% set selected = selected_photo if selected_photo in ids else ids[0] %}
+<div class="photo-deck" hx-sync="#photo-detail:replace" hx-indicator="#photo-detail">
+  <div class="between">
+    <h2 class="sechead">{{ t("Damage photos") }}</h2>
+    <span class="tag">{{ t("Masked") }}</span>
+  </div>
+  <div class="photo-strip" role="radiogroup" aria-label="{{ t('Damage photos') }}">
+  {% for photo in photos %}
+    {% set n = loop.index %}
+    {% set src = "/claims/" ~ claim_id ~ "/photos/" ~ photo.document_id %}
+    <div class="shot">
+      <label class="photo-choice">
+        <input type="radio" id="shot-{{ n }}" form="damage-form" name="selected_photo" value="{{ photo.document_id }}" aria-label="{{ t('Photo') }} {{ n }}"{% if photo.document_id == selected %} checked{% endif %}>
+        <img src="{{ src }}" alt=""><span>{{ n }}</span>
+      </label>
+      <button class="photo-slide" data-slide="{{ n }}" type="button" popovertarget="enlarged"
+              hx-get="/claims/{{ claim_id }}/photo-view/{{ photo.document_id }}" hx-target="#photo-detail"
+              aria-label="{{ t('Enlarge photo') }}" aria-haspopup="dialog">
+        <img src="{{ src }}" alt="{{ t('Photo') }} {{ n }}">
+        <span>{{ t("Enlarge photo") }}</span>
+      </button>
+      {% if completed %}
+      <div class="photo-results" aria-live="polite" data-testid="photo-findings">
+        <h3>{{ t("Photo") }} {{ n }}</h3>
+        {% set result = results.get(photo.document_id) %}
+        {% if result %}
+          {% for item in result.damages %}
+          <div class="finding"><strong>{{ t(item.part) }}</strong><span>{{ t(item.type) }}</span><span class="tag">{{ t(item.severity) }}</span></div>
+          {% else %}<p>{{ t("AI found no visible damage in this photo.") }}</p>{% endfor %}
+        {% else %}<p>{{ t("No result") }}</p>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  <div class="photo-dialog" id="enlarged" popover role="dialog" aria-label="{{ t('Damage photos') }}">
+    <button type="button" class="close-photo" popovertarget="enlarged" popovertargetaction="hide" autofocus>{{ t("Close") }}</button>
+    <div id="photo-detail" aria-live="polite"></div>
+    <span class="photo-wait" role="status">{{ t("Working…") }}</span>
+  </div>
+</div>

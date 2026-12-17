@@ -4,7 +4,6 @@
 <div class="pagehead">
   <div>
     <h1>{{ t("Approvals") }}</h1>
-    {% if session.token %}<p class="lead">{{ t("Payouts routed to your role come first. Check the basis beside the amount, then decide. The API applies the authority limit, no self-approval and the investigation hold, and binds the approval to the amount and the payee version.") }}</p>{% endif %}
   </div>
 </div>
 {% if not session.token %}
@@ -25,10 +24,10 @@
     <h2 class="listhead">{{ heading }} <span class="tag">{{ group | length }}</span></h2>
     <ul class="list" data-testid="{{ testid }}">
       {% for p in group %}
-      <li id="pay-{{ p.payment_id }}"><a class="item{% if chosen and chosen.payment_id == p.payment_id %} on{% endif %}" href="/approvals?p={{ p.payment_id }}">
+      <li id="pay-{{ p.payment_id }}"><a class="item{% if chosen and chosen.payment_id == p.payment_id %} on{% endif %}" href="/approvals?p={{ p.payment_id }}"{% if chosen and chosen.payment_id == p.payment_id %} aria-current="true"{% endif %}>
         <span class="title num">{{ rupees(p.amount) }}</span>
         <span class="end"><span class="badge p-{{ p.status }}">{{ t(label(p.status)) }}</span></span>
-        <span class="sub">{{ p.claim_id }} · {{ t("needs") }} {{ p.required_approver_role }}{% if p.hold_reason %} · <span class="code">{{ p.hold_reason }}</span>{% endif %}</span>
+        <span class="sub">{{ p.claim_id }} · {{ t("needs") }} {{ t(p.required_approver_role) }}{% if p.hold_reason %} · <span class="code">{{ p.hold_reason }}</span>{% endif %}</span>
       </a></li>
       {% else %}
       <li class="empty">{{ t("Nothing waiting.") }}</li>
@@ -38,7 +37,6 @@
     {% endif %}
     <details class="card filled"{% if listed is not none and listed.status == 403 %} open{% endif %}>
       <summary>{{ t("Execute a payment by id") }}</summary>
-      <p class="note">{{ t("For a role that lists no claims, such as the settlement service. The API re-reads the claim and the approval before it pays.") }}</p>
       <form method="post" action="/payments/execute" hx-post="/payments/execute" hx-target="#execute-result" class="actions" data-testid="execute-form">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
         <input type="text" name="payment_id" maxlength="40" class="mono grow" aria-label="{{ t('Payment id') }}" placeholder="{{ t('Payment id') }}">
@@ -61,7 +59,7 @@
       </div>
       <div class="compare" data-testid="compare">
         {% for name, value, now, top in meters([(t("Payout"), p.amount), (t("Garage estimate"), p.estimate), (t("Reserve"), p.reserve)]) %}
-        <span>{{ name }}</span><meter min="0" max="{{ top }}" value="{{ now }}">{{ rupees(value) }}</meter><span class="num">{{ rupees(value) }}</span>
+        <span>{{ name }}</span><meter aria-label="{{ name }}" min="0" max="{{ top }}" value="{{ now }}">{{ rupees(value) }}</meter><span class="num">{{ rupees(value) }}</span>
         {% endfor %}
       </div>
       {% if positive(p.exceeds_estimate_by) %}<p>{{ t("Above the garage estimate by") }} <strong class="num">{{ rupees(p.exceeds_estimate_by) }}</strong>.</p>{% endif %}
@@ -70,22 +68,27 @@
       <dl class="facts">
         <div><dt>{{ t("Policy clause") }}</dt><dd><span class="code">{{ p.policy_clause }}</span></dd></div>
         <div><dt>{{ t("Requested by") }}</dt><dd>{{ p.requested_by }}</dd></div>
-        <div><dt>{{ t("Needs approval by") }}</dt><dd>{{ p.required_approver_role }}</dd></div>
+        <div><dt>{{ t("Needs approval by") }}</dt><dd>{{ t(p.required_approver_role) }}</dd></div>
         {% if cl.payee is defined %}<div><dt>{{ t("Payee version") }}</dt><dd>v{{ cl.payee.version }}</dd></div>{% endif %}
       </dl>
       <h3>{{ t("Before you approve") }}</h3>
       <ul class="checks" data-testid="checks">
-        {% if p.for_me %}
+        {% if p.changing %}
+        <li><svg class="icon no"><use href="#i-warn"/></svg><a href="/claims/{{ p.claim_id }}?tab=payments#sec-payee">{{ t("Review the pending payee change first") }} →</a></li>
+        {% endif %}
+        {% if p.required_approver_role == session.role %}
         <li><svg class="icon yes"><use href="#i-approve"/></svg><span>{{ t("Routed to your role.") }}</span></li>
         {% else %}
-        <li><svg class="icon no"><use href="#i-info"/></svg><span>{{ t("Routed to another role:") }} {{ p.required_approver_role }}. {{ t("The API stops any other role and records the attempt.") }}</span></li>
+        <li><svg class="icon no"><use href="#i-info"/></svg><span>{{ t("Routed to another role:") }} {{ t(p.required_approver_role) }}</span></li>
         {% endif %}
         {% if p.requested_by == session.username %}
-        <li><svg class="icon no"><use href="#i-warn"/></svg><span>{{ t("You requested this payout. The API does not let the requester approve it.") }}</span></li>
+        <li><svg class="icon no"><use href="#i-warn"/></svg><span>{{ t("You requested this payout. Another person must approve it.") }}</span></li>
         {% else %}
         <li><svg class="icon yes"><use href="#i-approve"/></svg><span>{{ t("Requested by someone else.") }}</span></li>
         {% endif %}
-        {% if cl.status == "investigation" or p.hold_reason %}
+        {% if not cl %}
+        <li><svg class="icon no"><use href="#i-warn"/></svg>{{ t("Work status unavailable") }}</li>
+        {% elif cl.status == "investigation" or p.hold_reason %}
         <li><svg class="icon no"><use href="#i-warn"/></svg><span>{{ t("Held:") }} <span class="code">{{ p.hold_reason or cl.status }}</span>. {{ t("No payout is executed while an investigation is open.") }}</span></li>
         {% else %}
         <li><svg class="icon yes"><use href="#i-approve"/></svg><span>{{ t("No investigation is open on the claim.") }}</span></li>
@@ -98,21 +101,27 @@
       <form method="post" action="/payments/{{ p.payment_id }}/approve" hx-post="/payments/{{ p.payment_id }}/approve" hx-target="#result-{{ p.payment_id }}" class="decision">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
         <label>{{ t("Note for the audit trail (optional)") }}<input type="text" name="note" maxlength="500"></label>
-        <button type="submit" class="btn {% if p.for_me and p.requested_by != session.username %}filled{% else %}tonal{% endif %}">{{ t("Approve") }} {{ rupees(p.amount) }}</button>
+        <button type="submit" class="btn {% if p.for_me and cl and cl.status != "investigation" %}filled{% else %}tonal{% endif %}">{{ t("Approve") }} {{ rupees(p.amount) }}</button>
       </form>
       {% elif p.status == "approved" %}
       <p class="msg info">{{ t("Approved. The settlement service executes it; the API checks the approval again first.") }}</p>
       {% endif %}
       <div id="result-{{ p.payment_id }}" aria-live="polite"></div>
-      <p class="note">{{ t("To send a payout back, ask the requester in the claim's notes; the API has no send-back route yet.") }}</p>
     </div>
     {% else %}
     <div class="card filled"><p class="muted">{{ t("No payout is waiting.") }}</p></div>
     {% endif %}
     {% if listed is not none and listed.ok %}
     <h2 class="listhead">{{ t("Payee changes waiting") }} <span class="tag">{{ payee_rows | length }}</span></h2>
-    {% import "macros.html" as m %}
-    {{ m.table(payee_rows, [("claim_id", t("Claim")), ("payee_version", t("Version")), ("status", t("Status")), ("requested_by", t("Requested by")), ("verified_by", t("Verified by"))], testid="payee-queue", empty=t("Nothing waiting."), small=true) }}
+    <ul class="list" data-testid="payee-queue">
+      {% for change in payee_rows %}
+      <li><a class="item" href="/claims/{{ change.claim_id }}?tab=payments#sec-payee">
+        <span class="title">{{ change.claim_id }} · v{{ change.payee_version }}</span>
+        <span>{{ t("Verify payee change") if change.status == "pending_verification" else t("Decide payee change") }} →</span>
+        <span class="sub">{{ t("Requested by") }} {{ change.requested_by }}{% if change.verified_by %} · {{ t("verified by") }} {{ change.verified_by }}{% endif %}</span>
+      </a></li>
+      {% else %}<li class="empty">{{ t("Nothing waiting.") }}</li>{% endfor %}
+    </ul>
     {% endif %}
   </div>
 </div>

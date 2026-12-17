@@ -8,7 +8,8 @@
 {% set at = 1 if cur is none else (2 if cur.status == "pending_verification" else 3) %}
 {% set version = cur.payee_version if cur is not none else 2 %}
 <section class="sec" id="sec-payee" data-testid="tab-payee">
-  <h2 class="sechead">{{ t("Payee change") }}</h2>
+  <details class="card filled" data-testid="change-tools"{% if cur or payee_view or action is defined %} open{% endif %}>
+  <summary>{{ t("Payee change") }}</summary>
   {% include "partials/action.html" %}
   <ol class="stepper" aria-label="{{ t('Payee change steps') }}" data-testid="payee-steps">
     {% for s in ["Request", "Verify by call-back", "Approve or send back"] %}
@@ -29,11 +30,11 @@
       <summary>1 · {{ t("Request a payee change") }}</summary>
       <form method="post" action="/claims/{{ claim_id }}/payee" hx-post="/claims/{{ claim_id }}/payee" hx-target="#sec-payee" hx-swap="outerHTML" class="formgrid" data-testid="payee-request">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-        <label class="check"><input type="checkbox" name="use_scenario" checked> {{ t("Use the CL-30877 scenario's new account (demo; not drawn on screen)") }}</label>
+        <label class="check"><input type="checkbox" name="use_scenario"{% if claim_id == "CL-30877" %} checked{% endif %}> {{ t("Use the CL-30877 scenario's new account (demo; not drawn on screen)") }}</label>
         <label>{{ t("Account holder") }} <input type="password" name="account_holder" autocomplete="off" maxlength="120"></label>
         <label>{{ t("Account number") }} <input type="password" name="account_number" autocomplete="off" maxlength="30"></label>
         <label>IFSC <input type="password" name="ifsc" autocomplete="off" maxlength="20"></label>
-        <div class="actions"><button type="submit" class="btn primary">{{ t("Request change") }}</button></div>
+        <div class="actions"><button type="submit" class="btn primary">{{ t("Request change of payee") }}</button></div>
       </form>
     </details>
     <details class="card{% if at > 2 %} done-step{% endif %}"{% if at == 2 %} open{% endif %}>
@@ -45,7 +46,7 @@
         <label>{{ t("Channel used") }} <select name="channel">{% for value, text in channels.items() %}<option value="{{ value }}">{{ text }}</option>{% endfor %}</select></label>
         <label>{{ t("Outcome") }} <select name="outcome"><option>confirmed</option><option>not_confirmed</option></select></label>
         <label>{{ t("Last 4 digits read back") }} <input type="password" name="account_last4" autocomplete="off" maxlength="4" inputmode="numeric"></label>
-        <label class="check wide"><input type="checkbox" name="use_scenario_digits" checked> {{ t("Read back the scenario account's last 4 (demo)") }}</label>
+        <label class="check wide"><input type="checkbox" name="use_scenario_digits"{% if claim_id == "CL-30877" %} checked{% endif %}> {{ t("Read back the scenario account's last 4 (demo)") }}</label>
         <div class="actions wide"><button type="submit" class="btn primary">{{ t("Record verification") }}</button></div>
       </form>
     </details>
@@ -79,6 +80,6 @@
       <button type="submit" class="btn">{{ t("Reveal") }}</button>
     </form>
     <div id="payee-reveal" aria-live="polite"></div>
-    <p class="note">{{ t("Every role is offered this; the API allows the claims manager, or an investigator with an open case on this claim, and audits every request.") }}</p>
+  </details>
   </details>
 </section>

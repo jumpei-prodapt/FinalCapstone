@@ -38,10 +38,8 @@
 {{ m.table(signals, [("claim", t("Claim")),("code", t("Signal")),("linked_claims", t("Linked claims")),("signal_id", t("Signal id"))], testid="signals", mono=("signal_id",), empty=t("No signals (or no fraud check stored yet)."), small=true) }}
 {% if by_code %}<p class="note">By code: {% for code, n in by_code %}{{ code }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 <h2>{{ t("Investigation candidates") }}</h2>
-<p class="note">{{ t("Claims with a signal or a refer_to_investigation recommendation, and why. A person decides.") }}</p>
 {{ m.table(candidates, [("claim", t("Claim")),("signals", t("Signals")),("recommendation", t("Recommendation")),("reasons", t("Reasons"))], testid="candidates", small=true) }}
 <h2>{{ t("Fast-track candidates") }}</h2>
-<p class="note">{{ t("fast_track only when every stage is checked and clear and the reserve is within an adjuster's authority. Stages that need the model are not checked without the key, so such claims stay standard_review.") }}</p>
 {{ m.table(fast, [("claim", t("Claim")),("reserve", t("Reserve")),("reasons", t("Reasons"))], money=("reserve",), small=true) }}
 <h2>{{ t("Standard review") }}</h2>
 {{ m.table(standard, [("claim", t("Claim")),("reasons", t("Reasons"))], small=true) }}

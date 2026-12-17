@@ -1,15 +1,27 @@
-<section class="sec" id="sec-payments" data-testid="tab-payments">
+<section class="sec" id="sec-payments"{% if sync_payments %} hx-swap-oob="outerHTML"{% endif %} data-testid="tab-payments">
   {% include "partials/action.html" %}
-  <details class="card"{% if action is defined and done_label == "Propose payout" %} open{% endif %}>
+  {% set retry = action is defined and action and not action.ok and done_label == "Propose payout" %}
+  <details class="card proposal" data-testid="proposal"{% if (show_proposal and not payee_view) or retry %} open{% endif %}>
     <summary>{{ t("Propose a payout (a proposal moves no money)") }}</summary>
-    <form method="post" action="/claims/{{ claim_id }}/payments" hx-post="/claims/{{ claim_id }}/payments" hx-target="#sec-payments" hx-swap="outerHTML" class="formgrid" data-testid="propose-form">
+    {% if c and c.estimate_amount is defined %}
+    <dl class="facts payout-basis">
+      <div><dt>{{ t("Garage estimate") }}</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>
+      <div><dt>{{ t("Reserve") }}</dt><dd class="num">{{ rupees(c.reserve) }}</dd></div>
+    </dl>
+    {% if rec and rec.ok and outstanding %}
+    <p class="msg warn">{{ t("Some checks were incomplete at the last calculation. Review the evidence before submitting.") }}</p>
+    {% elif not c.reserve %}<p class="msg warn">{{ t("No reserve is available. Review the assessment before submitting.") }}</p>{% endif %}
+    <p><a href="/claims/{{ claim_id }}?tab=assessment">{{ t("Review assessment") }}</a></p>
+    {% endif %}
+    <div id="proposal-feedback" aria-live="polite"></div>
+    <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/payments" hx-post="/claims/{{ claim_id }}/payments" hx-target="#sec-payments" hx-swap="outerHTML" class="formgrid two" data-testid="propose-form">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
       <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
-      <label>{{ t("Amount (INR)") }} <input type="text" name="amount" value="420000.00" inputmode="decimal" maxlength="20"></label>
-      <label>{{ t("Reason") }} <input type="text" name="reason" value="Garage estimate plus supplementary invoice for hidden damage" maxlength="1000"></label>
-      <label>{{ t("Policy clause") }} <input type="text" name="policy_clause" value="OD-2.1" maxlength="20"></label>
+      <label>{{ t("Amount (INR)") }} <input type="text" name="amount" required inputmode="decimal" maxlength="20"></label>
+      <label>{{ t("Reason") }} <input type="text" name="reason" required maxlength="1000"></label>
+      <label>{{ t("Policy clause") }} <input type="text" name="policy_clause" required maxlength="20"></label>
       <label>{{ t("Reason code if above the reserve") }} <select name="excess_reason_code"><option value="">{{ t("(none given)") }}</option>{% for r in excess_reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
-      <button type="submit" class="btn primary">{{ t("Propose payout") }}</button>
+      <button type="submit" class="btn {% if mine and next_tab == 'payments' and not direct %}filled{% else %}primary{% endif %}">{{ t("Propose payout") }}</button>
     </form>
   </details>
   {% if pays.ok %}
@@ -17,30 +29,37 @@
   <div class="card pay" data-testid="payout">
     <div class="between">
       <strong class="num">{{ rupees(p.amount) }}</strong>
-      <span><span class="badge p-{{ p.status }}">{{ label(p.status) }}</span> {{ t("· executed") }} <strong>{{ "yes" if p.executed else "no" }}</strong></span>
+      <span><span class="badge p-{{ p.status }}">{{ t(label(p.status)) }}</span> {{ t("· executed") }} <strong>{{ t("yes") if p.executed else t("no") }}</strong></span>
     </div>
     {% if p.required_approver_role is defined %}
-    <p>{{ t("Needs") }} <strong>{{ p.required_approver_role }}</strong> {{ t("· clause") }} <code>{{ p.policy_clause }}</code> · requested by {{ p.requested_by }}</p>
-    <p class="note">Above the garage estimate by {{ rupees(p.exceeds_estimate_by) }} · reserve {{ rupees(p.reserve) }} · above the reserve by {{ rupees(p.exceeds_reserve_by) }} · excess reason <code>{{ p.excess_reason_code or "—" }}</code> · hold <code>{{ p.hold_reason or "—" }}</code></p>
+    <p>{{ t("Needs") }} <strong>{{ t(p.required_approver_role) }}</strong> {{ t("· clause") }} <code>{{ p.policy_clause }}</code> · {{ t("Requested by") }} {{ p.requested_by }}</p>
+    {% if p.status == "proposed" and not payee_open %}
+    <p><a href="/approvals?p={{ p.payment_id }}">{{ t("Review payout") }} →</a></p>
+    {% elif p.status == "approved" %}<p>{{ t("Approved. The settlement service executes it; the API checks the approval again first.") }}</p>{% endif %}
+    {% if positive(p.exceeds_estimate_by) %}<p>{{ t("Above the garage estimate by") }} {{ rupees(p.exceeds_estimate_by) }}</p>{% endif %}
+    {% if positive(p.exceeds_reserve_by) %}<p>{{ t("Above the reserve by") }} {{ rupees(p.exceeds_reserve_by) }} · <code>{{ p.excess_reason_code or "—" }}</code></p>{% endif %}
+    {% if p.hold_reason %}<p class="msg warn">{{ t("Payout held") }} · {{ p.hold_reason }}</p>{% endif %}
     {% if p.approvals %}
     <table class="grid small">
       <thead><tr><th>{{ t("Approver") }}</th><th>{{ t("Role") }}</th><th>{{ t("Payee version") }}</th><th>{{ t("Valid") }}</th><th>{{ t("Voided because") }}</th></tr></thead>
       <tbody>{% for a in p.approvals %}<tr><td>{{ a.approver }}</td><td>{{ a.approver_role }}</td><td>v{{ a.payee_version }}</td><td>{{ "yes" if a.valid else "no" }}</td><td>{{ a.voided_reason or "—" }}</td></tr>{% endfor %}</tbody>
     </table>
     {% endif %}
+    <details class="manual-payment">
+    <summary>{{ t("Approval and execution controls") }}</summary>
     <div class="actions">
       <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-target="#sec-payments" hx-swap="outerHTML">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-        <button type="submit" class="btn">{{ t("Approve") }}</button>
+        <button type="submit" class="btn">{{ t("Approve payout") }}</button>
       </form>
       <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-target="#sec-payments" hx-swap="outerHTML">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-        <button type="submit" class="btn">{{ t("Execute") }}</button>
+        <button type="submit" class="btn">{{ t("Execute payment") }}</button>
       </form>
-      <span class="note">{{ t("The API decides: authority by role, no self-approval, the hold while an investigation is open, the approval bound to the amount and payee version.") }}</span>
     </div>
+    </details>
     {% endif %}
-    <p class="note mono">payment {{ p.payment_id }}</p>
+    <p class="note mono">{{ t("Payment id") }} {{ p.payment_id }}</p>
   </div>
   {% else %}
   <p class="muted">{{ t("No payouts on this claim yet.") }}</p>
