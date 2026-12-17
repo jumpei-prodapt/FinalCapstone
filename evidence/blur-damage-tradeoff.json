@@ -1,0 +1,2755 @@
+{
+ "date": "2026-12-17",
+ "app_commit": "1e128ff",
+ "caps_from_valid": {
+  "P4a": 0.139,
+  "P4b": 0.059
+ },
+ "valid_plate_area_share": {
+  "plates": 1840,
+  "p50": 0.0226,
+  "p90": 0.0519,
+  "p95": 0.0585,
+  "p99": 0.1384,
+  "p100": 0.7776
+ },
+ "sets": {
+  "P1_released_scored": 42,
+  "sent_set": 38,
+  "sent_set_strict_sent": 35,
+  "no_candidate_any_threshold": 0,
+  "scored_common": 38,
+  "scored_strict_sent": 35,
+  "scored_no_candidate": 0
+ },
+ "patterns": {
+  "P1": {
+   "note": "ADR-137 + text rows (PR #100), as it is",
+   "offline": {
+    "all_163": {
+     "photos": 163,
+     "blurred_share_median": 0.5066,
+     "blurred_share_mean": 0.5172,
+     "damage_pixels_blurred_share": 0.6842,
+     "photos_with_damage_largely_hidden": 116,
+     "strict": {
+      "held:image_detection_uncertain": 120,
+      "held:image_plate_not_found": 3,
+      "sent": 40
+     },
+     "released_adr118": 43
+    },
+    "scored_157": {
+     "photos": 157,
+     "blurred_share_median": 0.5069,
+     "blurred_share_mean": 0.5218,
+     "damage_pixels_blurred_share": 0.6841,
+     "photos_with_damage_largely_hidden": 110,
+     "strict": {
+      "held:image_detection_uncertain": 115,
+      "held:image_plate_not_found": 3,
+      "sent": 39
+     },
+     "released_adr118": 42
+    },
+    "sent_set": {
+     "photos": 38,
+     "blurred_share_median": 0.3292,
+     "blurred_share_mean": 0.3419,
+     "damage_pixels_blurred_share": 0.4459,
+     "photos_with_damage_largely_hidden": 19,
+     "strict": {
+      "held:image_plate_not_found": 3,
+      "sent": 35
+     },
+     "released_adr118": 38
+    },
+    "strict_sent_in_sent_set": {
+     "photos": 35,
+     "blurred_share_median": 0.3531,
+     "blurred_share_mean": 0.3697,
+     "damage_pixels_blurred_share": 0.4846,
+     "photos_with_damage_largely_hidden": 19,
+     "strict": {
+      "sent": 35
+     },
+     "released_adr118": 35
+    },
+    "released_beyond_P1_not_sent": 0
+   },
+   "plates_test": {
+    "photos": 882,
+    "sent": 807,
+    "held": 75,
+    "held_reasons": {
+     "image_detection_uncertain": 73,
+     "image_plate_not_found": 2
+    },
+    "plates": 902,
+    "found": 892,
+    "missed": 10,
+    "sent_sharp": 0,
+    "sent_unjudged": 0,
+    "photos_sent_with_a_sharp_plate": 0,
+    "blurred_share_of_sent": {
+     "median": 0.111,
+     "mean": 0.1449,
+     "p90": 0.2907
+    }
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 29,
+      "fp": 13,
+      "fn": 69,
+      "precision": 0.6905,
+      "recall": 0.2959,
+      "f1": 0.4143,
+      "recall_by_type": {
+       "scratch": 0.5263,
+       "dent": 0.3929,
+       "broken": 0.1935,
+       "missing": 0.1053,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 25,
+      "fp": 10,
+      "fn": 64,
+      "precision": 0.7143,
+      "recall": 0.2809,
+      "f1": 0.4032,
+      "recall_by_type": {
+       "scratch": 0.5556,
+       "dent": 0.3462,
+       "broken": 0.1429,
+       "missing": 0.125,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.3808",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 35,
+      "fp": 10,
+      "fn": 63,
+      "precision": 0.7778,
+      "recall": 0.3571,
+      "f1": 0.4895,
+      "recall_by_type": {
+       "scratch": 0.5263,
+       "dent": 0.3929,
+       "broken": 0.3548,
+       "missing": 0.1053,
+       "crack": 1.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 30,
+      "fp": 9,
+      "fn": 59,
+      "precision": 0.7692,
+      "recall": 0.3371,
+      "f1": 0.4688,
+      "recall_by_type": {
+       "scratch": 0.5556,
+       "dent": 0.3462,
+       "broken": 0.2857,
+       "missing": 0.125,
+       "crack": 1.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.1279",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 28,
+      "fp": 17,
+      "fn": 70,
+      "precision": 0.6222,
+      "recall": 0.2857,
+      "f1": 0.3916,
+      "recall_by_type": {
+       "scratch": 0.4737,
+       "dent": 0.3929,
+       "broken": 0.2258,
+       "missing": 0.0526,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 24,
+      "fp": 14,
+      "fn": 65,
+      "precision": 0.6316,
+      "recall": 0.2697,
+      "f1": 0.378,
+      "recall_by_type": {
+       "scratch": 0.5,
+       "dent": 0.3462,
+       "broken": 0.1786,
+       "missing": 0.0625,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.1784",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 30,
+      "fp": 12,
+      "fn": 68,
+      "precision": 0.7143,
+      "recall": 0.3061,
+      "f1": 0.4286,
+      "recall_by_type": {
+       "scratch": 0.5263,
+       "dent": 0.3571,
+       "broken": 0.2581,
+       "missing": 0.1053,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 24,
+      "fp": 11,
+      "fn": 65,
+      "precision": 0.6857,
+      "recall": 0.2697,
+      "f1": 0.3871,
+      "recall_by_type": {
+       "scratch": 0.5556,
+       "dent": 0.3077,
+       "broken": 0.1786,
+       "missing": 0.0625,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.2410",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 31,
+      "fp": 13,
+      "fn": 67,
+      "precision": 0.7045,
+      "recall": 0.3163,
+      "f1": 0.4366,
+      "recall_by_type": {
+       "scratch": 0.4737,
+       "dent": 0.4286,
+       "broken": 0.2903,
+       "missing": 0.0526,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 26,
+      "fp": 12,
+      "fn": 63,
+      "precision": 0.6842,
+      "recall": 0.2921,
+      "f1": 0.4094,
+      "recall_by_type": {
+       "scratch": 0.5,
+       "dent": 0.3846,
+       "broken": 0.2143,
+       "missing": 0.0625,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.1986",
+     "errors": {}
+    }
+   ],
+   "recall_range": [
+    0.2857,
+    0.3571
+   ],
+   "precision_range": [
+    0.6222,
+    0.7778
+   ],
+   "strict_sent_recall_range": [
+    0.2697,
+    0.3371
+   ]
+  },
+  "P2a": {
+   "note": "plate-model blur from LPD 0.3 / YOLO 0.2",
+   "offline": {
+    "all_163": {
+     "photos": 163,
+     "blurred_share_median": 0.0489,
+     "blurred_share_mean": 0.1489,
+     "damage_pixels_blurred_share": 0.2202,
+     "photos_with_damage_largely_hidden": 34,
+     "strict": {
+      "held:image_detection_uncertain": 85,
+      "held:image_plate_not_found": 38,
+      "sent": 40
+     },
+     "released_adr118": 78
+    },
+    "scored_157": {
+     "photos": 157,
+     "blurred_share_median": 0.0485,
+     "blurred_share_mean": 0.1488,
+     "damage_pixels_blurred_share": 0.2225,
+     "photos_with_damage_largely_hidden": 33,
+     "strict": {
+      "held:image_detection_uncertain": 81,
+      "held:image_plate_not_found": 37,
+      "sent": 39
+     },
+     "released_adr118": 76
+    },
+    "sent_set": {
+     "photos": 38,
+     "blurred_share_median": 0.0649,
+     "blurred_share_mean": 0.123,
+     "damage_pixels_blurred_share": 0.2397,
+     "photos_with_damage_largely_hidden": 5,
+     "strict": {
+      "held:image_plate_not_found": 3,
+      "sent": 35
+     },
+     "released_adr118": 38
+    },
+    "strict_sent_in_sent_set": {
+     "photos": 35,
+     "blurred_share_median": 0.0828,
+     "blurred_share_mean": 0.1321,
+     "damage_pixels_blurred_share": 0.2604,
+     "photos_with_damage_largely_hidden": 5,
+     "strict": {
+      "sent": 35
+     },
+     "released_adr118": 35
+    },
+    "released_beyond_P1_not_sent": 34
+   },
+   "plates_test": {
+    "photos": 882,
+    "sent": 807,
+    "held": 75,
+    "held_reasons": {
+     "image_detection_uncertain": 70,
+     "image_plate_not_found": 5
+    },
+    "plates": 902,
+    "found": 884,
+    "missed": 18,
+    "sent_sharp": 2,
+    "sent_unjudged": 0,
+    "photos_sent_with_a_sharp_plate": 2,
+    "blurred_share_of_sent": {
+     "median": 0.0878,
+     "mean": 0.1182,
+     "p90": 0.2358
+    }
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 45,
+      "fp": 17,
+      "fn": 53,
+      "precision": 0.7258,
+      "recall": 0.4592,
+      "f1": 0.5625,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.6786,
+       "broken": 0.3226,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 41,
+      "fp": 15,
+      "fn": 48,
+      "precision": 0.7321,
+      "recall": 0.4607,
+      "f1": 0.5655,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.6538,
+       "broken": 0.2857,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.8062",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 42,
+      "fp": 15,
+      "fn": 56,
+      "precision": 0.7368,
+      "recall": 0.4286,
+      "f1": 0.5419,
+      "recall_by_type": {
+       "scratch": 0.6316,
+       "dent": 0.6429,
+       "broken": 0.2903,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 38,
+      "fp": 13,
+      "fn": 51,
+      "precision": 0.7451,
+      "recall": 0.427,
+      "f1": 0.5429,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.6154,
+       "broken": 0.25,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5185",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 45,
+      "fp": 17,
+      "fn": 53,
+      "precision": 0.7258,
+      "recall": 0.4592,
+      "f1": 0.5625,
+      "recall_by_type": {
+       "scratch": 0.7368,
+       "dent": 0.6429,
+       "broken": 0.3226,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 41,
+      "fp": 16,
+      "fn": 48,
+      "precision": 0.7193,
+      "recall": 0.4607,
+      "f1": 0.5617,
+      "recall_by_type": {
+       "scratch": 0.7778,
+       "dent": 0.6154,
+       "broken": 0.2857,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.4325",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 43,
+      "fp": 19,
+      "fn": 55,
+      "precision": 0.6935,
+      "recall": 0.4388,
+      "f1": 0.5375,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.6429,
+       "broken": 0.2903,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 39,
+      "fp": 16,
+      "fn": 50,
+      "precision": 0.7091,
+      "recall": 0.4382,
+      "f1": 0.5417,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.6154,
+       "broken": 0.25,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5437",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 47,
+      "fp": 17,
+      "fn": 51,
+      "precision": 0.7344,
+      "recall": 0.4796,
+      "f1": 0.5803,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.6429,
+       "broken": 0.3871,
+       "missing": 0.2105,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 42,
+      "fp": 14,
+      "fn": 47,
+      "precision": 0.75,
+      "recall": 0.4719,
+      "f1": 0.5793,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.6154,
+       "broken": 0.3214,
+       "missing": 0.25,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5262",
+     "errors": {}
+    }
+   ],
+   "recall_range": [
+    0.4286,
+    0.4796
+   ],
+   "precision_range": [
+    0.6935,
+    0.7368
+   ],
+   "strict_sent_recall_range": [
+    0.427,
+    0.4719
+   ]
+  },
+  "P2b": {
+   "note": "plate-model blur from LPD 0.5 / YOLO 0.4",
+   "offline": {
+    "all_163": {
+     "photos": 163,
+     "blurred_share_median": 0.0271,
+     "blurred_share_mean": 0.0689,
+     "damage_pixels_blurred_share": 0.1025,
+     "photos_with_damage_largely_hidden": 12,
+     "strict": {
+      "held:image_detection_uncertain": 60,
+      "held:image_plate_not_found": 63,
+      "sent": 40
+     },
+     "released_adr118": 103
+    },
+    "scored_157": {
+     "photos": 157,
+     "blurred_share_median": 0.0264,
+     "blurred_share_mean": 0.0681,
+     "damage_pixels_blurred_share": 0.1031,
+     "photos_with_damage_largely_hidden": 11,
+     "strict": {
+      "held:image_detection_uncertain": 57,
+      "held:image_plate_not_found": 61,
+      "sent": 39
+     },
+     "released_adr118": 100
+    },
+    "sent_set": {
+     "photos": 38,
+     "blurred_share_median": 0.0583,
+     "blurred_share_mean": 0.0857,
+     "damage_pixels_blurred_share": 0.2168,
+     "photos_with_damage_largely_hidden": 3,
+     "strict": {
+      "held:image_plate_not_found": 3,
+      "sent": 35
+     },
+     "released_adr118": 38
+    },
+    "strict_sent_in_sent_set": {
+     "photos": 35,
+     "blurred_share_median": 0.0598,
+     "blurred_share_mean": 0.0916,
+     "damage_pixels_blurred_share": 0.2356,
+     "photos_with_damage_largely_hidden": 3,
+     "strict": {
+      "sent": 35
+     },
+     "released_adr118": 35
+    },
+    "released_beyond_P1_not_sent": 58
+   },
+   "plates_test": {
+    "photos": 882,
+    "sent": 807,
+    "held": 75,
+    "held_reasons": {
+     "image_detection_uncertain": 67,
+     "image_plate_not_found": 8
+    },
+    "plates": 902,
+    "found": 877,
+    "missed": 25,
+    "sent_sharp": 3,
+    "sent_unjudged": 0,
+    "photos_sent_with_a_sharp_plate": 3,
+    "blurred_share_of_sent": {
+     "median": 0.086,
+     "mean": 0.1134,
+     "p90": 0.2197
+    }
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 48,
+      "fp": 16,
+      "fn": 50,
+      "precision": 0.75,
+      "recall": 0.4898,
+      "f1": 0.5926,
+      "recall_by_type": {
+       "scratch": 0.7895,
+       "dent": 0.7143,
+       "broken": 0.2903,
+       "missing": 0.2105,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 44,
+      "fp": 14,
+      "fn": 45,
+      "precision": 0.7586,
+      "recall": 0.4944,
+      "f1": 0.5986,
+      "recall_by_type": {
+       "scratch": 0.8333,
+       "dent": 0.6923,
+       "broken": 0.25,
+       "missing": 0.25,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5358",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 48,
+      "fp": 14,
+      "fn": 50,
+      "precision": 0.7742,
+      "recall": 0.4898,
+      "f1": 0.6,
+      "recall_by_type": {
+       "scratch": 0.7895,
+       "dent": 0.75,
+       "broken": 0.2903,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 44,
+      "fp": 11,
+      "fn": 45,
+      "precision": 0.8,
+      "recall": 0.4944,
+      "f1": 0.6111,
+      "recall_by_type": {
+       "scratch": 0.8333,
+       "dent": 0.7308,
+       "broken": 0.25,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.6176",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 43,
+      "fp": 16,
+      "fn": 55,
+      "precision": 0.7288,
+      "recall": 0.4388,
+      "f1": 0.5478,
+      "recall_by_type": {
+       "scratch": 0.6316,
+       "dent": 0.6786,
+       "broken": 0.2903,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 39,
+      "fp": 14,
+      "fn": 50,
+      "precision": 0.7358,
+      "recall": 0.4382,
+      "f1": 0.5493,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.6538,
+       "broken": 0.25,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.4883",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 49,
+      "fp": 14,
+      "fn": 49,
+      "precision": 0.7778,
+      "recall": 0.5,
+      "f1": 0.6087,
+      "recall_by_type": {
+       "scratch": 0.7895,
+       "dent": 0.6786,
+       "broken": 0.2903,
+       "missing": 0.3158,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 43,
+      "fp": 13,
+      "fn": 46,
+      "precision": 0.7679,
+      "recall": 0.4831,
+      "f1": 0.5931,
+      "recall_by_type": {
+       "scratch": 0.8333,
+       "dent": 0.6538,
+       "broken": 0.25,
+       "missing": 0.25,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5598",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 46,
+      "fp": 15,
+      "fn": 52,
+      "precision": 0.7541,
+      "recall": 0.4694,
+      "f1": 0.5786,
+      "recall_by_type": {
+       "scratch": 0.7895,
+       "dent": 0.6786,
+       "broken": 0.2903,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 42,
+      "fp": 13,
+      "fn": 47,
+      "precision": 0.7636,
+      "recall": 0.4719,
+      "f1": 0.5833,
+      "recall_by_type": {
+       "scratch": 0.8333,
+       "dent": 0.6538,
+       "broken": 0.25,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5603",
+     "errors": {}
+    }
+   ],
+   "recall_range": [
+    0.4388,
+    0.5
+   ],
+   "precision_range": [
+    0.7288,
+    0.7778
+   ],
+   "strict_sent_recall_range": [
+    0.4382,
+    0.4944
+   ]
+  },
+  "P3": {
+   "note": "overlapping boxes blurred one by one",
+   "offline": {
+    "all_163": {
+     "photos": 163,
+     "blurred_share_median": 0.4503,
+     "blurred_share_mean": 0.4548,
+     "damage_pixels_blurred_share": 0.6247,
+     "photos_with_damage_largely_hidden": 107,
+     "strict": {
+      "held:image_detection_uncertain": 120,
+      "held:image_plate_not_found": 3,
+      "sent": 40
+     },
+     "released_adr118": 43
+    },
+    "scored_157": {
+     "photos": 157,
+     "blurred_share_median": 0.4503,
+     "blurred_share_mean": 0.4579,
+     "damage_pixels_blurred_share": 0.6259,
+     "photos_with_damage_largely_hidden": 102,
+     "strict": {
+      "held:image_detection_uncertain": 115,
+      "held:image_plate_not_found": 3,
+      "sent": 39
+     },
+     "released_adr118": 42
+    },
+    "sent_set": {
+     "photos": 38,
+     "blurred_share_median": 0.3031,
+     "blurred_share_mean": 0.3122,
+     "damage_pixels_blurred_share": 0.4072,
+     "photos_with_damage_largely_hidden": 18,
+     "strict": {
+      "held:image_plate_not_found": 3,
+      "sent": 35
+     },
+     "released_adr118": 38
+    },
+    "strict_sent_in_sent_set": {
+     "photos": 35,
+     "blurred_share_median": 0.3387,
+     "blurred_share_mean": 0.3375,
+     "damage_pixels_blurred_share": 0.4425,
+     "photos_with_damage_largely_hidden": 18,
+     "strict": {
+      "sent": 35
+     },
+     "released_adr118": 35
+    },
+    "released_beyond_P1_not_sent": 0
+   },
+   "plates_test": {
+    "photos": 882,
+    "sent": 807,
+    "held": 75,
+    "held_reasons": {
+     "image_detection_uncertain": 73,
+     "image_plate_not_found": 2
+    },
+    "plates": 902,
+    "found": 892,
+    "missed": 10,
+    "sent_sharp": 1,
+    "sent_unjudged": 0,
+    "photos_sent_with_a_sharp_plate": 1,
+    "blurred_share_of_sent": {
+     "median": 0.1078,
+     "mean": 0.1299,
+     "p90": 0.2467
+    }
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 35,
+      "fp": 14,
+      "fn": 63,
+      "precision": 0.7143,
+      "recall": 0.3571,
+      "f1": 0.4762,
+      "recall_by_type": {
+       "scratch": 0.5789,
+       "dent": 0.5,
+       "broken": 0.2903,
+       "missing": 0.0526,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 30,
+      "fp": 12,
+      "fn": 59,
+      "precision": 0.7143,
+      "recall": 0.3371,
+      "f1": 0.458,
+      "recall_by_type": {
+       "scratch": 0.6111,
+       "dent": 0.4615,
+       "broken": 0.2143,
+       "missing": 0.0625,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.4043",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 34,
+      "fp": 17,
+      "fn": 64,
+      "precision": 0.6667,
+      "recall": 0.3469,
+      "f1": 0.4564,
+      "recall_by_type": {
+       "scratch": 0.6316,
+       "dent": 0.5,
+       "broken": 0.2258,
+       "missing": 0.0526,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 30,
+      "fp": 14,
+      "fn": 59,
+      "precision": 0.6818,
+      "recall": 0.3371,
+      "f1": 0.4511,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.4615,
+       "broken": 0.1786,
+       "missing": 0.0625,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.3283",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 34,
+      "fp": 13,
+      "fn": 64,
+      "precision": 0.7234,
+      "recall": 0.3469,
+      "f1": 0.4689,
+      "recall_by_type": {
+       "scratch": 0.5263,
+       "dent": 0.4286,
+       "broken": 0.3226,
+       "missing": 0.1053,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 30,
+      "fp": 12,
+      "fn": 59,
+      "precision": 0.7143,
+      "recall": 0.3371,
+      "f1": 0.458,
+      "recall_by_type": {
+       "scratch": 0.5556,
+       "dent": 0.3846,
+       "broken": 0.2857,
+       "missing": 0.125,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.3067",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 34,
+      "fp": 12,
+      "fn": 64,
+      "precision": 0.7391,
+      "recall": 0.3469,
+      "f1": 0.4722,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.4643,
+       "broken": 0.2258,
+       "missing": 0.0526,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 29,
+      "fp": 11,
+      "fn": 60,
+      "precision": 0.725,
+      "recall": 0.3258,
+      "f1": 0.4496,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.4231,
+       "broken": 0.1429,
+       "missing": 0.0625,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.2870",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 37,
+      "fp": 12,
+      "fn": 61,
+      "precision": 0.7551,
+      "recall": 0.3776,
+      "f1": 0.5034,
+      "recall_by_type": {
+       "scratch": 0.5789,
+       "dent": 0.4643,
+       "broken": 0.3226,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 31,
+      "fp": 10,
+      "fn": 58,
+      "precision": 0.7561,
+      "recall": 0.3483,
+      "f1": 0.4769,
+      "recall_by_type": {
+       "scratch": 0.6111,
+       "dent": 0.4231,
+       "broken": 0.25,
+       "missing": 0.125,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.2006",
+     "errors": {}
+    }
+   ],
+   "recall_range": [
+    0.3469,
+    0.3776
+   ],
+   "precision_range": [
+    0.6667,
+    0.7551
+   ],
+   "strict_sent_recall_range": [
+    0.3258,
+    0.3483
+   ]
+  },
+  "P4a": {
+   "note": "model box area cap, valid p99",
+   "offline": {
+    "all_163": {
+     "photos": 163,
+     "blurred_share_median": 0.2968,
+     "blurred_share_mean": 0.3495,
+     "damage_pixels_blurred_share": 0.518,
+     "photos_with_damage_largely_hidden": 88,
+     "strict": {
+      "held:image_detection_uncertain": 117,
+      "held:image_plate_not_found": 8,
+      "sent": 38
+     },
+     "released_adr118": 46
+    },
+    "scored_157": {
+     "photos": 157,
+     "blurred_share_median": 0.299,
+     "blurred_share_mean": 0.3536,
+     "damage_pixels_blurred_share": 0.519,
+     "photos_with_damage_largely_hidden": 83,
+     "strict": {
+      "held:image_detection_uncertain": 112,
+      "held:image_plate_not_found": 8,
+      "sent": 37
+     },
+     "released_adr118": 45
+    },
+    "sent_set": {
+     "photos": 38,
+     "blurred_share_median": 0.2303,
+     "blurred_share_mean": 0.2692,
+     "damage_pixels_blurred_share": 0.4299,
+     "photos_with_damage_largely_hidden": 18,
+     "strict": {
+      "held:image_plate_not_found": 3,
+      "sent": 35
+     },
+     "released_adr118": 38
+    },
+    "strict_sent_in_sent_set": {
+     "photos": 35,
+     "blurred_share_median": 0.2541,
+     "blurred_share_mean": 0.2908,
+     "damage_pixels_blurred_share": 0.4672,
+     "photos_with_damage_largely_hidden": 18,
+     "strict": {
+      "sent": 35
+     },
+     "released_adr118": 35
+    },
+    "released_beyond_P1_not_sent": 5
+   },
+   "plates_test": {
+    "photos": 882,
+    "sent": 803,
+    "held": 79,
+    "held_reasons": {
+     "image_detection_uncertain": 76,
+     "image_plate_not_found": 3
+    },
+    "plates": 902,
+    "found": 890,
+    "missed": 12,
+    "sent_sharp": 0,
+    "sent_unjudged": 0,
+    "photos_sent_with_a_sharp_plate": 0,
+    "blurred_share_of_sent": {
+     "median": 0.1094,
+     "mean": 0.1358,
+     "p90": 0.2625
+    }
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 33,
+      "fp": 14,
+      "fn": 65,
+      "precision": 0.7021,
+      "recall": 0.3367,
+      "f1": 0.4551,
+      "recall_by_type": {
+       "scratch": 0.5789,
+       "dent": 0.4286,
+       "broken": 0.2258,
+       "missing": 0.1053,
+       "crack": 1.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 27,
+      "fp": 13,
+      "fn": 62,
+      "precision": 0.675,
+      "recall": 0.3034,
+      "f1": 0.4186,
+      "recall_by_type": {
+       "scratch": 0.6111,
+       "dent": 0.3846,
+       "broken": 0.1429,
+       "missing": 0.0625,
+       "crack": 1.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.3913",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 35,
+      "fp": 14,
+      "fn": 63,
+      "precision": 0.7143,
+      "recall": 0.3571,
+      "f1": 0.4762,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.4286,
+       "broken": 0.2258,
+       "missing": 0.1053,
+       "crack": 1.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 31,
+      "fp": 13,
+      "fn": 58,
+      "precision": 0.7045,
+      "recall": 0.3483,
+      "f1": 0.4661,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.3846,
+       "broken": 0.1786,
+       "missing": 0.125,
+       "crack": 1.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.3319",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 36,
+      "fp": 16,
+      "fn": 62,
+      "precision": 0.6923,
+      "recall": 0.3673,
+      "f1": 0.48,
+      "recall_by_type": {
+       "scratch": 0.6316,
+       "dent": 0.4286,
+       "broken": 0.3226,
+       "missing": 0.1053,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 31,
+      "fp": 15,
+      "fn": 58,
+      "precision": 0.6739,
+      "recall": 0.3483,
+      "f1": 0.4592,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.3846,
+       "broken": 0.25,
+       "missing": 0.125,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.3672",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 35,
+      "fp": 12,
+      "fn": 63,
+      "precision": 0.7447,
+      "recall": 0.3571,
+      "f1": 0.4827,
+      "recall_by_type": {
+       "scratch": 0.5789,
+       "dent": 0.5,
+       "broken": 0.2581,
+       "missing": 0.0526,
+       "crack": 1.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 31,
+      "fp": 10,
+      "fn": 58,
+      "precision": 0.7561,
+      "recall": 0.3483,
+      "f1": 0.4769,
+      "recall_by_type": {
+       "scratch": 0.6111,
+       "dent": 0.4615,
+       "broken": 0.2143,
+       "missing": 0.0625,
+       "crack": 1.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.3306",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 32,
+      "fp": 15,
+      "fn": 66,
+      "precision": 0.6809,
+      "recall": 0.3265,
+      "f1": 0.4414,
+      "recall_by_type": {
+       "scratch": 0.5789,
+       "dent": 0.4286,
+       "broken": 0.2258,
+       "missing": 0.1053,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 27,
+      "fp": 13,
+      "fn": 62,
+      "precision": 0.675,
+      "recall": 0.3034,
+      "f1": 0.4186,
+      "recall_by_type": {
+       "scratch": 0.6111,
+       "dent": 0.3846,
+       "broken": 0.1429,
+       "missing": 0.125,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.4167",
+     "errors": {}
+    }
+   ],
+   "recall_range": [
+    0.3265,
+    0.3673
+   ],
+   "precision_range": [
+    0.6809,
+    0.7447
+   ],
+   "strict_sent_recall_range": [
+    0.3034,
+    0.3483
+   ]
+  },
+  "P4b": {
+   "note": "model box area cap, valid p95",
+   "offline": {
+    "all_163": {
+     "photos": 163,
+     "blurred_share_median": 0.0483,
+     "blurred_share_mean": 0.098,
+     "damage_pixels_blurred_share": 0.1889,
+     "photos_with_damage_largely_hidden": 20,
+     "strict": {
+      "held:image_detection_uncertain": 91,
+      "held:image_plate_not_found": 36,
+      "sent": 36
+     },
+     "released_adr118": 72
+    },
+    "scored_157": {
+     "photos": 157,
+     "blurred_share_median": 0.0483,
+     "blurred_share_mean": 0.0982,
+     "damage_pixels_blurred_share": 0.1929,
+     "photos_with_damage_largely_hidden": 19,
+     "strict": {
+      "held:image_detection_uncertain": 86,
+      "held:image_plate_not_found": 36,
+      "sent": 35
+     },
+     "released_adr118": 71
+    },
+    "sent_set": {
+     "photos": 38,
+     "blurred_share_median": 0.0751,
+     "blurred_share_mean": 0.104,
+     "damage_pixels_blurred_share": 0.2667,
+     "photos_with_damage_largely_hidden": 6,
+     "strict": {
+      "held:image_plate_not_found": 3,
+      "sent": 35
+     },
+     "released_adr118": 38
+    },
+    "strict_sent_in_sent_set": {
+     "photos": 35,
+     "blurred_share_median": 0.0854,
+     "blurred_share_mean": 0.1115,
+     "damage_pixels_blurred_share": 0.2899,
+     "photos_with_damage_largely_hidden": 6,
+     "strict": {
+      "sent": 35
+     },
+     "released_adr118": 35
+    },
+    "released_beyond_P1_not_sent": 33
+   },
+   "plates_test": {
+    "photos": 882,
+    "sent": 791,
+    "held": 91,
+    "held_reasons": {
+     "image_detection_uncertain": 84,
+     "image_plate_not_found": 7
+    },
+    "plates": 902,
+    "found": 886,
+    "missed": 16,
+    "sent_sharp": 0,
+    "sent_unjudged": 0,
+    "photos_sent_with_a_sharp_plate": 0,
+    "blurred_share_of_sent": {
+     "median": 0.1064,
+     "mean": 0.13,
+     "p90": 0.2508
+    }
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 42,
+      "fp": 15,
+      "fn": 56,
+      "precision": 0.7368,
+      "recall": 0.4286,
+      "f1": 0.5419,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.6429,
+       "broken": 0.2581,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 38,
+      "fp": 14,
+      "fn": 51,
+      "precision": 0.7308,
+      "recall": 0.427,
+      "f1": 0.539,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.6154,
+       "broken": 0.2143,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5481",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 43,
+      "fp": 19,
+      "fn": 55,
+      "precision": 0.6935,
+      "recall": 0.4388,
+      "f1": 0.5375,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.6071,
+       "broken": 0.3548,
+       "missing": 0.1053,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 39,
+      "fp": 17,
+      "fn": 50,
+      "precision": 0.6964,
+      "recall": 0.4382,
+      "f1": 0.5379,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.5769,
+       "broken": 0.3214,
+       "missing": 0.125,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5713",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 46,
+      "fp": 15,
+      "fn": 52,
+      "precision": 0.7541,
+      "recall": 0.4694,
+      "f1": 0.5786,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.6429,
+       "broken": 0.3226,
+       "missing": 0.2632,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 41,
+      "fp": 14,
+      "fn": 48,
+      "precision": 0.7455,
+      "recall": 0.4607,
+      "f1": 0.5695,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.6154,
+       "broken": 0.2857,
+       "missing": 0.25,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.4349",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 44,
+      "fp": 16,
+      "fn": 54,
+      "precision": 0.7333,
+      "recall": 0.449,
+      "f1": 0.557,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.6429,
+       "broken": 0.2903,
+       "missing": 0.2105,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 38,
+      "fp": 15,
+      "fn": 51,
+      "precision": 0.717,
+      "recall": 0.427,
+      "f1": 0.5352,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.6154,
+       "broken": 0.2143,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.6033",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 47,
+      "fp": 16,
+      "fn": 51,
+      "precision": 0.746,
+      "recall": 0.4796,
+      "f1": 0.5838,
+      "recall_by_type": {
+       "scratch": 0.7368,
+       "dent": 0.6786,
+       "broken": 0.3548,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 42,
+      "fp": 14,
+      "fn": 47,
+      "precision": 0.75,
+      "recall": 0.4719,
+      "f1": 0.5793,
+      "recall_by_type": {
+       "scratch": 0.7778,
+       "dent": 0.6538,
+       "broken": 0.2857,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.4904",
+     "errors": {}
+    }
+   ],
+   "recall_range": [
+    0.4286,
+    0.4796
+   ],
+   "precision_range": [
+    0.6935,
+    0.7541
+   ],
+   "strict_sent_recall_range": [
+    0.427,
+    0.4719
+   ]
+  },
+  "P6": {
+   "note": "P2a + P3 + P4a",
+   "offline": {
+    "all_163": {
+     "photos": 163,
+     "blurred_share_median": 0.0322,
+     "blurred_share_mean": 0.0758,
+     "damage_pixels_blurred_share": 0.1571,
+     "photos_with_damage_largely_hidden": 19,
+     "strict": {
+      "held:image_detection_uncertain": 75,
+      "held:image_plate_not_found": 50,
+      "sent": 38
+     },
+     "released_adr118": 88
+    },
+    "scored_157": {
+     "photos": 157,
+     "blurred_share_median": 0.0308,
+     "blurred_share_mean": 0.0757,
+     "damage_pixels_blurred_share": 0.1603,
+     "photos_with_damage_largely_hidden": 18,
+     "strict": {
+      "held:image_detection_uncertain": 72,
+      "held:image_plate_not_found": 48,
+      "sent": 37
+     },
+     "released_adr118": 85
+    },
+    "sent_set": {
+     "photos": 38,
+     "blurred_share_median": 0.0544,
+     "blurred_share_mean": 0.0772,
+     "damage_pixels_blurred_share": 0.2219,
+     "photos_with_damage_largely_hidden": 4,
+     "strict": {
+      "held:image_plate_not_found": 3,
+      "sent": 35
+     },
+     "released_adr118": 38
+    },
+    "strict_sent_in_sent_set": {
+     "photos": 35,
+     "blurred_share_median": 0.0635,
+     "blurred_share_mean": 0.0823,
+     "damage_pixels_blurred_share": 0.2412,
+     "photos_with_damage_largely_hidden": 4,
+     "strict": {
+      "sent": 35
+     },
+     "released_adr118": 35
+    },
+    "released_beyond_P1_not_sent": 43
+   },
+   "plates_test": {
+    "photos": 882,
+    "sent": 803,
+    "held": 79,
+    "held_reasons": {
+     "image_detection_uncertain": 73,
+     "image_plate_not_found": 6
+    },
+    "plates": 902,
+    "found": 883,
+    "missed": 19,
+    "sent_sharp": 3,
+    "sent_unjudged": 0,
+    "photos_sent_with_a_sharp_plate": 3,
+    "blurred_share_of_sent": {
+     "median": 0.0867,
+     "mean": 0.1049,
+     "p90": 0.2028
+    }
+   },
+   "runs": [
+    {
+     "rep": 1,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 49,
+      "fp": 16,
+      "fn": 49,
+      "precision": 0.7538,
+      "recall": 0.5,
+      "f1": 0.6012,
+      "recall_by_type": {
+       "scratch": 0.7368,
+       "dent": 0.7143,
+       "broken": 0.3871,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 45,
+      "fp": 14,
+      "fn": 44,
+      "precision": 0.7627,
+      "recall": 0.5056,
+      "f1": 0.6081,
+      "recall_by_type": {
+       "scratch": 0.7778,
+       "dent": 0.6923,
+       "broken": 0.3571,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.6060",
+     "errors": {}
+    },
+    {
+     "rep": 2,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 44,
+      "fp": 15,
+      "fn": 54,
+      "precision": 0.7458,
+      "recall": 0.449,
+      "f1": 0.5605,
+      "recall_by_type": {
+       "scratch": 0.7368,
+       "dent": 0.6071,
+       "broken": 0.3226,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 40,
+      "fp": 13,
+      "fn": 49,
+      "precision": 0.7547,
+      "recall": 0.4494,
+      "f1": 0.5633,
+      "recall_by_type": {
+       "scratch": 0.7778,
+       "dent": 0.5769,
+       "broken": 0.2857,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.4458",
+     "errors": {}
+    },
+    {
+     "rep": 3,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 44,
+      "fp": 14,
+      "fn": 54,
+      "precision": 0.7586,
+      "recall": 0.449,
+      "f1": 0.5641,
+      "recall_by_type": {
+       "scratch": 0.6842,
+       "dent": 0.6786,
+       "broken": 0.2903,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 40,
+      "fp": 13,
+      "fn": 49,
+      "precision": 0.7547,
+      "recall": 0.4494,
+      "f1": 0.5633,
+      "recall_by_type": {
+       "scratch": 0.7222,
+       "dent": 0.6538,
+       "broken": 0.25,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5475",
+     "errors": {}
+    },
+    {
+     "rep": 4,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 46,
+      "fp": 15,
+      "fn": 52,
+      "precision": 0.7541,
+      "recall": 0.4694,
+      "f1": 0.5786,
+      "recall_by_type": {
+       "scratch": 0.7895,
+       "dent": 0.6429,
+       "broken": 0.3226,
+       "missing": 0.1579,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 42,
+      "fp": 13,
+      "fn": 47,
+      "precision": 0.7636,
+      "recall": 0.4719,
+      "f1": 0.5833,
+      "recall_by_type": {
+       "scratch": 0.8333,
+       "dent": 0.6154,
+       "broken": 0.2857,
+       "missing": 0.1875,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.4791",
+     "errors": {}
+    },
+    {
+     "rep": 5,
+     "sent_set": {
+      "photos": 38,
+      "assessed": 38,
+      "held": 0,
+      "tp": 45,
+      "fp": 16,
+      "fn": 53,
+      "precision": 0.7377,
+      "recall": 0.4592,
+      "f1": 0.566,
+      "recall_by_type": {
+       "scratch": 0.6316,
+       "dent": 0.6429,
+       "broken": 0.3548,
+       "missing": 0.2105,
+       "crack": 0.0
+      }
+     },
+     "strict_sent": {
+      "photos": 35,
+      "assessed": 35,
+      "held": 0,
+      "tp": 40,
+      "fp": 13,
+      "fn": 49,
+      "precision": 0.7547,
+      "recall": 0.4494,
+      "f1": 0.5633,
+      "recall_by_type": {
+       "scratch": 0.6667,
+       "dent": 0.6154,
+       "broken": 0.2857,
+       "missing": 0.25,
+       "crack": 0.0
+      }
+     },
+     "no_candidate": {
+      "photos": 0,
+      "assessed": 0,
+      "held": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "recall_by_type": {
+       "scratch": null,
+       "dent": null,
+       "broken": null,
+       "missing": null,
+       "crack": null
+      }
+     },
+     "calls": 38,
+     "inr": "1.5075",
+     "errors": {}
+    }
+   ],
+   "recall_range": [
+    0.449,
+    0.5
+   ],
+   "precision_range": [
+    0.7377,
+    0.7586
+   ],
+   "strict_sent_recall_range": [
+    0.4494,
+    0.5056
+   ]
+  }
+ },
+ "cost": {
+  "runs_inr": "50.31",
+  "ledger_inr": "51.077809852608",
+  "cap_inr": "300"
+ }
+}
