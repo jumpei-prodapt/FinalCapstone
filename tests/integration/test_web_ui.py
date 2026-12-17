@@ -189,7 +189,12 @@ def test_the_worklist_shows_the_claims_the_api_lists_for_the_role(web: Web, api:
     web.act_as("adj_a")
     page = web.client.get("/")
     assert f'href="/claims/{claim_id}"' in page.text
-    assert "Waiting on" in page.text
+    assert "What to check" in page.text and "Next owner" in page.text
+    web.api_calls.clear()
+    web.client.get("/")
+    assert not [p for _, p in web.api_calls if p.endswith("/audit")], (
+        "the queue reads no audit trail: a role without it would leave a stopped attempt"
+    )
     no_clear_values(page.text)
 
     web.act_as("settlement")

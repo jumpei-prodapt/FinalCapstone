@@ -10,10 +10,12 @@ free ports, then drives Google Chrome (channel "chrome"; set PLAYWRIGHT_CHANNEL=
 Playwright's own Chromium after `playwright install chromium`). Screenshots go to
 evidence/web-ui/ when WEB_EVIDENCE=1.
 
-The walk: pick adjuster_a → worklist → CL-30418 (what it waits on, whose turn; masked
-identifiers) → compute recommendation and reserve (standard_review, ₹1,79,000.00) →
-coverage (held without the key) → Documents tab → Payouts tab → a suggested Copilot
-question fills the box only → ask (held without the key). Every page is checked for the
+The walk (the V3 mock's layout, ADR-151 third revision): pick adjuster_a from the identity
+menu → work queue → CL-30418 (stage bar, next action and its owner, masked identifiers) →
+run the assessment (standard_review, ₹1,79,000.00) → Coverage and evidence (held without
+the key) → Intake documents → open the Copilot drawer, a suggested question fills the box
+only, ask (held without the key) → Payment status, the conversation still there → the
+claim's payment approval screen → the approval queue. Every page is checked for the
 canary values and for console errors (a CSP violation would be one).
 """
 
@@ -97,52 +99,71 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
 
         page.goto(web_url + "/")
         expect(page.get_by_text("Pick a demo identity")).to_be_visible()
-        page.select_option("#username", "adjuster_a")
-        page.get_by_role("button", name="Switch").click()
+        page.get_by_test_id("identity-form").locator("summary").click()
+        page.locator('button[data-user="adjuster_a"]').click()
         expect(page.get_by_test_id("acting-as")).to_have_text("adjuster_a")
         worklist = page.get_by_test_id("worklist")
         expect(worklist.get_by_role("link", name="CL-30418")).to_be_visible()
-        shot(page, "worklist")
+        expect(page.get_by_role("columnheader")).to_have_count(0)  # the mock's rows, no table
+        shot(page, "work-queue")
 
         worklist.get_by_role("link", name="CL-30418").click()
         expect(page.get_by_test_id("claim-id")).to_have_text("CL-30418")
-        expect(page.get_by_test_id("waiting-on")).to_contain_text("Waiting on")
+        expect(page.get_by_test_id("stagebar")).to_be_visible()
+        expect(page.get_by_test_id("waiting-on")).to_contain_text("Next action")
+        expect(page.get_by_test_id("selected-claim")).to_contain_text("CL-30418")
         page.get_by_text("Masked identifiers").click()
         expect(page.get_by_test_id("masked-identifiers")).to_contain_text("Policy number")
-        shot(page, "claim")
+        shot(page, "claim-details")
 
-        page.get_by_role("button", name="Compute recommendation and reserve").click()
+        page.get_by_role("button", name="Run assessment").click()
         expect(page.get_by_test_id("recommendation")).to_have_text("standard_review")
         expect(page.get_by_test_id("reserve")).to_contain_text("₹1,79,000.00")
-        shot(page, "recommendation-reserve")
+        shot(page, "assessment")
 
-        page.get_by_role("tab", name="Coverage").click()
+        page.get_by_role("tab", name="Coverage and evidence").click()
         expect(page.locator("#tab-coverage")).to_have_attribute("aria-selected", "true")
         # No hx-push-url: the history cache is off, so the URL stays the claim's (ADR-151).
         expect(page).to_have_url(f"{web_url}/claims/CL-30418")
         page.get_by_role("button", name="Run coverage check").click()
-        expect(page.locator('[data-code="llm_unavailable"]')).to_be_visible()
+        expect(page.locator('[data-code="llm_unavailable"]').first).to_be_visible()
         shot(page, "coverage-held-without-key")
 
-        page.get_by_role("tab", name="Documents").click()
+        page.get_by_role("tab", name="Intake documents").click()
         expect(page.get_by_test_id("documents")).to_be_visible()
-        assert page.get_by_test_id("documents").locator("tbody tr").count() >= 1
-        shot(page, "documents")
+        assert page.get_by_test_id("documents").locator(".touchrow").count() >= 1
+        shot(page, "intake-documents")
 
-        page.get_by_role("tab", name="Payouts").click()
-        expect(page.get_by_test_id("tab-payments")).to_be_visible()
-        expect(page.locator("#tab-payments")).to_have_attribute("aria-selected", "true")
-        expect(page.locator('[role="tab"][aria-selected="true"]')).to_have_count(1)
-        shot(page, "payouts")
-
+        # The Copilot drawer: opened from the header, a suggested question only fills the box.
+        expect(page.get_by_test_id("copilot-panel")).to_be_hidden()
+        page.get_by_test_id("open-copilot").click()
+        expect(page.get_by_test_id("copilot-panel")).to_be_visible()
         page.get_by_text("What documents are missing for this claim?").click()
         expect(page.locator("#copilot-input")).to_have_value(
             "What documents are missing for this claim?"
         )
-        expect(page.locator("#copilot-answer")).to_be_empty()
-        page.get_by_role("button", name="Ask").click()
-        expect(page.locator('#copilot-answer [data-code="llm_unavailable"]')).to_be_visible()
+        expect(page.locator("#cp-turns")).to_be_empty()
+        page.get_by_role("button", name="Ask", exact=True).click()
+        expect(page.locator('#cp-turns [data-code="llm_unavailable"]')).to_be_visible()
+        expect(page.locator("#copilot-input")).to_have_value("")
         shot(page, "copilot-held-without-key")
+
+        # The conversation stays while the tabs change (they swap; the page is not reloaded).
+        page.get_by_role("tab", name="Payment status").click()
+        expect(page.get_by_test_id("tab-payments")).to_be_visible()
+        expect(page.locator("#tab-payments")).to_have_attribute("aria-selected", "true")
+        expect(page.locator('[role="tab"][aria-selected="true"]')).to_have_count(1)
+        expect(page.locator("#cp-turns .cp-turn.user")).to_have_count(1)
+        shot(page, "payment-status-with-copilot")
+
+        page.goto(web_url + "/claims/CL-30418/approval")
+        expect(page.get_by_test_id("claim-id")).to_have_text("CL-30418")
+        expect(page.get_by_text("Payment approval").first).to_be_visible()
+        shot(page, "payment-approval")
+
+        page.goto(web_url + "/approvals")
+        expect(page.get_by_test_id("approval-queue")).to_be_visible()
+        shot(page, "approval-queue")
         stored = page.evaluate("Object.keys(window.localStorage).length")
         assert stored == 0, "htmx kept a page in localStorage (history cache must be off)"
 

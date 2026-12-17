@@ -294,7 +294,8 @@ def test_an_unknown_role_in_the_user_list_does_not_break_a_page() -> None:
         return httpx.Response(403, json={"detail": "role"})
 
     web = fake_web(answer, {"ops": "ai_ops", "adj_a": "adjuster"})
-    assert "ops (ai_ops)" in web.client.get("/").text
+    menu = web.client.get("/").text
+    assert 'data-user="ops"' in menu and "ai_ops" in menu
     web.act_as("ops")
     for path in ("/", "/approvals"):
         page = web.client.get(path)

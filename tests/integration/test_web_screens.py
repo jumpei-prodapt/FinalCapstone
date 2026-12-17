@@ -57,6 +57,15 @@ POST_FORMS: dict[str, dict[str, str]] = {
     "/claims/{claim_id}/payee": {"use_scenario": "on"},
     "/fraud/batch": {"what": "fraud-check"},
     "/intake": {"claim_id": "CL-31001", "idempotency_key": A_KEY},
+    "/claims/{claim_id}/approval/{payment_id}/{step}": {"checked": "on"},
+    "/claims/{claim_id}/fraud-signals/dismissal": {
+        "signal_id": UUID_A,
+        "reason_code": "evidence_explained",
+    },
+    "/claims/{claim_id}/investigations/closure": {
+        "case_id": UUID_A,
+        "reason_code": "evidence_explained",
+    },
 }
 
 
@@ -78,6 +87,7 @@ def concrete(path: str) -> str:
         .replace("{document_id}", UUID_A)
         .replace("{tab}", "payments")
         .replace("{key}", "k" * 32)
+        .replace("{step}", "approve")
     )
 
 
