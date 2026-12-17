@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import audit, claims, idempotency
+from app import withheld as withheld_text
 from app.db import Database
 from app.domain import (
     FORMAT_INTAKE_KIND,
@@ -259,6 +260,8 @@ def store(
         target_id=document_id,
         reason=link.value,
     )
+    if withheld_text.is_withheld(session, document_id):
+        _audit_withheld(session, user, claim_id, document_id)
     if reused_on:
         audit.record(
             session,
@@ -365,6 +368,20 @@ def _refresh_if_unread(
         target_id=document.document_id,
         reason=document.ocr_status.value,
     )
+    if withheld_text.is_withheld(session, document.document_id):
+        _audit_withheld(session, user, document.claim_id, document.document_id)
+
+
+def _audit_withheld(session: Session, user: User, claim_id: str | None, document_id: str) -> None:
+    """Codes only (ADR-167): the text that could not be tokenised never reaches the audit."""
+    audit.record(
+        session,
+        actor=user.username,
+        action="document.text_withheld",
+        claim_id=claim_id,
+        target_id=document_id,
+        reason=withheld_text.TEXT_WITHHELD,
+    )
 
 
 def _tokenised_pages(
@@ -418,7 +435,11 @@ def _warnings(session: Session, document_id: str) -> list[DocumentWarningOut]:
         .where(DocumentWarning.document_id == document_id)
         .order_by(DocumentWarning.id)
     )
-    return [DocumentWarningOut(code=row.code.value, claim_id=row.other_claim_id) for row in rows]
+    out = [DocumentWarningOut(code=row.code.value, claim_id=row.other_claim_id) for row in rows]
+    if withheld_text.is_withheld(session, document_id):
+        # Derived from the stored pages, not stored (ADR-167).
+        out.append(DocumentWarningOut(code=withheld_text.TEXT_WITHHELD, claim_id=None))
+    return out
 
 
 def shown_kind(document: Document) -> str:

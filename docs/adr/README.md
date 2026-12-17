@@ -225,4 +225,5 @@ The table below is generated (`make adr-index`).
 | [ADR-163](ADR-163-licence-card-canary-measurement.md) | Measure OCR and recognisers on canary licence cards, with five more canaries per identity class | high | human | accepted |
 | [ADR-164](ADR-164-near-real-1000-documents-medical.md) | A second near-real profile (plan B) of 1,000 documents on 320 claims with 120 synthetic medical documents, measured apart; the 160-claim profile and its numbers stay unchanged | high | human | accepted |
 | [ADR-166](ADR-166-cumulative-authority-and-reserve.md) | The authority limit and the reserve apply to a claim's committed total (every payment not rejected or reversed), checked under the claim lock at proposal (reserve, routing) and at approval (authority) | high | human | accepted |
+| [ADR-167](ADR-167-withheld-document-text-counts-as-unread.md) | A document whose text intake withheld (review F06) counts as unread, derived on read from the stored pages with no schema change; it shows the warning text_withheld, is audited with codes only, and keeps the claim off fast_track | high | human | accepted |
 <!-- adr-index:end -->
