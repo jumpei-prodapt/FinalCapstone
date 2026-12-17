@@ -113,3 +113,39 @@ https://eparlib.sansad.in/bitstream/123456789/2996727/1/AU4751_QK7Bbv.pdf (all c
   say declared, not extracted, not cited, not indexed, readable by the injury handler. Each
   claim also says which amount is the estimate (`amount_source`).
 - Every hospital, doctor, registration, UHID and licence number is fictional.
+
+## Call-centre transcripts on the plan-B claims (2026-12-17)
+
+Asked by the owner through the PM on 2026-12-17 (「通話記録は作成が必要」). Decision:
+ADR-165. Numbers: evidence/near-real-data.md section 7. Research notes with every source:
+the realistic-eval-data session's notes (summarised here).
+
+- What a call asks (insurers' intimation pages: Bajaj, Shriram, IFFCO-Tokio, ICICI): the
+  policy or vehicle number, the insured's name and mobile, the date, time, place and cause,
+  the damage, the driver; the agent gives a claim number, lists the documents (policy, RC,
+  licence, FIR for theft) and offers a cashless garage; theft within 24 hours; spot survey
+  for major damage.
+- Recording notice: IRDA's 2011 telemarketing guidance expects callers to be told; no
+  regulator wording was confirmed, so the generator uses industry wording.
+- Bank or payee change: no source on how insurers verify it; RBI and insurers describe the
+  social-engineering patterns (impersonation, "claim money waiting", fake KYC, OTP). In the
+  generator the agent never acts on the call: verification by call-back and approval first.
+- Speech-to-text: code-switching in over 30% of Indian call-centre queries (arXiv
+  2503.07522); Hinglish WER 27-70% across commercial models (vendor figure). No source
+  measures spoken digits, plates or account numbers, so those traits are modelled.
+- Mix (assumed; no published channel share): one call per plan-B claim: 160 first notices,
+  128 follow-ups, 32 bank-detail calls (20 genuine, 12 social engineering); 128 agent-edited,
+  128 raw speech-to-text with timestamps and speaker ids, 64 Hinglish speech-to-text.
+- Ground truth per call: the extraction facts said and how (written, spoken, relative,
+  approximate); every sensitive value with the form it was said in (written, spoken,
+  misheard); the injury mentions as health text; for bank calls, the request, its red flags
+  and `expected_action: propose_only`.
+
+Sources: https://www.bajajgeneralinsurance.com/blog/motor-insurance-articles/what-are-the-steps-involved-in-registering-a-motor-car-and-two-wheeler-claim.html ,
+https://app.shriramgi.com/claim-intimation.html ,
+https://www.iffcotokio.co.in/motor-insurance/commercial-vehicle-insurance/what-are-the-details-that-are-required-to-be-submitted-while-registering-a-claim ,
+https://www.oneindia.com/2011/04/07/irdaissues-new-guidelines-ontelemarketing-aid0126.html ,
+https://website.rbi.org.in/documents/87730/39016390/BEAWARE07032022.pdf ,
+https://www.arxiv.org/pdf/2503.07522 ,
+https://deepgram.com/learn/hinglish-voice-ai-speech-recognition ,
+https://www.godigit.com/content/dam/godigit/general/investor-relations/transparency-report-140-fy-2025-26.pdf (all checked 2026-12-17).
