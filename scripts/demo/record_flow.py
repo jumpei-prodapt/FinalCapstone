@@ -129,7 +129,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(f"{claim_id}: {shown}\n")
     sys.stdout.write(
         f"record_flow: {len(recorder.replies)} replies, {usage.calls} calls answered, "
-        f"{recorder.failed} failed, {capped.refused} refused at the cap; tokens "
+        f"{recorder.failed} failed {sorted(set(recorder.errors))}, "
+        f"{capped.refused} refused at the cap; tokens "
         f"{json.dumps(usage.tokens)}; spend Rs {usage.inr()} of Rs {args.cap_inr}\n"
     )
     return 0 if complete else 1

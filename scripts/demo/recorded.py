@@ -76,6 +76,8 @@ class Recorder:
     replies: dict[str, dict[str, str]] = field(default_factory=dict)
     calls: int = 0
     failed: int = 0
+    # The class name of each failed call's error, never its text (it can quote a request).
+    errors: list[str] = field(default_factory=list)
 
     def complete(
         self,
@@ -98,8 +100,9 @@ class Recorder:
                 response_format=response_format,
                 **kwargs,
             )
-        except Exception:
+        except Exception as error:
             self.failed += 1
+            self.errors.append(type(error).__name__)
             raise
         key = prompt_key(
             self.refs, self.scope, purpose, model, messages, response_format, len(images or [])
@@ -143,11 +146,23 @@ class Replayer:
         return self.refs.to_ids(entry["reply"])
 
 
+# A recording the demo seed refuses: made by a stand-in model (tests make their own), or
+# cut short (a failed call or the spend cap). Refused means no reply: every stage is held.
+STAND_IN = "stand-in"
+
+
+def usable(meta: dict[str, Any]) -> bool:
+    return meta.get("model") not in (None, "", STAND_IN) and meta.get("complete") is True
+
+
 def load(path: Path = RECORDING_FILE) -> dict[str, dict[str, str]]:
-    """The recorded replies, or none when the file is absent (every stage is then held)."""
+    """The recorded replies of the real model, or none when the file is absent, was made by
+    a stand-in or is incomplete: every stage is then held, never answered by a stand-in."""
     if not path.exists():
         return {}
     data = json.loads(path.read_text("utf-8"))
+    if not usable(data.get("meta") or {}):
+        return {}
     replies: dict[str, dict[str, str]] = data["replies"]
     return replies
 
