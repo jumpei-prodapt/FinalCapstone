@@ -782,7 +782,7 @@ def send(args: argparse.Namespace) -> int:
     photos = [p for p in load_damage(args.damage) if p.index in positions]
     if args.limit:
         photos = photos[: args.limit]
-    cap = Decimal(str(args.cap_inr)) if args.cap_inr is not None else CAP_INR
+    cap = Decimal(str(args.cap_inr)) if getattr(args, "cap_inr", None) is not None else CAP_INR
     ledger = Ledger(args.out / "ledger.json", cap, real=not args.fake)
     if not args.fake:
         need = Decimal(str(args.inr_per_photo)) * len(photos) * ESTIMATE_MARGIN
@@ -798,7 +798,9 @@ def send(args: argparse.Namespace) -> int:
     app_logger.setLevel(logging.INFO)
     gateway, metered = build_gateway(args.fake, ledger)
     det = build_detectors()
-    arm = Arm(args.arm, det) if args.arm else None  # an arm's own blur, not the stack's
+    arm = (
+        Arm(args.arm, det) if getattr(args, "arm", None) else None
+    )  # an arm's own blur, not the stack's
     staged = []
     with applied(pattern, caps):
         for photo in photos:
@@ -811,7 +813,7 @@ def send(args: argparse.Namespace) -> int:
     m = metered.meter
     doc = {
         "pattern": args.pattern,
-        "arm": args.arm,
+        "arm": getattr(args, "arm", None),
         "rep": args.rep,
         "mode": "fake" if args.fake else "real",
         "model": "fake" if args.fake else _model(),
@@ -837,7 +839,7 @@ def send(args: argparse.Namespace) -> int:
         ],
     }
     tag = "fake" if args.fake else "real"
-    name = args.arm or args.pattern
+    name = getattr(args, "arm", None) or args.pattern
     _write(args.out / tag / f"{name}-r{args.rep}.json", doc)
     print(  # noqa: T201
         f"{args.pattern} r{args.rep}: {m.calls} calls, Rs {doc['inr']}, ledger "
@@ -1202,7 +1204,7 @@ def variant_report(args: argparse.Namespace) -> int:
     part of them. Counts only."""
     plan = json.loads((args.out / "offline.json").read_text(encoding="utf-8"))
     n = len(plan["_send_positions"])
-    variant = real_runs(args.variant_out, args.variant_name, n)
+    variant = real_runs(args.variant_out, getattr(args, "variant_name", "P1"), n)
     base = {name: real_runs(args.out, name, n) for name in args.compare}
     common = assessed_in_all([*variant, *(d for docs in base.values() for d in docs)])
     first = variant[0]["rows"] if variant else []
