@@ -58,6 +58,7 @@
       <form method="post" action="/claims/{{ claim_id }}/approval/{{ p.payment_id }}/approve" data-testid="approve-form">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
         <label class="check"><input type="checkbox" name="checked" value="on" required><span>{{ t("I checked the evidence, the amount and the payee version") }} (v{{ c.payee.version if c.payee is defined else "—" }}).</span></label>
+        <p class="note" data-testid="check-not-recorded">{{ t("The tick is a reminder in your browser only: it is not sent to the API or recorded. The API checks the amount, the payee version and your authority.") }}</p>
         <button type="submit" class="btn primary wide">{{ m.icon("shield", 16) }}{{ t("Approve payment") }}</button>
       </form>
       {% else %}

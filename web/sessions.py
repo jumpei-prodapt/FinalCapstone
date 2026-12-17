@@ -71,7 +71,6 @@ class SessionStore:
             self._sessions.pop(old.sid, None)
             session = self._new()
             session.username, session.role, session.token = username, role, token
-            session.last_claim = old.last_claim
             session.lang = old.lang
             return session
 

@@ -42,8 +42,6 @@ MESSAGES: dict[str, str] = {
     "llm_output_invalid": "Held: the model's answer was not in the expected form.",
     "claim_not_found": "No such claim.",
     "fraud_check_not_found": "No fraud check has run on this claim yet.",
-    "confirm_required": "Tick the box to say you checked the evidence, the amount and the "
-    "payee version. Nothing was sent to the API.",
     "recommendation_not_found": "No recommendation has been computed for this claim yet.",
     "coverage_not_found": "No completed coverage check for this claim yet.",
     "api_unreachable": "The API cannot be reached. Is it running (make demo)?",

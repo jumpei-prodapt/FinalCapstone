@@ -181,5 +181,6 @@
  "You": "あなた",
  "Copilot · API answer": "Copilot · API の回答",
  "Close evidence": "根拠を閉じる",
- "Back to Copilot": "Copilot に戻る"
+ "Back to Copilot": "Copilot に戻る",
+ "The tick is a reminder in your browser only: it is not sent to the API or recorded. The API checks the amount, the payee version and your authority.": "このチェックはブラウザ上の確認用で、API には送られず記録もされません。金額・振込先の版・権限は API が確かめます。"
 }

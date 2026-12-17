@@ -164,21 +164,21 @@ def register(app: FastAPI, ui: Ui) -> None:
     # --- the page and its tabs ---
 
     def claim_context(
-        request: Request, claim_id: str, claim: Reply | None = None
+        request: Request, claim_id: str, claim: Reply | None = None, docs: Reply | None = None
     ) -> dict[str, Any]:
         """What the header, the stage bar, the next-action card and the summary read: the
-        claim, its payouts, its recommendation and its documents, as the API returns them."""
+        claim, its payouts and its recommendation, as the API returns them. The hero photo
+        comes from a documents list the page already read (`docs`); no extra call."""
         if claim is None:
             claim = ui.get(request, f"/claims/{claim_id}")
         pays = ui.get(request, f"/claims/{claim_id}/payments")
         payments = pays.body if pays.ok and isinstance(pays.body, list) else []
         body = claim.body if claim.ok and isinstance(claim.body, dict) else {}
         rec = ui.get(request, f"/claims/{claim_id}/recommendation")
-        listed = ui.get(request, f"/claims/{claim_id}/documents")
         photo = next(
             (
                 d.get("document_id")
-                for d in (listed.body if listed.ok and isinstance(listed.body, list) else [])
+                for d in (docs.body if docs and docs.ok and isinstance(docs.body, list) else [])
                 if isinstance(d, dict) and d.get("kind") == "photo"
             ),
             None,
@@ -222,6 +222,7 @@ def register(app: FastAPI, ui: Ui) -> None:
             # and nothing else asked (a role no screen names, such as ai_ops, lands here).
             return ui.render(request, "claim.html", claim_id=claim_id, claim=claim)
         ui.session(request).last_claim = claim_id
+        shown = tab_context(request, claim_id, tab)
         return ui.render(
             request,
             "claim.html",
@@ -234,8 +235,8 @@ def register(app: FastAPI, ui: Ui) -> None:
             jp=JP,
             suggested=SUGGESTED,
             question="",
-            **claim_context(request, claim_id, claim),
-            **tab_context(request, claim_id, tab),
+            **claim_context(request, claim_id, claim, shown.get("docs")),
+            **shown,
         )
 
     def claim_screen(request: Request, claim_id: str, template: str, **extra: Any) -> HTMLResponse:
@@ -277,19 +278,15 @@ def register(app: FastAPI, ui: Ui) -> None:
     async def approval_step(
         request: Request, claim_id: str, payment_id: str, step: str
     ) -> HTMLResponse:
-        """Approve (after the reader ticked that they checked the evidence, the amount and
-        the payee version) or execute, from the approval screen. The API decides both."""
+        """Approve or execute, from the approval screen. The API decides both. The page's
+        check box is the browser's `required` only: the web UI does not refuse without it,
+        and neither the API nor the audit trail records the tick (W312)."""
         if (stop := await guard(request, claim_id)) is not None:
             return stop
         if not UUID.match(payment_id) or step not in ("approve", "execute"):
             return ui.refused(request, "invalid_input", 400)
         if step == "approve":
-            if not await ui.checked(request, "checked"):
-                done = Reply(400, {"detail": "confirm_required"})
-            else:
-                done = ui.post(
-                    request, f"/payments/{payment_id}/approve", {"note": "checked in web UI"}
-                )
+            done = ui.post(request, f"/payments/{payment_id}/approve", {})
             label = "Approve"
         else:
             done = ui.post(request, f"/payments/{payment_id}/execute")
