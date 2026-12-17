@@ -1,14 +1,17 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{% block title %}Security events{% endblock %}
+{% block title %}{{ t("Security events") }}{% endblock %}
 {% block content %}
-<h1>Security events <span class="jp">監査</span></h1>
-<p class="lead">Attempts the API stopped, reveals of clear values, payout and payee decisions, across claims; newest first. Ids and codes only. Viewing this is itself audited. A claim's own audit trail and trace are on its Audit tab.</p>
+<div class="pagehead"><div>
+<h1>{{ t("Oversight") }}</h1>
+<p class="lead">{{ t("Security events: attempts the API stopped, reveals of clear values, payout and payee decisions, across claims; newest first. Ids and codes only. Viewing this is itself audited. A claim's own trail and trace are on its History tab.") }}</p>
+</div></div>
+{% include "partials/oversight_nav.html" %}
 {% if events is none %}
-<p class="lead">Pick a demo identity at the top.</p>
+<div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
 {% elif events.ok %}
-{{ m.table(rows, [("seq","Seq"),("ts","Time (UTC)"),("claim_id","Claim"),("actor","Actor"),("action","Action"),("outcome","Outcome"),("reason","Reason"),("target_id","Target")], testid="security-events", mono=("target_id",), empty="No events.", small=true) }}
+{{ m.table(rows, [("seq", t("Seq")),("ts", t("Time (UTC)")),("claim_id", t("Claim")),("actor", t("Actor")),("action", t("Action")),("outcome", t("Outcome")),("reason", t("Reason")),("target_id", t("Target"))], testid="security-events", mono=("target_id",), empty=t("No events."), small=true) }}
 {% else %}
-{% with r=events, prefix="Security events" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=events, prefix=t("Security events") %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}
 {% endblock %}

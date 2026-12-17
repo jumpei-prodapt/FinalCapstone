@@ -1,23 +1,26 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{% block title %}Fraud cases{% endblock %}
+{% block title %}{{ t("Fraud signals") }}{% endblock %}
 {% block content %}
-<h1>Fraud cases <span class="jp">不正案件</span></h1>
-<div class="msg info">A signal is a lead for an investigator to review, <strong>not a fraud finding</strong>. Counts are measured on the data loaded now (a reduced synthetic batch), not the scenario's full numbers.</div>
+<div class="pagehead"><div>
+<h1>{{ t("Oversight") }}</h1>
+</div></div>
+{% include "partials/oversight_nav.html" %}
+<div class="msg info">{{ t("A signal is a lead for an investigator to review,") }} <strong>{{ t("not a fraud finding") }}</strong>. {{ t("Counts are measured on the data loaded now (a reduced synthetic batch), not the scenario's full numbers.") }}</div>
 {% if not session.token %}
-<p class="lead">Pick a demo identity at the top.</p>
+<div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
 {% else %}
-{% with r=listed, prefix="Claims" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=listed, prefix=t("Claims") %}{% include "partials/reply.html" %}{% endwith %}
 {% if listed.ok %}
-<p><strong>Claims in the batch visible to you: {{ ids | length }}</strong></p>
+<p><strong>{{ t("Claims in the batch visible to you:") }} {{ ids | length }}</strong></p>
 <div class="actions">
   <form method="post" action="/fraud/batch">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}"><input type="hidden" name="what" value="fraud-check">
-    <button type="submit" class="btn primary">Run fraud checks on the batch</button>
+    <button type="submit" class="btn primary">{{ t("Run fraud checks on the batch") }}</button>
   </form>
   <form method="post" action="/fraud/batch">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}"><input type="hidden" name="what" value="recommendation">
-    <button type="submit" class="btn">Compute recommendations on the batch</button>
+    <button type="submit" class="btn">{{ t("Compute recommendations on the batch") }}</button>
   </form>
 </div>
 {% if batch is defined %}
@@ -26,22 +29,22 @@
 {% endif %}
 {% for what, n in unread %}<div class="msg warn">Not read ({{ n }} claims, results incomplete): {{ what }}</div>{% endfor %}
 <div class="stats" data-testid="fraud-stats">
-  <div class="card"><span class="label">Claims checked</span><span class="numlg">{{ checked }} / {{ ids | length }}</span></div>
-  <div class="card"><span class="label">Signals (leads)</span><span class="numlg">{{ signals | length }}</span></div>
-  <div class="card"><span class="label">Claims with a signal</span><span class="numlg">{{ flagged | length }}</span></div>
-  <div class="card"><span class="label">Claims with no signal</span><span class="numlg">{{ checked - flagged | length }}</span></div>
+  <div class="card"><span class="label">{{ t("Claims checked") }}</span><span class="numlg">{{ checked }} / {{ ids | length }}</span></div>
+  <div class="card"><span class="label">{{ t("Signals (leads)") }}</span><span class="numlg">{{ signals | length }}</span></div>
+  <div class="card"><span class="label">{{ t("Claims with a signal") }}</span><span class="numlg">{{ flagged | length }}</span></div>
+  <div class="card"><span class="label">{{ t("Claims with no signal") }}</span><span class="numlg">{{ checked - flagged | length }}</span></div>
 </div>
-<h2>Claims linked by a signal</h2>
-{{ m.table(signals, [("claim","Claim"),("code","Signal"),("linked_claims","Linked claims"),("signal_id","Signal id")], testid="signals", mono=("signal_id",), empty="No signals (or no fraud check stored yet).", small=true) }}
+<h2>{{ t("Claims linked by a signal") }}</h2>
+{{ m.table(signals, [("claim", t("Claim")),("code", t("Signal")),("linked_claims", t("Linked claims")),("signal_id", t("Signal id"))], testid="signals", mono=("signal_id",), empty=t("No signals (or no fraud check stored yet)."), small=true) }}
 {% if by_code %}<p class="note">By code: {% for code, n in by_code %}{{ code }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
-<h2>Investigation candidates</h2>
-<p class="note">Claims with a signal or a refer_to_investigation recommendation, and why. A person decides.</p>
-{{ m.table(candidates, [("claim","Claim"),("signals","Signals"),("recommendation","Recommendation"),("reasons","Reasons")], testid="candidates", small=true) }}
-<h2>Fast-track candidates</h2>
-<p class="note">fast_track only when every stage is checked and clear and the reserve is within an adjuster's authority. Stages that need the model are not checked without the key, so such claims stay standard_review.</p>
-{{ m.table(fast, [("claim","Claim"),("reserve","Reserve"),("reasons","Reasons")], money=("reserve",), small=true) }}
-<h2>Standard review</h2>
-{{ m.table(standard, [("claim","Claim"),("reasons","Reasons")], small=true) }}
+<h2>{{ t("Investigation candidates") }}</h2>
+<p class="note">{{ t("Claims with a signal or a refer_to_investigation recommendation, and why. A person decides.") }}</p>
+{{ m.table(candidates, [("claim", t("Claim")),("signals", t("Signals")),("recommendation", t("Recommendation")),("reasons", t("Reasons"))], testid="candidates", small=true) }}
+<h2>{{ t("Fast-track candidates") }}</h2>
+<p class="note">{{ t("fast_track only when every stage is checked and clear and the reserve is within an adjuster's authority. Stages that need the model are not checked without the key, so such claims stay standard_review.") }}</p>
+{{ m.table(fast, [("claim", t("Claim")),("reserve", t("Reserve")),("reasons", t("Reasons"))], money=("reserve",), small=true) }}
+<h2>{{ t("Standard review") }}</h2>
+{{ m.table(standard, [("claim", t("Claim")),("reasons", t("Reasons"))], small=true) }}
 {% endif %}
 {% endif %}
 {% endblock %}

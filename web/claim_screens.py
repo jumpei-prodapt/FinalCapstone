@@ -23,26 +23,28 @@ from web import display
 from web.api import Reply
 from web.core import CLAIM_ID, CLAUSE, HERE, UUID, Ui
 
-TABS = (
-    "assessment",
-    "coverage",
-    "documents",
-    "photos",
-    "payments",
-    "payee",
-    "investigation",
-    "audit",
-)
+# The claim's tabs follow the work (ADR-151, third revision): each tab holds the sections
+# one step needs, and each section is drawn again on its own after an action. A section's
+# name still opens the tab that holds it (?tab=documents opens Evidence).
+TABS = ("assessment", "coverage", "payments", "investigation", "audit")
 LABELS = {
-    "assessment": "Recommendation & reserve",
-    "coverage": "Coverage 補償",
-    "documents": "Documents 受付資料",
-    "photos": "Photos 写真",
-    "payments": "Payouts 支払",
-    "payee": "Payee change 振込先",
-    "investigation": "Investigation 調査",
-    "audit": "Audit & trace 監査",
+    "assessment": "Assessment",
+    "coverage": "Evidence",
+    "payments": "Payout",
+    "investigation": "Investigation",
+    "audit": "History",
 }
+SECTIONS = {
+    "assessment": ("assessment",),
+    "coverage": ("documents", "coverage", "photos"),
+    "payments": ("payments", "payee"),
+    "investigation": ("investigation",),
+    "audit": ("audit",),
+}
+TAB_OF = {section: tab for tab, names in SECTIONS.items() for section in names}
+# Tabs whose first section's main button is the next step's action: when the next step
+# is the user's and its tab is open, that button is the page's one filled button.
+LEAD_TABS = ("assessment", "coverage")
 # Suggested Copilot questions: a click only fills the input (ADR-130), it sends nothing.
 SUGGESTED = (
     "What documents are missing for this claim?",
@@ -73,6 +75,19 @@ PAYEE_DECISIONS = {"approve": "approve", "send_back": "decline"}
 # API without being drawn on screen.
 SCENARIO_PAYEE = HERE.parent / "tests/fixtures/synthetic/claims/CL-30877/payee_change.json"
 INVALID = Reply(400, {"detail": "invalid_input"})
+# The next piece of work on a claim, by status first and then by the claim's step: (the
+# button's words, the tab it opens). Labels only; the API decides each action.
+NEXT_BY_STATUS = {
+    "pending_docs": ("Check documents", "coverage"),
+    "investigation": ("Open investigation", "investigation"),
+}
+NEXT_BY_STEP = (
+    ("Run assessment", "assessment"),
+    ("Run assessment", "assessment"),
+    ("Review payout", "payments"),
+    ("Open payment", "payments"),
+    ("See payment", "payments"),
+)
 
 
 def scenario_payee() -> dict[str, str]:
@@ -82,6 +97,17 @@ def scenario_payee() -> dict[str, str]:
 
 def register(app: FastAPI, ui: Ui) -> None:
     def tab_context(request: Request, claim_id: str, tab: str) -> dict[str, Any]:
+        """What every section of the tab needs, each asked of the API once."""
+        context: dict[str, Any] = {"sections": SECTIONS[tab]}
+        for section in SECTIONS[tab]:
+            for key, value in section_context(request, claim_id, section, context).items():
+                context.setdefault(key, value)
+        return context
+
+    def section_context(
+        request: Request, claim_id: str, tab: str, known: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        known = known or {}
         get = ui.get
         if tab == "assessment":
             return {"rec": get(request, f"/claims/{claim_id}/recommendation")}
@@ -93,7 +119,7 @@ def register(app: FastAPI, ui: Ui) -> None:
         if tab == "documents":
             return {"docs": get(request, f"/claims/{claim_id}/documents")}
         if tab == "photos":
-            docs = get(request, f"/claims/{claim_id}/documents")
+            docs = known.get("docs") or get(request, f"/claims/{claim_id}/documents")
             photos = [
                 d
                 for d in (docs.body if docs.ok and isinstance(docs.body, list) else [])
@@ -127,7 +153,7 @@ def register(app: FastAPI, ui: Ui) -> None:
     def draw_tab(
         request: Request, claim_id: str, tab: str, status_code: int = 200, **extra: Any
     ) -> HTMLResponse:
-        context = tab_context(request, claim_id, tab)
+        context = section_context(request, claim_id, tab)
         context.update(extra)
         return ui.render(
             request,
@@ -149,13 +175,11 @@ def register(app: FastAPI, ui: Ui) -> None:
     # --- the page and its tabs ---
 
     @app.get("/claims/{claim_id}", response_class=HTMLResponse)
-    def claim_page(request: Request, claim_id: str, tab: str = "assessment") -> HTMLResponse:
+    def claim_page(request: Request, claim_id: str, tab: str = "") -> HTMLResponse:
         if not CLAIM_ID.match(claim_id):
             return ui.refused(request, "claim_not_found", 404)
         if ui.token(request) is None:
             return ui.refused(request, "no_identity", 401)
-        if tab not in TABS:
-            tab = TABS[0]
         claim = ui.get(request, f"/claims/{claim_id}")
         if not claim.ok:
             # The API refused or does not know the claim: its answer only, no tabs, no panel,
@@ -164,7 +188,28 @@ def register(app: FastAPI, ui: Ui) -> None:
         pays = ui.get(request, f"/claims/{claim_id}/payments")
         payments = pays.body if pays.ok and isinstance(pays.body, list) else []
         body = claim.body if claim.ok and isinstance(claim.body, dict) else {}
-        waits, next_actor = display.waiting_on(str(body.get("status", "")), payments)
+        status = str(body.get("status", ""))
+        # A party (garage, claimant) gets the API's party view, which has no policy number:
+        # its page opens on the documents shared with it, and says what happens next.
+        party = "policy_number" not in body
+        # An open payee change comes first: payouts wait until it is decided (ADR-070).
+        payee = None
+        if not party:
+            changes = ui.get(request, f"/claims/{claim_id}/payee-changes")
+            payee = display.open_payee_change(changes.body) if changes.ok else None
+        waits, next_actor = display.waiting_on(status, payments, payee)
+        step = display.step(status, payments)
+        words, next_tab = NEXT_BY_STATUS.get(status, NEXT_BY_STEP[step])
+        mine = next_actor == ui.role(request) and not party
+        if payee is not None:
+            words, next_tab = display.PAYEE_NEXT[str(payee.get("status"))], "payments"
+            # Not the person who asked for the change, nor the one who verified it (the API
+            # refuses both; this only keeps "your turn" off their screen).
+            done_by = {payee.get("requested_by"), payee.get("verified_by")} - {None}
+            mine = mine and ui.session(request).username not in done_by
+        if party:
+            next_tab = "coverage"
+        tab = TAB_OF.get(tab, next_tab if tab == "" else TABS[0])
         return ui.render(
             request,
             "claim.html",
@@ -173,6 +218,14 @@ def register(app: FastAPI, ui: Ui) -> None:
             c=body,
             waits=waits,
             next_actor=next_actor,
+            step=step,
+            next_words=words,
+            next_tab=next_tab,
+            payout=display.open_payment(payments),
+            payee_open=payee,
+            mine=mine,
+            party=party,
+            lead=mine and tab == next_tab and tab in LEAD_TABS,
             tab=tab,
             tabs=TABS,
             labels=LABELS,
@@ -182,9 +235,11 @@ def register(app: FastAPI, ui: Ui) -> None:
         )
 
     @app.get("/claims/{claim_id}/tab/{tab}", response_class=HTMLResponse)
-    def claim_tab(request: Request, claim_id: str, tab: str) -> HTMLResponse:
-        if not CLAIM_ID.match(claim_id) or tab not in TABS:
+    def claim_tab(request: Request, claim_id: str, tab: str, lead: str = "") -> HTMLResponse:
+        """One tab with its bar. lead=1 comes from the next-step button (emphasis only)."""
+        if not CLAIM_ID.match(claim_id) or tab not in TAB_OF:
             return ui.refused(request, "claim_not_found", 404)
+        tab = TAB_OF[tab]
         return ui.render(
             request,
             "partials/claim_tabs.html",
@@ -192,6 +247,7 @@ def register(app: FastAPI, ui: Ui) -> None:
             tab=tab,
             tabs=TABS,
             labels=LABELS,
+            lead=lead == "1" and tab in LEAD_TABS,
             **tab_context(request, claim_id, tab),
         )
 

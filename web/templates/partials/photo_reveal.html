@@ -1,6 +1,6 @@
 {% if key %}
-<div class="msg warn" role="status">Original revealed; this reveal is in the audit log. The picture can be opened by this session for one minute; it is not kept after that.</div>
+<div class="msg warn" role="status">{{ t("Original revealed; this reveal is in the audit log. The picture can be opened by this session for one minute; it is not kept after that.") }}</div>
 <figure class="photo"><img src="/reveal/{{ key }}" alt="Original photo (revealed, audited)"></figure>
 {% else %}
-{% with r=reply, prefix="Reveal original" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=reply, prefix=t("Reveal original") %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}

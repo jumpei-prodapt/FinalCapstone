@@ -10,6 +10,10 @@ signal holds, ADR-155).
 A payout above the claim's reserve needs a reason code (ADR-063): the reserve and the code
 are fixed on the payment when it is proposed and bound into every approval.
 
+The authority limit, the routing and the reserve apply to the claim's committed total, not
+to one payment (ADR-166): splitting a payout does not split the controls. The total is read
+under the claim lock at proposal (reserve, routing) and at approval (authority).
+
 Every change that can move money starts by locking the claim (app.claims.lock_claim), so
 decisions are taken on the latest state and cannot interleave. Status changes are also
 compare-and-set, and the ledger's unique payment_id makes execution idempotent. Every step
@@ -26,7 +30,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import ColumnElement, exists, or_, select, update
+from sqlalchemy import ColumnElement, exists, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -67,6 +71,9 @@ PROPOSER_API = "api"
 PROPOSER_COPILOT = "copilot"
 _PROPOSERS = frozenset({PROPOSER_API, PROPOSER_COPILOT})
 _EXECUTABLE = (PaymentStatus.APPROVED, PaymentStatus.HELD)
+# ADR-166: a payment in any other status can still be paid, so it counts toward the claim's
+# committed total. Nothing sets either status yet; a voided approval returns to proposed.
+NOT_COMMITTED = (PaymentStatus.REJECTED, PaymentStatus.REVERSED)
 
 
 class _ExcessReasonRequired(Exception):
@@ -129,6 +136,11 @@ def _replayed(event: str, claim_id: str, payment_id: str, user: User) -> None:
     log_event(event, claim_id=claim_id, payment_id=payment_id, actor=user.username)
 
 
+class _AuthorityLimit(Exception):
+    """Raised under the claim lock in _approve: the approver's limit does not cover the
+    claim's committed total (ADR-166). Rolled back, then audited like the first look."""
+
+
 class _NotAwaitingApproval(Exception):
     """The compare-and-set in _approve lost: the payment left `proposed` since it was read."""
 
@@ -140,6 +152,18 @@ def _get_payment(session: Session, payment_id: str) -> PaymentRequest:
     if payment is None:
         raise NotFound("payment_not_found")
     return payment
+
+
+def committed_paise(session: Session, claim_id: str) -> int:
+    """ADR-166: the sum of the claim's payments that can still be paid (every status but
+    rejected and reversed). Read it after lock_claim, so no proposal lands in between."""
+    total = session.scalar(
+        select(func.coalesce(func.sum(PaymentRequest.amount_paise), 0)).where(
+            PaymentRequest.claim_id == claim_id,
+            PaymentRequest.status.not_in(list(NOT_COMMITTED)),
+        )
+    )
+    return int(total or 0)
 
 
 # --- what an approval binds to ---
@@ -391,10 +415,12 @@ def propose(
                 _replayed("payment.request_replayed", claim_id, existing, user)
                 return existing, False
             reserve_paise = claim.reserve_paise
-            if reserve_paise is not None and amount_paise > reserve_paise and code is None:
+            # ADR-166: the reserve and the route are judged on the committed total.
+            total_paise = committed_paise(session, claim_id) + amount_paise
+            if reserve_paise is not None and total_paise > reserve_paise and code is None:
                 raise _ExcessReasonRequired
             payment_id = str(uuid.uuid4())
-            required = required_approver_role(proposal.amount)
+            required = required_approver_role(paise_to_rupees(total_paise))
             session.add(
                 PaymentRequest(
                     payment_id=payment_id,
@@ -470,7 +496,7 @@ def propose(
             "no_reserve"
             if reserve_paise is None
             else "above_reserve"
-            if amount_paise > reserve_paise
+            if total_paise > reserve_paise
             else "within_reserve"
         ),
     )
@@ -498,6 +524,8 @@ def approve(db: Database, tokenizer: Tokenizer, payment_id: str, user: User) -> 
         raise _refuse_state(db, user, claim_id, payment_id)
     try:
         _approve(db, tokenizer, claim_id, payment_id, user)
+    except _AuthorityLimit:
+        raise _deny(db, user, "payment.approve", "authority_limit", claim_id, payment_id) from None
     except _NotAwaitingApproval:
         raise _refuse_state(db, user, claim_id, payment_id) from None
     except _ExcessReasonRequired:
@@ -526,6 +554,10 @@ def _approve(
         payment = _get_payment(session, payment_id)
         if _excess_code_missing(payment):
             raise _ExcessReasonRequired
+        # ADR-166: the limit covers the claim's committed total, this payment included,
+        # read under the lock (who may approve, before whether it can be: ADR-143).
+        if not can_approve(Role(user.role), paise_to_rupees(committed_paise(session, claim_id))):
+            raise _AuthorityLimit
         if not _transition(session, payment, [PaymentStatus.PROPOSED], PaymentStatus.APPROVED):
             raise _NotAwaitingApproval
         # Bound to the payee in force (ADR-070): an open change is not, until approved.

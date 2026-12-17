@@ -1,7 +1,7 @@
 {% import "macros.html" as m %}
 {% if added is defined %}{% with action=added, done_label="Add note" %}{% include "partials/action.html" %}{% endwith %}{% endif %}
 {% if notes.ok %}
-{{ m.table(notes.body, [("created_at","Written"),("author","Author"),("text","Note (tokenised)")], testid="notes", empty="No notes on this case.", small=true) }}
+{{ m.table(notes.body, [("created_at", t("Written")),("author", t("Author")),("text", t("Note (tokenised)"))], testid="notes", empty=t("No notes on this case."), small=true) }}
 {% else %}
-{% with r=notes, prefix="Notes" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=notes, prefix=t("Notes") %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}

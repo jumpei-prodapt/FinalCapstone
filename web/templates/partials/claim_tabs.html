@@ -1,12 +1,15 @@
-{# The tab bar and the open tab, swapped together so the marked tab is the one shown. #}
+{# The tab bar and the open tab, swapped together so the marked tab is the one shown. A tab
+   holds the sections one step needs; each section is drawn again on its own after an action. #}
 <div id="claim-tabs">
-  <nav class="tabs" role="tablist" aria-label="Claim tabs">
-    {% for t in tabs %}
-    <a role="tab" id="tab-{{ t }}" href="/claims/{{ claim_id }}?tab={{ t }}" class="tab{% if t == tab %} on{% endif %}" aria-selected="{{ 'true' if t == tab else 'false' }}"
-       hx-get="/claims/{{ claim_id }}/tab/{{ t }}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ labels[t] }}</a>
+  <nav class="tabs" role="tablist" aria-label="{{ t('Claim tabs') }}">
+    {% for k in tabs %}
+    <a role="tab" id="tab-{{ k }}" href="/claims/{{ claim_id }}?tab={{ k }}" class="tab{% if k == tab %} on{% endif %}" aria-selected="{{ 'true' if k == tab else 'false' }}"
+       hx-get="/claims/{{ claim_id }}/tab/{{ k }}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ t(labels[k]) }}</a>
     {% endfor %}
   </nav>
-  <div id="tab-body" role="tabpanel" aria-labelledby="tab-{{ tab }}">
-    {% include "partials/tab_" ~ tab ~ ".html" %}
+  <div id="tab-body"{% if lead %} class="lead"{% endif %} role="tabpanel" aria-labelledby="tab-{{ tab }}">
+    {% for name in sections %}
+    {% include "partials/tab_" ~ name ~ ".html" %}
+    {% endfor %}
   </div>
 </div>

@@ -11,6 +11,7 @@ Streamlit); keeping the two in step is a known cost of two UIs (W264).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -132,11 +133,24 @@ STATUS_WAITING: dict[str, tuple[str, str]] = {
     "closed": ("Nothing: closed", "—"),
 }
 OPEN_PAYMENT = ("proposed", "held", "approved")
+# An open payee change: its step and who usually takes it (a label, as above).
+PAYEE_WAITING: dict[str, tuple[str, str]] = {
+    "pending_verification": ("call-back verification", "adjuster"),
+    "pending_approval": ("approval", "senior_adjuster"),
+}
 
 
-def waiting_on(status: str, payments: Iterable[Mapping[str, Any]] = ()) -> tuple[str, str]:
-    """A label for the claim header: an open payout first (its own state says whose turn),
-    else the claim status."""
+def waiting_on(
+    status: str,
+    payments: Iterable[Mapping[str, Any]] = (),
+    payee: Mapping[str, Any] | None = None,
+) -> tuple[str, str]:
+    """A label for the claim header: an open payee change first (payouts wait until it is
+    decided, ADR-070), then an open payout (its own state says whose turn), else the claim
+    status."""
+    if payee is not None and payee.get("status") in PAYEE_WAITING:
+        stage, actor = PAYEE_WAITING[str(payee.get("status"))]
+        return (f"Payee change v{payee.get('payee_version')}: {stage}", actor)
     for p in payments:
         if p.get("executed") or p.get("status") not in OPEN_PAYMENT:
             continue
@@ -147,3 +161,117 @@ def waiting_on(status: str, payments: Iterable[Mapping[str, Any]] = ()) -> tuple
             return (f"Payout held: {p.get('hold_reason') or 'held'}", "investigator")
         return (f"Execution of an approved {rupees(p.get('amount'))} payout", "settlement_service")
     return STATUS_WAITING.get(status, (status, "—"))
+
+
+# --- the redesign (ADR-151, third revision): words for the screens, read from the API ---
+
+# Claim status -> (plain words, tone). The API's code is shown beside the words.
+STATUS_TAGS: dict[str, tuple[str, str]] = {
+    "received": ("New claim", "info"),
+    "pending_docs": ("Waiting for documents", "warn"),
+    "in_review": ("In assessment", "info"),
+    "investigation": ("Under investigation", "warn"),
+    "approved": ("Payout approved", "info"),
+    "paid": ("Paid", "ok"),
+    "closed": ("Closed", "ok"),
+}
+SETTLED = frozenset({"paid", "closed"})
+# The claim's steps, as the stepper shows them.
+STEPS = ("First notice", "Assessment", "Payout approval", "Payment", "Closed")
+# Where the next piece of work sits on the claim page, by the step the claim is on.
+STEP_TAB = ("assessment", "assessment", "payments", "payments", "audit")
+REC_LABELS = {
+    "fast_track": "Fast track",
+    "standard_review": "Standard review",
+    "refer_to_investigation": "Refer to investigation",
+}
+
+
+def status_tag(status: str) -> tuple[str, str]:
+    return STATUS_TAGS.get(status, (status or "—", "info"))
+
+
+# The open payee change's step -> the words on the claim's next-step button.
+PAYEE_NEXT = {
+    "pending_verification": "Verify payee change",
+    "pending_approval": "Decide payee change",
+}
+
+
+def open_payee_change(changes: Any) -> Mapping[str, Any] | None:
+    """The latest payee change still waiting for verification or approval, from the API's
+    payee history (GET /claims/{id}/payee-changes); None when none is open."""
+    if not isinstance(changes, list):
+        return None
+    pending = [c for c in changes if isinstance(c, Mapping) and c.get("status") in PAYEE_NEXT]
+    return max(pending, key=lambda c: int(c.get("payee_version") or 0)) if pending else None
+
+
+def open_payment(payments: Iterable[Mapping[str, Any]]) -> Mapping[str, Any] | None:
+    """The payout a reader looks at first: the newest one not executed and still open."""
+    open_ = [
+        p
+        for p in payments
+        if isinstance(p, Mapping) and not p.get("executed") and p.get("status") in OPEN_PAYMENT
+    ]
+    return open_[-1] if open_ else None
+
+
+def step(status: str, payments: Iterable[Mapping[str, Any]] = ()) -> int:
+    """Which of STEPS the claim is on, 0-4: a label read from the API's claim status and
+    payout states. It decides nothing."""
+    pays = [p for p in payments if isinstance(p, Mapping)]
+    if status in SETTLED or any(p.get("executed") for p in pays):
+        return 4
+    if status == "approved" or any(p.get("status") == "approved" for p in pays):
+        return 3
+    if any(p.get("status") in ("proposed", "held") for p in pays):
+        return 2
+    if status in ("in_review", "investigation"):
+        return 1
+    return 0
+
+
+def decimal_or_none(value: Any) -> Decimal | None:
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation:
+        return None
+    return amount if amount.is_finite() else None
+
+
+def positive(value: Any) -> bool:
+    """True for an API amount above zero (Decimal, never float)."""
+    amount = decimal_or_none(value)
+    return amount is not None and amount > 0
+
+
+def estimate_of(payment: Mapping[str, Any]) -> str | None:
+    """The garage estimate a payout was compared with: its amount less exceeds_estimate_by,
+    both as the API returned them (Decimal arithmetic for the label only)."""
+    amount = decimal_or_none(payment.get("amount"))
+    above = decimal_or_none(payment.get("exceeds_estimate_by"))
+    if amount is None or above is None:
+        return None
+    return f"{amount - above:.2f}"
+
+
+def meters(pairs: Iterable[tuple[str, Any]]) -> list[tuple[str, Any, str, str]]:
+    """(label, amount, value, max) for <meter> bars compared side by side, scaled to the
+    largest amount. The CSP allows no inline style, so the bar is a <meter> element."""
+    items = [(name, value, decimal_or_none(value)) for name, value in pairs]
+    largest = max((a for _, _, a in items if a is not None and a > 0), default=Decimal(0))
+    return [
+        (name, value, f"{a:.2f}" if a is not None and a > 0 else "0", f"{largest:.2f}")
+        for name, value, a in items
+    ]
+
+
+# The API's token shape (app/privacy/free_text.py TOKEN), copied: web/ imports nothing from
+# app/. A field that is wholly a token (a place word a recogniser took for a name) is shown
+# as "hidden value" in the lists; the masked-identifiers panel still shows the tokens.
+TOKEN = re.compile(r"^tok_[a-z]+_[a-z2-7]{20}$")
+
+
+def is_token(value: Any) -> bool:
+    return isinstance(value, str) and TOKEN.match(value) is not None

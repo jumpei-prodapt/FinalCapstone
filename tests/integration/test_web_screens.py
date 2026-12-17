@@ -125,7 +125,10 @@ def test_every_post_route_refuses_a_missing_csrf_token_before_any_api_call(route
     assert calls == [], f"{route} reached the API without a CSRF token: {calls}"
 
 
-@pytest.mark.parametrize("route", [r for r in app_routes("POST") if r != "/identity"])
+# /identity and /lang are UI choices of the web session; they never call the API.
+@pytest.mark.parametrize(
+    "route", [r for r in app_routes("POST") if r not in ("/identity", "/lang")]
+)
 def test_every_post_route_with_the_token_is_answered_by_the_api(route: str) -> None:
     """The web UI sends the action on; it has no rule of its own that answers instead."""
     calls: list[str] = []
