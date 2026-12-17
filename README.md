@@ -332,7 +332,7 @@ first and the selected claim's next step beside the list, the claim with its ste
 next-step card and tabs that follow the work (Assessment, Evidence, Payout, Investigation,
 History) beside the Copilot pane, approvals as list and detail with the payout's basis and
 the checks before you approve, and an English/日本語 switch in the top bar. Pick the user in
-the account menu at the top right. The [claim checklist](docs/adr/ADR-172-claim-work-guidance.md)
+the account menu at the top right. The [claim checklist](docs/adr/ADR-173-claim-work-guidance.md)
 links to four checks. Recalculate after running them to refresh the saved results. A
 payout proposal starts blank and shows the estimate and reserve for comparison.
 
@@ -375,9 +375,12 @@ would talk to whatever is on 8000. Start the API with `--port 8010` and the web 
 - `scripts.demo.seed` makes a fresh SQLite database in `data/demo/` (git-ignored), with generated
   keys in `data/demo/demo.env` and twelve demo users, one per role, whose tokens go to
   `data/demo/tokens.json` (both mode 0600). It loads the policy wording, schedules, repair rates and
-  the ten synthetic claims, and sets up the scenes of `docs/demo-script.md`. Re-run it to start
-  over (under 20 seconds). It prints log lines, then one `filed CL-…` line per claim and the
-  path of the token file; no personal values.
+  the ten synthetic claims, and sets up the scenes of `docs/demo-script.md`. It also files the
+  three business-flow claims CL-60101 to CL-60103 (ADR-172) and runs the model stages of two
+  of them with the real model's recorded replies, so the main flow runs end to end with no key;
+  the TOKEN_PEPPER in `demo.env` is a fixed, published test value for that (W370). Re-run it to
+  start over (under 30 seconds). It prints log lines, then one `filed CL-…` line per claim, the
+  stages completed from recorded replies and the path of the token file; no personal values.
 - `scripts.demo.serve` runs the API on `http://127.0.0.1:8000`. The demo user in the account
   menu is demo-only identity: the API decides every request from the user's token (ADR-097, W100).
 - Model: put `OPENAI_API_KEY` in the API's environment before `scripts.demo.serve` (for example

@@ -1,5 +1,5 @@
 ---
-id: ADR-173
+id: ADR-174
 title: Give masked photos a viewer and order the monitoring report by action
 importance: low
 criteria: []

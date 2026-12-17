@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "model": "gpt-6-luna",
+    "recorded_at": "2026-12-17T12:44:36+00:00",
+    "claims": [
+      "CL-60101",
+      "CL-60102"
+    ],
+    "calls_answered": 10,
+    "tokens": {
+      "in": 8192,
+      "cached": 0,
+      "out": 4073
+    },
+    "spend_inr": "0.26",
+    "complete": true
+  },
+  "replies": {
+    "15596613e615bdc43b50551aa87c226b6dea9a83ce547ba0a99a9809e166e5b8": {
+      "scope": "CL-60101",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}"
+    },
+    "45206c774dde04fc42214d52a5c3b9be195297198d452dbc68f9cbbaf60b8de9": {
+      "scope": "CL-60102",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-60102 states that the rear bumper scraped against a pillar while reversing, showing accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive, and the claim incident date is 2026-11-22.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:driving_licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared in the claim record, covers LMV, and is valid through 2039-02-28, including the incident date.\"}]}"
+    },
+    "47c959429dd25af8682633e19fbfd26980595935ead5a65bedc827c19152d9d2": {
+      "scope": "CL-60101",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"bonnet\",\"type\":\"deformation\",\"severity\":\"moderate\"},{\"part\":\"front_bumper\",\"type\":\"broken\",\"severity\":\"moderate\"},{\"part\":\"front_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}"
+    },
+    "53847e4cdb9cd8077b61d1a12812bae5756349a17b98a146a3f596f13d91ca81": {
+      "scope": "CL-60102",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-22\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear bumper scraped against a pillar while reversing\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"24000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Car Care, tok_name_4cnal5mu7av2inrlkn6w\",\"confidence\":1,\"page\":1}]}"
+    },
+    "5c17d5ed4771c6ef22cad730d42d6ae0d0d88f1b6a00ef26e06dbbd9cd5c77f3": {
+      "scope": "CL-60102",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}"
+    },
+    "7bd450028b1f2f3bc5301294f2a8adbd445690c73c6052ab6f30d171f5cde06b": {
+      "scope": "CL-60101",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Demo Auto Works, tok_name_ixnnof277p2sjfta2b7z\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-10\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Front collision with an auto-rickshaw at low speed\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front bumper; headlamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"46000.00\",\"confidence\":1,\"page\":1}]}"
+    },
+    "9814bdb5553dafb05adbffd2c933be8fc77cbc286b0f9b7d7b5b58c10b50b16b": {
+      "scope": "CL-60102",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
+    },
+    "a793fbdb37d3705493f609c7b5d8f07851f9bb05354e955a75e3a4667b78f677": {
+      "scope": "CL-60101",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
+    },
+    "ec1bf6defb3e88c3f285e48ca52fbf94f0ef373801b6bb487832a411597c5c2e": {
+      "scope": "CL-60101",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-60101 records a front collision with an auto-rickshaw on the incident date.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive; the claim incident date is 2026-12-10.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:driving_licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared in the claim record and shows LMV validity from 2019-03-01 to 2039-02-28, including the incident date.\"}]}"
+    },
+    "f9e2bdd1dc1bb15f347e2f9384cf8c2c68d55b1c5b2219e16464bf6463028411": {
+      "scope": "CL-60102",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"quarter_panel_left\",\"type\":\"scratch\",\"severity\":\"minor\"}]}"
+    }
+  }
+}

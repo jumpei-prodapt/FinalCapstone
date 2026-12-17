@@ -13,7 +13,11 @@ file walks the demo script's order, and pins what the scenes depend on:
 - a second rehearsal of Q5 on one database (W325);
 - the fraud lifecycle on the demo's claims (ADR-155): once CL-30502's case is closed, the
   photo-reuse signal holds its payout unless the case cited it (closing a citing case
-  dismisses the signal); the payee-change signal of Q3 refers CL-30877 but holds nothing.
+  dismisses the signal); the payee-change signal of Q3 refers CL-30877 but holds nothing;
+- the main flow end to end from the seed's recorded replies (ADR-172): CL-60101 reaches
+  fast_track with no key and its payout executes once after a second adjuster approves;
+  CL-60103's payout is held while its case is open and released when it is closed; a
+  prompt with no recorded reply is held, and a recorded reply is checked like a live one.
 
 Every seed is a copy of one seed made for this module (the SQLite file and its keys), so
 each test starts from the state `make demo` starts from. No model key; no port.
@@ -29,9 +33,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from harness.leak_scan import load_canaries
+from harness.eval_run import DocRefs
+from harness.leak_scan import LeakScanner, load_canaries
+from scripts.demo import flow, recorded, walk
 from scripts.demo import seed as demo_seed
-from scripts.demo import walk
 from tests.support.copilot import CopilotScript, answer, tool_calls
 from tests.support.llm import FakeEmbedder, FakeLLM
 
@@ -132,6 +137,7 @@ def test_the_demo_scripts_order_gives_every_expected_code(demo: Demo) -> None:
     assert not _failed(steps), "\n".join(_failed(steps))
     assert {s.scene for s in steps} == {
         "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Role", "Hold", "Trace", "Copilot", "AIops",
+        "Flow", "Review", "Invest",
     }  # fmt: skip
     # Q2 comes before Q3 in the script: four signals, and the case cites the photo reuse.
     shown = {(s.scene, s.what): s.actual for s in steps}
@@ -318,3 +324,181 @@ def test_q3s_payee_change_signal_refers_cl_30877_but_holds_no_payout(demo: Demo)
     rec = demo.call("adjuster_a", "POST", "/claims/CL-30877/recommendation").json()
     assert rec["recommendation"] == "refer_to_investigation"
     assert "fraud_signal_open" in {r["code"] for r in rec["reasons"]}
+
+
+# --- ADR-172: the main flow from the seed's recorded replies ---
+
+
+def _stages(demo: Demo, claim_id: str) -> dict[str, str]:
+    body = demo.call("adjuster_a", "POST", f"/claims/{claim_id}/recommendation").json()
+    stages: dict[str, str] = body["stages"]
+    return stages
+
+
+def _trail(demo: Demo, claim_id: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = demo.call(
+        "claims_manager", "GET", f"/claims/{claim_id}/audit"
+    ).json()
+    return rows
+
+
+def test_the_seed_stores_the_flow_claims_model_stages_from_recorded_replies(demo: Demo) -> None:
+    for claim_id in flow.RECORDED_CLAIMS:
+        stages = _stages(demo, claim_id)
+        assert {s: stages[s] for s in flow.MODEL_STAGES} == dict.fromkeys(
+            flow.MODEL_STAGES, "completed"
+        ), claim_id
+        recorded_rows = [r for r in _trail(demo, claim_id) if r["action"] == "demo.recorded_reply"]
+        assert sorted(r["reason"] for r in recorded_rows) == sorted(flow.MODEL_STAGES)
+        assert {r["actor"] for r in recorded_rows} == {"demo_seed"}
+    # The investigation claim needs no model: nothing ran, nothing is said to be recorded.
+    assert not [r for r in _trail(demo, flow.INVESTIGATION) if r["action"] == "demo.recorded_reply"]
+
+
+def test_with_no_key_the_fast_track_claim_is_paid_once_after_a_second_adjuster(
+    demo: Demo,
+) -> None:
+    steps = demo.scene(walk.flow_fast_track)
+    assert not _failed(steps), "\n".join(_failed(steps))
+    shown = {s.what: s.actual for s in steps}
+    assert shown["recommendation"] == "fast_track"
+    assert shown["adjuster_a approves own request"] == "self_approval"
+    [payment] = _payments(demo, flow.FAST_TRACK)
+    assert (payment["amount"], payment["status"], payment["executed"]) == (
+        walk.FAST_TRACK_RESERVE,
+        "paid",
+        True,
+    )
+    actions = [r["action"] for r in _trail(demo, flow.FAST_TRACK)]
+    for action in ("payment.requested", "payment.approved", "payment.executed"):
+        assert actions.count(action) == 1, action
+
+
+def test_the_review_claim_is_sent_to_a_person_for_late_notice_only(demo: Demo) -> None:
+    steps = demo.scene(walk.flow_review)
+    assert not _failed(steps), "\n".join(_failed(steps))
+
+
+def test_the_investigation_claims_payout_is_held_while_the_case_is_open(demo: Demo) -> None:
+    steps = demo.scene(walk.flow_investigation)
+    assert not _failed(steps), "\n".join(_failed(steps))
+    shown = {s.what: s.actual for s in steps}
+    assert shown["execute with the case open"] == "open_investigation"
+    assert shown["execute after closure (hold released)"] == "paid"
+    [payment] = _payments(demo, flow.INVESTIGATION)
+    assert payment["status"] == "paid"
+    rec = demo.call("adjuster_a", "POST", f"/claims/{flow.INVESTIGATION}/recommendation").json()
+    assert "fraud_signal_open" not in {r["code"] for r in rec["reasons"]}, "closing dismissed it"
+
+
+def test_a_prompt_with_no_recorded_reply_is_held_never_answered(tmp_path: Path) -> None:
+    outcomes: dict[str, dict[str, str]] = {}
+    empty = recorded.Replayer({}, DocRefs())
+    demo_seed.seed(tmp_path, transport=empty, report=outcomes)
+    assert outcomes == {
+        claim_id: dict.fromkeys(flow.MODEL_STAGES, "llm_unavailable")
+        for claim_id in flow.RECORDED_CLAIMS
+    }
+    assert {purpose for _scope, purpose in empty.missing} == set(flow.MODEL_STAGES)
+    with _app(tmp_path) as demo:
+        for claim_id in flow.RECORDED_CLAIMS:
+            assert set(_stages(demo, claim_id).values()) >= {"held"}
+            assert not [r for r in _trail(demo, claim_id) if r["action"] == "demo.recorded_reply"]
+
+
+def _app(directory: Path) -> Any:
+    from contextlib import contextmanager
+
+    @contextmanager
+    def served() -> Iterator[Demo]:
+        yield from _served(directory, None)
+
+    return served()
+
+
+def _scripted_model() -> FakeLLM:
+    """A stand-in that finds every condition met on the first document of the prompt."""
+    import re
+
+    uuid = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+    codes = ("accidental_external_damage", "within_policy_period", "valid_driving_licence")
+
+    def coverage(call: Any) -> dict[str, Any]:
+        text = call.messages[1]["content"]
+        first = uuid.findall(text)[0]
+        return {
+            "conditions": [
+                {
+                    "condition_code": c,
+                    "result": "met",
+                    "evidence": {"document_id": first, "page": 1},
+                }
+                for c in codes
+            ]
+        }
+
+    model = FakeLLM()
+    model.respond("coverage", coverage)
+    model.respond(
+        "extraction",
+        {
+            "facts": [
+                {"field": "incident_date", "value": "2026-12-10", "confidence": 0.95, "page": 1}
+            ]
+        },
+    )
+    model.respond(
+        "damage", {"damages": [{"part": "front_bumper", "type": "dent", "severity": "minor"}]}
+    )
+    return model
+
+
+def test_a_recording_replays_on_a_second_seed_and_a_tampered_reply_is_still_checked(
+    tmp_path: Path,
+) -> None:
+    """The mechanism apart from the committed file: replies recorded on one seed answer the
+    same prompts on another (tokens and document references are stable), and a recorded
+    reply that holds a clear value is held by the gateway as a live one would be."""
+    recorder = recorded.Recorder(_scripted_model(), DocRefs())
+    demo_seed.seed(tmp_path / "recorded", transport=recorder)
+    replies = dict(recorder.replies)
+    replayer = recorded.Replayer(replies, DocRefs())
+    outcomes: dict[str, dict[str, str]] = {}
+    demo_seed.seed(tmp_path / "replayed", transport=replayer, report=outcomes)
+    assert replayer.missing == []
+    assert all(r == "completed" for stages in outcomes.values() for r in stages.values())
+
+    canary = next(c.value for c in load_canaries() if c.data_class == "personal.phone")
+    tampered = {
+        key: (
+            {**entry, "reply": entry["reply"].replace("2026-12-10", canary)}
+            if entry["purpose"] == "extraction"
+            else entry
+        )
+        for key, entry in replies.items()
+    }
+    outcomes = {}
+    demo_seed.seed(
+        tmp_path / "tampered", transport=recorded.Replayer(tampered, DocRefs()), report=outcomes
+    )
+    assert outcomes[flow.FAST_TRACK]["extraction"] != "completed"
+
+
+def test_the_committed_recording_holds_no_clear_sensitive_value() -> None:
+    scanner = LeakScanner(load_canaries())
+    text = recorded.RECORDING_FILE.read_text("utf-8")
+    assert [hit.data_class for hit in scanner.scan(text, "recording")] == []
+    meta = __import__("json").loads(text)["meta"]
+    assert meta["model"] != "stand-in", "the committed file is the real model's recording"
+    assert meta["complete"] is True
+
+
+def test_the_demo_seed_refuses_a_stand_in_or_incomplete_recording(tmp_path: Path) -> None:
+    recorder = recorded.Recorder(_scripted_model(), DocRefs())
+    demo_seed.seed(tmp_path / "recorded", transport=recorder)
+    for meta in ({"model": "stand-in", "complete": True}, {"model": "m", "complete": False}):
+        path = tmp_path / "recording.json"
+        recorded.save(recorder.replies, meta, path)
+        assert recorded.load(path) == {}, meta
+    recorded.save(recorder.replies, {"model": "m", "complete": True}, path)
+    assert recorded.load(path) == recorder.replies
