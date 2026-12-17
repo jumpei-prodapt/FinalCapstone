@@ -6,7 +6,7 @@
 rules, DPDP Act 2023). It reads a claim's form, emails, call transcripts, PDFs, scans and
 photos, extracts the facts, checks coverage against the policy wording with page and clause
 citations, compares the photographed damage with the repair estimate, raises fraud signals
-and recommends a route and a reserve. An adjuster works the claim in a workbench with a
+and recommends a route and a reserve. An adjuster works the claim in a web UI (a Streamlit workbench is the fallback) with a
 copilot that can read and propose but never decide, and money moves only through approvals
 by role; everything runs on synthetic data, with one real model (gpt-6-luna) behind one
 gateway.
@@ -148,9 +148,7 @@ Re-running `scripts.demo.seed` deletes the demo database in `data/demo/`.
 In a folder unzipped from `git archive` on 2026-12-16 (main at 78c288a), `make check` passed
 (1,703 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop that
 was also running another test job. The PostgreSQL targets took 13 to 15 minutes each
-([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). On a later main (f9c6454, 2026-12-16)
-`make check` passed 2,124 tests in a clone (2,126 on a841025, after #82), and CI run
-[49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337) passed
+([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). On main at 8138e9e (2026-12-17) 2,956 tests are collected, and CI run [50014651630](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50014651630) passed
 every job; the zip dry run has not been repeated on that main.
 
 `make help` lists the rest. Results of each are summarised in
