@@ -28,9 +28,9 @@ How to read the numbers:
 
 | Metric (PLAN.md 7.2) | Measured | Target | Status | Source |
 |---|---|---|---|---|
-| Key-field extraction accuracy | **0.971** (238/245); near-real, real model, once: **0.549** (778/1,416) | ≥ 0.90 (PDF) | pass | eval gate |
-| Coverage agreement | **0.887** (47/53; Wilson 95% 0.774–0.947); near-real: **0.556** (89/160), 0.767 on the 116 not held | ≥ 0.80 (PDF) | pass | eval gate |
-| Citation faithfulness | **1.000** (75/75), 17 abstained; near-real citation correctness **0.980** (244/249), 137 abstained | ≥ 0.95 (our target) | pass | eval gate |
+| Key-field extraction accuracy | **0.971** (238/245); near-real, real model, once: **0.549** (778/1,416) | ≥ 0.90 (PDF) | pass on the gate set; **near-real below target** | eval gate |
+| Coverage agreement | **0.887** (47/53; Wilson 95% 0.774–0.947); near-real: **0.556** (89/160), 0.767 on the 116 not held | ≥ 0.80 (PDF) | pass on the gate set; **near-real below target** | eval gate |
+| Citation faithfulness | **1.000** (75/75), 17 abstained; near-real citation correctness **0.980** (244/249), 137 abstained | ≥ 0.95 (our target) | pass on both (the two definitions differ: faithfulness on the gate, correctness of clause, page, wording and result on near-real) | eval gate |
 | Fraud detection, per scenario | precision and recall **1.000** in each of the 3 scenarios; **0 of 4** normal claims flagged | report per scenario | measured on 9 claims (upper bound) | `tests/integration/test_fraud_measure.py` |
 | Leaks, eval run | **0** hits in **2,299** texts | 0 | pass | eval gate |
 | Leaks, sink tests | 60 leakage tests pass, each asserting 0 hits | 0 | pass | `tests/leakage` |
