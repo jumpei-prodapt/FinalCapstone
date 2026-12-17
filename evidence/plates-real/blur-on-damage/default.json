@@ -1,32 +1,32 @@
 {
  "dataset": "Car Damages Kaggle v1 (Roboflow Universe), CC BY 4.0, test and valid splits",
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "model_calls": 0,
  "plate_detector": "default",
  "photos": 163,
  "blurred_share": {
-  "median": 0.5066,
-  "mean": 0.5172,
-  "p90": 0.9656
+  "median": 0.0483,
+  "mean": 0.1037,
+  "p90": 0.245
  },
- "photos_with_any_blur": 162,
- "damage_pixels_blurred_share": 0.6842,
- "photos_with_damage_touched": 148,
- "photos_with_damage_largely_hidden": 116,
+ "photos_with_any_blur": 146,
+ "damage_pixels_blurred_share": 0.1993,
+ "photos_with_damage_touched": 97,
+ "photos_with_damage_largely_hidden": 21,
  "strict_outcome": {
-  "held:image_detection_uncertain": 120,
-  "held:image_plate_not_found": 3,
-  "sent": 40
+  "held:image_detection_uncertain": 122,
+  "held:image_plate_not_found": 2,
+  "sent": 39
  },
  "sent_only": {
-  "photos": 40,
-  "blurred_share_median": 0.3606,
-  "damage_pixels_blurred_share": 0.5511,
-  "photos_with_damage_largely_hidden": 24
+  "photos": 39,
+  "blurred_share_median": 0.0923,
+  "damage_pixels_blurred_share": 0.3376,
+  "photos_with_damage_largely_hidden": 9
  },
  "plate_detector_seconds": {
-  "median": 0.707,
-  "p95": 1.37,
-  "max": 2.11
+  "median": 0.523,
+  "p95": 0.738,
+  "max": 1.656
  }
 }

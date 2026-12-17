@@ -1,0 +1,103 @@
+{
+ "set": "valid",
+ "date": "2026-12-17",
+ "model_calls": 0,
+ "detectors": {
+  "before": "VouchedPlateDetector at 52ffd0c (ADR-157)",
+  "after": "VouchedPlateDetector today (ADR-160)",
+  "sure_holds": "today's, with any sure box above the cap holding the photo"
+ },
+ "large_plates": {
+  "sure": {
+   "plates": 87,
+   "before": {
+    "sent_blurred": 74,
+    "held": 12,
+    "sent_sharp": 1
+   },
+   "after": {
+    "sent_blurred": 74,
+    "held": 13
+   }
+  },
+  "unsure_only": {
+   "plates": 2,
+   "before": {
+    "held": 2
+   },
+   "after": {
+    "held": 2
+   }
+  },
+  "no_model_box": {
+   "plates": 0,
+   "before": {},
+   "after": {}
+  }
+ },
+ "before": {
+  "photos": 1765,
+  "photos_held": 174,
+  "held_reasons": {
+   "image_detection_uncertain": 173,
+   "image_plate_not_found": 1
+  },
+  "plates": 1840,
+  "plates_sent_sharp": 6,
+  "plates_missed": 34,
+  "mean_coverage": 0.9835,
+  "blurred_share_of_sent": {
+   "median": 0.1128,
+   "mean": 0.1472,
+   "p90": 0.2979
+  }
+ },
+ "after": {
+  "photos": 1765,
+  "photos_held": 187,
+  "held_reasons": {
+   "image_detection_uncertain": 187
+  },
+  "plates": 1840,
+  "plates_sent_sharp": 5,
+  "plates_missed": 37,
+  "mean_coverage": 0.9808,
+  "blurred_share_of_sent": {
+   "median": 0.1107,
+   "mean": 0.1363,
+   "p90": 0.2662
+  },
+  "against_before": {
+   "plates_newly_sent_sharp": 0,
+   "plates_no_longer_sent_sharp": 1,
+   "photos_moved": {
+    "sent:None -> held:image_detection_uncertain": 13,
+    "held:image_plate_not_found -> held:image_detection_uncertain": 1
+   }
+  }
+ },
+ "sure_holds": {
+  "photos": 1765,
+  "photos_held": 253,
+  "held_reasons": {
+   "image_detection_uncertain": 253
+  },
+  "plates": 1840,
+  "plates_sent_sharp": 5,
+  "plates_missed": 43,
+  "mean_coverage": 0.9778,
+  "blurred_share_of_sent": {
+   "median": 0.1074,
+   "mean": 0.1297,
+   "p90": 0.2525
+  },
+  "against_before": {
+   "plates_newly_sent_sharp": 0,
+   "plates_no_longer_sent_sharp": 1,
+   "photos_moved": {
+    "sent:None -> held:image_detection_uncertain": 79,
+    "held:image_plate_not_found -> held:image_detection_uncertain": 1
+   }
+  }
+ }
+}

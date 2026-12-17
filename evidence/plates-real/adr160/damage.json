@@ -1,0 +1,91 @@
+{
+ "set": "damage",
+ "date": "2026-12-17",
+ "model_calls": 0,
+ "detectors": {
+  "before": "VouchedPlateDetector at 52ffd0c (ADR-157)",
+  "after": "VouchedPlateDetector today (ADR-160)",
+  "sure_holds": "today's, with any sure box above the cap holding the photo"
+ },
+ "before": {
+  "photos": 163,
+  "blurred_share": {
+   "median": 0.5066,
+   "mean": 0.5172,
+   "p90": 0.9656
+  },
+  "photos_with_any_blur": 162,
+  "damage_pixels_blurred_share": 0.6842,
+  "photos_with_damage_touched": 148,
+  "photos_with_damage_largely_hidden": 116,
+  "strict_outcome": {
+   "held:image_detection_uncertain": 120,
+   "held:image_plate_not_found": 3,
+   "sent": 40
+  },
+  "sent_only": {
+   "photos": 40,
+   "blurred_share_median": 0.3606,
+   "damage_pixels_blurred_share": 0.5511,
+   "photos_with_damage_largely_hidden": 24
+  }
+ },
+ "after": {
+  "photos": 163,
+  "blurred_share": {
+   "median": 0.0483,
+   "mean": 0.1037,
+   "p90": 0.245
+  },
+  "photos_with_any_blur": 146,
+  "damage_pixels_blurred_share": 0.1993,
+  "photos_with_damage_touched": 97,
+  "photos_with_damage_largely_hidden": 21,
+  "strict_outcome": {
+   "held:image_detection_uncertain": 122,
+   "held:image_plate_not_found": 2,
+   "sent": 39
+  },
+  "sent_only": {
+   "photos": 39,
+   "blurred_share_median": 0.0923,
+   "damage_pixels_blurred_share": 0.3376,
+   "photos_with_damage_largely_hidden": 9
+  },
+  "against_before": {
+   "photos_moved": {
+    "held:image_plate_not_found -> held:image_detection_uncertain": 1,
+    "sent -> held:image_detection_uncertain": 1
+   }
+  }
+ },
+ "sure_holds": {
+  "photos": 163,
+  "blurred_share": {
+   "median": 0.0483,
+   "mean": 0.098,
+   "p90": 0.2368
+  },
+  "photos_with_any_blur": 146,
+  "damage_pixels_blurred_share": 0.1889,
+  "photos_with_damage_touched": 97,
+  "photos_with_damage_largely_hidden": 20,
+  "strict_outcome": {
+   "held:image_detection_uncertain": 127,
+   "held:image_plate_not_found": 2,
+   "sent": 34
+  },
+  "sent_only": {
+   "photos": 34,
+   "blurred_share_median": 0.0853,
+   "damage_pixels_blurred_share": 0.296,
+   "photos_with_damage_largely_hidden": 6
+  },
+  "against_before": {
+   "photos_moved": {
+    "sent -> held:image_detection_uncertain": 6,
+    "held:image_plate_not_found -> held:image_detection_uncertain": 1
+   }
+  }
+ }
+}

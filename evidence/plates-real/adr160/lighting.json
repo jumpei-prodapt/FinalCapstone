@@ -1,0 +1,62 @@
+{
+ "set": "lighting",
+ "date": "2026-12-17",
+ "model_calls": 0,
+ "detectors": {
+  "before": "VouchedPlateDetector at 52ffd0c (ADR-157)",
+  "after": "VouchedPlateDetector today (ADR-160)",
+  "sure_holds": "today's, with any sure box above the cap holding the photo"
+ },
+ "relit": {
+  "before": {
+   "photos": 240,
+   "sent_blurred": 230,
+   "held": 10
+  },
+  "after": {
+   "photos": 240,
+   "sent_blurred": 230,
+   "held": 10,
+   "against_before": {
+    "photos_moved": {}
+   }
+  },
+  "sure_holds": {
+   "photos": 240,
+   "sent_blurred": 229,
+   "held": 11,
+   "against_before": {
+    "photos_moved": {
+     "sent_blurred -> held": 1
+    }
+   }
+  }
+ },
+ "held_out": {
+  "before": {
+   "photos": 108,
+   "sent_blurred": 106,
+   "held": 2
+  },
+  "after": {
+   "photos": 108,
+   "sent_blurred": 105,
+   "held": 3,
+   "against_before": {
+    "photos_moved": {
+     "sent_blurred -> held": 1
+    }
+   }
+  },
+  "sure_holds": {
+   "photos": 108,
+   "sent_blurred": 105,
+   "held": 3,
+   "against_before": {
+    "photos_moved": {
+     "sent_blurred -> held": 1
+    }
+   }
+  }
+ }
+}

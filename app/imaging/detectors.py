@@ -83,7 +83,15 @@ YOLO_BLUR_MIN = 0.05  # YOLOv9-t boxes from this score are blurred
 VOUCH_MIN = 0.7  # a model box from this score vouches for a plate on its own
 AGREE_MIN = 0.2  # a model box from this score vouches for a shape box it overlaps
 MODEL_BOX_ASPECT = (0.5, 10.0)  # width over height of a model box that can be a plate
-MODEL_BOX_MAX_AREA_SHARE = 0.25  # of the photo
+# The size cap of ADR-160 (option B, the owner's choice with conditions): a model box larger
+# than MODEL_BOX_MAX_AREA_SHARE of the photo (the 95th percentile of labelled plate area on
+# the valid split, rounded up) is neither blurred nor counted, unless it scores VOUCH_MIN or
+# more: such a box stays, blurred and vouching, up to SURE_BOX_MAX_AREA_SHARE (the cap before
+# ADR-160), and a larger one holds the photo. Large low-score boxes were what hid the damage
+# on close-ups (W287); a sure box is never dropped silently, so a large plate the model is
+# sure of cannot be sent sharp because another box released the photo.
+MODEL_BOX_MAX_AREA_SHARE = 0.059  # of the photo
+SURE_BOX_MAX_AREA_SHARE = 0.25  # of the photo, for a box scoring VOUCH_MIN or more
 
 # The small-plate pass (ADR-157, W199), chosen on the train and valid splits. Its boxes
 # are only blurred; they never vouch for a plate.
@@ -347,16 +355,23 @@ class VouchedPlateDetector:
     Every candidate of any of the three is reported, so every one is blurred: the shape
     detector's boxes, LPD-YuNet's from LPD_BLUR_MIN and YOLOv9-t's from YOLO_BLUR_MIN, the
     models' only when the box has a plate's geometry (MODEL_BOX_ASPECT, at most
-    MODEL_BOX_MAX_AREA_SHARE of the photo). The answer is "ok" only when a plate is vouched
-    for: a model box at VOUCH_MIN or more, or a shape box that a model box at AGREE_MIN or
-    more overlaps (two independent detectors agree). Otherwise:
+    MODEL_BOX_MAX_AREA_SHARE of the photo, or SURE_BOX_MAX_AREA_SHARE for a box at
+    VOUCH_MIN or more; ADR-160). The answer is "ok" only when a plate is vouched for: a
+    model box at VOUCH_MIN or more, or a shape box that a model box at AGREE_MIN or more
+    overlaps (two independent detectors agree). Otherwise:
 
     - candidates but none vouched for: "uncertain", so the photo is held
       (`image_detection_uncertain`). This is what stops W174's leak: a sticker the shape
       detector takes for a plate no longer releases a photo whose real plate was missed;
-    - no candidate at all: "ok" with no box, held as `image_plate_not_found` (ADR-047);
+    - no candidate at all: "ok" with no box, held as `image_plate_not_found` (ADR-047). A
+      model box the size cap dropped is still a candidate: with no other box the photo is
+      "uncertain", not "no plate" (ADR-160), so nothing that releases a no-plate photo
+      (such as ADR-118's evaluation rule) sends it;
     - the shape detector unsure (one-level candidate, or a photo it cannot judge):
-      "uncertain", as before (ADR-056).
+      "uncertain", as before (ADR-056);
+    - a model box at VOUCH_MIN or more with a plate's shape but larger than
+      SURE_BOX_MAX_AREA_SHARE: "uncertain" (ADR-160). A box the model is sure of is never
+      dropped while another box releases the photo.
 
     The small-plate pass (ADR-157, W199; `small_plates=False` turns it off) blurs the rows
     of text the text detector finds that are at most SMALL_BOX_MAX_WIDTH_SHARE of the
@@ -400,8 +415,8 @@ class VouchedPlateDetector:
         with Image.open(io.BytesIO(image)) as opened:
             rgb = np.asarray(opened.convert("RGB"), dtype=np.uint8)
         height, width = rgb.shape[:2]
-        lpd = _plate_like(self._lpd(rgb), width, height)
-        yolo = _plate_like(self._yolo(rgb), width, height)
+        found = self._lpd(rgb), self._yolo(rgb)
+        lpd, yolo = (_plate_like(f, width, height) for f in found)
         blurred = [d for d in lpd if d[4] >= LPD_BLUR_MIN]
         blurred += [d for d in yolo if d[4] >= YOLO_BLUR_MIN]
         boxes = [(list(box), conf) for box, conf in shape_boxes]
@@ -409,10 +424,12 @@ class VouchedPlateDetector:
         if self._small_plates:
             boxes += [(_whole(d, width, height), d[4]) for d in self._small(rgb)]
         boxes = [(box, conf) for box, conf in boxes if box[0] < box[2] and box[1] < box[3]]
-        if shape["status"] != "ok":
+        if shape["status"] != "ok" or _sure_too_large(found[0] + found[1], width, height):
             return _answer("uncertain", boxes)
         if not boxes:
-            return _answer("ok", [])
+            dropped = [d for d in found[0] if d[4] >= LPD_BLUR_MIN and d not in lpd]
+            dropped += [d for d in found[1] if d[4] >= YOLO_BLUR_MIN and d not in yolo]
+            return _answer("uncertain" if any(map(_plate_shaped, dropped)) else "ok", [])
         models = lpd + yolo
         vouched = any(d[4] >= VOUCH_MIN for d in models) or any(
             _overlap(box, d) for box, _ in shape_boxes for d in models if d[4] >= AGREE_MIN
@@ -445,17 +462,37 @@ class VouchedPlateDetector:
         return [d for d in found if d[2] - d[0] <= SMALL_BOX_MAX_WIDTH_SHARE * width]
 
 
+def _plate_shaped(d: Detection) -> bool:
+    w, h = d[2] - d[0], d[3] - d[1]
+    return w > 0 and h > 0 and MODEL_BOX_ASPECT[0] <= w / h <= MODEL_BOX_ASPECT[1]
+
+
+def _area_share(d: Detection, width: int, height: int) -> float:
+    return (d[2] - d[0]) * (d[3] - d[1]) / (width * height)
+
+
 def _plate_like(found: list[Detection], width: int, height: int) -> list[Detection]:
-    """Model boxes with a plate's geometry: a box the size of half the photo, or a sliver,
-    is not a plate, and merged into the blur it would hide the damage."""
-    kept = []
-    for d in found:
-        w, h = d[2] - d[0], d[3] - d[1]
-        if w <= 0 or h <= 0 or w * h > MODEL_BOX_MAX_AREA_SHARE * width * height:
-            continue
-        if MODEL_BOX_ASPECT[0] <= w / h <= MODEL_BOX_ASPECT[1]:
-            kept.append(d)
-    return kept
+    """Model boxes with a plate's geometry: a sliver is not a plate, and a large box the
+    model is unsure of is more often a dent or a panel than a plate; merged into the blur it
+    would hide the damage (ADR-160, W287). A box at VOUCH_MIN or more is kept larger."""
+    return [
+        d
+        for d in found
+        if _plate_shaped(d)
+        and _area_share(d, width, height)
+        <= (SURE_BOX_MAX_AREA_SHARE if d[4] >= VOUCH_MIN else MODEL_BOX_MAX_AREA_SHARE)
+    ]
+
+
+def _sure_too_large(found: list[Detection], width: int, height: int) -> bool:
+    """A plate-shaped model box at VOUCH_MIN or more that is too large to keep (ADR-160):
+    the photo is held rather than the box dropped."""
+    return any(
+        d[4] >= VOUCH_MIN
+        and _plate_shaped(d)
+        and _area_share(d, width, height) > SURE_BOX_MAX_AREA_SHARE
+        for d in found
+    )
 
 
 def _whole(d: Detection, width: int, height: int) -> list[int]:
