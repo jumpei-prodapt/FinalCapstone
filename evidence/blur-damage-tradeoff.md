@@ -32,9 +32,11 @@ without sending a plate sharp on the plate test split:
   and no unblurred photo was sent.
 
 P4b beats P1 on recall without a plate sent sharp, so [ADR-160](../docs/adr/ADR-160-plate-model-box-size-cap-for-damage-photos.md)
-sets out the options, as `proposed`, with the risks an independent review found (a second
-way to leak, a small effective test) and an unmeasured option D (hold a photo with an
-above-cap box). The owner decides; the redactor is not changed here.
+sets out the options with the risks an independent review found (a second way to leak, a
+small effective test) and an unmeasured option D (hold a photo with an above-cap box). The
+owner chose B with conditions (2026-12-17): it is built and re-measured in its own pull
+request. The redactor is not changed here, and the numbers above are P4b's as measured, not
+the final variant's.
 Spent **₹51.08** of the ₹300 cap (1,350 model calls, 0 errors, 0 holds by the gateway).
 
 ## Why

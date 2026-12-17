@@ -1,10 +1,11 @@
 ---
 id: ADR-160
-title: Whether to cap a plate-model box at the 95th percentile of plate size (0.059 of the photo, not 0.25), so less damage is blurred; measured, the owner decides
+title: Cap a plate-model box at 0.059 of the photo (the 95th percentile of plate size, not 0.25) so less damage is blurred, under five conditions (a high-score above-cap box is not dropped; the evaluation never sends a photo emptied by the cap; every plate evaluation shows 0 sent sharp; damage recall re-measured; a separate pull request by 15:00 IST or applied after the presentation)
 importance: high
 criteria: [red_line_control, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the blur-damage-tradeoff session on 2026-12-17 ("B（条件つき）": option B with the conditions (a) to (e) the PM proposed, put to the owner in that chat). The owner had first picked B in the PM session''s chat at about 07:10 IST; that was recorded only once the owner answered in this one'
 date: 2026-12-17
 sources:
   - evidence/blur-damage-tradeoff.md and evidence/blur-damage-tradeoff.json (measured 2026-12-17, real model, 5 runs a pattern)
@@ -109,22 +110,36 @@ uncertain.
 
 ## Decision
 
-Proposed, not decided. The agent first recommended **B**, the only pattern measured that
-beats P1's run-to-run range on damage recall (by about 0.14) and sent no plate sharp.
-After the independent review (risks 1 and 2 above), the agent's recommendation is **A
-now**: on the day of the feature freeze, B's red-line evidence is 0 of 41 plates, with a
-leak path the test split cannot exercise. B is recorded as measured, not adopted, and B
-and D are measured again after the presentation on more large plates and two-plate photos.
-If the owner chooses B anyway, the change goes in its own pull request after PR #102 is
-merged. That pull request changes the one constant and re-runs the plate evaluations on
-main (test split, lighting, held-out, fixtures), and is accepted only if they still show 0
-plates sent sharp.
+**B, with conditions.** The owner chose option B with five conditions. The agent had
+recommended A now (B's red-line evidence is 0 of 41 large plates, with a leak path the test
+split cannot exercise). The conditions close that path and make the change wait for
+evidence:
+
+- **(a) Close the second leak path (risk 2).** An above-cap model box that scores at or
+  above that model's vouch threshold is not dropped. Either it stays blurred and vouching,
+  or the photo is held; the choice between the two is made from offline numbers. Only
+  low-score above-cap boxes are dropped. A synthetic test covers it: one large plate plus a
+  small high-score box elsewhere must not be sent sharp.
+- **(b) The evaluation never sends what the cap emptied (risk 3).** `--accept-no-plate`
+  (`scripts/eval_damage_public.py`, ADR-118) never sends a photo whose only boxes were
+  dropped by the cap.
+- **(c) Every plate evaluation, re-run on the implementation, sends 0 plates sharp:** the
+  test, valid and train small-plate splits, the lighting and held-out sets, the 12 fixtures
+  and the demo claims Q1 to Q6. Any plate sent sharp means the change is not merged.
+- **(d) Damage recall is measured again** for the final variant with the real model in the
+  sandbox (5 runs on the same 38 photos), inside the existing ₹300 cap (₹51.08 used).
+- **(e) The implementation is its own code pull request from main**, after PR #102 is
+  merged, green by 15:00 IST on 2026-12-17. If it is not, B stays accepted, is applied
+  after the presentation, and the presentation uses A's numbers.
+
+Option D is not chosen; condition (a) may choose "hold the photo" for the high-score case,
+which is D for that case only. Nothing in the redactor changes in this pull request.
 
 ## Consequences
 
 - A: W287 stays as measured, and the damage numbers quoted for the app are for photos with
   about half the damage blurred. W302 says so.
-- B: damage photos lose less to blur. More plate close-ups go to a person (+16 of 882 on
+- B (chosen, with conditions): damage photos lose less to blur. More plate close-ups go to a person (+16 of 882 on
   the test split). Risks 1 to 3 stay open until measured. Docs that quote 75 held photos
   or 68% damage under blur need new numbers.
 - Either way, the damage judgment measured here is on 38 photos, 5 runs each. Strict
