@@ -207,6 +207,9 @@ def test_the_display_name_of_a_sender_is_masked_without_a_header() -> None:
         "Flat 1 " + " " * 20_000,
         "I live at " * 5_000 + "600020",
         "AB 12 " * 20_000,
+        # a role word many times on one line: each used to re-read the line back to its
+        # start (review 2026-12-16, ADR-156)
+        "driver is " * 20_000,
     ],
 )
 def test_long_adversarial_runs_take_linear_time(text: str) -> None:

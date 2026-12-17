@@ -198,7 +198,8 @@ def test_an_investigator_opens_a_case_from_a_signal_and_the_payout_is_held(api: 
     assert api.approve(payment_id, "senior").status_code == 200
     [signal] = api.fraud_signals(claim_id)
 
-    # The signal alone opens nothing and holds nothing: it is a candidate.
+    # The signal alone opens no case and changes no status: it is a candidate. (Since
+    # ADR-155 it holds the execution on its own too; the case below holds it first.)
     assert _claim(api, claim_id)["status"] != "investigation"
     assert api.payment(payment_id)["status"] == "approved"
 

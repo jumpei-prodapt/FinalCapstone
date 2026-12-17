@@ -333,4 +333,6 @@ W153–W156 and W159–W162 came in with PRs #53, #54 and #59.
 | W160 | P2 | Delay-based numbers re-measured on exact dates from real data; the error is stated until then |
 | W161 | P2 | Fraud rules evaluated on labelled real claims; late-reporting and shared-payee rules if the data supports them |
 | W162 | Gate | Model stages run on a stated v2 sample with the real model (as for Q1/Q4, section 2.1) |
+| W305 | P2 | Replace the policy wordings with IRDAI-standard real-format ones; relabel citations and re-measure the AI gate (docs/realistic-eval-data.md, option 2; deferred by the owner on 2026-12-17) |
+| W306 | P2 | Real estimates, FIRs and licences from a partner; Sarathi licence layout and an external e-mail extraction check (docs/realistic-eval-data.md items 5 and 6) |
 | W211 | Gate | Claimant checked against the insurer's policy admin system: OTP to the registered contact at first notice, out-of-band check to that contact (section 2.2; ADR-140) |
