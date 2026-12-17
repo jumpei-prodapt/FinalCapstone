@@ -14,7 +14,8 @@ The walk (the V3 mock's layout, ADR-151 third revision): pick adjuster_a from th
 menu → work queue → CL-30418 (stage bar, next action and its owner, masked identifiers) →
 run the assessment (standard_review, ₹1,79,000.00) → Coverage and evidence (held without
 the key) → Intake documents → open the Copilot drawer, a suggested question fills the box
-only, ask (held without the key) → Payment status, the conversation still there → the
+only, ask (held without the key) → Payment status, the conversation still there, a payout
+proposed within the reserve → the
 claim's payment approval screen → the approval queue. Every page is checked for the
 canary values and for console errors (a CSP violation would be one).
 """
@@ -156,9 +157,17 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         expect(page.locator("#cp-turns .cp-turn.user")).to_have_count(1)
         shot(page, "payment-status-with-copilot")
 
+        # Propose a payout within the reserve, so the approval page has one to compare.
+        page.locator("details:has([data-testid=propose-form]) > summary").click()
+        page.get_by_test_id("propose-form").locator('input[name="amount"]').fill("150000.00")
+        page.get_by_role("button", name="Propose payout").click()
+        expect(page.locator("#tab-body .msg.ok[data-code=done]")).to_be_visible()
+
         page.goto(web_url + "/claims/CL-30418/approval")
         expect(page.get_by_test_id("claim-id")).to_have_text("CL-30418")
-        expect(page.get_by_text("Payment approval").first).to_be_visible()
+        expect(page.get_by_test_id("amounts")).to_contain_text("1,50,000.00")
+        expect(page.locator('input[name="checked"]')).to_be_visible()
+        expect(page.get_by_test_id("check-not-recorded")).to_be_visible()
         shot(page, "payment-approval")
 
         page.goto(web_url + "/approvals")
