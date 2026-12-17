@@ -148,6 +148,13 @@ def measure(sample: Path, per_level: int | None) -> dict[str, Any]:
                     for f in printed
                     if survives(ident[f], text)
                 }
+                # Plan B (ADR-164): the medical document's own known values (patient,
+                # diagnosis, UHID, ...) read by the OCR and still in clear after tokenising.
+                row["medical"] = {
+                    f"{item['data_class']}|{i}": survives(item["value"], out)
+                    for i, item in enumerate(doc["meta"].get("sensitive", []))
+                    if survives(item["value"], text)
+                }
                 row["other_name_left"] = (
                     survives(claim["other_name"], out)
                     if survives(claim["other_name"], text)
@@ -156,12 +163,13 @@ def measure(sample: Path, per_level: int | None) -> dict[str, Any]:
             except RecognitionFailed as failed:
                 row["refused"] = failed.reason
                 row["values"] = {}
+                row["medical"] = {}
                 row["other_name_left"] = None
             rows.append(row)
-    return summarise(rows)
+    return summarise(rows, plan_b=str(data.get("version", "")).startswith("near-real-plan-b/"))
 
 
-def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def summarise(rows: list[dict[str, Any]], *, plan_b: bool = False) -> dict[str, Any]:
     by_level: dict[str, Any] = {}
     for level in sorted({r["level"] for r in rows}):
         group = [r for r in rows if r["level"] == level]
@@ -205,6 +213,35 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
             )
             for level in sorted({r["level"] for r in group})
         }
+    fields_by_kind: dict[str, Any] = {}
+    medical_left: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for r in rows:
+        oks = list(r["fields"].values())
+        cell = fields_by_kind.setdefault(r["kind"], {}).setdefault(
+            f"L{r['level']}", {"documents": 0, "hit": 0, "total": 0}
+        )
+        cell["documents"] += 1
+        cell["hit"] += sum(oks)
+        cell["total"] += len(oks)
+        for key, left in r.get("medical", {}).items():
+            cls = key.split("|")[0]
+            medical_left[cls][0] += int(left)
+            medical_left[cls][1] += 1
+    # The plan-B breakdowns (ADR-164) only for a plan-B sample: the default run's output
+    # keeps the keys it had.
+    extra: dict[str, Any] = (
+        {
+            "field_accuracy_by_kind_and_level": fields_by_kind,
+            "field_exact_read_by_field": _by_field_and_level(rows),
+            "confidence_vs_errors": _confidence_vs_errors(rows),
+        }
+        if plan_b
+        else {}
+    )
+    if medical_left:
+        extra["medical_values_left_in_clear"] = {
+            k: {"left": v[0], "read_by_ocr": v[1]} for k, v in sorted(medical_left.items())
+        }
     return {
         "statement": "Synthetic documents made realistic (ADR-135), not production scans.",
         "ocr": "tesseract via app.intake.readers",
@@ -212,6 +249,52 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "by_level": by_level,
         "cer_mean_by_kind_and_level": by_kind,
         "review_threshold": OCR_REVIEW_THRESHOLD,
+        **extra,
+    }
+
+
+def _by_field_and_level(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """kind.field -> exact-read rate per level and over all levels (line items pooled)."""
+    out: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    for r in rows:
+        for name, ok in r["fields"].items():
+            key = f"{r['kind']}.line_item" if name.startswith("line_") else f"{r['kind']}.{name}"
+            for level in (f"L{r['level']}", "all"):
+                out[key][level][0] += int(ok)
+                out[key][level][1] += 1
+    return {
+        key: {
+            level: {"hit": v[0], "total": v[1], "value": round(v[0] / v[1], 4)}
+            for level, v in sorted(levels.items())
+        }
+        for key, levels in sorted(out.items())
+    }
+
+
+# A document with a character error rate of 0.2 or more counts as misread; one under 0.05
+# as read well. Does the page confidence (ADR-139) send the misread ones to review?
+MISREAD_CER = 0.2
+WELL_READ_CER = 0.05
+
+
+def _confidence_vs_errors(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    def bucket(group: list[dict[str, Any]]) -> dict[str, int]:
+        return {
+            "documents": len(group),
+            "below_review_threshold": sum(
+                1
+                for r in group
+                if r["confidence"] is not None and r["confidence"] < OCR_REVIEW_THRESHOLD
+            ),
+            "no_confidence": sum(1 for r in group if r["confidence"] is None),
+        }
+
+    return {
+        "misread_cer_at_least": MISREAD_CER,
+        "well_read_cer_below": WELL_READ_CER,
+        "misread": bucket([r for r in rows if r["cer"] >= MISREAD_CER]),
+        "in_between": bucket([r for r in rows if WELL_READ_CER <= r["cer"] < MISREAD_CER]),
+        "well_read": bucket([r for r in rows if r["cer"] < WELL_READ_CER]),
     }
 
 

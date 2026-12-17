@@ -231,7 +231,12 @@ def police_report(
     items: list[str],
     rng: random.Random,
     other_name: str,
+    injured: str | None = None,
+    injury: tuple[str, str] | None = None,
 ) -> Doc:
+    """`injured` names the victim in the 2022 form fields; `injury` (description, hospital)
+    adds the injury to the brief facts as real FIRs often do (plan B, ADR-164). An FIR is
+    never a declared medical report, so this health text has no ADR-072 protection."""
     station = rng.choice(STATIONS)
     fir = f"{rng.randint(1, 1450):04d}/{occurred.year}"
     lodged = occurred + timedelta(days=rng.choice((0, 0, 1, 2)))
@@ -253,6 +258,8 @@ def police_report(
         "collision": f"The complainant states that a lorry, number not noted, hit the car {plate} "
         f"at {place} and drove away.",
     }.get(incident, f"Report of loss to car {plate} at {place}.")
+    if injured is not None and injury is not None:
+        facts += f" {injured} sustained {injury[0].lower()} and was taken to {injury[1]}."
     rows = [
         _row(Cell("FIRST INFORMATION REPORT", 330, bold=True, size=34), gap=50),
         _row(Cell("(Under Section 173 B.N.S.S.)", 420, size=22), rule=True),
@@ -290,7 +297,10 @@ def police_report(
                 Cell("Vehicles involved:", 80),
                 Cell(f"(1) {plate} (2) Goods carrier, not traced", 380),
             ),
-            _row(Cell("Injured / deceased:", 80), Cell("Nil", 380, value=True)),
+            _row(
+                Cell("Injured / deceased:", 80),
+                Cell("Nil" if injured is None else f"{injured} (injured)", 380, value=True),
+            ),
             _row(Cell("Investigating Officer:", 80), Cell(f"S.I., P.S. {station}", 380)),
             _row(
                 Cell("FAR to Claims Tribunal within 48 hrs:", 80),
@@ -316,7 +326,18 @@ def police_report(
         pages=[Layout(rows)],
         readable={"fir": fir, "date": _d(occurred), "station": station, "plate": plate},
         expected={"police_report_number": fir, "incident_date": occurred.isoformat()},
-        meta={"plate_written_as": plate_form, "lodged": lodged.isoformat()},
+        meta={
+            "plate_written_as": plate_form,
+            "lodged": lodged.isoformat(),
+            **(
+                {}
+                if injury is None
+                else {
+                    "injury_described": True,
+                    "health_text": [{"data_class": "health.diagnosis", "value": injury[0]}],
+                }
+            ),
+        },
     )
 
 

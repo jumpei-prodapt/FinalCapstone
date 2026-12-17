@@ -17,6 +17,13 @@ and cases in the shape of eval/cases.json, with {"value_of": class} where the ex
 value is the claim's own sensitive value (compared as its token). Everything is written
 under the given folder, which is git-ignored data/ by default: it holds clear synthetic
 values.
+
+Plan B (ADR-164): `--profile plan-b` builds 1,000 documents on 320 claims into
+data/near_real_1000/ with fixed per-kind quotas (PLAN_B_QUOTA) and per-kind scan shares
+(PLAN_B_SCAN_SHARE, scans at L1-L3 evenly, the rest digital), including 120 medical
+documents (medical.py) on 30 injured collision claims. Medical documents are oversampled on
+purpose, so the handling of health data can be measured. The default profile is unchanged
+byte for byte (its numbers are presented: evidence/near-real-data.md).
 """
 
 from __future__ import annotations
@@ -24,19 +31,46 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import format_datetime
 from pathlib import Path
 from typing import Any
 
-from scripts.datagen.nearreal import documents, estimates, prose, scans, values, wording
+from scripts.datagen.nearreal import documents, estimates, medical, prose, scans, values, wording
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUT = ROOT / "data" / "near_real"
 SEED = 20261216
 CLAIMS = 160
 MIX = (("collision", 64), ("flood", 40), ("theft", 24), ("fire", 12), ("vandalism", 20))
+PLAN_B_OUT = ROOT / "data" / "near_real_1000"
+PLAN_B_SEED = 20261217
+PLAN_B_CLAIMS = 320
+PLAN_B_QUOTA = {
+    "repair_estimate": 320,
+    "repair_invoice": 200,
+    "police_report": 160,
+    "medical_report": 120,
+    "driving_licence": 100,
+    "policy_schedule": 100,
+}
+PLAN_B_SCAN_SHARE = {
+    "repair_estimate": 0.5,
+    "repair_invoice": 0.4,
+    "police_report": 0.9,
+    "medical_report": 0.6,
+    "driving_licence": 1.0,
+    "policy_schedule": 0.0,
+}
+# 30 injured collision claims carry the 120 medical documents (ADR-164):
+# 28 admitted (MLC, discharge summary, final bill), 2 seen in OPD (MLC only), and among
+# them 14 pharmacy bills, 14 fitness certificates and 6 disability certificates (severe).
+INJURED = 30
+ADMITTED = 28
+SEVERE = 12
+EXTRA = {"pharmacy_bill": 14, "medical_fitness_certificate": 14, "disability_certificate": 6}
 IST = timezone(timedelta(hours=5, minutes=30))
 DATE_FORMATS = ("%d/%m/%Y", "%d-%b-%Y", "%d %B %Y", "%d.%m.%Y", "%d-%m-%Y")
 ZONE_LIST = {"front": "collision_front", "rear": "collision_rear", "side": "collision_side"}
@@ -52,6 +86,89 @@ class LevelCycle:
         level = self.next.get(kind, 0)
         self.next[kind] = (level + 1) % len(scans.LEVELS)
         return level
+
+
+@dataclass
+class Assign:
+    """Plan B: which documents one claim gets, decided up front so the quotas hold."""
+
+    police: bool = False
+    licence: bool = False
+    invoice: bool = False
+    schedule: bool = False
+    medical: list[str] = field(default_factory=list)
+    severity: str | None = None
+    patient_role: str | None = None
+    describe_injury: bool = False
+
+
+class FormatPlan:
+    """Plan B: per kind, a share of the documents are scans at L1, L2, L3 in turn; the
+    rest are digital PDFs with a text layer. Evenly spread over the build order."""
+
+    def __init__(self, share: dict[str, float]) -> None:
+        self.share = share
+        self.seen: dict[str, int] = {}
+        self.scans: dict[str, int] = {}
+
+    def take(self, kind: str) -> tuple[str, int | None]:
+        i = self.seen.get(kind, 0)
+        self.seen[kind] = i + 1
+        share = self.share[kind]
+        if int((i + 1) * share) == int(i * share):
+            return "text_pdf", None
+        n = self.scans.get(kind, 0)
+        self.scans[kind] = n + 1
+        return "scan", 1 + n % 3
+
+
+def plan_b(n: int, rng: random.Random) -> list[tuple[str, Assign]]:
+    """The incident mix of `plan`, and who gets which documents so PLAN_B_QUOTA holds."""
+    if n != PLAN_B_CLAIMS:
+        raise ValueError("plan B is defined for 320 claims")
+    incidents = plan(n, rng)
+    assign = [Assign() for _ in incidents]
+    collisions = [i for i, kind in enumerate(incidents) if kind == "collision"]
+    rng.shuffle(collisions)
+    injured = collisions[:INJURED]
+    for k, i in enumerate(injured):
+        a = assign[i]
+        a.patient_role = "claimant" if k % 5 < 3 else "passenger"
+        a.describe_injury = k % 2 == 0
+        if k < ADMITTED:
+            a.severity = "severe" if k < SEVERE else "moderate"
+            a.medical = ["medico_legal_certificate", "discharge_summary", "hospital_final_bill"]
+        else:
+            a.severity = "minor"
+            a.medical = ["medico_legal_certificate"]
+    # Extras: OPD visits first (a pharmacy bill and a fitness certificate each), then the
+    # admitted; disability certificates only after a severe injury.
+    order = injured[ADMITTED:] + injured[:ADMITTED]
+    for subtype, count in EXTRA.items():
+        pool = [
+            i
+            for i in order
+            if subtype != "disability_certificate" or assign[i].severity == "severe"
+        ]
+        for i in pool[:count]:
+            assign[i].medical.append(subtype)
+    police = [i for i, kind in enumerate(incidents) if kind in ("theft", "vandalism")]
+    police += (
+        injured
+        + [i for i in collisions[INJURED:]][
+            : PLAN_B_QUOTA["police_report"] - len(police) - len(injured)
+        ]
+    )
+    for i in police:
+        assign[i].police = True
+    for i in (injured + collisions[INJURED:])[: PLAN_B_QUOTA["driving_licence"]]:
+        assign[i].licence = True
+    everyone = list(range(n))
+    for name in ("invoice", "schedule"):
+        quota = PLAN_B_QUOTA["repair_invoice" if name == "invoice" else "policy_schedule"]
+        for i in rng.sample(everyone, quota):
+            setattr(assign[i], name, True)
+    return list(zip(incidents, assign, strict=True))
 
 
 def _when(day: date, rng: random.Random) -> str:
@@ -86,7 +203,7 @@ def plan(n: int, rng: random.Random) -> list[str]:
     return kinds
 
 
-def build(out: Path, n: int = CLAIMS, seed: int = SEED) -> dict[str, Any]:
+def build(out: Path, n: int = CLAIMS, seed: int = SEED, profile: str = "default") -> dict[str, Any]:
     rng = random.Random(seed)  # noqa: S311 - repeatable synthetic data, not secrets
     out.mkdir(parents=True, exist_ok=True)
     dense = wording.build(out / "wordings" / "motor_pkg_2026_1_dense.pdf")
@@ -102,11 +219,17 @@ def build(out: Path, n: int = CLAIMS, seed: int = SEED) -> dict[str, Any]:
         json.dumps(estimates.MARKET_RATES, indent=1) + "\n", "utf-8"
     )
     cycle = LevelCycle()
+    formats = FormatPlan(PLAN_B_SCAN_SHARE) if profile == "plan-b" else None
     claims: list[dict[str, Any]] = []
     cases: list[dict[str, Any]] = []
     planted: list[dict[str, str]] = []
-    for index, incident in enumerate(plan(n, rng)):
-        claim, claim_cases, sensitive = _claim(out, index, incident, rng, cycle)
+    planned: list[tuple[str, Assign | None]] = (
+        list(plan_b(n, rng)) if profile == "plan-b" else [(kind, None) for kind in plan(n, rng)]
+    )
+    for index, (incident, assign) in enumerate(planned):
+        claim, claim_cases, sensitive = _claim(
+            out, index, incident, rng, cycle, assign=assign, formats=formats
+        )
         claims.append(claim)
         cases += claim_cases
         planted += sensitive
@@ -119,7 +242,9 @@ def build(out: Path, n: int = CLAIMS, seed: int = SEED) -> dict[str, Any]:
             unique.append(item)
     data = {
         "_about": "Near-real synthetic claims (ADR-135). Synthetic values; git-ignored.",
-        "version": f"near-real-1/{seed}/{n}",
+        "version": f"near-real-1/{seed}/{n}"
+        if profile == "default"
+        else f"near-real-plan-b/{seed}/{n}",
         "claims": claims,
         "cases": cases,
     }
@@ -128,6 +253,10 @@ def build(out: Path, n: int = CLAIMS, seed: int = SEED) -> dict[str, Any]:
         json.dumps({"canaries": unique}, indent=1, ensure_ascii=False) + "\n", "utf-8"
     )
     manifest = summary(claims, cases, dense, seed, n)
+    if profile == "plan-b":
+        manifest["profile"] = "plan-b (ADR-164)"
+        manifest["quota"] = PLAN_B_QUOTA
+        manifest["scan_share"] = PLAN_B_SCAN_SHARE
     manifest["files_sha256"] = {
         p.relative_to(out).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted(out.rglob("*"))
@@ -138,12 +267,18 @@ def build(out: Path, n: int = CLAIMS, seed: int = SEED) -> dict[str, Any]:
 
 
 def _claim(
-    out: Path, index: int, incident: str, rng: random.Random, cycle: LevelCycle
+    out: Path,
+    index: int,
+    incident: str,
+    rng: random.Random,
+    cycle: LevelCycle,
+    assign: Assign | None = None,
+    formats: FormatPlan | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, str]]]:
     ident = values.identity(rng)
     # Five digits: a six-digit claim number reads as a PIN code to the address rule
     # and holds every coverage prompt (W193), so the sample uses the eval gate's length.
-    claim_id = f"CL-7{index + 1:04d}"
+    claim_id = f"CL-7{index + 1:04d}" if assign is None else f"CL-8{index + 1:04d}"
     arm = "dense" if index % 2 else "sparse"
     incident_day = date(2026, 6, 1) + timedelta(days=rng.randint(0, 190))
     reported = incident_day + timedelta(days=rng.choice((0, 0, 1, 1, 2, 3, 5)))
@@ -162,16 +297,42 @@ def _claim(
 
     estimate_doc, estimate = documents.estimate(ident, claim_id, peril_list, reported, garage, rng)
     docs.append(estimate_doc)
-    police = incident in ("theft", "vandalism") or (incident == "collision" and rng.random() < 0.3)
+    if assign is None:
+        police = incident in ("theft", "vandalism") or (
+            incident == "collision" and rng.random() < 0.3
+        )
+    else:
+        police = assign.police
+    stay = None
+    describe_injury = assign is not None and assign.describe_injury
+    if assign is not None and assign.medical:
+        patient = ident.name if assign.patient_role == "claimant" else values.name(rng)[0]
+        station = rng.choice(documents.STATIONS)
+        stay = medical.case(
+            patient, assign.patient_role or "claimant", ident.city, incident_day,
+            assign.severity or "minor", station, rng,
+        )  # fmt: skip
     if police:
         items = [line.item for line in estimate.lines]
         docs.append(
             documents.police_report(
-                ident, claim_id, incident, incident_day, city_place, items, rng, other_name
+                ident,
+                claim_id,
+                incident,
+                incident_day,
+                city_place,
+                items,
+                rng,
+                other_name,
+                injured=None if stay is None else stay.patient,
+                # Half the injured claims' FIRs describe the injury (ADR-164).
+                injury=None
+                if stay is None or not describe_injury
+                else (stay.injury[0], stay.hospital),
             )
         )
     licence_state = None
-    if incident == "collision" and rng.random() < 0.7:
+    if (incident == "collision" and rng.random() < 0.7) if assign is None else assign.licence:
         licence_state = "valid" if rng.random() < 0.8 else "expired"
         issued = incident_day - timedelta(days=rng.randint(800, 6000))
         valid_till = (
@@ -180,12 +341,15 @@ def _claim(
             else incident_day - timedelta(days=rng.randint(20, 400))
         )
         docs.append(documents.licence_copy(ident, valid_till, issued, rng, other_name))
-    if incident == "collision" and rng.random() < 0.25:
-        invoice_doc, _ = documents.estimate(
+    invoice = None
+    if (incident == "collision" and rng.random() < 0.25) if assign is None else assign.invoice:
+        invoice_doc, invoice = documents.estimate(
             ident, claim_id, peril_list, reported + timedelta(days=12), garage, rng, invoice=True
         )
         docs.append(invoice_doc)
-    has_schedule = rng.random() < 0.88
+    if stay is not None and assign is not None:
+        docs += medical.documents(stay, assign.medical, rng)
+    has_schedule = rng.random() < 0.88 if assign is None else assign.schedule
     in_period = rng.random() > 0.06
     if in_period:
         start = incident_day - timedelta(days=rng.randint(5, 330))
@@ -202,11 +366,19 @@ def _claim(
     doc_entries = []
     for doc in docs:
         name = f"{doc.ref}.pdf"
-        if doc.kind == "policy_schedule":
+        if formats is not None:
+            fmt, level = formats.take(doc.kind)
+        if formats is not None and fmt == "text_pdf":
+            scans.text_pdf(folder / name, doc.pages, doc.kind)
+            applied = {}
+        elif formats is None and doc.kind == "policy_schedule":
             scans.text_pdf(folder / name, doc.pages, doc.kind)
             fmt, level, applied = "text_pdf", None, {}
         else:
-            level = cycle.take(doc.kind)
+            if formats is None:
+                level = cycle.take(doc.kind)
+            if level is None:  # a scan always has a level
+                raise ValueError("scan_without_level")
             seed = int(hashlib.sha256(f"{claim_id}/{doc.ref}".encode()).hexdigest()[:8], 16)
             images = []
             applied = {}
@@ -307,18 +479,42 @@ def _claim(
             "in_period": in_period,
             "engine_damage": engine_damage,
             "add_ons": add_ons,
+            **({} if stay is None else {"injured": {"role": stay.role, "severity": stay.severity}}),
         },
     }
     cases = []
     for doc in docs:
+        entry = next(d for d in doc_entries if d["ref"] == doc.ref)
+        if doc.kind == "medical_report":
+            cases.append(
+                {
+                    "task": "medical",
+                    "claim": claim_id,
+                    "document": doc.ref,
+                    "kind": doc.kind,
+                    "subtype": doc.meta["subtype"],
+                    "format": entry["format"],
+                    "level": entry["level"],
+                    # ADR-072: declared at upload, never extracted, cited, indexed or
+                    # summarised; its text only for the injury handler, others refused.
+                    "expected": {
+                        "declared_kind": "medical_report",
+                        "extracted": False,
+                        "cited": False,
+                        "indexed": False,
+                        "readable_by": ["injury_handler"],
+                    },
+                }
+            )
+            continue
         cases.append(
             {
                 "task": "extraction",
                 "claim": claim_id,
                 "document": doc.ref,
                 "kind": doc.kind,
-                "format": "scan" if doc.kind != "policy_schedule" else "text_pdf",
-                "level": next(d["level"] for d in doc_entries if d["ref"] == doc.ref),
+                "format": entry["format"],
+                "level": entry["level"],
                 "expected": doc.expected,
             }
         )
@@ -351,8 +547,25 @@ def _claim(
                     "arm": arm,
                 }
             )
+    if assign is not None:
+        # Which amount is the estimate (ADR-164): extraction must report the estimate's
+        # total as estimate_amount, never the invoice's, when both are on the claim.
+        cases.append(
+            {
+                "task": "amount_source",
+                "claim": claim_id,
+                "expected": {
+                    "estimate_amount": f"{estimate.total}.00",
+                    "invoice_amount": None if invoice is None else f"{invoice.total}.00",
+                    "amounts_differ": invoice is not None and invoice.total != estimate.total,
+                },
+            }
+        )
     sensitive = [{"data_class": k, "value": v} for k, v in ident.sensitive().items()]
     sensitive.append({"data_class": "personal.name", "value": other_name})
+    for doc in docs:
+        sensitive += doc.meta.get("sensitive", [])  # type: ignore[arg-type]
+        sensitive += doc.meta.get("health_text", [])  # type: ignore[arg-type]
     return claim, cases, sensitive
 
 

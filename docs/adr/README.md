@@ -223,4 +223,5 @@ The table below is generated (`make adr-index`).
 | [ADR-161](ADR-161-realistic-eval-data.md) | Near-real estimates split GST (parts 28%, labour 18%) and collision FIRs carry the 2022 accident-report fields; the current policy wordings stay and a real-format one is only added | high | human | accepted |
 | [ADR-162](ADR-162-payee-digit-check-skips-uuids.md) | The payee red-line test looks for the account's four digits outside UUIDs and checks every audit target_id is a UUID or version:<n> | high | human | accepted |
 | [ADR-163](ADR-163-licence-card-canary-measurement.md) | Measure OCR and recognisers on canary licence cards, with five more canaries per identity class | high | human | accepted |
+| [ADR-164](ADR-164-near-real-1000-documents-medical.md) | A second near-real profile (plan B) of 1,000 documents on 320 claims with 120 synthetic medical documents, measured apart; the 160-claim profile and its numbers stay unchanged | high | human | accepted |
 <!-- adr-index:end -->

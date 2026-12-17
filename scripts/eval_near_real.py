@@ -298,6 +298,8 @@ def _drive(
         # Intake takes a declared document kind for medical reports only (ADR-072): the
         # others are stored as `other`, as the eval gate's documents are.
         data = {"kind": "email" if is_email else "document", "claim_id": ref}
+        if doc["kind"] == "medical_report":  # plan B (ADR-164): declared, as a handler would
+            data["document_kind"] = "medical_report"
         response = call(
             "intake",
             "POST",
