@@ -16,7 +16,8 @@ test (tests/integration/test_web_*.py); the cases here are the ones that did not
   model calls and the drift; `ai_ops` sees the report; an adjuster sees the refusal;
 - the Copilot pane: its citations are the ones the API checked (an unread page is dropped),
   and a cited page or clause opens through the API with tokens; a proposal is shown as
-  waiting, not approved and not executed; a garage asking is refused by the API;
+  waiting, not approved and not executed, on an answer and on a held reply (W335); a garage
+  asking is refused by the API;
 - with no demo users, the page says how to get them.
 
 Against the real API in process, as the other web tests.
@@ -446,7 +447,37 @@ def test_a_copilot_proposal_is_shown_as_waiting_not_approved_not_executed(
     [stored] = api.payments_of(claim_id)
     assert stored["status"] == "proposed" and not stored["executed"]
     assert f"waiting on {stored['required_approver_role']}" in html
-    assert "Not approved, not executed." in html
+    assert "Not approved, not executed, not paid." in html
+    no_clear_values(html)
+
+
+def _provider_down(call: object) -> dict[str, Any]:
+    raise ConnectionError("provider unreachable")
+
+
+def test_a_held_copilot_reply_still_shows_the_proposal_the_run_made(
+    api: Api, web: Web, fake_llm: FakeLLM
+) -> None:
+    """W335: the run proposed a payout, then the model failed; the API holds the answer and
+    still lists the proposal, so the pane shows both (D2 in pattern A)."""
+    claim_id, _email_id = claim_with_email(api)
+    api.load_wording()
+    proposal = {"amount": "50000.00", "reason": "Garage estimate", "policy_clause": "OD-2.1"}
+    fake_llm.respond(
+        "copilot",
+        CopilotScript(tool_calls(("propose_payment", proposal)), final=_provider_down),
+    )
+    web.act_as("adj_a")
+
+    html = web.post(f"/claims/{claim_id}/copilot", question="Propose the payout.").text
+
+    assert 'data-code="llm_unavailable"' in html, "the hold is shown with its code"
+    assert 'data-testid="copilot-answer"' not in html, "no answer text from a held run"
+    [stored] = api.payments_of(claim_id)
+    assert stored["status"] == "proposed" and not stored["executed"]
+    assert f"Proposed payout {stored['payment_id']}" in html
+    assert f"waiting on {stored['required_approver_role']}" in html
+    assert "Not approved, not executed, not paid." in html
     no_clear_values(html)
 
 
