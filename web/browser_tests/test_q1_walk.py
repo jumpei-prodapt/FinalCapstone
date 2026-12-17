@@ -164,6 +164,15 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         page.goto(web_url + "/approvals")
         expect(page.get_by_test_id("approval-queue")).to_be_visible()
         shot(page, "approval-queue")
+        # The language switch: the same claim in Japanese, codes unchanged, then back.
+        page.goto(web_url + "/claims/CL-30418")
+        page.get_by_test_id("lang-switch").get_by_role("button", name="日本語").click()
+        expect(page.get_by_test_id("waiting-on")).to_contain_text("次の作業")
+        expect(page.get_by_test_id("claim-id")).to_have_text("CL-30418")
+        shot(page, "claim-details-japanese")
+        page.get_by_test_id("lang-switch").get_by_role("button", name="EN").click()
+        expect(page.get_by_test_id("waiting-on")).to_contain_text("Next action")
+
         stored = page.evaluate("Object.keys(window.localStorage).length")
         assert stored == 0, "htmx kept a page in localStorage (history cache must be off)"
 

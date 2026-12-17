@@ -22,7 +22,7 @@ from tests.support.api import Api
 from tests.support.copilot import link_party, sign_in_others
 from tests.support.forms import CANARIES, canary, cl_30418_form
 from tests.support.images import photo
-from web import claim_screens, core
+from web import claim_screens, core, display
 from web.main import create_app
 
 UUID_A = "0b9a7c8e-1d2f-4a3b-8c4d-5e6f7a8b9c0d"
@@ -135,7 +135,10 @@ def test_every_post_route_refuses_a_missing_csrf_token_before_any_api_call(route
     assert calls == [], f"{route} reached the API without a CSRF token: {calls}"
 
 
-@pytest.mark.parametrize("route", [r for r in app_routes("POST") if r != "/identity"])
+# /identity and /lang are UI choices of the web session; they never call the API.
+@pytest.mark.parametrize(
+    "route", [r for r in app_routes("POST") if r not in ("/identity", "/lang")]
+)
 def test_every_post_route_with_the_token_is_answered_by_the_api(route: str) -> None:
     """The web UI sends the action on; it has no rule of its own that answers instead."""
     calls: list[str] = []
@@ -588,3 +591,95 @@ def test_a_revealed_photo_expires_after_a_minute(monkeypatch: pytest.MonkeyPatch
     assert blobs.get("sid-b", key) is None
     now[0] += core.Blobs.TTL + 1
     assert blobs.get("sid-a", key) is None
+
+
+# --- the V3 mock's layout (ADR-151, third revision) ---
+
+
+def test_the_language_switch_changes_wording_and_keeps_codes(web: Web, api: Api) -> None:
+    claim_id = api.submitted_claim_id()
+    web.act_as("adj_a")
+    english = web.client.get(f"/claims/{claim_id}").text
+    assert "Next action" in english and 'lang="en"' in english
+    calls = len(web.api_calls)
+    switched = web.client.post(
+        "/lang",
+        data={"csrf_token": web.csrf(), "lang": "ja", "next": f"/claims/{claim_id}"},
+        follow_redirects=False,
+    )
+    assert switched.status_code == 303 and switched.headers["location"] == f"/claims/{claim_id}"
+    assert not [c for c in web.api_calls[calls:] if c[0] == "POST"], "a UI preference only"
+    japanese = web.client.get(f"/claims/{claim_id}").text
+    assert "次の作業" in japanese and 'lang="ja"' in japanese
+    assert 'data-code="received"' in japanese, "the API's codes are not translated"
+    no_clear_values(japanese)
+    web.act_as("adj_b")
+    assert "次の作業" in web.client.get(f"/claims/{claim_id}").text, "kept across a switch"
+
+
+def test_the_language_switch_needs_the_csrf_token_and_a_page_of_ours(web: Web) -> None:
+    web.act_as("adj_a")
+    stale = web.client.post("/lang", data={"lang": "ja"}, follow_redirects=False)
+    assert stale.status_code == 403
+    away = web.client.post(
+        "/lang",
+        data={"csrf_token": web.csrf(), "lang": "ja", "next": "https://elsewhere.test/"},
+        follow_redirects=False,
+    )
+    assert away.headers["location"] == "/"
+
+
+def test_the_approval_screen_compares_amounts_and_asks_for_the_check_first(
+    web: Web, api: Api
+) -> None:
+    claim_id = api.submitted_claim_id()
+    payment_id = api.propose(claim_id, "150000.00").json()["payment_id"]
+    web.act_as("adj_b")
+    page = web.client.get(f"/claims/{claim_id}/approval").text
+    assert 'data-testid="amounts"' in page and "₹1,50,000.00" in page
+    assert 'name="checked" value="on" required' in page
+    no_clear_values(page)
+    calls = len(web.api_calls)
+    unticked = web.post(f"/claims/{claim_id}/approval/{payment_id}/approve")
+    assert 'data-code="confirm_required"' in unticked.text
+    assert f"/payments/{payment_id}/approve" not in [p for _, p in web.api_calls[calls:]]
+    done = web.post(f"/claims/{claim_id}/approval/{payment_id}/approve", checked="on")
+    assert 'data-code="approved"' in done.text
+    assert api.payment(payment_id)["status"] == "approved"
+
+
+def test_the_history_page_shows_the_apis_audit_rows(web: Web, api: Api) -> None:
+    claim_id = api.submitted_claim_id()
+    web.act_as("manager")
+    page = web.client.get(f"/claims/{claim_id}/history")
+    assert page.status_code == 200
+    assert 'data-testid="history"' in page.text or 'data-code="role"' in page.text
+    no_clear_values(page.text)
+
+
+def test_a_fraud_signal_dismissal_and_a_case_closure_go_to_the_api(web: Web, api: Api) -> None:
+    claim_id = api.submitted_claim_id()
+    web.act_as("investigator")
+    web.api_calls.clear()
+    web.post(
+        f"/claims/{claim_id}/fraud-signals/dismissal",
+        signal_id=UUID_A,
+        reason_code="evidence_explained",
+    )
+    web.post(
+        f"/claims/{claim_id}/investigations/closure",
+        case_id=UUID_A,
+        reason_code="evidence_explained",
+    )
+    assert web.api_posts() == [
+        f"/claims/{claim_id}/fraud-signals/{UUID_A}/dismissal",
+        f"/claims/{claim_id}/investigations/{UUID_A}/closure",
+    ]
+    web.api_calls.clear()
+    web.post(f"/claims/{claim_id}/investigations/closure", case_id=UUID_A, reason_code="other")
+    assert web.api_posts() == [], "a reason code that is not the API's is not sent"
+
+
+def test_the_hold_reasons_of_a_fraud_signal_have_sentences() -> None:
+    for code in ("open_fraud_signal", "fraud_check_failed"):
+        assert display.explain(code, held=True) != display.HELD, code
