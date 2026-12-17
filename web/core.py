@@ -72,10 +72,12 @@ def environment() -> Environment:
     env.globals["new_key"] = new_key
     env.globals["t"] = i18n.t
     env.tests["token"] = display.is_token
+    env.globals["location_label"] = display.location_label
     env.globals["status_tag"] = display.status_tag
     env.globals["steps"] = display.STEPS
     env.globals["meters"] = display.meters
     env.globals["positive"] = display.positive
+    env.globals["reason_label"] = lambda code: display.REASON_LABELS.get(code, code)
     env.globals["rec_label"] = lambda code: display.REC_LABELS.get(code, code)
     return env
 

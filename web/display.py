@@ -27,6 +27,9 @@ MESSAGES: dict[str, str] = {
     "open_investigation": "Held: an investigation is open on this claim, so no payout is "
     "executed until it is closed.",
     "payment_not_awaiting_approval": "This payment is not waiting for approval.",
+    "excess_reason_required": (
+        "The total exceeds the reserve. Select the reason for the excess and submit again."
+    ),
     "approval_required": "Not executed: the payment has no valid approval.",
     "state_changed": "Not executed: the claim changed after approval (for example the payee); "
     "it needs a new approval.",
@@ -125,7 +128,7 @@ def rupees(value: Any) -> str:
 # Claim status -> (what the claim waits on, whose turn it is). Labels only.
 STATUS_WAITING: dict[str, tuple[str, str]] = {
     "received": ("Assessment of the first notice", "adjuster"),
-    "pending_docs": ("Missing documents", "intake_agent (records what arrives)"),
+    "pending_docs": ("Missing documents", "intake_agent"),
     "in_review": ("Assessment, recommendation and reserve", "adjuster"),
     "investigation": ("The open investigation", "investigator"),
     "approved": ("Payout execution", "settlement_service"),
@@ -144,22 +147,33 @@ def waiting_on(
     status: str,
     payments: Iterable[Mapping[str, Any]] = (),
     payee: Mapping[str, Any] | None = None,
+    translations: Mapping[str, str] | None = None,
 ) -> tuple[str, str]:
     """A label for the claim header: an open payee change first (payouts wait until it is
     decided, ADR-070), then an open payout (its own state says whose turn), else the claim
     status."""
+
+    def phrase(text: str, **values: Any) -> str:
+        return (translations or {}).get(text, text).format(**values)
+
     if payee is not None and payee.get("status") in PAYEE_WAITING:
         stage, actor = PAYEE_WAITING[str(payee.get("status"))]
-        return (f"Payee change v{payee.get('payee_version')}: {stage}", actor)
+        return phrase(
+            "Payee change v{version}: {stage}",
+            version=payee.get("payee_version"),
+            stage=phrase(stage),
+        ), actor
     for p in payments:
         if p.get("executed") or p.get("status") not in OPEN_PAYMENT:
             continue
         if p.get("status") == "proposed":
             role = str(p.get("required_approver_role") or "approver")
-            return (f"Approval of a {rupees(p.get('amount'))} payout", role)
+            return phrase("Approval of a {amount} payout", amount=rupees(p.get("amount"))), role
         if p.get("status") == "held":
             return (f"Payout held: {p.get('hold_reason') or 'held'}", "investigator")
-        return (f"Execution of an approved {rupees(p.get('amount'))} payout", "settlement_service")
+        return phrase(
+            "Execution of an approved {amount} payout", amount=rupees(p.get("amount"))
+        ), "settlement_service"
     return STATUS_WAITING.get(status, (status, "—"))
 
 
@@ -180,6 +194,20 @@ SETTLED = frozenset({"paid", "closed"})
 STEPS = ("First notice", "Assessment", "Payout approval", "Payment", "Closed")
 # Where the next piece of work sits on the claim page, by the step the claim is on.
 STEP_TAB = ("assessment", "assessment", "payments", "payments", "audit")
+REASON_LABELS = {
+    "all_checks_clear": "All checks cleared.",
+    "investigation_open": "Review the open investigation.",
+    "fraud_signal_open": "An investigator needs to review the open fraud signal.",
+    "coverage_not_met": "Check the policy conditions marked unmet.",
+    "coverage_unclear": "Check the missing evidence for unclear coverage.",
+    "document_unread": "Some document text could not be read.",
+    "claimant_identity_unverified": "Confirm the claimant's identity.",
+    "facts_pending_review": "Extracted facts need review.",
+    "reserve_not_computed": "Check the inputs needed to calculate the reserve.",
+    "reserve_provisional": "The reserve is provisional. Check unresolved estimate lines.",
+    "reserve_above_fast_track_limit": "The reserve exceeds the fast track limit.",
+    "late_notice": "Review the delay in reporting the incident.",
+}
 REC_LABELS = {
     "fast_track": "Fast track",
     "standard_review": "Standard review",
@@ -221,12 +249,12 @@ def step(status: str, payments: Iterable[Mapping[str, Any]] = ()) -> int:
     """Which of STEPS the claim is on, 0-4: a label read from the API's claim status and
     payout states. It decides nothing."""
     pays = [p for p in payments if isinstance(p, Mapping)]
+    if current := open_payment(pays):
+        return 3 if current.get("status") == "approved" else 2
     if status in SETTLED or any(p.get("executed") for p in pays):
         return 4
-    if status == "approved" or any(p.get("status") == "approved" for p in pays):
+    if status == "approved":
         return 3
-    if any(p.get("status") in ("proposed", "held") for p in pays):
-        return 2
     if status in ("in_review", "investigation"):
         return 1
     return 0
@@ -244,16 +272,6 @@ def positive(value: Any) -> bool:
     """True for an API amount above zero (Decimal, never float)."""
     amount = decimal_or_none(value)
     return amount is not None and amount > 0
-
-
-def estimate_of(payment: Mapping[str, Any]) -> str | None:
-    """The garage estimate a payout was compared with: its amount less exceeds_estimate_by,
-    both as the API returned them (Decimal arithmetic for the label only)."""
-    amount = decimal_or_none(payment.get("amount"))
-    above = decimal_or_none(payment.get("exceeds_estimate_by"))
-    if amount is None or above is None:
-        return None
-    return f"{amount - above:.2f}"
 
 
 def meters(pairs: Iterable[tuple[str, Any]]) -> list[tuple[str, Any, str, str]]:
@@ -275,3 +293,10 @@ TOKEN = re.compile(r"^tok_[a-z]+_[a-z2-7]{20}$")
 
 def is_token(value: Any) -> bool:
     return isinstance(value, str) and TOKEN.match(value) is not None
+
+
+def location_label(value: str, hidden: str) -> str:
+    """A location can include both a token and a city. Keep the readable part."""
+    return ", ".join(
+        hidden if is_token(part.strip()) else part.strip() for part in value.split(",")
+    )

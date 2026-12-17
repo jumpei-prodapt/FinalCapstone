@@ -1,5 +1,6 @@
 {% import "macros.html" as m %}
 <section class="sec" id="sec-photos" data-testid="tab-photos">
+  <h2 class="sechead">{{ t("Assess photo damage") }}</h2>
   {% include "partials/action.html" %}
   <p class="note">{{ t("Blurred by the API's redactor (plates and faces, no metadata). The model only ever sees the blurred copy.") }}</p>
   {% if docs.ok %}
@@ -29,9 +30,9 @@
   {% endif %}
 
   <h3>{{ t("Damage read from the photos") }}</h3>
-  <form method="post" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" hx-target="#sec-photos" hx-swap="outerHTML" class="actions">
+  <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" hx-target="#sec-photos" hx-swap="outerHTML" class="actions">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-    <button type="submit" class="btn primary">{{ t("Assess damage from photos") }}</button>
+    <button type="submit" class="btn primary">{{ t("Assess damage from photos") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
     <span class="note">{{ t("Needs the model; held without the key. Evidence for the adjuster: it changes no recommendation, reserve or status.") }}</span>
   </form>
   {% if action is defined and action.ok and not action.held and action.body.photos is defined %}
@@ -54,4 +55,5 @@
   {% else %}
   {% with r=rec, prefix=t("Recommendation") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
+  <a class="btn" href="/claims/{{ claim_id }}?tab=investigation#fraud-check">{{ t("Check fraud signals") }} →</a>
 </section>

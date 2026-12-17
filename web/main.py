@@ -37,7 +37,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from web import claim_screens, display, i18n, other_screens
+from web import claim_screens, i18n, other_screens, workflow
 from web.api import TIMEOUT_SECONDS, ApiClient
 from web.core import HERE, Ui, Users, read_users
 from web.sessions import COOKIE
@@ -141,43 +141,49 @@ def create_app(
         """One row per claim the API lists for this user, with the words the screens show.
         Every value is read from the API; "your turn" compares its labels with the role."""
         listed, ids = ui.list_claims(request)
-        status = {
-            str(i.get("claim_id")): str(i.get("status", ""))
-            for i in (listed.body if isinstance(listed.body, list) else [])
-            if isinstance(i, dict)
-        }
         rows = []
         for claim_id in ids:
             detail = ui.get(request, f"/claims/{claim_id}")
-            pays = ui.get(request, f"/claims/{claim_id}/payments")
-            payments = pays.body if pays.ok and isinstance(pays.body, list) else []
-            body = detail.body if detail.ok and isinstance(detail.body, dict) else {}
-            code = status.get(claim_id, "")
-            waits, next_actor = display.waiting_on(code, payments)
-            step = display.step(code, payments)
-            words, tab = claim_screens.NEXT_BY_STATUS.get(code, claim_screens.NEXT_BY_STEP[step])
-            tag, tone = display.status_tag(code)
-            pay = display.open_payment(payments)
+            work = workflow.read_work(ui, request, claim_id, detail)
+            if not work:
+                rows.append(
+                    {
+                        "claim_id": claim_id,
+                        "my_turn": False,
+                        "unavailable": True,
+                        "settled": False,
+                        "waits": "Work status unavailable",
+                        "tag": "Unavailable",
+                        "tone": "warn",
+                        "status": "",
+                        "location": "",
+                    }
+                )
+                continue
+            body = work["c"]
+            pay = work["payout"]
             rows.append(
                 {
                     "claim_id": claim_id,
-                    "status": code,
-                    "tag": tag,
-                    "tone": tone,
-                    "step": step,
-                    "settled": code in display.SETTLED,
+                    "status": body["status"],
+                    "tag": work["tag"],
+                    "tone": work["tone"],
+                    "step": work["step"],
+                    "settled": work["step"] == 4 and not work["payee_open"] and not pay,
                     "incident_type": body.get("incident_type", "—"),
                     "incident_date": body.get("incident_date", "—"),
+                    "reported_date": body.get("reported_date"),
                     "location": body.get("location", ""),
                     "estimate": body.get("estimate_amount"),
                     "reserve": body.get("reserve"),
                     "payout": pay.get("amount") if pay else None,
                     "hold": pay.get("hold_reason") if pay else None,
-                    "waits": waits,
-                    "next": next_actor,
-                    "next_words": words,
-                    "next_tab": tab,
-                    "my_turn": next_actor == ui.role(request),
+                    "waits": work["waits"],
+                    "snapshot": work["checks"] if work["rec"] and work["rec"].ok else [],
+                    "next": work["next_actor"],
+                    "next_words": work["next_words"],
+                    "next_href": work["next_href"],
+                    "my_turn": work["mine"],
                 }
             )
         return listed, rows
@@ -189,6 +195,7 @@ def create_app(
         if ui.token(request) is None:
             return ui.render(request, "worklist.html", rows=[], reply=None, chosen=None)
         listed, rows = claim_rows(request)
+        rows.sort(key=lambda r: (r["settled"], r.get("reported_date") or "9999", r["claim_id"]))
         chosen = next((r for r in rows if r["claim_id"] == c), None)
         if chosen is None:
             chosen = next((r for r in rows if r["my_turn"]), rows[0] if rows else None)

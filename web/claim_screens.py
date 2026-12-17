@@ -19,7 +19,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, Response
 
-from web import display
+from web import display, workflow
 from web.api import Reply
 from web.core import CLAIM_ID, CLAUSE, HERE, UUID, Ui
 
@@ -75,19 +75,8 @@ PAYEE_DECISIONS = {"approve": "approve", "send_back": "decline"}
 # API without being drawn on screen.
 SCENARIO_PAYEE = HERE.parent / "tests/fixtures/synthetic/claims/CL-30877/payee_change.json"
 INVALID = Reply(400, {"detail": "invalid_input"})
-# The next piece of work on a claim, by status first and then by the claim's step: (the
-# button's words, the tab it opens). Labels only; the API decides each action.
-NEXT_BY_STATUS = {
-    "pending_docs": ("Check documents", "coverage"),
-    "investigation": ("Open investigation", "investigation"),
-}
-NEXT_BY_STEP = (
-    ("Run assessment", "assessment"),
-    ("Run assessment", "assessment"),
-    ("Review payout", "payments"),
-    ("Open payment", "payments"),
-    ("See payment", "payments"),
-)
+NEXT_BY_STATUS = workflow.NEXT_BY_STATUS
+NEXT_BY_STEP = workflow.NEXT_BY_STEP
 
 
 def scenario_payee() -> dict[str, str]:
@@ -96,12 +85,13 @@ def scenario_payee() -> dict[str, str]:
 
 
 def register(app: FastAPI, ui: Ui) -> None:
-    def tab_context(request: Request, claim_id: str, tab: str) -> dict[str, Any]:
+    def tab_context(
+        request: Request, claim_id: str, tab: str, work: dict[str, Any]
+    ) -> dict[str, Any]:
         """What every section of the tab needs, each asked of the API once."""
-        context: dict[str, Any] = {"sections": SECTIONS[tab]}
+        context = {**work, "sections": SECTIONS[tab]}
         for section in SECTIONS[tab]:
-            for key, value in section_context(request, claim_id, section, context).items():
-                context.setdefault(key, value)
+            context.update(section_context(request, claim_id, section, context))
         return context
 
     def section_context(
@@ -110,7 +100,7 @@ def register(app: FastAPI, ui: Ui) -> None:
         known = known or {}
         get = ui.get
         if tab == "assessment":
-            return {"rec": get(request, f"/claims/{claim_id}/recommendation")}
+            return {"rec": known.get("rec") or get(request, f"/claims/{claim_id}/recommendation")}
         if tab == "coverage":
             return {
                 "facts": get(request, f"/claims/{claim_id}/facts"),
@@ -128,23 +118,26 @@ def register(app: FastAPI, ui: Ui) -> None:
             return {
                 "docs": docs,
                 "photos": photos,
-                "rec": get(request, f"/claims/{claim_id}/recommendation"),
+                "rec": known.get("rec") or get(request, f"/claims/{claim_id}/recommendation"),
                 "purposes": PURPOSES,
             }
         if tab == "payments":
             return {
-                "pays": get(request, f"/claims/{claim_id}/payments"),
+                "pays": known.get("pays") or get(request, f"/claims/{claim_id}/payments"),
                 "excess_reasons": EXCESS_REASONS,
             }
         if tab == "payee":
             return {
-                "history": get(request, f"/claims/{claim_id}/payee-changes"),
+                "history": known.get("history")
+                or get(request, f"/claims/{claim_id}/payee-changes"),
+                "excess_reasons": EXCESS_REASONS,
                 "channels": CHANNELS,
                 "purposes": PURPOSES,
             }
         if tab == "investigation":
             return {
                 "cases": get(request, f"/claims/{claim_id}/investigations"),
+                "signals": get(request, f"/claims/{claim_id}/fraud-signals"),
                 "reasons": INVESTIGATION_REASONS,
             }
         trail = get(request, f"/claims/{claim_id}/audit")
@@ -153,15 +146,17 @@ def register(app: FastAPI, ui: Ui) -> None:
     def draw_tab(
         request: Request, claim_id: str, tab: str, status_code: int = 200, **extra: Any
     ) -> HTMLResponse:
-        context = section_context(request, claim_id, tab)
-        context.update(extra)
+        work = workflow.read_work(ui, request, claim_id, ui.get(request, f"/claims/{claim_id}"))
+        context = section_context(request, claim_id, tab, work)
         return ui.render(
             request,
-            f"partials/tab_{tab}.html",
+            "partials/claim_section.html",
             status_code,
             claim_id=claim_id,
-            tab=tab,
-            **context,
+            section=tab,
+            tab=TAB_OF[tab],
+            refresh=bool(work and request.headers.get("HX-Request")),
+            **{**work, **context, **extra},
         )
 
     async def guard(request: Request, claim_id: str) -> HTMLResponse | None:
@@ -185,71 +180,45 @@ def register(app: FastAPI, ui: Ui) -> None:
             # The API refused or does not know the claim: its answer only, no tabs, no panel,
             # and nothing else asked (a role no screen names, such as ai_ops, lands here).
             return ui.render(request, "claim.html", claim_id=claim_id, claim=claim)
-        pays = ui.get(request, f"/claims/{claim_id}/payments")
-        payments = pays.body if pays.ok and isinstance(pays.body, list) else []
-        body = claim.body if claim.ok and isinstance(claim.body, dict) else {}
-        status = str(body.get("status", ""))
-        # A party (garage, claimant) gets the API's party view, which has no policy number:
-        # its page opens on the documents shared with it, and says what happens next.
-        party = "policy_number" not in body
-        # An open payee change comes first: payouts wait until it is decided (ADR-070).
-        payee = None
-        if not party:
-            changes = ui.get(request, f"/claims/{claim_id}/payee-changes")
-            payee = display.open_payee_change(changes.body) if changes.ok else None
-        waits, next_actor = display.waiting_on(status, payments, payee)
-        step = display.step(status, payments)
-        words, next_tab = NEXT_BY_STATUS.get(status, NEXT_BY_STEP[step])
-        mine = next_actor == ui.role(request) and not party
-        if payee is not None:
-            words, next_tab = display.PAYEE_NEXT[str(payee.get("status"))], "payments"
-            # Not the person who asked for the change, nor the one who verified it (the API
-            # refuses both; this only keeps "your turn" off their screen).
-            done_by = {payee.get("requested_by"), payee.get("verified_by")} - {None}
-            mine = mine and ui.session(request).username not in done_by
-        if party:
-            next_tab = "coverage"
-        tab = TAB_OF.get(tab, next_tab if tab == "" else TABS[0])
+        return render_claim(request, claim_id, claim, tab, partial=False)
+
+    def render_claim(
+        request: Request, claim_id: str, claim: Reply, tab: str, *, partial: bool
+    ) -> HTMLResponse:
+        work = workflow.read_work(ui, request, claim_id, claim)
+        selected = TAB_OF.get(tab, work["next_tab"] if not tab else TABS[0])
         return ui.render(
             request,
-            "claim.html",
+            "partials/claim_tabs.html" if partial else "claim.html",
             claim_id=claim_id,
             claim=claim,
-            c=body,
-            waits=waits,
-            next_actor=next_actor,
-            step=step,
-            next_words=words,
-            next_tab=next_tab,
-            payout=display.open_payment(payments),
-            payee_open=payee,
-            mine=mine,
-            party=party,
-            lead=mine and tab == next_tab and tab in LEAD_TABS,
-            tab=tab,
+            lead=work["mine"] and selected == work["next_tab"] and selected in LEAD_TABS,
+            refresh=partial and bool(request.headers.get("HX-Request")),
+            payee_view=tab == "payee",
+            tab=selected,
             tabs=TABS,
             labels=LABELS,
             suggested=SUGGESTED,
             question="",
-            **tab_context(request, claim_id, tab),
+            **tab_context(request, claim_id, selected, work),
         )
 
     @app.get("/claims/{claim_id}/tab/{tab}", response_class=HTMLResponse)
-    def claim_tab(request: Request, claim_id: str, tab: str, lead: str = "") -> HTMLResponse:
-        """One tab with its bar. lead=1 comes from the next-step button (emphasis only)."""
+    def claim_tab(request: Request, claim_id: str, tab: str) -> HTMLResponse:
+        """Re-read the task when switching tabs so emphasis follows the open section."""
         if not CLAIM_ID.match(claim_id) or tab not in TAB_OF:
             return ui.refused(request, "claim_not_found", 404)
-        tab = TAB_OF[tab]
-        return ui.render(
-            request,
-            "partials/claim_tabs.html",
-            claim_id=claim_id,
-            tab=tab,
-            tabs=TABS,
-            labels=LABELS,
-            lead=lead == "1" and tab in LEAD_TABS,
-            **tab_context(request, claim_id, tab),
-        )
+        claim = ui.get(request, f"/claims/{claim_id}")
+        if not claim.ok:
+            return ui.refused(request, claim.code, claim.status or 502)
+        return render_claim(request, claim_id, claim, tab, partial=True)
+
+    @app.post("/claims/{claim_id}/fraud-check", response_class=HTMLResponse)
+    async def check_signals(request: Request, claim_id: str) -> HTMLResponse:
+        if (stop := await guard(request, claim_id)) is not None:
+            return stop
+        done = ui.post(request, f"/claims/{claim_id}/fraud-check")
+        return draw_tab(request, claim_id, "investigation", action=done, done_label="Fraud check")
 
     # --- recommendation and reserve ---
 
@@ -369,6 +338,15 @@ def register(app: FastAPI, ui: Ui) -> None:
         if excess:
             body["excess_reason_code"] = excess
         done = ui.post(request, f"/claims/{claim_id}/payments", body, idempotency_key=key)
+        if request.headers.get("HX-Request") and done.code in (
+            "excess_reason_required",
+            "invalid_input",
+        ):
+            # Leave the original fields in the browser. No submitted text in the error.
+            feedback = ui.render(request, "partials/reply.html", r=done, prefix="Propose payout")
+            feedback.headers["HX-Retarget"] = "#proposal-feedback"
+            feedback.headers["HX-Reswap"] = "innerHTML"
+            return feedback
         return draw_tab(request, claim_id, "payments", action=done, done_label="Propose payout")
 
     @app.post("/claims/{claim_id}/payments/{payment_id}/approve", response_class=HTMLResponse)

@@ -33,11 +33,11 @@
     <tr{% if r.my_turn %} class="mine"{% endif %}>
       <td><a href="/claims/{{ r.claim_id }}">{{ r.claim_id }}</a></td>
       <td><span class="tag {{ r.tone }}">{{ t(r.tag) }}</span> <span class="code">{{ r.status }}</span></td>
-      <td>{{ r.incident_type }} · {{ r.incident_date }}</td>
-      <td class="num">{{ rupees(r.estimate) }}</td>
-      <td class="num">{{ rupees(r.reserve) }}</td>
-      <td>{{ r.waits }}</td>
-      <td>{{ r.next }}{% if r.my_turn %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}</td>
+      <td>{{ t(r.incident_type) if r.incident_type else "—" }} · {{ r.incident_date }}</td>
+      <td class="num">{{ rupees(r.estimate or none) }}</td>
+      <td class="num">{{ rupees(r.reserve or none) }}</td>
+      <td>{{ t(r.waits) }}</td>
+      <td>{{ t(r.next) if r.next else "—" }}{% if r.my_turn %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}</td>
     </tr>
   {% else %}
     <tr><td colspan="7" class="muted">{{ t("No claims match.") }}</td></tr>

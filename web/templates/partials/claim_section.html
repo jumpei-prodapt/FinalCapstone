@@ -1,0 +1,7 @@
+{% include "partials/tab_" ~ section ~ ".html" %}
+{% if refresh %}{% include "partials/claim_progress.html" %}{% endif %}
+{% if refresh and section == "payee" and action.ok %}
+  {% with sync_payments=true, action=none, payee_view=true %}
+    {% include "partials/tab_payments.html" %}
+  {% endwith %}
+{% endif %}

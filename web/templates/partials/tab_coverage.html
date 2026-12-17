@@ -1,16 +1,17 @@
 {% import "macros.html" as m %}
 <section class="sec" id="sec-coverage" data-testid="tab-coverage">
   {% include "partials/action.html" %}
+  <h2 class="sechead">{{ t("Facts and coverage") }}</h2>
   <div class="actions">
-    <form method="post" action="/claims/{{ claim_id }}/extraction" hx-post="/claims/{{ claim_id }}/extraction" hx-target="#sec-coverage" hx-swap="outerHTML">
+    <form method="post" hx-disabled-elt="find button" id="extraction" action="/claims/{{ claim_id }}/extraction" hx-post="/claims/{{ claim_id }}/extraction" hx-target="#sec-coverage" hx-swap="outerHTML">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-      <button type="submit" class="btn">{{ t("Run extraction") }}</button>
+      <button type="submit" class="btn">{{ t("Run extraction") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
     </form>
-    <form method="post" action="/claims/{{ claim_id }}/coverage" hx-post="/claims/{{ claim_id }}/coverage" hx-target="#sec-coverage" hx-swap="outerHTML">
+    <form method="post" hx-disabled-elt="find button" id="coverage-check" action="/claims/{{ claim_id }}/coverage" hx-post="/claims/{{ claim_id }}/coverage" hx-target="#sec-coverage" hx-swap="outerHTML">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-      <button type="submit" class="btn primary">{{ t("Run coverage check") }}</button>
+      <button type="submit" class="btn primary">{{ t("Run coverage check") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
     </form>
-    <span class="note">{{ t("Both need the model; without the key they are held and store nothing. Coverage is never assumed: without evidence a condition stays unclear.") }}</span>
+    <span class="note">{{ t("Extract facts first, then check coverage against policy clauses. Review any missing evidence.") }}</span>
   </div>
 
   <h3>{{ t("Coverage") }}</h3>
@@ -47,6 +48,7 @@
   {% with r=facts, prefix=t("Facts") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
 
+  <p><a href="#sec-photos">{{ t("Go to photos") }} →</a></p>
   <h3>{{ t("Search this claim's documents") }}</h3>
   <form method="post" action="/claims/{{ claim_id }}/search" hx-post="/claims/{{ claim_id }}/search" hx-target="#sec-coverage" hx-swap="outerHTML" class="actions">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">

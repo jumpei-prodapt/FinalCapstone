@@ -116,7 +116,7 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 /* --- main area and layouts --- */
 main { grid-area: main; padding: 24px; min-width: 0; }
 .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-.lead { color: var(--on-surface-variant); max-width: 820px; }
+p.lead { color: var(--on-surface-variant); max-width: 820px; }
 .split { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 24px; align-items: start; }
 .claim-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
 .claim-main { min-width: 0; }
@@ -176,7 +176,7 @@ details.card[open] > summary { margin-bottom: 12px; }
 .btn.filled { background: var(--primary); color: var(--on-primary); border-color: transparent; }
 .btn.filled:hover { box-shadow: 0 1px 3px rgba(0, 0, 0, .3); background: var(--primary); }
 .btn.primary, .btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
-#tab-body.lead > .sec:first-child .btn.primary { background: var(--primary); color: var(--on-primary); }
+
 .btn.text { border-color: transparent; padding: 0 12px; }
 .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 16px; }
 .actions form { margin: 0; }
@@ -288,3 +288,100 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; backgrou
 .steps3 .done-step > summary::after { content: " ✓"; color: #1b6c33; }
 .party { border-left: 4px solid var(--primary); }
 .formgrid label.check { flex-direction: row; align-items: center; font-size: 14px; color: var(--on-surface); }
+
+/* Work queue and claim desk. Keep the primary task visible next to its context. */
+.workdesk > *, .support, .split > *, .formgrid > *, .claim-layout > * { min-width: 0; }
+.preview { position: sticky; top: 80px; }
+.preview h2 { margin: 4px 0 18px; }
+.workdesk .item.on { box-shadow: inset 4px 0 var(--primary); }
+.item:focus-visible { outline-offset: -3px; }
+.task-name { grid-column: 1 / -1; }
+.task-summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  flex-wrap: wrap; border-top: 1px solid var(--surface-high); padding-top: 18px; margin-top: 20px;
+}
+.task-summary h3, .task-title { margin: 4px 0; font-size: 19px; line-height: 1.4; font-weight: 600; }
+.current-money { margin-left: auto; font-variant-numeric: tabular-nums; }
+.current-money strong { margin-left: 6px; }
+.nextstep.card { background: #e1f2f6; border-left: 4px solid var(--primary); margin-bottom: 8px; }
+.btn.start-task { color: var(--on-primary); background: var(--primary); }
+.claim-facts h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.claim-facts .facts { display: block; }
+.claim-facts .facts > div { display: grid; grid-template-columns: 34% 1fr; gap: 8px; margin: 6px 0; }
+.claim-facts dd, .task-name, .support, .sec, .msg, .item { overflow-wrap: anywhere; }
+.claim-facts .desc { border-top: 1px solid var(--surface-high); padding-top: 10px; }
+.suggest { gap: 0; }
+.suggest .chip { color: var(--primary); border: 0; padding: 8px 0; font-weight: 400; }
+.suggest .chip:hover { text-decoration: underline; }
+.checklist .between { align-items: baseline; gap: 4px 12px; margin-bottom: 6px; }
+.checklist h2 { font-size: 19px; font-weight: 600; margin: 0; }
+.progress-count { color: var(--on-surface-variant); font-size: 13px; }
+.progress-count strong { color: var(--primary); font-size: 16px; }
+.check-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.check-list li { border-top: 1px solid var(--surface-high); }
+.check-list a {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center;
+  gap: 12px; padding: 11px 4px; font-weight: 500; text-decoration: none;
+}
+.check-list a:hover { background: var(--surface-low); }
+.check-list a:hover span:nth-child(2) { text-decoration: underline; }
+.check-number { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--on-surface-variant); background: var(--surface-container); }
+.check-number.complete { color: var(--on-ok-container); background: var(--ok-container); }
+.arrow { grid-column: 4; font-size: 20px; }
+.basis-details { margin: 12px 0; }
+summary { cursor: pointer; }
+.payout-basis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); margin: 12px 0; }
+.payout-basis dd { font-size: 17px; font-weight: 500; }
+.proposal > summary { font-size: 17px; line-height: 1.4; }
+.proposal .formgrid { margin-top: 16px; }
+.proposal input, .formgrid select { min-width: 0; }
+.follow-up { gap: 12px 20px; }
+[id] { scroll-margin-top: 80px; }
+:target:is(form, .sec, .card) { outline: 2px solid var(--primary); outline-offset: 3px; }
+.htmx-request button[type=submit] { cursor: progress; opacity: .65; }
+@media (max-width: 1199px) {
+  .claim-layout { grid-template-columns: minmax(0, 1fr); }
+  .support { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+  .stepper { flex-wrap: wrap; gap: 6px; }
+  .stepper li { flex-basis: auto; }
+}
+@media (max-width: 839px) {
+  main { padding: 16px; }
+  .preview { order: -1; position: static; }
+  .preview .card { margin-bottom: 0; }
+  .rail { z-index: 4; overflow-x: auto; gap: 0; justify-content: safe space-around; }
+  .railitem { flex: 1 0 68px; font-size: 11px; }
+  .fab { flex: none; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .topbar .product span, .who { display: none; }
+  .menu .sheet { max-width: calc(100vw - 24px); }
+  .segmented { flex-shrink: 0; }
+  .support, .formgrid.two { grid-template-columns: minmax(0, 1fr); }
+  .compare { grid-template-columns: 1fr auto; }
+  .compare meter { display: none; }
+  .current-money { margin-left: 0; }
+  .stepper { gap: 4px 8px; }
+  .stepper li { font-size: 12px; gap: 4px; flex: none; }
+  .stepper li::after { display: none; }
+  .tag, .badge { white-space: normal; }
+  .check-list a { gap: 6px; font-size: 13px; }
+  .tabs .tab { padding: 12px 10px; }
+  .actions input, .formgrid input { min-width: 0; max-width: 100%; }
+}
+table.grid { display: block; overflow-x: auto; }
+table.grid > :is(thead, tbody) { vertical-align: top; }
+.status-code { font-size: 12px; color: var(--on-surface-variant); }
+.workdesk .item { padding-block: 9px; }
+.workdesk .task-name { font-size: 13px; }
+@media (min-width: 840px) {
+  .workdesk > [data-testid="worklist"] { max-height: calc(100vh - 190px); overflow: auto; padding-right: 4px; }
+}
+
+.snapshot { list-style: none; margin: 0; padding: 0; }
+.snapshot li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.review-points { padding-left: 22px; }
+.running { display: none; }
+.htmx-request .running { display: inline; }
+@media (max-height: 700px), (max-width: 839px) {
+  .preview { position: static; }
+}

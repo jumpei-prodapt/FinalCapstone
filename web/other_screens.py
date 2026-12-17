@@ -84,9 +84,21 @@ def register(app: FastAPI, ui: Ui) -> None:
             )
         found = queue(request)
         role = ui.role(request)
+        changing = {change["claim_id"] for change in found["payee_rows"]}
+        under_review = {
+            c["claim_id"]
+            for c in (found["listed"].body if found["listed"].ok else [])
+            if isinstance(c, dict) and c.get("status") == "investigation"
+        }
         for row in found["rows"]:
-            row["for_me"] = row.get("required_approver_role") == role and (
-                row.get("status") == "proposed"
+            row["changing"] = row["claim_id"] in changing
+            row["for_me"] = (
+                row.get("required_approver_role") == role
+                and row.get("status") == "proposed"
+                and row.get("requested_by") != ui.session(request).username
+                and not row["changing"]
+                and row["claim_id"] not in under_review
+                and not row.get("hold_reason")
             )
         found["rows"].sort(key=lambda row: not row["for_me"])
         chosen = next((r for r in found["rows"] if r.get("payment_id") == p), None)
@@ -96,7 +108,7 @@ def register(app: FastAPI, ui: Ui) -> None:
         if chosen is not None:
             got = ui.get(request, f"/claims/{chosen['claim_id']}")
             claim = got.body if got.ok and isinstance(got.body, dict) else {}
-            chosen = {**chosen, "estimate": display.estimate_of(chosen)}
+            chosen = {**chosen, "estimate": claim.get("estimate_amount")}
         return ui.render(request, "approvals.html", chosen=chosen, claim=claim, **found)
 
     @app.post("/payments/{payment_id}/approve", response_class=HTMLResponse)
@@ -107,7 +119,11 @@ def register(app: FastAPI, ui: Ui) -> None:
             return ui.refused(request, "invalid_input", 400)
         note = await ui.field(request, "note", 500) or "checked in the web UI"
         done = ui.post(request, f"/payments/{payment_id}/approve", {"note": note})
-        return ui.render(request, "partials/approve_result.html", done=done)
+        response = ui.render(request, "partials/approve_result.html", done=done)
+        if done.ok and request.headers.get("HX-Request"):
+            # Re-read both queue and decision after the handoff, keeping the same payment.
+            response.headers["HX-Redirect"] = f"/approvals?p={payment_id}"
+        return response
 
     @app.post("/payments/execute", response_class=HTMLResponse)
     async def execute_by_id(request: Request) -> HTMLResponse:

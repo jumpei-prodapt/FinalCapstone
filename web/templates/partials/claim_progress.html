@@ -1,0 +1,46 @@
+<div id="claim-progress"{% if refresh %} hx-swap-oob="outerHTML"{% endif %}>
+  <div class="claimhead">
+    <h1>{{ t("Claim") }} <span data-testid="claim-id">{{ claim_id }}</span></h1>
+    <span class="tag {{ tone }}">{{ t(tag) }}</span>
+    <details class="status-code"><summary>{{ t("Claim status") }}</summary><span class="code">{{ c.status }}</span></details>
+    {% if c.reserve is defined %}<span class="current-money">{{ t("Reserve") }} <strong class="num">{{ rupees(c.reserve) }}</strong></span>{% endif %}
+  </div>
+  <ol class="stepper" aria-label="{{ t('Claim steps') }}" data-testid="stepper">
+    {% for s in steps %}<li class="{% if loop.index0 < step %}done{% elif loop.index0 == step %}current{% endif %}"{% if loop.index0 == step %} aria-current="step"{% endif %}>{{ t(s) }}</li>{% endfor %}
+  </ol>
+  {% if c.status == "investigation" or (payout and payout.hold_reason) %}
+  <div class="msg warn" role="status" data-testid="hold-banner">
+    <strong>{{ t("Payouts on this claim are held.") }}</strong>
+    {% if payout and payout.hold_reason %}<span class="code">{{ payout.hold_reason }}</span>{% endif %}
+    {% if c.status == "investigation" %}{{ t("While an investigation is open, the API executes no payout. It resumes only when the investigation is closed.") }}
+    {% elif payout.hold_reason == "open_fraud_signal" %}{{ t("An investigator needs to review the open fraud signal.") }}{% endif %}
+  </div>
+  {% endif %}
+  {% if party %}
+  <div class="card tonal party" data-testid="party-view">
+    <h2>{{ t("Your claim") }}</h2>
+    <p data-testid="waiting-on"><span class="label">{{ t("Waiting on") }}</span><strong>{{ t(waits) }}</strong></p>
+    <p>{{ t("You see this claim's status and the documents shared with you. Other documents, such as medical reports, stay with the insurer; if you ask for one, the screen names the proper channel and the request is recorded.") }}</p>
+  </div>
+  {% else %}
+  <div class="card tonal nextstep" data-testid="waiting-on" aria-live="polite">
+    <div class="what">
+      <span class="label">{{ t("Waiting on") }}</span>
+      <strong class="task-title">{{ t(waits) }}</strong>
+      <span>{{ t("Next to act") }} · <strong data-testid="next-actor">{{ t(next_actor) }}</strong>{% if mine %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}</span>
+    </div>
+    {% if direct %}
+    <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="{{ next_href }}">{{ t(next_words) }}</a>
+    {% elif tab != next_tab %}
+    <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="{{ next_href }}" hx-get="/claims/{{ claim_id }}/tab/{{ next_tab }}{% if mine %}?lead=1{% endif %}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ t("Back to checklist") if next_tab == "assessment" and mine else t(next_words) if mine else t("View details") }}</a>
+    {% elif tab == "assessment" and mine %}
+      {% if rec.code == "recommendation_not_found" %}
+      <a class="btn primary start-task" href="/claims/{{ claim_id }}?tab=coverage#sec-documents">{{ t("Review documents") }} →</a>
+      {% elif rec.ok %}
+      {% if outstanding %}<a class="btn primary start-task" href="/claims/{{ claim_id }}?tab={{ outstanding[0].destination }}">{{ t(outstanding[0].link) }} →</a>
+      {% else %}<a class="btn primary start-task" href="#basis">{{ t("Review the basis") }} ↓</a>{% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+</div>

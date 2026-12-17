@@ -1,34 +1,69 @@
 <section class="sec" id="sec-assessment" data-testid="tab-assessment">
   {% include "partials/action.html" %}
-  <form method="post" action="/claims/{{ claim_id }}/recommendation" hx-post="/claims/{{ claim_id }}/recommendation" hx-target="#sec-assessment" hx-swap="outerHTML" class="actions">
+  {% if not rec.ok and rec.code != "recommendation_not_found" %}
+  {% with r=rec, prefix=t("Recommendation") %}{% include "partials/reply.html" %}{% endwith %}
+  {% else %}
+  <div class="card checklist" data-testid="checklist">
+    <div class="between">
+      <h2>{{ t("Assessment checks") }}</h2>
+      {% if rec.ok %}
+      <span class="progress-count"><strong data-testid="completed-checks">{{ checks | length - outstanding | length }} / {{ checks | length }}</strong> {{ t("completed at last calculation") }}</span>
+      {% else %}
+      <span class="tag">{{ t("No calculation yet") }}</span>
+      {% endif %}
+    </div>
+    <p class="muted">{{ t("Run the checks, then recalculate to include the latest results.") if rec.ok else t("Review the documents first. Open each check below, then calculate the recommendation.") }}</p>
+    <ol class="check-list">
+      {% for check in checks %}
+      <li>
+        <a href="/claims/{{ claim_id }}?tab={{ check.destination }}">
+          <span class="check-number{% if check.state == 'completed' %} complete{% endif %}" aria-hidden="true">{{ "✓" if check.state == "completed" else loop.index }}</span>
+          <span>{{ t(check.name) }}</span>
+          {% if rec.ok %}<span class="tag {% if check.state == 'completed' %}ok{% elif check.state in ('held', 'stale') %}warn{% endif %}">{{ t(check.label) }}</span>{% endif %}
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endif %}
+  <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/recommendation" hx-post="/claims/{{ claim_id }}/recommendation" hx-target="#sec-assessment" hx-swap="outerHTML" class="actions" id="calculate">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-    <button type="submit" class="btn primary">{{ t("Compute recommendation and reserve") }}</button>
-    <span class="note">{{ t("Rules, not a model: the same inputs give the same answer. Moves no money and no status.") }}</span>
+    <button type="submit" class="btn tonal">{{ t("Compute recommendation and reserve again") if rec.ok else t("Compute recommendation and reserve") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
+    <span class="note">{{ t("Uses saved results only. No checks or payments run here.") }}</span>
   </form>
   {% if rec.ok %}
   {% set b = rec.body %}
-  <div class="card">
+  <div class="card" id="basis">
     <div class="between">
-      <div><span class="label">{{ t("Recommendation") }}</span><span class="badge rec-{{ b.recommendation }}" data-testid="recommendation">{{ b.recommendation }}</span></div>
-      {% if b.reserve %}<div class="right"><span class="label">{{ t("Reserve") }}</span><span class="num numlg" data-testid="reserve">{{ rupees(b.reserve.amount) }}</span></div>{% endif %}
+      <div>
+        <span class="label">{{ t("Recommendation") }}</span>
+        <strong class="numlg">{{ t(rec_label(b.recommendation)) }}</strong>
+        <span class="code" data-testid="recommendation">{{ b.recommendation }}</span>
+      </div>
+      <div class="right"><span class="label">{{ t("Reserve") }}</span><span class="num numlg" data-testid="reserve">{{ rupees(b.reserve.amount) if b.reserve else t("Unavailable") }}</span></div>
     </div>
-    <p class="note">A recommendation for a person to decide; the outcomes are fast track, standard review or referral to investigation, and a person decides. Rules {{ b.rules_version }}.</p>
-    <h3>{{ t("Reasons") }}</h3>
-    <ul>{% for r in b.reasons %}<li><code>{{ r.code }}</code> · {{ r.stage }}</li>{% else %}<li class="muted">{{ t("None.") }}</li>{% endfor %}</ul>
-    <h3>{{ t("Stages") }}</h3>
-    <ul class="inline">{% for name, state in b.stages.items() %}<li>{{ name }}: <code>{{ state }}</code></li>{% endfor %}</ul>
+    {% if b.recommendation == "refer_to_investigation" %}
+    <p><a href="/claims/{{ claim_id }}?tab=investigation#fraud-check">{{ t("Review the referral") }} →</a></p>
+    {% elif b.reserve and not outstanding and not (payee_open or payout) and c.status in ("received", "in_review") %}
+    <p><a href="/claims/{{ claim_id }}?tab=payments">{{ t("After reviewing the basis, prepare a payout") }} →</a></p>
+    {% endif %}
+    {% set reasons = b.reasons | rejectattr("code", "equalto", "stage_not_checked") | list %}
+    {% if reasons %}<ul class="review-points">
+      {% for r in reasons %}<li>{{ t(reason_label(r.code)) }}</li>{% endfor %}
+    </ul>{% endif %}
+    <details class="basis-details">
+      <summary>{{ t("Reasons") }} · {{ b.rules_version }}</summary>
+      <ul>{% for r in b.reasons %}<li><code>{{ r.code }}</code> · {{ r.stage }}</li>{% else %}<li class="muted">{{ t("None.") }}</li>{% endfor %}</ul>
+    </details>
     {% if b.reserve %}
     <h3>{{ t("Reserve steps (with the clause each comes from)") }}</h3>
     <table class="grid">
       <thead><tr><th>{{ t("Step") }}</th><th>{{ t("Clause") }}</th><th>{{ t("Amount") }}</th><th>{{ t("Subtotal") }}</th></tr></thead>
       <tbody>{% for s in b.reserve.steps %}<tr><td>{{ s.step }}</td><td><code>{{ s.clause_code }}</code></td><td class="num">{{ rupees(s.amount) }}</td><td class="num">{{ rupees(s.subtotal) }}</td></tr>{% endfor %}</tbody>
     </table>
-    <p class="note">Wording {{ b.reserve.wording.product_code }} {{ b.reserve.wording.version }} · estimate total {{ rupees(b.reserve.estimate_total) }} · the garage estimate is not the payout.</p>
+    <p class="note">{{ b.reserve.wording.product_code }} {{ b.reserve.wording.version }} · {{ t("Garage estimate") }} {{ rupees(b.reserve.estimate_total) }}</p>
     {% endif %}
   </div>
-  {% elif rec.code == "recommendation_not_found" %}
-  <p class="muted">{{ t("Not computed yet for this claim.") }}</p>
-  {% else %}
-  {% with r=rec, prefix=t("Recommendation") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
 </section>
