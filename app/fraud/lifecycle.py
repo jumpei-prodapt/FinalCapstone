@@ -73,15 +73,16 @@ REOPENED_BY: dict[InvestigationReason, frozenset[str]] = {
 def payout_hold(session: Session, tokenizer: Tokenizer, claim_id: str, actor: str) -> str | None:
     """Right before execution, claim lock held, approval already read: run the check on the
     state about to be paid (every time, ADR-155) and hold while a holding signal is open.
-    Fails closed: a check that raises is rolled back to its savepoint and holds with a
-    fixed code, never the exception's text. Returns the hold reason or None."""
+    Fails closed: a check, or the read of open signals, that raises is rolled back to its
+    savepoint and holds with a fixed code, never the exception's text. Returns the hold
+    reason or None."""
     try:
         with session.begin_nested():
             service.run_locked(session, tokenizer, claim_id, actor, "execution")
+            holding = [s for s in open_signals(session, claim_id) if s.code in HOLDING]
     except Exception:  # noqa: BLE001 - any failure holds the payout (fail closed)
         log_event("fraud.check_failed", claim_id=claim_id, actor=actor)
         return CHECK_FAILED
-    holding = [signal for signal in open_signals(session, claim_id) if signal.code in HOLDING]
     return HOLD_REASON if holding else None
 
 
