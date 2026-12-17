@@ -476,9 +476,13 @@ body:has(.photo-dialog:popover-open) { overflow: hidden; }
 .estimate-sheet table { border-spacing: 0; width: 100%; margin-top: 10px; }
 .estimate-sheet :is(td, th) { text-align: left; padding: 7px 3px; border-top: 1px solid var(--surface-high); font-size: 14px; }
 .estimate-sheet :is(td, th):nth-child(3) { text-align: right; padding-right: 14px; }
-.comparison-row { margin-block: 10px; }
-.comparison-row summary { padding: 6px 0; }
-.comparison-row summary span { margin-left: 6px; }
+.comparison-row { border-bottom: 1px solid var(--surface-high); padding-bottom: 10px; }
+.comparison-row .between { margin-bottom: 4px; }
+.comparison-row .msg, .comparison-row + p { margin: 8px 0 0; }
+.match-links { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.match-links label { cursor: pointer; color: var(--primary); background: var(--surface-low); border-radius: 18px; padding: 7px 12px; font-weight: 500; }
+.match-links label:hover { text-decoration: underline; }
+.photo-choice input { scroll-margin-block: 52vh 15vh; }
 @media (max-width: 950px) {
   .damage-desk { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .photo-slide img { height: min(62vw, 390px); }

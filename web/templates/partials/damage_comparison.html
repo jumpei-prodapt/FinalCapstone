@@ -1,16 +1,26 @@
 <section class="estimate-sheet" data-testid="estimate-comparison">
   <h3>{{ t("Damage compared with the estimate lines") }}</h3>
   {% for row in comparison.lines %}
-    <details class="comparison-row">
-      <summary>
-        {{ t("Line") }} {{ row.line_no }} · {{ rupees(row.amount, with_lakh=false) }}
-        <span class="tag {% if row.check or row.outcome in ('not_seen_in_photos','unclear') %}warn{% elif row.outcome == 'seen_in_photos' %}ok{% endif %}">{{ t(row.outcome) }}</span>
-      </summary>
-      {% if row.expected_parts %}<div>{{ t("Parts looked for") }} · {% for part in row.expected_parts %}{{ t(part) }}{{ ", " if not loop.last }}{% endfor %}</div>{% endif %}
-      {% if row.parts %}<div>{{ t("Parts seen") }} · {% for part in row.parts %}{{ t(part) }}{{ ", " if not loop.last }}{% endfor %} · {{ t(row.severity_seen) }}</div>{% endif %}
-      <code>{{ row.rule }} · {{ row.outcome }}</code>
-    </details>
-    {% if row.check %}<p class="msg warn">{{ t(row.check) }}</p>{% endif %}
+    <article class="comparison-row" data-outcome="{{ row.outcome }}" data-rule="{{ row.rule }}">
+      <div class="between">
+        <strong>{{ t("Line") }} {{ row.line_no }} · {{ rupees(row.amount, with_lakh=false) }}</strong>
+        <span class="tag {% if row.check or row.outcome in ('not_seen_in_photos','unclear') %}warn{% elif row.outcome == 'seen_in_photos' %}ok{% endif %}">{{ t("Review replacement") if row.check else t(row.outcome) }}</span>
+      </div>
+      {% if row.parts %}
+        <div>{% for part in row.parts %}{{ t(part) }}{{ ", " if not loop.last }}{% endfor %} · {{ t(row.severity_seen) }}</div>
+        <div class="match-links">
+          {% for photo in photos %}
+            {% set result = results.get(photo.document_id) %}
+            {% if result and result.damages | selectattr("part", "in", row.parts) | list %}
+              <label for="shot-{{ loop.index }}">{{ t("View photo {number}").format(number=loop.index) }}</label>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% elif row.expected_parts %}
+        <div>{{ t("Parts looked for") }} · {% for part in row.expected_parts %}{{ t(part) }}{{ ", " if not loop.last }}{% endfor %}</div>
+      {% endif %}
+      {% if row.check %}<p class="msg warn">{{ t(row.check) }}</p>{% endif %}
+    </article>
   {% else %}<p>{{ t("No itemised estimate available.") }}</p>{% endfor %}
   {% if comparison.seen_without_estimate_line %}
     <h3>{{ t("Parts without a matching line") }}</h3>

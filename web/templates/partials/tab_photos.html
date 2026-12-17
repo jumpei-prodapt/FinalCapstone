@@ -20,6 +20,9 @@
             {% with r=action, prefix=t("Damage read from the photos") %}{% include "partials/reply.html" %}{% endwith %}
           {% endif %}
         {% endif %}
+        {% if completed and action.body.estimate_comparison %}
+          {% with comparison=action.body.estimate_comparison %}{% include "partials/damage_comparison.html" %}{% endwith %}
+        {% endif %}
         <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" id="damage-form" hx-target="#damage-result" hx-swap="outerHTML show:#sec-photos:top" class="analyse">
           <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
           <button type="submit" data-testid="analyse-photos" class="btn {{ 'tonal' if completed else 'primary' }}">
@@ -27,9 +30,6 @@
           </button>
           <span class="running" role="status">{{ t("Working…") }}</span>
         </form>
-        {% if completed and action.body.estimate_comparison %}
-          {% with comparison=action.body.estimate_comparison %}{% include "partials/damage_comparison.html" %}{% endwith %}
-        {% endif %}
         {% if not party %}
         <details class="estimate-sheet"{% if not completed %} open{% endif %}>
           <summary>{{ t("Garage estimate lines") }}</summary>

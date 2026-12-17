@@ -344,7 +344,12 @@ def register(app: FastAPI, ui: Ui) -> None:
         done = ui.post(request, f"/claims/{claim_id}/damage")
         # A display preference only. Only photos returned by the fresh document list render.
         selected_photo = await ui.field(request, "selected_photo", 40)
-        return draw_tab(request, claim_id, "photos", action=done, selected_photo=selected_photo)
+        results = {}
+        if done.ok and not done.held and isinstance(done.body, dict):
+            results = {item["document_id"]: item for item in done.body.get("photos", [])}
+        return draw_tab(
+            request, claim_id, "photos", action=done, selected_photo=selected_photo, results=results
+        )
 
     # --- payouts ---
 
