@@ -38,6 +38,33 @@
   {% else %}
   {% with r=docs, prefix=t("Documents") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
+  {% if not party %}
+  <details class="file-lookup" data-testid="add-document"{% if added is defined %} open{% endif %}>
+    <summary>{{ t("Add a missing document") }}</summary>
+    <form method="post" enctype="multipart/form-data" action="/claims/{{ claim_id }}/documents" hx-post="/claims/{{ claim_id }}/documents" hx-encoding="multipart/form-data" hx-target="#sec-documents" hx-swap="outerHTML show:#sec-documents:top" hx-disabled-elt="find button" class="actions">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
+      <input type="file" name="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" aria-label="{{ t('Document file (PDF or JPG)') }}" class="grow" required>
+      <button type="submit" class="btn tonal">{{ t("Upload and mask") }}</button>
+      <span class="running" role="status">{{ t("Working…") }}</span>
+    </form>
+    <p class="note">{{ t("PDF or JPG, up to 10 MB. Intake masks personal and vehicle details before anyone or any model reads the text; the original is kept encrypted and only an entitled role can reveal it, which is audited.") }}</p>
+  </details>
+  {% endif %}
+  {% if added is defined %}
+  {% with r=added, prefix=t("Add a missing document") %}{% include "partials/reply.html" %}{% endwith %}
+  {% if added.ok %}{% set b = added.body %}
+  <div class="msg ok" role="status" data-code="document_added" data-testid="document-added">
+    <strong>{{ t("Document added and masked") }}</strong> · {{ t(b.kind) }} · {{ b.page_count }} {{ t("page(s)") }} · OCR {{ t(b.ocr_status or "—") }}
+    <br>{{ t("The text below is what staff and the model can read: personal and vehicle details are tokens. The original is kept encrypted; only an entitled role can reveal it, and every reveal is audited.") }}
+    {% for w in b.warnings or [] %}<br><span class="tag warn">{{ label(w.code) }}</span>{% endfor %}
+  </div>
+  {% if added_open is not none %}{% with opened=added_open %}{% include "partials/document_open.html" %}{% endwith %}{% endif %}
+  <div class="actions follow-up">
+    <a href="#extraction">{{ t("Run again: 1. Extract facts from documents, then 2. Run coverage check") }} ↓</a>
+  </div>
+  {% endif %}
+  {% endif %}
   <div id="doc-view" aria-live="polite"></div>
   <details class="file-lookup">
     <summary>{{ t("Open a document by id") }}</summary>

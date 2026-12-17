@@ -122,6 +122,37 @@ class ApiClient:
         status = response.status_code if response.status_code != 200 else 502
         return Reply(status, body), "", b""
 
+    def upload(
+        self,
+        token: str | None,
+        claim_id: str,
+        filename: str,
+        content: bytes,
+        media_type: str,
+        *,
+        idempotency_key: str,
+    ) -> Reply:
+        """A document for the claim, to the API's intake as this user (ADR-175):
+        multipart kind=document, claim_id and the file. The bytes are passed as they came,
+        in memory; intake decides, tokenises and audits. Nothing is logged here."""
+        headers = {"Idempotency-Key": idempotency_key}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        try:
+            response = self.http.post(
+                "/intake/documents",
+                data={"kind": "document", "claim_id": claim_id},
+                files={"file": (filename, content, media_type)},
+                headers=headers,
+            )
+        except httpx.HTTPError:
+            return Reply(0, {"detail": "api_unreachable"})
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        return Reply(response.status_code, body)
+
     def get(self, token: str | None, path: str) -> Reply:
         return self.call(token, "GET", path)
 

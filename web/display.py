@@ -50,6 +50,10 @@ MESSAGES: dict[str, str] = {
     "idempotency_key_required": "The form had no key against double submission. Reload the "
     "page and send it again; nothing was sent to the API.",
     "page_not_found": "There is no such page in the web UI.",
+    "empty_file": "No file was chosen, or the file is empty. Nothing was stored.",
+    "unsupported_file": "Only a PDF or a JPG can be added here. Nothing was stored.",
+    "upload_too_large": "The file is larger than the limit (10 MB here). Nothing was stored.",
+    "length_required": "The upload did not state its size, so it was not read. Nothing was stored.",
     "internal_error": "The web UI could not draw this page. Nothing was changed by it; try again.",
 }
 HELD = "Held: the stage ran but gave no usable answer, so nothing was stored. The code says why."

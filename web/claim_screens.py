@@ -18,10 +18,12 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, Response
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartParser
 
 from web import display, workflow
 from web.api import Reply
-from web.core import CLAIM_ID, CLAUSE, HERE, UUID, Ui
+from web.core import CLAIM_ID, CLAUSE, HERE, UUID, Ui, new_key
 
 # The claim's tabs follow the work (ADR-151, third revision): each tab holds the sections
 # one step needs, and each section is drawn again on its own after an action. A section's
@@ -75,8 +77,25 @@ PAYEE_DECISIONS = {"approve": "approve", "send_back": "decline"}
 # API without being drawn on screen.
 SCENARIO_PAYEE = HERE.parent / "tests/fixtures/synthetic/claims/CL-30877/payee_change.json"
 INVALID = Reply(400, {"detail": "invalid_input"})
+# A document added from the Evidence tab (ADR-175): PDF or JPG, at most 10 MB (the API takes
+# 20 MB). The form parser keeps a file in memory up to its spool size and writes the rest to
+# a temporary file; the spool is raised to the cap, so no part of an upload touches the disk
+# in clear (as the API's intake, ADR-037). The length is checked before anything is read.
+MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
+FORM_ENVELOPE_BYTES = 64 * 1024
+MultiPartParser.spool_max_size = MAX_DOCUMENT_BYTES + FORM_ENVELOPE_BYTES
+# (extension, media type) by the file's first bytes; the browser's name and type are not
+# passed on (a file name can hold a person's name), so the API sees a fixed name.
+DOCUMENT_TYPES = ((b"%PDF-", ("pdf", "application/pdf")), (b"\xff\xd8\xff", ("jpg", "image/jpeg")))
+EMPTY_FILE = Reply(400, {"detail": "empty_file"})
+TOO_LARGE = Reply(413, {"detail": "upload_too_large"})
+UNSUPPORTED = Reply(415, {"detail": "unsupported_file"})
 NEXT_BY_STATUS = workflow.NEXT_BY_STATUS
 NEXT_BY_STEP = workflow.NEXT_BY_STEP
+
+
+def document_type(content: bytes) -> tuple[str, str] | None:
+    return next((kind for magic, kind in DOCUMENT_TYPES if content.startswith(magic)), None)
 
 
 def scenario_payee() -> dict[str, str]:
@@ -278,6 +297,62 @@ def register(app: FastAPI, ui: Ui) -> None:
             return ui.refused(request, "invalid_input", 400)
         run = ui.post(request, f"/documents/{document_id}/summary")
         return ui.render(request, "partials/document_summary.html", run=run)
+
+    @app.post("/claims/{claim_id}/documents", response_class=HTMLResponse)
+    async def add_document(request: Request, claim_id: str) -> HTMLResponse:
+        """A missing document added from the Evidence tab (ADR-175): the file goes to the
+        API's intake as this user, which decides, tokenises and audits. The length is
+        checked before the body is read; the file is read in memory only."""
+        if (stop := upload_too_large(request)) is not None:
+            return stop
+        if (stop := await guard(request, claim_id)) is not None:
+            return stop
+        form = await request.form()
+        upload = form.get("file")
+        content = (
+            await upload.read(MAX_DOCUMENT_BYTES + 1) if isinstance(upload, UploadFile) else b""
+        )
+        if not content:
+            return draw_tab(request, claim_id, "documents", 400, added=EMPTY_FILE)
+        if len(content) > MAX_DOCUMENT_BYTES:
+            return draw_tab(request, claim_id, "documents", 413, added=TOO_LARGE)
+        kind = document_type(content)
+        if kind is None:
+            return draw_tab(request, claim_id, "documents", 415, added=UNSUPPORTED)
+        key = await ui.form_key(request) or new_key()
+        added = ui.api.upload(
+            ui.token(request),
+            claim_id,
+            f"added-document.{kind[0]}",
+            content,
+            kind[1],
+            idempotency_key=key,
+        )
+        document = (
+            added.body.get("document_id") if added.ok and isinstance(added.body, dict) else None
+        )
+        opened = (
+            ui.get(request, f"/documents/{document}")
+            if isinstance(document, str) and UUID.match(document)
+            else None
+        )
+        return draw_tab(
+            request,
+            claim_id,
+            "documents",
+            200 if added.ok else (added.status or 502),
+            added=added,
+            added_open=opened,
+        )
+
+    def upload_too_large(request: Request) -> HTMLResponse | None:
+        """Refused before the body is read: a declared length above the cap, or none."""
+        declared = request.headers.get("content-length", "")
+        if not declared.isdigit():
+            return ui.refused(request, "length_required", 411)
+        if int(declared) > MAX_DOCUMENT_BYTES + FORM_ENVELOPE_BYTES:
+            return ui.refused(request, "upload_too_large", 413)
+        return None
 
     # --- photos ---
 
