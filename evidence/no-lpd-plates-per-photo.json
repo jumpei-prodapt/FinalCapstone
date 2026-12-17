@@ -1,0 +1,217 @@
+{
+  "rule": "ADR-160 condition (c), per photo: photos each arm sends with a labelled plate sharp. i = position in the split sorted by file name; sha256_12 = first 12 hex of the file SHA-256. No file name, box or plate text.",
+  "model_calls": 0,
+  "splits": {
+    "test": {
+      "date": "2026-12-17",
+      "app_commit": "1e128ff",
+      "model_calls": 0,
+      "split": "test",
+      "photos": 882,
+      "arms": {
+        "stack": {
+          "photos_sent_with_a_sharp_plate": []
+        },
+        "no_lpd": {
+          "photos_sent_with_a_sharp_plate": []
+        }
+      },
+      "sharp_in_no_lpd_not_stack": [],
+      "sharp_in_stack_not_no_lpd": []
+    },
+    "valid": {
+      "date": "2026-12-17",
+      "app_commit": "1e128ff",
+      "model_calls": 0,
+      "split": "valid",
+      "photos": 1765,
+      "arms": {
+        "stack": {
+          "photos_sent_with_a_sharp_plate": [
+            {
+              "i": 44,
+              "sha256_12": "64d38bc11091"
+            },
+            {
+              "i": 1063,
+              "sha256_12": "b619cc04a8c9"
+            },
+            {
+              "i": 1092,
+              "sha256_12": "e99842495dbc"
+            },
+            {
+              "i": 1135,
+              "sha256_12": "6b1b94090024"
+            },
+            {
+              "i": 1174,
+              "sha256_12": "b999157cd651"
+            }
+          ]
+        },
+        "no_lpd": {
+          "photos_sent_with_a_sharp_plate": [
+            {
+              "i": 13,
+              "sha256_12": "a599a271b6e2"
+            },
+            {
+              "i": 695,
+              "sha256_12": "9f569ee480bf"
+            },
+            {
+              "i": 1092,
+              "sha256_12": "e99842495dbc"
+            },
+            {
+              "i": 1135,
+              "sha256_12": "6b1b94090024"
+            },
+            {
+              "i": 1174,
+              "sha256_12": "b999157cd651"
+            }
+          ]
+        }
+      },
+      "sharp_in_no_lpd_not_stack": [
+        13,
+        695
+      ],
+      "sharp_in_stack_not_no_lpd": [
+        44,
+        1063
+      ]
+    },
+    "train-small": {
+      "date": "2026-12-17",
+      "app_commit": "1e128ff",
+      "model_calls": 0,
+      "split": "train-small",
+      "photos": 453,
+      "arms": {
+        "stack": {
+          "photos_sent_with_a_sharp_plate": [
+            {
+              "i": 49,
+              "sha256_12": "68f54bbb6070"
+            },
+            {
+              "i": 126,
+              "sha256_12": "2b302f548010"
+            },
+            {
+              "i": 157,
+              "sha256_12": "3298308ec6c7"
+            },
+            {
+              "i": 3633,
+              "sha256_12": "99c70d86b319"
+            },
+            {
+              "i": 3705,
+              "sha256_12": "d78f3b17c58e"
+            },
+            {
+              "i": 3988,
+              "sha256_12": "e4adb5ef5824"
+            },
+            {
+              "i": 4005,
+              "sha256_12": "3e9a9841179e"
+            },
+            {
+              "i": 4014,
+              "sha256_12": "a94a3a61a6ff"
+            },
+            {
+              "i": 4103,
+              "sha256_12": "efb0ce68cc60"
+            },
+            {
+              "i": 4190,
+              "sha256_12": "ed3abc538120"
+            },
+            {
+              "i": 4191,
+              "sha256_12": "13a8e9261929"
+            },
+            {
+              "i": 4194,
+              "sha256_12": "7972ee7d6d9a"
+            },
+            {
+              "i": 4200,
+              "sha256_12": "167abba8be24"
+            },
+            {
+              "i": 4210,
+              "sha256_12": "21ed0396ee71"
+            }
+          ]
+        },
+        "no_lpd": {
+          "photos_sent_with_a_sharp_plate": [
+            {
+              "i": 49,
+              "sha256_12": "68f54bbb6070"
+            },
+            {
+              "i": 126,
+              "sha256_12": "2b302f548010"
+            },
+            {
+              "i": 157,
+              "sha256_12": "3298308ec6c7"
+            },
+            {
+              "i": 3633,
+              "sha256_12": "99c70d86b319"
+            },
+            {
+              "i": 3705,
+              "sha256_12": "d78f3b17c58e"
+            },
+            {
+              "i": 3988,
+              "sha256_12": "e4adb5ef5824"
+            },
+            {
+              "i": 4005,
+              "sha256_12": "3e9a9841179e"
+            },
+            {
+              "i": 4014,
+              "sha256_12": "a94a3a61a6ff"
+            },
+            {
+              "i": 4103,
+              "sha256_12": "efb0ce68cc60"
+            },
+            {
+              "i": 4190,
+              "sha256_12": "ed3abc538120"
+            },
+            {
+              "i": 4191,
+              "sha256_12": "13a8e9261929"
+            },
+            {
+              "i": 4194,
+              "sha256_12": "7972ee7d6d9a"
+            },
+            {
+              "i": 4200,
+              "sha256_12": "167abba8be24"
+            }
+          ]
+        }
+      },
+      "sharp_in_no_lpd_not_stack": [],
+      "sharp_in_stack_not_no_lpd": [
+        4210
+      ]
+    }
+  }
+}
