@@ -93,6 +93,10 @@ def test_estimates_draw_only_from_their_perils_items() -> None:
             assert {line.item for line in e.lines} <= set(table)
             assert e.subtotal == sum(line.amount for line in e.lines) + e.labour_amount
             assert e.total == e.subtotal + e.gst
+            assert e.gst == e.parts_gst + e.labour_gst
+            parts = e.subtotal - e.labour_amount
+            assert e.parts_gst == round(parts * 0.28)
+            assert e.labour_gst == round(e.labour_amount * 0.18)
     flood = {line.item for _ in range(30) for line in estimates.draw("flood", rng).lines}
     assert not flood & set(estimates.MARKET_RATES["collision_rear"])
 
@@ -274,3 +278,20 @@ def test_call_cap_refuses_past_the_cap() -> None:
     cap = CallCap(2)
     assert [cap.take() for _ in range(4)] == [True, True, False, False]
     assert cap.refused == 2
+
+
+def test_collision_fir_carries_the_2022_accident_form_fields() -> None:
+    """A collision FIR has the CMV (Fifth Amendment) Rules 2022 fields and cites BNS (ADR-161)."""
+    rng = random.Random(5)  # noqa: S311
+    ident = values.identity(rng)
+    args = ("CLM-1", "collision", date(2026, 11, 2), "MG Road", ["bumper"], rng, "A. Kumar")
+    text = " ".join(
+        c.text for row in documents.police_report(ident, *args).pages[0].rows for c in row.cells
+    )
+    for field in ("Vehicles involved", "Injured / deceased", "Investigating Officer", "48 hrs"):
+        assert field in text
+    assert "BNS" in text and "IPC" not in text
+    theft = documents.police_report(ident, "CLM-1", "theft", *args[2:])
+    assert "Investigating Officer" not in " ".join(
+        c.text for row in theft.pages[0].rows for c in row.cells
+    )
