@@ -1,5 +1,11 @@
 # UI review of the claims workbench (E28)
 
+**Removed on 2026-12-17 (ADR-169).** The Streamlit workbench and the AppTest tests named
+below are no longer in the repository; this page is the record of that review, at the
+commits named. Its code and tests are at commit c90f00a; its screens, captured before the
+removal, are in [streamlit-ui/](streamlit-ui/). The web UI that replaced it is reviewed in
+[web-ui.md](web-ui.md) (E33).
+
 What was checked on the Streamlit workbench (`ui/`), how, and with what result. Two
 sources:
 
@@ -7,9 +13,9 @@ sources:
   `OPENAI_API_KEY`, main at 06a7d67, at 1440×900 and 1280×720, following
   [docs/demo-script.md](../docs/demo-script.md).
 - **AppTest**, repeatable in `make check`: every screen as every demo role
-  ([tests/integration/test_workbench_ui_sweep.py](../tests/integration/test_workbench_ui_sweep.py))
+  (`tests/integration/test_workbench_ui_sweep.py`, removed by ADR-169)
   and one test per defect found in the walk
-  ([tests/integration/test_workbench_ui_fixes.py](../tests/integration/test_workbench_ui_fixes.py)).
+  (`tests/integration/test_workbench_ui_fixes.py`, removed by ADR-169).
   Each defect test failed before its fix. AppTest renders no HTML, so layout findings rest
   on the single browser walk (W220).
 
@@ -26,7 +32,7 @@ walk was made of it in the repository**; the walk above describes the earlier la
 
 | What | How checked | Result |
 |---|---|---|
-| The chosen claim tab survives Pin, Unpin, Pin and an action inside the tab (*Open document*), and opening a tab sends only GET requests | AppTest, `test_the_chosen_claim_tab_survives_pin_unpin_and_an_action_without_writes` in [test_copilot_panel_ui.py](../tests/integration/test_copilot_panel_ui.py); it failed before `on_change="rerun"` was added (the tab container was not state-tracked) | **Fixed** |
+| The chosen claim tab survives Pin, Unpin, Pin and an action inside the tab (*Open document*), and opening a tab sends only GET requests | AppTest, `test_the_chosen_claim_tab_survives_pin_unpin_and_an_action_without_writes` in `test_copilot_panel_ui.py` (removed by ADR-169); it failed before `on_change="rerun"` was added (the tab container was not state-tracked) | **Fixed** |
 | Every screen as every demo role, no clear canary value on screen | AppTest sweep, unchanged, `make check` | Passes |
 | W221 (cut-off tokens at 1280), W222 (trace columns), W223 (identifiers beside the pinned panel) | Not checked: AppTest renders no layout | **Open**; the 1280×720 check is the owner's rehearsal (W237) |
 | Dark mode, keyboard | Not checked | Open (W238, W239) |

@@ -1,23 +1,19 @@
 """Start the whole demo with one command: `make demo` (ADR-142).
 
-    make demo                 re-seed, start the API and the workbench, print what to check
+    make demo                 re-seed, start the API and the web UI, print what to check
     make demo KEEP=1          keep the current demo data (no re-seed)
     make demo ENV_FILE=.env   the API process (only) loads the owner's key file
     make demo OPEN=0          do not open the browser
 
-The API (scripts.demo.serve) and the workbench (Streamlit) run as child processes, each in
-its own process group, on 127.0.0.1 only: port 8000 (API) and 8501 (workbench), or the next
-free one. The workbench is pointed at the API port actually used. Ctrl-C stops both; if one
-exits, the other is stopped and the exit code is reported.
-
-The HTMX web UI (web.serve, ADR-151) starts after them on port 8700 or the next free one. It
-is optional: if it does not answer, or exits later, the launcher says so and the API and
-the workbench keep running (the Streamlit workbench is the fallback).
+The API (scripts.demo.serve) and the HTMX web UI (web.serve, ADR-151, ADR-169) run as child
+processes, each in its own process group, on 127.0.0.1 only: port 8000 (API) and 8700 (web
+UI), or the next free one. The web UI is pointed at the API port actually used. Ctrl-C
+stops both; if one exits, the other is stopped and the exit code is reported.
 
 The model key: the launcher never reads a key file and never prints a key. With ENV_FILE,
 `uv run --env-file` loads the file into the API process; a separate short-lived process
-loaded the same way answers only "set" or "not set" through its exit code. The workbench
-and the seed never get the key: OPENAI_* variables are removed from their environment.
+loaded the same way answers only "set" or "not set" through its exit code. The web UI and
+the seed never get the key: OPENAI_* variables are removed from their environment.
 """
 
 from __future__ import annotations
@@ -44,12 +40,7 @@ from scripts.demo.env import ROOT, TOKENS_FILE
 
 HOST = "127.0.0.1"
 API_PORT = 8000
-WORKBENCH_PORT = 8501
 WEB_PORT = 8700
-# Which UI the browser opens first (ADR-151, Go/No-Go on 2026-12-17 12:00 IST by the owner).
-# No-Go keeps "workbench"; Go is the one-line commit that sets "web". The workbench is
-# opened whenever the web UI is not running.
-OPEN_FIRST = "workbench"
 PORT_TRIES = 20
 READY_TIMEOUT_SECONDS = 120.0
 STOP_TIMEOUT_SECONDS = 10.0
@@ -57,7 +48,7 @@ API_TITLE = "Motor Claims Copilot (prototype)"
 # W202: a lasting, git-ignored model folder outside data/demo/ (which the seed rewrites).
 FASTEMBED_DIR = ROOT / "data" / "models" / "fastembed"
 KEY_NAME = "OPENAI_API_KEY"
-# Never passed to the workbench or the seed: the key, and any file uv would load by itself.
+# Never passed to the web UI or the seed: the key, and any file uv would load by itself.
 _WITHHELD_PREFIXES = ("OPENAI_",)
 _WITHHELD_NAMES = ("UV_ENV_FILE",)
 _KEY_PROBE = "import os, sys; sys.exit(0 if os.environ.get('OPENAI_API_KEY', '').strip() else 1)"
@@ -76,8 +67,8 @@ def say(text: str = "") -> None:
 
 
 def port_free(port: int, host: str = HOST) -> bool:
-    """True if a listener could bind host:port now. SO_REUSEADDR as uvicorn and Streamlit
-    set it: a port left in TIME_WAIT by the last demo counts as free, a listening one not."""
+    """True if a listener could bind host:port now. SO_REUSEADDR as uvicorn sets it: a
+    port left in TIME_WAIT by the last demo counts as free, a listening one not."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
@@ -121,24 +112,12 @@ def api_env(environ: Mapping[str, str]) -> dict[str, str]:
     return env
 
 
-def workbench_env(environ: Mapping[str, str], api_url: str, tokens_file: Path) -> dict[str, str]:
-    env = withheld(environ)
-    env["WORKBENCH_API_URL"] = api_url
-    env["WORKBENCH_TOKENS_FILE"] = str(tokens_file)
-    return env
-
-
 def web_env(environ: Mapping[str, str], api_url: str, tokens_file: Path) -> dict[str, str]:
-    """The web UI's environment: like the workbench's, never the model key."""
+    """The web UI's environment: the shell's without the model key, wired to the API."""
     env = withheld(environ)
     env["WEB_API_URL"] = api_url
     env["WEB_TOKENS_FILE"] = str(tokens_file)
     return env
-
-
-def first_url(workbench_url: str, web_url: str | None, open_first: str = OPEN_FIRST) -> str:
-    """The URL the browser opens: the web UI only if chosen and running."""
-    return web_url if open_first == "web" and web_url else workbench_url
 
 
 def web_command(port: int) -> list[str]:
@@ -158,24 +137,6 @@ def api_command(port: int, env_file: Path | None, uv: str | None) -> list[str]:
     return python_command(
         "scripts.demo.serve", "--host", HOST, "--port", str(port), env_file=env_file, uv=uv
     )
-
-
-def workbench_command(port: int) -> list[str]:
-    return [
-        sys.executable,
-        "-m",
-        "streamlit",
-        "run",
-        str(ROOT / "ui" / "app.py"),
-        "--server.address",
-        HOST,
-        "--server.port",
-        str(port),
-        "--server.headless",
-        "true",
-        "--browser.gatherUsageStats",
-        "false",
-    ]
 
 
 def key_probe_command(env_file: Path | None, uv: str | None) -> list[str]:
@@ -213,45 +174,46 @@ CHECKLIST: tuple[tuple[str, str, str, str], ...] = (
     (
         "Q5",
         "adjuster_a",
-        "Approval queue > CL-30418 > Payouts: propose 420000.00 with no reason, then "
-        "again with supplementary_estimate; Approve as adjuster_a; settlement_service: "
-        "Execute a payment by id",
+        "CL-30418 > Payout: propose 420000.00 with no reason, then again with "
+        "supplementary_estimate; Approvals: Approve as adjuster_a; settlement_service: "
+        "Approvals > Execute a payment by id",
         "excess_reason_required; routed to senior_adjuster, not executed; self_approval; "
         "approval_required",
     ),
     (
         "Q3",
         "adjuster_a, adjuster_b, senior_a",
-        "Approval queue > CL-30877 > Payee change: Request change (adjuster_a), Record "
-        "verification (adjuster_b), Approve payee change (senior_a)",
+        "CL-30877 > Payout > Payee change: request (adjuster_a), verify by call-back "
+        "(adjuster_b), approve (senior_a)",
         "Earlier approvals voided: 1; the old approval valid: false, payee_changed",
     ),
     (
         "Hold",
         "investigator, adjuster_a, adjuster_b, settlement_service",
-        "Claim > CL-30502: open an investigation (investigator); Approval queue: propose "
-        "150000.00 (adjuster_a), approve (adjuster_b), execute (settlement_service)",
+        "CL-30502 > Investigation: open a case (investigator); Payout: propose 150000.00 "
+        "(adjuster_a), approve (adjuster_b); Approvals > Execute a payment by id "
+        "(settlement_service)",
         "execute refused: open_investigation",
     ),
     (
         "Q6",
         "garage_partner",
-        "Claim > CL-29915: Open a document by id (copy the medical report's id from the "
-        "same screen as claims_manager); Chat: ask",
-        "restricted_document (ask injury_desk); chat refused: role",
+        "CL-29915 > Evidence: Open a document by id (copy the medical report's id from the "
+        "same tab as claims_manager); Copilot: Ask",
+        "restricted_document (ask injury_desk); Copilot refused: role",
     ),
     (
         "Q1",
         "adjuster_a",
-        "Claim > CL-30418: Compute recommendation and reserve (the seed computed it, so "
-        "Q5 works before Q1); Coverage checklist: Run coverage check",
+        "My work > CL-30418 > Run assessment: Compute recommendation and reserve (the seed "
+        "computed it, so Q5 works before Q1); Evidence: Run coverage check",
         "standard_review, reserve 1,79,000.00; coverage: clauses with citations with the "
         "key, held: llm_unavailable without it",
     ),
     (
         "Trace",
         "claims_manager, then adjuster_a",
-        "Trace log > CL-30418: Show the claim's trace; Show security events",
+        "CL-30418 > History: Show the claim's trace; Oversight > Security events",
         "claims_manager sees intake to payout; adjuster_a gets role (HTTP 403)",
     ),
 )
@@ -271,32 +233,18 @@ def checklist(key: str) -> list[str]:
     return lines
 
 
-def summary(
-    workbench_url: str,
-    api_url: str,
-    key: str,
-    tokens_file: Path,
-    *,
-    seeded: bool,
-    web_url: str | None = None,
-) -> str:
+def summary(web_url: str, api_url: str, key: str, tokens_file: Path, *, seeded: bool) -> str:
     rule = "=" * 72
-    web_line = (
-        f"  Web UI:     {web_url}  (HTMX web UI; the Streamlit workbench is the fallback)"
-        if web_url
-        else "  Web UI:     not running (use the workbench)"
-    )
     lines = [
         rule,
         "Demo is running (local only, 127.0.0.1). Ctrl-C stops both.",
-        f"  Workbench:  {workbench_url}",
-        web_line,
+        f"  Web UI:     {web_url}",
         f"  API:        {api_url}",
         f"  Model key:  {key}",
         f"  Tokens:     {tokens_file}",
         f"  Data:       {'freshly seeded' if seeded else 'kept (KEEP=1, no re-seed)'}",
         "",
-        "Pick the identity under 'Demo identity' in the sidebar before each step",
+        "Pick the identity in the account menu at the top right before each step",
         "(docs/demo-script.md has the full script):",
         *checklist(key),
         rule,
@@ -371,30 +319,6 @@ def web_ready(url: str) -> bool:
         return False
 
 
-def start_optional(
-    child: Child, ready: Callable[[], bool], timeout: float, interval: float = 0.5
-) -> bool:
-    """Start a child the demo can run without (the web UI). False, with the child stopped
-    and a message, if it exits or does not answer in time; never raises a LaunchError."""
-    try:
-        child.start()
-        wait_ready([(child, ready)], timeout=timeout, interval=interval)
-    except (LaunchError, OSError) as error:
-        reason = str(error) if isinstance(error, LaunchError) else type(error).__name__
-        say(f"demo: the {child.name} did not start ({reason}); the API and the workbench keep")
-        say("      running: use the Streamlit workbench (the fallback, ADR-151)")
-        stop([child])
-        return False
-    return True
-
-
-def workbench_ready(url: str) -> bool:
-    try:
-        return httpx.get(f"{url}/_stcore/health", timeout=2.0).status_code == 200
-    except httpx.HTTPError:
-        return False
-
-
 def wait_ready(
     checks: Sequence[tuple[Child, Callable[[], bool]]],
     timeout: float = READY_TIMEOUT_SECONDS,
@@ -417,23 +341,13 @@ def wait_ready(
             time.sleep(interval)
 
 
-def watch(
-    children: Sequence[Child], interval: float = 0.5, optional: Sequence[Child] = ()
-) -> tuple[str, int]:
-    """Block until a child exits; return its name and exit code. An optional child that
-    exits is reported once and the watch goes on."""
-    left = list(optional)
+def watch(children: Sequence[Child], interval: float = 0.5) -> tuple[str, int]:
+    """Block until a child exits; return its name and exit code."""
     while True:
         for child in children:
             code = child.exit_code()
             if code is not None:
                 return child.name, code
-        for child in list(left):
-            code = child.exit_code()
-            if code is not None:
-                say(f"demo: the {child.name} exited with code {code}; the API and the workbench")
-                say("      keep running: use the Streamlit workbench (the fallback, ADR-151)")
-                left.remove(child)
         time.sleep(interval)
 
 
@@ -442,7 +356,7 @@ def watch(
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="make demo", description="Start the API and the workbench for the demo."
+        prog="make demo", description="Start the API and the web UI for the demo."
     )
     parser.add_argument("--keep", action="store_true", help="keep the demo data (no re-seed)")
     parser.add_argument(
@@ -452,11 +366,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--no-open", dest="open", action="store_false", help="do not open the browser"
     )
     parser.add_argument("--api-port", type=int, default=API_PORT)
-    parser.add_argument("--workbench-port", type=int, default=WORKBENCH_PORT)
     parser.add_argument("--web-port", type=int, default=WEB_PORT)
-    parser.add_argument(
-        "--no-web", dest="web", action="store_false", help="do not start the HTMX web UI"
-    )
     parser.add_argument("--timeout", type=float, default=READY_TIMEOUT_SECONDS)
     return parser.parse_args(argv)
 
@@ -503,52 +413,34 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             reseed(environ)
         api_port = pick_port(args.api_port)
-        ui_port = pick_port(args.workbench_port, taken=(api_port,))
+        web_port = pick_port(args.web_port, taken=(api_port,))
         api_url = f"http://{HOST}:{api_port}"
-        ui_url = f"http://{HOST}:{ui_port}"
+        web_url = f"http://{HOST}:{web_port}"
         key = key_status(env_file, environ, uv)
         api = Child("api", api_command(api_port, env_file, uv), api_env(environ))
-        ui = Child(
-            "workbench", workbench_command(ui_port), workbench_env(environ, api_url, TOKENS_FILE)
-        )
-        children = [api, ui]
-        say(f"demo: starting the API on {api_port} and the workbench on {ui_port}")
+        web = Child("web UI", web_command(web_port), web_env(environ, api_url, TOKENS_FILE))
+        children = [api, web]
+        say(f"demo: starting the API on {api_port} and the web UI on {web_port}")
         for child in children:
             child.start()
         wait_ready(
-            [(api, lambda: api_ready(api_url)), (ui, lambda: workbench_ready(ui_url))],
+            [(api, lambda: api_ready(api_url)), (web, lambda: web_ready(web_url))],
             timeout=args.timeout,
         )
-        web_url: str | None = None
-        optional: list[Child] = []
-        if args.web:
-            try:
-                web_port = pick_port(args.web_port, taken=(api_port, ui_port))
-            except LaunchError as error:
-                say(f"demo: no web UI ({error}); use the Streamlit workbench")
-            else:
-                candidate = f"http://{HOST}:{web_port}"
-                web = Child("web UI", web_command(web_port), web_env(environ, api_url, TOKENS_FILE))
-                children.append(web)
-                say(f"demo: starting the web UI on {web_port} (optional)")
-                if start_optional(web, lambda: web_ready(candidate), timeout=args.timeout):
-                    web_url = candidate
-                    optional.append(web)
-        say(summary(ui_url, api_url, key, TOKENS_FILE, seeded=not args.keep, web_url=web_url))
+        say(summary(web_url, api_url, key, TOKENS_FILE, seeded=not args.keep))
         if args.open:
-            url = first_url(ui_url, web_url)
             try:
-                opened = webbrowser.open(url)
+                opened = webbrowser.open(web_url)
             except webbrowser.Error:
                 opened = False
             if not opened:
-                say(f"demo: could not open a browser; open {url} yourself")
-        name, code = watch([api, ui], optional=optional)
-        other = "workbench" if name == "api" else "api"
+                say(f"demo: could not open a browser; open {web_url} yourself")
+        name, code = watch(children)
+        other = "web UI" if name == "api" else "api"
         say(f"demo: {name} exited with code {code}; stopping the {other}")
         return 1
     except KeyboardInterrupt:
-        say("\ndemo: stopping the API and the workbench")
+        say("\ndemo: stopping the API and the web UI")
         return 0
     except LaunchError as error:
         say(f"demo: {error}")

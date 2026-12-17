@@ -1,6 +1,6 @@
 """The HTMX + Jinja web UI (ADR-151): a FastAPI process that renders HTML and calls the API.
 
-    uv run python -m web.serve --port 8700        (make demo starts it next to Streamlit)
+    uv run python -m web.serve --port 8700        (make demo starts it with the API)
 
 Screens (ADR-151): the worklist, the claim (what it waits on and whose turn it is; tabs for
 the recommendation and reserve, coverage, documents, photos, payouts, payee change,

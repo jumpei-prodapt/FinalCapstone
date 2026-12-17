@@ -1,5 +1,10 @@
 # Submission zip dry run (2026-12-16)
 
+**Since ADR-169 (2026-12-17)** `make demo` and the Compose stack start the API and the web UI
+only. The runs below predate the removal of the Streamlit workbench: its steps (port 8501,
+`DEMO_WORKBENCH_PORT`, the workbench container) are the record of that day and no longer
+apply.
+
 Rehearsal of what a panel member does: build the zip from `origin/main` (f19cd20), unzip it
 into a new folder outside the repository, and follow the README step by step. Run by an AI agent.
 

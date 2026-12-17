@@ -11,8 +11,13 @@
   </ul>
   {% endif %}
   {% if answer.body.dropped_citations %}<p class="note">{{ answer.body.dropped_citations }} citation(s) could not be verified and were dropped.</p>{% endif %}
+</div>
+{% endif %}
+{# A held run still lists the payout it proposed (W335): shown on an answer and on a hold. #}
+{% if answer.body is mapping and answer.body.proposals %}
+<div class="card" data-testid="copilot-proposals">
   {% for p in answer.body.proposals %}
-  <p class="note">Proposed payout {{ p.payment_id }}: {{ label(p.status) }}, waiting on {{ p.required_approver_role or "—" }}. Not approved, not executed.</p>
+  <p class="note">Proposed payout {{ p.payment_id }}: {{ label(p.status) }}, waiting on {{ p.required_approver_role or "—" }}. Not approved, not executed, not paid.</p>
   {% endfor %}
 </div>
 {% endif %}

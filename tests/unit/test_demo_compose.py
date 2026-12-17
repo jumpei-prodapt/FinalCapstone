@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEMO_COMPOSE = ROOT / "docker-compose.demo.yml"
 DOCKERIGNORE = ROOT / ".dockerignore"
 DOCKERFILE = ROOT / "Dockerfile"
-SERVICES = {"seed", "api", "workbench", "web"}
+SERVICES = {"seed", "api", "web"}  # no workbench since ADR-169
 
 
 def _services() -> dict[str, dict[str, Any]]:
@@ -33,7 +33,7 @@ def _env_names(service: dict[str, Any]) -> set[str]:
     return set(environment)
 
 
-def test_the_demo_has_the_four_services() -> None:
+def test_the_demo_has_the_three_services() -> None:
     assert set(_services()) == SERVICES
 
 
@@ -60,7 +60,7 @@ def test_ports_bind_to_localhost_only() -> None:
             assert isinstance(entry, str), name
             assert entry.startswith("127.0.0.1:"), (name, entry)
             published += 1
-    assert published == 3  # api, workbench, web; the seed publishes nothing
+    assert published == 2  # api and web; the seed publishes nothing
 
 
 def test_dockerignore_keeps_secrets_and_local_data_out() -> None:
