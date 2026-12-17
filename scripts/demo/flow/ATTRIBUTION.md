@@ -1,11 +1,14 @@
 # Attribution: photos of the demo's business-flow claims
 
-- `front_collision.jpg` (CL-60101) and `rear_hatchback.jpg` (CL-60102) are copies of
+- `front_collision.jpg` (CL-60101) and `rear_hatchback.jpg` (CL-60102) are made from
   `evidence/datagen-v2/sample/photos/CL-300043_1.jpg` and `CL-100052_1.jpg`: from
   Car Damages Kaggle v1 (AI Proyect, Roboflow Universe), CC BY 4.0,
   https://universe.roboflow.com/ai-proyect/car-damages-kaggle; resized and recompressed by
-  data generator v2 (scripts/datagen/v2/README.md).
-- Chosen because no number plate can be read on them (checked by eye on 2026-12-17); the
-  intake still blurs any plate it finds before a model sees the photo.
+  data generator v2 (scripts/datagen/v2/README.md). They are not byte copies:
+  `python -m scripts.demo.flow_photos` paints the synthetic test plate on each sample and
+  saves it again.
+- No real plate can be read on them (checked by eye on 2026-12-17). The only readable plate
+  is the synthetic test plate from eval/canaries.json, which intake blurs before a model
+  sees the photo.
 - Every person, policy, garage and document of these claims is synthetic; the personal
   values are the test canaries (eval/canaries.json).
