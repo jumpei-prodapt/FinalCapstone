@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import logging
 import os
@@ -193,12 +194,16 @@ class Cached:
     The models are deterministic, so the answer is the one the app would get; the cache
     only saves time when the same photo is redacted under several patterns."""
 
-    def __init__(self, inner: Callable[[Any], Any]) -> None:
+    def __init__(self, inner: Callable[[Any], Any], keep: bool = True) -> None:
         self._inner = inner
+        self._keep = keep  # False: every call runs the model (for timing)
         self._answers: dict[bytes, Any] = {}
         self.last: Any = None
 
     def __call__(self, data: Any) -> Any:
+        if not self._keep:
+            self.last = self._inner(data)
+            return self.last
         key = _key(data)
         if key not in self._answers:
             self._answers[key] = self._inner(data)
@@ -220,23 +225,101 @@ class Detectors:
     face_cache: Cached
 
 
-def build_detectors() -> Detectors:
+def build_detectors(keep: bool = True) -> Detectors:
     import inspect
 
     from app.imaging import plate_models
     from app.imaging.detectors import PlateDetector, VouchedPlateDetector, default_face_detector
 
-    shape = Cached(PlateDetector().detect)
-    lpd, yolo = Cached(plate_models.lpd_yunet), Cached(plate_models.yolo_plates)
+    shape = Cached(PlateDetector().detect, keep)
+    lpd, yolo = Cached(plate_models.lpd_yunet, keep), Cached(plate_models.yolo_plates, keep)
     # The text-row pass (PR #100, now PR #102) exists only where the redactor under test has it.
     rows = getattr(plate_models, "text_rows", None)
-    text = Cached(rows if rows is not None else lambda _rgb: [])
-    face = Cached(default_face_detector().detect)
+    text = Cached(rows if rows is not None else lambda _rgb: [], keep)
+    face = Cached(default_face_detector().detect, keep)
     kwargs: dict[str, Any] = {"shape": shape, "lpd": lpd, "yolo": yolo}
     if "text" in inspect.signature(VouchedPlateDetector).parameters:
         kwargs["text"] = text
     plate = VouchedPlateDetector(**kwargs)
     return Detectors(plate, face, shape, lpd, yolo, text, face)
+
+
+# --- single detectors against the stack (owner's request, 2026-12-17) ---
+
+# Each arm is one plate detector alone, or the stack, under one rule fixed before measuring:
+# blur every box at or above the detector's existing blur threshold (ADR-137; text rows
+# with ADR-157's width limit), and release the photo only when that detector itself vouches
+# (its existing vouch threshold; the shape detector's own "ok"). Otherwise held, as the
+# redactor holds: "uncertain" when it found something but did not vouch, "no plate" when it
+# found nothing. Faces stay on in every arm (they are not plate detectors).
+# The text rows never vouch in the app; alone, a row they blur counts as their vouch (as a
+# stable candidate does for the shape detector). "Never vouches" would hold every photo.
+ARMS = ("shape", "lpd", "yolo", "text", "lpd_yolo", "stack")
+
+
+def arm_answer(
+    parts: Sequence[tuple[Sequence[Any], float]],
+    width: int,
+    height: int,
+    vouch_min: float | None,
+    plate_like: bool = True,
+) -> dict[str, Any]:
+    """One model arm's answer in the detector contract: the boxes of each part (found,
+    blur floor) at or above its floor, and "ok" only when a box vouches. With plate_like,
+    the boxes are first kept to a plate's geometry, as the stack keeps them; vouch_min
+    None means any blurred box vouches (the text rows alone)."""
+    from app.imaging.detectors import _answer, _plate_like, _whole
+
+    kept: list[Any] = []
+    boxes: list[tuple[list[int], float]] = []
+    for found, floor in parts:
+        like = _plate_like(list(found), width, height) if plate_like else list(found)
+        kept += like
+        boxes += [(_whole(d, width, height), float(d[4])) for d in like if d[4] >= floor]
+    boxes = [(b, c) for b, c in boxes if b[0] < b[2] and b[1] < b[3]]
+    if not boxes:
+        return _answer("ok", [])
+    if vouch_min is None:
+        return _answer("ok", boxes)
+    vouched = any(d[4] >= vouch_min for d in kept)
+    return _answer("ok" if vouched else "uncertain", boxes)
+
+
+class Arm:
+    """A plate detector for one arm, on the same cached models as the stack."""
+
+    def __init__(self, name: str, det: Detectors) -> None:
+        if name not in ARMS:
+            raise ValueError("unknown arm")
+        self.name, self._det = name, det
+
+    def detect(self, image: bytes) -> Any:
+        import numpy as np
+        from PIL import Image
+
+        from app.imaging import detectors as d
+
+        if self.name == "stack":
+            return self._det.plate.detect(image)
+        if self.name == "shape":
+            return self._det.shape.detect(image)
+        with Image.open(io.BytesIO(image)) as opened:
+            rgb = np.asarray(opened.convert("RGB"), dtype=np.uint8)
+        height, width = rgb.shape[:2]
+        if self.name == "text":
+            rows = [
+                r
+                for r in self._det.text(rgb)
+                if r[2] > r[0] and r[3] > r[1]
+                and r[2] - r[0] <= d.SMALL_BOX_MAX_WIDTH_SHARE * width
+            ]  # fmt: skip
+            return arm_answer([(rows, 0.0)], width, height, None, plate_like=False)
+        parts = []
+        if self.name in ("lpd", "lpd_yolo"):
+            parts.append((self._det.lpd(rgb), d.LPD_BLUR_MIN))
+        if self.name in ("yolo", "lpd_yolo"):
+            parts.append((self._det.yolo(rgb), d.YOLO_BLUR_MIN))
+        return arm_answer(parts, width, height, d.VOUCH_MIN)
 
 
 class Recording:
@@ -358,7 +441,9 @@ class Offline:
     no_candidate: bool
 
 
-def redact_one(photo: DamagePhoto, det: Detectors, pattern: Pattern) -> tuple[Offline, Any, Any]:
+def redact_one(
+    photo: DamagePhoto, det: Detectors, pattern: Pattern, plate_detector: Any = None
+) -> tuple[Offline, Any, Any]:
     """The photo through the app's redactor under the pattern (already applied): the
     numbers, the eval's Result and the RedactedImage (None when held)."""
     from app.imaging.redaction import _decoded, _png
@@ -367,7 +452,8 @@ def redact_one(photo: DamagePhoto, det: Detectors, pattern: Pattern) -> tuple[Of
     for cache in (det.shape, det.lpd, det.yolo, det.text, det.face_cache):
         cache.last = None
     item = edp.Item(photo.path.name, photo.split, photo.path, photo.truth)
-    plate, face = Recording(det.plate), Recording(det.face)
+    plate = Recording(plate_detector if plate_detector is not None else det.plate)
+    face = Recording(det.face)
     result, image = edp.redacted(item, plate, face, accept_no_plate=True)
     picture = _decoded(photo.path.read_bytes())  # upright, as the detectors saw it
     size = picture.size
@@ -858,6 +944,141 @@ def report(args: argparse.Namespace) -> int:
     return 0
 
 
+# --- the single-detector arms (no model call) ---
+
+SMALL_PLATE_PX = 40  # train's small plates: labelled box narrower than this (W199)
+ARM_SPLITS = ("test", "valid", "train-small", "damage")
+
+
+def plate_summary(summary: dict[str, Any]) -> dict[str, Any]:
+    """The plate evaluation's summary without its timings (cached models time nothing)."""
+    photos = summary["photos"]
+    return {
+        "photos": {k: photos[k] for k in ("count", "sent", "held", "held_reasons")},
+        "plates": {
+            k: summary["plates"][k]
+            for k in ("plates", "found", "missed", "sent_sharp", "sent_unjudged", "held")
+        },
+        "photos_sent_with_a_sharp_plate": summary["sent_with_a_sharp_plate"],
+        "blurred_share_of_sent": photos.get("blurred_share_of_sent"),
+        "by_width": {
+            w: {k: v[k] for k in ("plates", "missed", "sent_sharp", "held")}
+            for w, v in summary["plates_by"]["width"].items()
+        },
+    }
+
+
+def small_plate_photos(photos: Sequence[Any]) -> list[Any]:
+    """The photos with at least one labelled plate narrower than SMALL_PLATE_PX."""
+    return [p for p in photos if any(b[2] - b[0] < SMALL_PLATE_PX for b in p.plates)]
+
+
+def arms(args: argparse.Namespace) -> int:
+    """Every arm on one split: plates (found, missed, sent sharp, held) or, for `damage`,
+    blur and holds on the 163 damage close-ups. No model call."""
+    from scripts import eval_plate_real as epr
+
+    det = build_detectors()
+    names = args.arms or list(ARMS)
+    doc: dict[str, Any] = {
+        "date": datetime.now(UTC).date().isoformat(),
+        "app_commit": _commit(),
+        "model_calls": 0,
+        "split": args.split,
+        "arms": {},
+    }
+    if args.split == "damage":
+        photos = load_damage(args.damage)
+        for name in names:
+            arm = Arm(name, det)
+            rows = [redact_one(p, det, PATTERNS["P1"], arm)[0] for p in photos]
+            doc["arms"][name] = {"all_163": blur_summary(rows)}
+            print(f"damage done: {name}", file=sys.stderr)  # noqa: T201
+    else:
+        split = "train" if args.split == "train-small" else args.split
+        plate_photos = epr.load(args.plates / split)
+        if args.split == "train-small":
+            plate_photos = small_plate_photos(plate_photos)
+        doc["photos_in_split"] = len(plate_photos)
+        for name in names:
+            summary = epr.summarise(epr.evaluate(plate_photos, Arm(name, det), det.face))
+            doc["arms"][name] = plate_summary(summary)
+            p = doc["arms"][name]["plates"]
+            print(  # noqa: T201
+                f"{args.split} {name}: sharp {p['sent_sharp']} missed {p['missed']}",
+                file=sys.stderr,
+            )
+    _write(args.out / f"arms-{args.split}.json", doc)
+    return 0
+
+
+def arms_time(args: argparse.Namespace) -> int:
+    """Redaction seconds per photo for every arm: the app's `redact` (plate arm and face
+    detector) timed on the first --limit photos of the plate test split, one photo at a
+    time, in this process, with no answer cached and one warm-up photo per arm first."""
+    from scripts import eval_plate_real as epr
+
+    det = build_detectors(keep=False)
+    photos = epr.load(args.plates / "test")[: args.limit]
+    doc: dict[str, Any] = {
+        "date": datetime.now(UTC).isoformat(timespec="seconds"),
+        "app_commit": _commit(),
+        "photos": len(photos),
+        "how": "app.imaging.redact wall time per photo (plate arm + face detector), one "
+        "process, sequential, no cache, one warm-up photo per arm",
+        "seconds": {},
+    }
+    for name in args.arms or list(ARMS):
+        arm = Arm(name, det)
+        epr.evaluate(photos[:1], arm, det.face)  # warm-up: models load on first use
+        rows = epr.evaluate(photos, arm, det.face)
+        seconds = sorted(r.seconds for r in rows)
+        doc["seconds"][name] = {
+            "median": round(statistics.median(seconds), 3),
+            "p95": round(percentile(seconds, 0.95), 3),
+        }
+        print(f"time {name}: {doc['seconds'][name]}", file=sys.stderr)  # noqa: T201
+    _write(args.out / "arms-time.json", doc)
+    return 0
+
+
+# What each arm loads: file size and licence, from app/imaging/models/README.md (the
+# shape detector is our own OpenCV code; the face cascades ship with OpenCV, Apache-2.0).
+ARM_MODELS: dict[str, list[dict[str, Any]]] = {
+    "shape": [],
+    "lpd": [{"file": "license_plate_detection_lpd_yunet_2023mar.onnx", "bytes": 4_146_213,
+             "licence": "Apache-2.0"}],
+    "yolo": [{"file": "yolo-v9-t-640-license-plates-end2end.onnx", "bytes": 7_835_770,
+              "licence": "MIT (weights; trained with GPL-3.0 code, W200)"}],
+    "text": [{"file": "text_detection_en_ppocrv3_2023may.onnx", "bytes": 2_423_490,
+              "licence": "Apache-2.0"}],
+}  # fmt: skip
+ARM_MODELS["lpd_yolo"] = ARM_MODELS["lpd"] + ARM_MODELS["yolo"]
+ARM_MODELS["stack"] = ARM_MODELS["lpd_yolo"] + ARM_MODELS["text"]
+
+
+def arms_report(args: argparse.Namespace) -> int:
+    """The arm runs of every split, the timings and each arm's model files, in one file."""
+    doc: dict[str, Any] = {
+        "rule": "each arm blurs its own boxes from the app's blur thresholds (ADR-137; text "
+        "rows with ADR-157's width limit) and releases a photo only on its own vouch (the "
+        "app's vouch threshold; the shape detector's own ok; text rows alone: any row they "
+        "blur). Faces on in every arm.",
+        "model_calls": 0,
+        "splits": {},
+    }
+    for split in ARM_SPLITS:
+        doc["splits"][split] = json.loads((args.out / f"arms-{split}.json").read_text("utf-8"))
+    doc["seconds"] = json.loads((args.out / "arms-time.json").read_text("utf-8"))
+    doc["models"] = {
+        name: {"files": files, "bytes": sum(f["bytes"] for f in files)}
+        for name, files in ARM_MODELS.items()
+    }
+    _write(args.report, doc)
+    print(f"-> {args.report}")  # noqa: T201
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -876,6 +1097,14 @@ def main(argv: list[str] | None = None) -> int:
     snd.add_argument("--fake", action="store_true")
     snd.add_argument("--concurrency", type=int, default=4)
     snd.add_argument("--inr-per-photo", type=float, default=0.10)
+    arm = sub.add_parser("arms")
+    arm.add_argument("--split", choices=ARM_SPLITS, required=True)
+    arm.add_argument("--arms", nargs="*", choices=ARMS)
+    tim = sub.add_parser("arms-time")
+    tim.add_argument("--arms", nargs="*", choices=ARMS)
+    tim.add_argument("--limit", type=int, default=150)
+    arp = sub.add_parser("arms-report")
+    arp.add_argument("--report", type=Path, default=ROOT / "detectors-single-vs-stack.json")
     rep = sub.add_parser("report")
     rep.add_argument("--report", type=Path, default=ROOT / "blur-damage-tradeoff.json")
     args = parser.parse_args(argv)
@@ -883,6 +1112,12 @@ def main(argv: list[str] | None = None) -> int:
         if "P1" not in (args.patterns or PATTERNS):
             parser.error("offline needs P1: the sent set is P1's")
         return offline(args)
+    if args.command == "arms":
+        return arms(args)
+    if args.command == "arms-report":
+        return arms_report(args)
+    if args.command == "arms-time":
+        return arms_time(args)
     if args.command == "send":
         if not args.fake and not os.environ.get("OPENAI_API_KEY", "").strip():
             print("OPENAI_API_KEY is not set: run with --env-file, or use --fake.")  # noqa: T201

@@ -187,3 +187,85 @@ def test_scores_use_the_damage_eval_definition() -> None:
     only_first = bd.scores(rows, keep={0})
     assert (only_first["tp"], only_first["fn"]) == (1, 1)
     assert bd.span([0.5, None, 0.4]) == [0.4, 0.5]
+
+
+# --- the single-detector arms ---
+
+
+def test_arms_are_fixed() -> None:
+    assert bd.ARMS == ("shape", "lpd", "yolo", "text", "lpd_yolo", "stack")
+    with pytest.raises(ValueError):
+        bd.Arm("faces", None)  # type: ignore[arg-type]
+
+
+def test_an_arm_blurs_from_its_floor_and_releases_only_on_its_own_vouch() -> None:
+    plate = (10.0, 10.0, 50.0, 25.0)  # a plate's geometry in a 200 x 200 photo
+    weak = [(*plate, 0.3)]
+    strong = [(*plate, 0.8)]
+    below = [(*plate, 0.05)]
+    # Found, blurred, not vouched: held as uncertain.
+    answer = bd.arm_answer([(weak, 0.1)], 200, 200, 0.7)
+    assert answer["status"] == "uncertain" and len(answer["boxes"]) == 1
+    # Vouched: released, its box blurred.
+    assert bd.arm_answer([(strong, 0.1)], 200, 200, 0.7)["status"] == "ok"
+    # Below the floor: no box, so "ok" with nothing (the redactor holds it: no plate).
+    assert bd.arm_answer([(below, 0.1)], 200, 200, 0.7) == {"status": "ok", "boxes": []}
+
+
+def test_a_low_box_of_one_model_is_vouched_for_by_the_other_in_a_combined_arm() -> None:
+    lpd = [(10.0, 10.0, 50.0, 25.0, 0.2)]
+    yolo = [(100.0, 100.0, 140.0, 115.0, 0.9)]
+    answer = bd.arm_answer([(lpd, 0.1), (yolo, 0.05)], 200, 200, 0.7)
+    assert answer["status"] == "ok"
+    assert len(answer["boxes"]) == 2
+
+
+def test_a_box_without_a_plates_geometry_is_dropped_from_blur_and_vouching() -> None:
+    huge = [(0.0, 0.0, 190.0, 120.0, 0.95)]  # over a quarter of the photo
+    assert bd.arm_answer([(huge, 0.1)], 200, 200, 0.7) == {"status": "ok", "boxes": []}
+
+
+def test_text_rows_alone_release_on_any_row_they_blur() -> None:
+    row = [(10.0, 10.0, 14.0, 30.0, 0.6)]  # tall and narrow: not a plate's geometry
+    answer = bd.arm_answer([(row, 0.0)], 200, 200, None, plate_like=False)
+    assert answer["status"] == "ok" and len(answer["boxes"]) == 1
+
+
+def test_small_plate_photos_keep_photos_with_a_plate_under_40_px() -> None:
+    class Photo:
+        def __init__(self, *plates: tuple[int, int, int, int]) -> None:
+            self.plates = plates
+
+    small, big = Photo((0, 0, 39, 10)), Photo((0, 0, 40, 10))
+    mixed = Photo((0, 0, 100, 30), (5, 5, 30, 12))
+    assert bd.small_plate_photos([small, big, mixed]) == [small, mixed]
+
+
+def test_plate_summary_drops_timings() -> None:
+    by_width = {"under_40px": {"plates": 1, "missed": 0, "sent_sharp": 0, "held": 1, "found": 1}}
+    summary = {
+        "photos": {"count": 2, "sent": 1, "held": 1, "held_reasons": {}, "redact_seconds": {}},
+        "plates": {"plates": 2, "found": 2, "missed": 0, "sent_sharp": 0, "sent_unjudged": 0,
+                   "held": 1, "coverage": {}},
+        "sent_with_a_sharp_plate": 0,
+        "plates_by": {"width": by_width},
+    }  # fmt: skip
+    slim = bd.plate_summary(summary)
+    assert "redact_seconds" not in slim["photos"]
+    assert slim["by_width"]["under_40px"] == {"plates": 1, "missed": 0, "sent_sharp": 0, "held": 1}
+
+
+def test_cached_without_keep_runs_every_time() -> None:
+    calls: list[bytes] = []
+    cached = bd.Cached(lambda data: calls.append(data), keep=False)
+    cached(b"a")
+    cached(b"a")
+    assert calls == [b"a", b"a"]
+
+
+def test_every_arm_lists_its_model_files() -> None:
+    assert set(bd.ARM_MODELS) == set(bd.ARMS)
+    assert bd.ARM_MODELS["shape"] == []
+    assert {f["file"] for f in bd.ARM_MODELS["stack"]} == {
+        f["file"] for name in ("lpd", "yolo", "text") for f in bd.ARM_MODELS[name]
+    }
