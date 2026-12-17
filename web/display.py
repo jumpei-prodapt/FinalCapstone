@@ -133,11 +133,24 @@ STATUS_WAITING: dict[str, tuple[str, str]] = {
     "closed": ("Nothing: closed", "—"),
 }
 OPEN_PAYMENT = ("proposed", "held", "approved")
+# An open payee change: its step and who usually takes it (a label, as above).
+PAYEE_WAITING: dict[str, tuple[str, str]] = {
+    "pending_verification": ("call-back verification", "adjuster"),
+    "pending_approval": ("approval", "senior_adjuster"),
+}
 
 
-def waiting_on(status: str, payments: Iterable[Mapping[str, Any]] = ()) -> tuple[str, str]:
-    """A label for the claim header: an open payout first (its own state says whose turn),
-    else the claim status."""
+def waiting_on(
+    status: str,
+    payments: Iterable[Mapping[str, Any]] = (),
+    payee: Mapping[str, Any] | None = None,
+) -> tuple[str, str]:
+    """A label for the claim header: an open payee change first (payouts wait until it is
+    decided, ADR-070), then an open payout (its own state says whose turn), else the claim
+    status."""
+    if payee is not None and payee.get("status") in PAYEE_WAITING:
+        stage, actor = PAYEE_WAITING[str(payee.get("status"))]
+        return (f"Payee change v{payee.get('payee_version')}: {stage}", actor)
     for p in payments:
         if p.get("executed") or p.get("status") not in OPEN_PAYMENT:
             continue
@@ -176,6 +189,22 @@ REC_LABELS = {
 
 def status_tag(status: str) -> tuple[str, str]:
     return STATUS_TAGS.get(status, (status or "—", "info"))
+
+
+# The open payee change's step -> the words on the claim's next-step button.
+PAYEE_NEXT = {
+    "pending_verification": "Verify payee change",
+    "pending_approval": "Decide payee change",
+}
+
+
+def open_payee_change(changes: Any) -> Mapping[str, Any] | None:
+    """The latest payee change still waiting for verification or approval, from the API's
+    payee history (GET /claims/{id}/payee-changes); None when none is open."""
+    if not isinstance(changes, list):
+        return None
+    pending = [c for c in changes if isinstance(c, Mapping) and c.get("status") in PAYEE_NEXT]
+    return max(pending, key=lambda c: int(c.get("payee_version") or 0)) if pending else None
 
 
 def open_payment(payments: Iterable[Mapping[str, Any]]) -> Mapping[str, Any] | None:

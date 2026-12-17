@@ -35,9 +35,11 @@
     <div class="what">
       <span class="label">{{ t("Waiting on") }}</span>
       <strong>{{ waits }}</strong>
-      <span>{{ t("Next to act") }}: <strong data-testid="next-actor">{{ next_actor }}</strong>{% if next_actor == session.role %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}</span>
+      <span>{{ t("Next to act") }}: <strong data-testid="next-actor">{{ next_actor }}</strong>{% if mine %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}</span>
     </div>
-    {% if step == 2 and payout %}
+    {% if payee_open %}
+    <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="/claims/{{ claim_id }}?tab=payments#sec-payee">{{ t(next_words) }}</a>
+    {% elif step == 2 and payout %}
     <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="/approvals?p={{ payout.payment_id }}">{{ t(next_words) }}</a>
     {% elif tab != next_tab %}
     <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="/claims/{{ claim_id }}?tab={{ next_tab }}" hx-get="/claims/{{ claim_id }}/tab/{{ next_tab }}{% if mine %}?lead=1{% endif %}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ t(next_words) }}</a>
@@ -49,7 +51,7 @@
   <div class="card">
     <dl class="facts">
       <div><dt>{{ t("Incident") }}</dt><dd>{{ c.incident_type }} · {{ c.incident_date }}</dd></div>
-      <div><dt>{{ t("Reported") }}</dt><dd>{{ c.reported_date }}{% if c.days_to_report is defined and c.days_to_report is not none %} ({{ c.days_to_report }} {{ t("days later") }}){% endif %}</dd></div>
+      <div><dt>{{ t("Reported") }}</dt><dd>{{ c.reported_date }}{% if c.days_to_report is defined and c.days_to_report is not none %} ({{ c.days_to_report }} {{ t("day later") if c.days_to_report == 1 else t("days later") }}){% endif %}</dd></div>
       {% if c.location is defined %}
       <div><dt>{{ t("Location") }}</dt><dd>{% if c.location is token %}<span class="muted">{{ t("hidden value") }}</span>{% else %}{{ c.location }}{% endif %}</dd></div>
       <div><dt>{{ t("Garage estimate") }}</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>
