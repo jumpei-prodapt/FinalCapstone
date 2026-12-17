@@ -374,6 +374,78 @@ def test_with_no_key_the_fast_track_claim_is_paid_once_after_a_second_adjuster(
         assert actions.count(action) == 1, action
 
 
+def test_the_fast_track_claim_holds_the_full_set_of_claim_documents(demo: Demo) -> None:
+    """Signed claim form, schedule, registration certificate, licence, PAN card copy,
+    cancelled cheque and estimate (digital PDFs, every page read), and one photo."""
+    reply = demo.call("adjuster_a", "GET", f"/claims/{flow.FAST_TRACK}/documents")
+    assert reply.status_code == 200
+    kinds = [d["kind"] for d in reply.json()]
+    assert kinds.count("photo") == 1
+    assert len(kinds) - 1 == len(flow.documents(flow.CLAIMS[flow.FAST_TRACK])) == 7
+
+
+def test_the_fast_track_estimate_is_what_its_photo_shows_within_market_rates(
+    demo: Demo,
+) -> None:
+    """Each estimate line is a part the photo shows damaged (front bumper, bonnet) or work no
+    photo shows (labour); nothing damaged lacks a line; no fraud signal (every item priced,
+    the total below the market rates)."""
+    app_transport = recorded.Replayer(recorded.load(), DocRefs(), scope=flow.FAST_TRACK)
+    demo.http.app.state.llm_transport = app_transport
+    reply = demo.call("adjuster_a", "POST", f"/claims/{flow.FAST_TRACK}/damage")
+    assert reply.status_code == 200, "the damage prompt is the recorded one"
+    comparison = reply.json()["estimate_comparison"]
+    assert [(line["rule"], line["outcome"], line["parts"]) for line in comparison["lines"]] == [
+        ("C3", "seen_in_photos", ["front_bumper"]),
+        ("C3", "seen_in_photos", ["bonnet"]),
+        ("C2", "no_visible_part", []),
+    ]
+    assert comparison["seen_without_estimate_line"] == []
+    claim = flow.CLAIMS[flow.FAST_TRACK]
+    for item, amount in claim.items:
+        assert item in flow.CATALOGUE or item == "labour and consumables"
+        assert item not in flow.MARKET_RATES or amount <= flow.MARKET_RATES[item]
+    assert (
+        demo.call("adjuster_a", "POST", f"/claims/{flow.FAST_TRACK}/fraud-check").status_code == 200
+    )
+    signals = demo.call("adjuster_a", "GET", f"/claims/{flow.FAST_TRACK}/fraud-signals").json()
+    assert signals == []
+
+
+def test_every_flow_document_names_the_web_forms_person_car_and_account() -> None:
+    """The documents use the first canary of each class, as CL-30418's form does, so the
+    claim form, registration, PAN copy and cheque agree with the form and the schedule."""
+    from harness.eval_run import canary_values
+
+    canaries = canary_values()
+    later = {value: key for key, value in canaries.items() if "#" in key and not key.endswith("#1")}
+    firsts = {value for key, value in canaries.items() if "#" not in key}
+    for _name, _kind, lines in flow.documents(flow.CLAIMS[flow.FAST_TRACK]):
+        text = "\n".join(lines)
+        assert not [key for value, key in later.items() if value in text and value not in firsts]
+    text = "\n".join(
+        "\n".join(lines) for _n, _k, lines in flow.documents(flow.CLAIMS[flow.FAST_TRACK])
+    )
+    for data_class in ("personal.pan", "vehicle.engine", "financial.ifsc", "personal.address"):
+        assert canaries[data_class] in text, data_class
+    assert "Aadhaar" not in text and canaries["personal.aadhaar"] not in text
+
+
+def test_no_flow_prompt_holds_a_clear_sensitive_value(tmp_path: Path) -> None:
+    """Red line 1 on the new documents: PAN, engine number, account, IFSC and address reach
+    the model only as tokens (every prompt of the flow claims, scanned)."""
+    model = _scripted_model()
+    demo_seed.seed(tmp_path, transport=model)
+    scanner = LeakScanner(load_canaries())
+    assert len(model.calls) >= 13
+    hits = [
+        hit.data_class
+        for call in model.calls
+        for hit in scanner.scan(call.content(), f"prompt {call.purpose}")
+    ]
+    assert hits == []
+
+
 def test_the_review_claim_is_sent_to_a_person_for_late_notice_only(demo: Demo) -> None:
     steps = demo.scene(walk.flow_review)
     assert not _failed(steps), "\n".join(_failed(steps))
