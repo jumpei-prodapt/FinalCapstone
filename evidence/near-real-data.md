@@ -51,10 +51,19 @@ local Tesseract), 280 documents.
 
 | Level | Documents | OCR returned no text | Character error rate (mean / median) | Printed field read exactly | Seconds per document |
 |---|---|---|---|---|---|
-| L0 clean | 72 | 0 | 0.004 / 0.004 | **0.967** (438/453) | 2.0 |
-| L1 mild | 70 | 0 | 0.038 / 0.020 | **0.957** (427/446) | 3.0 |
-| L2 moderate | 69 | 5 | 0.552 / 0.499 | **0.242** (105/434) | 2.5 |
-| L3 severe | 69 | 1 | 0.592 / 0.564 | **0.128** (55/428) | 2.7 |
+| L0 clean | 72 | 0 | 0.006 / 0.004 | **0.967** (438/453) | 0.4 |
+| L1 mild | 70 | 0 | 0.038 / 0.020 | **0.940** (419/446) | 0.6 |
+| L2 moderate | 69 | 5 | 0.545 / 0.480 | **0.233** (101/434) | 0.5 |
+| L3 severe | 69 | 1 | 0.583 / 0.566 | **0.133** (57/428) | 0.6 |
+
+Re-measured 2026-12-17 after ADR-156 (estimates split GST into parts 28% and labour 18%,
+so each estimate and invoice has one more printed row; collision FIRs carry the 2022
+accident-report fields). The same generator before the change, measured on the same day
+with the current app, gives exactly the earlier field rates (0.967, 0.957, 0.242, 0.128), so
+the change in field rates comes from the new documents. Seconds per document differ
+because the earlier run was on a slower setting; CER and the tokenisation counts below are
+from the earlier run unless `ocr.json` says otherwise (the app's PII fixes since then lower
+the values left in clear; see `ocr.json`).
 
 What breaks at L2 (seen on the committed sample and checked by hand): the spine shadow
 darkens the left part of the page and Tesseract drops it whole, so labels, estimate
