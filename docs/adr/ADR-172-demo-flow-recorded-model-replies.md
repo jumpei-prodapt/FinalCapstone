@@ -5,7 +5,7 @@ importance: high
 criteria: [presented_claim, red_line_control]
 decided_by: human
 status: accepted
-approved_in: 'Owner in chat in the demo-flow-data session on 2026-12-17 (~17:25 IST): asked to choose between option 1 (recorded replies replayed by the seed, disclosed by audit rows and the demo script, fixed published demo TOKEN_PEPPER), option 2 (no recording, fast-track in pattern A only) and option 4 (option 1 plus a recorded badge in the web UI), answered "案1 録音再生＋開示 (推奨)"'
+approved_in: 'Owner in chat in the demo-flow-data session on 2026-12-17 (~17:25 IST): asked to choose between option 1 (recorded replies replayed by the seed, disclosed by audit rows and the demo script, fixed published demo TOKEN_PEPPER), option 2 (no recording, fast-track in pattern A only) and option 4 (option 1 plus a recorded badge in the web UI), answered "案1 録音再生＋開示 (推奨)". The later additions of commit a6686ed (criteria red_line_control, the fallback rule, the corrected facts, completion rows naming adjuster_a) were shown to the owner in the same chat on 2026-12-17 (~18:38 IST), who answered "変更を承認する"'
 date: 2026-12-17
 sources:
   - docs/adr/ADR-090 (the eval's Recorder and Replayer, harness/eval_run.py; fixed pepper and keys published as test values)
@@ -90,7 +90,7 @@ guessed values (W370), so a demo state must never hold real data.
 
 - `make demo` and `make demo-check` show CL-60101 fast-tracked and paid once with no key;
   the batch's Q1 to Q6 outcomes are unchanged (Q2 counts the batch only).
-- A changed prompt, model name, document or photo shows as a held stage in
+- A changed prompt, model name or document shows as a held stage in
   `make demo-check` (the flow scenes fail), not as a stale answer; the fix is a new
   recording run under a cap. A rule change is not in the key: it changes what the rules do
   with the recorded stages, as on a live run. A changed photo file is not in the key either
