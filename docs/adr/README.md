@@ -215,5 +215,6 @@ The table below is generated (`make adr-index`).
 | [ADR-152](ADR-152-ai-ops-read-only-role.md) | A read-only ai_ops role reads the AI monitoring report only, without payout, payee, unmask, data-load or security-event rights | high | human | accepted |
 | [ADR-153](ADR-153-local-processes-not-full-compose.md) | Development and the demo stay local processes on the Mac; graders get a Docker Compose demo (docker-compose.demo.yml) | high | human | accepted |
 | [ADR-154](ADR-154-fast-track-guards-unread-documents-and-claimant-identity.md) | Fast-track also needs every attached document read (W112) and, in a separate pull request, the claimant's intake phone and account equal to the policyholder's on the schedule (W211); otherwise standard_review with a reason, never a rejection; the payee_not_in_force reason is deferred | high | human | accepted |
+| [ADR-155](ADR-155-fraud-signal-lifecycle.md) | An investigator can dismiss a fraud signal or close a case as cleared with a fixed reason code; the fraud check runs inside every payout execution and an open signal (not a payee-change one) holds it | high | human | accepted |
 | [ADR-156](ADR-156-names-by-context-and-damaged-identifiers-after-cues.md) | Read names in any case by context, and damaged identifiers after their class word, at intake | high | human | accepted |
 <!-- adr-index:end -->
