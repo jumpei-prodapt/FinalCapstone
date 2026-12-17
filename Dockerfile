@@ -1,5 +1,5 @@
-# The demo image for graders (ADR-153): one image for the seed, the API, the Streamlit
-# workbench and the HTMX web UI. Run it with `docker compose --profile demo up --build`.
+# The demo image for graders (ADR-153): one image for the seed, the API and the HTMX web UI
+# (ADR-169). Run it with `docker compose --profile demo up --build`.
 #
 # - Built from uv.lock (`uv sync --frozen --no-dev`); no key, .env or data/ goes in (see
 #   .dockerignore). The model key reaches the api container only, at run time.
@@ -51,5 +51,5 @@ RUN python -m scripts.demo.warm \
     && chmod -R a+rX /opt/fastembed
 ENV HF_HUB_OFFLINE=1
 USER app
-EXPOSE 8000 8501 8700
+EXPOSE 8000 8700
 CMD ["python", "-m", "scripts.demo.serve", "--host", "0.0.0.0", "--port", "8000"]

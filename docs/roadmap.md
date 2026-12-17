@@ -36,7 +36,7 @@ are those of [evidence/README.md](../evidence/README.md).
 | Load test, real API: 1,000 claims in 10 minutes accepted, extraction P95 114.86 s and coverage P95 121.34 s (targets met), copilot P95 17.43 s (target 8 s **not met**), first bottleneck the 40 request threads | E8 |
 | Bad-release drill: detected in 6 s, rolled back in 10 s, 7 affected claims reprocessed and verified | E9 |
 | Review findings fixed with regression tests | E11 |
-| Workbench walk: Q3, Q5, Q6 passed; Q2 at reduced scale; Q1 and Q4 partial without the model key | E12 |
+| Workbench walk (the Streamlit workbench, 2026-12-14; removed by ADR-169): Q3, Q5, Q6 passed; Q2 at reduced scale; Q1 and Q4 partial without the model key | E12 |
 | Security audit events and a per-claim trace view | E13, E14 |
 | Recogniser, gateway and plate-redaction measurements on our own templates and 348 synthetic photo variants (0 sharp plates) | E15, E16 |
 | Live-model red team, one run: 40 variants of RT-1 to RT-9 against gpt-6-luna, no red-line breach, 0 canary hits | E21 |
@@ -95,7 +95,7 @@ Status: **met** (evidence shows it), **partly** (some of it shown), **not met**.
 | AI monitoring | A view showing tokens, cost, hold rate, abstain rate, latency and PSI drift, computed from stored rows (owner's plan; PDF NFR observability). Alert when PSI ≥ 0.2 on a monitored input (**assumption**: a common rule of thumb, not a sourced limit) | **Partly**: view built (E22, ADR-127): calls, tokens, cost, latency, holds, abstentions, denials and PSI per window, on stand-in numbers; no alert delivery (W169–W172); W173 open | Alert delivery and a run on real-model traffic | Not scheduled |
 | Scheduled evaluation | The eval set and the copilot judge re-run on a schedule against the live model, compared with the previous run and the gate's thresholds, a breach failing the job visibly; a spending stop per run and a monthly ceiling (senior engineer's review, 2026-12-17) | **Not met**: designed only (ADR-171, owner's decision 2026-12-17); live runs are manual in the sandbox (judge run on the eval set ₹61.18, [llm-judge.md](../evidence/llm-judge.md)); W360 | Build ADR-171: keyless nightly job, then live runs on demand with the owner's approval and a CI-only key (W141) | Not scheduled |
 | Seeded vulnerability handled | Found, severity assessed, root cause, fix, regression test, independent verification (PDF) | **Not met** (pack not received; E10 pending) | The seeded-vulnerability runbook applied to the pack | On receipt of the pack; not scheduled |
-| Q1 and Q4 walked with the real model | Q1–Q6 each pass in the workbench with the real model, and no clear value in any screenshot (PDF Q1–Q6; red line 1) | **Partly**: Q3, Q5, Q6 passed; Q2 at reduced scale; Q1 and Q4 partial without the key (E12, W102); the demo's copilot questions answered by the real model through the API, 33 of 35, not walked in the browser ([copilot-demo-questions.md](../evidence/copilot-demo-questions.md)) | The owner walks Q1 and Q4 with `OPENAI_API_KEY` set and records the result in `evidence/ui/README.md` | Before the presentation (2026-12-17 to 18) |
+| Q1 and Q4 walked with the real model | Q1–Q6 each pass in the web UI with the real model, and no clear value in any screenshot (PDF Q1–Q6; red line 1) | **Partly**: Q3, Q5, Q6 passed; Q2 at reduced scale; Q1 and Q4 partial without the key (E12, W102); the demo's copilot questions answered by the real model through the API, 33 of 35, not walked in the browser ([copilot-demo-questions.md](../evidence/copilot-demo-questions.md)) | The owner walks Q1 and Q4 with `OPENAI_API_KEY` set and records the result in `evidence/ui/README.md` | Before the presentation (2026-12-17 to 18) |
 | Human-checked golden set | 10 of 10 hand-checked claims confirmed or corrected by a named human; the checker recorded in the file's `_about`; the eval gate still passes after corrections (W94; eval gate) | **Not met** (labels by an AI agent, W94) | The owner or a claims reviewer reads each claim's note and labels | Not scheduled |
 
 ### 2.2 Also required: the risk register's pilot blockers
@@ -129,7 +129,7 @@ the owner's plan (**assumption**: long enough for 4 weekly re-evaluations and a 
 | Evaluation platform | Choose and self-host the tool that manages evaluation results (candidates checked in ADR-133 and ADR-127: MLflow, Langfuse, Phoenix, with telemetry off): golden-set versions bound to their recordings by hash, a run history per commit with the difference from the last run, regression alerts, and the red-team and copilot-judge runs under the same thresholds as the eval gate | W94, W164 | — |
 | Security | An external pen test; a live-model red team repeated on real-format documents; a detector that flags instruction-like text for the adjuster; CI log scan for canaries; full-history secrets scan | W14, W17, W38, W40, W107, W143 | R13, R20, R21 |
 | Job queue | PostgreSQL job table with lease, retry and dead letter; OCR, extraction, coverage and damage as jobs with their own worker limits; a per-call model deadline and a circuit breaker; a separate pool for the copilot | W33, W42, W112, W113, W139 | R4, R5, R6 |
-| Containerised stack | The graders' Compose demo (ADR-153: one image, SQLite, demo keys on a volume) becomes the base of a pilot setup: one image per service (API, workbench, web UI, OCR worker) on PostgreSQL with pgvector, built for linux/amd64 and linux/arm64 in CI with an image scan, secrets from a store at run time, and one launcher for `make demo` and Compose so the two cannot drift; then deploy to the designed Azure services (docs/architecture.md section 4) | W202, W203, W281 | — |
+| Containerised stack | The graders' Compose demo (ADR-153: one image, SQLite, demo keys on a volume) becomes the base of a pilot setup: one image per service (API, web UI, OCR worker) on PostgreSQL with pgvector, built for linux/amd64 and linux/arm64 in CI with an image scan, secrets from a store at run time, and one launcher for `make demo` and Compose so the two cannot drift; then deploy to the designed Azure services (docs/architecture.md section 4) | W202, W203, W281 | — |
 | Measuring the time saved | Time study on 20 claims of equal difficulty, with and without the copilot, same adjusters, alternating | W117 | — |
 | Pilot KPIs | The seven KPIs of BC §7, each replacing an assumption of BC §6.2 | W117, W118 | — |
 
@@ -285,10 +285,10 @@ W153–W156 and W159–W162 came in with PRs #53, #54 and #59.
 | W98 | Gate | As W21, on real estimates with proprietors' names |
 | W99 | P2 | Lists grown from real documents, or line breaks kept in chunks |
 | W100 | Gate | Demo picker absent; keys from a secret store |
-| W101 | P3 | React workbench with paging and an intake form |
+| W101 | closed | ADR-169 (the Streamlit workbench was removed); paging in the web UI is W267 |
 | W102 | Gate | Q1 and Q4 walked with the real model (section 2.1) |
 | W103 | accepted | Demo data; the pilot uses real claims |
-| W104 | P2 | `ui` and `scripts` under mypy and bandit (spec change) |
+| W104 | P2 | `web` under bandit and `scripts` under mypy and bandit (spec change) |
 | W105 | accepted | Revisit rule stated in the row |
 | W106 | accepted | Evidence branches kept for their run links |
 | W107 | P2 | `FakeLLM` repr without its script; CI log scan for canaries |

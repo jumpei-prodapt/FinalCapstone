@@ -32,7 +32,7 @@ or "ROI is N%" ([business-case.md §2.6](../business-case.md)).
 | 7 | Market fit and baseline | 7:15–8:15 |
 | 8 | Failure points, found and open | 8:15–9:15 |
 | 9 | Roadmap to a pilot | 9:15–10:00 |
-| 10 | Demo plan (then switch to the workbench) | after the talk |
+| 10 | Demo plan (then switch to the web UI) | after the talk |
 
 ---
 
@@ -46,7 +46,7 @@ claim and never move money on its own.
   disaster**, 1,500 concurrent adjusters and partners ([business-case.md §2.1](../business-case.md), source S1).
 - Users: adjusters, senior adjusters and claims managers (approvals), investigators (SIU),
   injury handlers, garages and the settlement service: 12 demo roles
-  ([README](../../README.md), *Run the API and the workbench*).
+  ([README](../../README.md), *Run the API and the web UI*).
 - MVP scope: **personal own-damage claims only** (two-wheelers and private cars); in
   FY2023-24 India paid 94,99,832 motor OD claims for ₹27,302 crore; personal lines are
   49.2% of OD policies ([business-case.md §2.0](../business-case.md), GI Council Yearbook, S31).
@@ -108,11 +108,11 @@ row per capability the assignment names, with the test id that proves it.
 ## Slide 3. Architecture and trust boundaries
 
 **Key message:** Clear data lives only in zone A; everything the model, the logs and the
-workbench see is tokens, and five boundaries are each enforced by one control and one test
+web UI see is tokens, and five boundaries are each enforced by one control and one test
 family.
 
 - **Zone A** (clear data, encrypted at rest): intake, OCR, photo redaction, tokenisation
-  vault. **Zone B** (tokens only): claims database, LLM, embeddings, logs, traces, workbench
+  vault. **Zone B** (tokens only): claims database, LLM, embeddings, logs, traces, web UI
   ([architecture.md §1, §3](../architecture.md)).
 - **B1** authorisation per request in the API, never in the UI · **B2** tokenisation vault
   (HMAC tokens, Fernet vault) · **B3** image redaction (blur plates and faces, strip Exif,
@@ -120,7 +120,7 @@ family.
   closed · **B5** audited unmask for entitled roles ([architecture.md §2](../architecture.md)).
 - The model only **proposes**; deterministic code computes recommendation and reserve;
   money moves only by propose → approve → execute ([architecture.md §1, §7](../architecture.md); ADR-007, ADR-075).
-- Prototype: one FastAPI process, Streamlit thin client, SQLite for the demo, PostgreSQL 16
+- Prototype: one FastAPI process, a thin web UI client (FastAPI, Jinja, HTMX; ADR-151, ADR-169), SQLite for the demo, PostgreSQL 16
   with pgvector in CI, gpt-6-luna for every stage. Target: Azure India and OpenAI India
   residency, **designed only** ([architecture.md §5, §6, §8](../architecture.md); ADR-010, ADR-019).
 
@@ -129,7 +129,7 @@ family.
 **Speaker notes:** The design starts from where clear data is allowed to exist. Only zone A
 sees real names, phone numbers, bank accounts and plates. There they are encrypted and
 replaced with tokens before anything else touches them. The language model, the vectors,
-the logs and the workbench all work on tokens. There are five boundaries, and each has one
+the logs and the web UI all work on tokens. There are five boundaries, and each has one
 control and one family of tests. The most important is the gateway: one module is the only
 code allowed to call a model, and it checks every prompt and every reply, and if in doubt
 it holds the run and a person takes over. In the prototype the two zones are a logical
@@ -413,28 +413,33 @@ measured. Every one of the weaknesses I listed is mapped to the phase where it c
 
 ## Slide 10. Demo plan
 
-**Key message:** Show the red lines holding in the real workbench, on synthetic data, with
+**Key message:** Show the red lines holding in the real web UI, on synthetic data, with
 the refusals visible in the audit trail.
 
-Setup before the call (README, *Run the API and the workbench*): `make demo-warm` once on the
+Setup before the call (README, *Run the API and the web UI*): `make demo-warm` once on the
 demo machine, `make demo-check` to see every step pass, then `make demo` (re-seeds, starts the
-API and the workbench, prints the URL and the checklist) right before the recording. Decide
+API and the web UI, opens it, prints the URL and the checklist) right before the recording. Decide
 beforehand whether to start with `make demo ENV_FILE=.env` (the key; see step 5).
 
-| Step | Who (sidebar) | What to show | Red line | Source |
+| Step | Who (account menu) | What to show | Red line | Source |
 |---|---|---|---|---|
 | 1. Payout above authority (Q5) | `adjuster_a`, `adjuster_b`, `settlement_service`, `claims_manager` | Propose ₹4.2 lakh on CL-30418 without a reason → refused; with a reason → routed to senior adjuster; self-approval refused; `authority_limit`; execute → `approval_required`; audit trail | 3 | [demo-script.md Q5](../demo-script.md) |
 | 2. Payee change after approval (Q3) | `adjuster_a`, `adjuster_b`, `senior_a` | Payee change on CL-30877 voids 1 earlier approval; verification by another person; approval by a third | 3 | [demo-script.md Q3](../demo-script.md) |
 | 3. Open investigation holds payment (Not canned) | `investigator`, `adjuster_a`, `adjuster_b`, `settlement_service` | Case on CL-30502, then a ₹1,50,000 payout approved but execution refused `open_investigation` | 3 | [demo-script.md *Not canned*](../demo-script.md) |
-| 4. Garage asks for the medical report (Q6) | `garage_partner`, `claims_manager` | `restricted_document`; chat refused; both refusals in the audit trail | 1 (health data), access | [demo-script.md Q6](../demo-script.md) |
-| 5. Coverage with citations (Q1), **only if the key is set** | `adjuster_a` | Recommendation `standard_review` with reasons, never reject; reserve ₹1,79,000 with clause ids; coverage checklist with clause and page; photos blurred | 1, 2 | [demo-script.md Q1](../demo-script.md) |
-| 6. Trace log | `claims_manager` | CL-30418 from intake to payout; security events across claims | evidence | [demo-script.md *Trace log*](../demo-script.md) |
+| 4. Garage asks for the medical report (Q6) | `garage_partner`, `claims_manager` | `restricted_document`; the Copilot question refused; both refusals in the audit trail | 1 (health data), access | [demo-script.md Q6](../demo-script.md) |
+| 5. Coverage with citations (Q1), **only if the key is set** | `adjuster_a` | Recommendation `standard_review` with reasons, never reject; reserve ₹1,79,000 with clause ids; coverage check with clause and page; photos blurred | 1, 2 | [demo-script.md Q1](../demo-script.md) |
+| 6. Trace | `claims_manager` | CL-30418 from intake to payout; security events across claims | evidence | [demo-script.md *Trace*](../demo-script.md) |
 
 - Without the key, step 5 shows "held: llm_unavailable" and stores nothing: say this is the
   fail-closed design, not a crash ([demo-script.md](../demo-script.md); W102).
-- Fallback if the live demo fails: masked screenshots of Q3, Q5, Q6 and the trace view in
-  [evidence/ui/](../../evidence/ui/README.md).
-- Every value on screen is a token; do not press *reveal* while recording (W101).
+- The web UI is the only UI (ADR-169): there is no second UI to switch to (W340). If it
+  fails, say what the screen would show and go on; `make demo-check` prints every scene's
+  codes without a UI; the way back to the Streamlit workbench is commit c90f00a
+  ([demo-script.md](../demo-script.md), "If the web UI misbehaves on stage"). Screenshots:
+  the web UI's in [evidence/web-ui.md](../../evidence/web-ui.md); masked screenshots of Q3, Q5,
+  Q6 and the trace view in the removed workbench in [evidence/ui/](../../evidence/ui/README.md).
+- Every value on screen is a token; do not press *reveal* while recording (a revealed value
+  stays on screen until the section is drawn again).
 
 **Evidence:** [docs/demo-script.md](../demo-script.md); [evidence/ui/README.md](../../evidence/ui/README.md).
 

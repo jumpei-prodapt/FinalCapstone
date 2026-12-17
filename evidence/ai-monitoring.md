@@ -78,6 +78,12 @@ copilot abstention rate.
 
 ## 4. The screen
 
+Since ADR-169 (2026-12-17) the screen is the web UI's *Oversight → AI monitoring*
+(`web/templates/monitoring.html`), tested in `tests/integration/test_web_replaces_workbench.py`
+(the claims manager sees the checks with the `unknown_tool` denial red, the model calls and
+the drift; `ai_ops` sees the report; an adjuster gets `role`). The Streamlit page and its
+AppTest test below were removed with the workbench. The record as written:
+
 `uv run streamlit run ui/app.py`, page "AI monitoring" (screen title "AI monitoring AI監視"), as `claims_manager`. It
 shows the flagged checks first, then model calls by stage, stage runs and abstentions,
 denials, and the PSI table with a reference-against-window bar chart per feature.

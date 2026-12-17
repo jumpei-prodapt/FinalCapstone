@@ -6,7 +6,7 @@
 rules, DPDP Act 2023). It reads a claim's form, emails, call transcripts, PDFs, scans and
 photos, extracts the facts, checks coverage against the policy wording with page and clause
 citations, compares the photographed damage with the repair estimate, raises fraud signals
-and recommends a route and a reserve. An adjuster works the claim in a web UI (a Streamlit workbench is the fallback) with a
+and recommends a route and a reserve. An adjuster works the claim in a web UI with a
 copilot that can read and propose but never decide, and money moves only through approvals
 by role; everything runs on synthetic data, with one real model (gpt-6-luna) behind one
 gateway.
@@ -31,7 +31,7 @@ recommendation and reserve → propose → approve → execute, every step audit
 | To | Go to |
 |---|---|
 | See it run on Windows or any machine with Docker (graders) | `docker compose -f docker-compose.demo.yml up --build -d --wait` ([Run with Docker](#run-with-docker-graders-windows)), no key needed |
-| See it run | `make demo` ([Run the API and the workbench](#run-the-api-and-the-workbench-demo)); the click path is [docs/demo-script.md](docs/demo-script.md) |
+| See it run | `make demo` ([Run the API and the web UI](#run-the-api-and-the-web-ui-demo)); the click path is [docs/demo-script.md](docs/demo-script.md) |
 | Check each claim we make against its evidence | [evidence/README.md](evidence/README.md) |
 | See what is built and what is designed only | [docs/scope-matrix.md](docs/scope-matrix.md) |
 | Read the main decisions | [docs/adr/README.md](docs/adr/README.md), section "Start here" |
@@ -84,7 +84,7 @@ For a first read of about an hour:
 | Stand-in model | A scripted or deterministic fake behind the gateway, used by the tests and offline runs instead of the real model |
 | Held | A stage or a model call that stopped on doubt and stored nothing (for example `llm_unavailable`, `llm_prompt_blocked`); a person takes it from there |
 | Fail closed | On any doubt, hold or refuse rather than continue |
-| Zone A / zone B | Zone A is the only place clear data exists (intake, the encrypted vault and originals); zone B (database, model, embeddings, logs, traces, workbench) sees tokens only ([architecture](docs/architecture.md) §1) |
+| Zone A / zone B | Zone A is the only place clear data exists (intake, the encrypted vault and originals); zone B (database, model, embeddings, logs, traces, web UI) sees tokens only ([architecture](docs/architecture.md) §1) |
 
 ## Submission documents
 
@@ -256,9 +256,9 @@ docker compose -f docker-compose.demo.yml up --build -d --wait
 ```
 
 The command returns when every service answers its health check (exit code 0). Then open
-the workbench at <http://127.0.0.1:8501> and the web UI at <http://127.0.0.1:8700> (the API is
-at <http://127.0.0.1:8000>) and follow [docs/demo-script.md](docs/demo-script.md), picking the
-user in the sidebar. Stop it and remove the demo data:
+the web UI at <http://127.0.0.1:8700> (the API is at <http://127.0.0.1:8000>) and follow
+[docs/demo-script.md](docs/demo-script.md), picking the user in the account menu at the top
+right. Stop it and remove the demo data:
 
 ```bash
 docker compose -f docker-compose.demo.yml down -v
@@ -284,13 +284,13 @@ docker compose -f docker-compose.demo.yml down -v
 - **With a key** (the owner): put `OPENAI_API_KEY=...` in `.env` in this folder, or set it in
   the shell, before `up`. Only the API container gets it, and it is never written into the
   image. The Compose demo with a key has not been run yet (W281).
-- **A port in use:** set `DEMO_API_PORT`, `DEMO_WORKBENCH_PORT` or `DEMO_WEB_PORT`
+- **A port in use:** set `DEMO_API_PORT` or `DEMO_WEB_PORT`
   (`DEMO_WEB_PORT=8710` in `.env`, or `$env:DEMO_WEB_PORT="8710"` in PowerShell). Ports are
   published on 127.0.0.1 only.
 - Tried on macOS (Apple silicon) only; **Windows: not run** (W281, ADR-153). Development and
   `make demo` below stay as they are.
 
-## Run the API and the workbench (demo)
+## Run the API and the web UI (demo)
 
 From the repository root, after *Setup*. One command starts everything (ADR-142):
 
@@ -298,15 +298,15 @@ From the repository root, after *Setup*. One command starts everything (ADR-142)
 make demo
 ```
 
-It re-seeds the demo data, starts the API and the workbench on 127.0.0.1 (ports 8000 and 8501,
-or the next free ones), waits until both answer, opens the workbench in the browser and prints
+It re-seeds the demo data, starts the API and the web UI on 127.0.0.1 (ports 8000 and 8700,
+or the next free ones), waits until both answer, opens the web UI in the browser and prints
 the URLs, whether the model key is set ("set" or "not set", never the value), the token file
 and a checklist of the scenes in [docs/demo-script.md](docs/demo-script.md). Ctrl-C stops both;
 if one stops, the other is stopped too and the exit code is shown.
 
 - `make demo KEEP=1` keeps the current data (no re-seed).
 - `make demo ENV_FILE=.env` loads your key file into the API process only (`uv run --env-file`);
-  the workbench never gets the key, and nothing reads or prints it. Without it the model stages
+  the web UI never gets the key, and nothing reads or prints it. Without it the model stages
   answer "held: llm_unavailable" (fail closed).
 - `make demo OPEN=0` does not open the browser.
 - `make demo-check` walks the demo's scenes over HTTP on its own seed (`data/demo-check/`) and
@@ -315,31 +315,25 @@ if one stops, the other is stopped too and the exit code is shown.
 - `make demo-warm` downloads the local embedding model once (about 64 MB, needs the network)
   into `data/models/fastembed/`, which `make demo` uses and a re-seed keeps (W202).
 
-The workbench adapts the English Copilot V3 mock to Streamlit, using Apple's
-[Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
-as a reference. See [Workbench UI design and scope](docs/workbench-v3-ui.md).
-
 The launcher is for a local demo on one machine and needs to bind local ports (W212). The
 manual steps below do the same by hand, as a fallback.
 
-### The HTMX web UI (ADR-151)
+### The web UI (ADR-151, ADR-169)
 
-`make demo` also starts a second UI, a FastAPI + Jinja + [htmx](https://htmx.org/) web UI in
-`web/`, on 127.0.0.1 port 8700 (or the next free one), and prints its URL as "Web UI". It is a
-thin client of the same API, like the workbench: every decision and every refusal comes from
-the API. It was redesigned from the business flow following Material Design 3 (ADR-151
-third revision; [docs/ux/web-redesign.ja.md](docs/ux/web-redesign.ja.md),
+The web UI in `web/` is a FastAPI + Jinja + [htmx](https://htmx.org/) app and the only UI
+(ADR-169, 2026-12-17: the Streamlit workbench was removed; its screens are kept as
+screenshots in [evidence/streamlit-ui/](evidence/streamlit-ui/README.md)). It is a thin
+client of the API: every decision and every refusal comes from the API. It was redesigned
+from the business flow following Material Design 3 (ADR-151 third revision;
+[docs/ux/web-redesign.ja.md](docs/ux/web-redesign.ja.md),
 [docs/ux/wireframes.html](docs/ux/wireframes.html)): a navigation rail (My work, Claims,
 Approvals, Investigations, Oversight, and New claim), My work with the claims waiting on you
 first and the selected claim's next step beside the list, the claim with its stepper, a
 next-step card and tabs that follow the work (Assessment, Evidence, Payout, Investigation,
 History) beside the Copilot pane, approvals as list and detail with the payout's basis and
-the checks before you approve, and an English/日本語 switch in the top bar. Pick the user in the account menu at the top right. If the web UI does
-not start, the demo keeps running: use the workbench (the fallback).
+the checks before you approve, and an English/日本語 switch in the top bar. Pick the user in
+the account menu at the top right.
 
-- Start it by hand, beside an API that is already running:
-  `uv run python -m web.serve --api-url http://127.0.0.1:8000` (port 8700; `--port` to change).
-- `uv run python -m scripts.demo.launch --no-web` starts the demo without it.
 - The browser walk of Q1 (outside `make check`; needs Google Chrome; installs Playwright into
   the `browser` dependency group; no browser download):
   `uv run --group browser python -m pytest -p no:cacheprovider web/browser_tests`
@@ -360,23 +354,21 @@ Start the API and leave it running (it prints nothing until a request arrives):
 uv run python -m scripts.demo.serve
 ```
 
-In a second terminal, start the workbench:
+In a second terminal, start the web UI:
 
 ```bash
-uv run streamlit run ui/app.py --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
+uv run python -m web.serve --host 127.0.0.1 --port 8700
 ```
 
-Open the URL it prints (normally `http://127.0.0.1:8501`), pick `adjuster_a` under *Demo
-identity* in the sidebar, and follow [docs/demo-script.md](docs/demo-script.md). Stop both
-with Ctrl-C.
+It talks to the API at `WEB_API_URL` (default `http://127.0.0.1:8000`) with the demo users in
+`WEB_TOKENS_FILE` (default `data/demo/tokens.json`, written by the seed).
 
-**If port 8000 is taken** (`address already in use`), do not just start the workbench: it
-would talk to whatever is on 8000. Start the API with `--port 8010` and the workbench with
-`WORKBENCH_API_URL` set:
+Open <http://127.0.0.1:8700>, pick `adjuster_a` in the account menu at the top right, and
+follow [docs/demo-script.md](docs/demo-script.md). Stop both with Ctrl-C.
 
-```bash
-WORKBENCH_API_URL=http://127.0.0.1:8010 uv run streamlit run ui/app.py --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
-```
+**If port 8000 is taken** (`address already in use`), do not just start the web UI: it
+would talk to whatever is on 8000. Start the API with `--port 8010` and the web UI with
+`WEB_API_URL=http://127.0.0.1:8010` (or `--api-url`); `--port` changes the web UI's own port.
 
 - `scripts.demo.seed` makes a fresh SQLite database in `data/demo/` (git-ignored), with generated
   keys in `data/demo/demo.env` and twelve demo users, one per role, whose tokens go to
@@ -387,11 +379,11 @@ WORKBENCH_API_URL=http://127.0.0.1:8010 uv run streamlit run ui/app.py --server.
   the TOKEN_PEPPER in `demo.env` is a fixed, published test value for that (W370). Re-run it to
   start over (under 30 seconds). It prints log lines, then one `filed CL-…` line per claim, the
   stages completed from recorded replies and the path of the token file; no personal values.
-- `scripts.demo.serve` runs the API on `http://127.0.0.1:8000`. The demo user in the sidebar is
-  demo-only identity: the API decides every request from the user's token (ADR-097, W100).
+- `scripts.demo.serve` runs the API on `http://127.0.0.1:8000`. The demo user in the account
+  menu is demo-only identity: the API decides every request from the user's token (ADR-097, W100).
 - Model: put `OPENAI_API_KEY` in the API's environment before `scripts.demo.serve` (for example
   `export OPENAI_API_KEY=...` in that terminal). Without it extraction, the coverage checklist,
-  the photo damage run, chat and document summaries answer "held: llm_unavailable" and store
+  the photo damage run, copilot answers and document summaries answer "held: llm_unavailable" and store
   nothing. Document search runs locally but shows "None." until an extraction (which needs the
   key) has indexed the documents; recommendation and reserve, fraud signals, approvals and payee changes work
   without it (W102).
@@ -401,5 +393,5 @@ WORKBENCH_API_URL=http://127.0.0.1:8010 uv run streamlit run ui/app.py --server.
   run `uv run python -c "from app.llm.embeddings import LocalEmbedder; LocalEmbedder().embed(['warm-up'])"`.
 - In the Claude Code sandbox, binding ports needs `sandbox.network.allowLocalBinding: true`.
 
-The workbench is a thin client: every screen calls the HTTP API, so `WORKBENCH_API_URL` points it
-at another API and `WORKBENCH_TOKENS_FILE` at another token file.
+The web UI is a thin client: every screen calls the HTTP API, so `WEB_API_URL` (or `--api-url`)
+points it at another API and `WEB_TOKENS_FILE` (or `--tokens-file`) at another token file.
