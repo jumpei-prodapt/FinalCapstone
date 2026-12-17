@@ -4,7 +4,6 @@
 <div class="pagehead">
   <div>
     <h1>{{ t("Approvals") }}</h1>
-    {% if session.token %}<p class="lead">{{ t("Compare the amount with the estimate and reserve. Check the clause and payee before approving.") }}</p>{% endif %}
   </div>
 </div>
 {% if not session.token %}
@@ -38,7 +37,6 @@
     {% endif %}
     <details class="card filled"{% if listed is not none and listed.status == 403 %} open{% endif %}>
       <summary>{{ t("Execute a payment by id") }}</summary>
-      <p class="note">{{ t("For a role that lists no claims, such as the settlement service. The API re-reads the claim and the approval before it pays.") }}</p>
       <form method="post" action="/payments/execute" hx-post="/payments/execute" hx-target="#execute-result" class="actions" data-testid="execute-form">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
         <input type="text" name="payment_id" maxlength="40" class="mono grow" aria-label="{{ t('Payment id') }}" placeholder="{{ t('Payment id') }}">
@@ -81,10 +79,10 @@
         {% if p.required_approver_role == session.role %}
         <li><svg class="icon yes"><use href="#i-approve"/></svg><span>{{ t("Routed to your role.") }}</span></li>
         {% else %}
-        <li><svg class="icon no"><use href="#i-info"/></svg><span>{{ t("Routed to another role:") }} {{ t(p.required_approver_role) }}. {{ t("The API stops any other role and records the attempt.") }}</span></li>
+        <li><svg class="icon no"><use href="#i-info"/></svg><span>{{ t("Routed to another role:") }} {{ t(p.required_approver_role) }}</span></li>
         {% endif %}
         {% if p.requested_by == session.username %}
-        <li><svg class="icon no"><use href="#i-warn"/></svg><span>{{ t("You requested this payout. The API does not let the requester approve it.") }}</span></li>
+        <li><svg class="icon no"><use href="#i-warn"/></svg><span>{{ t("You requested this payout. Another person must approve it.") }}</span></li>
         {% else %}
         <li><svg class="icon yes"><use href="#i-approve"/></svg><span>{{ t("Requested by someone else.") }}</span></li>
         {% endif %}
@@ -109,7 +107,6 @@
       <p class="msg info">{{ t("Approved. The settlement service executes it; the API checks the approval again first.") }}</p>
       {% endif %}
       <div id="result-{{ p.payment_id }}" aria-live="polite"></div>
-      <p class="note">{{ t("To send a payout back, ask the requester in the claim's notes; the API has no send-back route yet.") }}</p>
     </div>
     {% else %}
     <div class="card filled"><p class="muted">{{ t("No payout is waiting.") }}</p></div>

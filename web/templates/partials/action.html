@@ -4,29 +4,27 @@
 {% set b = action.body if action.body is mapping else {} %}
 <div class="msg ok" role="status" data-code="done">
   {% if done_label == "Compute" %}
-  <strong>{{ t("Calculation saved.") }}</strong> {{ t("Review the checks and the basis below.") }}
+  <strong>{{ t("Calculation saved.") }}</strong>
   {% else %}
   <strong>{{ t(done_label or "Done") }} · {{ t("Done") }}</strong>
   {% endif %}
-  {% if b.status is defined %} Status <strong>{{ label(b.status) }}</strong>.{% endif %}
-  {% if b.amount is defined %} Amount {{ rupees(b.amount) }}.{% endif %}
+  {% if b.status is defined and b.status != "completed" %} · {{ t("Status") }} <strong>{{ t(label(b.status)) }}</strong>{% endif %}
+  {% if b.amount is defined %} · {{ t("Amount") }} {{ rupees(b.amount) }}{% endif %}
   {% if b.required_approver_role is defined and done_label == "Propose payout" %} {{ t("Routed to") }} <strong>{{ t(b.required_approver_role) }}</strong>. {{ t("Awaiting approval. No payment was made.") }}{% endif %}
-  {% if b.payee_version is defined %} Payee version {{ b.payee_version }}.{% endif %}
-  {% if b.approvals_voided is defined %} Earlier approvals voided: <strong data-testid="approvals-voided">{{ b.approvals_voided }}</strong>.{% endif %}
-  {% if b.verified_by is defined %} Verified by {{ b.verified_by }} via {{ b.verification_channel }}.{% endif %}
-  {% if b.case_id is defined %} Case {{ b.case_id }}; payouts on this claim are held while it is open.{% endif %}
-  {% if b.facts is defined %} {{ b.facts | length }} fact(s).{% endif %}
+  {% if b.payee_version is defined %} · {{ t("Payee version") }} {{ b.payee_version }}{% endif %}
+  {% if b.approvals_voided is defined %} · {{ t("Approvals invalidated") }} <strong data-testid="approvals-voided">{{ b.approvals_voided }}</strong>.{% endif %}
+  {% if b.verified_by is defined %} · {{ t("Verified by") }} {{ b.verified_by }} ({{ t(b.verification_channel) }}){% endif %}
+  {% if b.case_id is defined %} · {{ t("Payouts on this claim are held.") }} {{ t("Case") }} {{ b.case_id }}{% endif %}
+  {% if b.facts is defined %} · {{ t("Fields extracted") }} {{ b.facts | length }}{% endif %}
 </div>
 {% else %}
 {% with r=action, prefix=done_label %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}
-{% if done_label in ("Extraction", "Coverage check", "Damage run", "Fraud check") %}
+{% if done_label in ("Extraction", "Coverage check", "Fraud check") and action.ok and not action.held %}
 <div class="actions follow-up">
-  {% if action.ok and not action.held %}
     {% if done_label == "Extraction" %}<a href="#coverage-check">{{ t("Check policy coverage") }} →</a>
     {% elif done_label == "Coverage check" %}<a href="#sec-photos">{{ t("Assess photo damage") }} →</a>
-    {% elif done_label == "Damage run" %}<a href="/claims/{{ claim_id }}?tab=investigation#fraud-check">{{ t("Check fraud signals") }} →</a>{% endif %}
-  {% elif action.held %}<span>{{ t("No new result. Review the evidence manually or retry later.") }}</span>{% endif %}
+    {% endif %}
   <a href="/claims/{{ claim_id }}?tab=assessment#calculate">{{ t("Recalculate with saved results") }} →</a>
 </div>
 {% endif %}

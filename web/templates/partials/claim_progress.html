@@ -20,19 +20,19 @@
   <div class="card tonal party" data-testid="party-view">
     <h2>{{ t("Your claim") }}</h2>
     <p data-testid="waiting-on"><span class="label">{{ t("Waiting on") }}</span><strong>{{ t(waits) }}</strong></p>
-    <p>{{ t("You see this claim's status and the documents shared with you. Other documents, such as medical reports, stay with the insurer; if you ask for one, the screen names the proper channel and the request is recorded.") }}</p>
+    <p>{{ t("Only documents shared with you are listed.") }}</p>
   </div>
   {% else %}
   <div class="card tonal nextstep" data-testid="waiting-on" aria-live="polite">
     <div class="what">
-      <span class="label">{{ t("Waiting on") }}</span>
+      <span class="sr-only">{{ t("Waiting on") }}</span>
       <strong class="task-title">{{ t(waits) }}</strong>
       <span>{{ t("Next to act") }} · <strong data-testid="next-actor">{{ t(next_actor) }}</strong>{% if mine %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}</span>
     </div>
     {% if direct %}
     <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="{{ next_href }}">{{ t(next_words) }}</a>
     {% elif tab != next_tab %}
-    <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="{{ next_href }}" hx-get="/claims/{{ claim_id }}/tab/{{ next_tab }}{% if mine %}?lead=1{% endif %}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ t("Back to checklist") if next_tab == "assessment" and mine else t(next_words) if mine else t("View details") }}</a>
+    <a class="btn {% if tab == 'coverage' and next_tab == 'assessment' %}text{% elif mine %}filled{% else %}tonal{% endif %}" href="{{ next_href }}" hx-get="/claims/{{ claim_id }}/tab/{{ next_tab }}{% if mine %}?lead=1{% endif %}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ t("Back to checklist") if next_tab == "assessment" and mine else t(next_words) if mine else t("View details") }}</a>
     {% elif tab == "assessment" and mine %}
       {% if rec.code == "recommendation_not_found" %}
       <a class="btn primary start-task" href="/claims/{{ claim_id }}?tab=coverage#sec-documents">{{ t("Review documents") }} →</a>

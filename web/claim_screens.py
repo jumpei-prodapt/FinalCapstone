@@ -94,6 +94,16 @@ def register(app: FastAPI, ui: Ui) -> None:
             context.update(section_context(request, claim_id, section, context))
         return context
 
+    def evidence_files(request: Request, claim_id: str) -> dict[str, Any]:
+        docs = ui.get(request, f"/claims/{claim_id}/documents")
+        files = docs.body if docs.ok and isinstance(docs.body, list) else []
+        rows = [item for item in files if isinstance(item, dict)]
+        return {
+            "docs": docs,
+            "photos": [item for item in rows if item.get("kind") == "photo"],
+            "papers": [item for item in rows if item.get("kind") != "photo"],
+        }
+
     def section_context(
         request: Request, claim_id: str, tab: str, known: dict[str, Any] | None = None
     ) -> dict[str, Any]:
@@ -107,17 +117,10 @@ def register(app: FastAPI, ui: Ui) -> None:
                 "coverage": get(request, f"/claims/{claim_id}/coverage"),
             }
         if tab == "documents":
-            return {"docs": get(request, f"/claims/{claim_id}/documents")}
+            return evidence_files(request, claim_id)
         if tab == "photos":
-            docs = known.get("docs") or get(request, f"/claims/{claim_id}/documents")
-            photos = [
-                d
-                for d in (docs.body if docs.ok and isinstance(docs.body, list) else [])
-                if isinstance(d, dict) and d.get("kind") == "photo"
-            ]
             return {
-                "docs": docs,
-                "photos": photos,
+                **({} if "docs" in known else evidence_files(request, claim_id)),
                 "rec": known.get("rec") or get(request, f"/claims/{claim_id}/recommendation"),
                 "purposes": PURPOSES,
             }
@@ -195,6 +198,7 @@ def register(app: FastAPI, ui: Ui) -> None:
             lead=work["mine"] and selected == work["next_tab"] and selected in LEAD_TABS,
             refresh=partial and bool(request.headers.get("HX-Request")),
             payee_view=tab == "payee",
+            photo_view=tab == "photos",
             tab=selected,
             tabs=TABS,
             labels=LABELS,
@@ -277,6 +281,26 @@ def register(app: FastAPI, ui: Ui) -> None:
 
     # --- photos ---
 
+    @app.get("/claims/{claim_id}/photo-view/{document_id}", response_class=HTMLResponse)
+    def photo_view(request: Request, claim_id: str, document_id: str) -> HTMLResponse:
+        """The enlarged viewer only links to masked photos on this claim's visible list."""
+        if not CLAIM_ID.match(claim_id) or not UUID.match(document_id):
+            return ui.refused(request, "invalid_input", 400)
+        files = evidence_files(request, claim_id)
+        docs = files["docs"]
+        if not docs.ok:
+            return ui.refused(request, docs.code, docs.status or 502)
+        ids = [photo["document_id"] for photo in files["photos"]]
+        if document_id not in ids:
+            return ui.refused(request, "document_not_found", 404)
+        return ui.render(
+            request,
+            "partials/photo_detail.html",
+            claim_id=claim_id,
+            ids=ids,
+            index=ids.index(document_id),
+        )
+
     @app.get("/claims/{claim_id}/photos/{document_id}", response_model=None)
     def blurred_photo(request: Request, claim_id: str, document_id: str) -> Response:
         """The blurred photo as the API's redactor releases it, passed through."""
@@ -318,7 +342,9 @@ def register(app: FastAPI, ui: Ui) -> None:
         if (stop := await guard(request, claim_id)) is not None:
             return stop
         done = ui.post(request, f"/claims/{claim_id}/damage")
-        return draw_tab(request, claim_id, "photos", action=done, done_label="Damage run")
+        # A display preference only. Only photos returned by the fresh document list render.
+        selected_photo = await ui.field(request, "selected_photo", 40)
+        return draw_tab(request, claim_id, "photos", action=done, selected_photo=selected_photo)
 
     # --- payouts ---
 

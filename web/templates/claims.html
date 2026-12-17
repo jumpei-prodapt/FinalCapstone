@@ -4,7 +4,6 @@
 <div class="pagehead">
   <div>
     <h1>{{ t("Claims") }}</h1>
-    {% if session.token %}<p class="lead">{{ t("Every claim the API lists for this identity. The filter and the search only pick rows; nothing is decided here.") }}</p>{% endif %}
   </div>
 </div>
 {% if not session.token %}

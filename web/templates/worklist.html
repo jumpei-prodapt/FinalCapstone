@@ -4,13 +4,13 @@
 <div class="pagehead">
   <div>
     <h1>{{ t("My work") }}</h1>
-    {% if session.token %}<p class="lead">{{ t("Your tasks are listed first, oldest report first. Select a claim to see the next step.") }}</p>{% endif %}
+    {% if session.token %}<p class="lead">{{ t("Your tasks first, oldest report first.") }}</p>{% endif %}
   </div>
 </div>
 {% if not session.token %}
 <div class="card filled">
   <h2>{{ t("Pick a demo identity") }}</h2>
-  <p>{{ t("Choose who you are acting as in the menu at the top right. Each identity sees the claims and actions its role has in the API.") }}</p>
+  <p>{{ t("Select a user in the top right to begin.") }}</p>
 </div>
 {% elif reply.status == 403 %}
 {% include "partials/nothing_to_see.html" %}

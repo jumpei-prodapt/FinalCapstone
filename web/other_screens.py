@@ -19,6 +19,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 
 from web import display
+from web import monitoring as ops
 from web.core import UUID, Ui
 
 OPEN_PAYMENT = frozenset({"proposed", "held", "approved"})
@@ -240,7 +241,10 @@ def register(app: FastAPI, ui: Ui) -> None:
         if hours not in WINDOWS:
             hours = "24"
         report = ui.get(request, f"/monitoring/ai?{urlencode({'hours': hours})}")
-        return ui.render(request, "monitoring.html", report=report, windows=WINDOWS, hours=hours)
+        review = ops.triage(report.body) if report.ok else {}
+        return ui.render(
+            request, "monitoring.html", report=report, windows=WINDOWS, hours=hours, **review
+        )
 
     # --- first notice by phone ---
 

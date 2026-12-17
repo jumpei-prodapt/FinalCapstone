@@ -11,7 +11,7 @@
     {% if rec and rec.ok and outstanding %}
     <p class="msg warn">{{ t("Some checks were incomplete at the last calculation. Review the evidence before submitting.") }}</p>
     {% elif not c.reserve %}<p class="msg warn">{{ t("No reserve is available. Review the assessment before submitting.") }}</p>{% endif %}
-    <p><a href="/claims/{{ claim_id }}?tab=assessment">{{ t("Review assessment") }}</a> · {{ t("Enter the amount you can justify. A separate approver reviews this request.") }}</p>
+    <p><a href="/claims/{{ claim_id }}?tab=assessment">{{ t("Review assessment") }}</a></p>
     {% endif %}
     <div id="proposal-feedback" aria-live="polite"></div>
     <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/payments" hx-post="/claims/{{ claim_id }}/payments" hx-target="#sec-payments" hx-swap="outerHTML" class="formgrid two" data-testid="propose-form">
@@ -50,13 +50,12 @@
     <div class="actions">
       <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-target="#sec-payments" hx-swap="outerHTML">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-        <button type="submit" class="btn">{{ t("Approve") }}</button>
+        <button type="submit" class="btn">{{ t("Approve payout") }}</button>
       </form>
       <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-target="#sec-payments" hx-swap="outerHTML">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-        <button type="submit" class="btn">{{ t("Execute") }}</button>
+        <button type="submit" class="btn">{{ t("Execute payment") }}</button>
       </form>
-      <span class="note">{{ t("The API decides: authority by role, no self-approval, the hold while an investigation is open, the approval bound to the amount and payee version.") }}</span>
     </div>
     </details>
     {% endif %}

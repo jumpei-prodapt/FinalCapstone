@@ -101,7 +101,7 @@ def audit_rows(body: Any) -> list[dict[str, Any]]:
 LAKH = Decimal("100000")
 
 
-def rupees(value: Any) -> str:
+def rupees(value: Any, *, with_lakh: bool = True) -> str:
     """'240000.00' -> '₹2,40,000.00 (₹2.40 lakh)'. None or a bad value -> '—'."""
     if value is None:
         return "—"
@@ -121,8 +121,11 @@ def rupees(value: Any) -> str:
     if head:
         groups.insert(0, head)
     grouped = ",".join([*groups, tail]) if groups else tail
+    formatted = f"{sign}₹{grouped}.{paise}"
+    if not with_lakh:
+        return formatted
     lakh = (abs(amount) / LAKH).quantize(Decimal("0.01"))
-    return f"{sign}₹{grouped}.{paise} ({sign}₹{lakh} lakh)"
+    return f"{formatted} ({sign}₹{lakh} lakh)"
 
 
 # Claim status -> (what the claim waits on, whose turn it is). Labels only.

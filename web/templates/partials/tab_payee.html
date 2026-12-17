@@ -34,7 +34,7 @@
         <label>{{ t("Account holder") }} <input type="password" name="account_holder" autocomplete="off" maxlength="120"></label>
         <label>{{ t("Account number") }} <input type="password" name="account_number" autocomplete="off" maxlength="30"></label>
         <label>IFSC <input type="password" name="ifsc" autocomplete="off" maxlength="20"></label>
-        <div class="actions"><button type="submit" class="btn primary">{{ t("Request change") }}</button></div>
+        <div class="actions"><button type="submit" class="btn primary">{{ t("Request change of payee") }}</button></div>
       </form>
     </details>
     <details class="card{% if at > 2 %} done-step{% endif %}"{% if at == 2 %} open{% endif %}>
@@ -80,7 +80,6 @@
       <button type="submit" class="btn">{{ t("Reveal") }}</button>
     </form>
     <div id="payee-reveal" aria-live="polite"></div>
-    <p class="note">{{ t("Every role is offered this; the API allows the claims manager, or an investigator with an open case on this claim, and audits every request.") }}</p>
   </details>
   </details>
 </section>

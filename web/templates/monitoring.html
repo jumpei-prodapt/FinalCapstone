@@ -2,35 +2,124 @@
 {% import "macros.html" as m %}
 {% block title %}{{ t("AI monitoring") }}{% endblock %}
 {% block content %}
-<div class="pagehead"><div>
-<h1>{{ t("Oversight") }}</h1>
-<p class="lead">{{ t("AI monitoring: counts, rates, durations, token counts, ₹ and reason codes only; no claim, person or text. Each view is audited. What each status asks of whom: docs/ai-monitoring-alerts.md.") }}</p>
-</div></div>
+<div class="pagehead ops-head">
+  <h1>{{ t("Oversight") }}</h1>
+  {% if report and report.ok %}
+  <div class="period">
+    <nav aria-label="{{ t('Window') }}">
+    {% for value, text in windows.items() %}
+      <a href="/monitoring?hours={{ value }}"{% if value == hours %} aria-current="page"{% endif %}>{{ t(text) }}</a>
+    {% endfor %}
+    </nav>
+    <a class="btn" href="/monitoring?hours={{ hours }}">{{ t("Refresh report") }}</a>
+  </div>
+  {% endif %}
+</div>
 {% include "partials/oversight_nav.html" %}
-<form method="get" action="/monitoring" class="actions">
-  <label>{{ t("Window") }} <select name="hours">{% for value, text in windows.items() %}<option value="{{ value }}"{% if value == hours %} selected{% endif %}>{{ t(text) }}</option>{% endfor %}</select></label>
-  <button type="submit" class="btn">{{ t("Show the report") }}</button>
-</form>
 {% if report is none %}
 <div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
 {% elif report.ok %}
 {% set b = report.body %}
-<p data-testid="monitoring-summary"><span class="badge st-{{ b.summary.status }}">{{ b.summary.status }}</span> · {{ t("window") }} {{ b.window.since[:16] }} → {{ b.window.until[:16] }} UTC · {{ t("checks") }}: {% for k, v in b.summary.checks_by_status.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
-<h2>{{ t("Checks against thresholds") }}</h2>
-{{ m.table(b.checks, [("status", t("Status")),("metric", t("Metric")),("value", t("Value")),("count", t("n")),("amber", t("Amber at")),("red", t("Red at")),("source", t("Threshold source"))], testid="checks", small=true) }}
 {% set calls = b.model_calls %}
-<h2>{{ t("Model calls") }}</h2>
-<div class="stats">
-  <div class="card"><span class="label">{{ t("Calls") }}</span><span class="numlg">{{ calls.calls }}</span></div>
-  <div class="card"><span class="label">{{ t("Held") }}</span><span class="numlg">{{ calls.held }}</span></div>
-  <div class="card"><span class="label">{{ t("Tokens in / out") }}</span><span class="numlg">{{ calls.tokens_in }} / {{ calls.tokens_out }}</span></div>
-  <div class="card"><span class="label">{{ t("Cost ₹") }}</span><span class="numlg">{{ calls.cost_inr }}</span></div>
+{% set counts = b.summary.checks_by_status %}
+{% set low = counts.get("low_volume", 0) %}
+{% set empty = counts.get("no_data", 0) %}
+{% set urgent = counts.get("red", 0) %}
+{% set today = counts.get("amber", 0) %}
+<div class="ops">
+  <section class="card ops-overview" data-testid="monitoring-summary">
+    <div class="between">
+      <h2>
+        {% if urgent %}{{ t("Checks need immediate attention") }}
+        {% elif today %}{{ t("Review these checks today") }}
+        {% elif holds %}{{ t("Review held operations") }}
+        {% elif not calls.calls %}{{ t("No AI calls in this period") }}
+        {% else %}{{ t("No threshold alerts in this period") }}{% endif %}
+      </h2>
+      <span>{{ b.window.since[:16] | replace("T"," ") }} – {{ b.window.until[:16] | replace("T"," ") }} UTC</span>
+    </div>
+    <dl class="ops-counts">
+      <div{% if urgent %} class="critical"{% endif %}><dt>{{ t("Act now") }}</dt><dd>{{ urgent }}</dd></div>
+      <div{% if today %} class="caution"{% endif %}><dt>{{ t("Review today") }}</dt><dd>{{ today }}</dd></div>
+      <div><dt>{{ t("Within limits") }}</dt><dd>{{ counts.get("green", 0) }}</dd></div>
+      <div data-testid="unrated"><dt>{{ t("Not rated") }}</dt><dd>{{ low + empty }} <span>{{ t("Too few samples") }} {{ low }} · {{ t("No data") }} {{ empty }}</span></dd></div>
+    </dl>
+  </section>
+
+  {% if alerts %}
+  <section class="ops-alerts">
+    <h2>{{ t("Checks to review") }}</h2>
+    {% for a in alerts %}
+    <article class="ops-alert {{ a.status }}" data-testid="ops-alert">
+      <div>
+        <span class="badge st-{{ a.status }}">{{ t("Act now") if a.status == "red" else t("Review today") }}</span>
+        <h3>{{ t(a.title) }}{% if a.detail %} · {{ t(a.detail) }}{% endif %}</h3>
+      </div>
+      <div><strong class="num">{{ a.value }}</strong> <span>{{ t("Red at") if a.status == "red" else t("Amber at") }} {{ a.limit }}</span></div>
+      <div><strong>{{ t(a.owner) }}</strong><p>{{ t(a.action) }}</p></div>
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <div class="ops-body">
+    <section class="card" data-testid="ops-holds">
+      <h2>{{ t("What was held and why") }}</h2>
+      {% for item in holds %}
+      <div class="hold-item">
+        <div class="between">
+          <h3>{{ t(item.stage) }} · {{ t(item.reason) }}</h3>
+          <span class="tag warn">{% if item.stages %}{{ t("Runs") }} {{ item.stages }}{% endif %}{% if item.model_calls %}{{ " / " if item.stages }}{{ t("Calls") }} {{ item.model_calls }}{% endif %}</span>
+        </div>
+        <p>{{ t(item.action) }}</p>
+      </div>
+      {% else %}
+        <p>{% if calls.calls %}{{ t("No holds recorded.") }}{% else %}{{ t("Try a longer period to check AI activity.") }}{% endif %}</p>
+      {% endfor %}
+    </section>
+    <section class="card usage">
+      <h2>{{ t("AI usage") }}</h2>
+      <dl>
+        <div><dt>{{ t("AI calls") }}</dt><dd>{{ calls.calls }}</dd></div>
+        <div><dt>{{ t("Held calls") }}</dt><dd>{{ calls.held }}</dd></div>
+        <div><dt>{{ t("Estimated cost") }}</dt><dd>{% if calls.calls_with_usage %}₹{{ calls.cost_inr }}{% else %}—{% endif %}</dd></div>
+        <div><dt>{{ t("AI cost per claim") }}</dt><dd>{% if calls.cost_per_claim_inr %}₹{{ calls.cost_per_claim_inr }}{% else %}—{% endif %}</dd></div>
+      </dl>
+    </section>
+  </div>
+  <section class="card stage-overview">
+    <h2>{{ t("Processing by step") }}</h2>
+    <table>
+      <thead><tr><th>{{ t("Stage") }}</th><th>{{ t("Runs") }}</th><th>{{ t("Completed") }}</th><th>{{ t("Held") }}</th><th>{{ t("Hold rate") }}</th></tr></thead>
+      <tbody>
+        {% for row in b.stages.by_stage %}
+        <tr><th scope="row">{{ t(row.stage) }}</th><td>{{ row.runs }}</td><td>{{ row.completed }}</td>
+          <td>{% if row.held %}<span class="tag warn">{{ row.held }}</span>{% else %}0{% endif %}</td>
+          <td>{{ (row.hold_rate * 100) | round(1) ~ "%" if row.hold_rate is number else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <h2>{{ t("Detailed report") }}</h2>
+  <details class="ops-detail">
+    <summary>{{ t("Checks against thresholds") }} ({{ b.checks | length }})</summary>
+    {{ m.table(b.checks, [("status", t("Status")),("metric", t("Metric")),("value", t("Value")),("count", t("n")),("amber", t("Amber at")),("red", t("Red at")),("source", t("Threshold source"))], testid="checks", small=true) }}
+  </details>
+  <details class="ops-detail">
+    <summary>{{ t("Model calls") }} · {{ t("Tokens, cost and latency") }}</summary>
+    <p>{{ t("Tokens in / out") }} {{ calls.tokens_in }} / {{ calls.tokens_out }}</p>
+    {{ m.table(calls.by_stage, [("stage", t("Stage")),("calls", t("Calls")),("held", t("Held")),("tokens_in", t("Tokens in")),("tokens_cached", t("Cached")),("tokens_out", t("Tokens out")),("cost_inr", t("Cost ₹")),("latency_ms_p50","P50 ms"),("latency_ms_p95","P95 ms")], small=true) }}
+    {% for item in holds %}<p>{{ t(item.stage) }} · <code>{{ label(item.code) }}</code></p>{% endfor %}
+  </details>
+  <details class="ops-detail">
+    <summary>{{ t("Drift (PSI)") }}</summary>
+    <table class="grid">
+      <thead><tr><th>{{ t("Feature") }}</th><th>PSI</th><th>{{ t("Status") }}</th><th>{{ t("n") }}</th></tr></thead>
+      <tbody>{% for f in b.drift.features %}<tr><td>{{ t(f.feature) }}</td><td>{{ f.psi if f.psi is not none else "—" }}</td><td>{{ t(f.check.status) }}</td><td>{{ f.count }}</td></tr>{% else %}<tr><td colspan="4">{{ t("No drift data.") }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
 </div>
-{{ m.table(calls.by_stage, [("stage", t("Stage")),("calls", t("Calls")),("held", t("Held")),("tokens_in", t("Tokens in")),("tokens_cached", t("Cached")),("tokens_out", t("Tokens out")),("cost_inr", t("Cost ₹")),("latency_ms_p50","P50 ms"),("latency_ms_p95","P95 ms")], small=true) }}
-<h2>{{ t("Stages") }}</h2>
-{{ m.table(b.stages.by_stage, [("stage", t("Stage")),("runs", t("Runs")),("completed", t("Completed")),("held", t("Held")),("hold_rate", t("Hold rate"))], small=true) }}
-<h2>{{ t("Drift (PSI)") }}</h2>
-{{ m.table(b.drift.features if b.drift.features is defined else [], [("feature", t("Feature")),("psi", t("PSI")),("status", t("Status")),("window_count", t("n"))], empty=t("No drift data."), small=true) }}
 {% else %}
 {% with r=report, prefix=t("AI monitoring") %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}

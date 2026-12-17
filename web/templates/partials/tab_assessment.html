@@ -12,7 +12,6 @@
       <span class="tag">{{ t("No calculation yet") }}</span>
       {% endif %}
     </div>
-    <p class="muted">{{ t("Run the checks, then recalculate to include the latest results.") if rec.ok else t("Review the documents first. Open each check below, then calculate the recommendation.") }}</p>
     <ol class="check-list">
       {% for check in checks %}
       <li>
@@ -30,7 +29,7 @@
   <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/recommendation" hx-post="/claims/{{ claim_id }}/recommendation" hx-target="#sec-assessment" hx-swap="outerHTML" class="actions" id="calculate">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     <button type="submit" class="btn tonal">{{ t("Compute recommendation and reserve again") if rec.ok else t("Compute recommendation and reserve") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
-    <span class="note">{{ t("Uses saved results only. No checks or payments run here.") }}</span>
+    <span>{{ t("Uses the results of checks already run.") }}</span>
   </form>
   {% if rec.ok %}
   {% set b = rec.body %}

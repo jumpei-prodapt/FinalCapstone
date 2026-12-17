@@ -1,0 +1,14 @@
+<div class="photo-tools" hx-target="#photo-detail">
+  <span class="photo-count">{{ index + 1 }} / {{ ids | length }}</span>
+  {% if ids | length > 1 %}
+    <button type="button" id="previous-photo" hx-get="/claims/{{ claim_id }}/photo-view/{{ ids[index - 1] }}">{{ t("Previous photo") }}</button>
+    <button type="button" id="next-photo" hx-get="/claims/{{ claim_id }}/photo-view/{{ ids[(index + 1) % ids | length] }}">{{ t("Next photo") }}</button>
+  {% endif %}
+  <label class="zoom">
+    <input type="checkbox" class="sr-only">
+    <span>{{ t("Zoom 2×") }}</span><span>{{ t("Fit to screen") }}</span>
+  </label>
+</div>
+<div class="photo-canvas" tabindex="0">
+  <img src="/claims/{{ claim_id }}/photos/{{ ids[index] }}" alt="{{ t('Photo') }} {{ index + 1 }}">
+</div>

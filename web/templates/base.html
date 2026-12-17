@@ -68,10 +68,9 @@
               <option value="{{ name }}"{% if name == session.username %} selected{% endif %}>{{ name }} ({{ t(role) }})</option>
               {% endfor %}
             </select>
-            <button type="submit" class="btn tonal">{{ t("Switch") }}</button>
+            <button type="submit" class="btn tonal">{{ t("Switch user") }}</button>
           </div>
         </form>
-        <p class="note">{{ t("Demo only: there is no real sign-in. The API decides every request for the identity chosen here, whatever the screen shows.") }}</p>
       </div>
     </details>
   </header>

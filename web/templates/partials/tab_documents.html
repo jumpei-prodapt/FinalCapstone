@@ -1,43 +1,48 @@
-{% import "macros.html" as m %}
 <section class="sec" id="sec-documents" data-testid="tab-documents">
   <div class="between">
-    <h2 class="sechead">{{ t("Documents") }}</h2>
-    {% if not party %}<a href="#extraction">{{ t("Go to extraction") }} →</a>{% endif %}
+    <h2 class="sechead">{{ t("Received documents") }}</h2>
+    {% if not party %}<a href="#extraction">{{ t("Extract facts and check coverage") }} ↓</a>{% endif %}
   </div>
   {% if docs.ok %}
-  <table class="grid" data-testid="documents">
-    <thead><tr><th>{{ t("Kind") }}</th><th>{{ t("File (tokenised)") }}</th><th>{{ t("Pages") }}</th><th>OCR</th><th>{{ t("Received") }}</th><th>{{ t("Document id") }}</th><th></th></tr></thead>
+  <table class="grid files" data-testid="documents">
+    <thead><tr><th>{{ t("Document") }}</th><th>{{ t("Pages") }}</th><th>{{ t("Date received") }}</th><th>{{ t("Actions") }}</th></tr></thead>
     <tbody>
-    {% for d in docs.body %}
+    {% for d in papers %}
       <tr>
-        <td>{{ d.kind }}{% if d.kind == "medical_report" %} <span class="tag warn">{{ t("restricted") }}</span>{% endif %}</td>
-        <td class="mono">{{ d.filename or "—" }}</td>
-        <td>{{ d.page_count }}</td>
-        <td>{{ d.ocr_status or "—" }}</td>
-        <td>{{ d.received_at }}</td>
-        <td class="mono">{{ d.document_id }}</td>
         <td>
-          <a class="link" href="/claims/{{ claim_id }}/document?document_id={{ d.document_id }}" hx-get="/claims/{{ claim_id }}/document?document_id={{ d.document_id }}" hx-target="#doc-view" hx-swap="innerHTML show:#doc-view:top">{{ t("Open document") }}</a>
-          <form method="post" action="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-post="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-target="#doc-view">
-            <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-            <button type="submit" class="btn tonal">{{ t("Summarise") }}</button>
-          </form></td>
+          <details>
+            <summary>{{ t(d.kind) }}{% if d.kind == "medical_report" %} <span class="tag warn">{{ t("restricted") }}</span>{% endif %}{% if d.ocr_status in ("partial","failed","pending") %} <span class="tag warn">OCR {{ t(d.ocr_status) }}</span>{% endif %}</summary>
+            <div>{{ d.filename or "—" }} · {{ d.page_count }} {{ t("page(s)") }} · OCR {{ t(d.ocr_status or "—") }}</div>
+            <div>{{ t("Received") }} {{ d.received_at | default("—") }}</div>
+            <div>{{ t("Document id") }} <code>{{ d.document_id }}</code></div>
+          </details>
+        </td>
+        <td>{{ d.page_count }}</td>
+        <td>{{ d.received_at[:10] if d.received_at else "—" }}</td>
+        <td>
+          <div class="file-actions">
+            <a class="btn" href="/claims/{{ claim_id }}/document?document_id={{ d.document_id }}" hx-get="/claims/{{ claim_id }}/document?document_id={{ d.document_id }}" hx-target="#doc-view" hx-swap="innerHTML show:#doc-view:top">{{ t("Read text") }}<span class="sr-only"> {{ t(d.kind) }} {{ loop.index }}</span></a>
+            <form method="post" action="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-post="/claims/{{ claim_id }}/documents/{{ d.document_id }}/summary" hx-target="#doc-view" hx-swap="innerHTML show:#doc-view:top" hx-disabled-elt="find button">
+              <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+              <button type="submit" class="btn tonal">{{ t("Summarise with AI") }}<span class="sr-only"> {{ t(d.kind) }} {{ loop.index }}</span></button>
+              <span class="running" role="status">{{ t("Working…") }}</span>
+            </form>
+          </div>
+        </td>
       </tr>
     {% else %}
-      <tr><td colspan="7" class="muted">{{ t("No documents on this claim.") }}</td></tr>
+      <tr><td colspan="4">{{ t("No documents on this claim.") }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
-  <p class="note">{{ t("A medical report is summarised only for the injury handler; the summary cites the page of every point and drops a point with no page that was read.") }}</p>
   {% else %}
   {% with r=docs, prefix=t("Documents") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
   <div id="doc-view" aria-live="polite"></div>
-  <details class="card filled">
+  <details class="file-lookup">
     <summary>{{ t("Open a document by id") }}</summary>
-    <p class="note">{{ t("Asks the API for the document. A party asking for one outside its list (a medical report, say) is not given it: the API names the proper channel and records the attempt.") }}</p>
-    <form method="get" action="/claims/{{ claim_id }}/document" hx-get="/claims/{{ claim_id }}/document" hx-target="#doc-view" class="actions">
-      <input type="text" name="document_id" maxlength="40" aria-label="{{ t('Document id') }}" class="grow mono">
+    <form method="get" action="/claims/{{ claim_id }}/document" hx-get="/claims/{{ claim_id }}/document" hx-target="#doc-view" hx-swap="innerHTML show:#doc-view:top" class="actions">
+      <input type="text" name="document_id" maxlength="40" aria-label="{{ t('Document id') }}" class="grow mono" required>
       <button type="submit" class="btn">{{ t("Open document") }}</button>
     </form>
   </details>

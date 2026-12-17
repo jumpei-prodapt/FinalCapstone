@@ -4,7 +4,7 @@
 <div class="pagehead">
   <div>
     <h1>{{ t("Investigations") }}</h1>
-    {% if session.token %}<p class="lead">{{ t("Claims under investigation or with a payout on hold. While an investigation is open, the API holds every payout on the claim.") }}</p>{% endif %}
+    {% if session.token %}<p class="lead">{{ t("Claims under investigation or awaiting release of a payout hold.") }}</p>{% endif %}
   </div>
   <a class="btn" href="/fraud">{{ t("Fraud signals") }}</a>
 </div>

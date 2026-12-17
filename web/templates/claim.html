@@ -39,13 +39,11 @@
         <div><dt>{{ t("Phone") }}</dt><dd class="mono">{{ c.claimant.phone }}</dd></div>
         <div><dt>{{ t("Payee account") }}</dt><dd class="mono">{{ c.payee.account_token }} (v{{ c.payee.version }})</dd></div>
       </dl>
-      <p class="note">{{ t("Tokens, not values (Policy number and the rest are kept in the vault). Revealing a value is for an entitled role; the API decides and records it.") }}</p>
     </details>
     {% endif %}
   </div>
 <aside class="copilot" aria-label="Copilot" data-testid="copilot-panel">
   <h2><svg class="icon sm"><use href="#i-spark"/></svg>Copilot</h2>
-  <p class="note">{{ t("Answers about this claim only, with the sources it used. It proposes; it never approves, pays or decides a claim.") }}</p>
   <ul class="suggest">
     {% for s in suggested %}
     <li><a href="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-get="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-target="#copilot-input" hx-swap="outerHTML" class="chip">{{ t(s) }}</a></li>
@@ -54,7 +52,7 @@
   <form method="post" action="/claims/{{ claim_id }}/copilot" hx-post="/claims/{{ claim_id }}/copilot" hx-target="#copilot-answer" class="ask">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     {% include "partials/copilot_input.html" %}
-    <button type="submit" class="btn tonal">{{ t("Ask") }}</button>
+    <button type="submit" class="btn tonal">{{ t("Ask Copilot") }}</button>
   </form>
   <div id="copilot-answer" aria-live="polite"></div>
 </aside>

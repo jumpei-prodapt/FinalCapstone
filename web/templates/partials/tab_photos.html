@@ -1,59 +1,68 @@
-{% import "macros.html" as m %}
-<section class="sec" id="sec-photos" data-testid="tab-photos">
-  <h2 class="sechead">{{ t("Assess photo damage") }}</h2>
-  {% include "partials/action.html" %}
-  <p class="note">{{ t("Blurred by the API's redactor (plates and faces, no metadata). The model only ever sees the blurred copy.") }}</p>
-  {% if docs.ok %}
-  <div class="photos">
-    {% for p in photos %}
-    <figure class="photo"><img src="/claims/{{ claim_id }}/photos/{{ p.document_id }}" alt="Photo {{ p.document_id[:8] }}, blurred" loading="lazy"><figcaption class="mono">{{ p.document_id[:8] }} (blurred)</figcaption></figure>
-    {% else %}
-    <p class="muted">{{ t("No photos on this claim.") }}</p>
-    {% endfor %}
+<section class="sec" id="damage-result" data-testid="tab-photos">
+  {% set completed = action and action.ok and not action.held and action.body.photos is defined %}
+  {% if not docs.ok %}
+    {% with r=docs, prefix=t("Photos") %}{% include "partials/reply.html" %}{% endwith %}
+  {% elif not photos %}
+    <p class="card">{{ t("No photos on this claim.") }}</p>
+  {% else %}
+    <div class="damage-desk" data-testid="photo-viewer">
+      {% include "partials/photo_gallery.html" %}
+      <div class="damage-review">
+        <h2 class="sechead">{{ t("Damage read from the photos") }}</h2>
+        {% if action and not completed %}
+          {% if action.code == "llm_unavailable" %}
+          <div class="msg warn" role="status" data-code="llm_unavailable">
+            <strong>{{ t("AI unavailable. Analysis on hold.") }}</strong>
+            {{ t("You can still compare the photos and the estimate.") }}
+            <details><summary>{{ t("Error details") }}</summary>{{ action.code }} (HTTP {{ action.status }})</details>
+          </div>
+          {% else %}
+            {% with r=action, prefix=t("Damage read from the photos") %}{% include "partials/reply.html" %}{% endwith %}
+          {% endif %}
+        {% endif %}
+        <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" id="damage-form" hx-target="#damage-result" hx-swap="outerHTML show:#sec-photos:top" class="analyse">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+          <button type="submit" data-testid="analyse-photos" class="btn {{ 'tonal' if completed else 'primary' }}">
+            {{ (t("Reanalyse all photos ({count})") if completed else t("Analyse all photos with AI ({count})")).format(count=photos | length) }}
+          </button>
+          <span class="running" role="status">{{ t("Working…") }}</span>
+        </form>
+        {% if completed and action.body.estimate_comparison %}
+          {% with comparison=action.body.estimate_comparison %}{% include "partials/damage_comparison.html" %}{% endwith %}
+        {% endif %}
+        {% if not party %}
+        <details class="estimate-sheet"{% if not completed %} open{% endif %}>
+          <summary>{{ t("Garage estimate lines") }}</summary>
+          {% if rec and rec.ok and rec.body.reserve %}
+          <div class="between"><span>{{ t("Estimate total") }}</span><strong class="num">{{ rupees(rec.body.reserve.estimate_total) }}</strong></div>
+          <table>
+            <thead><tr><th>{{ t("Line") }}</th><th>{{ t("Material") }}</th><th>{{ t("Amount") }}</th><th>{{ t("Clause") }}</th></tr></thead>
+            <tbody>{% for line in rec.body.reserve.lines %}<tr><td>{{ line.line_no }}</td><td>{{ t(line.material) }}</td><td class="num">{{ rupees(line.amount, with_lakh=false) }}</td><td>{{ line.clause_code }}</td></tr>{% endfor %}</tbody>
+          </table>
+          {% elif rec and rec.code == "recommendation_not_found" %}
+          <a href="/claims/{{ claim_id }}?tab=assessment#calculate">{{ t("Calculate the reserve to view line items") }}</a>
+          {% elif rec and not rec.ok %}
+          {% with r=rec, prefix=t("Garage estimate") %}{% include "partials/reply.html" %}{% endwith %}
+          {% else %}<p>{{ t("No itemised estimate available.") }}</p>{% endif %}
+        </details>
+        {% endif %}
+      </div>
+    </div>
+    <details class="original-request">
+      <summary>{{ t("Reveal an original photo (audited)") }}</summary>
+      <form method="post" action="/claims/{{ claim_id }}/photos/original" hx-post="/claims/{{ claim_id }}/photos/original" hx-target="#photo-reveal" class="actions" data-testid="reveal-photo-form">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+        <label>{{ t("Photo") }} <select name="document_id" required><option value="">{{ t("Select photo") }}</option>{% for p in photos %}<option value="{{ p.document_id }}">{{ t("Photo") }} {{ loop.index }}</option>{% endfor %}</select></label>
+        <label>{{ t("Purpose") }} <select name="purpose" required><option value="">{{ t("Select purpose") }}</option>{% for p in purposes %}<option value="{{ p }}">{{ t(p) }}</option>{% endfor %}</select></label>
+        <button type="submit" class="btn">{{ t("Reveal original") }}</button>
+      </form>
+      <div id="photo-reveal" aria-live="polite"></div>
+    </details>
+  {% endif %}
+  {% if not party %}
+  <div class="actions follow-up">
+    <a class="btn" href="/claims/{{ claim_id }}?tab=investigation#fraud-check">{{ t("Go to fraud checks") }} →</a>
+    {% if completed %}<a href="/claims/{{ claim_id }}?tab=assessment#calculate">{{ t("Recalculate with saved results") }}</a>{% endif %}
   </div>
-  {% else %}
-  {% with r=docs, prefix=t("Photos") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
-
-  {% if photos %}
-  <details class="card">
-    <summary>{{ t("Reveal an original photo (audited)") }}</summary>
-    <form method="post" action="/claims/{{ claim_id }}/photos/original" hx-post="/claims/{{ claim_id }}/photos/original" hx-target="#photo-reveal" class="actions" data-testid="reveal-photo-form">
-      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-      <label>{{ t("Photo") }} <select name="document_id">{% for p in photos %}<option value="{{ p.document_id }}">{{ p.document_id[:8] }}</option>{% endfor %}</select></label>
-      <label>{{ t("Purpose") }} <select name="purpose">{% for p in purposes %}<option>{{ p }}</option>{% endfor %}</select></label>
-      <button type="submit" class="btn">{{ t("Reveal original") }}</button>
-    </form>
-    <div id="photo-reveal" aria-live="polite"></div>
-    <p class="note">{{ t("Every role is offered this; the API allows the claims manager, or an investigator with an open case on this claim, and audits every request.") }}</p>
-  </details>
-  {% endif %}
-
-  <h3>{{ t("Damage read from the photos") }}</h3>
-  <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" hx-target="#sec-photos" hx-swap="outerHTML" class="actions">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-    <button type="submit" class="btn primary">{{ t("Assess damage from photos") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
-    <span class="note">{{ t("Needs the model; held without the key. Evidence for the adjuster: it changes no recommendation, reserve or status.") }}</span>
-  </form>
-  {% if action is defined and action.ok and not action.held and action.body.photos is defined %}
-  {% set run = action.body %}
-  {% set damage = [] %}{% for p in run.photos %}{% for d in p.damages %}{% set _ = damage.append({"photo": p.document_id[:8], "part": d.part, "type": d.type, "severity": d.severity}) %}{% endfor %}{% endfor %}
-  {{ m.table(damage, [("photo", t("Photo")),("part", t("Part")),("type", t("Type")),("severity", t("Severity"))], testid="damage", empty=t("No damage seen."), small=true) }}
-  {% if run.estimate_comparison %}
-  <h3>{{ t("Damage compared with the estimate lines") }}</h3>
-  {{ m.table(run.estimate_comparison.lines, [("line_no", t("Line")),("amount", t("Amount")),("rule", t("Rule")),("outcome", t("Outcome")),("expected_parts", t("Parts looked for")),("parts", t("Parts seen")),("severity_seen", t("Severity")),("check", t("Question"))], money=("amount",), small=true) }}
-  <p class="note">{{ t("“not_seen_in_photos” cannot tell an undamaged part from one out of frame: a question for the surveyor, not a finding.") }}</p>
-  {% endif %}
-  {% endif %}
-
-  <h3>{{ t("Garage estimate lines (from the reserve basis)") }}</h3>
-  {% if rec.ok and rec.body.reserve %}
-  <p>Garage estimate total {{ rupees(rec.body.reserve.estimate_total) }}</p>
-  {{ m.table(rec.body.reserve.lines, [("line_no", t("Line")),("amount", t("Amount")),("material", t("Material")),("depreciation", t("Depreciation")),("clause_code", t("Clause"))], money=("amount","depreciation"), small=true) }}
-  {% elif rec.code == "recommendation_not_found" %}
-  <p class="muted">{{ t("Compute the recommendation on the first tab to see the estimate lines.") }}</p>
-  {% else %}
-  {% with r=rec, prefix=t("Recommendation") %}{% include "partials/reply.html" %}{% endwith %}
-  {% endif %}
-  <a class="btn" href="/claims/{{ claim_id }}?tab=investigation#fraud-check">{{ t("Check fraud signals") }} →</a>
 </section>

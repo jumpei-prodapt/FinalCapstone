@@ -4,7 +4,6 @@
 <div class="pagehead">
   <div>
     <h1>{{ t("New claim") }}</h1>
-    <p class="lead">{{ t("The first notice of loss, typed while the caller is on the phone. The values go straight to the API, which tokenises them; this page keeps none of them and logs no form.") }}</p>
   </div>
 </div>
 {% if not session.token %}
@@ -16,7 +15,6 @@
     <ol class="vstepper">
       {% for anchor, text in parts %}<li><a href="#{{ anchor }}">{{ t(text) }}</a></li>{% endfor %}
     </ol>
-    <p class="note">{{ t("Emails, transcripts, scans and photos are added later on the claim (intake API).") }}</p>
   </nav>
   <form method="post" action="/intake" hx-post="/intake" hx-target="#intake-result" data-testid="intake-form" autocomplete="off">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">

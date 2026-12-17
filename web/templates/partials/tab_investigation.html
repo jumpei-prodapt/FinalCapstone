@@ -3,7 +3,6 @@
   {% include "partials/action.html" %}
   <div class="card" id="fraud-check">
     <h2 class="sechead">{{ t("Fraud signals") }}</h2>
-    <p>{{ t("Check this claim for links to other claims. An investigator reviews any signals.") }}</p>
     {% if signals.ok %}
     {{ m.table(signals.body.signals, [("code", t("Signal")), ("linked_claims", t("Linked claims")), ("signal_id", t("Signal id"))], testid="claim-signals", mono=("signal_id",), empty=t("No signals in the last check."), small=true) }}
     {% elif signals.code != "fraud_check_not_found" %}
@@ -11,7 +10,7 @@
     {% endif %}
     <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/fraud-check" hx-post="/claims/{{ claim_id }}/fraud-check" hx-target="#sec-investigation" hx-swap="outerHTML" class="actions">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-      <button type="submit" class="btn primary">{{ t("Run check on this claim") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
+      <button type="submit" class="btn primary">{{ t("Check this claim for links to other claims") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
       <a class="btn text" href="/claims/{{ claim_id }}?tab=assessment#calculate">{{ t("Return to assessment") }} →</a>
     </form>
   </div>
