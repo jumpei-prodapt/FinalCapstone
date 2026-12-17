@@ -1,5 +1,10 @@
 # Workbench UI: Copilot V3 adapted to Streamlit
 
+**Since 2026-12-17 this is the fallback UI.** The main UI is the web UI in `web/`
+(ADR-151 third revision, [ux/web-redesign.ja.md](ux/web-redesign.ja.md),
+[evidence/web-ui.md](../evidence/web-ui.md)); `make demo` starts both. This page describes the
+Streamlit workbench only.
+
 The English Copilot V3 mock is the visual and interaction reference. The actual
 workbench reads live responses from the existing API, rather than replaying the
 mock's outcomes. Launch from the repository root with `make demo`.

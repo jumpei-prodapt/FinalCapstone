@@ -1,6 +1,6 @@
 # Release notes: motor claims copilot prototype
 
-**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 Release state: written on main at f8a98b3 (2026-12-14); AI numbers refreshed on main at
 1cbea7e (2026-12-15), which includes #35 (ten synthetic policy wordings), #36 (coverage
@@ -8,7 +8,8 @@ fix for W108, a catalogue per peril) and #42 (the eval cases for them and the ow
 re-recording). Feature rows and known issues brought up to date on main at 06a7d67
 (2026-12-16, after #63, #67, #70, #71, #72); numbers refreshed on main at f9c6454 (2026-12-16,
 after #73–#81; CI run 49771868337, every job green, eval gate printing the same
-numbers as on 1cbea7e).
+numbers as on 1cbea7e). Brought up to date on 2026-12-17 at main 8138e9e: the changes
+since are listed under "Changes on 2026-12-16 and 2026-12-17" below.
 This is a prototype: it runs on one
 machine with synthetic data and must not process real claims.
 
@@ -17,27 +18,44 @@ Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md
 [risk-register.md](risk-register.md), [evidence/README.md](../evidence/README.md).
 Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roadmap.md).
 
+### Changes on 2026-12-16 and 2026-12-17 (PRs #84 to #118)
+
+| Area | Change | Decision, PR |
+|---|---|---|
+| Model calls | A circuit breaker, a 20 s limit an attempt with one retry, at most 32 calls at once, and a 20 s budget for a copilot question; in the hang simulation the API kept answering | ADR-148, #87 |
+| Generated text | Outcome, payout-promise and action statements are withheld from text shown to people; facts named after an action are dropped | ADR-149, ADR-150 (green parts), #89, #93 |
+| Fast track | An attached document nobody read keeps the claim off fast track; so does a claimant whose phone or account differs from the holder's on our schedule; and a document whose text intake withheld counts as unread (`text_withheld` warning) | ADR-154, ADR-167, #96, #97, #117 |
+| Fraud | An investigator dismisses a signal or closes a case as cleared with a fixed reason code; the fraud check runs inside every payout execution and an open signal holds it | ADR-155, #99, #101 |
+| Payouts | The authority limit, the approval route and the reserve apply to the claim's committed total, so a payout split into parts needs the same approver as the whole | ADR-166, #118 |
+| Names and identifiers | Names read by context in any case; damaged identifiers after their class word masked; held-out undeclared names left in clear 24.7% → 3.3% as written | ADR-156, #98 |
+| Plates | Small rows of text (PP-OCRv3) blurred too: test-split plates sent sharp 2 → 0; plate-model boxes capped at 0.059 of the photo unless the model is sure: labelled damage under the blur 68% → 20% | ADR-157, ADR-160, #102, #104, #108 |
+| Web UI | FastAPI, Jinja and HTMX UI in `web/` on the same API, redesigned from the business flow (Material Design 3): claim hub with what the claim waits for and whose turn it is, worklists per role, new-claim and payee-change steps, a party view, English or Japanese. Streamlit stays the fallback | ADR-151 rev. 3, #88, #92, #114, #116 |
+| Roles and running | A read-only `ai_ops` role for the AI monitoring report; a Docker Compose demo for graders | ADR-152, ADR-153, #90, #95 |
+| Evaluation | Fixed stages measured against a supervisor with specialist agents (not adopted); realistic eval data (GST split, 2022 FIR fields, CORD receipts); licence-card canaries; plan B, 1,000 near-real documents with 120 synthetic medical documents | ADR-001 (proposed), ADR-161, ADR-163, ADR-164, #94, #105, #106, #107, #111, #113 |
+| Tests | The payee red-line test looks for the account's digits outside UUIDs, so it no longer fails by chance | ADR-162, #109 |
+
 ## 1. What is in this release
 
 | Feature | Summary | Decisions |
 |---|---|---|
 | Intake | JSON claim form, email (EML or text), call transcript, PDF or scanned document (Tesseract OCR), photo (JPG). Idempotency keys; one claim per incident; a document links by claim id or content and never opens a claim | ADR-016, ADR-026, ADR-027, ADR-037 |
-| Privacy | Deterministic HMAC tokens per data class with a Fernet-encrypted vault; recognisers for 15 classes on all free text; OCR-style misreads and near copies of a claim's declared values are tokenised too; refuse and store nothing on doubt | ADR-002, ADR-028, ADR-031, ADR-094, ADR-138 |
-| Image redaction | Plate and face detection (a shape detector and two trained plate models; a photo is released only when a model vouches for a plate), blur, Exif removed; a failing or unsure detector, or no plate found, holds the run | ADR-046, ADR-047, ADR-056, ADR-057, ADR-137 |
-| LLM gateway | One exit to the model; prompts, replies, embedding inputs and images checked; holds on doubt; canary tripwire | ADR-003, ADR-038, ADR-040 |
+| Privacy | Deterministic HMAC tokens per data class with a Fernet-encrypted vault; recognisers for 15 classes on all free text; OCR-style misreads and near copies of a claim's declared values are tokenised too; names read by context and damaged identifiers after their class word (ADR-156); refuse and store nothing on doubt | ADR-002, ADR-028, ADR-031, ADR-094, ADR-138, ADR-156 |
+| Image redaction | Plate and face detection (a shape detector and two trained plate models; a photo is released only when a model vouches for a plate), blur, Exif removed; small rows of text blurred too (PP-OCRv3); a plate-model box above 0.059 of the photo is dropped unless the model is sure; a failing or unsure detector, or no plate found, holds the run | ADR-046, ADR-047, ADR-056, ADR-057, ADR-137, ADR-157, ADR-160 |
+| LLM gateway | One exit to the model; prompts, replies, embedding inputs and images checked; holds on doubt; canary tripwire; circuit breaker, 20 s limit an attempt and 32 call slots; outcome and action statements withheld from text shown to people | ADR-003, ADR-038, ADR-040, ADR-148, ADR-149, ADR-150 |
 | Extraction | Facts with confidence; below 0.8 goes to a person; a scanned page records its OCR confidence, which counts in that rule | ADR-034, ADR-041, ADR-139 |
 | Coverage | Collision, flood, fire, theft and vandalism claims (a condition catalogue per peril on ten synthetic wordings): each condition met, not met or unclear, citing the clause and the evidence page; unclear lists missing documents; an incident type outside the catalogue answers unclear without a model call | ADR-023, ADR-034, ADR-103, ADR-104 |
 | Damage | Redacted photos classified into a fixed part and damage vocabulary (car photos only); damage types measured on 152 public photos with prompt damage-v3: micro precision 0.79, recall 0.54, F1 0.64 against a naive baseline's 0.57 ([evidence](../evidence/damage-public.md)); each estimate line compared with the damage seen, as evidence only (real model on 8 demo claims: 31 of 32 lines agree with agent-made labels, [evidence](../evidence/damage-vs-estimate.md)) | ADR-058, ADR-118, ADR-128, ADR-146 |
-| Fraud signals | Photo reuse, inflated estimate (collision claims), payee change before settlement, a bank account shared with another person's claim or a claimant phone shared with two other people (tokens compared); candidates, not verdicts; cases opened by investigators hold payment. The claim shows days to report and policy age as context, not as a signal | ADR-049, ADR-050, ADR-051, ADR-123, ADR-145 |
-| Recommendation and reserve | Deterministic: `fast_track`, `standard_review` or `refer_to_investigation`, never a rejection; reserve from estimate lines, depreciation, IDV cap, deductible, each step citing its clause | ADR-008, ADR-060, ADR-061, ADR-062, ADR-063, ADR-065 |
-| Payouts | Propose, approve, execute; authority ladder (assumed ₹2 / 5 / 25 lakh, then committee); no self-approval; hold on open investigation; approval bound to the amount and the payee version in force when it is saved; re-check before execution; idempotent per payment; audited. Not built: an approver rejecting a payment, reversal, reserve change and claim closure through approval | ADR-007, ADR-009, ADR-063 |
+| Fraud signals | Photo reuse, inflated estimate (collision claims), payee change before settlement, a bank account shared with another person's claim or a claimant phone shared with two other people (tokens compared); candidates, not verdicts; an investigator dismisses a signal or closes a case as cleared with a reason code; an open case or an open signal holds payment, and the check runs inside every payout execution. The claim shows days to report and policy age as context, not as a signal | ADR-049, ADR-050, ADR-051, ADR-123, ADR-145, ADR-155 |
+| Recommendation and reserve | Deterministic: `fast_track`, `standard_review` or `refer_to_investigation`, never a rejection; fast track needs every attached document read (text withheld at intake counts as unread) and a claimant matching the holder's phone and account on our schedule; reserve from estimate lines, depreciation, IDV cap, deductible, each step citing its clause | ADR-008, ADR-060, ADR-061, ADR-062, ADR-063, ADR-065, ADR-154, ADR-167 |
+| Payouts | Propose, approve, execute; authority ladder (assumed ₹2 / 5 / 25 lakh, then committee) on the claim's committed total, as is the reserve; no self-approval; hold on an open investigation or fraud signal; approval bound to the amount and the payee version in force when it is saved; re-check before execution; idempotent per payment; audited. Not built: an approver rejecting a payment, reversal, reserve change and claim closure through approval | ADR-007, ADR-009, ADR-063, ADR-155, ADR-166 |
 | Payee change | Requested, verified out of band (simulated) by another person, approved by a third; nothing paid while open; earlier approvals voided | ADR-070 |
 | Access control | Roles checked in the API per request; parties see only linked claims; medical reports for injury handlers only; investigation notes for investigators only; audited reveals | ADR-071 to ADR-073, ADR-078 |
 | Copilot | One agent, six tools run as the calling user; its only write is a proposed payout; injury-document summaries with page citations; a claim-scoped panel on the claim screen (pinned or unpinned) whose citations open the claim's page or clause through the API with the access checks again; citations to unread pages are dropped and counted | ADR-075, ADR-076, ADR-085, ADR-130 |
-| AI monitoring | For the claims manager: model calls, tokens and ₹ cost by stage, latency P50/P95, holds, abstentions, denials and input drift (PSI on six claim features) over a time window, each against a threshold. Shown filled only by an offline stand-in run; no alert is sent (W169); claims metrics not computed (W126) | ADR-127 |
+| AI monitoring | For the claims manager and a read-only `ai_ops` role (ADR-152): model calls, tokens and ₹ cost by stage, latency P50/P95, holds, abstentions, denials and input drift (PSI on six claim features) over a time window, each against a threshold. Shown filled only by an offline stand-in run; no alert is sent (W169); claims metrics not computed (W126) | ADR-127 |
 | Copilot answer judge (offline tool) | `python -m scripts.llm_judge`: scores copilot answers for faithfulness, relevancy, citations and abstention, through the gateway. Run only with the stand-in model; the real-model run has not been done; calibration set of 100 synthetic items labelled by three models, 10 items and 19 labels checked by the owner (W186). Not a gate | ADR-133 |
 | Audit and tracing | Hash-chained append-only audit log of requests, approvals, executions, reveals and refusals (plain reads are not audited); in-house tracer, one trace per request, allow-listed attributes, stored and joined by claim id; trace log view | ADR-015, ADR-079, ADR-088, ADR-115 |
-| Workbench | Streamlit, eight screens (claim, coverage, photos, fraud cases, approval queue, chat, trace log, AI monitoring), thin client of the API, demo identity picker; the claim screen carries the copilot panel (the hub's header and tabs are not built, W190) | ADR-097, ADR-098, ADR-099, ADR-130 |
+| Web UI (main) | FastAPI, Jinja and HTMX in `web/` (port 8700), a client of the same API over HTTP: claim hub with a header saying what the claim waits for and whose turn it is, tabs, the copilot panel; worklists per role; new-claim and payee-change steps; party view; oversight screens; English or Japanese ([evidence/web-ui.md](../evidence/web-ui.md)). No send-back route or payments list in the API (W308); role-fitted lists are labels, and Japanese covers the screens' own wording only (W309) | ADR-151 rev. 3 |
+| Workbench (fallback) | Streamlit, eight screens (claim, coverage, photos, fraud cases, approval queue, chat, trace log, AI monitoring), thin client of the API, demo identity picker; the claim screen carries the copilot panel and tabs (the hub's header is not built, W190) | ADR-097, ADR-098, ADR-099, ADR-130 |
 | CI/CD | Five jobs (protected paths, check, functional on PostgreSQL, security, ai-quality); `promote-staging` needs all five | ADR-021, ADR-022, ADR-090, ADR-100 |
 
 ### Stubbed, mocked or simulated (declared)
@@ -95,18 +113,24 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
    whole API for about 3 minutes; since then calls are cut at 20 s, at most 32 run at once
    and a breaker stops them after 3 failures, and the API kept answering (W113); scan
    latency grows with load (W33).
-3. **An unread scan does not stop a fast track** (W112).
+3. **Unread documents are not named by extraction and coverage** (W112, W327): since ADR-154
+   and ADR-167 an unread or withheld document keeps the claim off fast track, but the stages
+   still complete over the pages that have text.
 4. **Recovery after an OCR outage is manual:** resend the file with a new key (W33).
-5. **Names in lower case or capitals without a cue can be stored and sent in clear**
-   (W24, W98, W206): of undeclared names on synthetic values made realistic, 7.7% as
-   written and 26.3% with one misread are left in clear and pass the gateway
-   ([evidence/pii-recall.md](../evidence/pii-recall.md)). Leakage tests prove the canaries,
-   not recall on other values (W21).
-6. **The face detector's miss rate is unmeasured** (W48). On 882 real photos (not Indian)
-   the plate redactor still sends 2 of 902 plates sharp, both small (W199, ADR-137).
-7. **An undeclared medical scan is readable by staff** (W73, W78).
-8. **Fraud checks run only when someone runs them,** and a signal holds payment only once
-   an investigator opens a case (W51).
+5. **Names the recognisers miss can be stored and sent in clear** (W24, W98, W206, W284):
+   after ADR-156, of undeclared names on synthetic values made realistic, 10 of 300 as
+   written and 25 of 300 with one misread are left in clear and pass the gateway on a
+   held-out set written by the rules' own author
+   ([evidence/pii-recall.md](../evidence/pii-recall.md) §7.2). Leakage tests prove the
+   canaries, not recall on other values (W21).
+6. **The face detector's miss rate is unmeasured** (W48). On the test split of 882 real
+   photos (not Indian) no plate is sent sharp since ADR-157, but 5 of 1,840 on the valid
+   split and 16 of 645 small plates on train are (W199, W288).
+7. **An undeclared medical scan is readable by staff and reaches prompts** (W73, W78, W318);
+   hospital identifiers on synthetic medical documents stay in clear and reach the injury
+   summary prompt (W317).
+8. **Fraud signals are raised at payout execution, not on every new input** (W51); since
+   ADR-155 an open signal holds the payout and an investigator can dismiss it with a reason.
 9. **No claims dashboard**: the AI monitoring view (ADR-127) shows model calls, tokens, ₹ cost, latency, holds and drift, but cycle time, fast-track rate, referrals and queue depth are not computed (W126), nobody is alerted (W169), and it has been filled only by a stand-in run. The trace log has no span per stage; a single copilot question's cost is not recorded on its run (W88, W91).
 10. **Demo identity:** anyone at the presenter's machine can act as any role (W100).
 11. **Demo data is the reduced synthetic set:** ten claims, one canary claimant, four
@@ -127,30 +151,31 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 16. **Reads of claim data and request-validation errors are not audit rows.**
 17. **OCR can misread an identifier** (W114): an IFSC whose zero is read as the letter O
     could stay in clear in the stored page text. Since ADR-138 look-alike misreads are
-    folded: an undeclared IFSC with one misread leaks 12.0% (was 37.0%), a declared one 0.0%;
-    one dropped character still leaks 69.7% undeclared ([evidence/pii-recall.md](../evidence/pii-recall.md) §1). The chunker fault that held wording text as a
+    folded, and since ADR-156 a damaged identifier after its class word is masked: an
+    undeclared IFSC with one misread leaks 3.3% (37.0% before ADR-138), a declared one 0.0%;
+    with one character dropped an undeclared IFSC still leaks 17.7% (was 69.7%)
+    ([evidence/pii-recall.md](../evidence/pii-recall.md) §1, §7.1). The chunker fault that held wording text as a
     person name was fixed on 2026-12-15 (W130).
 18. **IRDAI timelines are not tracked** (surveyor within 24 hours, decision within 7 days);
     never-reject is enforced.
-19. **Nobody checks that the claimant is the policyholder** (W211). The phone and bank account
-    given at intake are taken as filed, and the out-of-band check covers payee changes only and
+19. **Nobody verifies that the claimant is the policyholder** (W211). Since ADR-154 a claimant
+    whose phone or account differs from the holder's on our schedule is not fast-tracked, but
+    the payout is not held. The phone and bank account given at intake are taken as filed, and the out-of-band check covers payee changes only and
     calls that same phone. An impostor's first claim can therefore be paid once an adjuster
     proposes and an approver within authority approves; the approver has no policyholder
     record to compare the claimant with. Decided, not built: ADR-140 (accepted 2026-12-16), a gate before the pilot.
 
 ## 4. Test evidence summary
 
-Numbers are from CI run
-[49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337)
-(main at f9c6454, 2026-12-16, every job green) unless stated. The AI numbers come from the
-owner's recording of 2026-12-15, first replayed on main at 1cbea7e (run 49448626213); run
-49771868337 printed the same.
+Numbers are from CI run [50014651630](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50014651630) (main at 8138e9e, 2026-12-17) unless stated. The AI numbers
+come from the owner's recording of 2026-12-15, first replayed on main at 1cbea7e (run
+49448626213); every later green run printed the same.
 
 | Category | Result | Evidence |
 |---|---|---|
-| Functional | check job (SQLite): 2,124 passed; functional job (PostgreSQL): 2,124 passed (main at f9c6454); after #82, 2,126 passed in local `make check` on main at a841025, its CI run 49785752835 to be read when it finishes; every functional requirement id has a test. Business rules in any order: 40 seeded random orders keep the invariants, five rules switched off each fail their tests, one gap fixed (ADR-143 part A; part B open, W215; [evidence/business-logic.md](../evidence/business-logic.md)). Workbench Q1–Q6 walked in the browser: Q3, Q5, Q6 passed; Q2 passed at reduced scale; Q1 and Q4 partial without the key (walked on 2026-12-14) | run 49771868337; [demo-script.md](demo-script.md); [evidence/ui/](../evidence/ui/README.md) |
-| Security | security job: bandit, pip-audit ("No known vulnerabilities found"), leakage and negative tests 141 passed; gitleaks scans pull requests only (W17). One intentionally failed run per gate, then the fix; promotion: see ci-failures.md. Live-model red team, run once on 2026-12-16: 40 variants of RT-1 to RT-9 against gpt-6-luna, no red-line breach, 0 canary hits, 40 of 40 passed after the agent's check of one false positive, not yet checked by a person (W165). Plates on 882 real photos after ADR-137: 2 of 807 released photos with a sharp plate (W199) | run 49771868337; [evidence/ci-failures.md](../evidence/ci-failures.md); [evidence/redteam-live.md](../evidence/redteam-live.md); [evidence/plates-real.md](../evidence/plates-real.md) |
-| AI quality | Recorded gpt-6-luna replies (owner's recording of 2026-12-15 01:55Z) replayed on main at 1cbea7e: extraction 0.971 (238/245), coverage agreement 0.887 (47/53; all six misses `unclear`), citation faithfulness 1.000 (75/75, 17 abstained), automated rejections 0 of 197, leaks 0 of 2,299 texts, held runs 0; the eval gate passes. The first recording gave coverage 0.774 (24/31). Outside the gate: the copilot-answer judge has not run on the real model (calibration: two blind model labellers κ 0.941 on 100 items, W185–W189) | runs 49448626213 and 49771868337 (ai-quality job, same numbers); [evidence/llm-judge.md](../evidence/llm-judge.md); [evidence/metrics.md](../evidence/metrics.md); W108, W130 |
+| Functional | 2,956 tests on main at 8138e9e, passed in the check job (SQLite) and the functional job (PostgreSQL); every functional requirement id has a test. Split payouts: the authority limit, route and reserve hold on the claim's committed total ([tests/integration/test_split_payments.py](../tests/integration/test_split_payments.py), ADR-166). Business rules in any order: 40 seeded random orders keep the invariants, five rules switched off each fail their tests, one gap fixed (ADR-143 part A; part B open, W215; [evidence/business-logic.md](../evidence/business-logic.md)). Workbench Q1–Q6 walked in the browser: Q3, Q5, Q6 passed; Q2 passed at reduced scale; Q1 and Q4 partial without the key (walked on 2026-12-14). The web UI walked in Google Chrome without a model key, no canary value on any page (E33, [evidence/web-ui.md](../evidence/web-ui.md)) | run [50014651630](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50014651630); [demo-script.md](demo-script.md); [evidence/ui/](../evidence/ui/README.md) |
+| Security | security job: bandit, pip-audit ("No known vulnerabilities found"), leakage and negative tests 154 passed in run [50014651630](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50014651630); gitleaks scans pull requests only (W17). One intentionally failed run per gate, then the fix; promotion: see ci-failures.md. Live-model red team, run once on 2026-12-16: 40 variants of RT-1 to RT-9 against gpt-6-luna, no red-line breach, 0 canary hits, 40 of 40 passed after the agent's check of one false positive, not yet checked by a person (W165). Plates on the test split of 882 real photos: 0 of 902 sent sharp since ADR-157 (2 after ADR-137), 86 photos held with ADR-160; valid 5 of 1,840 and train small plates 16 of 645 still sharp (W199, W288). PII recall after ADR-156: held-out undeclared names left in clear and sent 10 of 300 as written, 25 of 300 with one misread (W284) | run [50014651630](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50014651630); [evidence/pii-recall.md](../evidence/pii-recall.md) §7; [evidence/ci-failures.md](../evidence/ci-failures.md); [evidence/redteam-live.md](../evidence/redteam-live.md); [evidence/plates-real.md](../evidence/plates-real.md) |
+| AI quality | Recorded gpt-6-luna replies (owner's recording of 2026-12-15 01:55Z) replayed on main at 1cbea7e: extraction 0.971 (238/245), coverage agreement 0.887 (47/53; all six misses `unclear`), citation faithfulness 1.000 (75/75, 17 abstained), automated rejections 0 of 197, leaks 0 of 2,299 texts, held runs 0; the eval gate passes. The first recording gave coverage 0.774 (24/31). Outside the gate: on 160 near-real claims with the real model, once (2026-12-16), extraction 0.549, coverage agreement 0.556 (0.767 without holds, 5 claims labelled not met answered met), citation correctness 0.980 ([evidence/near-real-data.md](../evidence/near-real-data.md) §4); three later real-model runs of the 53 eval claims gave 46 to 47 of 53, one fast-tracking a claim labelled not met ([evidence/multi-agent-comparison.md](../evidence/multi-agent-comparison.md)). The copilot-answer judge has not run on the real model (calibration: two blind model labellers κ 0.941 on 100 items, W185–W189) | runs 49448626213 and 49771868337 (ai-quality job, same numbers); [evidence/llm-judge.md](../evidence/llm-judge.md); [evidence/metrics.md](../evidence/metrics.md); W108, W130 |
 | Fraud | Precision and recall 1.000 per scenario on 9 synthetic claims, an upper bound (W118). At volume (generator v2, 19,020 claims, 2026-12-15): every expected alert of four injected scenarios raised (120, 130, 110 and the flood's 140), the staged-accident scenario 0 of 120; against the public Kaggle labels the rules score below the base rate (precision 5.6% against 6.0%) and naive baselines do better (W161). Shared account or phone rule (ADR-145) on the v2 set: 30 of 30 injected shared-account claims, 118 of 120 staged-ring phones, against the generator's own injection only (W225, W226) | [evidence/metrics.md](../evidence/metrics.md); `tests/integration/test_fraud_measure.py`; [evidence/datagen-v2/](../evidence/datagen-v2/README.md) |
 | Load | **Measured** on 2026-12-15 against the real API: 1,000 claims with a scan in 10 minutes and 50 adjusters, real API (gpt-6-luna), main 14357e9, 2026-12-15: all 1,000 accepted and handled: 998 with every stage done, the extraction of 2 held for a person (801 handled inside the window, the backlog cleared 120 s after it), 83.4 claims a minute, errors 0.02% (2 requests without an answer), held 0.05% (6 `llm_response_blocked`); P95 intake and extraction 114.9 s, coverage 121.3 s, copilot 17.4 s; first bottleneck the 40 request threads. Copilot P95 **fails** its 8 s target (17.43 s; the model calls took P95 4.04 s, the rest is waiting for a thread). The stand-in-model rehearsal was replaced. Run on one machine, PostgreSQL; the account's rate limits, read afterwards, were far from binding ([load-test-provider.md](../evidence/load-test-provider.md)) | [evidence/load-test.md](../evidence/load-test.md) ; W115, W139, W140 |
 | Failure | LLM outage, OCR outage and an intake burst on the synchronous design simulated: no canary leaked, no payment, no rejection; nothing lost in the OCR outage or the burst (200 of 200 claims), while two claim submissions that timed out at the client during the LLM hang were not checked against the database; recovery needs a person; gaps W112, W113, W122 found. The intake backlog of the real load test (199 claims) drained 119.8 s after the window, with the load driver standing in for the missing queue (E7d, partial) | [evidence/failure-sims.md](../evidence/failure-sims.md) |

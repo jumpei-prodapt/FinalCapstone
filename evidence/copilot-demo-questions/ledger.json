@@ -1,0 +1,29 @@
+{
+ "cap_inr": "300",
+ "runs": [
+  {
+   "name": "smoke-standin",
+   "inr": "0"
+  },
+  {
+   "name": "smoke-live",
+   "inr": "1.2114"
+  },
+  {
+   "name": "eval-live (step 1)",
+   "inr": "61.1782"
+  },
+  {
+   "name": "demo-r1 (step 2, usage not captured; booked at its Rs 20 stop)",
+   "inr": "20"
+  },
+  {
+   "name": "demo-r2",
+   "inr": "3.3117"
+  },
+  {
+   "name": "demo-r3",
+   "inr": "2.9927"
+  }
+ ]
+}

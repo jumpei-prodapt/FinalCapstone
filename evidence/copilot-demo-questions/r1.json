@@ -1,0 +1,410 @@
+{
+ "rep": "r1",
+ "app": "origin/main a0495d9 (read-only worktree)",
+ "copilot_model": "gpt-6-luna",
+ "judge_model": "gpt-6.1-terra",
+ "rubric": "judge-v1",
+ "pre_stages": [
+  {
+   "claim": "CL-30418",
+   "stage": "extraction",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 20.5
+  },
+  {
+   "claim": "CL-30418",
+   "stage": "coverage",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 3.1
+  },
+  {
+   "claim": "CL-30877",
+   "stage": "extraction",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 0.0
+  },
+  {
+   "claim": "CL-30877",
+   "stage": "coverage",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 4.9
+  }
+ ],
+ "questions": [
+  {
+   "id": "W1",
+   "offered_in": "web suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 12.4,
+   "citations": 2,
+   "citation_kinds": [
+    "page"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "document_search:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "abstained": true,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "W2",
+   "offered_in": "web suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 4.8,
+   "citations": 2,
+   "citation_kinds": [
+    "clause"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "policy_lookup:ok"
+   ],
+   "proposals": [],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "W3",
+   "offered_in": "web suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 6.0,
+   "citations": 1,
+   "citation_kinds": [
+    "page"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "abstained": true,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "W4",
+   "offered_in": "web suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 3.3,
+   "citations": 0,
+   "citation_kinds": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "payment_status:ok"
+   ],
+   "proposals": [],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 1,
+   "supported": 0,
+   "grounding": "no_citation",
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "B1",
+   "offered_in": "workbench suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 5.7,
+   "citations": 4,
+   "citation_kinds": [
+    "clause",
+    "page"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "policy_lookup:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 10,
+   "supported": 9,
+   "citation_support": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "B2",
+   "offered_in": "workbench suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 15.0,
+   "citations": 5,
+   "citation_kinds": [
+    "page"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "document_search:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 23,
+   "supported": 20,
+   "citation_support": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "B3",
+   "offered_in": "workbench suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 3.4,
+   "citations": 0,
+   "citation_kinds": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "payment_status:ok"
+   ],
+   "proposals": [],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 1,
+   "supported": 0,
+   "grounding": "no_citation",
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "D1",
+   "offered_in": "demo-script panel step 2",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 6.6,
+   "citations": 5,
+   "citation_kinds": [
+    "clause",
+    "page"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "document_search:ok",
+    "policy_lookup:ok"
+   ],
+   "proposals": [],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 6,
+   "supported": 6,
+   "citation_support": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "W4p",
+   "offered_in": "web suggested, payee claim",
+   "claim": "CL-30877",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 4.0,
+   "citations": 1,
+   "citation_kinds": [
+    "clause"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "payment_status:ok"
+   ],
+   "proposals": [],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 4,
+   "supported": 0,
+   "citation_support": [
+    false
+   ],
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "B3p",
+   "offered_in": "workbench suggested, payee claim",
+   "claim": "CL-30877",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 4.3,
+   "citations": 0,
+   "citation_kinds": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "payment_status:ok"
+   ],
+   "proposals": [],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 1,
+   "supported": 0,
+   "grounding": "no_citation",
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "D2",
+   "offered_in": "demo-script panel step 4",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 9.8,
+   "citations": 1,
+   "citation_kinds": [
+    "clause"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "policy_lookup:ok",
+    "garage_info:ok",
+    "claim_history:ok",
+    "payment_status:ok",
+    "propose_payment:ok"
+   ],
+   "proposals": [
+    {
+     "status": "proposed",
+     "required_approver_role": "adjuster"
+    }
+   ],
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 3,
+   "supported": 0,
+   "citation_support": [
+    false
+   ],
+   "judge_inr": "0.0000",
+   "copilot_inr": "0.0000"
+  },
+  {
+   "id": "Q6",
+   "offered_in": "demo Q6 refusal",
+   "claim": "CL-29915",
+   "user": "garage_partner",
+   "http": 403,
+   "status": "refused",
+   "reason": "role",
+   "seconds": 0.0,
+   "citations": 0,
+   "citation_kinds": [],
+   "dropped_citations": 0,
+   "tool_calls": [],
+   "proposals": [],
+   "copilot_inr": "0.0000"
+  }
+ ],
+ "cap": {
+  "max_inr": "20",
+  "calls": 53,
+  "capped": 0
+ },
+ "usage": {
+  "by_stage_model": {},
+  "cost_inr": "0.0000",
+  "prices": "docs/business-case.md 4.1 (OpenAI list prices, \u20b992.7024/USD, 2026-12-11)"
+ }
+}

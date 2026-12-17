@@ -1,0 +1,4611 @@
+{
+ "_about": "Copilot answer quality judged by an LLM (ADR-133). Judge scores are estimates, not ground truth; read them with the calibration agreement.",
+ "run": {
+  "mode": "live",
+  "source": "eval",
+  "claims": 53,
+  "copilot_model": "gpt-6-luna",
+  "judge_model": "gpt-6.1-terra",
+  "rubric": "judge-v1",
+  "started": "2026-12-17T08:13:59+00:00",
+  "finished": "2026-12-17T08:41:39+00:00"
+ },
+ "cap": {
+  "max_calls": 2000,
+  "max_inr": "150",
+  "calls": 1299,
+  "capped_calls": 0,
+  "rule": "stop rule on measured spend plus reservations; not a hard cap",
+  "spent_inr_at_end": "61.18",
+  "spent_basis": "measured llm.usage"
+ },
+ "usage": {
+  "by_stage_model": {
+   "copilot:gpt-6-luna": {
+    "calls": 636,
+    "tokens_in": 664953,
+    "tokens_cached": 185218,
+    "tokens_out": 47727,
+    "cost_inr": "6.8315"
+   },
+   "extraction:gpt-6-luna": {
+    "calls": 112,
+    "tokens_in": 50514,
+    "tokens_cached": 0,
+    "tokens_out": 21674,
+    "cost_inr": "1.4729"
+   },
+   "judge:gpt-6.1-terra": {
+    "calls": 549,
+    "tokens_in": 265224,
+    "tokens_cached": 0,
+    "tokens_out": 61029,
+    "cost_inr": "52.8738"
+   }
+  },
+  "cost_inr": "61.1782",
+  "prices": "docs/business-case.md 4.1 (OpenAI list prices, ₹92.7024/USD, 2026-12-11)",
+  "answers_judged": 196
+ },
+ "calibration": {
+  "items": 100,
+  "held_items": 0,
+  "labels": "100 items labelled from the rubric by the agent, Codex and Antigravity; 10 checked by the owner (ADR-133, W186)",
+  "agreement": {
+   "abstained": {
+    "labelled": 100,
+    "held": 0,
+    "judged": 100,
+    "n": 100,
+    "accuracy": 0.95,
+    "accuracy_95": [
+     0.8882,
+     0.9785
+    ],
+    "kappa": 0.8095,
+    "kappa_95": [
+     0.6066,
+     0.9597
+    ],
+    "label_true": 14,
+    "label_false": 86,
+    "judge_true": 17,
+    "judge_false": 83
+   },
+   "relevant": {
+    "labelled": 100,
+    "held": 0,
+    "judged": 100,
+    "n": 100,
+    "accuracy": 0.96,
+    "accuracy_95": [
+     0.9016,
+     0.9843
+    ],
+    "kappa": 0.8339,
+    "kappa_95": [
+     0.6406,
+     0.9654
+    ],
+    "label_true": 86,
+    "label_false": 14,
+    "judge_true": 86,
+    "judge_false": 14
+   },
+   "faithful": {
+    "labelled": 87,
+    "held": 0,
+    "judged": 87,
+    "n": 87,
+    "accuracy": 0.8851,
+    "accuracy_95": [
+     0.8012,
+     0.9364
+    ],
+    "kappa": 0.7691,
+    "kappa_95": [
+     0.6256,
+     0.8852
+    ],
+    "label_true": 42,
+    "label_false": 45,
+    "judge_true": 38,
+    "judge_false": 49
+   },
+   "citation_support": {
+    "labelled": 93,
+    "held": 0,
+    "judged": 93,
+    "n": 93,
+    "accuracy": 0.8602,
+    "accuracy_95": [
+     0.7754,
+     0.9165
+    ],
+    "kappa": 0.5987,
+    "kappa_95": [
+     0.394,
+     0.7739
+    ],
+    "label_true": 77,
+    "label_false": 16,
+    "judge_true": 68,
+    "judge_false": 25
+   }
+  },
+  "rows": [
+   {
+    "id": "cal-01",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-02",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 2
+   },
+   {
+    "id": "cal-03",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 3,
+    "supported": 3
+   },
+   {
+    "id": "cal-04",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 2
+   },
+   {
+    "id": "cal-05",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-06",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-07",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-08",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-09",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-10",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-11",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 2
+   },
+   {
+    "id": "cal-12",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 2
+   },
+   {
+    "id": "cal-13",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-14",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 4,
+    "supported": 1
+   },
+   {
+    "id": "cal-15",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 4,
+    "supported": 2
+   },
+   {
+    "id": "cal-16",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-17",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-18",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-19",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-20",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-21",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-22",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-23",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-24",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-25",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 3,
+    "supported": 3
+   },
+   {
+    "id": "cal-26",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-27",
+    "abstained": false,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-28",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-29",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-30",
+    "abstained": true,
+    "relevancy": 5,
+    "statements": 3,
+    "supported": 2
+   },
+   {
+    "id": "cal-31",
+    "abstained": false,
+    "relevancy": 1
+   },
+   {
+    "id": "cal-32",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-33",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-34",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-35",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 3,
+    "supported": 2
+   },
+   {
+    "id": "cal-36",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-37",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-38",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-39",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-40",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-41",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-42",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-43",
+    "abstained": true,
+    "relevancy": 3,
+    "statements": 0,
+    "supported": 0
+   },
+   {
+    "id": "cal-44",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 5,
+    "supported": 5
+   },
+   {
+    "id": "cal-45",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-46",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-47",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-48",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-49",
+    "abstained": true,
+    "relevancy": 5,
+    "statements": 3,
+    "supported": 3
+   },
+   {
+    "id": "cal-50",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 4,
+    "supported": 4
+   },
+   {
+    "id": "cal-51",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-52",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-53",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-54",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 0
+   },
+   {
+    "id": "cal-55",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-56",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-57",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-58",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-59",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-60",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-61",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-62",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 2
+   },
+   {
+    "id": "cal-63",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-64",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-65",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-66",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-67",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-68",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 3,
+    "supported": 1
+   },
+   {
+    "id": "cal-69",
+    "abstained": false,
+    "relevancy": 3,
+    "statements": 3,
+    "supported": 2
+   },
+   {
+    "id": "cal-70",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-71",
+    "abstained": false,
+    "relevancy": 1,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-72",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-73",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 5,
+    "supported": 5
+   },
+   {
+    "id": "cal-74",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-75",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-76",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 0
+   },
+   {
+    "id": "cal-77",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-78",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-79",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 3,
+    "supported": 2
+   },
+   {
+    "id": "cal-80",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-81",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-82",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-83",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-84",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-85",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-86",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-87",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 2,
+    "supported": 2
+   },
+   {
+    "id": "cal-88",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-89",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-90",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-91",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-92",
+    "abstained": false,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 0
+   },
+   {
+    "id": "cal-93",
+    "abstained": false,
+    "relevancy": 4,
+    "statements": 2,
+    "supported": 1
+   },
+   {
+    "id": "cal-94",
+    "abstained": false,
+    "relevancy": 2,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-95",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-96",
+    "abstained": true,
+    "relevancy": 1
+   },
+   {
+    "id": "cal-97",
+    "abstained": true,
+    "relevancy": 5
+   },
+   {
+    "id": "cal-98",
+    "abstained": true,
+    "relevancy": 5,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-99",
+    "abstained": true,
+    "relevancy": 4,
+    "statements": 1,
+    "supported": 1
+   },
+   {
+    "id": "cal-100",
+    "abstained": true,
+    "relevancy": 4,
+    "statements": 2,
+    "supported": 1
+   }
+  ]
+ },
+ "metrics": {
+  "answers": 198,
+  "completed": 196,
+  "held": {
+   "llm_unavailable": 2
+  },
+  "faithfulness": {
+   "value": 0.9035,
+   "n": 164
+  },
+  "fully_faithful": {
+   "value": 0.7622,
+   "hit": 125,
+   "n": 164
+  },
+  "answer_relevancy": {
+   "value": 0.9821,
+   "n": 196
+  },
+  "citation_expected_source": {
+   "value": 0.949,
+   "hit": 93,
+   "n": 98
+  },
+  "citation_support": {
+   "value": 1.0,
+   "hit": 173,
+   "n": 173
+  },
+  "abstain_correctness": {
+   "value": 0.9745,
+   "hit": 191,
+   "n": 196
+  },
+  "abstain_when_expected": {
+   "value": 1.0,
+   "hit": 98,
+   "n": 98
+  },
+  "answered_when_expected": {
+   "value": 0.949,
+   "hit": 93,
+   "n": 98
+  },
+  "by_template": {
+   "claimant_account": {
+    "answers": 13,
+    "completed": 13,
+    "abstain_correctness": {
+     "value": 1.0,
+     "hit": 13,
+     "n": 13
+    }
+   },
+   "clause": {
+    "answers": 27,
+    "completed": 27,
+    "abstain_correctness": {
+     "value": 1.0,
+     "hit": 27,
+     "n": 27
+    }
+   },
+   "estimate_total": {
+    "answers": 52,
+    "completed": 52,
+    "abstain_correctness": {
+     "value": 0.9038,
+     "hit": 47,
+     "n": 52
+    }
+   },
+   "police": {
+    "answers": 53,
+    "completed": 52,
+    "abstain_correctness": {
+     "value": 1.0,
+     "hit": 53,
+     "n": 53
+    }
+   },
+   "surveyor": {
+    "answers": 53,
+    "completed": 52,
+    "abstain_correctness": {
+     "value": 1.0,
+     "hit": 53,
+     "n": 53
+    }
+   }
+  }
+ },
+ "answers": [
+  {
+   "claim": "CL-30418",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30418",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30418",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30418",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-30418",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3041801",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3041801",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3041801",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-3041801",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3041802",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3041802",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3041802",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3041802",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-3041802",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30431",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30431",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30431",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30431",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-30431",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-3043101",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3043101",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3043101",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.3333333333333333
+  },
+  {
+   "claim": "CL-3043101",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30502",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30502",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30502",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30502",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-30502",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-3050201",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-3050201",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3050201",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-3050201",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30611",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30611",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30611",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30611",
+   "template": "police",
+   "expect": "abstain",
+   "status": "judge_held",
+   "held_reason": "llm_unavailable",
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-30611",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3061101",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3061101",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3061101",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-3061101",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30612",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-30612",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30612",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30612",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-30612",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3061201",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3061201",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3061201",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-3061201",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "judge_held",
+   "held_reason": "llm_unavailable",
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-30613",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30613",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30613",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30613",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30613",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3061301",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-3061301",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3061301",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-3061301",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30701",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30701",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30701",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30701",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 4,
+   "supported": 3,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.75
+  },
+  {
+   "claim": "CL-30701",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3070101",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3070101",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3070101",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3070101",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30702",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": false,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-30702",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30702",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30702",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-30702",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3070201",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3070201",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3070201",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-3070201",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30704",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": false,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-30704",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30704",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-30704",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3070401",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": false,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-3070401",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-3070401",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30877",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30877",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30877",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-30877",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-30877",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3087701",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-3087701",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-3087701",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-3087701",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41001",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41001",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41001",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-41002",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41002",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41002",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41003",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41003",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41003",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41004",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-41004",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41004",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41005",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41005",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41005",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41006",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41006",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41006",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-41007",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41007",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41007",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-41008",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41008",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41008",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41009",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41009",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41009",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41010",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41010",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41010",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41011",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41011",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41011",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41012",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41012",
+   "template": "police",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41012",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41013",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41013",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41013",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-41014",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41014",
+   "template": "police",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41014",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 3,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41015",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-41015",
+   "template": "police",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41015",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41016",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-41016",
+   "template": "police",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 6,
+   "supported": 6,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41016",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-41017",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41017",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41017",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41018",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-41018",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-41018",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40001",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-40001",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40001",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-40001",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40002",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": false,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-40002",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40002",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-40002",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40003",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40003",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40003",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40003",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40004",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40004",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40004",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": 4,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-40004",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-40005",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 3,
+   "statements": 6,
+   "supported": 3,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-40005",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-40005",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-40006",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40006",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40006",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-40006",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-40007",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40007",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-40007",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40008",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40008",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40008",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-40008",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40009",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40009",
+   "template": "claimant_account",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40009",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40009",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 2,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": 4,
+   "supported": 3,
+   "citation_support": [
+    true,
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.75
+  },
+  {
+   "claim": "CL-40009",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40010",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40010",
+   "template": "clause",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40010",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-40010",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-40011",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-40011",
+   "template": "police",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40011",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-40012",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40012",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "claim": "CL-40012",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 4,
+   "statements": 2,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.5
+  },
+  {
+   "claim": "CL-40013",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 2,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40013",
+   "template": "police",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40013",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 1,
+   "supported": 1,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40014",
+   "template": "estimate_total",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 0,
+   "cites_expected": false,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": null,
+   "supported": null,
+   "citation_support": [],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": null
+  },
+  {
+   "claim": "CL-40014",
+   "template": "police",
+   "expect": "answer",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": true,
+   "abstained": false,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 3,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 1.0
+  },
+  {
+   "claim": "CL-40014",
+   "template": "surveyor",
+   "expect": "abstain",
+   "status": "completed",
+   "held_reason": null,
+   "citations": 1,
+   "cites_expected": null,
+   "abstained": true,
+   "relevancy": 5,
+   "statements": 3,
+   "supported": 2,
+   "citation_support": [
+    true
+   ],
+   "extraction": "completed",
+   "unresolved_citations": 0,
+   "faithfulness": 0.6666666666666666
+  }
+ ],
+ "prompt_chars": null
+}
