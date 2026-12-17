@@ -210,3 +210,15 @@ def test_the_language_switch_needs_the_csrf_token_and_a_page_of_ours(web: Web) -
     )
     assert odd.status_code == 303
     assert 'lang="en"' in web.client.get("/").text or 'lang="ja"' in web.client.get("/").text
+
+
+def test_a_location_that_came_back_as_a_token_reads_hidden_value() -> None:
+    """A place word a recogniser took for a name comes back as a token; the list and the
+    claim say "hidden value" instead of drawing the raw token."""
+    from web import core
+
+    env = core.environment()
+    token = "tok_name_" + "a2" * 10
+    drawn = env.from_string("{% if x is token %}hidden value{% else %}{{ x }}{% endif %}")
+    assert drawn.render(x=token) == "hidden value"
+    assert drawn.render(x="Adyar, Chennai") == "Adyar, Chennai"

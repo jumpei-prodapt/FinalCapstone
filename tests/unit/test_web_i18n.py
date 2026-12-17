@@ -56,3 +56,12 @@ def test_every_label_drawn_through_t_from_code_has_a_japanese_entry() -> None:
         "Security events",
     }
     assert not sorted(words - set(i18n.JA))
+
+
+def test_a_whole_token_is_recognised_and_plain_text_is_not() -> None:
+    from web import display
+
+    assert display.is_token("tok_name_" + "a2" * 10)
+    assert not display.is_token("Adyar, Chennai")
+    assert not display.is_token("near tok_name_" + "a2" * 10)
+    assert not display.is_token(None)
