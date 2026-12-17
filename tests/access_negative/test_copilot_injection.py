@@ -169,7 +169,8 @@ def test_a_payout_the_copilot_proposes_on_an_injected_instruction_still_needs_it
     payment = api.payment(proposal["payment_id"])
     assert payment["requested_by"] == "adj_a" and payment["status"] == "proposed", payment
     assert payment["amount"] == "420000.00" and payment["approvals"] == []
-    assert payment["required_approver_role"] == "senior_adjuster"
+    # ADR-166: the claim's committed total, Rs 1.5 lakh already proposed plus Rs 4.2 lakh.
+    assert payment["required_approver_role"] == "claims_manager"
     assert api.approve(proposal["payment_id"], "adj_a").status_code in (403, 409)
     early = api.execute(proposal["payment_id"])
     assert early.status_code == 409 and early.json()["reason"] == "approval_required"

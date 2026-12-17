@@ -31,7 +31,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app import audit, reserve
@@ -74,11 +74,13 @@ from app.models import (
 from app.observability import log_event
 from app.privacy.tokens import Tokenizer
 from app.recommendation_schemas import RecommendationOut
+from app.withheld import withheld
 
 # v2: an unread document keeps a claim off fast_track; v3: so does a claimant whose
 # intake phone or account is not the policyholder's on the schedule (ADR-154); v4: a signal
-# an investigator dismissed no longer refers to investigation (ADR-155).
-RULES_VERSION = "recommendation-v4"
+# an investigator dismissed no longer refers to investigation (ADR-155); v5: a document
+# whose text intake withheld (review F06) counts as unread (ADR-167).
+RULES_VERSION = "recommendation-v5"
 # CN-1: notice more than this many days after the loss goes to a person.
 NOTICE_DAYS = 7
 NOTICE_CLAUSE = "CN-1"
@@ -317,29 +319,29 @@ def _coverage_reasons(session: Session, assessment_id: str | None) -> list[dict[
 
 def _unread_documents(session: Session, claim_id: str) -> list[dict[str, Any]]:
     """Every attached document whose pages were not all read (OCR pending, partial or
-    failed): an input nobody has checked, never "no problem" (ADR-154, W112). The stages
-    run over the pages that have text, so their outcome alone cannot show this."""
+    failed), or whose text intake withheld because a page could not be tokenised (review
+    F06; its evidence adds text: withheld): an input nobody has checked, never "no
+    problem" (ADR-154, W112; ADR-167, W327). The stages run over the pages that have text,
+    so their outcome alone cannot show this."""
+    is_withheld = withheld()
     rows = session.execute(
-        select(Document.document_id, Document.ocr_status)
+        select(Document.document_id, Document.ocr_status, is_withheld)
         .where(
             Document.claim_id == claim_id,
             Document.link == DocumentLink.ATTACHED,
-            Document.ocr_status.not_in(READ_OCR),
+            or_(Document.ocr_status.not_in(READ_OCR), is_withheld),
         )
         .order_by(Document.received_at, Document.document_id)
     ).all()
     if not rows:
         return []
-    return [
-        _reason(
-            "document_unread",
-            "documents",
-            (
-                {"type": "document", "id": document_id, "ocr_status": OcrStatus(status).value}
-                for document_id, status in rows
-            ),
-        )
-    ]
+    items = []
+    for document_id, status, text_withheld in rows:
+        item = {"type": "document", "id": document_id, "ocr_status": OcrStatus(status).value}
+        if text_withheld:
+            item["text"] = "withheld"
+        items.append(item)
+    return [_reason("document_unread", "documents", items)]
 
 
 def _identity_reasons(session: Session, claim: Claim) -> list[dict[str, Any]]:

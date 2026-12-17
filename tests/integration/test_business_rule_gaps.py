@@ -53,18 +53,20 @@ def test_an_approver_approves_up_to_the_limit_and_not_one_paisa_over(
     approver = f"{role}_x"
     api.tokens[approver] = users.create_user(db, approver, role)
     claim_id = api.submitted_claim_id()
-    # The requester is a claims manager, so the approver is never the requester.
-    over_id = api.propose(claim_id, over, user="manager").json()["payment_id"]
+    # The requester is a claims manager, so the approver is never the requester. The limit
+    # applies to the claim's committed total (ADR-166), so the at-limit payment is approved
+    # first, and a second payment then takes the total one paisa over.
     at_id = api.propose(claim_id, at_limit, user="manager").json()["payment_id"]
+    assert api.approve(at_id, approver).status_code == 200
+    assert api.payment(at_id)["status"] == "approved"
 
+    one_paisa = Decimal(over) - Decimal(at_limit)
+    over_id = api.propose(claim_id, str(one_paisa), user="manager").json()["payment_id"]
     refused = api.approve(over_id, approver)
     assert refused.status_code == 403
     assert refused.json()["detail"] == "authority_limit"
     assert api.payment(over_id)["status"] == "proposed"
     assert "authority_limit" in _denials(db, approver, "payment.approve")
-
-    assert api.approve(at_id, approver).status_code == 200
-    assert api.payment(at_id)["status"] == "approved"
 
 
 def test_the_committee_approves_above_every_other_limit(api: Api, db: Database) -> None:
