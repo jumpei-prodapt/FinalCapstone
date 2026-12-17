@@ -2,6 +2,7 @@
 {% import "macros.html" as m %}
 {% block title %}Security events{% endblock %}
 {% block content %}
+{% include "partials/oversight_nav.html" %}
 <h1>Security events <span class="jp">監査</span></h1>
 <p class="lead">Attempts the API stopped, reveals of clear values, payout and payee decisions, across claims; newest first. Ids and codes only. Viewing this is itself audited. A claim's own audit trail and trace are on its Audit tab.</p>
 {% if events is none %}

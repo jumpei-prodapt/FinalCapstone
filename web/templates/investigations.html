@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Investigations") }}{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>{{ t("Investigations") }}</h1>
+    {% if session.token %}<p class="lead">{{ t("Claims under investigation or with a payout on hold. While an investigation is open, the API holds every payout on the claim.") }}</p>{% endif %}
+  </div>
+  <a class="btn" href="/fraud">{{ t("Fraud signals") }}</a>
+</div>
+{% if not session.token %}
+<div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
+{% elif reply.status == 403 %}
+{% include "partials/nothing_to_see.html" %}
+{% else %}
+{% with r=reply, prefix=t("Claims") %}{% include "partials/reply.html" %}{% endwith %}
+{% if reply.ok %}
+<ul class="list" data-testid="investigations">
+  {% for r in rows %}
+  <li><a class="item" href="/claims/{{ r.claim_id }}?tab=investigation">
+    <span class="title">{{ r.claim_id }}</span>
+    <span class="end"><span class="tag {{ r.tone }}">{{ t(r.tag) }}</span></span>
+    <span class="sub">{{ r.incident_type }} · {{ r.incident_date }}{% if r.payout %} · {{ t("Open payout") }} {{ rupees(r.payout) }}{% endif %}</span>
+    {% if r.hold %}<span class="sub">{{ t("Payout held") }} <span class="code">{{ r.hold }}</span></span>{% endif %}
+  </a></li>
+  {% else %}
+  <li class="empty">{{ t("No claim is under investigation or on hold.") }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endif %}
+{% endblock %}

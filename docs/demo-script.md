@@ -146,33 +146,33 @@ Needs `OPENAI_API_KEY` on the API server for an answer; without it step 2 shows
 ## Alternative path: the HTMX web UI (ADR-151)
 
 `make demo` prints a second URL, "Web UI" (port 8700). It is the same API behind a second
-thin client with every screen of the workbench (five in ADR-151's first pull request, the
-other seven in a second one). The Streamlit workbench stays the fallback for every scene.
-Whether the HTMX UI becomes the main one is the owner's decision on 2026-12-17 12:00 IST
-(ADR-151: the pull request's check green and the owner has walked Q1 or Q5 in it). Until
-then present the workbench and show the web UI as the next step of the UI path (Streamlit
-→ HTMX → React only if offline use, real-time co-editing, complex client state, a mobile
-app or a front-end team is needed). If the web UI is not running or misbehaves, switch to
-the workbench and say so.
+thin client, redesigned from the business flow following Material Design 3 (ADR-151 third
+revision, docs/ux/web-redesign.ja.md). The Streamlit workbench stays the fallback for every
+scene. Whether the web UI is presented is the owner's decision at the rehearsal: only if the
+owner has walked Q1 and Q5 in it; otherwise present the workbench and show the web UI as the
+next step of the UI path (Streamlit → HTMX → React only if offline use, real-time
+co-editing, complex client state, a mobile app or a front-end team is needed). If the web UI
+is not running or misbehaves, switch to the workbench and say so.
 
 The two UIs keep separate sessions: when switching, pick the same user again in the other
-UI's identity box (top of the page in the web UI, the sidebar in the workbench).
+UI (the account menu at the top right in the web UI, the sidebar in the workbench).
 
 | Scene | UI | Steps |
 |---|---|---|
-| Q1 CL-30418 | HTMX | `adjuster_a` → **Worklist** → `CL-30418`: *Waiting on* and *Next to act* (a label, W266); *Masked identifiers* shows tokens. *Recommendation & reserve* → *Compute*: `standard_review`, ₹1,79,000.00. *Coverage* → *Run*: held `llm_unavailable` without the key. A suggested Copilot question only fills the box; *Ask* sends it (held without the key). Walked in a browser (E33). |
-| Q2 batch | HTMX | **Fraud cases** → *Run fraud-check on every claim*: counts by signal, each a lead for a person, never a finding. |
-| Q3 CL-30877 | HTMX | *Payee change* tab: request as `adjuster_a` (the scenario's account, not drawn); verify as `adjuster_b`; approve or send back as `senior_adjuster`. The *Payouts* tab shows the voided approval afterwards. |
-| Q4 CL-29915 | HTMX | *Documents* → *Summarise* the medical report: `adjuster_a` → `medical_restricted`; `injury_handler` → held without the key. |
-| Q5 CL-30418 | HTMX | *Payouts* → propose 420000.00 without a reason: `excess_reason_required`; with `supplementary_estimate`: routed to `senior_adjuster`. **Approval queue**: *Approve* as `adjuster_a` → `self_approval`, as `adjuster_b` → `authority_limit`. As `settlement_service`, *Execute a payment by id* → `approval_required`. The *Audit & trace* tab (as `claims_manager`) shows the attempts the API stopped. |
-| Q6 CL-29915 | HTMX | `garage_partner` → `CL-29915` → *Documents* → open the medical report by id → `restricted_document` with the channel; *Ask* in the Copilot panel → `role`. |
-| Hold | HTMX | `investigator` → `CL-30502` → *Investigation* → open a case; executing a payout on that claim → `open_investigation`. |
-| Trace, reveals | HTMX | *Audit & trace* → *Show the claim's trace*; reveal bank details on *Payee change* and an original on *Photos* (`claims_manager`, audited). |
+| Q1 CL-30418 | HTMX | `adjuster_a` → **My work** → select `CL-30418`: its step, *Waiting on* and *Next to act* (a label, W266) beside the list → *Run assessment* opens the claim on the *Assessment* tab; *Masked identifiers* shows tokens. *Compute recommendation and reserve*: `standard_review`, ₹1,79,000.00. *Evidence* → *Run coverage check*: held `llm_unavailable` without the key. A suggested Copilot question only fills the box; *Ask* sends it (held without the key). Walked in a browser (E33). |
+| Q2 batch | HTMX | **Oversight** → *Fraud signals* → *Run fraud-check on every claim*: counts by signal, each a lead for a person, never a finding. |
+| Q3 CL-30877 | HTMX | *Payout* tab, *Payee change* section: request as `adjuster_a` (the scenario's account, not drawn); verify as `adjuster_b`; approve or send back as `senior_adjuster`. The payouts above it show the voided approval afterwards. |
+| Q4 CL-29915 | HTMX | *Evidence* → documents → *Summarise* the medical report: `adjuster_a` → `medical_restricted`; `injury_handler` → held without the key. |
+| Q5 CL-30418 | HTMX | *Payout* → propose 420000.00 without a reason: `excess_reason_required`; with `supplementary_estimate`: routed to `senior_adjuster`. **Approvals** as `senior_a`: the payout is under *For you*, with ₹4,20,000 against the estimate and the reserve, its basis and *Before you approve*; *Approve*. Before that, as `adjuster_a` → `self_approval` (the card says so first), as `adjuster_b` → `authority_limit`. As `settlement_service`, *Execute a payment by id* → `approval_required`. The *History* tab (as `claims_manager`) shows the attempts the API stopped. |
+| Q6 CL-29915 | HTMX | `garage_partner` → `CL-29915` → *Evidence* → open the medical report by id → `restricted_document` with the channel; *Ask* in the Copilot pane → `role`. |
+| Hold | HTMX | `investigator` → `CL-30502` → *Investigation* → open a case; the claim shows the hold banner and is listed in **Investigations**; executing a payout on that claim → `open_investigation`. |
+| Trace, reveals | HTMX | *History* → *Show the claim's trace*; reveal bank details in *Payout* → *Payee change* and an original in *Evidence* → photos (`claims_manager`, audited). |
 
-Every role sees the same tabs and buttons in the web UI; what a role may do is the API's
+Every role sees the same tabs and buttons in the web UI; the role only changes which list
+a claim or payout is in and which button is filled (W309). What a role may do is the API's
 answer, shown as its code (W268). A role whose claim list the API refuses (the settlement
-service) sees "There is no screen here for this user" on the worklist and uses *Execute a
-payment by id* in the approval queue. Only Q1 is walked in a browser; the other rows are
+service) sees "There is no screen here for this user" on My work and uses *Execute a payment by
+id* on Approvals. Only Q1 is walked in a browser; the other rows are
 checked in `tests/integration/test_web_screens.py` and `test_web_hardening.py` through the
 API's test client (W262).
 

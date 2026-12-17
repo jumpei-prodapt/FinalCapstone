@@ -1,12 +1,12 @@
 {% import "macros.html" as m %}
-<div class="tabpane" data-testid="tab-coverage">
+<section class="sec" id="sec-coverage" data-testid="tab-coverage">
   {% include "partials/action.html" %}
   <div class="actions">
-    <form method="post" action="/claims/{{ claim_id }}/extraction" hx-post="/claims/{{ claim_id }}/extraction" hx-target="#tab-body">
+    <form method="post" action="/claims/{{ claim_id }}/extraction" hx-post="/claims/{{ claim_id }}/extraction" hx-target="#sec-coverage" hx-swap="outerHTML">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
       <button type="submit" class="btn">Run extraction</button>
     </form>
-    <form method="post" action="/claims/{{ claim_id }}/coverage" hx-post="/claims/{{ claim_id }}/coverage" hx-target="#tab-body">
+    <form method="post" action="/claims/{{ claim_id }}/coverage" hx-post="/claims/{{ claim_id }}/coverage" hx-target="#sec-coverage" hx-swap="outerHTML">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
       <button type="submit" class="btn primary">Run coverage check</button>
     </form>
@@ -48,7 +48,7 @@
   {% endif %}
 
   <h3>Search this claim's documents</h3>
-  <form method="post" action="/claims/{{ claim_id }}/search" hx-post="/claims/{{ claim_id }}/search" hx-target="#tab-body" class="actions">
+  <form method="post" action="/claims/{{ claim_id }}/search" hx-post="/claims/{{ claim_id }}/search" hx-target="#sec-coverage" hx-swap="outerHTML" class="actions">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     <input type="text" name="query" value="{{ query or '' }}" maxlength="1000" aria-label="Search query" class="grow">
     <button type="submit" class="btn">Search</button>
@@ -60,4 +60,4 @@
   {% with r=found, prefix="Search" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
   {% endif %}
-</div>
+</section>

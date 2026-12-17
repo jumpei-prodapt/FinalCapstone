@@ -10,10 +10,12 @@ free ports, then drives Google Chrome (channel "chrome"; set PLAYWRIGHT_CHANNEL=
 Playwright's own Chromium after `playwright install chromium`). Screenshots go to
 evidence/web-ui/ when WEB_EVIDENCE=1.
 
-The walk: pick adjuster_a → worklist → CL-30418 (what it waits on, whose turn; masked
-identifiers) → compute recommendation and reserve (standard_review, ₹1,79,000.00) →
-coverage (held without the key) → Documents tab → Payouts tab → a suggested Copilot
-question fills the box only → ask (held without the key). Every page is checked for the
+The walk (the redesign, ADR-151 third revision): pick adjuster_a → My work → select
+CL-30418 (its step and next step beside the list) → Run assessment → the claim (stepper,
+what it waits on, whose turn; masked identifiers) → compute recommendation and reserve
+(standard_review, ₹1,79,000.00) → Evidence tab: coverage (held without the key) and the
+documents → Payout tab → a suggested Copilot question fills the box only → ask (held
+without the key). Every page is checked for the
 canary values and for console errors (a CSP violation would be one).
 """
 
@@ -102,10 +104,15 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         expect(page.get_by_test_id("acting-as")).to_have_text("adjuster_a")
         worklist = page.get_by_test_id("worklist")
         expect(worklist.get_by_role("link", name="CL-30418")).to_be_visible()
-        shot(page, "worklist")
+        shot(page, "my-work")
 
+        # List and detail: the claim's summary and its one next step beside the list.
         worklist.get_by_role("link", name="CL-30418").click()
+        expect(page.get_by_test_id("chosen")).to_contain_text("CL-30418")
+        shot(page, "my-work-selected")
+        page.get_by_test_id("chosen").get_by_role("link", name="Run assessment").click()
         expect(page.get_by_test_id("claim-id")).to_have_text("CL-30418")
+        expect(page.get_by_test_id("stepper")).to_be_visible()
         expect(page.get_by_test_id("waiting-on")).to_contain_text("Waiting on")
         page.get_by_text("Masked identifiers").click()
         expect(page.get_by_test_id("masked-identifiers")).to_contain_text("Policy number")
@@ -116,20 +123,20 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         expect(page.get_by_test_id("reserve")).to_contain_text("₹1,79,000.00")
         shot(page, "recommendation-reserve")
 
-        page.get_by_role("tab", name="Coverage").click()
+        page.get_by_role("tab", name="Evidence").click()
         expect(page.locator("#tab-coverage")).to_have_attribute("aria-selected", "true")
         # No hx-push-url: the history cache is off, so the URL stays the claim's (ADR-151).
-        expect(page).to_have_url(f"{web_url}/claims/CL-30418")
+        expect(page).to_have_url(f"{web_url}/claims/CL-30418?tab=assessment")
         page.get_by_role("button", name="Run coverage check").click()
         expect(page.locator('[data-code="llm_unavailable"]')).to_be_visible()
         shot(page, "coverage-held-without-key")
 
-        page.get_by_role("tab", name="Documents").click()
+        # Documents and photos are in the Evidence tab with the coverage check.
         expect(page.get_by_test_id("documents")).to_be_visible()
         assert page.get_by_test_id("documents").locator("tbody tr").count() >= 1
         shot(page, "documents")
 
-        page.get_by_role("tab", name="Payouts").click()
+        page.get_by_role("tab", name="Payout").click()
         expect(page.get_by_test_id("tab-payments")).to_be_visible()
         expect(page.locator("#tab-payments")).to_have_attribute("aria-selected", "true")
         expect(page.locator('[role="tab"][aria-selected="true"]')).to_have_count(1)

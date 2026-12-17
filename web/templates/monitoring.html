@@ -2,6 +2,7 @@
 {% import "macros.html" as m %}
 {% block title %}AI monitoring{% endblock %}
 {% block content %}
+{% include "partials/oversight_nav.html" %}
 <h1>AI monitoring <span class="jp">AI監視</span></h1>
 <p class="lead">Counts, rates, durations, token counts, ₹ and reason codes only: no claim, person or text. Each view is audited. What each status asks of whom: docs/ai-monitoring-alerts.md.</p>
 <form method="get" action="/monitoring" class="actions">

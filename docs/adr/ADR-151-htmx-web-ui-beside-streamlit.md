@@ -6,8 +6,13 @@ criteria: [presented_claim]
 decided_by: human
 status: accepted
 date: 2026-12-16
-approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"
+approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"; and on 2026-12-17 in the same chat, after judging the V3-mock layout (pull request #112, closed) "だめです。全然使えません。UX観点で見直しを実行。HTMLでゼロから設計し直してください。…Googleのデザインガイドを参考に…業務フローやデザインからUXを設計し直して", answered the follow-up questions "設計の土台にしない (推奨)" (Streamlit stays as the fallback, not as the design's basis), "閉じて作り直す (推奨)", "設計を先に確認 (推奨)", "フリーズを延ばす", and after seeing docs/ux/web-redesign.ja.md and docs/ux/wireframes.html, "この方向で作る (推奨)", "API の値で絞る (推奨)", "英語既定＋日本語切替 (推奨)", "発表の場面から (推奨)" (third revision)
 sources:
+  - docs/ux/web-redesign.ja.md and docs/ux/wireframes.html (the UX review, business flows and wireframes the owner approved on 2026-12-17)
+  - https://m3.material.io/foundations/layout/breakpoints/overview (breakpoints; two panes from 840dp, checked 2026-12-17)
+  - https://m3.material.io/foundations/layout/canonical-examples/list-detail (list-detail layout, checked 2026-12-17)
+  - https://m3.material.io/components/navigation-rail/guidelines (3–7 destinations, leading edge, FAB on top, checked 2026-12-17)
+  - https://m3.material.io/components/all-buttons (one high-emphasis button per screen, checked 2026-12-17)
   - ADR-097 (the workbench is a thin HTTP client; demo identity is a picker over seeded tokens kept server-side)
   - AGENTS.md (authorisation is decided in the API on every request, never in the UI)
   - https://htmx.org/docs/#security (htmx security notes on escaping, CSP and htmx.config.allowEval, checked 2026-12-16)
@@ -64,6 +69,26 @@ terms: a reveal is a POST that the API decides and audits, every role is offered
 bank details are drawn once in a no-store fragment and kept nowhere, and an original photo
 is kept in the web process's memory for the session that revealed it, for one minute,
 behind an unguessable URL.
+
+**Third revision (2026-12-17): the web UI is redesigned from the business flow, following
+Material Design 3.** The owner judged the layout built on the V3 mock unusable and asked for
+a redesign from scratch; pull request #112 was closed. The approved design is in
+`docs/ux/web-redesign.ja.md` with wireframes in `docs/ux/wireframes.html`: a navigation rail
+(My work, Claims, Approvals, Investigations, Oversight; New claim as the rail's FAB), list
+and detail panes for the queues, one high-emphasis action per screen, the claim's steps as
+a stepper with tabs that follow the work (overview, evidence, assessment, payout,
+investigation, history), the Copilot as a supporting pane, plain words first and the API's
+codes beside them, and the demo tools (identity switch, guide) kept out of the work area.
+Role-fitted lists (your turn, payouts you can approve) compare what the API returns with
+the session's role, so no role name is written in `web/` and the API still decides every
+action. English by default with a Japanese switch. Build order: the presentation's scenes
+first (My work, claim, approvals, the investigation hold), then new claim, payee change,
+party views, the injury summary and oversight. The thin-client rule, the red lines and
+the security conditions below are unchanged; the routes stay, so the tests' safety checks
+stay as they are. Streamlit stays as the fallback and is not the design's basis;
+`OPEN_FIRST` stays `"workbench"` unless the owner walks Q1 and Q5 on the new UI at the
+rehearsal and says so. The 12:00 IST stop below is lifted; the freeze is extended by the
+owner.
 
 **Scope: every screen of the workbench.** The worklist, the claim (overview, what it waits
 on and who acts next, masked identifiers, tabs for recommendation and reserve, coverage,
