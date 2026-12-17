@@ -3,8 +3,9 @@ id: ADR-164
 title: A second near-real profile (plan B) of 1,000 documents on 320 claims with 120 synthetic medical documents, measured apart; the 160-claim profile and its numbers stay unchanged
 importance: high
 criteria: [presented_claim, red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the realistic-eval-data session on 2026-12-17 ("案2で承認": option 2, plan B as a second profile, the 160-claim profile and its numbers unchanged). Plan B itself was approved earlier in the PM chat; the independent advisor (Fable) recommended option 2, advice only'
 date: 2026-12-17
 sources:
   - docs/realistic-eval-data.md (plan B section; research of 2026-12-17 with links)
@@ -51,7 +52,7 @@ line 1, so the importance is high.
 
 ## Decision
 
-Proposed: option 2. It reaches the documents volume with realistic content and measures
+Option 2, approved by the owner. It reaches the documents volume with realistic content and measures
 health-data handling on it without moving any number already presented. Plan B's numbers sit
 in their own table and are never compared with or added to the 160-claim numbers. Medical
 documents are oversampled on purpose (12% of the documents, on 9% of the claims) so
