@@ -110,6 +110,12 @@ The detector contract of ADR-047 and the redactor are unchanged.
   under ADR-137 is a separate finding (W287).
 - Redaction is about 0.14 s slower a photo (median 0.209 s to 0.347 s, quiet, first 150
   test photos); a 30-photo claim takes about 4 s more (W201).
+- On larger photos it costs more: on the 163 damage close-ups the plate detector's time
+  a photo went from median 0.223 s to 0.707 s (p95 0.249 to 1.37 s, max 0.402 to 2.11 s;
+  that run was not kept quiet), `blur-on-damage/adr137.json` against `default.json` (W201).
+- A photo whose only candidates are text rows is now held as uncertain rather than as
+  "no plate found": on the 163 damage close-ups 3 holds move from image_plate_not_found to
+  image_detection_uncertain; 40 photos are sent either way.
 - A third model file (2.4 MB) is committed; English text detection, not trained on
   Indian plates (W175).
 - If the leaks come back with Indian or night photos, (c) is measured and ready (`tiles=True`).
