@@ -38,6 +38,9 @@ owner chose B with conditions (2026-12-17): it is built and re-measured in its o
 request. The redactor is not changed here, and the numbers above are P4b's as measured, not
 the final variant's.
 Spent **₹51.08** of the ₹300 cap (1,350 model calls, 0 errors, 0 holds by the gateway).
+B as built (V1, ADR-160's condition (d)) was then measured the same way: recall 0.447–0.494
+against P1's 0.306–0.376 on the same photos, with 2 of the 38 photos now held; ₹6.77 more,
+₹57.85 in all ([below](#adr-160-condition-d-b-as-built-measured-with-the-real-model)).
 
 ## Why
 
@@ -182,7 +185,9 @@ above P1's best run: P2a, P2b, P4b and P6 are; P3 and P4a are not.
 |---|---|---|
 | Pilot, P1, 20 photos (repeat 0, not scored) | 20 | 0.76 |
 | 7 patterns x 5 repeats x 38 photos | 1,330 | 50.31 |
-| **Total (ledger)** | **1,350** | **51.08** |
+| **Total, the patterns** | **1,350** | **51.08** |
+| ADR-160 B as built (V1), 5 repeats x 36 photos sent | 180 | 6.77 |
+| **Total (ledger)** | **1,530** | **57.85** |
 
 Tokens are the provider's counts from the gateway's `llm.usage` records (ADR-108), priced at
 gpt-6-luna's rates ($0.10 input, $0.01 cached input, $0.50 output per 1M tokens) and the RBI
@@ -190,6 +195,39 @@ rate of docs/business-case.md (₹92.7024 per USD), as in the ADR-001 comparison
 photo in the pilot; ₹1.13 to ₹1.81 per run of 38 photos (₹0.030 to ₹0.048 a photo; less
 blur, longer answers). The pilot's projection for 5 repeats of every pattern was ₹51, under the
 ₹300 cap, so no pattern or repeat was cut. No call was refused and no photo was held by the gateway.
+
+## ADR-160 condition (d): B as built, measured with the real model
+
+The owner chose B with conditions. The small-plates session built it on
+`task/plate-box-cap` at `971c5a7` (base `task/small-plates-v2` at `52ffd0c`; against
+`1e128ff`, where the patterns above were measured, the redactor differs only by the cap and
+by comments). This is variant V1: the cap is 0.059, a model box scoring 0.7 or more keeps
+the old 0.25 limit and still blurs and vouches, a photo with such a box above 0.25 is held
+as uncertain, and a photo whose only candidates were dropped by the cap is held as
+uncertain, not "no plate", so `--accept-no-plate` cannot send it (condition (b)).
+
+Same 38 photos, 5 runs, the app's own image path and gateway, from a read-only worktree of
+that commit ([JSON](adr160-b-damage-recall.json), counts only). Recall and precision are
+scored on the photos every run of B, P1 and P4b assessed: 33, because B holds 2 of the 38 and
+3 calls timed out in B's fifth run.
+
+| | Of the 38: sent strictly / released by ADR-118 / held | Recall, 5 runs | Precision, 5 runs |
+|---|---|---|---|
+| P1 (the redactor today) | 35 / 3 / 0 | 0.306–0.376 | 0.634–0.781 |
+| P4b (cap 0.059, as measured above) | 35 / 3 / 0 | 0.435–0.482 | 0.704–0.774 |
+| **B as built (V1)** | **34 / 2 / 2** (uncertain) | **0.447–0.494** | **0.731–0.778** |
+
+- **B as built keeps P4b's gain.** Every run of B is above P1's best run, by 0.07 to 0.19.
+  B and P4b overlap.
+- **2 of the 38 photos are now held** as uncertain, by the two new rules of V1 (the JSON
+  does not say which rule held which photo). They are left out of the scores above, as a
+  held photo is neither a hit nor a miss in the damage evaluation.
+- **Without B's fifth run** (and its 3 timeouts), the common set is 36 photos: B
+  0.467–0.511, P1 0.294–0.359, P4b 0.446–0.489. The same order.
+- **Cost:** 180 calls, ₹6.77 (3 timeouts, 0 refusals); the ledger stands at ₹57.85 of ₹300.
+- **Not measured here:** the plate evaluations of condition (c), which the small-plates
+  session runs on the same commit; variant V2 (a high-score box above 0.059 holds the whole
+  photo), which that session is comparing offline and which would need these 5 runs again.
 
 ## How to reproduce
 
@@ -210,6 +248,16 @@ The full run was `send` for P1, P2a, P2b, P3, P4a, P4b, P6, repeats 1 to 5, inte
 repeat, after a 20-photo pilot (repeat 0, not scored). `report` writes the JSON beside this
 file. Outputs hold counts, codes and positions in the sorted photo list only: no file
 name, box, pixel, plate text or model text.
+
+For condition (d), `send --pattern P1 --rep 1` to `--rep 5` ran from a worktree of the
+implementation with its own results folder (the ledger shared, so the cap covers every run),
+then:
+
+```bash
+uv run python -m scripts.experiments.blur_damage_tradeoff variant-report \
+  --variant-out <the implementation's results folder> --label "ADR-160 B, V1" \
+  --report evidence/adr160-b-damage-recall.json
+```
 
 ## What was not measured
 
