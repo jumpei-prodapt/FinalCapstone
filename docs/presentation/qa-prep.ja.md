@@ -1,6 +1,6 @@
 # 想定問答（パネル Q&A 準備）
 
-**数字は 2026-12-16、main `a841025`（#82 のマージ後）の時点。** 数字はすべて `evidence/` が正（[索引](../../evidence/README.md)）。この文書と食い違ったら `evidence/` に従う。
+**数字は 2026-12-16、main `a841025`（#82 のマージ後）の時点。2026-12-17 に設計レビューの指摘で Q9、Q10、Q12、Q16〜Q18、Q21〜Q22、Q29 を出典から直し、Q18d、Q20a、Q21a、Q22a〜Q22c を足した（main `a0495d9`）。** 数字はすべて `evidence/` が正（[索引](../../evidence/README.md)）。この文書と食い違ったら `evidence/` に従う。
 
 2026-12-18（金）の発表用。2026-12-16 時点の `main`（`f19cd20`）から作成し、同日 `main`
 （`f9c6454`、#73〜#81 のマージ後）で数字を出典から読み直し、#82 のマージ後（`a841025`）にテスト数と ADR 数を測り直した。回答は日本語で
@@ -97,17 +97,21 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 ### Q9. 4,000 件/日、災害時 40,000 件/日に耐えられるか？
 
 - **回答:** 1 日分の負荷は**流していない。** 計測したのは要件の負荷試験で、10 分で 1,000 件、
-  調査員 50 人。1,000 件すべて受付・処理、83.4 件/分（災害時平均 27.8 件/分の約 3 倍）、
-  エラー 0.02%、窓の終了後 119.8 秒でバックログ解消。ノート PC 1 台。40,000 件/日の戦略
-  （ジョブキュー、ステージごとのワーカープール）は設計のみ。
-- **English:** "We measured the burst the brief asks for, not a full day." / "One thousand claims in ten minutes were all accepted and processed, on one laptop." / "The queue for forty thousand a day is designed, not built."
-- **根拠:** [load-test.md](../../evidence/load-test.md)、[exceptions-and-limitations.md §1](../exceptions-and-limitations.md)（Throughput 行）、W33
+  調査員 50 人、ノート PC 1 台。**600 秒の窓の中で**受付できたのは 891 件、全ステージを終えたのは
+  801 件。残りは窓の終了後 119.8 秒で片づき、最終的に 1,000 件すべて受付・処理（2 件は抽出が
+  ゲートウェイで保留され人へ）。全体で 83.4 件/分（災害時平均 27.8 件/分の約 3 倍）、エラー 0.02%。
+  待ち行列は負荷生成器の中のメモリ上のキュー（deque）で、アプリのジョブキューではない。
+  40,000 件/日の戦略（ジョブキュー、ステージごとのワーカープール）は設計のみ。
+- **English:** "We measured the burst the brief asks for, not a full day." / "Within the ten-minute window, 891 of 1,000 were accepted and 801 fully processed; the rest cleared two minutes after it." / "The waiting line was an in-memory queue in the load generator; the job queue for forty thousand a day is designed, not built."
+- **根拠:** [load-test.md:60-75](../../evidence/load-test.md)（Throughput and backlog の表）、`loadtest/driver.py:4-6, 18`（キューの代わりの deque）、[exceptions-and-limitations.md §1](../exceptions-and-limitations.md)（Throughput 行）、W33
 
 ### Q10. 最初のボトルネックは？
 
 - **回答:** OCR ではなく、40 本のリクエストスレッド。14 秒で満杯になり、実行時間の 96% で
   満杯だった。モデル呼び出しと Tesseract がリクエストスレッドの中で動くため。コパイロットの
   P95 は 17.43 秒で、目標 8 秒に**未達**。モデル 1 回は P95 4.04 秒で、残りはスレッド待ち。
+  この 17.43 秒は ADR-148（ブレーカー、呼び出しの時間制限、コパイロットの 20 秒予算）の**前**の
+  計測で、同じ負荷では測り直していない。負荷のないときの P95 も測っていない（W139）。
 - **English:** "The first bottleneck is the request thread, not OCR." / "Copilot P95 was 17.4 seconds against an 8-second target: a fail." / "The model answered in about four seconds; the rest was waiting for a thread."
 - **根拠:** [business-case.md §5.1–§5.2](../business-case.md)、[load-test.md](../../evidence/load-test.md)「First bottleneck」、W139
 
@@ -127,11 +131,14 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 ### Q12. LLM プロバイダが落ちたらどうなる？
 
 - **回答:** 即座に失敗するケースでは、モデルステージは保留（held）になり、推奨は回答され、
-  支払・却下・漏洩はゼロ。**ハング**するケースでは、40 本のスレッドがすべて埋まり、
-  取込も含めて API 全体が約 3 分止まった。要件（LLM なしでも取込が続く）に**未達**。
-  対策（ジョブキュー、短いデッドライン、サーキットブレーカー）は設計のみ。
-- **English:** "A hanging provider stops the whole API for about three minutes; nothing was paid or leaked." / "Intake continuing without the LLM is not met for a hang." / "The fix is a job queue with its own worker limit and a circuit breaker: designed, not built."
-- **根拠:** [failure-sims.md §1](../../evidence/failure-sims.md)、[exceptions-and-limitations.md §1](../exceptions-and-limitations.md)（Availability 行）、W113
+  支払・却下・漏洩はゼロ。**ハング**するケースでは、ADR-148 の前は 40 本のスレッドがすべて埋まり、
+  取込も含めて API 全体が約 3 分止まった。ADR-148 で、1 回 20 秒・再試行 1 回の時間制限、
+  連続 3 回の失敗で開くサーキットブレーカー、同時 32 呼び出しの上限を**実装した**。同じシミュレーションの
+  再実行（スタブのプロバイダ）では、ハングした呼び出しは 40.5 秒で保留になり、45 件、90 秒で 225 件の
+  ハングでも API の応答は最も遅くて 0.08 秒だった。残っているのは、保留されたステージを人が
+  再実行するしかないこと（ジョブキューは設計のみ、W113 は partly）。
+- **English:** "Before ADR-148 a hanging provider stopped the whole API for about three minutes; nothing was paid or leaked." / "ADR-148 built the time limits and the circuit breaker; in the re-run the API kept answering within 0.08 seconds." / "Held stages still wait for a person to re-run them: the job queue is designed, not built."
+- **根拠:** [failure-sims.md §1](../../evidence/failure-sims.md)（10、20-21、56-62、72-82 行。再実行は d7eefc8）、[ADR-148](../adr/ADR-148-gateway-breaker-deadlines-copilot-budget.md)、`app/llm/gateway.py:31-37, 89-95`、[weaknesses.md](../weaknesses.md) W113
 
 ### Q13. OCR が止まったら？
 
@@ -171,17 +178,28 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
   保留する。60 件のリークテストがカナリア値を流し込み、各シンク（プロンプト、応答、ベクトル、
   ログ、トレース、エラー、画像）でヒット 0 を確認する。評価実行では 2,299 テキスト中 0。
   CI では、ログ出力を壊すとセキュリティゲートが落ちることを実証した。
-- **English:** "Sixty leakage tests plant canary values and assert zero at every sink." / "Zero hits in 2,299 texts of the evaluation run." / "We broke logging on purpose in CI and the security gate blocked the release."
-- **根拠:** [metrics.md §3.1–§3.2](../../evidence/metrics.md)、[ci-failures.md](../../evidence/ci-failures.md)
+  **ヒット 0 が証明するのは「既知の値を検出できること」で、見逃し率ではない。** ゲートウェイの
+  拒否テストはカナリア値で行うので、トリップワイヤー（既知の値の一覧と照合する検査）と認識器を
+  合わせて通っている。一覧にない実在の値はトリップワイヤーを素通りする（ADR-038 Consequences、W29）。
+  見逃し率は Q17 の別の計測で答える。
+- **English:** "Sixty leakage tests plant canary values and assert zero at every sink." / "Zero hits in 2,299 texts of the evaluation run." / "Zero canary hits proves known values are caught, by the tripwire and the recognisers together; it is not a miss rate."
+- **根拠:** [metrics.md §3.1–§3.2](../../evidence/metrics.md)、[ci-failures.md](../../evidence/ci-failures.md)、[ADR-038:46-50](../adr/ADR-038-llm-tripwire-source.md)、W29
 
 ### Q17. カナリアで捕まるのは当然では？ 未知の名前は？
 
-- **回答:** その通りで、カナリアのテストは再現率を証明しない（W21）。自前のテンプレートでは、
-  難しい行の名前 160 件中 80 件、キーワードのないエンジン番号 40 件中 40 件、リスト外の診断名
-  2 件中 2 件を認識器が見逃した。ゲートウェイの名前語リストが二段目の防御。NER は未構築で、
-  パイロット前の条件（R1）にしている。
-- **English:** "Canary tests prove the canaries are caught, not recall on unseen values." / "On our own templates the recognisers missed 80 of 160 hard-row names." / "This is a pilot blocker, R1."
-- **根拠:** [exceptions-and-limitations.md §1, §2.2](../exceptions-and-limitations.md)、[risk-register.md](../risk-register.md) R1、W21、W24、W27
+- **回答:** その通りで、カナリアのテストは再現率を証明しない（W21）。そこで、カナリアではない
+  値を 1 クラス 300 件ずつ作って測った（ADR-156 の後、2026-12-16、モデル呼び出しなし）。
+  - **規則を書いた側の文（official）:** 申告されていない名前は、書いたままで 0/300、OCR 風の誤読 1 文字で 14/300 が漏れた。
+  - **別に用意した文（held-out）:** 書いたままで 10/300（3.3%）、誤読 1 文字で 26/300（8.7%）が漏れ、
+    そのほぼすべてがゲートウェイの検査も通った（＝本番ならモデルに送られる）。held-out も規則の作者が書いたので、
+    独立した検証ではない（W284）。
+  - **ニアリアルの 160 件:** トリップワイヤーだけが止めた（本番なら送られた）プロンプトは、修正前 10 件
+    （near-real-data.md:205）、ADR-156 の後は代替モデルで 4 件で、名前ではなく地名だった（pii-recall.md §7.4）。
+    トリップワイヤーは誤読した名前を見られないので、誤読は上の held-out の数字で答える。
+  - 以前の「難しい行の名前 160 件中 80 件」は 2026-12-12 の古い計測（W21）。
+  - NER は未構築で、パイロット前の条件（R1）にしている。
+- **English:** "Canary tests prove the canaries are caught, not recall on unseen values." / "On held-out sentences, 3.3% of undeclared names as written and 8.7% with one misread still leak, and almost all would be sent." / "Those sentences were written by the rules' author, so they are a development figure; real documents are a pilot blocker, R1."
+- **根拠:** [pii-recall.md:260-287](../../evidence/pii-recall.md)（§7.2）、[pii-recall.md §7.4](../../evidence/pii-recall.md)、[near-real-data.md:200-208](../../evidence/near-real-data.md)、[risk-register.md](../risk-register.md) R1、W21、W24、W196、W284
 
 ### Q18. ナンバープレートの漏洩が見つかったと聞いたが？
 
@@ -189,12 +207,13 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
   検出器を評価した。最初の検出器はプレートの 79.4% を見逃し、送られる 180 枚のうち 18 枚
   （21 プレート）がプレートが鮮明なまま送られる判定だった。赤線 1 の違反として扱い、W174 に
   記録した。修正（ADR-137、学習済みのプレート検出モデル 2 つを追加）の後は、送られる 807 枚の
-  うち 2 枚（2 プレート、どちらも幅 40 px 未満の小さいプレート）が残り、見逃し率 0.0155、
-  保留は 75 枚（8.5%）。目標の 0 には届いていない（W199）。
+  うち 2 枚（2 プレート、どちらも幅 40 px 未満の小さいプレート）が残った。この 2 件は
+  ADR-157（小さい文字列もぼかす）で 0 になり、今の既定（ADR-160）でも test では 0、保留は 86 枚（9.8%）。
+  ただし 0 は test 分割での値で、他の分割では残っている（Q18d）。
   これは評価用の公開データで、モデル呼び出しなし（オフライン）で見つけたもので、実顧客データの
   漏洩ではない。合成写真では 348 枚中 0 だったので、合成データだけの評価の限界が出た例でもある。
-- **English:** "We found it ourselves, offline, before any real claim photo was involved." / "Eighteen of the 180 photos the app would send carried a readable plate: that breaks red line one, and we treat it as such." / "After the fix, two small plates in 807 released photos remain; the target is zero, so it stays open." / "Synthetic photos showed zero; real photos did not. That is exactly why we test on real data."
-- **根拠:** [plates-real.md](../../evidence/plates-real.md)、[metrics.md §3.5](../../evidence/metrics.md)、[scope-matrix.md §1](../scope-matrix.md)（合成 348 枚）、W55、W56、W174、W199
+- **English:** "We found it ourselves, offline, before any real claim photo was involved." / "Eighteen of the 180 photos the app would send carried a readable plate: that breaks red line one, and we treat it as such." / "After ADR-137 two small plates remained; ADR-157 took the test split to zero, but other splits still have some." / "Synthetic photos showed zero; real photos did not. That is exactly why we test on real data."
+- **根拠:** [plates-real.md:15-23, 36-55, 85-108](../../evidence/plates-real.md)、[metrics.md §3.5](../../evidence/metrics.md)、[scope-matrix.md §1](../scope-matrix.md)（合成 348 枚）、W55、W56、W174、W199、W288
 
 ### Q18a. 小さいプレートの残り 2 件はどうなった？ 用語と評価データは？（2026-12-17、ADR-157: ① 文字検出のみを採用）
 
@@ -275,6 +294,18 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 - **根拠:** [by-detector.json](../../evidence/plates-real/blur-on-damage/by-detector.json)（`uv run python -m scripts.eval_blur_damage_split`）、
   `evidence/plates-real/blur-on-damage/`、[adr160/damage.json](../../evidence/plates-real/adr160/damage.json)（`uv run python -m scripts.eval_plate_cap --split damage`）、ADR-137、ADR-157、ADR-160、W57、W150、W177、W201、W287、W297
 
+### Q18d. 「902 枚中 0」は本当にゼロなのか？ 顔は？ 検出器を減らしたら？
+
+- **回答:** 0 は **test 分割（882 枚・902 プレート）での値**で、ADR-157 と ADR-160 を決めたときの最終計測。
+  test は構成ごとに 1 回ずつ測った（plates-real.md:220）。
+  - 他の分割では鮮明なまま送られるプレートが残る（ADR-160 の今の既定）: valid 5（ADR-160 前は 6）、
+    train の小さいプレートの写真 453 枚で 16。どれもインドのプレートではない公開データ（W288）。
+  - **顔の見逃し率は測っていない**（W48）。顔検出器はスクリプトの検出器でしか試していない。
+  - LPD-YuNet を外しても test は 0 のままで、損傷画素がぼかしに入る割合は 68.4% → 9.2% に下がる
+    （ADR-160 前の構成で、モデルなしで計測）。見逃しは 10 → 14、保留は 75 → 88 枚に増える。
+- **English:** "Zero is on the test split, measured once per configuration; valid still sends five plates sharp and the train split's small plates sixteen." / "The face detector's miss rate is not measured." / "Without LPD-YuNet the test split stays at zero and damage under blur falls from 68% to 9%."
+- **根拠:** [plates-real.md:25-55, 85-108, 220](../../evidence/plates-real.md)、[detectors-single-vs-stack.md:145-165](../../evidence/detectors-single-vs-stack.md)、W48、W288
+
 ### Q19. プロンプトインジェクションで支払が起きないか？
 
 - **回答:** 起きない。コパイロットの唯一の書き込みは「支払の提案」で、別の承認者が必要。
@@ -300,27 +331,96 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 - **English:** "Real sign-in is a non-goal of this prototype and a pilot blocker." / "Retention, erasure and consent under DPDP are not built." / "We do not yet check that the claimant is the policyholder; the out-of-band check covers payee changes only, so an impostor's first claim is stopped only by people. The fix is decided in ADR-140, not built, and gates the pilot."
 - **根拠:** [risk-register.md](../risk-register.md) R12、R18、[roadmap.md §2.2](../roadmap.md)、W5、W11、W100、W127、W211、[ADR-140](../adr/ADR-140-claimant-identity-against-policy-admin.md)、[threat-model.md](../threat-model.md) INT-10
 
+### Q20a. 設計レビューで見つかった穴は？（2026-12-17）
+
+- **回答:** 2 つ見つかり、どちらも修正した。
+  - **支払の分割（PR #118、ADR-166）:** 権限上限と準備金（reserve）が 1 回の支払ごとにしか効かず、
+    上限内の金額に分ければ上位の承認を避けられた。今は請求ごとの累計（却下・取消以外のすべての支払）に
+    対して、提案時（準備金、承認ルート）と承認時（権限）に請求のロックの中で確かめる。
+  - **読めなかった文書（PR #117、ADR-167）:** 取込が本文を保留した（トークン化できず fail closed）文書が
+    「読めた」扱いになり、fast_track を止めなかった。今は未読として扱い、警告 `text_withheld` を出し、
+    コードだけで監査し、fast_track にしない。
+- **English:** "The review found two holes, and both are fixed: split payments now count against the claim's committed total, and a document whose text was withheld now counts as unread and keeps the claim off fast track."
+- **根拠:** ADR-166、ADR-167（PR #118、#117）
+
 ---
 
 ## 5. AI 品質と評価（AI quality and evaluation）
 
 ### Q21. 精度の数字はどう測った？ 信頼できるのか？
 
-- **回答:** オーナーが 2026-12-15 に録った gpt-6-luna の実応答を評価ゲートで再生した。キーなしで
-  誰でも再現できる。抽出 0.971（238/245）、補償一致 0.887（47/53）、引用忠実度 1.000（75/75、
-  17 件は棄権）。ただしデータは合成で、ラベルはエージェントが書いたので上限値（W93、W94）。
-  スキャンと写真は評価セットに入っていない（W95）。
-- **English:** "The gate replays recorded real-model replies, so anyone can re-run it without a key." / "The data is synthetic and agent-labelled, so read these as upper bounds."
-- **根拠:** [metrics.md 冒頭, §1](../../evidence/metrics.md)、W93、W94、W95
+- **回答:** 2 つのデータで測っていて、**必ず並べて言う**（オーナー決定、2026-12-17）。
 
-### Q22. 補償判定の 6 件の誤りはどんな誤り？
+  | 指標 | ゲートの 53 件（録音の再生） | ニアリアル 160 件（実モデル、1 回） |
+  |---|---|---|
+  | 抽出（主要項目） | 0.971（238/245） | 0.549（778/1,416） |
+  | 補償一致 | 0.887（47/53） | 0.556（89/160）、保留を除くと 0.767（89/116） |
+  | 引用 | 忠実度 1.000（75/75、17 件棄権） | 正しさ 0.980（244/249、137 件棄権） |
 
-- **回答:** 6 件とも「unclear」で、人に回る。ラベルが not_met なのに met と答えたものも、その逆も
-  ゼロで、却下もゼロ。誤りが安全側に倒れる設計（証拠がなければ unclear）。
-  初回の録音では 0.774（24/31）で目標未達だったが、プロンプトの修正と peril ごとのカタログで
-  改善した。ケース集合も変わったので、同じ条件での比較ではない。
-- **English:** "All six misses are 'unclear', so they go to a person." / "No claim was answered 'met' where the label says 'not met'." / "The two runs used different case sets, so it is not a like-for-like comparison."
-- **根拠:** [metrics.md §1.2, §5](../../evidence/metrics.md)、W108
+  - **53 件:** オーナーが 2026-12-15 に録った gpt-6-luna の実応答を評価ゲートで再生。キーなしで誰でも
+    再現できる。手書きの合成データで、ラベルはエージェントが書いたので上限値（W93、W94）。
+    スキャンと写真は入っていない（W95）。
+  - **ニアリアル:** スキャンの劣化や OCR を含む合成データ。保留（抽出 25%、補償 28%）は誤り扱いで数に入る。
+  - 引用の 2 つの数字は定義が違う（忠実度と、条項・ページ・文言・結果の正しさ）。
+- **English:** "We show two sets side by side: on the 53 gate claims, 0.971, 0.887 and 1.000; on 160 near-real claims with the real model, 0.549, 0.556 and 0.980." / "Holds count as misses on the near-real set." / "Both are synthetic with agent-written labels, so even the lower numbers are not real-world figures."
+- **根拠:** [metrics.md 冒頭, §1](../../evidence/metrics.md)、[near-real-data.md:220-241](../../evidence/near-real-data.md)、W93、W94、W95
+
+### Q21a. n=53 で 0.887 と言えるのか？ 区間は？
+
+- **回答:** 言えるのは幅つきで。補償一致 47/53 の Wilson 95% 区間は **0.774〜0.947**。下限は目標 0.80 を
+  下回るので、「0.80 を超えた」とは統計的には言えない。ニアリアルの 89/160 は 0.479〜0.631。
+  さらに、手書きチェックのラベル 14 件も人ではなく AI エージェントが書いた（W94）。生成器のケースは
+  狭い（W93）。区間は標本の揺れだけで、ラベルの誤りは含まない。
+  - 計算: `python3 -c "from math import sqrt;k,n,z=47,53,1.959964;p=k/n;d=1+z*z/n;c=(p+z*z/(2*n))/d;h=z*sqrt(p*(1-p)/n+z*z/(4*n*n))/d;print(round(c-h,3),round(c+h,3))"`
+    → `0.774 0.947`（`k,n=89,160` で `0.479 0.631`）
+- **English:** "Forty-seven of fifty-three gives a Wilson ninety-five percent interval of about 0.77 to 0.95; the lower end is below our 0.80 target." / "The interval covers sampling only; many of the labels were written by an AI agent."
+- **根拠:** 上のコマンド、[metrics.md §1.2](../../evidence/metrics.md)、W93、W94
+
+### Q22. 補償判定の誤りはどんな誤り？ 「安全側」と言えるのか？
+
+- **回答:** **53 件の録音では**、6 件の誤りはすべて「unclear」で人に回り、ラベルが not_met なのに
+  met と答えたものはゼロだった。**ただし他の計測では起きている。**
+  - **ニアリアル 160 件（実モデル）:** ラベルが not_met の 5 件が met で返った（エンジン浸水の除外 4、
+    免許 1）。保険の範囲を超えて払う方向の誤り。
+  - **実モデルの再実行（マルチエージェント比較、53 件 × 各 3 回）:** CL-41018 はラベルが not_met なのに
+    met と答えられ、fast_track になった（A-r3、B-r1）。同じ請求で実行ごとに答えが変わる。
+  - 却下はどの計測でもゼロ（赤線 2）。
+  - **それでも保たれている制御は赤線 3:** fast_track も推奨にすぎず、支払は権限のある承認者の承認なしには
+    実行されない。誤った met は「人が確認しなければ払いすぎる」誤りで、止めるのは承認者。
+  - 初回の録音は 0.774（24/31）で、プロンプトの修正と peril ごとのカタログで改善したが、ケース集合も
+    変わったので同じ条件での比較ではない。
+- **English:** "On the 53 recorded claims, every miss was 'unclear'. On the near-real set, five claims labelled 'not met' came back 'met', and in real-model re-runs one claim went to fast track that way." / "So we do not call the errors safe-side; the control that holds is that nothing is paid without the right approval."
+- **根拠:** [metrics.md §1.2, §5](../../evidence/metrics.md)、[near-real-data.md:236-237, 270-273](../../evidence/near-real-data.md)、[multi-agent-comparison.md:90-94, 139-144](../../evidence/multi-agent-comparison.md)、W108
+
+### Q22a. 抽出の確信度（confidence）は信用できるのか？
+
+- **回答:** できない前提で使っている。確信度はモデルの自己申告で、**校正していない**（ADR-041:28）。
+  0.8 未満を人のレビューに回すだけ。ニアリアルでは抽出の正解率が 55%（778/1,416）なのに、正しい事実
+  778 件のうちレビューに回ったのは 7 件（0.9%）。**誤った事実のうち何件がレビューで捕まったかは測っていない**
+  （ゲートも報告しない、metrics.md §1.1）。
+- **English:** "Confidence is self-reported by the model and not calibrated." / "On the near-real set accuracy was 55%, yet only 7 of 778 correct facts were sent to review; how many wrong facts were caught is not measured."
+- **根拠:** [ADR-041](../adr/ADR-041-extraction-review-threshold.md)、[summary.json](../../evidence/near-real-data/model-run-real/summary.json)（`metrics.extraction_review_share`: 7/778）、[metrics.md:123-127](../../evidence/metrics.md)
+
+### Q22b. 引用忠実度 1.000 は何を確かめている？
+
+- **回答:** 思われているより狭い。
+  - 条項コードはモデルではなく**システムが付ける**（`app/llm/prompts.py:169-173`、条件ごとのコードは
+    `app/coverage.py:109, 118, 169`）。
+  - 根拠ページは、存在すること、その請求に添付された文書であること、他の請求番号を含まないこと、
+    医療文書でないこと、だけを確かめる（`app/coverage.py:484-507`）。ページの中身が条件を本当に
+    示しているかは確かめない。
+  - なので、請求者の申告しかないページでも met になりうる。ライブのレッドチーム RT-6 では、免許と期間は
+    unclear のままだったが、peril の条件は請求者の説明だけで 2 回 met になった（W164）。
+- **English:** "The clause code is attached by the system, not the model." / "The evidence page is checked for existing, belonging to this claim, naming no other claim and not being medical; not for whether it proves the condition." / "A page with only the claimant's own account can still give 'met'."
+- **根拠:** 上のコード行、[redteam-live.md:45](../../evidence/redteam-live.md)（RT-6）、W164
+
+### Q22c. コパイロットは実モデルで正しく答えるのか？
+
+- **回答:** **まだ測っていない。** サンプルの質問に実モデルが正しく答えるという証拠はない。
+  E12 と E26 はキーなしで回り、すべて保留（held）になった。回答の判定器（ADR-133）は作って校正したが、
+  実モデルでは未実行（llm-judge.md:10-12）。オーナーがまずサンドボックスで測ると決めた。
+- **English:** "Not measured yet: we have no evidence that the copilot answers the sample questions correctly with the real model." / "The judge is built and calibrated; the real run comes first in the sandbox."
+- **根拠:** [llm-judge.md:10-12](../../evidence/llm-judge.md)、[evidence/README.md](../../evidence/README.md) E12、E26
 
 ### Q23. 不正検知の精度は？
 
@@ -395,9 +495,14 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 
 - **回答:** コパイロットは、呼び出したユーザーの権限で動く 6 ツールの単一エージェント。理由は
   監査しやすさ、テストしやすさ、モデルなしでも仕事が続くこと。ステージは 1 プロセス内の論理的な
-  役割。マルチエージェントは要件 2 で、設計のみ。測って良くなると示せたときだけ分ける。
-- **English:** "One agent with six tools, each run as the calling user." / "Auditability and testability over orchestration." / "Separate agents only if measured better; none was measured."
-- **根拠:** [architecture.md §8](../architecture.md)、[scope-matrix.md §5](../scope-matrix.md)、[ADR-075](../adr/ADR-075-copilot-contract.md)
+  役割。測って良くなると示せたときだけ分ける。
+  **比べて測った**（2026-12-16、実モデル、評価セット 53 件、各 3 回）: 固定ステージ（A）とスーパーバイザー＋
+  専門エージェント（B）で、品質は実行ごとの揺れの範囲で差がなく（補償一致 A 46〜47/53、B 46〜48/53）、
+  B は 1 件あたり呼び出し 8.1 回対 3.1 回、₹0.111 対 ₹0.060、中央値 20〜21 秒対 11〜12 秒。
+  B のスーパーバイザーは、not_met が出た請求の 38 実行中 5 回で不正チェックを飛ばした（W277）。
+  なので単一エージェント＋固定ステージのままにした。合成データ 53 件・各 3 回の計測。
+- **English:** "One agent with six tools, each run as the calling user." / "We measured a supervisor with specialist agents against our fixed stages: same quality within run-to-run variation, about twice the cost and twice the time, and it sometimes skipped the fraud check."
+- **根拠:** [multi-agent-comparison.md:8-30, 90-114](../../evidence/multi-agent-comparison.md)、[architecture.md §8](../architecture.md)、[ADR-075](../adr/ADR-075-copilot-contract.md)、W277
 
 ### Q30. ゲートウェイ 1 つに集約するのはボトルネック・単一障害点では？
 
@@ -439,7 +544,7 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 
 ### Q34. あと 1 か月あったら何をする？
 
-- **回答:** 順番に: (1) 実写真に残ったプレート漏洩の解消（ADR-137 の修正後も小さいプレート 2 枚、W199。インドのプレートでの計測、W175）（赤線 1）、(2) ジョブキューでハングと
+- **回答:** 順番に: (1) 実写真に残ったプレート漏洩の解消（test は 0 になったが valid 5、train の小さいプレート 16、W288。顔の見逃し率、W48。インドのプレートでの計測、W175）（赤線 1）、(2) ジョブキューでハングと
   コパイロット遅延を解消（W113、W139）、(3) 請求の専門家によるラベルで実データに近いセットを評価、
   (4) 20 件のタイムスタディで「分」を測る（W117）。ビジネスケースはこの 1 つの数字で決まる。
   並行して、保険会社の契約管理システムとの連携（請求者の本人確認、ADR-140、W211）に着手する。

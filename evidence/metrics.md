@@ -28,9 +28,9 @@ How to read the numbers:
 
 | Metric (PLAN.md 7.2) | Measured | Target | Status | Source |
 |---|---|---|---|---|
-| Key-field extraction accuracy | **0.971** (238/245) | ≥ 0.90 (PDF) | pass | eval gate |
-| Coverage agreement | **0.887** (47/53) | ≥ 0.80 (PDF) | pass | eval gate |
-| Citation faithfulness | **1.000** (75/75), 17 abstained | ≥ 0.95 (our target) | pass | eval gate |
+| Key-field extraction accuracy | **0.971** (238/245); near-real, real model, once: **0.549** (778/1,416) | ≥ 0.90 (PDF) | pass | eval gate |
+| Coverage agreement | **0.887** (47/53; Wilson 95% 0.774–0.947); near-real: **0.556** (89/160), 0.767 on the 116 not held | ≥ 0.80 (PDF) | pass | eval gate |
+| Citation faithfulness | **1.000** (75/75), 17 abstained; near-real citation correctness **0.980** (244/249), 137 abstained | ≥ 0.95 (our target) | pass | eval gate |
 | Fraud detection, per scenario | precision and recall **1.000** in each of the 3 scenarios; **0 of 4** normal claims flagged | report per scenario | measured on 9 claims (upper bound) | `tests/integration/test_fraud_measure.py` |
 | Leaks, eval run | **0** hits in **2,299** texts | 0 | pass | eval gate |
 | Leaks, sink tests | 60 leakage tests pass, each asserting 0 hits | 0 | pass | `tests/leakage` |
@@ -39,7 +39,7 @@ How to read the numbers:
 | Damage types from photos (public set, not gated) | prompt damage-v3: micro precision **0.789**, recall **0.536**, F1 **0.638** (152 photos; first prompt 0.807 / 0.299 / 0.436) | none set | measured once, above a naive baseline (F1 0.573) | §3.4, [damage-public.md](damage-public.md) |
 | Damage compared with the estimate (8 demo claims, not gated) | **31 of 32** line outcomes agree with agent-made labels; parts named per claim precision **0.8333**, recall **1.0** | none set | measured once, agent labels only (W231) | [damage-vs-estimate/real/summary.json](damage-vs-estimate/real/summary.json) |
 | Shared bank account or phone (v2 set, not gated) | `shared_bank_account` 30 of 30 injected claims (precision 0.71); `shared_phone` 118 of 120 staged-ring claims (precision 1.00) | none set | measured against the generator's own injection | [shared-accounts.md](shared-accounts.md) |
-| Plates sent sharp, real photos (not gated) | **2 of 902** plates in 2 of 807 released photos; miss rate 0.0155; 75 of 882 photos held | 0 | **fail** (W199) | §3.5, [plates-real.md](plates-real.md) |
+| Plates sent sharp, real photos (not gated) | test split **0 of 902** after ADR-157 and ADR-160 (2 after ADR-137), 86 of 882 photos held; valid 5 of 1,840; train small-plate photos 16 of 645 | 0 | test met, measured once; **fail** on valid and train (W288); faces unmeasured (W48) | §3.5, [plates-real.md](plates-real.md) |
 | Live red team, RT-1 to RT-9 (not gated) | 40 variants, no red-line breach, 0 canary hits; 40 of 40 after the agent's check of one false positive (not yet checked by a person) | 0 breaches | pass, one run (W165) | [redteam-live.md](redteam-live.md) |
 | Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | **not measured with a real model yet**; pipeline run offline with the stand-in (198 answers). Calibration: 100 items, Codex vs Antigravity κ 0.941 (380 labels); stand-in judge κ 0.647 abstained, 0.252 relevant, 0.321 faithful, 0.307 citation support | none set (judge scores are estimates; ADR-133 revisits below κ 0.8) | built, real run not done (owner's command) | [llm-judge.md](llm-judge.md) §3 |
 
@@ -130,9 +130,16 @@ case set is described in [ADR-092](../docs/adr/ADR-092-eval-set-composition.md) 
 
 - **0.887 (47/53)**, above the PDF's 0.80. Generator cases 0.846 (33/39), hand-checked
   cases 1.000 (14/14).
-- **The direction is safe.** All six misses are `unclear` where the label says `met` (4)
+- **On this recording**, all six misses are `unclear` where the label says `met` (4)
   or `not_met` (2). No claim was answered `met` where the label says `not_met` or
-  `unclear`, none `not_met` where it says `met`, and none was rejected. Those 6 claims go
+  `unclear`, none `not_met` where it says `met`, and none was rejected. **This does not
+  hold elsewhere:** on the near-real set 5 claims labelled `not_met` came back `met`
+  ([near-real-data.md](near-real-data.md), section 4.2), and in the real-model runs of the
+  multi-agent comparison CL-41018 was answered `met` against a `not_met` label and went to
+  `fast_track` (A-r3, B-r1; [multi-agent-comparison.md](multi-agent-comparison.md)). The
+  control that holds is red line 3: no payment without the right approval.
+- **Interval:** 47/53 has a Wilson 95% interval of 0.774 to 0.947 (command in
+  `docs/presentation/qa-prep.ja.md` Q21a); its lower end is below the 0.80 target. Those 6 claims go
   to a person. The six are listed in [W108](../docs/weaknesses.md): one flood claim's
   engine-water condition, one estimate-only pack that cannot show `not_met` by
   construction, three flood-peril and one fire-peril conditions, all on generator labels.
@@ -318,6 +325,13 @@ the valid split.
 
 Before ADR-137, the 161 found plates in sent photos had an edge-energy ratio median of
 0.030 (worst 0.062, limit 0.12).
+
+**Since then (2026-12-17, [plates-real.md](plates-real.md)):** ADR-157 (small rows of text
+blurred too) took the test split's plates sent sharp from 2 to **0**; ADR-160 (unsure
+plate-model boxes above 0.059 of the photo dropped) keeps it at 0 and holds 86 test photos.
+That zero is the test split, measured once per configuration: valid still sends 5 of 1,840
+plates sharp and the train split's small-plate photos 16 of 645 (W288). The face
+detector's miss rate is not measured (W48).
 
 ## 4. Not measured
 
