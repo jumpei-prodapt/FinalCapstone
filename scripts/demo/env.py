@@ -1,7 +1,11 @@
 """The demo's local state: data/demo/ with its env file, database and token file.
 
 The env file holds keys generated on this machine for the demo only (never real keys) and
-is written with mode 0600. OPENAI_API_KEY is never written here: the owner sets it in the
+is written with mode 0600. TOKEN_PEPPER is the exception: a fixed, published test value
+(ADR-172), so the demo's tokens, and therefore the prompts the seed replays recorded model
+replies for (scripts/demo/recorded.py), are the same on every machine. The vault and
+document keys stay random: the clear values remain encrypted. Never put real data in a
+demo state. OPENAI_API_KEY is never written here: the owner sets it in the
 shell that runs the API (scripts/demo/serve.py), and nothing in the demo reads its value.
 
 Every function takes an optional directory, so a second demo state (the automatic demo walk
@@ -11,7 +15,6 @@ of scripts/demo/walk.py) can live beside the one a running demo uses.
 from __future__ import annotations
 
 import os
-import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +27,8 @@ DB_FILE = DEMO_DIR / "demo.db"
 TOKENS_FILE = DEMO_DIR / "tokens.json"
 
 _KEYS = ("DATABASE_URL", "TOKEN_PEPPER", "VAULT_KEY", "DOCUMENT_KEY")
+# A test value, not a secret: it only makes the demo's tokens reproducible (ADR-172).
+DEMO_TOKEN_PEPPER = "demo-flow-pepper-published-not-a-secret-v1"  # noqa: S105
 
 
 @dataclass(frozen=True)
@@ -64,11 +69,26 @@ def ensure_env_file(directory: Path | None = None) -> None:
         return
     values = {
         "DATABASE_URL": f"sqlite:///{where.db_file}",
-        "TOKEN_PEPPER": secrets.token_urlsafe(48),
+        "TOKEN_PEPPER": DEMO_TOKEN_PEPPER,
         "VAULT_KEY": Fernet.generate_key().decode(),
         "DOCUMENT_KEY": Fernet.generate_key().decode(),
     }
     _write_private(where.env_file, "".join(f"{name}={value}\n" for name, value in values.items()))
+
+
+def pin_token_pepper(directory: Path | None = None) -> None:
+    """Set the env file's TOKEN_PEPPER to the demo's fixed value. The seed calls this before
+    it starts from an empty database, so an env file written before ADR-172 is updated;
+    the other keys are kept."""
+    ensure_env_file(directory)
+    where = paths(directory)
+    lines = where.env_file.read_text("utf-8").splitlines()
+    pinned = [
+        f"TOKEN_PEPPER={DEMO_TOKEN_PEPPER}" if line.startswith("TOKEN_PEPPER=") else line
+        for line in lines
+    ]
+    if pinned != lines:
+        _write_private(where.env_file, "".join(f"{line}\n" for line in pinned))
 
 
 def env_values(directory: Path | None = None) -> dict[str, str]:

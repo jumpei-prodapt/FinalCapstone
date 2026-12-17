@@ -22,9 +22,17 @@ loads, through the HTTP API in process, the same way the workbench calls it:
   on that claim, as ADR-166 recorded it (Rs 1,82,000, the garage estimate), so it carries
   no reserve and no excess reason; the reserve Q2 later computes is Rs 1,44,500 (W332).
 
-No model is called here: extraction, coverage, photo damage, summaries and the copilot
-run from the workbench. Nothing sensitive is printed: the output names claims, steps and
-status codes only. The synthetic personal values are the test canaries (eval/canaries.json).
+- the business-flow claims (ADR-172, scripts/demo/flow.py): CL-60101 (fast_track),
+  CL-60102 (standard_review, late notice) and CL-60103 (refer_to_investigation, an
+  inflated estimate). Extraction, coverage and damage of CL-60101 and CL-60102 run here
+  with the model's recorded replies (scripts/demo/recordings/flow_replies.json), so they
+  are completed with no key; an audit row `demo.recorded_reply` per stage says so. A
+  prompt with no recording is held, never answered.
+
+No live model is called here: the batch's extraction, coverage, photo damage, summaries
+and the copilot run from the workbench. Nothing sensitive is printed: the output names
+claims, steps and status codes only. The synthetic personal values are the test canaries
+(eval/canaries.json).
 """
 
 from __future__ import annotations
@@ -36,7 +44,15 @@ from pathlib import Path
 from typing import Any
 
 from scripts.datagen.common import fill, load_canaries
-from scripts.demo.env import TOKENS_FILE, env_values, load_env, paths, write_tokens
+from scripts.demo import flow, recorded
+from scripts.demo.env import (
+    TOKENS_FILE,
+    env_values,
+    load_env,
+    paths,
+    pin_token_pepper,
+    write_tokens,
+)
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "synthetic"
 
@@ -63,6 +79,7 @@ CATALOGUE = {
     "boot lid repair and paint": "labour",
     "tail lamp unit": "plastic",
     "labour and consumables": "labour",
+    **flow.CATALOGUE,
 }
 
 INJURY_CLAIM = "CL-29915"
@@ -303,16 +320,71 @@ def approve_payout_before_payee_change(client: Client, claim_id: str) -> None:
     )
 
 
-def seed(directory: Path | None = None) -> dict[str, str]:
+def record_replayed_stages(app: Any, claim_id: str, outcome: dict[str, str]) -> None:
+    """One audit row per stage the seed completed from a recorded reply (ADR-172), on the
+    claim's trail after the stage's own completion row: who ran it (the seed), which stage,
+    and that the model's answer was recorded, not live."""
+    from app import audit
+
+    with app.state.db.session() as session:
+        for stage, result in outcome.items():
+            if result == "completed":
+                audit.record(
+                    session,
+                    actor="demo_seed",
+                    action="demo.recorded_reply",
+                    claim_id=claim_id,
+                    reason=stage,
+                )
+
+
+def seed_flow(client: Client, app: Any, transport: Any, refs: Any) -> dict[str, dict[str, str]]:
+    """File the business-flow claims and run the model stages of the recorded ones with
+    `transport` (the replayer, or the recorder in scripts.demo.record_flow). Returns each
+    recorded claim's stage outcomes (completed, or the hold reason)."""
+
+    def set_scope(scope: str) -> None:
+        transport.scope = scope
+
+    outcomes: dict[str, dict[str, str]] = {}
+    previous = app.state.llm_transport
+    app.state.llm_transport = transport
+    try:
+        for claim_id in flow.FLOW_CLAIMS:
+            flow.file_flow_claim(client, flow.CLAIMS[claim_id], refs)
+        for claim_id in flow.RECORDED_CLAIMS:
+            outcomes[claim_id] = flow.run_model_stages(client, claim_id, set_scope)
+            if isinstance(transport, recorded.Replayer):
+                record_replayed_stages(app, claim_id, outcomes[claim_id])
+    finally:
+        app.state.llm_transport = previous
+    return outcomes
+
+
+def seed(
+    directory: Path | None = None,
+    *,
+    transport: Any = None,
+    embedder: Any = None,
+    report: dict[str, dict[str, str]] | None = None,
+) -> dict[str, str]:
     """Seed the demo state in `directory` (default DEMO_DIR, data/demo/). With a directory
     given, the settings come from that directory's env file only, never from the shell, so
-    a second state (the demo walk) cannot write into the running demo's database."""
+    a second state (the demo walk) cannot write into the running demo's database.
+
+    `transport` answers the flow claims' model stages: by default a replayer over the
+    recorded replies (no key, no network). `embedder` embeds their pages: by default a
+    deterministic stand-in (the walk and the tests); `make demo` passes the local model
+    when it is downloaded, so the copilot's search finds their pages. `report`,
+    if given, receives the flow claims' stage outcomes."""
     from fastapi.testclient import TestClient
 
     from app import users
     from app.config import Settings
     from app.main import create_app
+    from harness.eval_run import DocRefs, StandInEmbedder
 
+    pin_token_pepper(directory)
     if directory is None:
         load_env()
         settings = Settings.from_env()
@@ -326,6 +398,14 @@ def seed(directory: Path | None = None) -> dict[str, str]:
         )
     paths(directory).db_file.unlink(missing_ok=True)
     app = create_app(settings)
+    # The flow claims' pages are embedded by extraction. A stand-in unless the caller
+    # passes the local model (main does, once it loads), so no test downloads it.
+    app.state.embedder = StandInEmbedder() if embedder is None else embedder
+    refs = DocRefs()
+    if transport is None:
+        transport = recorded.Replayer(recorded.load(), refs)
+    else:
+        transport.refs = refs
     tokens = {name: users.create_user(app.state.db, name, role) for name, role in USERS.items()}
     write_tokens(
         json.dumps(
@@ -345,15 +425,47 @@ def seed(directory: Path | None = None) -> dict[str, str]:
         compute_q5_reserve(client, filed["CL-30418"])
         filed[INJURY_CLAIM] = file_injury_claim(client)
         approve_payout_before_payee_change(client, filed[PAYEE_CLAIM])
+        outcomes = seed_flow(client, app, transport, refs)
+        filed.update({claim_id: claim_id for claim_id in flow.FLOW_CLAIMS})
+    if report is not None:
+        report.update(outcomes)
     app.state.db.engine.dispose()
     return filed
 
 
+def _local_embedder() -> Any:
+    """The API's local embedding model if it loads here (make demo-warm), else None (the
+    stand-in): the flow claims still reach their recommendation, only the copilot's search
+    on their pages finds nothing."""
+    from app.llm.embeddings import LocalEmbedder
+
+    embedder = LocalEmbedder()
+    try:
+        embedder.embed(["warm-up"])
+    except Exception as error:  # noqa: BLE001 - name the error class, never its text
+        print(  # noqa: T201
+            f"embedding model not loaded ({type(error).__name__}): run make demo-warm for "
+            "search on the flow claims"
+        )
+        return None
+    return embedder
+
+
 def main() -> None:
-    filed = seed()
+    import os
+
+    from scripts.demo.launch import FASTEMBED_DIR
+
+    # The warmed local embedding model (make demo-warm), the folder the demo's API uses.
+    os.environ.setdefault("FASTEMBED_CACHE_PATH", str(FASTEMBED_DIR))
+    outcomes: dict[str, dict[str, str]] = {}
+    filed = seed(report=outcomes, embedder=_local_embedder())
     for fixture, claim_id in sorted(filed.items()):
         note = "" if fixture == claim_id else f" (landed on {claim_id})"
         print(f"filed {fixture}{note}")  # noqa: T201 - a command-line tool reports its steps
+    for claim_id, stages in sorted(outcomes.items()):
+        shown = ", ".join(f"{stage} {result}" for stage, result in stages.items())
+        print(f"{claim_id} from recorded replies: {shown}")  # noqa: T201
     print(f"users: {len(USERS)}; tokens in {TOKENS_FILE}")  # noqa: T201
 
 
