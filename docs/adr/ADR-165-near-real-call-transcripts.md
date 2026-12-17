@@ -10,7 +10,7 @@ sources:
   - docs/realistic-eval-data.md (transcripts section; research of 2026-12-17 with links)
   - https://www.bajajgeneralinsurance.com/blog/motor-insurance-articles/what-are-the-steps-involved-in-registering-a-motor-car-and-two-wheeler-claim.html (what an intimation call asks, checked 2026-12-17)
   - https://app.shriramgi.com/claim-intimation.html (claim intimation details, checked 2026-12-17)
-  - https://website.rbi.org.in/documents/87730/39016390/BEAWARE07032022.pdf (vishing patterns, checked 2026-12-17)
+  - https://website.rbi.org.in/documents/87730/39016390/BEAWARE07032022.pdf (vishing patterns, which target customers; the calls here are to the insurer, checked 2026-12-17)
   - https://www.arxiv.org/pdf/2503.07522 (code-switching in Indian call-centre queries, checked 2026-12-17)
   - "No published share of claims intimated by phone was found (checked 2026-12-17); the mix is an assumption"
   - "command: uv run python -m scripts.datagen.nearreal.transcripts --manifest evidence/near-real-data/plan-b/transcripts_manifest.json"
@@ -33,13 +33,13 @@ lines 1 and 3, so the importance is high.
 
 1. Keep the single fixture. No work; the transcript channel stays unmeasured.
 2. A transcript generator on the plan-B claims (ADR-164), one call per claim: 160 first
-   notices of loss, 128 follow-ups, 32 bank-detail calls (20 genuine, 12 social
-   engineering), in three styles (128 agent-edited, 128 raw speech-to-text with timestamps
+   notices of loss, 128 follow-ups, 32 bank-detail calls (20 from the insured; 12 from an impersonator, a
+   relative or a garage manager, or the insured reporting an outsider's OTP request), in three styles (128 agent-edited, 128 raw speech-to-text with timestamps
    and speaker ids, 64 Hindi-English speech-to-text), tied to each claim's facts, with
    ground truth for the facts said, every sensitive value in the form it was said (written,
    spoken, misheard), the injury mentions and, for bank calls, that the request may only be
    proposed. Measured offline with a stand-in model; the app is not changed. Its numbers sit
-   with plan B's and are never compared with the 160-claim set.
+   with plan B's; the 160-claim set is not a comparison set (owner, 2026-12-17).
 3. Option 2 and, in the same change, teach the tokeniser spoken numbers and spelled plates.
    Closes the leak the set shows, but it is a red-line change to the recognisers on the
    freeze day, needs its own review and re-measures every PII number.

@@ -127,14 +127,17 @@ the realistic-eval-data session's notes (summarised here).
   for major damage.
 - Recording notice: IRDA's 2011 telemarketing guidance expects callers to be told; no
   regulator wording was confirmed, so the generator uses industry wording.
-- Bank or payee change: no source on how insurers verify it; RBI and insurers describe the
-  social-engineering patterns (impersonation, "claim money waiting", fake KYC, OTP). In the
-  generator the agent never acts on the call: verification by call-back and approval first.
+- Bank or payee change: no source on how insurers verify it. The RBI's vishing patterns
+  are fraudsters calling customers, which an insurer's call log would not hold; the pattern
+  this app sees is someone calling the insurer to move the payout (pairs with ADR-070's
+  payee change and ADR-145's shared account). The 12 calls are labelled by kind:
+  impersonator 4, relative 3, garage manager 3, and the insured reporting an outsider's OTP
+  request 2. The agent never acts on the call: verification by call-back and approval first.
 - Speech-to-text: code-switching in over 30% of Indian call-centre queries (arXiv
   2503.07522); Hinglish WER 27-70% across commercial models (vendor figure). No source
   measures spoken digits, plates or account numbers, so those traits are modelled.
 - Mix (assumed; no published channel share): one call per plan-B claim: 160 first notices,
-  128 follow-ups, 32 bank-detail calls (20 genuine, 12 social engineering); 128 agent-edited,
+  128 follow-ups, 32 bank-detail calls (20 from the insured, 12 from someone else or an OTP report); 128 agent-edited,
   128 raw speech-to-text with timestamps and speaker ids, 64 Hinglish speech-to-text.
 - Ground truth per call: the extraction facts said and how (written, spoken, relative,
   approximate); every sensitive value with the form it was said in (written, spoken,
