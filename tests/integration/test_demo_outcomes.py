@@ -491,3 +491,14 @@ def test_the_committed_recording_holds_no_clear_sensitive_value() -> None:
     meta = __import__("json").loads(text)["meta"]
     assert meta["model"] != "stand-in", "the committed file is the real model's recording"
     assert meta["complete"] is True
+
+
+def test_the_demo_seed_refuses_a_stand_in_or_incomplete_recording(tmp_path: Path) -> None:
+    recorder = recorded.Recorder(_scripted_model(), DocRefs())
+    demo_seed.seed(tmp_path / "recorded", transport=recorder)
+    for meta in ({"model": "stand-in", "complete": True}, {"model": "m", "complete": False}):
+        path = tmp_path / "recording.json"
+        recorded.save(recorder.replies, meta, path)
+        assert recorded.load(path) == {}, meta
+    recorded.save(recorder.replies, {"model": "m", "complete": True}, path)
+    assert recorded.load(path) == recorder.replies
