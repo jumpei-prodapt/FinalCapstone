@@ -3,9 +3,10 @@
 When a page cannot be tokenised, intake keeps no page text (fail closed, review F06). Before
 ADR-167 the document's OCR status stayed `not_required` or `done`, so the recommendation
 counted it as read and a clear claim stayed `fast_track` with evidence nobody had read
-(reproduced on main 2ff25a9, 2026-12-17). Now intake marks it with the warning
-`text_withheld`, shown on the upload and audited without any text, and the recommendation
-gives standard_review with `document_unread`. A photo, or a document whose text was kept,
+(reproduced on main 2ff25a9, 2026-12-17). Now "withheld" is derived from the stored pages
+(not a photo, a page read with no text): the document shows the warning `text_withheld`,
+intake audits it without any text, and the recommendation gives standard_review with
+`document_unread`. A photo, or a document whose text was kept,
 changes nothing. Never a rejection.
 """
 
@@ -15,14 +16,13 @@ from typing import Any
 
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.db import Database
 from app.intake import free_text
-from app.models import AuditEvent, DocumentWarning
+from app.models import AuditEvent, DocumentPage
 from tests.support import documents
 from tests.support.api import Api
-from tests.support.images import photo
 from tests.support.llm import FakeLLM
 from tests.support.recommendation import codes, evidence, prepared_claim, recommended
 
@@ -116,11 +116,6 @@ def test_a_resend_that_now_tokenises_clears_the_warning_and_can_fast_track(
     resent = response.json()
     assert resent["document_id"] == first["document_id"]
     assert resent["warnings"] == [], resent
-    with db.session() as session:
-        left = session.scalars(
-            select(DocumentWarning).where(DocumentWarning.document_id == first["document_id"])
-        ).all()
-    assert left == []
     _rerun(api, prepared.claim_id)
     body = recommended(api, prepared.claim_id)
     assert "document_unread" not in codes(body), body["reasons"]
@@ -151,3 +146,41 @@ def test_a_photo_without_text_is_not_withheld(
     assert body["recommendation"] == "fast_track", body["reasons"]
     assert picture["text"] is None and picture["warnings"] == [], picture
     assert _audit(db, prepared.photo_id, "document.text_withheld") == []
+
+
+def test_a_read_page_with_no_stored_text_counts_as_withheld(
+    api: Api, app: FastAPI, db: Database, fake_llm: FakeLLM
+) -> None:
+    """The derivation, not the upload path: a document already stored before ADR-167 with a
+    read page and no text is caught as well, with no backfill."""
+    prepared = prepared_claim(api, app, fake_llm)
+    upload = _withheld(api, prepared.claim_id, READABLE_NOTE)
+    with db.session() as session:
+        session.execute(
+            update(DocumentPage)
+            .where(DocumentPage.document_id == upload["document_id"])
+            .values(ocr_status="done", text_tokenised=None)
+        )
+
+    assert api.document(upload["document_id"])["warnings"] == [
+        {"code": "text_withheld", "claim_id": None}
+    ]
+    body = recommended(api, prepared.claim_id)
+    assert body["recommendation"] == "standard_review", body["reasons"]
+    assert [item["id"] for item in evidence(body, "document_unread", "document")] == [
+        upload["document_id"]
+    ]
+
+
+def test_a_blank_transcript_counts_as_unread(
+    api: Api, app: FastAPI, db: Database, fake_llm: FakeLLM
+) -> None:
+    """Blank text says nothing either: counted as withheld, the safe direction (ADR-167)."""
+    prepared = prepared_claim(api, app, fake_llm)
+    upload = _withheld(api, prepared.claim_id, " \n\n ")
+
+    assert upload["warnings"] == [{"code": "text_withheld", "claim_id": None}], upload
+    _rerun(api, prepared.claim_id)
+    body = recommended(api, prepared.claim_id)
+    assert body["recommendation"] == "standard_review", body["reasons"]
+    assert codes(body) == {"document_unread"}, body["reasons"]
