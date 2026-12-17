@@ -2,22 +2,28 @@
 
 Measured on 2026-12-17 with the real model (gpt-6-luna, prompt `damage-v3`) through the
 app's gateway, on the redactor of `task/small-plates` at `1e128ff` (ADR-137 plus the text-row
-pass of PR #100). Numbers only: which way to blur is the owner's decision.
+pass now in PR #102, which replaced PR #100; its redactor code is the same). Main does not
+have that redactor yet, so these are not numbers of main. Numbers only: which way to blur
+is the owner's decision.
 Counts and rates: [blur-damage-tradeoff.json](blur-damage-tradeoff.json).
 
 ## In short
 
-On the 38 damage photos the app sends, the plate blur of ADR-137 costs the damage
-judgment about a third of its recall, and only one of the six other ways of blurring
-measured gets some of it back without sending a plate sharp:
+On 38 damage photos (35 that the app sends as it is, 3 released only by ADR-118's
+evaluation rule), the damage judgment under P1's blur finds 0.29–0.36 of the labelled
+types, and only one of the six other ways of blurring measured scores above that range
+without sending a plate sharp on the plate test split:
 
 - **P1, as it is:** recall 0.286–0.357 over 5 runs (median 0.306), precision 0.622–0.778.
-  On the same 38 photos an earlier run with almost no blur (damage-v3, 2026-12-16, the
-  redactor before ADR-137; one run) scored recall 0.510, precision 0.746.
+  For reference only: one earlier run on the same 38 photos with another redactor that
+  blurred little (damage-v3, 2026-12-16, before ADR-137) scored recall 0.510, precision
+  0.746. Another redactor, another day and one run: not a measured cause.
 - **P4b, a plate-model box capped at 0.059 of the photo:** recall 0.429–0.480 (median
   0.449), every run above P1's best; precision 0.694–0.754. **0 plates sent sharp** on the
-  plate test split. Cost: 91 of 882 plate photos held, not 75 (a plate larger than 5.9% of
-  the photo no longer vouches), and 36 of 163 damage close-ups sent, not 40.
+  plate test split, but the cap only changes the outcome for the 41 test plates larger
+  than 5.9% of the photo, none of them in a photo with a second plate (see ADR-160's
+  risks). Cost: 91 of 882 plate photos held, not 75 (a plate larger than 5.9% of the photo
+  no longer vouches), and 36 of 163 damage close-ups sent, not 40.
 - **P4a, capped at 0.139:** recall 0.327–0.367, overlapping P1's range. 0 plates sharp.
 - **P2a, P2b (higher blur thresholds), P3 (boxes blurred one by one) and P6 (P2a+P3+P4a):**
   recall up to 0.500, but each **sent 1 to 3 plates sharp** on the test split: red-line
@@ -26,7 +32,9 @@ measured gets some of it back without sending a plate sharp:
   and no unblurred photo was sent.
 
 P4b beats P1 on recall without a plate sent sharp, so [ADR-160](../docs/adr/ADR-160-plate-model-box-size-cap-for-damage-photos.md)
-sets out the options, as `proposed`. The owner decides; the redactor is not changed here.
+sets out the options, as `proposed`, with the risks an independent review found (a second
+way to leak, a small effective test) and an unmeasured option D (hold a photo with an
+above-cap box). The owner decides; the redactor is not changed here.
 Spent **₹51.08** of the ₹300 cap (1,350 model calls, 0 errors, 0 holds by the gateway).
 
 ## Why
@@ -46,7 +54,7 @@ code path of [damage-public.md](damage-public.md).
 
 | Pattern | What changes against P1 |
 |---|---|
-| P1 | Nothing: ADR-137 and the text-row pass of PR #100, as on that branch |
+| P1 | Nothing: ADR-137 and the text-row pass of PR #102, as on that branch |
 | P2a | Plate-model boxes blurred from LPD 0.3 / YOLO 0.2 (not 0.1 / 0.05) |
 | P2b | From LPD 0.5 / YOLO 0.4 |
 | P3 | Overlapping boxes blurred one by one, each with its own radius, not merged into their bounding box |
@@ -209,17 +217,26 @@ name, box, pixel, plate text or model text.
   the nearest measured point.
 - **The 115 photos every pattern holds as uncertain** were never sent, and neither were the
   5 to 58 photos that only P2, P4 or P6 would release under ADR-118's rule. The damage
-  scores are for the photos the app sends today, 38 of 157.
+  scores are for 38 of 157 photos: 35 the app sends as it is and 3 it holds for no plate,
+  released here by ADR-118's evaluation rule.
 - **Small sample.** 38 photos, 98 labelled types, 5 runs a pattern. The differences between
   P2a, P2b, P4b and P6 are within each other's ranges and are not read as differences.
 - **One plate set.** "0 plates sent sharp" is on one test split of non-Indian plates (W175),
-  checked once under each pattern; the caps were chosen on its valid split. The lighting
-  and held-out plate evaluations and the fixture tests were not run under the patterns.
+  checked once under each pattern; the caps were chosen from label areas on its valid
+  split and applied to model-box areas. For the caps, only plates larger than the cap
+  matter: 41 test plates above 0.059, each alone in its photo (valid 89 with 1 two-plate
+  photo, train 304 with 1). So a two-plate photo where a small plate releases a large one
+  was never tested, and 0 of 41 leaves up to about 7% possible (95% upper bound). The
+  lighting and held-out plate evaluations and the fixture tests were not run under the
+  patterns.
+- **Sampling.** The 5 runs repeat the same 38 photos: they measure the model's variation,
+  not the error from which photos were drawn.
 - **Other caps and thresholds.** A cap between 0.059 and 0.139, or below 0.059, a cap on blur
   only (large boxes still vouching), and other threshold pairs were not measured.
 - **Part and severity** are not labelled in the damage set and are not scored.
 - **Time.** Redaction time per photo was not measured per pattern; none of the patterns
   adds a model.
-- **Code version.** The runs used `task/small-plates` at `1e128ff`. Its head at the time of
-  writing, `cb9daa5`, changes only comments in the redactor and the plate evaluation
-  (ADR-155 renumbered to ADR-157); the code measured is the same.
+- **Code version.** The runs used `task/small-plates` at `1e128ff`. That pull request
+  (#100) was replaced by PR #102 (`task/small-plates-v2`, `ad3d387`), whose redactor and
+  plate evaluation differ only in comments (ADR-155 renumbered to ADR-157): the code
+  measured is the same. Main has neither.

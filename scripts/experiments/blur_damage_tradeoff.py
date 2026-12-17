@@ -5,7 +5,7 @@
     python -m scripts.experiments.blur_damage_tradeoff report      the tables of evidence
 
 Run from the root of a checkout that has the redactor under test (in the sandbox, the
-read-only worktree of `task/small-plates`, ADR-137 plus the text-row pass of PR #100).
+read-only worktree of `task/small-plates`, ADR-137 plus the text-row pass of PR #100, now PR #102).
 The app's code is not changed: each pattern is a set of experiment parameters, applied in
 this process only (`applied`) by setting the detector module's thresholds and, for
 pattern P3, the redactor's box merge. Everything else is the app's own image path:
@@ -16,7 +16,7 @@ pattern P3, the redactor's box merge. Everything else is the app's own image pat
 Patterns (the thresholds of P2 and the caps of P4 were fixed before any model call):
 
 - P1  as it is: ADR-137 (blur LPD-YuNet boxes from 0.1, YOLOv9-t from 0.05) and the
-      text-row pass of PR #100.
+      text-row pass of PR #100 (now PR #102).
 - P2a higher blur thresholds for the plate-model boxes: LPD 0.3, YOLO 0.2.
 - P2b higher still: LPD 0.5, YOLO 0.4.
 - P3  overlapping boxes blurred one by one, each with its own radius, not merged into
@@ -228,7 +228,7 @@ def build_detectors() -> Detectors:
 
     shape = Cached(PlateDetector().detect)
     lpd, yolo = Cached(plate_models.lpd_yunet), Cached(plate_models.yolo_plates)
-    # The text-row pass (PR #100) exists only where the redactor under test has it.
+    # The text-row pass (PR #100, now PR #102) exists only where the redactor under test has it.
     rows = getattr(plate_models, "text_rows", None)
     text = Cached(rows if rows is not None else lambda _rgb: [])
     face = Cached(default_face_detector().detect)
