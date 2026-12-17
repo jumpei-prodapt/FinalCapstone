@@ -36,7 +36,7 @@ LABELS = {
 }
 SECTIONS = {
     "assessment": ("assessment",),
-    "coverage": ("coverage", "documents", "photos"),
+    "coverage": ("documents", "coverage", "photos"),
     "payments": ("payments", "payee"),
     "investigation": ("investigation",),
     "audit": ("audit",),
@@ -189,11 +189,27 @@ def register(app: FastAPI, ui: Ui) -> None:
         payments = pays.body if pays.ok and isinstance(pays.body, list) else []
         body = claim.body if claim.ok and isinstance(claim.body, dict) else {}
         status = str(body.get("status", ""))
-        waits, next_actor = display.waiting_on(status, payments)
+        # A party (garage, claimant) gets the API's party view, which has no policy number:
+        # its page opens on the documents shared with it, and says what happens next.
+        party = "policy_number" not in body
+        # An open payee change comes first: payouts wait until it is decided (ADR-070).
+        payee = None
+        if not party:
+            changes = ui.get(request, f"/claims/{claim_id}/payee-changes")
+            payee = display.open_payee_change(changes.body) if changes.ok else None
+        waits, next_actor = display.waiting_on(status, payments, payee)
         step = display.step(status, payments)
         words, next_tab = NEXT_BY_STATUS.get(status, NEXT_BY_STEP[step])
+        mine = next_actor == ui.role(request) and not party
+        if payee is not None:
+            words, next_tab = display.PAYEE_NEXT[str(payee.get("status"))], "payments"
+            # Not the person who asked for the change, nor the one who verified it (the API
+            # refuses both; this only keeps "your turn" off their screen).
+            done_by = {payee.get("requested_by"), payee.get("verified_by")} - {None}
+            mine = mine and ui.session(request).username not in done_by
+        if party:
+            next_tab = "coverage"
         tab = TAB_OF.get(tab, next_tab if tab == "" else TABS[0])
-        mine = next_actor == ui.role(request)
         return ui.render(
             request,
             "claim.html",
@@ -206,7 +222,9 @@ def register(app: FastAPI, ui: Ui) -> None:
             next_words=words,
             next_tab=next_tab,
             payout=display.open_payment(payments),
+            payee_open=payee,
             mine=mine,
+            party=party,
             lead=mine and tab == next_tab and tab in LEAD_TABS,
             tab=tab,
             tabs=TABS,

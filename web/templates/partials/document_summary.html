@@ -1,8 +1,12 @@
-{% with r=run, prefix="Summary" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=run, prefix=t("Summary") %}{% include "partials/reply.html" %}{% endwith %}
 {% if run.ok and not run.held %}{% set b = run.body %}
 <div class="card" data-testid="summary">
-  <p class="label">Summary of document {{ b.document_id[:8] }} · pages read {{ b.read_pages | join(", ") or "—" }}{% if b.unread_pages %} · not read {{ b.unread_pages | join(", ") }}{% endif %}</p>
-  <ul>{% for p in b.points %}<li><span class="plain">{{ p.text }}</span> <span class="muted">(p.{{ p.pages | join(", ") }})</span></li>{% endfor %}</ul>
-  {% if b.dropped_points %}<p class="note">{{ b.dropped_points }} point(s) without a page that was read were dropped.</p>{% endif %}
+  <div class="between">
+    <h3>{{ t("Summary") }}</h3>
+    <span class="note">{{ t("Document") }} <span class="code">{{ b.document_id[:8] }}</span> · {{ t("pages read") }} {{ b.read_pages | join(", ") or "—" }}{% if b.unread_pages %} · {{ t("not read") }} {{ b.unread_pages | join(", ") }}{% endif %}</span>
+  </div>
+  <ul>{% for p in b.points %}<li><span class="plain">{{ p.text }}</span> <span class="tag">p.{{ p.pages | join(", ") }}</span></li>{% endfor %}</ul>
+  {% if b.dropped_points %}<p class="note">{{ b.dropped_points }} {{ t("point(s) without a page that was read were dropped.") }}</p>{% endif %}
+  <p class="note">{{ t("A summary for a person to read, made by the model on tokenised text. It decides nothing about the claim.") }}</p>
 </div>
 {% endif %}

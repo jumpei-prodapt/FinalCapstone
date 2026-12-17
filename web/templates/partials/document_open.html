@@ -1,7 +1,7 @@
-{% with r=opened, prefix="Open document" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=opened, prefix=t("Open document") %}{% include "partials/reply.html" %}{% endwith %}
 {% if opened.ok %}{% set b = opened.body %}
 <div class="card" data-testid="document-open">
-  <p><strong>{{ b.kind }}</strong>, {{ b.page_count }} page(s), OCR {{ b.ocr_status or "—" }}</p>
-  {% if b.text %}<p class="label">Text (tokenised)</p><p class="plain mono">{{ b.text }}</p>{% endif %}
+  <p><strong>{{ b.kind }}</strong>, {{ b.page_count }} {{ t("page(s)") }}, OCR {{ b.ocr_status or "—" }}</p>
+  {% if b.text %}<span class="label">{{ t("Text (tokenised)") }}</span><p class="plain mono">{{ b.text }}</p>{% endif %}
 </div>
 {% endif %}

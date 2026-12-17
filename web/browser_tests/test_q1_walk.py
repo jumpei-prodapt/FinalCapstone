@@ -155,3 +155,83 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
 
         browser.close()
     assert not errors, f"browser console errors (a CSP violation is one): {errors}"
+
+
+@pytest.mark.timeout(600)
+def test_p2_screens_in_the_browser(web_url: str) -> None:
+    """The redesign's second part: the new claim in five steps, the payee change opening on
+    the step it waits for, a party's own view, and the oversight screens in Japanese."""
+    keep = os.environ.get("WEB_EVIDENCE") == "1"
+    channel = os.environ.get("PLAYWRIGHT_CHANNEL", "chrome") or None
+    errors: list[str] = []
+    step = 0
+
+    def shot(page: Page, name: str) -> None:
+        nonlocal step
+        step += 1
+        no_clear_values(page)
+        if keep:
+            SHOTS.mkdir(parents=True, exist_ok=True)
+            page.screenshot(
+                path=str(SHOTS / f"p2-{step:02d}-{name}.png"), full_page=True, caret="initial"
+            )
+
+    def on_console(message: ConsoleMessage) -> None:
+        if message.type == "error":
+            errors.append(f"step {step}: {message.text[:160]}")
+
+    def act_as(page: Page, user: str) -> None:
+        page.locator("details.menu > summary").click()
+        page.select_option("#username", user)
+        page.get_by_role("button", name="Switch").click()
+        expect(page.get_by_test_id("acting-as")).to_have_text(user)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel=channel, headless=True)
+        page = browser.new_context(viewport={"width": 1440, "height": 900}).new_page()
+        page.on("console", on_console)
+        page.set_default_timeout(30_000)
+
+        page.goto(web_url + "/intake")
+        page.select_option("#username", "intake_agent")
+        page.get_by_role("button", name="Switch").click()
+        page.goto(web_url + "/intake")
+        expect(page.get_by_test_id("intake-form")).to_be_visible()
+        for anchor in ("step-incident", "step-vehicle", "step-claimant", "step-payee"):
+            expect(page.locator(f"#{anchor}")).to_be_visible()
+        shot(page, "new-claim-steps")
+
+        # The payee change: adjuster_a asks, adjuster_b finds the verify step open.
+        act_as(page, "adjuster_a")
+        page.goto(web_url + "/claims/CL-30877?tab=payee")
+        expect(page.get_by_test_id("payee-steps")).to_be_visible()
+        page.get_by_role("button", name="Request change").click()
+        expect(page.get_by_test_id("payee-open")).to_contain_text("v2")
+        act_as(page, "adjuster_b")
+        page.goto(web_url + "/claims/CL-30877?tab=payee")
+        expect(page.get_by_test_id("payee-verify")).to_be_visible()
+        # The claim's next step is the change, not the payout it voided.
+        expect(page.get_by_test_id("waiting-on")).to_contain_text("Payee change v2")
+        expect(page.get_by_test_id("waiting-on")).to_contain_text("your turn")
+        expect(page.locator('[data-testid="payee-steps"] [aria-current="step"]')).to_have_text(
+            "Verify by call-back"
+        )
+        shot(page, "payee-verify-step")
+
+        # A party (the garage) sees its own view, on the documents shared with it.
+        act_as(page, "garage_partner")
+        page.goto(web_url + "/claims")
+        page.get_by_test_id("claims").get_by_role("link").first.click()
+        expect(page.get_by_test_id("party-view")).to_be_visible()
+        expect(page.locator("#tab-coverage")).to_have_attribute("aria-selected", "true")
+        shot(page, "party-view")
+
+        # Oversight in Japanese.
+        act_as(page, "claims_manager")
+        page.goto(web_url + "/monitoring")
+        page.get_by_role("button", name="日本語").click()
+        expect(page.locator("h1")).to_have_text("監視")
+        shot(page, "oversight-ja")
+
+        browser.close()
+    assert not errors, f"browser console errors (a CSP violation is one): {errors}"
