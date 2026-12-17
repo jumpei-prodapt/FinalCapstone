@@ -231,4 +231,5 @@ The table below is generated (`make adr-index`).
 | [ADR-169](ADR-169-htmx-only-ui-streamlit-removed.md) | The HTMX web UI is the only UI; make demo starts the API and web/, and the Streamlit workbench is removed, its screens kept as screenshots | high | human | accepted |
 | [ADR-171](ADR-171-scheduled-live-evaluation.md) | The scheduled evaluation is designed, not built: no scheduled or dispatch workflow is added, no model key goes into CI, and live runs stay manual in the sandbox under a cap the owner agrees per task | high | human | accepted |
 | [ADR-172](ADR-172-claim-work-guidance.md) | Show the same next task in My work and the claim, with a checklist from the last calculation | low | ai (not yet reviewed) | accepted |
+| [ADR-173](ADR-173-evidence-monitoring.md) | Give masked photos a viewer and order the monitoring report by action | low | ai (not yet reviewed) | accepted |
 <!-- adr-index:end -->
