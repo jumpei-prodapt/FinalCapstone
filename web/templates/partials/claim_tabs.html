@@ -3,16 +3,16 @@
    mock's three tabs first; every other tab stays one click away under "More". #}
 <section class="surface casepanel" id="claim-tabs" tabindex="-1">
   <nav class="tabs" role="tablist" aria-label="Claim tabs">
-    {% for t in primary %}
-    <a role="tab" id="tab-{{ t }}" href="/claims/{{ claim_id }}?tab={{ t }}" class="tab{% if t == tab %} on{% endif %}" aria-selected="{{ 'true' if t == tab else 'false' }}"
-       hx-get="/claims/{{ claim_id }}/tab/{{ t }}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ labels[t] }} <span class="jp">{{ jp[t] }}</span></a>
+    {% for tb in primary %}
+    <a role="tab" id="tab-{{ tb }}" href="/claims/{{ claim_id }}?tab={{ tb }}" class="tab{% if tb == tab %} on{% endif %}" aria-selected="{{ 'true' if tb == tab else 'false' }}"
+       hx-get="/claims/{{ claim_id }}/tab/{{ tb }}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ t(labels[tb]) }} <span class="jp">{{ jp[tb] }}</span></a>
     {% endfor %}
   </nav>
   <nav class="tabs more-tabs" aria-label="More for this claim">
-    <span class="small muted">More:</span>
-    {% for t in secondary %}
-    <a role="tab" id="tab-{{ t }}" href="/claims/{{ claim_id }}?tab={{ t }}" class="tab{% if t == tab %} on{% endif %}" aria-selected="{{ 'true' if t == tab else 'false' }}"
-       hx-get="/claims/{{ claim_id }}/tab/{{ t }}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ labels[t] }}</a>
+    <span class="small muted">{{ t("More:") }}</span>
+    {% for tb in secondary %}
+    <a role="tab" id="tab-{{ tb }}" href="/claims/{{ claim_id }}?tab={{ tb }}" class="tab{% if tb == tab %} on{% endif %}" aria-selected="{{ 'true' if tb == tab else 'false' }}"
+       hx-get="/claims/{{ claim_id }}/tab/{{ tb }}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ t(labels[tb]) }}</a>
     {% endfor %}
   </nav>
   <div id="tab-body" role="tabpanel" aria-labelledby="tab-{{ tab }}">

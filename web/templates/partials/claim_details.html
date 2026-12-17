@@ -3,23 +3,23 @@
   <div class="stack">
     <section class="surface case-over">
       <div class="vehicle">
-        <div class="capline"><span class="stripe"></span>Reported damage · {% if photo_id %}photo, blurred by the API{% else %}no photo on file{% endif %}</div>
+        <div class="capline"><span class="stripe"></span>{{ t("Reported damage") }} · {% if photo_id %}{{ t("photo, blurred by the API") }}{% else %}{{ t("no photo on file") }}{% endif %}</div>
         {% if photo_id %}<img src="/claims/{{ claim_id }}/photos/{{ photo_id }}" alt="Damage photo, blurred by the API" class="car">{% else %}{{ m.icon("car", 120) }}{% endif %}
-        <div class="smallcap">Original photo hidden · revealed only on the Photos tab, for an entitled role, audited</div>
+        <div class="smallcap">{{ t("Original photo hidden · revealed only on the Photos tab, for an entitled role, audited") }}</div>
       </div>
       <div class="hero-copy">
-        <div class="between"><h2>{{ (c.incident_type or "Incident") | capitalize }} damage</h2><a class="link" href="/claims/{{ claim_id }}?tab=documents">{{ m.icon("file", 15) }}Incident documents</a></div>
+        <div class="between"><h2>{{ (c.incident_type or "Incident") | capitalize }} {{ t("damage") }}</h2><a class="link" href="/claims/{{ claim_id }}?tab=documents">{{ m.icon("file", 15) }}{{ t("Incident documents") }}</a></div>
         {% if c.description is defined %}<p class="desc">{{ c.description }}</p>{% endif %}
         <dl class="detailgrid">
-          {% if c.estimate_amount is defined %}<div><dt>Garage estimate</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>{% endif %}
-          {% if c.reserve is defined %}<div><dt>Reserve</dt><dd class="num">{{ rupees(c.reserve) }}</dd></div>{% endif %}
-          {% if c.policy_number is defined %}<div><dt>Policy token</dt><dd class="mono">{{ c.policy_number }}</dd></div>
-          <div><dt>Vehicle token</dt><dd class="mono">{{ c.vehicle_reg }}</dd></div>{% endif %}
-          {% if c.policy_age_days is defined %}<div><dt>Policy age</dt><dd>{% if c.policy_age_days is not none %}{{ c.policy_age_days }} days{% else %}—{% endif %}</dd></div>{% endif %}
+          {% if c.estimate_amount is defined %}<div><dt>{{ t("Garage estimate") }}</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>{% endif %}
+          {% if c.reserve is defined %}<div><dt>{{ t("Reserve") }}</dt><dd class="num">{{ rupees(c.reserve) }}</dd></div>{% endif %}
+          {% if c.policy_number is defined %}<div><dt>{{ t("Policy token") }}</dt><dd class="mono">{{ c.policy_number }}</dd></div>
+          <div><dt>{{ t("Vehicle token") }}</dt><dd class="mono">{{ c.vehicle_reg }}</dd></div>{% endif %}
+          {% if c.policy_age_days is defined %}<div><dt>{{ t("Policy age") }}</dt><dd>{% if c.policy_age_days is not none %}{{ c.policy_age_days }} {{ t("days") }}{% else %}—{% endif %}</dd></div>{% endif %}
         </dl>
         {% if c.policy_number is defined %}
         <details class="masked" data-testid="masked-identifiers">
-          <summary>Masked identifiers (as the API returns them)</summary>
+          <summary>{{ t("Masked identifiers (as the API returns them)") }}</summary>
           <dl class="facts">
             <div><dt>Policy number</dt><dd class="mono">{{ c.policy_number }}</dd></div>
             <div><dt>Vehicle reg</dt><dd class="mono">{{ c.vehicle_reg }}</dd></div>

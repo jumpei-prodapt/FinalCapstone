@@ -7,21 +7,21 @@
 <div class="view">
   <div class="intro">
     <div>
-      <h1><span class="num" data-testid="claim-id">{{ claim_id }}</span><span class="mainname">{{ pagename or "Claim details" }}</span>{{ m.tag(tag[0], tag[1], c.status) }}</h1>
+      <h1><span class="num" data-testid="claim-id">{{ claim_id }}</span><span class="mainname">{{ t(pagename or "Claim details") }}</span>{{ m.tag(t(tag[0]), tag[1], c.status) }}</h1>
       <div class="meta">
-        {{ m.icon("calendar", 15) }}Incident date {{ c.incident_date }}<span class="vr"></span>
+        {{ m.icon("calendar", 15) }}{{ t("Incident date") }} {{ c.incident_date }}<span class="vr"></span>
         {% if c.location is defined %}{{ m.icon("pin", 15) }}{{ c.location }}<span class="vr"></span>{% endif %}
-        {{ m.icon("car", 15) }}Private car · {{ c.incident_type }}<span class="vr"></span>
-        {{ m.icon("phone", 15) }}Reported {{ c.reported_date }}{% if c.days_to_report is defined and c.days_to_report is not none %} ({{ c.days_to_report }} days later){% endif %}
+        {{ m.icon("car", 15) }}{{ t("Private car") }} · {{ c.incident_type }}<span class="vr"></span>
+        {{ m.icon("phone", 15) }}{{ t("Reported") }} {{ c.reported_date }}{% if c.days_to_report is defined and c.days_to_report is not none %} ({{ c.days_to_report }} {{ t("days later") }}){% endif %}
       </div>
     </div>
     <div class="end smallbtn">
-      <label for="cp-open" class="btn sm cp-open-button" data-testid="open-copilot">{{ m.icon("spark", 16) }}Ask Copilot about this claim</label>
-      {% if pagename != "Audit history" %}<a href="/claims/{{ claim_id }}/history" class="btn sm">{{ m.icon("audit", 16) }}Audit history</a>{% else %}<a href="/claims/{{ claim_id }}" class="btn sm">{{ m.icon("left", 16) }}Back to this claim</a>{% endif %}
-      <a href="/" class="btn sm">{{ m.icon("queue", 16) }}Back to queue</a>
+      <label for="cp-open" class="btn sm cp-open-button" data-testid="open-copilot">{{ m.icon("spark", 16) }}{{ t("Ask Copilot about this claim") }}</label>
+      {% if pagename != "Audit history" %}<a href="/claims/{{ claim_id }}/history" class="btn sm">{{ m.icon("audit", 16) }}{{ t("Audit history") }}</a>{% else %}<a href="/claims/{{ claim_id }}" class="btn sm">{{ m.icon("left", 16) }}{{ t("Back to this claim") }}</a>{% endif %}
+      <a href="/" class="btn sm">{{ m.icon("queue", 16) }}{{ t("Back to queue") }}</a>
     </div>
   </div>
-  {{ m.stagebar(stage) }}
+  {{ m.stagebar(stage, [t("Intake"), t("Assessment"), t("Payment request"), t("Approval"), t("Settlement")]) }}
   <div id="cp-source" aria-live="polite"></div>
   {% include body %}
 </div>

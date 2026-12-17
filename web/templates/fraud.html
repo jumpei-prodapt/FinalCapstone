@@ -2,7 +2,7 @@
 {% import "macros.html" as m %}
 {% block title %}Fraud cases{% endblock %}
 {% block content %}
-<h1>Fraud cases <span class="jp">不正案件</span></h1>
+<div class="intro"><div><h1>Fraud cases <span class="jp">不正案件</span></h1><p class="lead">Leads across the batch, the claims they link and who should look next. Opening a claim shows its signals on the Investigation tab, where an investigator dismisses one or closes a case with a reason the API keeps.</p></div></div>
 <div class="msg info">A signal is a lead for an investigator to review, <strong>not a fraud finding</strong>. Counts are measured on the data loaded now (a reduced synthetic batch), not the scenario's full numbers.</div>
 {% if not session.token %}
 <p class="lead">Pick a demo identity at the top.</p>
@@ -31,16 +31,16 @@
   <div class="card"><span class="label">Claims with a signal</span><span class="numlg">{{ flagged | length }}</span></div>
   <div class="card"><span class="label">Claims with no signal</span><span class="numlg">{{ checked - flagged | length }}</span></div>
 </div>
-<h2>Claims linked by a signal</h2>
+<h2>{{ m.icon("search", 18) }}Claims linked by a signal</h2>
 {{ m.table(signals, [("claim","Claim"),("code","Signal"),("linked_claims","Linked claims"),("signal_id","Signal id")], testid="signals", mono=("signal_id",), empty="No signals (or no fraud check stored yet).", small=true) }}
 {% if by_code %}<p class="note">By code: {% for code, n in by_code %}{{ code }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
-<h2>Investigation candidates</h2>
+<h2>{{ m.icon("shield", 18) }}Investigation candidates</h2>
 <p class="note">Claims with a signal or a refer_to_investigation recommendation, and why. A person decides.</p>
 {{ m.table(candidates, [("claim","Claim"),("signals","Signals"),("recommendation","Recommendation"),("reasons","Reasons")], testid="candidates", small=true) }}
-<h2>Fast-track candidates</h2>
+<h2>{{ m.icon("check", 18) }}Fast-track candidates</h2>
 <p class="note">fast_track only when every stage is checked and clear and the reserve is within an adjuster's authority. Stages that need the model are not checked without the key, so such claims stay standard_review.</p>
 {{ m.table(fast, [("claim","Claim"),("reserve","Reserve"),("reasons","Reasons")], money=("reserve",), small=true) }}
-<h2>Standard review</h2>
+<h2>{{ m.icon("clipboard", 18) }}Standard review</h2>
 {{ m.table(standard, [("claim","Claim"),("reasons","Reasons")], small=true) }}
 {% endif %}
 {% endif %}

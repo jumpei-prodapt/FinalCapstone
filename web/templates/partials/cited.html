@@ -13,7 +13,7 @@
   {% endif %}
   <p class="small">Opened from a citation; the API checked that it belongs to this claim.</p>
   {% if claim_id is defined %}
-  <div class="cp-source-tools"><button type="button" class="btn sm" hx-get="/claims/{{ claim_id }}/cited/close" hx-target="#cp-source">{{ m.icon("close", 15) }}Close evidence</button><label for="cp-open" class="btn sm">{{ m.icon("spark", 15) }}Back to Copilot</label></div>
+  <div class="cp-source-tools"><button type="button" class="btn sm" hx-get="/claims/{{ claim_id }}/cited/close" hx-target="#cp-source">{{ m.icon("close", 15) }}{{ t("Close evidence") }}</button><label for="cp-open" class="btn sm">{{ m.icon("spark", 15) }}{{ t("Back to Copilot") }}</label></div>
   {% endif %}
 </section>
 {% endif %}

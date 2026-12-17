@@ -1,10 +1,10 @@
 {# One turn of the conversation, appended to the log: the question as typed in this browser,
    then the API's answer (or its hold). The box is emptied out of band. #}
 {% if asked is defined and asked %}
-<div class="cp-turn user"><span class="cp-speaker">You</span><p class="plain">{{ asked }}</p></div>
+<div class="cp-turn user"><span class="cp-speaker">{{ t("You") }}</span><p class="plain">{{ asked }}</p></div>
 {% endif %}
 <div class="cp-turn staff">
-<span class="cp-speaker">Copilot · API answer</span>
+<span class="cp-speaker">{{ t("Copilot · API answer") }}</span>
 {% with r=answer, prefix="Copilot" %}{% include "partials/reply.html" %}{% endwith %}
 {% if answer.ok and not answer.held %}
 <div class="answer" data-testid="copilot-answer">

@@ -5,24 +5,24 @@
   <div class="stack">
     {% include "partials/action.html" %}
     {% if not p %}
-    <section class="surface p"><h2>No payout request for this claim</h2><p class="note mt8">The screen stays on {{ claim_id }}. Choose another claim from the approval queue to review a different request.</p><a class="link" href="/approvals">{{ m.icon("queue", 15) }}Find other pending approvals</a></section>
+    <section class="surface p"><h2>{{ t("No payout request for this claim") }}</h2><p class="note mt8">The screen stays on {{ claim_id }}. Choose another claim from the approval queue to review a different request.</p><a class="link" href="/approvals">{{ m.icon("queue", 15) }}{{ t("Find other pending approvals") }}</a></section>
     {% else %}
     {% set over = positive(p.exceeds_reserve_by) %}
     <section class="surface p" data-testid="amounts">
-      <div class="money-head"><div><span class="muted small">Requested payout · INR</span><div class="money num">{{ rupees(p.amount) }}</div></div>{{ m.tag("Above reserve" if over else "Within reserve" if p.reserve else "No reserve when proposed", "warn" if over else "ok" if p.reserve else "fine") }}</div>
+      <div class="money-head"><div><span class="muted small">{{ t("Requested payout · INR") }}</span><div class="money num">{{ rupees(p.amount) }}</div></div>{{ m.tag(t("Above reserve") if over else t("Within reserve") if p.reserve else t("No reserve when proposed"), "warn" if over else "ok" if p.reserve else "fine") }}</div>
       <div class="amountchart">
-        {% for name, value, pct in bars([("Garage estimate", c.estimate_amount if c.estimate_amount is defined else none), ("Reserve when proposed", p.reserve), ("Requested payout", p.amount)]) %}
+        {% for name, value, pct in bars([(t("Garage estimate"), c.estimate_amount if c.estimate_amount is defined else none), (t("Reserve when proposed"), p.reserve), (t("Requested payout"), p.amount)]) %}
         <span class="small">{{ name }}</span><progress max="100" value="{{ pct }}"{% if loop.last %} class="strong"{% endif %} aria-label="{{ name }}"></progress><b class="num">{{ rupees(value) }}</b>
         {% endfor %}
       </div>
       <div class="difference">
-        <div><span class="small{% if over %} amber{% endif %}">Above reserve</span><b class="num{% if over %} amber{% endif %}">{{ rupees(p.exceeds_reserve_by) if p.exceeds_reserve_by else "—" }}</b></div>
-        <div><span class="small muted">Above the garage estimate</span><b class="num">{{ rupees(p.exceeds_estimate_by) }}</b></div>
+        <div><span class="small{% if over %} amber{% endif %}">{{ t("Above reserve") }}</span><b class="num{% if over %} amber{% endif %}">{{ rupees(p.exceeds_reserve_by) if p.exceeds_reserve_by else "—" }}</b></div>
+        <div><span class="small muted">{{ t("Above the garage estimate") }}</span><b class="num">{{ rupees(p.exceeds_estimate_by) }}</b></div>
       </div>
       <p class="note mt8">Amounts as the API returned them. The reserve is the one fixed on the payout when it was proposed (ADR-063).{% if p.excess_reason_code %} Reason given for the excess: <code>{{ p.excess_reason_code }}</code>.{% endif %}</p>
     </section>
     <section class="surface">
-      <div class="cap"><h2>Request rationale and evidence <span class="jp">根拠</span></h2>{{ m.tag(claim_id, "fine") }}</div>
+      <div class="cap"><h2>{{ t("Request rationale and evidence") }} <span class="jp">根拠</span></h2>{{ m.tag(claim_id, "fine") }}</div>
       <div class="evidence">
         {% if clause is not none and clause.ok %}{% set k = clause.body %}
         <h3>Clause {{ k.clause_code }} · {{ k.title }}</h3>
@@ -36,55 +36,55 @@
       </div>
     </section>
     {% endif %}
-    <section class="surface p"><p class="note">This screen stays on the selected claim. Choose another claim from the approval queue to review a different request.</p><a class="link" href="/approvals">{{ m.icon("queue", 15) }}Find other pending approvals</a></section>
+    <section class="surface p"><p class="note">{{ t("This screen stays on the selected claim. Choose another claim from the approval queue to review a different request.") }}</p><a class="link" href="/approvals">{{ m.icon("queue", 15) }}{{ t("Find other pending approvals") }}</a></section>
   </div>
   <div class="stack decision">
     {% if p %}
     <section class="surface p action" data-testid="approval-action">
-      <div class="actionline {% if p.status == 'held' %}error{% else %}warn{% endif %}">{{ m.icon("alert", 18) }}Next action <span class="jp">次の作業</span></div>
+      <div class="actionline {% if p.status == 'held' %}error{% else %}warn{% endif %}">{{ m.icon("alert", 18) }}{{ t("Next action") }} <span class="jp">次の作業</span></div>
       {% if p.executed %}
-      <h2>Payout executed</h2><p>{{ rupees(p.amount) }} was executed once. The same payment id cannot pay twice.</p>
+      <h2>{{ t("Payout executed") }}</h2><p>{{ rupees(p.amount) }} was executed once. The same payment id cannot pay twice.</p>
       {% elif p.status == "held" %}
-      <h2>Payment on hold</h2><p>{{ explain(p.hold_reason or "held", true) }}</p><p class="note">Hold reason code: <code data-code="{{ p.hold_reason }}">{{ p.hold_reason or "—" }}</code></p>
-      <a href="/claims/{{ claim_id }}?tab=investigation" class="btn primary wide">{{ m.icon("pause", 16) }}View investigation status</a>
+      <h2>{{ t("Payment on hold") }}</h2><p>{{ explain(p.hold_reason or "held", true) }}</p><p class="note">{{ t("Hold reason code") }}: <code data-code="{{ p.hold_reason }}">{{ p.hold_reason or "—" }}</code></p>
+      <a href="/claims/{{ claim_id }}?tab=investigation" class="btn primary wide">{{ m.icon("pause", 16) }}{{ t("View investigation status") }}</a>
       {% elif p.status == "approved" %}
-      <h2>Final checks before settlement</h2><p>Approved but not paid. The API checks the approval, the amount, the payee version and every hold again at execution.</p>
+      <h2>{{ t("Final checks before settlement") }}</h2><p>{{ t("Approved but not paid. The API checks the approval, the amount, the payee version and every hold again at execution.") }}</p>
       <form method="post" action="/claims/{{ claim_id }}/approval/{{ p.payment_id }}/execute">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-        <button type="submit" class="btn primary wide" data-testid="execute">{{ m.icon("check", 16) }}Execute payment</button>
+        <button type="submit" class="btn primary wide" data-testid="execute">{{ m.icon("check", 16) }}{{ t("Execute payment") }}</button>
       </form>
       {% elif p.status == "proposed" %}
-      <h2>Check the payment basis and payee</h2><p>Review the cited clause, the amount and the payee version before approving. Approval alone does not move funds; the API checks the authority limit and that you did not request it.</p>
+      <h2>{{ t("Check the payment basis and payee") }}</h2><p>{{ t("Review the cited clause, the amount and the payee version before approving. Approval alone does not move funds; the API checks the authority limit and that you did not request it.") }}</p>
       <form method="post" action="/claims/{{ claim_id }}/approval/{{ p.payment_id }}/approve" data-testid="approve-form">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-        <label class="check"><input type="checkbox" name="checked" value="on" required><span>I checked the evidence, the amount and the payee version (v{{ c.payee.version if c.payee is defined else "—" }}).</span></label>
-        <button type="submit" class="btn primary wide">{{ m.icon("shield", 16) }}Approve payment</button>
+        <label class="check"><input type="checkbox" name="checked" value="on" required><span>{{ t("I checked the evidence, the amount and the payee version") }} (v{{ c.payee.version if c.payee is defined else "—" }}).</span></label>
+        <button type="submit" class="btn primary wide">{{ m.icon("shield", 16) }}{{ t("Approve payment") }}</button>
       </form>
       {% else %}
       <h2>{{ label(p.status) }}</h2><p>Nothing waits on this payout.</p>
       {% endif %}
-      <div class="between owner"><span class="muted">{{ m.icon("user", 15) }} Next owner</span><b data-testid="next-actor">{{ next_actor }}</b>{% if next_actor == session.role %}<span class="badge mine">your turn</span>{% endif %}</div>
+      <div class="between owner"><span class="muted">{{ m.icon("user", 15) }} {{ t("Next owner") }}</span><b data-testid="next-actor">{{ next_actor }}</b>{% if next_actor == session.role %}<span class="badge mine">{{ t("your turn") }}</span>{% endif %}</div>
       {% if switch_to %}
       <form method="post" action="/identity" class="mt8">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
         <input type="hidden" name="username" value="{{ switch_to }}">
         <input type="hidden" name="next" value="{{ path }}">
-        <button type="submit" class="btn demo wide" data-testid="switch-to">{{ m.icon("compare", 16) }}Switch to {{ switch_to }} (demo)</button>
+        <button type="submit" class="btn demo wide" data-testid="switch-to">{{ m.icon("compare", 16) }}{{ t("Switch to") }} {{ switch_to }} (demo)</button>
       </form>
       {% endif %}
     </section>
     <section class="surface" data-testid="tally">
-      <div class="cap"><h2>Request and execution status</h2></div>
+      <div class="cap"><h2>{{ t("Request and execution status") }}</h2></div>
       <dl class="p2 pdl">
-        {{ m.stat("Payment id", p.payment_id[:8] ~ "…") }}
-        {{ m.stat("Requester", p.requested_by) }}
-        {{ m.stat("Minimum approval role", p.required_approver_role) }}
-        {{ m.stat("Active payee", (c.payee.account_token ~ " · v" ~ c.payee.version) if c.payee is defined else "—") }}
-        {{ m.stat("Payment approval", m.tag(label(p.status), "ok" if p.status == "approved" else "error" if p.status == "held" else "warn" if p.status == "proposed" else "fine", p.status)) }}
-        {% for a in p.approvals %}{{ m.stat("Approved by", a.approver ~ " · payee v" ~ a.payee_version ~ ("" if a.valid else " · voided: " ~ (a.voided_reason or "—"))) }}{% endfor %}
-        {{ m.stat("Settlement", "Executed" if p.executed else "On hold" if p.status == "held" else "Not executed") }}
+        {{ m.stat(t("Payment id"), p.payment_id[:8] ~ "…") }}
+        {{ m.stat(t("Requester"), p.requested_by) }}
+        {{ m.stat(t("Minimum approval role"), p.required_approver_role) }}
+        {{ m.stat(t("Active payee"), (c.payee.account_token ~ " · v" ~ c.payee.version) if c.payee is defined else "—") }}
+        {{ m.stat(t("Payment approval"), m.tag(label(p.status), "ok" if p.status == "approved" else "error" if p.status == "held" else "warn" if p.status == "proposed" else "fine", p.status)) }}
+        {% for a in p.approvals %}{{ m.stat(t("Approved by"), a.approver ~ " · payee v" ~ a.payee_version ~ ("" if a.valid else " · voided: " ~ (a.voided_reason or "—"))) }}{% endfor %}
+        {{ m.stat(t("Settlement"), t("Executed") if p.executed else t("On hold") if p.status == "held" else t("Not executed")) }}
       </dl>
-      <div class="sheetfoot"><span class="muted">{{ claim_id }} activity log</span><a class="link" href="/claims/{{ claim_id }}/history">Open history {{ m.icon("right", 15) }}</a></div>
+      <div class="sheetfoot"><span class="muted">{{ claim_id }} {{ t("activity log") }}</span><a class="link" href="/claims/{{ claim_id }}/history">{{ t("Open history") }} {{ m.icon("right", 15) }}</a></div>
     </section>
     {% else %}
     {% include "partials/next_action.html" %}

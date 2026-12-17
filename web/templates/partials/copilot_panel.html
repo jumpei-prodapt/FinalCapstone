@@ -4,27 +4,27 @@
    conversation stays while tabs are swapped; a new page starts a new log. #}
 <aside id="cp-panel" aria-labelledby="cp-title" data-testid="copilot-panel">
   <div class="cp-head">
-    <div class="cp-title"><span class="iconbox ok">{{ m.icon("spark", 19) }}</span><div class="grow"><h2 id="cp-title">Claim Copilot</h2><p>Review evidence for the current claim</p></div>
-      <div class="cp-headbuttons"><label for="cp-pin" class="cp-pin-control">Pin</label><label for="cp-open" class="bare" aria-label="Close Copilot">{{ m.icon("close", 17) }}</label></div>
+    <div class="cp-title"><span class="iconbox ok">{{ m.icon("spark", 19) }}</span><div class="grow"><h2 id="cp-title">{{ t("Claim Copilot") }}</h2><p>{{ t("Review evidence for the current claim") }}</p></div>
+      <div class="cp-headbuttons"><label for="cp-pin" class="cp-pin-control">{{ t("Pin") }}</label><label for="cp-open" class="bare" aria-label="{{ t("Close Copilot") }}">{{ m.icon("close", 17) }}</label></div>
     </div>
-    <div class="cp-meta"><span class="cp-case">{{ claim_id }}</span><span>{{ session.username or "No identity" }} view</span><span class="cp-mode">Live API · proposes only</span></div>
+    <div class="cp-meta"><span class="cp-case">{{ claim_id }}</span><span>{{ session.username or "—" }} {{ t("view") }}</span><span class="cp-mode">{{ t("Live API · proposes only") }}</span></div>
   </div>
   <div class="cp-scroll">
-    <div class="cp-welcome"><h3>Ask about this claim</h3><p>Answers about {{ claim_id }} only. The copilot proposes; it never approves or pays, and it never decides a claim. A citation opens the clause or page beside the conversation.</p></div>
+    <div class="cp-welcome"><h3>{{ t("Ask about this claim") }}</h3><p>Answers about {{ claim_id }} only. The copilot proposes; it never approves or pays, and it never decides a claim. A citation opens the clause or page beside the conversation.</p></div>
     <div class="cp-prompts">
       {% for s in suggested %}
       <a href="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-get="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-target="#copilot-input" hx-swap="outerHTML" class="chip">{{ s }}</a>
       {% endfor %}
     </div>
-    <p class="note">A suggested question only fills the box; nothing is sent until you press Ask.</p>
+    <p class="note">{{ t("A suggested question only fills the box; nothing is sent until you press Ask.") }}</p>
     <div id="cp-turns" role="log" aria-live="polite" aria-label="Copilot conversation"></div>
   </div>
   <div class="cp-foot">
     <form method="post" action="/claims/{{ claim_id }}/copilot" hx-post="/claims/{{ claim_id }}/copilot" hx-target="#cp-turns" hx-swap="beforeend" class="cp-compose ask">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
       {% include "partials/copilot_input.html" %}
-      <button type="submit" class="btn primary">Ask</button>
+      <button type="submit" class="btn primary">{{ t("Ask") }}</button>
     </form>
-    <small>Live answers from the API through the privacy gateway. Do not enter personal data.</small>
+    <small>{{ t("Live answers from the API through the privacy gateway. Do not enter personal data.") }}</small>
   </div>
 </aside>

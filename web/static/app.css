@@ -310,3 +310,23 @@ a.btn { text-decoration: none; }
 .touchrow form { margin: 0; }
 .case-over .vehicle { min-height: 260px; }
 .case-over .vehicle img.car { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.langswitch { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
+.langswitch .small { margin-right: 4px; }
+.langswitch button { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 3px 8px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--muted); }
+.langswitch button.on { background: var(--greenlight); border-color: #a8d8c4; color: var(--green); }
+body.lang-ja .jp { display: none; }
+.intakegrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.intakegrid fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 14px 0 4px; }
+.intakegrid fieldset:first-of-type { border-top: 0; padding-top: 0; }
+.intakegrid legend { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; padding: 0 0 8px; }
+.capture { position: sticky; top: 80px; }
+.capture h2 { font-size: 16px; margin: 0 0 12px; }
+.dotnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--greenlight); color: var(--green); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+.steps3 li .dotnum { background: #eef1f0; color: var(--muted); }
+.steps3 li.done .dotnum { background: var(--green); color: #fff; }
+.steps3 li.now .dotnum { background: #fff6e5; color: #9a5b00; border: 1px solid #f0c674; }
+.payeeflow { margin-bottom: 16px; }
+.payeeflow h3 { margin: 0; }
+.payeeflow .timeline { margin: 14px 0 6px; }
+h2 svg { vertical-align: -3px; margin-right: 6px; }
+@media (max-width: 980px) { .intakegrid { grid-template-columns: 1fr; } .capture { position: static; } }

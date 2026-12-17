@@ -2,14 +2,14 @@
 <div class="cols">
   <div class="stack">
     <section class="surface audit-list">
-      <div class="cap"><h2>Recorded actions <span class="jp">記録された操作</span></h2>{{ m.tag((rows | length) ~ " item(s)", "fine") }}</div>
+      <div class="cap"><h2>{{ t("Recorded actions") }} <span class="jp">記録された操作</span></h2>{{ m.tag((rows | length) ~ " " ~ t("item(s)"), "fine") }}</div>
       {% if trail.ok %}
-      <div class="trail title" aria-hidden="true"><span>Time</span><span>Actor</span><span>Action and target</span><span>Result</span></div>
+      <div class="trail title" aria-hidden="true"><span>{{ t("Time") }}</span><span>{{ t("Actor") }}</span><span>{{ t("Action and target") }}</span><span>{{ t("Result") }}</span></div>
       <div data-testid="history">
       {% for e in rows | reverse %}
         <div class="trail"><span class="logtime num">{{ (e.ts or "")[:16] | replace("T", " ") }}</span><div class="actor">{{ e.actor }}</div><div class="logitem">{{ e.action }}{% if e.reason %} · {{ e.reason }}{% endif %}<span class="auditcode mono">{{ e.target_id or "" }}</span></div><span class="logresult">{{ m.tag(e.outcome, "error" if e.outcome == "stopped" else "ok", e.outcome) }}</span></div>
       {% else %}
-        <div class="empty">No recorded actions for this claim.</div>
+        <div class="empty">{{ t("No recorded actions for this claim.") }}</div>
       {% endfor %}
       </div>
       {% else %}
@@ -20,6 +20,6 @@
   </div>
   <div class="stack decision">
     {% include "partials/claim_summary.html" %}
-    <section class="surface p"><p class="note">Times are the API's (UTC). The trace of each model call is on the Audit &amp; trace tab.</p><a href="/" class="btn wide">{{ m.icon("queue", 16) }}View work queue</a></section>
+    <section class="surface p"><p class="note">Times are the API's (UTC). The trace of each model call is on the Audit &amp; trace tab.</p><a href="/" class="btn wide">{{ m.icon("queue", 16) }}{{ t("View work queue") }}</a></section>
   </div>
 </div>

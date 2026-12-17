@@ -54,9 +54,9 @@
 {% macro tag(text, tone="fine", code="") %}<span class="tag {{ tone }}"{% if code %} data-code="{{ code }}"{% endif %}><i class="dot"></i>{{ text }}</span>{% endmacro %}
 
 {# The five stages, as a label read from the API's claim status and payouts (display.stage). #}
-{% macro stagebar(n) %}
+{% macro stagebar(n, names=none) %}
 <ol class="stagebar" aria-label="Claim workflow stages" data-testid="stagebar">
-  {% for x in stages %}
+  {% for x in (names or stages) %}
   <li class="{% if loop.index0 < n %}past{% elif loop.index0 == n %}here{% endif %}"{% if loop.index0 == n %} aria-current="step"{% endif %}><span>{% if loop.index0 < n %}{{ icon("check", 14) }}{% else %}0{{ loop.index }}{% endif %}</span>{{ x }}</li>
   {% endfor %}
 </ol>

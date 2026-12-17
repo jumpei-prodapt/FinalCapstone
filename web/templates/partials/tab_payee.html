@@ -1,6 +1,19 @@
 {% import "macros.html" as m %}
 <div class="tabpane" data-testid="tab-payee">
   {% include "partials/action.html" %}
+  {% set latest = (history.body | sort(attribute="payee_version") | last) if history.ok and history.body else none %}
+  {% if latest and latest.payee_version > 1 %}
+  {% set sent_back = latest.declined_by is not none %}
+  <section class="card payeeflow" data-testid="payee-timeline" aria-label="Payee change steps">
+    <div class="between"><h3>Payee change v{{ latest.payee_version }} <span class="jp">振込先変更</span></h3>{{ m.tag(label(latest.status) if latest.status else "—", "ok" if latest.status == "approved" else "warn" if sent_back else "info", latest.status) }}</div>
+    <ol class="timeline steps3">
+      <li class="done"><span class="dotnum">1</span><div><strong>Requested</strong><p>by {{ latest.requested_by }} · {{ (latest.requested_at | string)[:16] | replace("T", " ") }}</p></div></li>
+      <li class="{{ 'done' if latest.verified_by else 'now' }}"><span class="dotnum">2</span><div><strong>Verified out of band</strong><p>{% if latest.verified_by %}by {{ latest.verified_by }} · {{ latest.verification_channel or "—" }}{% else %}Waiting: someone other than the requester calls the claimant back.{% endif %}</p></div></li>
+      <li class="{{ 'done' if latest.approved_by or sent_back else ('now' if latest.verified_by else '') }}"><span class="dotnum">3</span><div><strong>{% if sent_back %}Sent back{% else %}Approved{% endif %}</strong><p>{% if latest.approved_by %}by {{ latest.approved_by }}{% elif sent_back %}by {{ latest.declined_by }}{% else %}Waiting: a third person, not the requester or the verifier.{% endif %}</p></div></li>
+    </ol>
+    <p class="note">Read from the API's payee history. A payout is bound to the payee version in force when it was approved; the API checks it again at execution.</p>
+  </section>
+  {% endif %}
   <h3>Payee history (account numbers are tokens)</h3>
   {% if history.ok %}
   {{ m.table(history.body, [("payee_version","Version"),("status","Status"),("account_token","Account"),("requested_by","Requested by"),("verified_by","Verified by"),("verification_channel","Channel"),("approved_by","Approved by"),("declined_by","Sent back by")], testid="payee-history", mono=("account_token",), empty="No payee changes.", small=true) }}

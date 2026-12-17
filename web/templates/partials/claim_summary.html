@@ -2,14 +2,14 @@
 {# "Assessment and payment" in the V3 mock: what the API returned, side by side. #}
 {% set r = summary_rec.body if summary_rec.ok and summary_rec.body is mapping else none %}
 <section class="surface" data-testid="claim-summary">
-  <div class="cap"><h2>Assessment and payment <span class="jp">査定と支払い</span></h2></div>
+  <div class="cap"><h2>{{ t("Assessment and payment") }} <span class="jp">査定と支払い</span></h2></div>
   <dl class="p2 pdl">
-    {{ m.stat("Coverage stage", m.tag(label(r.stages.coverage) if r and r.stages and r.stages.coverage is defined else "Not assessed", "ok" if r and r.stages and r.stages.coverage == "completed" else "fine"), "shield") }}
-    {{ m.stat("Recommendation", m.tag(rec_labels.get(r.recommendation, r.recommendation) if r else "Assessment pending", "warn" if r and r.recommendation == "refer_to_investigation" else "info" if r else "fine", r.recommendation if r else ""), "spark") }}
-    {{ m.stat("Reserve", rupees(r.reserve.amount) if r and r.reserve else rupees(c.reserve) if c.reserve is defined and c.reserve else "Not confirmed", "pay") }}
-    {{ m.stat("Payment request", rupees(pay.amount) if pay else "No request yet", "pay") }}
-    {{ m.stat("Payment approval", m.tag(label(pay.status) if pay else "Not applicable", "ok" if pay and pay.status == "approved" else "error" if pay and pay.status == "held" else "fine", pay.status if pay else ""), "check") }}
-    {{ m.stat("Payment execution", m.tag("Executed" if pay and pay.executed else "On hold" if pay and pay.status == "held" else "Not executed", "ok" if pay and pay.executed else "error" if pay and pay.status == "held" else "fine"), "bank") }}
+    {{ m.stat(t("Coverage stage"), m.tag(label(r.stages.coverage) if r and r.stages and r.stages.coverage is defined else t("Not assessed"), "ok" if r and r.stages and r.stages.coverage == "completed" else "fine"), "shield") }}
+    {{ m.stat(t("Recommendation"), m.tag(t(rec_labels.get(r.recommendation, r.recommendation)) if r else t("Assessment pending"), "warn" if r and r.recommendation == "refer_to_investigation" else "info" if r else "fine", r.recommendation if r else ""), "spark") }}
+    {{ m.stat(t("Reserve"), rupees(r.reserve.amount) if r and r.reserve else rupees(c.reserve) if c.reserve is defined and c.reserve else t("Not confirmed"), "pay") }}
+    {{ m.stat(t("Payment request"), rupees(pay.amount) if pay else t("No request yet"), "pay") }}
+    {{ m.stat(t("Payment approval"), m.tag(label(pay.status) if pay else t("Not applicable"), "ok" if pay and pay.status == "approved" else "error" if pay and pay.status == "held" else "fine", pay.status if pay else ""), "check") }}
+    {{ m.stat(t("Payment execution"), m.tag(t("Executed") if pay and pay.executed else t("On hold") if pay and pay.status == "held" else t("Not executed"), "ok" if pay and pay.executed else "error" if pay and pay.status == "held" else "fine"), "bank") }}
   </dl>
-  <div class="sheetfoot"><span class="muted">{{ claim_id }} activity log</span><a class="link" href="/claims/{{ claim_id }}/history">Open history {{ m.icon("right", 15) }}</a></div>
+  <div class="sheetfoot"><span class="muted">{{ claim_id }} {{ t("activity log") }}</span><a class="link" href="/claims/{{ claim_id }}/history">{{ t("Open history") }} {{ m.icon("right", 15) }}</a></div>
 </section>

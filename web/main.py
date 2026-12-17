@@ -36,7 +36,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from web import claim_screens, display, other_screens
+from web import claim_screens, display, i18n, other_screens
 from web.api import TIMEOUT_SECONDS, ApiClient
 from web.core import HERE, Ui, Users, read_users
 from web.sessions import COOKIE
@@ -49,7 +49,10 @@ SUGGESTED = claim_screens.SUGGESTED
 FILTERS = {"all": "All", "active": "In progress", "done": "Settled"}
 SEARCHED = ("claim_id", "status", "tag", "next", "waits", "incident_type", "location")
 # Where an identity switch may return to: the queue, the approval queue or a claim's pages.
-RETURN_TO = re.compile(r"^/(approvals|claims/CL-[0-9]{5,8}(/approval|/history)?)?$")
+RETURN_TO = re.compile(
+    r"^/(approvals|intake|fraud|security|monitoring|guide|gaps"
+    r"|claims/CL-[0-9]{5,8}(/approval|/history)?)?$"
+)
 # The names the demo serves on; a request for any other Host is refused (DNS rebinding).
 HOSTS = ("127.0.0.1", "localhost", "[::1]")
 CSP = (
@@ -121,6 +124,17 @@ def create_app(
             ui.session(request), username, entry["role"], entry["token"]
         )
         # Back to the page the switch was made from, if it is one of ours (never a URL).
+        back = await ui.field(request, "next", 80)
+        return RedirectResponse(back if RETURN_TO.match(back) else "/", status_code=303)
+
+    @app.post("/lang", response_model=None)
+    async def switch_language(request: Request) -> Response:
+        """The screen language, a UI preference of this session (ADR-151, third revision)."""
+        if not await ui.csrf_ok(request):
+            return ui.refused(request, "csrf", 403)
+        lang = await ui.field(request, "lang", 4)
+        if lang in i18n.LANGS:
+            ui.session(request).lang = lang
         back = await ui.field(request, "next", 80)
         return RedirectResponse(back if RETURN_TO.match(back) else "/", status_code=303)
 

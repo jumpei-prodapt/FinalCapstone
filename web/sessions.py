@@ -31,6 +31,8 @@ class Session:
     # The claim last opened: a navigation hint for the sidebar and the queue's "Continue"
     # card only. Every page still asks the API, which decides what this user may see.
     last_claim: str | None = None
+    # The screen language, a UI preference: "en" (English with Japanese subtitles) or "ja".
+    lang: str = "en"
     seen: float = field(default_factory=time.monotonic)
 
 
@@ -70,6 +72,7 @@ class SessionStore:
             session = self._new()
             session.username, session.role, session.token = username, role, token
             session.last_claim = old.last_claim
+            session.lang = old.lang
             return session
 
     def __len__(self) -> int:

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ claim_id }} · Claim details{% endblock %}
-{% block crumb %}Claim details{% endblock %}
+{% block crumb %}{{ t("Claim details") }}{% endblock %}
 {% block content %}
 {% if not claim.ok %}
 <div class="intro"><div><h1><span class="num" data-testid="claim-id">{{ claim_id }}</span> <span class="mainname">Claim details</span></h1></div><div class="end"><a href="/" class="btn sm">{{ m.icon("queue", 16) }}Back to queue</a></div></div>
