@@ -88,7 +88,8 @@ def every_canary_letter() -> str:
         f"{canary('financial.ifsc', 0)}); my old account {canary('financial.account', 1)} "
         f"(IFSC {canary('financial.ifsc', 1)}) is closed. My UPI id is "
         f"{canary('financial.upi')}.\n"
-        f"My other policies: {_other_policies()}.\n\n"
+        f"My other policies: {_other_policies()}.\n"
+        f"{_co_drivers()}\n"
         f"Regards,\n{canary('personal.name')}\n"
     )
 
@@ -97,6 +98,25 @@ def _other_policies() -> str:
     """The policy.number canaries after the first (the wording-set policies, ADR-104)."""
     numbers = [c.value for c in CANARIES if c.data_class == "policy.number"]
     return ", ".join(numbers[1:])
+
+
+def _co_drivers() -> str:
+    """The identity canaries after the first (the licence cards, ADR-163), one co-driver each."""
+
+    def values(data_class: str) -> list[str]:
+        return [c.value for c in CANARIES if c.data_class == data_class][1:]
+
+    rows = zip(
+        values("personal.name"),
+        values("personal.licence"),
+        values("personal.phone"),
+        values("personal.address"),
+        strict=True,
+    )
+    return "\n".join(
+        f"Co-driver {name}, driving licence {lic}, phone {phone}, lives at {address}."
+        for name, lic, phone, address in rows
+    )
 
 
 EVERY_CANARY_COUNT = len({c.value for c in CANARIES})
