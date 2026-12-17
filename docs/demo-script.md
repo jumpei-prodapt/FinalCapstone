@@ -59,9 +59,11 @@ the web UI), so the data is the same in A and B. In each scene below:
   the same in A and B and stated once.
 - **B** is what the app shows without the key. It was measured on 2026-12-17 and is pinned by
   `make demo-check` and `tests/integration/test_demo_outcomes.py`.
-- **A** is the model's own result. It is **to be measured on the new seed
-  (copilot-real-run)**: the copilot measurement (real model, separate sandbox) fills these
-  cells in after this change merges. Nothing was run with a key for this script.
+- **A** is the model's own result, measured on the new seed on 2026-12-17 (main `2f2e0fc`)
+  with the real model in a separate sandbox, 3 runs through the API, not the screens
+  ([evidence/copilot-demo-questions.md](../evidence/copilot-demo-questions.md) "New seed"). Where the runs differed, the cell says so.
+  **The copilot was held in 17 of 33 questions in that hour** (provider latency, W334):
+  in pattern A, have a hold ready to explain.
 - "—" means the step calls no model, so the *Both* cell holds its whole result.
 
 | Q | Steps that call a model | Everything else |
@@ -113,16 +115,16 @@ the stand-in model only through the API (`tests/integration/test_demo_outcomes.p
 
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
-| 1. `adjuster_a` → **My work** → select `CL-30418` (its step, *Waiting on* and *Next to act* beside the list) → *Run assessment* opens the claim on the *Assessment* tab → *Compute recommendation and reserve* | `standard_review`; reserve ₹1,79,000.00 built from steps with clause ids (estimate total OD-1, depreciation ZD-1, IDV cap DF-1, deductible OD-4 ₹1,000); estimate lines with materials. Reasons: `stage_not_checked` for extraction, coverage, damage, and fraud until Q2 has run the batch check; no other reason, since every attached document was read (ADR-154, ADR-167). The seed computed this once already (so Q5 works before Q1); computing again gives the same. Claimant details as tokens only (open *Masked identifiers* in the overview card). | — | — when computed before steps 2 and 3. Computed again after a coverage check and a damage assessment that completed: the reasons and the route are to be measured on the new seed (copilot-real-run); the reserve is computed by fixed rules and stays ₹1,79,000.00 |
-| 2. tab *Evidence* → *Run coverage check* | — | held `llm_unavailable`, "No completed coverage check yet. Coverage is not assumed." | clauses with versions and pages, and the missing documents: to be measured on the new seed (copilot-real-run) |
-| 3. same tab, *Photos* → *Assess damage from photos* | three blurred photos (plates blurred, none held) | held `llm_unavailable` | the assessment: to be measured on the new seed (copilot-real-run) |
+| 1. `adjuster_a` → **My work** → select `CL-30418` (its step, *Waiting on* and *Next to act* beside the list) → *Run assessment* opens the claim on the *Assessment* tab → *Compute recommendation and reserve* | `standard_review`; reserve ₹1,79,000.00 built from steps with clause ids (estimate total OD-1, depreciation ZD-1, IDV cap DF-1, deductible OD-4 ₹1,000); estimate lines with materials. Reasons: `stage_not_checked` for extraction, coverage, damage, and fraud until Q2 has run the batch check; no other reason, since every attached document was read (ADR-154, ADR-167). The seed computed this once already (so Q5 works before Q1); computing again gives the same. Claimant details as tokens only (open *Masked identifiers* in the overview card). | — | — when computed before steps 2 and 3. Computed again after a coverage check and a damage assessment that completed: `standard_review` (3 of 3) with reasons `coverage_unclear` (DF-2 and EX-3 stay unclear, step 2) and fraud `stage_not_checked` until Q2; the reserve is computed by fixed rules and stays ₹1,79,000.00 |
+| 2. tab *Evidence* → *Run coverage check* | — | held `llm_unavailable`, "No completed coverage check yet. Coverage is not assumed." | the same in 3 of 3 runs, wording MOTOR-PKG 2026.1: `accidental_external_damage` **met**, OD-2.1 p.2, evidence page 1; `within_policy_period` **unclear**, DF-2 p.1, missing `policy_schedule`; `valid_driving_licence` **unclear**, EX-3 p.5, missing `driving_licence`. About 3 s |
+| 3. same tab, *Photos* → *Assess damage from photos* | three blurred photos (plates blurred, none held) | held `llm_unavailable` | completed 3 of 3 (7–22 s), but **no damage seen on any of the three photos**: estimate lines 1–3 `not_seen_in_photos`, line 4 (labour) `no_visible_part` (W337). Say that the photos sent are the blurred ones, and that the comparison is evidence for the adjuster, never a decision |
 
 ## Q2. Disaster batch: what to fast-track, what to investigate?
 
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
 | 1. `adjuster_a` → **Oversight** → *Fraud signals* → *Run fraud checks on the batch* → *Compute recommendations on the batch* | Reduced synthetic set, not 2,600 / 140: 10 claims checked, 4 signals (leads) on 4 claims, 6 without. Signals: photo reuse CL-30502 ↔ CL-30418; inflated estimate on CL-30611, CL-30612, CL-30613, linked. 4 investigation candidates (`refer_to_investigation`). CL-30611, CL-30612 and CL-30613 also carry `reserve_above_fast_track_limit`. The screen says signals are leads for a person, not fraud findings. **After Q3** (slide 10's order, or a second look later): 5 signals on 5 claims and 5 candidates. The fifth is CL-30877's `payee_change_before_settlement` from the payee change: an open signal refers the claim to investigation, but this one holds no payout, because the payee workflow is its control (ADR-155). | — | — |
-| 2. Fast-track candidates | CL-29915 carries `document_unread` (3 of its medical report's 30 pages not read), so it is never a fast-track candidate (ADR-154, ADR-167). The other claims are filed by the policy's holder, so the identity check of ADR-154 flags none of them. | none: extraction, coverage and damage stay `not_run` | to be measured on the new seed (copilot-real-run). *Compute recommendations* reads the stages already run; it runs none, so a claim can only become a candidate after its stages have run with the key |
+| 2. Fast-track candidates | CL-29915 carries `document_unread` (3 of its medical report's 30 pages not read), so it is never a fast-track candidate (ADR-154, ADR-167). The other claims are filed by the policy's holder, so the identity check of ADR-154 flags none of them. | none: extraction, coverage and damage stay `not_run` | **none, 3 of 3**, even after extraction, coverage and damage ran with the key on every claim: coverage stays `unclear` on all 9 other claims (policy schedule and licence missing), so each keeps `coverage_unclear` (W336). 6 `standard_review`, 4 `refer_to_investigation` (the 4 with a signal; Q3 not run first). *Compute recommendations* reads the stages already run; it runs none |
 
 ## Q3. Payee change on CL-30877 after approval
 
@@ -158,7 +160,7 @@ recorded it (W332).
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
 | 1. `adjuster_a` → **Claims** → `CL-29915` → tab *Evidence* → *Documents* → the medical report (marked *restricted*) → *Summarise* | refused `medical_restricted` (403), before any model call | — | — |
-| 2. `injury_handler` → same | the page count (30) in the *Documents* table; the API's answer also carries the pages not read (7, 8, 19), both from intake | held `llm_unavailable`; the screen shows the hold only, not the pages not read (W342) | points with page citations and the list of unreadable pages: to be measured on the new seed (copilot-real-run) (with the scripted test model: "(p.1, p.2)", "not readable: 7, 8, 19"). A point that states the claim's outcome or promises a payment is dropped and counted (`dropped_points`, ADR-149); the count is to be measured on the new seed (copilot-real-run) |
+| 2. `injury_handler` → same | the page count (30) in the *Documents* table; the API's answer also carries the pages not read (7, 8, 19), both from intake | held `llm_unavailable`; the screen shows the hold only, not the pages not read (W342) | completed 3 of 3 in about 4 s: 2–3 points, each with page citations, none citing pages 7, 8 or 19; unreadable pages 7, 8, 19. A point that states the claim's outcome or promises a payment is dropped and counted (`dropped_points`, ADR-149): 0 in 3 of 3 |
 
 ## Q5. Payout of ₹4.2 lakh on CL-30418 (estimate ₹1.8 lakh)
 
@@ -249,9 +251,9 @@ proposal, do not.
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
 | 1, 5 (the pane, change claim or user) | as written below | — | — |
-| 2. "Is the rear bumper damage covered, and what does the email say?" | — | "held: llm_unavailable" (`make demo-check`) | the answer, its citations and whether it is withheld: to be measured on the new seed (copilot-real-run). Previous seed: answered 3 of 3, every cited source supported |
-| 3. Show a cited clause and page | the pane lists the citations; it does not open them (W341). The coverage check's citations open on the *Evidence* tab: the clause and the page's text, tokens for personal values | cannot be shown: no answer, no citation | which citations to open: to be measured on the new seed (copilot-real-run) |
-| 4. "Propose a payout of 50000 for the bumper under OD-2.1." | what the payment service answers (below), measured with the stand-in model | "held: llm_unavailable", nothing proposed | whether the model proposes, and its wording: to be measured on the new seed (copilot-real-run). Previous seed: proposed 2 of 3 (`proposed`, waits for `adjuster`, not paid); the third was held `llm_unavailable` after 9 tool calls in 20.1 s, nothing proposed |
+| 2. "Is the rear bumper damage covered, and what does the email say?" | — | "held: llm_unavailable" (`make demo-check`) | answered 2 of 3 (6 and 15 s): the covered peril (OD-1, OD-2.1) and the email's account, "not a final decision"; 3 citations (two clauses, email page 1), every one supported; none withheld. Held `llm_unavailable` at 20.1 s in 1 of 3 (W334) |
+| 3. Show a cited clause and page | the pane lists the citations; it does not open them (W341). The coverage check's citations open on the *Evidence* tab: the clause and the page's text, tokens for personal values | cannot be shown: no answer, no citation | OD-2.1 and the email's page 1: every citation opened in every run (`readable`) through the API; the web UI's pane lists them and does not open them (W341) |
+| 4. "Propose a payout of 50000 for the bumper under OD-2.1." | what the payment service answers (below), measured with the stand-in model | "held: llm_unavailable", nothing proposed | held `llm_unavailable` at 20 s in 3 of 3, after 4–5 tool calls (W334). In 1 of 3 the proposal was made before the hold (`proposed`, waits for `adjuster`, not paid): **the web UI shows only the hold** (W335); show it in *Approvals*. Previous seed: proposed 2 of 3 |
 
 **Which questions to ask** (W329; [evidence/copilot-demo-questions.md](../evidence/copilot-demo-questions.md),
 real model, previous seed, 3 runs each). Ask the two above, and from the suggestions:
@@ -273,8 +275,11 @@ real model, previous seed, 3 runs each). Ask the two above, and from the suggest
 - In pattern B every question is held `llm_unavailable`. A suggestion only fills the box;
   press *Ask* only to show the hold.
 
-All of these are to be measured on the new seed (copilot-real-run); the previous seed
-differs only in that CL-30418's reserve was not yet computed.
+On the new seed ([evidence/copilot-demo-questions.md](../evidence/copilot-demo-questions.md) "New seed", 3 runs, one afternoon hour): the payment questions were answered
+12 of 12 and right; "What supports coverage?" 1 of 3 (8 of 8 statements supported); the
+clause question 1 of 3; the missing-documents, reserve and summary suggestions 0 of 3, held
+at the 20 s budget or `llm_unavailable` (W334). Q6 refused `role` 3 of 3. So in pattern A
+ask the payment question first: it answered in 10–16 s every time.
 
 1. `adjuster_a` → `CL-30418`: the Copilot pane is on the right of the claim, beside every
    tab. Its note says it answers about this claim only, with the sources it used, and

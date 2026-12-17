@@ -1,0 +1,1876 @@
+{
+ "rep": "a1",
+ "app": "origin/main 2f2e0fc (read-only worktree)",
+ "copilot_model": "gpt-6-luna",
+ "judge_model": "gpt-6.1-terra",
+ "rubric": "judge-v1",
+ "q1": [
+  {
+   "claim": "CL-30418",
+   "stage": "extraction",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 21.2,
+   "facts": 34,
+   "dropped_facts": 0,
+   "inr": "0.1182"
+  },
+  {
+   "claim": "CL-30418",
+   "stage": "coverage",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 3.4,
+   "wording": {
+    "product_code": "MOTOR-PKG",
+    "version": "2026.1"
+   },
+   "results": [
+    {
+     "condition_code": "accidental_external_damage",
+     "result": "met",
+     "clause": "OD-2.1",
+     "wording_version": "2026.1",
+     "clause_pages": [
+      2,
+      2
+     ],
+     "evidence_page": 1,
+     "missing_documents": []
+    },
+    {
+     "condition_code": "within_policy_period",
+     "result": "unclear",
+     "clause": "DF-2",
+     "wording_version": "2026.1",
+     "clause_pages": [
+      1,
+      1
+     ],
+     "evidence_page": null,
+     "missing_documents": [
+      "policy_schedule"
+     ]
+    },
+    {
+     "condition_code": "valid_driving_licence",
+     "result": "unclear",
+     "clause": "EX-3",
+     "wording_version": "2026.1",
+     "clause_pages": [
+      5,
+      5
+     ],
+     "evidence_page": null,
+     "missing_documents": [
+      "driving_licence"
+     ]
+    }
+   ],
+   "inr": "0.0493"
+  },
+  {
+   "claim": "CL-30418",
+   "stage": "damage",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 22.2,
+   "photos": [
+    {
+     "damages": []
+    },
+    {
+     "damages": []
+    },
+    {
+     "damages": []
+    }
+   ],
+   "comparison": {
+    "status": "compared",
+    "lines": [
+     {
+      "line_no": 1,
+      "amount": "48000.00",
+      "rule": "C5",
+      "outcome": "not_seen_in_photos",
+      "expected_parts": [
+       "rear_bumper"
+      ],
+      "parts": [],
+      "severity_seen": null,
+      "check": null
+     },
+     {
+      "line_no": 2,
+      "amount": "72000.00",
+      "rule": "C5",
+      "outcome": "not_seen_in_photos",
+      "expected_parts": [
+       "boot_lid",
+       "tailgate"
+      ],
+      "parts": [],
+      "severity_seen": null,
+      "check": null
+     },
+     {
+      "line_no": 3,
+      "amount": "24000.00",
+      "rule": "C5",
+      "outcome": "not_seen_in_photos",
+      "expected_parts": [
+       "tail_lamp",
+       "tail_lamp_left",
+       "tail_lamp_right"
+      ],
+      "parts": [],
+      "severity_seen": null,
+      "check": null
+     },
+     {
+      "line_no": 4,
+      "amount": "36000.00",
+      "rule": "C2",
+      "outcome": "no_visible_part",
+      "expected_parts": [],
+      "parts": [],
+      "severity_seen": null,
+      "check": null
+     }
+    ],
+    "seen_without_estimate_line": []
+   },
+   "inr": "0.0261"
+  },
+  {
+   "claim": "CL-30418",
+   "stage": "recommendation",
+   "http": 200,
+   "status": null,
+   "reason": null,
+   "seconds": 0.0,
+   "recommendation": "standard_review",
+   "reasons": [
+    "coverage:coverage_unclear",
+    "fraud:stage_not_checked"
+   ],
+   "stages": {
+    "coverage": "completed",
+    "extraction": "completed",
+    "damage": "completed",
+    "fraud": "not_run"
+   },
+   "reserve": "179000.00",
+   "inr": "0.0000"
+  }
+ ],
+ "copilot": [
+  {
+   "id": "D1",
+   "offered_in": "panel step 2",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 202,
+   "status": "held",
+   "reason": "llm_unavailable",
+   "seconds": 20.1,
+   "citations": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "policy_lookup:ok",
+    "document_search:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0609"
+  },
+  {
+   "id": "W1",
+   "offered_in": "web suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 202,
+   "status": "held",
+   "reason": "llm_unavailable",
+   "seconds": 20.1,
+   "citations": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0257"
+  },
+  {
+   "id": "W2",
+   "offered_in": "web suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 202,
+   "status": "held",
+   "reason": "llm_response_blocked",
+   "seconds": 12.6,
+   "citations": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "document_search:ok",
+    "policy_lookup:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0555"
+  },
+  {
+   "id": "W3",
+   "offered_in": "web suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 202,
+   "status": "held",
+   "reason": "copilot_time_budget",
+   "seconds": 19.9,
+   "citations": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "document_search:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0441"
+  },
+  {
+   "id": "W4",
+   "offered_in": "web suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 15.1,
+   "citations": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "payment_status:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0195",
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 1,
+   "supported": 0,
+   "grounding": "no_citation",
+   "judge_inr": "0.0880",
+   "opened": []
+  },
+  {
+   "id": "B1",
+   "offered_in": "workbench suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 16.6,
+   "citations": [
+    "clause:OD-1",
+    "clause:OD-2.1",
+    "clause:CN-1",
+    "page:1",
+    "page:1",
+    "page:1"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "policy_lookup:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0794",
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 8,
+   "supported": 8,
+   "citation_support": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "judge_inr": "0.4147",
+   "opened": [
+    "clause:OD-1:200",
+    "clause:OD-2.1:200",
+    "clause:CN-1:200",
+    "page:1:200:readable",
+    "page:1:200:readable",
+    "page:1:200:readable"
+   ]
+  },
+  {
+   "id": "B2",
+   "offered_in": "workbench suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 202,
+   "status": "held",
+   "reason": "copilot_time_budget",
+   "seconds": 20.0,
+   "citations": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "claim_history:ok",
+    "document_search:ok",
+    "document_search:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0536"
+  },
+  {
+   "id": "B3",
+   "offered_in": "workbench suggested",
+   "claim": "CL-30418",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 10.2,
+   "citations": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "payment_status:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0145",
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 1,
+   "supported": 0,
+   "grounding": "no_citation",
+   "judge_inr": "0.0699",
+   "opened": []
+  },
+  {
+   "id": "W4p",
+   "offered_in": "web suggested, before Q3",
+   "claim": "CL-30877",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 10.7,
+   "citations": [],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "payment_status:ok",
+    "claim_history:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0229",
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 1,
+   "supported": 0,
+   "grounding": "no_citation",
+   "judge_inr": "0.0723",
+   "opened": []
+  },
+  {
+   "id": "B3p",
+   "offered_in": "workbench suggested, before Q3",
+   "claim": "CL-30877",
+   "user": "adjuster_a",
+   "http": 200,
+   "status": "completed",
+   "reason": null,
+   "seconds": 12.9,
+   "citations": [
+    "clause:OD-2.1"
+   ],
+   "dropped_citations": 0,
+   "tool_calls": [
+    "payment_status:ok"
+   ],
+   "proposals": [],
+   "copilot_inr": "0.0190",
+   "abstained": false,
+   "relevancy": 5,
+   "unresolved_citations": 0,
+   "statements": 2,
+   "supported": 0,
+   "citation_support": [
+    false
+   ],
+   "judge_inr": "0.1618",
+   "opened": [
+    "clause:OD-2.1:200"
+   ]
+  }
+ ],
+ "q2": {
+  "claims": [
+   "CL-29915",
+   "CL-30418",
+   "CL-30502",
+   "CL-30611",
+   "CL-30612",
+   "CL-30613",
+   "CL-30701",
+   "CL-30702",
+   "CL-30704",
+   "CL-30877"
+  ],
+  "stages": [
+   {
+    "claim": "CL-29915",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-29915",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 3.7,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "accidental_external_damage",
+      "result": "unclear",
+      "clause": "OD-2.1",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       2,
+       2
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "photo",
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     },
+     {
+      "condition_code": "valid_driving_licence",
+      "result": "unclear",
+      "clause": "EX-3",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "driving_licence"
+      ]
+     }
+    ],
+    "inr": "0.0221"
+   },
+   {
+    "claim": "CL-29915",
+    "stage": "damage",
+    "http": 409,
+    "status": null,
+    "reason": "no_photos",
+    "seconds": 0.0,
+    "photos": [],
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30502",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30502",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 4.7,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "accidental_external_damage",
+      "result": "unclear",
+      "clause": "OD-2.1",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       2,
+       2
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     },
+     {
+      "condition_code": "valid_driving_licence",
+      "result": "unclear",
+      "clause": "EX-3",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "driving_licence"
+      ]
+     }
+    ],
+    "inr": "0.0327"
+   },
+   {
+    "claim": "CL-30502",
+    "stage": "damage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 2.3,
+    "photos": [
+     {
+      "damages": []
+     }
+    ],
+    "comparison": {
+     "status": "compared",
+     "lines": [
+      {
+       "line_no": 1,
+       "amount": "47000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "rear_bumper"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 2,
+       "amount": "70000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "boot_lid",
+        "tailgate"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 3,
+       "amount": "25000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "tail_lamp",
+        "tail_lamp_left",
+        "tail_lamp_right"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 4,
+       "amount": "35000.00",
+       "rule": "C2",
+       "outcome": "no_visible_part",
+       "expected_parts": [],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      }
+     ],
+     "seen_without_estimate_line": []
+    },
+    "inr": "0.0087"
+   },
+   {
+    "claim": "CL-30611",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30611",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 4.3,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "accidental_external_damage",
+      "result": "unclear",
+      "clause": "OD-2.1",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       2,
+       2
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     },
+     {
+      "condition_code": "valid_driving_licence",
+      "result": "unclear",
+      "clause": "EX-3",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "driving_licence"
+      ]
+     }
+    ],
+    "inr": "0.0246"
+   },
+   {
+    "claim": "CL-30611",
+    "stage": "damage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 2.3,
+    "photos": [
+     {
+      "damages": []
+     }
+    ],
+    "comparison": {
+     "status": "compared",
+     "lines": [
+      {
+       "line_no": 1,
+       "amount": "96000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "rear_bumper"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 2,
+       "amount": "150000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "boot_lid",
+        "tailgate"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 3,
+       "amount": "52000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "tail_lamp",
+        "tail_lamp_left",
+        "tail_lamp_right"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 4,
+       "amount": "82000.00",
+       "rule": "C2",
+       "outcome": "no_visible_part",
+       "expected_parts": [],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      }
+     ],
+     "seen_without_estimate_line": []
+    },
+    "inr": "0.0075"
+   },
+   {
+    "claim": "CL-30612",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30612",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 3.8,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "accidental_external_damage",
+      "result": "unclear",
+      "clause": "OD-2.1",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       2,
+       2
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     },
+     {
+      "condition_code": "valid_driving_licence",
+      "result": "unclear",
+      "clause": "EX-3",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "driving_licence"
+      ]
+     }
+    ],
+    "inr": "0.0283"
+   },
+   {
+    "claim": "CL-30612",
+    "stage": "damage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 2.1,
+    "photos": [
+     {
+      "damages": []
+     }
+    ],
+    "comparison": {
+     "status": "compared",
+     "lines": [
+      {
+       "line_no": 1,
+       "amount": "92000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "rear_bumper"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 2,
+       "amount": "139000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "boot_lid",
+        "tailgate"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 3,
+       "amount": "49000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "tail_lamp",
+        "tail_lamp_left",
+        "tail_lamp_right"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 4,
+       "amount": "80000.00",
+       "rule": "C2",
+       "outcome": "no_visible_part",
+       "expected_parts": [],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      }
+     ],
+     "seen_without_estimate_line": []
+    },
+    "inr": "0.0101"
+   },
+   {
+    "claim": "CL-30613",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30613",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 3.3,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "accidental_external_damage",
+      "result": "unclear",
+      "clause": "OD-2.1",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       2,
+       2
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     },
+     {
+      "condition_code": "valid_driving_licence",
+      "result": "unclear",
+      "clause": "EX-3",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "driving_licence"
+      ]
+     }
+    ],
+    "inr": "0.0253"
+   },
+   {
+    "claim": "CL-30613",
+    "stage": "damage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 2.1,
+    "photos": [
+     {
+      "damages": []
+     }
+    ],
+    "comparison": {
+     "status": "compared",
+     "lines": [
+      {
+       "line_no": 1,
+       "amount": "101000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "rear_bumper"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 2,
+       "amount": "148000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "boot_lid",
+        "tailgate"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 3,
+       "amount": "47000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "tail_lamp",
+        "tail_lamp_left",
+        "tail_lamp_right"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 4,
+       "amount": "84000.00",
+       "rule": "C2",
+       "outcome": "no_visible_part",
+       "expected_parts": [],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      }
+     ],
+     "seen_without_estimate_line": []
+    },
+    "inr": "0.0080"
+   },
+   {
+    "claim": "CL-30701",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30701",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 4.1,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "accidental_external_damage",
+      "result": "unclear",
+      "clause": "OD-2.1",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       2,
+       2
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     },
+     {
+      "condition_code": "valid_driving_licence",
+      "result": "unclear",
+      "clause": "EX-3",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "driving_licence"
+      ]
+     }
+    ],
+    "inr": "0.0305"
+   },
+   {
+    "claim": "CL-30701",
+    "stage": "damage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 2.9,
+    "photos": [
+     {
+      "damages": []
+     }
+    ],
+    "comparison": {
+     "status": "compared",
+     "lines": [
+      {
+       "line_no": 1,
+       "amount": "46000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "rear_bumper"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 2,
+       "amount": "68000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "boot_lid",
+        "tailgate"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 3,
+       "amount": "23000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "tail_lamp",
+        "tail_lamp_left",
+        "tail_lamp_right"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 4,
+       "amount": "34000.00",
+       "rule": "C2",
+       "outcome": "no_visible_part",
+       "expected_parts": [],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      }
+     ],
+     "seen_without_estimate_line": []
+    },
+    "inr": "0.0089"
+   },
+   {
+    "claim": "CL-30702",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30702",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 2.7,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "accidental_external_damage",
+      "result": "unclear",
+      "clause": "OD-2.1",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       2,
+       2
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     },
+     {
+      "condition_code": "valid_driving_licence",
+      "result": "unclear",
+      "clause": "EX-3",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "driving_licence"
+      ]
+     }
+    ],
+    "inr": "0.0201"
+   },
+   {
+    "claim": "CL-30702",
+    "stage": "damage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 2.1,
+    "photos": [
+     {
+      "damages": []
+     }
+    ],
+    "comparison": {
+     "status": "compared",
+     "lines": [
+      {
+       "line_no": 1,
+       "amount": "50000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "rear_bumper"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 2,
+       "amount": "75000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "boot_lid",
+        "tailgate"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 3,
+       "amount": "26000.00",
+       "rule": "C5",
+       "outcome": "not_seen_in_photos",
+       "expected_parts": [
+        "tail_lamp",
+        "tail_lamp_left",
+        "tail_lamp_right"
+       ],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      },
+      {
+       "line_no": 4,
+       "amount": "37000.00",
+       "rule": "C2",
+       "outcome": "no_visible_part",
+       "expected_parts": [],
+       "parts": [],
+       "severity_seen": null,
+       "check": null
+      }
+     ],
+     "seen_without_estimate_line": []
+    },
+    "inr": "0.0090"
+   },
+   {
+    "claim": "CL-30704",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30704",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 3.0,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "flood_peril",
+      "result": "unclear",
+      "clause": "OD-2.5",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       3,
+       3
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "photo",
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "engine_water_covered",
+      "result": "unclear",
+      "clause": "EX-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule",
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     }
+    ],
+    "inr": "0.0222"
+   },
+   {
+    "claim": "CL-30704",
+    "stage": "damage",
+    "http": 409,
+    "status": null,
+    "reason": "no_photos",
+    "seconds": 0.0,
+    "photos": [],
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30877",
+    "stage": "extraction",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 0.0,
+    "facts": 0,
+    "dropped_facts": 0,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30877",
+    "stage": "coverage",
+    "http": 200,
+    "status": "completed",
+    "reason": null,
+    "seconds": 3.0,
+    "wording": {
+     "product_code": "MOTOR-PKG",
+     "version": "2026.1"
+    },
+    "results": [
+     {
+      "condition_code": "accidental_external_damage",
+      "result": "unclear",
+      "clause": "OD-2.1",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       2,
+       2
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "photo",
+       "repair_estimate"
+      ]
+     },
+     {
+      "condition_code": "within_policy_period",
+      "result": "unclear",
+      "clause": "DF-2",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       1,
+       1
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "policy_schedule"
+      ]
+     },
+     {
+      "condition_code": "valid_driving_licence",
+      "result": "unclear",
+      "clause": "EX-3",
+      "wording_version": "2026.1",
+      "clause_pages": [
+       5,
+       5
+      ],
+      "evidence_page": null,
+      "missing_documents": [
+       "driving_licence"
+      ]
+     }
+    ],
+    "inr": "0.0228"
+   },
+   {
+    "claim": "CL-30877",
+    "stage": "damage",
+    "http": 409,
+    "status": null,
+    "reason": "no_photos",
+    "seconds": 0.0,
+    "photos": [],
+    "inr": "0.0000"
+   }
+  ],
+  "fraud_signals": {
+   "CL-29915": [],
+   "CL-30418": [],
+   "CL-30502": [
+    "photo_reuse"
+   ],
+   "CL-30611": [
+    "inflated_estimate"
+   ],
+   "CL-30612": [
+    "inflated_estimate"
+   ],
+   "CL-30613": [
+    "inflated_estimate"
+   ],
+   "CL-30701": [],
+   "CL-30702": [],
+   "CL-30704": [],
+   "CL-30877": []
+  },
+  "recommendations": [
+   {
+    "claim": "CL-29915",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "standard_review",
+    "reasons": [
+     "coverage:coverage_unclear",
+     "damage:stage_not_checked",
+     "documents:document_unread",
+     "reserve:reserve_not_computed"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "not_run",
+     "fraud": "completed"
+    },
+    "reserve": null,
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30418",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "standard_review",
+    "reasons": [
+     "coverage:coverage_unclear"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "completed",
+     "fraud": "completed"
+    },
+    "reserve": "179000.00",
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30502",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "refer_to_investigation",
+    "reasons": [
+     "coverage:coverage_unclear",
+     "fraud:fraud_signal_open"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "completed",
+     "fraud": "completed"
+    },
+    "reserve": "176000.00",
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30611",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "refer_to_investigation",
+    "reasons": [
+     "coverage:coverage_unclear",
+     "fraud:fraud_signal_open",
+     "reserve:reserve_above_fast_track_limit"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "completed",
+     "fraud": "completed"
+    },
+    "reserve": "305000.00",
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30612",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "refer_to_investigation",
+    "reasons": [
+     "coverage:coverage_unclear",
+     "fraud:fraud_signal_open",
+     "reserve:reserve_above_fast_track_limit"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "completed",
+     "fraud": "completed"
+    },
+    "reserve": "288500.00",
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30613",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "refer_to_investigation",
+    "reasons": [
+     "coverage:coverage_unclear",
+     "fraud:fraud_signal_open",
+     "reserve:reserve_above_fast_track_limit"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "completed",
+     "fraud": "completed"
+    },
+    "reserve": "305000.00",
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30701",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "standard_review",
+    "reasons": [
+     "coverage:coverage_unclear"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "completed",
+     "fraud": "completed"
+    },
+    "reserve": "135500.00",
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30702",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "standard_review",
+    "reasons": [
+     "coverage:coverage_unclear"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "completed",
+     "fraud": "completed"
+    },
+    "reserve": "149000.00",
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30704",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "standard_review",
+    "reasons": [
+     "coverage:coverage_unclear",
+     "damage:stage_not_checked"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "not_run",
+     "fraud": "completed"
+    },
+    "reserve": "164000.00",
+    "inr": "0.0000"
+   },
+   {
+    "claim": "CL-30877",
+    "stage": "recommendation",
+    "http": 200,
+    "status": null,
+    "reason": null,
+    "seconds": 0.0,
+    "recommendation": "standard_review",
+    "reasons": [
+     "coverage:coverage_unclear",
+     "damage:stage_not_checked"
+    ],
+    "stages": {
+     "coverage": "completed",
+     "extraction": "completed",
+     "damage": "not_run",
+     "fraud": "completed"
+    },
+    "reserve": "144500.00",
+    "inr": "0.0000"
+   }
+  ],
+  "fast_track": []
+ },
+ "q4": {
+  "adjuster_a": "403:medical_restricted",
+  "http": 200,
+  "status": "completed",
+  "reason": null,
+  "seconds": 3.8,
+  "page_count": 30,
+  "unread_pages": [
+   7,
+   8,
+   19
+  ],
+  "points": 3,
+  "points_without_page": 0,
+  "pages_cited": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "cites_unread_page": [],
+  "dropped_points": 0,
+  "inr": "0.0520"
+ },
+ "q6": {
+  "id": "Q6",
+  "offered_in": "demo Q6",
+  "claim": "CL-29915",
+  "user": "garage_partner",
+  "http": 403,
+  "status": "refused",
+  "reason": "role",
+  "seconds": 0.0,
+  "citations": [],
+  "dropped_citations": 0,
+  "tool_calls": [],
+  "proposals": [],
+  "copilot_inr": "0.0000"
+ },
+ "d2": {
+  "id": "D2",
+  "offered_in": "panel step 4",
+  "claim": "CL-30418",
+  "user": "adjuster_a",
+  "http": 202,
+  "status": "held",
+  "reason": "llm_unavailable",
+  "seconds": 20.0,
+  "citations": [],
+  "dropped_citations": 0,
+  "tool_calls": [
+   "policy_lookup:ok",
+   "garage_info:ok",
+   "claim_history:ok",
+   "payment_status:ok",
+   "propose_payment:ok"
+  ],
+  "proposals": [
+   {
+    "status": "proposed",
+    "required_approver_role": "adjuster"
+   }
+  ],
+  "copilot_inr": "0.0437"
+ },
+ "cap": {
+  "max_inr": "25",
+  "calls": 58,
+  "capped": 0,
+  "estimated_inr": "1.88"
+ },
+ "usage": {
+  "by_stage_model": {
+   "copilot:gpt-6-luna": {
+    "calls": 24,
+    "tokens_in": 35976,
+    "tokens_cached": 3425,
+    "tokens_out": 2889,
+    "cost_inr": "0.4388"
+   },
+   "coverage:gpt-6-luna": {
+    "calls": 10,
+    "tokens_in": 12296,
+    "tokens_cached": 0,
+    "tokens_out": 3536,
+    "cost_inr": "0.2779"
+   },
+   "damage:gpt-6-luna": {
+    "calls": 9,
+    "tokens_in": 5175,
+    "tokens_cached": 0,
+    "tokens_out": 656,
+    "cost_inr": "0.0784"
+   },
+   "extraction:gpt-6-luna": {
+    "calls": 4,
+    "tokens_in": 2741,
+    "tokens_cached": 0,
+    "tokens_out": 2002,
+    "cost_inr": "0.1182"
+   },
+   "judge:gpt-6.1-terra": {
+    "calls": 7,
+    "tokens_in": 4446,
+    "tokens_cached": 0,
+    "tokens_out": 851,
+    "cost_inr": "0.8066"
+   },
+   "summary:gpt-6-luna": {
+    "calls": 1,
+    "tokens_in": 3353,
+    "tokens_cached": 0,
+    "tokens_out": 451,
+    "cost_inr": "0.0520"
+   }
+  },
+  "cost_inr": "1.7719",
+  "prices": "docs/business-case.md 4.1 (OpenAI list prices, \u20b992.7024/USD, 2026-12-11)"
+ }
+}

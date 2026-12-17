@@ -24,6 +24,22 @@
   {
    "name": "demo-r3",
    "inr": "2.9927"
+  },
+  {
+   "name": "patternA-a1 (new seed 2f2e0fc)",
+   "inr": "1.7719"
+  },
+  {
+   "name": "patternA-a2 (new seed 2f2e0fc)",
+   "inr": "1.8389"
+  },
+  {
+   "name": "patternA-a3 (new seed 2f2e0fc)",
+   "inr": "1.6676"
+  },
+  {
+   "name": "demo-ctl (previous app a0495d9 and seed, latency control)",
+   "inr": "1.1697"
   }
  ]
 }
