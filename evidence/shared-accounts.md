@@ -15,11 +15,11 @@ below say the rule finds what the generator injected, not that it finds real fra
   more** other people, counted by licence (one person filing twice counts once).
 
 "Another person's claim" differs in policy **and** licence; the name is not used (anyone
-can type it, and it is not checked, W211). Tokens are compared, never clear values. `linked_claims` lists those claims; the signal holds no
-payment and rejects nothing, and like every open signal it makes the recommendation
-`refer_to_investigation` until an investigator dismisses it with a reason code
-(`known_relationship` for a family or a joint account; ADR-155, 2026-12-16). A third
-person naming the same account opens it again (section 4).
+can type it, and it is not checked, W211). Tokens are compared, never clear values. `linked_claims` lists those claims; the signal rejects nothing.
+Like every open signal it makes the recommendation `refer_to_investigation` and, since
+ADR-155 (2026-12-17), holds payout execution (`open_fraud_signal`) until an investigator
+dismisses it with a reason code (`known_relationship` for a family or a joint account).
+A third person naming the same account opens it again (section 4).
 
 ## 1. Tests (the requirement id)
 
@@ -52,6 +52,15 @@ The demo's claims are one claimant on one policy (data generator v1), so sharing
 is the same holder and raises nothing. The demo therefore does not show the new rule; the
 acceptance test and section 3 do. Showing it live would need a second claimant in the seed
 (`scripts/demo/` was out of scope for this change).
+
+The same command (ADR-155, 2026-12-17, branch `task/fraud-execution-hold`) also walks one
+signal's life on CL-30502 and printed: a payout of ₹50,000 proposed (201) and approved by
+a senior adjuster (200); execution 409 `held` `open_fraud_signal` (the `photo_reuse`
+signal, found by the check that execution ran); an adjuster's dismissal 403 `role`; the
+investigator's dismissal with `evidence_explained` 201, no signal left open; execution 200
+`paid`; the recommendation `standard_review` (three `stage_not_checked`, no
+`fraud_signal_open`). Q1 and Q2 printed the same as the table above. The shared-account
+case is not in the demo seed (one holder); it is walked in the tests of section 4.
 
 ## 3. The v2 set (19,020 claims)
 
@@ -127,7 +136,10 @@ The honest family of "The rule" is cleared by an investigator, not by changing t
 `POST /claims/{id}/fraud-signals/{signal_id}/dismissal` with `known_relationship`.
 [tests/acceptance/test_fraud_dismissal.py](../tests/acceptance/test_fraud_dismissal.py)
 walks it: CL-30418 and another person's claim share one account; after the dismissal a
-fully checked claim is `fast_track` again. A later check stores the same candidate again
+fully checked claim is `fast_track` again. Since the second part of ADR-155,
+[tests/acceptance/test_fraud_auto_check.py](../tests/acceptance/test_fraud_auto_check.py)
+walks the money: the payout is held with `open_fraud_signal`, paid after the dismissal,
+and held again when a third person names the same account. A later check stores the same candidate again
 and it stays dismissed; a third person naming the same account links a claim the
 dismissal never saw, and the new signal is open again. Only an investigator who took no
 step of the claim's payouts or payee changes may dismiss
