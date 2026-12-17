@@ -44,4 +44,6 @@ Built in this pull request: item 3 (GST split, `scripts/datagen/nearreal/estimat
 item 2 (2022 accident-report fields on collision FIRs; FIRs already cited BNS/BNSS). Item 4
 (public OCR benchmark): CORD v2 test only, after the owner's yes to download (2026-12-17);
 SROIE and FUNSD not used (registration; no stated licence). Result: evidence/near-real-data.md
-section 2.1. Item 1 (real-format wording): not built.
+section 2.1. Item 1 (real-format wording): not built. Item 5 (licences) is in progress in a
+separate task, licence-card-canary (2026-12-17): a synthetic Indian licence-card generator
+moved to canary values, in its own pull request; it is not built here.
