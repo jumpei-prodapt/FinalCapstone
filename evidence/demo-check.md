@@ -1,8 +1,10 @@
 # E26: `make demo-check`, the demo scenes walked over HTTP
 
 Run by the agent on 2026-12-17 on branch `task/demo-data-rules` (main 8138e9e, after PR #117,
-with that branch's changes to the seed and the walk), macOS, with the Claude Code sandbox off
-for port binding, without `OPENAI_API_KEY`. Wall time 13 s and 18 s on two runs (the second, recorded below, cold), exit code 0. The walk seeds its
+with that branch's changes to the seed and the walk, last run at commit 7e0e3a8 plus the
+Q1 damage-assessment step), macOS, with the Claude Code sandbox off for port binding, without
+`OPENAI_API_KEY`. Wall time 9.6 s (recorded below); earlier runs of the 66-step walk took 13 s
+and 18 s. Exit code 0. The walk seeds its
 own state in `data/demo-check/` and starts its own API on a free port (8100 here); it never
 touches `data/demo/` (ADR-142). Only claim ids, users and codes are printed; the app log went
 to `data/demo-check/walk.log` (git-ignored, not committed).
@@ -10,9 +12,8 @@ to `data/demo-check/walk.log` (git-ignored, not committed).
 The walk follows the presentation's order (slide 10 of docs/presentation/outline.md: Q5, Q3,
 the hold, Q6, Q1), then Q2, Q4, the Copilot panel without the key, AI monitoring and the
 trace. Because Q3 runs before Q2 here, Q2 counts CL-30877's payee-change signal as a fifth
-lead and a fifth investigation candidate (docs/demo-script.md, Q2; W330). The demo script's
-own order (Q1 to Q6) is walked in `tests/integration/test_demo_outcomes.py` (67/67 steps, 4
-signals in Q2), with the Copilot panel's proposal before and after Q5 on the stand-in model.
+lead and a fifth investigation candidate (docs/demo-script.md, Q2; W333). The demo script's
+own order (Q1 to Q6) is walked in `tests/integration/test_demo_outcomes.py` (4 signals in Q2), with the Copilot panel's proposal before and after Q5 on the stand-in model.
 The first run of this file (2026-12-16, commit 6e34746, 37/37 steps) walked Q1 first.
 
 Re-run: `make demo-check`. The same walk runs in process in `make check`
@@ -65,6 +66,7 @@ demo-check: walking the demo over HTTP at http://127.0.0.1:8100
 ✓ Q1     reserve steps cite clauses                                 expected OD-1, ZD-1, DF-1, OD-4                   got OD-1, ZD-1, DF-1, OD-4
 ✓ Q1     deductible OD-4 (INR)                                      expected 1000.00                                  got 1000.00
 ✓ Q1     coverage check without the key                             expected llm_unavailable                          got llm_unavailable
+✓ Q1     damage assessment without the key                          expected llm_unavailable                          got llm_unavailable
 ✓ Q1     photos served blurred (not held)                           expected 3                                        got 3
 ✓ Q2     claims in the batch                                        expected 10                                       got 10
 ✓ Q2     fraud checks refused                                       expected none                                     got none
@@ -87,5 +89,5 @@ demo-check: walking the demo over HTTP at http://127.0.0.1:8100
 ✓ Trace  adjuster_a reads the claim's trace                         expected role                                     got role
 ✓ Trace  adjuster_a reads security events                           expected role                                     got role
 ✓ Trace  audit row audit.view                                       expected audit.view role                          got audit.view role
-demo-check: PASS: 66/66 steps as expected
+demo-check: PASS: 67/67 steps as expected
 ```
