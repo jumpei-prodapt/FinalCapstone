@@ -340,7 +340,7 @@ production claims and the headline numbers. Numbers are as measured in the entry
 | W319 | Health text outside medical reports (FIR injury descriptions) has no ADR-072 protection | red line | open | — |
 | W320 | Plan B medical documents are synthetic; names can coincide with real brands and people; 56 of 120 keep no text | NFR | accepted | ADR-164 |
 | W321 | RC and surveyor reports, standard in Indian motor claims, are not generated or read | NFR | accepted | — (non-goal) |
-| W322 | With speech-to-text that does not turn spoken numbers into digits, spoken numbers and spelled codes in call transcripts reach the model and the embedder in clear (372 of 380 in the generated set) | red line | open | — (owner decides; ADR-165 records it) |
+| W322 | With speech-to-text that does not turn spoken numbers into digits, spoken numbers and spelled codes in call transcripts reach the model and the embedder in clear (372 of 380 in the generated set) | red line | open | ADR-165 (owner accepted recording it; fix is the first red-line task after the freeze) |
 | W323 | No signal reads call text for payee-change requests from someone other than the insured | NFR | open | — |
 | W324 | Call transcripts are generated: speech-to-text errors modelled, digits always as words, several real spoken forms not modelled, no real audio, channel mix assumed | NFR | accepted | ADR-165 |
 | W325 | No route rejects, cancels or reverses a payment, so a proposal made by mistake counts toward the claim's committed total for good | red line | open | ADR-166 |

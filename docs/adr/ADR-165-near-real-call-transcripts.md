@@ -3,8 +3,8 @@ id: ADR-165
 title: 320 near-real call-centre transcripts on the plan-B claims (agent-edited, raw speech-to-text, Hinglish), measured offline; the spoken-form leak they show is recorded, not fixed here
 importance: high
 criteria: [presented_claim, red_line_control]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-17
 sources:
   - docs/realistic-eval-data.md (transcripts section; research of 2026-12-17 with links)
@@ -16,7 +16,7 @@ sources:
   - "command: uv run python -m scripts.datagen.nearreal.transcripts --manifest evidence/near-real-data/plan-b/transcripts_manifest.json"
   - "command: uv run python -m scripts.datagen.nearreal.transcript_check (evidence/near-real-data/plan-b/transcripts.json)"
 revisit_when: Real (consented, de-identified) call recordings or transcripts become available, the app adds a spoken-number recogniser, or intake starts taking audio
-reviewed: false
+approved_in: 'Owner in chat in the realistic-eval-data session on 2026-12-17 ("案2で承認": option 2, the generated transcripts measured offline, the app unchanged, W322 recorded; with the conditions under Consequences). The independent review in the PM chat recommended option 2, advice only'
 ---
 
 ## Context
@@ -46,7 +46,7 @@ lines 1 and 3, so the importance is high.
 
 ## Decision
 
-Proposed: option 2, on the conditions under Consequences (scope, operating condition,
+Option 2, approved by the owner, on the conditions under Consequences (scope, operating condition,
 first task after the freeze). An independent review (PM, 2026-12-17) also weighed option 2
 plus a narrow fail-closed guard (one `_RESIDUE` rule holding text with 7 or more number words
 in a row): it leaves plates through, mishearings break the runs, and it would hold most raw
