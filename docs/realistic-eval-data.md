@@ -41,5 +41,7 @@ Owner, in chat, 2026-12-17: build items 1, 2, 3 and 4 before the freeze; items 5
 recorded for later (W306); wordings option 2 deferred (W305). Decision: ADR-161.
 
 Built in this pull request: item 3 (GST split, `scripts/datagen/nearreal/estimates.py`) and
-item 2 (2022 accident-report fields on collision FIRs; FIRs already cited BNS/BNSS). Items
-1 and 4: see the pull request body for status.
+item 2 (2022 accident-report fields on collision FIRs; FIRs already cited BNS/BNSS). Item 4
+(public OCR benchmark): CORD v2 test only, after the owner's yes to download (2026-12-17);
+SROIE and FUNSD not used (registration; no stated licence). Result: evidence/near-real-data.md
+section 2.1. Item 1 (real-format wording): not built.

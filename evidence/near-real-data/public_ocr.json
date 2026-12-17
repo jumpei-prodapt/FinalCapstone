@@ -1,0 +1,23 @@
+{
+ "statement": "Public photographed receipts (CORD v2 test, CC BY 4.0), not Indian claim documents; read by the app's own OCR.",
+ "dataset": "naver-clova-ix/cord-v2 test split",
+ "documents": 100,
+ "ocr_returned_no_text": 19,
+ "word_recall": {
+  "hit": 929,
+  "total": 2033,
+  "value": 0.457
+ },
+ "word_recall_median_per_receipt": 0.5192,
+ "total_read": {
+  "hit": 35,
+  "total": 95,
+  "value": 0.3684
+ },
+ "item_names_read": {
+  "hit": 108,
+  "total": 251,
+  "value": 0.4303
+ },
+ "seconds_per_document_mean": 0.33
+}
