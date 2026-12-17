@@ -6,7 +6,7 @@ criteria: [presented_claim]
 decided_by: human
 status: accepted
 date: 2026-12-16
-approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"
+approved_in: Owner in chat in the htmx-web session on 2026-12-16 ("ADR-151 を承認します"; base conditions as in the Fable review; whether HTMX is the main UI decided 2026-12-17 12:00 IST), and later that evening in the same chat, asked "5 画面を先に確かめ、残りは別の PR で用意しますか？", answered "別PRで用意する" (five screens in this pull request, the other screens in a separate one); and on 2026-12-16 in the same chat, asked whether to approve changing the scope to every screen (the reveals and the trace in HTMX too, pull request #92), answered "承認する"; and on 2026-12-17 in the same chat, asked to approve the third revision (the V3 mock's layout and flow, work going on past 12:00 IST, pull request green by 15:00, freeze 20:00) and to choose the language, answered "全て作成。日本語と英語の切り替えも追加" and then "APIの追加等は一旦保留。" (every UI-only item of the gap list, a Japanese/English switch, no API change for now)
 sources:
   - ADR-097 (the workbench is a thin HTTP client; demo identity is a picker over seeded tokens kept server-side)
   - AGENTS.md (authorisation is decided in the API on every request, never in the UI)
@@ -65,6 +65,25 @@ bank details are drawn once in a no-store fragment and kept nowhere, and an orig
 is kept in the web process's memory for the session that revealed it, for one minute,
 behind an unguessable URL.
 
+**Third revision: the V3 mock's layout and flow, approved by the owner in this session's chat
+on 2026-12-17 ("全て作成。日本語と英語の切り替えも追加"; then "APIの追加等は一旦保留。").**
+The web UI reproduces the layout, the screens and the flow of the owner's V3 Copilot mock
+(kept outside the repository) as far as the live API allows: the shell (sidebar, selected
+claim, identity menu), the work queue (filters, search, what to check, next owner), the
+claim details (stage bar, hero card, the mock's three tabs with every other tab under
+"More", next action, summary), a payment approval screen per claim (amounts compared,
+cited clause, a confirm box), an audit history page, the Copilot drawer, the payee-change
+timeline, the fraud screen, the intake form layout, and a Japanese/English switch (a UI
+preference kept in the web session; English with Japanese subtitles by default, because
+the presentation is in English). Only class A of the gap list: templates, CSS, `web/` and
+existing API routes. What the mock simulates is not built, and what needs the API to
+change (class B) waits, by the owner's word; both are listed in `docs/workbench-v3-ui.md`
+and `docs/weaknesses.md`. The thin-client rule is unchanged: nothing in the browser decides,
+nothing is simulated, a refusal is shown as the API's code. The 12:00 IST stop below is
+lifted: the pull request is due green by 15:00 IST and the feature freeze is 20:00 IST. The
+risk is the demo: it must be rehearsed again on the new layout, and Streamlit stays the
+fallback.
+
 **Scope: every screen of the workbench.** The worklist, the claim (overview, what it waits
 on and who acts next, masked identifiers, tabs for recommendation and reserve, coverage,
 documents, photos blurred with the reveal of an original, payouts, payee change with the
@@ -83,8 +102,9 @@ themself.
   web UI is not running; `tests/unit/test_demo_launch.py` covers both).
 - No-Go: the demo is Streamlit only; HTMX is one slide (the staged path and the security
   design). `make demo` stays as it is.
-- HTMX work stops at 12:00 IST either way. After that only records change: the threat
-  model's web row, W261–W270, the README and demo-script paragraphs, and the zip check.
+- HTMX work stopped at 12:00 IST in the second revision; the third revision (above) lifts
+  that: the V3 layout is due by 15:00 IST and nothing in the web UI changes after the
+  20:00 IST freeze but fixes.
 
 **Which scene in which UI (if Go).** The two UIs keep separate sessions: on a switch, pick
 the same user again in the other UI's identity box before the step.
