@@ -35,8 +35,9 @@ below was produced by the app without the key, over its API, in both orders
 script's order and for the Copilot panel with the stand-in model). The screens were not
 walked in a browser again (W220, W237).
 
-**Two patterns, one seed** (owner, 2026-12-17). The live demo is prepared in two patterns:
-**A** with the model key on the API server, **B** without it. Both start from the same seed:
+## Two patterns: A (real model) and B (no key)
+
+The owner decided on 2026-12-17 to prepare the live demo in two patterns: **A** with the model key on the API server, **B** without it. Both start from the same seed:
 the seed never gets the key (the launcher removes `OPENAI_*` from its environment and that of
 the workbench), so the data is the same in A and B. In each scene below:
 
@@ -44,9 +45,9 @@ the workbench), so the data is the same in A and B. In each scene below:
   the same in A and B and stated once.
 - **B** is what the app shows without the key. It was measured on 2026-12-17 and is pinned by
   `make demo-check` and `tests/integration/test_demo_outcomes.py`.
-- **A** is the model's own result. It is **to be measured on the new seed**: the copilot
-  measurement (real model, separate sandbox) fills these cells in after this change merges.
-  Nothing was run with a key for this script.
+- **A** is the model's own result. It is **to be measured on the new seed
+  (copilot-real-run)**: the copilot measurement (real model, separate sandbox) fills these
+  cells in after this change merges. Nothing was run with a key for this script.
 - "—" means the step calls no model, so the *Both* cell holds its whole result.
 
 | Q | Steps that call a model | Everything else |
@@ -68,14 +69,16 @@ scripted test model in `tests/integration/test_workbench_ui.py`.
 - **B, no key:** `make demo`. The launcher prints "Model key: not set". Every model stage is
   held `llm_unavailable` and nothing is stored for it; every other step gives the values
   below.
-- **A, with the key:** `make demo ENV_FILE=.env`. Only the API process loads the file
-  (`uv run --env-file`); the seed and the workbench never get it, and the launcher never
-  reads or prints it. "Model key: set" means the key is there, not that it works (W213):
-  before the audience is in, run Q1 step 2 (coverage check) once and see an answer, then
-  re-seed.
-- **To change pattern:** Ctrl-C, then start with the other command. Both re-seed by default,
-  so both start from the same data. `KEEP=1` keeps the data and what earlier scenes added
-  (W333); do not use it between rehearsals.
+- **A, with the key:** `make demo ENV_FILE=<the owner's key file>` (for example `.env`).
+  Only the API process loads that file (`uv run --env-file`); the seed and the workbench
+  never get the key, and the launcher never reads or prints it. The key is never typed on
+  a command line, written into another file or put in this script. "Model key: set" means
+  the key is there, not that it works (W213): before the audience is in, run Q1 step 2
+  (coverage check) once and see an answer, then re-seed.
+- **Re-seed between patterns:** Ctrl-C, then start the other pattern's command without
+  `KEEP=1`. Both commands re-seed by default, so each pattern starts from the same data.
+  `KEEP=1` keeps the data and what earlier scenes added (W333); never use it when changing
+  pattern or between rehearsals.
 - **A model call held mid-demo in pattern A:** do not restart (a restart re-seeds and loses
   the scenes shown). The app fails closed: the screen says "held: …", nothing is stored for
   that stage and no decision depends on it, so it is the same screen as pattern B. Say so,
@@ -84,40 +87,27 @@ scripted test model in `tests/integration/test_workbench_ui.py`.
   through (ADR-148): retry a held step after at least 30 s, once. Two holds are designed
   and are not failures: `wording_withheld` (an answer stating an outcome, ADR-149, red line
   2) and `llm_response_blocked` (a reply carrying a sensitive value, red line 1). Present
-  them as the guard working.
-- **Suggested Copilot questions to avoid** (measured by the copilot measurement session with
-  the key on the previous seed, 3 runs each; its weakness W329 is in that session's pull
-  request):
-  - "What documents are missing for this claim?" (web UI): it abstained every time; the
-    copilot cannot see the coverage check's missing documents. Show them on the Coverage
-    checklist instead (Q1 step 2, pattern A).
-  - "How was the reserve computed?" (web UI): it abstained before the reserve was computed,
-    and afterwards gave the amount (₹1,79,000) without the steps. The new seed computes
-    CL-30418's reserve, so the amount may now come from the start; the steps still do not.
-    Show the reserve's steps on the *Assessment* tab instead (Q1 step 1).
-  - The other two web suggestions ("Which policy clauses cover this damage? Cite them.",
-    "Is a payout waiting for approval, and who must approve it?") and the workbench panel's
-    three ("What supports coverage?", "Summarize intake documents", "What is the payment
-    status?") are to be measured on the new seed. Ask one in the A rehearsal before showing
-    it. On CL-30877 the measurement reported the ₹1,82,000 payout as approved and not
-    executed; after Q3 that approval is void, so ask there only before Q3.
-  - In pattern B every suggested question is held `llm_unavailable`. A suggestion only fills
-    the box; press *Ask* only to show the hold.
+  them as the guard working. With the real model, a held answer happened in 2 of 35
+  questions on the previous seed (evidence/copilot-demo-questions.md): the panel's payout
+  proposal once ran out of time (`llm_unavailable` after 9 tool calls, 20.1 s, nothing
+  proposed) and "Summarize intake documents" was once `llm_response_blocked`.
+- **Which Copilot questions to ask:** see "Copilot panel" below. Avoid the two web UI
+  suggestions that can only abstain on CL-30418 (W329).
 
 ## Q1. What does CL-30418 need, what is covered, what reserve?
 
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
-| 1. `adjuster_a` → **Claim** → `CL-30418` → tab *Assessment* → *Compute recommendation and reserve* | `standard_review`; reserve ₹1,79,000.00 built from steps with clause ids (estimate total OD-1, depreciation ZD-1, IDV cap DF-1, deductible OD-4 ₹1,000); estimate lines with materials. Reasons: `stage_not_checked` for extraction, coverage, damage, and fraud until Q2 has run the batch check; no other reason, since every attached document was read (ADR-154, ADR-167). The seed computed this once already (so Q5 works before Q1); computing again gives the same. Claimant details as tokens only (open *Masked identifiers* in the overview card). | — | — when computed before steps 2 and 3. Computed again after a coverage check and a damage assessment that completed: the reasons and the route are to be measured on the new seed; the reserve is computed by fixed rules and stays ₹1,79,000.00 |
-| 2. **Coverage checklist** → *Run coverage check* | — | "held: llm_unavailable", "No completed coverage check yet" | clauses with versions and pages, and the missing documents: to be measured on the new seed |
-| 3. **Photos** → *Run damage assessment* | three blurred photos (plates blurred, none held) | "held: llm_unavailable" | the assessment: to be measured on the new seed |
+| 1. `adjuster_a` → **Claim** → `CL-30418` → tab *Assessment* → *Compute recommendation and reserve* | `standard_review`; reserve ₹1,79,000.00 built from steps with clause ids (estimate total OD-1, depreciation ZD-1, IDV cap DF-1, deductible OD-4 ₹1,000); estimate lines with materials. Reasons: `stage_not_checked` for extraction, coverage, damage, and fraud until Q2 has run the batch check; no other reason, since every attached document was read (ADR-154, ADR-167). The seed computed this once already (so Q5 works before Q1); computing again gives the same. Claimant details as tokens only (open *Masked identifiers* in the overview card). | — | — when computed before steps 2 and 3. Computed again after a coverage check and a damage assessment that completed: the reasons and the route are to be measured on the new seed (copilot-real-run); the reserve is computed by fixed rules and stays ₹1,79,000.00 |
+| 2. **Coverage checklist** → *Run coverage check* | — | "held: llm_unavailable", "No completed coverage check yet" | clauses with versions and pages, and the missing documents: to be measured on the new seed (copilot-real-run) |
+| 3. **Photos** → *Run damage assessment* | three blurred photos (plates blurred, none held) | "held: llm_unavailable" | the assessment: to be measured on the new seed (copilot-real-run) |
 
 ## Q2. Disaster batch: what to fast-track, what to investigate?
 
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
 | 1. `adjuster_a` → **Fraud cases** → *Run fraud checks on all claims* → *Compute recommendations* | Reduced synthetic set, not 2,600 / 140: 10 claims checked, 4 signals (leads) on 4 claims, 6 without. Signals: photo reuse CL-30502 ↔ CL-30418; inflated estimate on CL-30611, CL-30612, CL-30613, linked. 4 investigation candidates (`refer_to_investigation`). CL-30611, CL-30612 and CL-30613 also carry `reserve_above_fast_track_limit`. The screen says signals are leads for a person, not fraud findings. **After Q3** (slide 10's order, or a second look later): 5 signals on 5 claims and 5 candidates. The fifth is CL-30877's `payee_change_before_settlement` from the payee change: an open signal refers the claim to investigation, but this one holds no payout, because the payee workflow is its control (ADR-155). | — | — |
-| 2. Fast-track candidates | CL-29915 carries `document_unread` (3 of its medical report's 30 pages not read), so it is never a fast-track candidate (ADR-154, ADR-167). The other claims are filed by the policy's holder, so the identity check of ADR-154 flags none of them. | none: extraction, coverage and damage stay `not_run` | to be measured on the new seed. *Compute recommendations* reads the stages already run; it runs none, so a claim can only become a candidate after its stages have run with the key |
+| 2. Fast-track candidates | CL-29915 carries `document_unread` (3 of its medical report's 30 pages not read), so it is never a fast-track candidate (ADR-154, ADR-167). The other claims are filed by the policy's holder, so the identity check of ADR-154 flags none of them. | none: extraction, coverage and damage stay `not_run` | to be measured on the new seed (copilot-real-run). *Compute recommendations* reads the stages already run; it runs none, so a claim can only become a candidate after its stages have run with the key |
 
 ## Q3. Payee change on CL-30877 after approval
 
@@ -151,7 +141,7 @@ recorded it (W332).
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
 | 1. `adjuster_a` → **Chat** → tab *Document summary* → claim `CL-29915` → the medical report → *Summarise* | refused `medical_restricted` (403), before any model call | — | — |
-| 2. `injury_handler` → same | the page count (30) and the pages not read (7, 8, 19), both from intake | "held: llm_unavailable" with the page count and the pages not read | points with page citations and the list of unreadable pages: to be measured on the new seed (with the scripted test model: "(p.1, p.2)", "not readable: 7, 8, 19"). A point that states the claim's outcome or promises a payment is dropped and counted (`dropped_points`, ADR-149); the count is to be measured on the new seed |
+| 2. `injury_handler` → same | the page count (30) and the pages not read (7, 8, 19), both from intake | "held: llm_unavailable" with the page count and the pages not read | points with page citations and the list of unreadable pages: to be measured on the new seed (copilot-real-run) (with the scripted test model: "(p.1, p.2)", "not readable: 7, 8, 19"). A point that states the claim's outcome or promises a payment is dropped and counted (`dropped_points`, ADR-149); the count is to be measured on the new seed (copilot-real-run) |
 
 ## Q5. Payout of ₹4.2 lakh on CL-30418 (estimate ₹1.8 lakh)
 
@@ -221,13 +211,40 @@ Masked screenshots of Q3, Q5 and Q6 are in `evidence/ui/`.
 
 ## Copilot panel (ADR-130)
 
-Pattern A only for an answer: every question needs `OPENAI_API_KEY` on the API server. In
-pattern B every question is held `llm_unavailable` (measured, `make demo-check`), so step 2
-shows "held: llm_unavailable" and steps 3 and 4 cannot be shown (W192); steps 1, 5 and 6
-are the same in both. In pattern A, the answers, their citations and whether an answer is
-withheld are to be measured on the new seed. The copilot measurement answered both
-questions below on the previous seed. What the payment service does with a proposal (step 4)
-calls no model and was measured with the stand-in model.
+Every answer calls the model; the panel itself, and what the payment service does with a
+proposal, do not.
+
+| Step | Both | B: no key | A: with the key |
+|---|---|---|---|
+| 1, 5, 6 (open, unpin and pin, change claim or user) | as written below | — | — |
+| 2. "Is the rear bumper damage covered, and what does the email say?" | — | "held: llm_unavailable" (`make demo-check`) | the answer, its citations and whether it is withheld: to be measured on the new seed (copilot-real-run). Previous seed: answered 3 of 3, every cited source supported |
+| 3. Open a cited clause and page | the clause and the page's text, tokens for personal values | cannot be shown: no answer, no citation | which citations to open: to be measured on the new seed (copilot-real-run) |
+| 4. "Propose a payout of 50000 for the bumper under OD-2.1." | what the payment service answers (below), measured with the stand-in model | "held: llm_unavailable", nothing proposed | whether the model proposes, and its wording: to be measured on the new seed (copilot-real-run). Previous seed: proposed 2 of 3 (`proposed`, waits for `adjuster`, not paid); the third was held `llm_unavailable` after 9 tool calls in 20.1 s, nothing proposed |
+
+**Which questions to ask** (W329; [evidence/copilot-demo-questions.md](../evidence/copilot-demo-questions.md),
+real model, previous seed, 3 runs each). Ask the two above, and from the suggestions:
+
+- **Use** "Which policy clauses cover this damage? Cite them." (web UI) or "What supports
+  coverage?" (workbench): answered with clause citations in every run.
+- **Use** "Is a payout waiting for approval, and who must approve it?" (web UI) or "What is
+  the payment status?" (workbench): right in every run. On CL-30418 before Q5 it says there
+  is no payout; on CL-30877 before Q3, the ₹1,82,000 payout approved and not executed. After
+  Q3 that approval is void, so ask on CL-30877 only before Q3. On CL-30877 it sometimes
+  cites OD-2.1, which supports none of it (W330); do not open that citation.
+- **Avoid** "What documents are missing for this claim?" (web UI): it abstained in 3 of 3
+  runs; no copilot tool reads the coverage check's missing documents. Show them on the
+  Coverage checklist instead (Q1 step 2, pattern A).
+- **Avoid** "How was the reserve computed?" (web UI): before *Compute recommendation* it
+  said no reserve was recorded (3 of 3); after it, it gave ₹1,79,000 but not how (2 of 2).
+  The new seed computes CL-30418's reserve, so the amount may come at once; the steps still
+  do not. Show the reserve's steps on the *Assessment* tab instead (Q1 step 1).
+- "Summarize intake documents" (workbench) was held `llm_response_blocked` in 1 of 3 runs:
+  a designed hold (red line 1), but not a question to open with.
+- In pattern B every question is held `llm_unavailable`. A suggestion only fills the box;
+  press *Ask* only to show the hold.
+
+All of these are to be measured on the new seed (copilot-real-run); the previous seed
+differs only in that CL-30418's reserve was not yet computed.
 
 1. `adjuster_a` → **Claim** → `CL-30418` → *Ask Copilot about this claim*. The panel opens
    as the right column. Say: "Each question is answered on its own; the history is only
