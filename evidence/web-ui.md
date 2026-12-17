@@ -37,7 +37,9 @@ The second walk, `test_p2_screens_in_the_browser` (build order P2):
 1. *New claim* as `intake_agent`: one form in five steps (incident, vehicle and estimate,
    claimant, payee, review), each step an anchor in the stepper beside it. Nothing is typed.
 2. *Payout* → *Payee change* on `CL-30877`: `adjuster_a` requests the scenario's account;
-   for `adjuster_b` the section opens on *Verify by call-back* (the step marked current).
+   for `adjuster_b` the claim's next step reads *Payee change v2: call-back verification*
+   (your turn), not the payout whose approval the change voided, and the section opens on
+   *Verify by call-back* (the step marked current).
 3. `garage_partner` opens its claim: *Your claim* instead of the next-step card, and the
    *Evidence* tab, documents first.
 4. `claims_manager` → *Oversight* (AI monitoring) → 日本語: the page and its tables in Japanese.
