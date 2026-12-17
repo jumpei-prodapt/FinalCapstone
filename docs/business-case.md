@@ -1,6 +1,6 @@
 # Business case: market fit, ROI, capacity and cost
 
-Status: **draft for the M3 panel, 2026-12-14; AI numbers refreshed 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9).** It is built from the owner's own research
+Status: **draft for the M3 panel, 2026-12-14; AI numbers refreshed 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148); quality and limitation lines checked on 2026-12-17 (main at SNAPSHOT).** It is built from the owner's own research
 (sources checked on 2026-12-12 unless a row says otherwise; S31 on 2026-12-14) and from what this repository
 measured. Numbers that depend on the load test come from [evidence/load-test.md](../evidence/load-test.md), the real run against the OpenAI API on
 2026-12-15. Where that run did not measure something (the account's usage tier, regional
@@ -247,7 +247,7 @@ market study done].
 | Claim | Evidence |
 |---|---|
 | Key-field extraction 0.971 (238/245) on text documents | [evidence/metrics.md §1.1](../evidence/metrics.md) (scans and photos not scored, W95) |
-| Coverage agreement 0.887 (47/53), above the 0.80 target; the six misses are all `unclear`, so they go to a person (first measurement 0.774 on 31 cases, before the fix) | [evidence/metrics.md §1.2](../evidence/metrics.md), W108 |
+| Coverage agreement 0.887 (47/53), above the 0.80 target on the gate's synthetic labels; the six misses on that recording are all `unclear` (first measurement 0.774 on 31 cases, before the fix). On 160 near-real claims, real model, once: 0.556 | [evidence/metrics.md §1.2](../evidence/metrics.md), [near-real-data.md](../evidence/near-real-data.md) §4, W108 |
 | Citation faithfulness 1.000 (75/75; 17 abstained) | [evidence/metrics.md §1.3](../evidence/metrics.md) |
 | Fraud rules: each scenario found, no normal claim flagged, on 9 synthetic claims (upper bound) | [evidence/metrics.md §2](../evidence/metrics.md), `tests/integration/test_fraud_measure.py` |
 | No seeded canary value in prompts, replies, responses, logs, vectors, traces (0 hits); recall on values the recognisers have not seen is not proven (W21, W39, W132) | [evidence/metrics.md §3](../evidence/metrics.md), `tests/leakage` |
@@ -393,7 +393,7 @@ claim's due arrival:
 | All stages done | 64.81 | 131.37 |
 | First copilot answer | 86.39 | 152.26 |
 
-A copilot request answered at P50 10.86 s and P95 17.43 s (target 8 s: **fail**), while its
+A copilot request answered at P50 10.86 s and P95 17.43 s (target 8 s: **fail**; measured before ADR-148, not re-measured), while its
 model calls took P95 4.04 s each (2.72 calls a question): the rest is waiting for a request
 thread. The backlog grew to 199 open claims at 600 s and cleared **119.8 s after the window**:
 801 of 1,000 were processed inside it. Seconds a page rose from 0.29 alone to P50 1.00 under
@@ -416,7 +416,8 @@ load because OCR, the API and the load generator share one machine with its CPU 
   waiting; CPU reached 100% at 268 s; OCR was last (first full at 479 s, 6% of the run).
   The first bottleneck is therefore the request thread, not OCR: each thread is held while
   Tesseract or the provider works (W33, W113).
-- **An unread scan does not block a fast-track** (W112, measured).
+- **An unread document now blocks a fast-track** (ADR-154, ADR-167: an unread or withheld
+  document gives `standard_review`); extraction and coverage still do not name it (W112, W327).
 
 ## 6. ROI
 
@@ -538,9 +539,13 @@ The full list, with impact and the production fix for each item, is
 [exceptions and limitations](exceptions-and-limitations.md) and the
 [evidence index](../evidence/README.md). The ones that matter most for this case:
 
-- **Coverage agreement meets the target only on synthetic labels** (0.887 against 0.80;
-  W108, W94). The six misses are `unclear` and go to a person; the labels were written by
-  agents, not claims experts.
+- **Coverage agreement meets the target only on the gate's synthetic labels** (0.887
+  against 0.80, Wilson 95% interval 0.774 to 0.947; W108, W94). On that recording the six
+  misses are `unclear`; on the 160 near-real claims agreement is 0.556 and 5 claims labelled
+  not met came back met, and one of three later real-model runs fast-tracked a claim
+  labelled not met ([multi-agent-comparison.md](../evidence/multi-agent-comparison.md)). A
+  person approves every payout (red line 3). The labels were written by agents, not claims
+  experts.
 - **Fraud is four rules, measured on data we built.** No trained model, no cross-insurer
   network, no inflation check for non-collision claims (W50). The three earlier rules score
   1.000 per scenario on 9 synthetic claims (W118) and the base rate on the public Kaggle
@@ -549,8 +554,10 @@ The full list, with impact and the production fix for each item, is
 - **No job queue yet.** OCR and model calls run inside the request; a hanging provider
   no longer stops the API since ADR-148, but held stages wait for a person (W33, W113). The
   queue is designed (PLAN.md 2.6), not built.
-- **Scanned documents and photos are not scored** (W95). Unread scans do not block a
-  fast-track (W112).
+- **Scanned documents and photos are not scored by the gate** (W95). On 160 near-real
+  claims with scans the real model scored extraction 0.549 and coverage agreement 0.556
+  once ([near-real-data.md](../evidence/near-real-data.md) §4). An unread document blocks
+  a fast-track (ADR-154, ADR-167).
 - **Personal own damage only.** Commercial vehicles, third-party and MACT claims are out
   of scope (section 2.0).
 - **Not built (non-goals):** real sign-in or SSO (the demo identity is W100), real

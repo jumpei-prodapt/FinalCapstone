@@ -1,8 +1,8 @@
 # Roadmap: from this prototype to production
 
-**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `SNAPSHOT`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
-State on 2026-12-15 (main at 348b994). This page says where the prototype stands, what has
+State on 2026-12-17 (main at SNAPSHOT). This page says where the prototype stands, what has
 to be true before a pilot, what the pilot must prove, and what production needs. It adds no
 new measurement: every number below is either quoted from a measured evidence item, taken
 from a source named next to it, or marked **assumption**.
@@ -18,7 +18,7 @@ Sources used for thresholds: the assignment's non-functional requirements ("**PD
 the eval gate's thresholds in [eval/thresholds.yaml](../eval/thresholds.yaml) ("**eval
 gate**"), [business-case.md](business-case.md) ("**BC §n**"),
 [architecture.md](architecture.md) ("**Arch §n**"), and the W and R rows in
-[weaknesses.md](weaknesses.md) and [risk-register.md](risk-register.md). Evidence ids (E1–E30)
+[weaknesses.md](weaknesses.md) and [risk-register.md](risk-register.md). Evidence ids (E1–E33)
 are those of [evidence/README.md](../evidence/README.md).
 
 ## 1. Phase 1: proof of concept (this week)
@@ -27,7 +27,7 @@ are those of [evidence/README.md](../evidence/README.md).
 
 | Shown | Evidence |
 |---|---|
-| CI with functional, security and AI-quality gates, all green on main (2,124 tests on SQLite and on PostgreSQL, run 49771868337, main at f9c6454, 2026-12-16; 2,126 in local `make check` on a841025 after #82, its CI run pending) | E1 |
+| CI with functional, security and AI-quality gates, green on main (run [50006158517](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50006158517), main at ca5d5b3, 2026-12-17; TESTCOUNT tests collected on main at SNAPSHOT) | E1 |
 | One intentionally failed run per gate; a red gate stops promotion | E2 |
 | Extraction 0.971 (238/245), coverage agreement 0.887 (47/53), citation faithfulness 1.000 (75/75, 17 abstained), 0 automated rejections of 197, 0 leaks in 2,299 texts, on the recorded real-model replies | E3, E4 |
 | No canary at any sink (prompts, replies, embeddings, vectors, logs, traces, errors, images) | E5 |
@@ -41,8 +41,11 @@ are those of [evidence/README.md](../evidence/README.md).
 | Recogniser, gateway and plate-redaction measurements on our own templates and 348 synthetic photo variants (0 sharp plates) | E15, E16 |
 | Live-model red team, one run: 40 variants of RT-1 to RT-9 against gpt-6-luna, no red-line breach, 0 canary hits | E21 |
 | AI monitoring view (stand-in model): tokens, cost, latency, holds, abstentions, denials and PSI drift per window; a flood surge red on peril (PSI 9.67) | E22 |
-| Real photos: damage-v3 F1 0.6382 against a naive baseline's 0.5734 on 152 public photos; plates after ADR-137: 2 of 807 released photos with a sharp plate (miss rate 0.0155) | E23 |
-| Near-real data, real model on 160 claims: extraction 0.549, coverage agreement 0.556, citation correctness 0.980 | E25 |
+| Real photos: damage-v3 F1 0.6382 against a naive baseline's 0.5734 on 152 public photos; plates on the test split after ADR-157 and ADR-160: 0 of 902 sent sharp, 86 of 882 photos held; still sharp on the other splits: 5 of 1,840 (valid), 16 of 645 small plates (train); labelled damage under the blur on 163 close-ups 68% → 20% with the box cap ([blur-damage-tradeoff.md](../evidence/blur-damage-tradeoff.md)) | E23 |
+| Near-real data, real model on 160 claims: extraction 0.549, coverage agreement 0.556, citation correctness 0.980; plan B (ADR-164, offline): 1,000 documents on 320 claims with 120 synthetic medical documents, OCR exact read L1 0.90, L2 0.25, L3 0.13 ([near-real-data.md](../evidence/near-real-data.md) §6) | E25 |
+| Fixed stages against a supervisor with specialist agents, 3 real-model runs each on the 53 eval claims: the same quality within run-to-run variation (46–48 and 46–47 of 53), about 1.9 times the cost and twice the time; arm B skipped the fraud check on 5 of 38 runs ([multi-agent-comparison.md](../evidence/multi-agent-comparison.md), ADR-001 proposed) | — |
+| PII recall after ADR-156 (names read by context): 0 of 300 undeclared names as written and 13 of 300 with one misread reach the model on the rules' own sentences, 10 and 25 of 300 on a held-out set by the same author | E31 |
+| Web UI (HTMX, ADR-151 rev. 3) walked in a browser, with the claim hub header, worklists per role, new-claim and payee-change steps | E33 |
 | Business rules in any order: 40 random orders keep the invariants; 5 rules switched off each fail; one gap fixed (ADR-143 part A) | E27 |
 | Shared bank account or phone signal (ADR-145): 30 of 30 injected shared accounts and 118 of 120 staged-ring phones on the v2 set (generator's own injection) | E29 |
 | Damage compared with the estimate line by line, real model on 8 claims: 31 of 32 lines agree with agent labels | E30 |
@@ -60,7 +63,9 @@ are those of [evidence/README.md](../evidence/README.md).
   numbers; no alert reaches anyone (W169–W172); the claims side is not built (W126).
 - **The live-model red team ran once.** 40 variants, each once, on synthetic documents
   (E21; W165); no repeat on real-format documents.
-- **The copilot-answer judge has not run on the real model** (E24; W185–W189).
+- **The copilot-answer judge has not run on the real model** (E24; W185–W189). COPILOT_JUDGE_PLACEHOLDER
+- **Plan B's synthetic medical documents show health identifiers left in clear** (W317–W319),
+  measured offline only; no plan-B document went to a real model.
 - **The seeded vulnerability has not been received**, so E10 is pending.
 - **Q1 and Q4 were never walked with the real model** (W102).
 - **No human has checked the hand-checked labels** (W94).
@@ -91,12 +96,12 @@ shadow pilot handles real personal data, so these also gate entry.
 
 | Criterion | Threshold (source) | Current status | What closes it | Planned date |
 |---|---|---|---|---|
-| Masking recall on realistic text (R1) | A leak rate per class measured on documents not written by us; 0 clear values in prompts and vectors in that sample (red line 1) | **Not met**: on our own templates 80 of 160 hard names, 40 of 40 cue-less engine numbers and 2 of 2 unlisted diagnoses were missed (W21, W24, W27, W39, W98, W132); on synthetic values made realistic (300 a class, after ADR-138) undeclared names left in clear and passed by the gateway 7.7% as written, 26.3% with one OCR-style misread ([pii-recall.md](../evidence/pii-recall.md) §1; W205–W207) | NER recogniser or cue-less shapes, then a measured leak rate | Not scheduled |
-| Redaction on real photos (R2, R3) | Plate and face miss rates measured on labelled real photos; 0 sharp plates or faces sent in that sample (red line 1) | **Not met**: on 882 real photos (not Indian) after ADR-137, 2 of 902 plates sent sharp in 2 of 807 released photos, miss rate 0.0155 (E23; W199); 0 sharp in 348 synthetic variants (E16); faces tested only with a scripted detector (W48, W55) | Small plates (W199), Indian plates (W175) and a face miss rate on labelled real photos | Not scheduled |
+| Masking recall on realistic text (R1) | A leak rate per class measured on documents not written by us; 0 clear values in prompts and vectors in that sample (red line 1) | **Not met**: on synthetic values made realistic, after ADR-156, undeclared names left in clear and passed by the gateway 10 of 300 as written and 25 of 300 with one OCR-style misread on a held-out set by the rules' own author, so not independent ([pii-recall.md](../evidence/pii-recall.md) §7.2; W284); a dropped character in a strict shape still leaks (W205–W207); hospital identifiers on synthetic medical documents stay in clear (W317); nothing measured on documents not written by us | NER recogniser or cue-less shapes, then a measured leak rate | Not scheduled |
+| Redaction on real photos (R2, R3) | Plate and face miss rates measured on labelled real photos; 0 sharp plates or faces sent in that sample (red line 1) | **Not met**: on the test split of 882 real photos (not Indian) 0 of 902 plates sent sharp since ADR-157, but 5 of 1,840 on the valid split and 16 of 645 small plates on train are (E23; W199, W288); 0 sharp in 348 synthetic variants (E16); faces tested only with a scripted detector (W48, W55) | Small plates (W199), Indian plates (W175) and a face miss rate on labelled real photos | Not scheduled |
 | Identity (R12) | SSO (OIDC) with short-lived tokens; staff limited to assigned claims; the demo picker absent (Arch §4) | **Not met** (W5, W11, W100) | OIDC sign-in and assignment-based access | Not scheduled |
 | DPDP duties (R18) | Retention period per record type set by the client's compliance team; erasure built; a legal reading on sending tokenised health text to an external model (BC §2.5) | **Not met** (W127) | Compliance decision and the erasure job | Not scheduled |
 | Backup and restore (R22) | One restore from backup done and its time measured (W128) | **Not met** | Managed PostgreSQL with point-in-time restore; a restore test | Not scheduled |
-| Claimant identity (W211) | Policyholder contact read from the insurer's policy admin system through its API (sandbox or test tenant); at first notice an OTP to the registered contact, a mismatch or no answer held for manual review; the out-of-band payee check calls that contact. Exit test: the impostor path (a first claim with a phone and account not on the policy) is held and pays nothing, in an integration test against the sandbox; the matching claimant passes (ADR-140) | **Not met**: no policyholder record; intake takes the claimant's phone and account as filed | ADR-140 (accepted 2026-12-16) built against the insurer's sandbox | Not scheduled |
+| Claimant identity (W211) | Policyholder contact read from the insurer's policy admin system through its API (sandbox or test tenant); at first notice an OTP to the registered contact, a mismatch or no answer held for manual review; the out-of-band payee check calls that contact. Exit test: the impostor path (a first claim with a phone and account not on the policy) is held and pays nothing, in an integration test against the sandbox; the matching claimant passes (ADR-140) | **Not met**: no policyholder record; intake takes the claimant's phone and account as filed; since ADR-154 a claimant whose phone or account differs from the holder's on our schedule is not fast-tracked, but the payout is not held | ADR-140 (accepted 2026-12-16) built against the insurer's sandbox | Not scheduled |
 | Dedicated model key | A key per service and environment with its own limits and budget (W141) | **Not met** (shared key) | New project and key in a secret store | Not scheduled |
 
 ## 3. Phase 2: pilot (shadow mode, 6–8 weeks)
@@ -170,7 +175,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-The table covers W1–W162 and W211. W163–W240 came in on main after it was written and are not mapped here: for W163 and later, read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id W240 on main at a841025, 2026-12-16). **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162 and W211. W163 and later came in on main after it was written and are not mapped here: read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id WMAXID on main at SNAPSHOT, 2026-12-17). **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 
@@ -282,7 +287,7 @@ W153–W156 and W159–W162 came in with PRs #53, #54 and #59.
 | W109 | P2 | Schedule record per eval claim; records keyed by policy and period |
 | W110 | P2 | A claims expert reviews the exclusion reading; EX-4 and EX-5 in P3 |
 | W111 | Gate | Primary IRDAI text read before it is presented as fact |
-| W112 | P2 | An unread document makes the claim `standard_review` |
+| W112 | P2 | Done for the recommendation (ADR-154, ADR-167: an unread or withheld document gives `standard_review`); extraction and coverage name the unread document |
 | W113 | P2 | Queue, per-call deadline and circuit breaker (section 3.2 provider hang) |
 | W114 | P2 | OCR look-alikes of IFSC codes tokenised |
 | W115 | P2 | Load test re-run on the target platform with a real claim mix |
