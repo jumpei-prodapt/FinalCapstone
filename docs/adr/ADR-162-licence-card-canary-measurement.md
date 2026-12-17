@@ -3,8 +3,8 @@ id: ADR-162
 title: Measure OCR and recognisers on canary licence cards, with five more canaries per identity class
 importance: high
 criteria: [spec_change, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-17
 sources:
   - "command: uv run python -m scripts.datagen.licence_cards.generate --values canary --count 6 --out data/licence_cards/canary"
@@ -12,6 +12,7 @@ sources:
   - "command: uv run pytest tests/unit/test_licence_cards.py"
 revisit_when: Real or partner licence scans become available, or the card layout moves to Sarathi (W306)
 reviewed: false
+approved_in: owner in chat, 2026-12-17 (session licence-card-canary, PR #111)
 ---
 
 ## Context
@@ -35,7 +36,7 @@ asked to add canaries, generate cards and measure the app's OCR and recognisers 
    but printed values the leak scanner does not know, against AGENTS.md ("use the canaries
    as the sensitive data").
 
-## Decision (proposed, awaiting the owner)
+## Decision
 
 Option 1. Measured on 2026-12-17 (local Tesseract, `evidence/licence-cards/measure.json`):
 144 printed sensitive values; read exactly 107/144 (licence numbers 16/48, the "0" of the
