@@ -88,7 +88,7 @@ scripted test model in `tests/integration/test_workbench_ui.py`.
   and are not failures: `wording_withheld` (an answer stating an outcome, ADR-149, red line
   2) and `llm_response_blocked` (a reply carrying a sensitive value, red line 1). Present
   them as the guard working. With the real model, a held answer happened in 2 of 35
-  questions on the previous seed (evidence/copilot-demo-questions.md): the panel's payout
+  questions on the previous seed ([evidence/copilot-demo-questions.md](../evidence/copilot-demo-questions.md)): the panel's payout
   proposal once ran out of time (`llm_unavailable` after 9 tool calls, 20.1 s, nothing
   proposed) and "Summarize intake documents" was once `llm_response_blocked`.
 - **Which Copilot questions to ask:** see "Copilot panel" below. Avoid the two web UI
