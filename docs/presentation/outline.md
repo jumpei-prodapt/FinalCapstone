@@ -237,7 +237,7 @@ far lower. Both sets are synthetic, so we always show them side by side.
   expected source cited **93/98** (no judge), abstain correct **191/196** (W331). Judge
   (gpt-6.1-terra) agreement on 100 calibration items, κ [95%]: abstained 0.81 [0.61, 0.96],
   relevant 0.83 [0.64, 0.97], faithful 0.77 [0.63, 0.89], citation support 0.60 [0.39, 0.77];
-  the last two are below ADR-133's 0.8, so those scores are estimates (ADR-168 proposed). The
+  the last two are below ADR-133's 0.8, so those scores are estimates (ADR-168, accepted: keep the judge, report them as estimates beside their κ, diagnose the cause after the presentation). The
   stand-in judge's κ (0.647 / 0.252 / 0.321 / 0.307) is the baseline it beat
   ([llm-judge.md §2.2, §3.4](../../evidence/llm-judge.md), E24; W185–W189).
 
