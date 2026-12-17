@@ -67,14 +67,21 @@ def prompt_key(
 
 @dataclass
 class Recorder:
-    """The live transport, keeping every reply under its key."""
+    """The live transport, keeping every reply under its key.
+
+    `known` holds replies recorded earlier (each stamped with when it was recorded): a
+    prompt found there is answered from it and kept, not sent again, so a change of input
+    re-records only the prompts it changed (ADR-172). Only an identical prompt matches."""
 
     inner: Any
     refs: DocRefs
     scope: str = ""
     model_label: str = ""
     replies: dict[str, dict[str, str]] = field(default_factory=dict)
+    known: dict[str, dict[str, str]] = field(default_factory=dict)
+    stamp: str = ""  # when this run records, written on each new reply
     calls: int = 0
+    reused: int = 0
     failed: int = 0
     # The class name of each failed call's error, never its text (it can quote a request).
     errors: list[str] = field(default_factory=list)
@@ -88,6 +95,13 @@ class Recorder:
         response_format: dict[str, Any] | None,
         images: list[bytes] | None = None,
     ) -> str:
+        key = prompt_key(
+            self.refs, self.scope, purpose, model, messages, response_format, len(images or [])
+        )
+        if key in self.known:
+            self.reused += 1
+            self.replies[key] = self.known[key]
+            return self.refs.to_ids(self.known[key]["reply"])
         self.calls += 1
         kwargs: dict[str, Any] = {}
         if images:
@@ -104,15 +118,14 @@ class Recorder:
             self.failed += 1
             self.errors.append(type(error).__name__)
             raise
-        key = prompt_key(
-            self.refs, self.scope, purpose, model, messages, response_format, len(images or [])
-        )
         self.replies[key] = {
             "scope": self.scope,
             "purpose": purpose,
             "model": model,
             "reply": self.refs.to_refs(reply),
         }
+        if self.stamp:
+            self.replies[key]["recorded_at"] = self.stamp
         return reply
 
 

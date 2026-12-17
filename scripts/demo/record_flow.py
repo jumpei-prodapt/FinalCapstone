@@ -13,6 +13,11 @@ priced at the provider's list price and the exchange rate below. Once the spend 
 --cap-inr every further call is refused before it is sent (held as llm_unavailable), so
 the recording is incomplete rather than over the cap. The key is read by the transport from
 the environment and never printed; the output names claims, stages and counts only.
+
+Reuse: a prompt identical to one in the committed recording (--reuse, the default file) is
+answered from it and not sent; each reply keeps the time it was recorded (`recorded_at`).
+So a change of input (ADR-172's fallback rule) re-records only the prompts it changed.
+`--no-reuse` sends every prompt.
 """
 
 from __future__ import annotations
@@ -83,6 +88,16 @@ class Capped:
         return reply
 
 
+def earlier_replies(path: Path) -> dict[str, dict[str, str]]:
+    """The usable recording's replies, each stamped with when it was recorded (its own stamp,
+    else the file's). None if the file is absent, a stand-in's or incomplete."""
+    replies = recorded.load(path)
+    if not replies:
+        return {}
+    when = str(json.loads(path.read_text("utf-8"))["meta"].get("recorded_at", ""))
+    return {key: {"recorded_at": when, **entry} for key, entry in replies.items()}
+
+
 def main(argv: list[str] | None = None) -> int:
     from app.llm.gateway import MODEL, OpenAITransport
     from harness.eval_run import DocRefs, StandInEmbedder
@@ -93,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--state", type=Path, required=True, help="a state folder to seed")
     parser.add_argument("--cap-inr", type=Decimal, required=True, help="the owner's cap (INR)")
     parser.add_argument("--out", type=Path, default=recorded.RECORDING_FILE)
+    parser.add_argument("--reuse", type=Path, default=recorded.RECORDING_FILE)
+    parser.add_argument("--no-reuse", action="store_true", help="send every prompt")
     args = parser.parse_args(argv)
     if args.state.resolve() == paths().directory.resolve():
         sys.stdout.write("record_flow: refusing to use the running demo's data directory\n")
@@ -102,10 +119,12 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("record_flow: no OPENAI_API_KEY in the environment; nothing sent\n")
         return 2
 
+    known = {} if args.no_reuse else earlier_replies(args.reuse)
+    stamp = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     usage = Usage()
     logging.getLogger("app").addHandler(usage)
     capped = Capped(OpenAITransport(key), usage, args.cap_inr)
-    recorder = recorded.Recorder(capped, DocRefs())
+    recorder = recorded.Recorder(capped, DocRefs(), known=known, stamp=stamp)
     outcomes: dict[str, dict[str, str]] = {}
     args.state.mkdir(parents=True, exist_ok=True)
     # Embeddings stay local and are not recorded: a stand-in keeps the download out.
@@ -116,9 +135,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     meta = {
         "model": MODEL,
-        "recorded_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+        "recorded_at": stamp,
         "claims": list(flow.RECORDED_CLAIMS),
         "calls_answered": usage.calls,
+        "replies_reused": recorder.reused,
         "tokens": usage.tokens,
         "spend_inr": str(usage.inr()),
         "complete": complete,
@@ -128,7 +148,8 @@ def main(argv: list[str] | None = None) -> int:
         shown = ", ".join(f"{stage} {result}" for stage, result in stages.items())
         sys.stdout.write(f"{claim_id}: {shown}\n")
     sys.stdout.write(
-        f"record_flow: {len(recorder.replies)} replies, {usage.calls} calls answered, "
+        f"record_flow: {len(recorder.replies)} replies ({recorder.reused} reused from the "
+        f"earlier recording), {usage.calls} calls answered, "
         f"{recorder.failed} failed {sorted(set(recorder.errors))}, "
         f"{capped.refused} refused at the cap; tokens "
         f"{json.dumps(usage.tokens)}; spend Rs {usage.inr()} of Rs {args.cap_inr}\n"

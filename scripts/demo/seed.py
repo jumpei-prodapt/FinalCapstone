@@ -167,6 +167,7 @@ def load_reference(client: Client) -> None:
         wording = json.loads((FIXTURES / entry["file"]).read_text("utf-8"))
         client.call("claims_manager", "POST", "/policy-wordings", json_body=wording)
     rates = json.loads((FIXTURES / "reference" / "market_rates.json").read_text("utf-8"))
+    rates.update(flow.MARKET_RATES)
     client.call(
         "claims_manager",
         "PUT",

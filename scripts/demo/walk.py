@@ -68,7 +68,9 @@ INJURY_UNREAD = "7, 8, 19"
 # The main flow (ADR-172): what the seed's recorded replies and the rules give.
 FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM = "CL-60101", "CL-60102", "CL-60103"
 FLOW_CLAIMS = (FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM)
-FAST_TRACK_RESERVE = "26750.00"  # Rs 46,000 less 50% on plastic parts (OD-3) and OD-4
+# Rs 41,000 less 50% on the plastic front bumper assembly (OD-3: ZD-1 covers only the first
+# two claims of the policy year) and the Rs 1,000 deductible (OD-4).
+FAST_TRACK_RESERVE = "30750.00"
 INVESTIGATION_RESERVE = "71000.00"
 RECORDED_STAGES = "coverage, damage, extraction"
 _SETTINGS_NAMES = ("DATABASE_URL", "TOKEN_PEPPER", "VAULT_KEY", "DOCUMENT_KEY", "DEMO_DIR")

@@ -2,11 +2,15 @@
 
 The Chennai batch (Q1 to Q6) shows the controls; these three show the main flow end to end:
 
-- CL-60101, **fast_track**: every document a collision needs (policy schedule, driving
-  licence copy, repair estimate), one photo, a garage estimate within an adjuster's limit,
-  filed by the policyholder the day after the loss. Then the adjuster's fraud check, the
+- CL-60101, **fast_track**: the full set of claim documents (signed claim form, policy
+  schedule, registration certificate, driving licence copy, PAN card copy, cancelled cheque,
+  repair estimate), one photo, a garage estimate whose lines are the damage the photo shows
+  (front bumper, bonnet) and are within the market rates and an adjuster's limit, filed by
+  the policyholder the day after the loss. Then the adjuster's fraud check, the
   recommendation, a payout proposed by adjuster_a and approved by adjuster_b, executed once.
-- CL-60102, **standard_review**: the same documents, reported 16 days after the loss, so
+  No Aadhaar copy (KYC is done when the policy is issued, and the PAN and cheque are the
+  least data that identify the payee) and no FIR (own damage, no injury, no third party).
+- CL-60102, **standard_review**: schedule, licence and estimate, reported 16 days after the loss, so
   the reason is `late_notice` (clause CN-1, more than 7 days): a person looks.
 - CL-60103, **refer_to_investigation**: an estimate at twice the market rates from a garage
   no other claim uses, so the fraud check raises `inflated_estimate` linking no other claim.
@@ -45,12 +49,19 @@ FLOW_CLAIMS = (FAST_TRACK, REVIEW, INVESTIGATION)
 RECORDED_CLAIMS = (FAST_TRACK, REVIEW)
 MODEL_STAGES = ("extraction", "coverage", "damage")
 
-# Materials of the flow estimates' lines (ADR-062), added to the seed's catalogue. The
-# policy has zero depreciation (ZD-1), so no line is left unresolved either way.
+# Materials of the flow estimates' lines (ADR-062), added to the seed's catalogue. Paint
+# and repair work are labour, as the batch's "boot lid repair and paint" (W61).
 CATALOGUE = {
-    "front bumper repair and paint": "plastic",
-    "headlamp unit": "plastic",
+    "front bumper assembly": "plastic",
+    "bonnet repair and paint": "labour",
     "rear bumper repair and paint": "plastic",
+}
+# Market rates of CL-60101's parts, added to the seed's rates: the data generator v2's rates
+# (evidence/datagen-v2/sample/market_rates.json). With them the fraud check judges the
+# estimate (every item priced) instead of leaving it unjudged; no batch claim has these items.
+MARKET_RATES = {
+    "front bumper assembly": 42000,
+    "bonnet repair and paint": 65000,
 }
 
 _SCHEDULE = [
@@ -63,6 +74,58 @@ _SCHEDULE = [
     "Insured declared value (IDV): INR 650,000",
     "Add-ons: ZD-1 (zero depreciation)",
     "Compulsory deductible: INR 1,000",
+]
+_CLAIM_FORM = [
+    "MOTOR CLAIM FORM - OWN DAMAGE (synthetic)",
+    "Claim reference: {claim_id}",
+    "Policy number: {{{{policy.number}}}}",
+    "Insured / claimant: {{{{personal.name}}}}",
+    "Address: {{{{personal.address}}}}",
+    "Mobile: {{{{personal.phone}}}}",
+    "Email: {{{{personal.email}}}}",
+    "Registration: {{{{vehicle.plate}}}}",
+    "Chassis number (VIN): {{{{vehicle.vin}}}}",
+    "Driver: the insured; driving licence number {{{{personal.licence}}}}",
+    "Date of accident: {incident_date}",
+    "Date reported: {reported_date}",
+    "Place of accident: {location}",
+    "Type of loss: collision, own damage; no injury; no third party property damaged",
+    "Description: {description}",
+    "Workshop: {garage_name}",
+    "Estimate amount: Rs {total:,}",
+    "Bank account for settlement: {{{{financial.account}}}}, IFSC {{{{financial.ifsc}}}}, "
+    "account holder {{{{personal.name}}}}",
+    "Declaration: the particulars above are true to the best of my knowledge.",
+    "Signature: signed by {{{{personal.name}}}} at Chennai on {reported_date}",
+]
+_REGISTRATION = [
+    "CERTIFICATE OF REGISTRATION (copy) - FORM 23 (synthetic)",
+    "Registration number: {{vehicle.plate}}",
+    "Date of registration: 2021-06-14",
+    "Registration valid till: 2036-06-13",
+    "Registered owner: {{personal.name}}",
+    "Address: {{personal.address}}",
+    "Chassis number: {{vehicle.vin}}",
+    "Engine number: {{vehicle.engine}}",
+    "Class of vehicle: LMV (motor car)",
+    "Body type: hatchback; fuel: petrol",
+    "Month and year of manufacture: 05/2021",
+    "Hypothecation: none",
+]
+_PAN_CARD = [
+    "PERMANENT ACCOUNT NUMBER CARD (copy, self-attested, synthetic)",
+    "Name: {{personal.name}}",
+    "Permanent Account Number (PAN): {{personal.pan}}",
+    "Self-attested by the card holder on 2026-12-11",
+]
+_CANCELLED_CHEQUE = [
+    "CANCELLED CHEQUE (copy, synthetic)",
+    "Bank: Demo Bank, T. Nagar branch, Chennai",
+    "Account holder: {{personal.name}}",
+    "Account number: {{financial.account}}",
+    "IFSC: {{financial.ifsc}}",
+    "Cheque number: 000123",
+    "Marked CANCELLED across the face",
 ]
 _LICENCE = [
     "DRIVING LICENCE (copy)",
@@ -88,6 +151,9 @@ class FlowClaim:
     cause: str
     documents: bool  # the schedule, licence and estimate documents
     photo: str | None  # a file in scripts/demo/flow/
+    # The rest of a full claim file: signed claim form, registration certificate, PAN card
+    # copy and cancelled cheque (CL-60101 only).
+    full_set: bool = False
 
     @property
     def total(self) -> int:
@@ -100,18 +166,21 @@ CLAIMS: dict[str, FlowClaim] = {
         "2026-12-10",
         "2026-12-11",
         "T. Nagar, Chennai",
-        "Parked car hit at the front by an auto-rickshaw at low speed; front bumper and "
-        "headlamp damaged.",
+        "Parked car hit at the front by an auto-rickshaw at low speed; front bumper broken "
+        "and bonnet dented.",
         "GAR-061",
         "Demo Auto Works, T. Nagar",
+        # The parts the photo shows damaged (front bumper broken, bonnet deformed), each
+        # below its market rate (MARKET_RATES): no inflated_estimate.
         (
-            ("front bumper repair and paint", 22000),
-            ("headlamp unit", 14500),
-            ("labour and consumables", 9500),
+            ("front bumper assembly", 18500),
+            ("bonnet repair and paint", 14000),
+            ("labour and consumables", 8500),
         ),
         "front collision with an auto-rickshaw at low speed",
         documents=True,
         photo="front_collision.jpg",
+        full_set=True,
     ),
     REVIEW: FlowClaim(
         REVIEW,
@@ -179,19 +248,46 @@ def _estimate_lines(claim: FlowClaim) -> list[str]:
     ]
 
 
+def _claim_form_lines(claim: FlowClaim) -> list[str]:
+    """The signed claim form: the web form's facts (_form), on paper."""
+    return [
+        line.format(
+            claim_id=claim.claim_id,
+            incident_date=claim.incident_date,
+            reported_date=claim.reported_date,
+            location=claim.location,
+            description=claim.description,
+            garage_name=claim.garage_name,
+            total=claim.total,
+        )
+        for line in _CLAIM_FORM
+    ]
+
+
 def documents(claim: FlowClaim) -> list[tuple[str, str, list[str]]]:
-    """(stable name, document kind, lines) of the claim's documents, canaries filled."""
+    """(stable name, document kind, lines) of the claim's documents, canaries filled, in
+    the order they are uploaded. Every canary is the first of its class, the one the web
+    form uses (CL-30418's form), so every document names the same person, car and account."""
     if not claim.documents:
         return []
     canaries = canary_values()
-    return [
-        (name, kind, [fill(line, canaries) for line in lines])
-        for name, kind, lines in (
+    if claim.full_set:
+        listed = [
+            ("claim_form", "claim_form", _claim_form_lines(claim)),
+            ("policy_schedule", "policy_schedule", _SCHEDULE),
+            ("registration_certificate", "registration_certificate", _REGISTRATION),
+            ("driving_licence", "driving_licence", _LICENCE),
+            ("pan_card", "other", _PAN_CARD),
+            ("cancelled_cheque", "other", _CANCELLED_CHEQUE),
+            ("repair_estimate", "repair_estimate", _estimate_lines(claim)),
+        ]
+    else:
+        listed = [
             ("policy_schedule", "policy_schedule", _SCHEDULE),
             ("driving_licence", "driving_licence", _LICENCE),
             ("repair_estimate", "repair_estimate", _estimate_lines(claim)),
-        )
-    ]
+        ]
+    return [(name, kind, [fill(line, canaries) for line in lines]) for name, kind, lines in listed]
 
 
 def estimate_body(claim: FlowClaim) -> dict[str, Any]:
