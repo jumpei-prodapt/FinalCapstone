@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claims workbench — redesign wireframes (Material Design 3)</title>
+<style>
+/* Material Design 3 roles, an approximate tonal scheme from seed #00677D (own values). */
+:root {
+  --primary:#00677d; --on-primary:#fff; --primary-container:#b5ebff; --on-primary-container:#001f27;
+  --secondary:#4c626a; --secondary-container:#cfe6f0; --on-secondary-container:#071e25;
+  --tertiary:#5a5c7e; --tertiary-container:#e0e0ff; --on-tertiary-container:#161937;
+  --error:#ba1a1a; --error-container:#ffdad6; --on-error-container:#410002;
+  --warn-container:#ffddb3; --on-warn-container:#2a1800;
+  --ok-container:#c4eed0; --on-ok-container:#002111;
+  --surface:#f5fafd; --surface-lowest:#fff; --surface-low:#eff4f7; --surface-container:#e9eff2;
+  --surface-high:#e3e9ec; --surface-highest:#dee3e6; --on-surface:#171c1f; --on-surface-variant:#40484c;
+  --outline:#70787d; --outline-variant:#bfc8cc;
+  --r-xs:4px; --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:28px; --r-full:999px;
+  font-family: Roboto, "Helvetica Neue", "Hiragino Sans", "Noto Sans JP", Arial, sans-serif;
+  color: var(--on-surface); background:#d9dfe2;
+}
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; }
+h1.doc { font-size:28px; line-height:36px; font-weight:400; margin:0 0 4px; }
+p.doc { color:var(--on-surface-variant); max-width:980px; font-size:14px; line-height:20px; margin:0 0 24px; }
+.frame-title { font-size:22px; line-height:28px; margin:40px 0 12px; font-weight:400; }
+.frame-title small { font-size:14px; color:var(--on-surface-variant); margin-left:8px; }
+.window { width:1280px; height:800px; background:var(--surface); border-radius:var(--r-m); overflow:hidden; display:flex; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+.notes { width:1280px; display:grid; grid-template-columns:repeat(2,1fr); gap:6px 24px; margin:12px 0 0; font-size:13px; line-height:19px; color:#2b3236; }
+.notes div::before { content:attr(data-n); display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--tertiary); color:#fff; font-size:11px; margin-right:8px; }
+.pin { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--tertiary); color:#fff; font-size:11px; font-weight:500; vertical-align:middle; margin-left:6px; }
+/* navigation rail */
+.rail { width:96px; background:var(--surface); display:flex; flex-direction:column; align-items:center; padding:16px 0; gap:4px; border-right:1px solid var(--surface-high); }
+.fab { width:56px; height:56px; border-radius:var(--r-l); background:var(--primary-container); color:var(--on-primary-container); display:grid; place-items:center; margin:4px 0 24px; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.ritem { width:80px; display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px 0 8px; font-size:12px; line-height:16px; font-weight:500; color:var(--on-surface-variant); }
+.ritem .ind { width:56px; height:32px; border-radius:var(--r-full); display:grid; place-items:center; position:relative; }
+.ritem.on { color:var(--on-surface); }
+.ritem.on .ind { background:var(--secondary-container); color:var(--on-secondary-container); }
+.badge { position:absolute; top:-2px; right:6px; min-width:16px; height:16px; padding:0 4px; border-radius:var(--r-full); background:var(--error); color:#fff; font-size:11px; line-height:16px; text-align:center; }
+svg.i { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+svg.s { width:18px; height:18px; }
+/* main */
+.main { flex:1; display:flex; flex-direction:column; min-width:0; }
+.appbar { height:64px; display:flex; align-items:center; gap:16px; padding:0 16px 0 24px; }
+.appbar h1 { font-size:22px; line-height:28px; font-weight:400; margin:0; flex:none; }
+.search { flex:1; max-width:520px; margin-left:auto; height:48px; border-radius:var(--r-full); background:var(--surface-high); display:flex; align-items:center; gap:12px; padding:0 16px; color:var(--on-surface-variant); font-size:16px; }
+.iconbtn { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--on-surface-variant); }
+.seg { display:flex; border:1px solid var(--outline); border-radius:var(--r-full); overflow:hidden; height:32px; font-size:13px; font-weight:500; }
+.seg span { padding:0 12px; display:grid; place-items:center; }
+.seg span.on { background:var(--secondary-container); }
+.seg span + span { border-left:1px solid var(--outline); }
+.avatar { display:flex; align-items:center; gap:8px; height:40px; padding:0 12px 0 4px; border-radius:var(--r-full); border:1px solid var(--outline-variant); font-size:14px; font-weight:500; }
+.avatar i { width:32px; height:32px; border-radius:50%; background:var(--tertiary-container); color:var(--on-tertiary-container); display:grid; place-items:center; font-style:normal; font-size:13px; }
+.avatar small { color:var(--on-surface-variant); font-weight:400; }
+.body { flex:1; display:flex; gap:24px; padding:0 24px 24px; min-height:0; }
+.pane { background:var(--surface-lowest); border-radius:var(--r-xl); overflow:hidden; display:flex; flex-direction:column; min-height:0; }
+.pane.list { width:400px; flex:none; background:var(--surface-low); }
+.pane.detail { flex:1; }
+.pane.support { width:340px; flex:none; background:var(--surface-container); }
+.pane-h { padding:20px 24px 8px; }
+.pane-h h2 { font-size:22px; line-height:28px; font-weight:400; margin:0; }
+.pane-h p { margin:4px 0 0; font-size:14px; line-height:20px; color:var(--on-surface-variant); }
+.chips { display:flex; gap:8px; padding:8px 24px 12px; flex-wrap:wrap; }
+.chip { height:32px; display:inline-flex; align-items:center; gap:6px; padding:0 12px; border-radius:var(--r-s); border:1px solid var(--outline-variant); font-size:14px; font-weight:500; color:var(--on-surface-variant); background:transparent; }
+.chip.on { background:var(--secondary-container); border-color:transparent; color:var(--on-secondary-container); }
+.sub { font-size:14px; line-height:20px; font-weight:500; color:var(--on-surface-variant); padding:12px 24px 4px; }
+.li { display:flex; gap:16px; padding:12px 16px 12px 24px; align-items:flex-start; }
+.li .lead { width:40px; height:40px; border-radius:50%; background:var(--primary-container); color:var(--on-primary-container); display:grid; place-items:center; flex:none; }
+.li .lead.warn { background:var(--warn-container); color:var(--on-warn-container); }
+.li .lead.muted { background:var(--surface-highest); color:var(--on-surface-variant); }
+.li .t { flex:1; min-width:0; }
+.li .t b { display:block; font-size:16px; line-height:24px; font-weight:500; }
+.li .t span { display:block; font-size:14px; line-height:20px; color:var(--on-surface-variant); }
+.li .tr { font-size:12px; line-height:16px; color:var(--on-surface-variant); text-align:right; }
+.li.sel { background:var(--secondary-container); border-radius:var(--r-l); margin:0 8px; padding-left:16px; }
+.status { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:var(--r-s); font-size:13px; font-weight:500; }
+.status.info { background:var(--primary-container); color:var(--on-primary-container); }
+.status.warn { background:var(--warn-container); color:var(--on-warn-container); }
+.status.ok { background:var(--ok-container); color:var(--on-ok-container); }
+.status.hold { background:var(--error-container); color:var(--on-error-container); }
+.code { font-family: "Roboto Mono", Menlo, monospace; font-size:12px; color:var(--on-surface-variant); }
+.scroll { overflow:auto; flex:1; }
+.d-h { padding:24px 32px 0; display:flex; align-items:flex-start; gap:16px; }
+.d-h h2 { font-size:28px; line-height:36px; font-weight:400; margin:0; }
+.d-h p { margin:4px 0 0; color:var(--on-surface-variant); font-size:14px; line-height:20px; }
+.d-h .grow { flex:1; }
+.facts { display:flex; gap:32px; padding:16px 32px; }
+.facts div span { display:block; font-size:12px; line-height:16px; color:var(--on-surface-variant); font-weight:500; }
+.facts div b { display:block; font-size:16px; line-height:24px; font-weight:500; margin-top:2px; }
+.stepper { display:flex; align-items:center; gap:8px; padding:4px 32px 16px; font-size:14px; line-height:20px; font-weight:500; color:var(--on-surface-variant); }
+.stepper .st { display:flex; align-items:center; gap:8px; }
+.stepper .dot { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:12px; border:1px solid var(--outline); }
+.stepper .done .dot { background:var(--primary); color:#fff; border-color:var(--primary); }
+.stepper .now { color:var(--on-surface); }
+.stepper .now .dot { border:2px solid var(--primary); color:var(--primary); font-weight:700; }
+.stepper .line { flex:1; height:1px; background:var(--outline-variant); min-width:24px; }
+.tabs { display:flex; border-bottom:1px solid var(--surface-highest); padding:0 16px; }
+.tabs span { height:48px; display:grid; place-items:center; padding:0 16px; font-size:14px; font-weight:500; color:var(--on-surface-variant); position:relative; }
+.tabs span.on { color:var(--primary); }
+.tabs span.on::after { content:""; position:absolute; left:12px; right:12px; bottom:0; height:3px; border-radius:3px 3px 0 0; background:var(--primary); }
+.content { padding:20px 32px 24px; display:grid; gap:16px; }
+.card { border-radius:var(--r-m); padding:16px 20px; }
+.card.filled { background:var(--surface-high); }
+.card.outlined { border:1px solid var(--outline-variant); background:var(--surface-lowest); }
+.card.task { background:var(--primary-container); color:var(--on-primary-container); }
+.card h3 { font-size:16px; line-height:24px; font-weight:500; margin:0 0 4px; }
+.card p { margin:0; font-size:14px; line-height:20px; }
+.card .over { font-size:12px; line-height:16px; font-weight:500; letter-spacing:.4px; text-transform:uppercase; opacity:.8; margin-bottom:4px; }
+.row { display:flex; gap:16px; align-items:center; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.btn { height:40px; padding:0 24px; border-radius:var(--r-full); display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:500; white-space:nowrap; }
+.btn.filled { background:var(--primary); color:var(--on-primary); }
+.btn.tonal { background:var(--secondary-container); color:var(--on-secondary-container); }
+.btn.outlined { border:1px solid var(--outline); color:var(--primary); }
+.btn.text { color:var(--primary); padding:0 12px; }
+.kv { display:grid; grid-template-columns:160px 1fr; gap:8px 16px; font-size:14px; line-height:20px; }
+.kv dt { color:var(--on-surface-variant); }
+.kv dd { margin:0; }
+.bars { display:grid; gap:10px; margin-top:8px; }
+.bar { display:grid; grid-template-columns:170px 1fr 120px; gap:12px; align-items:center; font-size:14px; }
+.bar i { height:8px; border-radius:4px; background:var(--surface-highest); position:relative; display:block; }
+.bar i b { position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--secondary); }
+.bar.req i b { background:var(--primary); }
+.bar .v { text-align:right; font-variant-numeric:tabular-nums; }
+.money { font-size:36px; line-height:44px; font-weight:400; }
+.banner { display:flex; gap:16px; align-items:center; padding:12px 16px 12px 20px; border-radius:var(--r-m); background:var(--warn-container); color:var(--on-warn-container); font-size:14px; line-height:20px; }
+.banner .grow { flex:1; }
+.cite { border-left:3px solid var(--primary); padding:4px 0 4px 12px; font-size:14px; line-height:20px; margin-top:8px; }
+.cite small { display:block; color:var(--on-surface-variant); font-size:12px; margin-top:4px; }
+.bubble { border-radius:var(--r-l); padding:12px 14px; font-size:14px; line-height:20px; }
+.bubble.me { background:var(--primary); color:#fff; margin-left:40px; border-bottom-right-radius:var(--r-xs); }
+.bubble.ai { background:var(--surface-lowest); border-bottom-left-radius:var(--r-xs); }
+.field { height:56px; border-radius:var(--r-xs) var(--r-xs) 0 0; background:var(--surface-highest); border-bottom:1px solid var(--on-surface-variant); padding:8px 16px; font-size:16px; }
+.field span { display:block; font-size:12px; line-height:16px; color:var(--on-surface-variant); }
+.field.o { background:transparent; border:1px solid var(--outline); border-radius:var(--r-xs); }
+.vstep { display:grid; gap:4px; }
+.vstep div { display:flex; gap:12px; align-items:center; padding:10px 12px; border-radius:var(--r-full); font-size:14px; font-weight:500; color:var(--on-surface-variant); }
+.vstep div.on { background:var(--secondary-container); color:var(--on-secondary-container); }
+.vstep .dot { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:12px; border:1px solid var(--outline); }
+.vstep .done .dot { background:var(--primary); border-color:var(--primary); color:#fff; }
+.photo { height:120px; border-radius:var(--r-s); background:linear-gradient(135deg,#9fb0b7,#c9d3d7); display:grid; place-items:end start; padding:8px; font-size:12px; color:#fff; }
+hr.d { border:0; border-top:1px solid var(--surface-highest); margin:4px 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 0c0 2-2.5 2-2.5 4M12 17h.01"/></symbol>
+  <symbol id="car" viewBox="0 0 24 24"><path d="M5 16h14v-4l-2-5H7l-2 5zM7 19v-3M17 19v-3"/></symbol>
+  <symbol id="pay" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path d="M12 6h.01M12 12h.01M12 18h.01"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+</svg>
+
+<h1 class="doc">Claims workbench — 作り直しのワイヤーフレーム</h1>
+<p class="doc">Material Design 3 に沿った設計案です（ナビゲーションレール、list-detail の 2 ペイン、1 画面に主要操作 1 つ、補助ペイン）。データは合成のデモデータです。中身は API が返すものだけで、画面は判断しません。説明は <a href="web-redesign.ja.md">web-redesign.ja.md</a>。番号の丸は下の注記に対応します。画面幅 1280px（M3 の large）を想定しています。</p>
+
+<!-- ============ A. My work ============ -->
+<div class="frame-title">A. 自分の仕事（My work）<small>adjuster_a でサインインした直後の画面</small></div>
+<div class="window">
+  <nav class="rail">
+    <div class="fab"><svg class="i"><use href="#plus"/></svg></div>
+    <div class="ritem on"><span class="ind"><svg class="i"><use href="#home"/></svg><span class="badge">2</span></span>My work</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#folder"/></svg></span>Claims</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#check"/></svg></span>Approvals</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#shield"/></svg></span>Investigations</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#chart"/></svg></span>Oversight</div>
+  </nav>
+  <div class="main">
+    <header class="appbar">
+      <h1>My work</h1>
+      <div class="search"><svg class="i"><use href="#search"/></svg>Search a claim ID</div>
+      <div class="seg"><span class="on">EN</span><span>日本語</span></div>
+      <span class="iconbtn"><svg class="i"><use href="#help"/></svg></span>
+      <div class="avatar"><i>AA</i>adjuster_a <small>· Adjuster (demo)</small><span class="pin">1</span></div>
+    </header>
+    <div class="body">
+      <section class="pane list">
+        <div class="pane-h"><h2>Your turn <span class="pin">2</span></h2><p>Claims waiting for an adjuster, oldest report first</p></div>
+        <div class="chips"><span class="chip on">Your turn · 2</span><span class="chip">Waiting on others · 3</span><span class="chip">Done · 5</span></div>
+        <div class="scroll">
+          <div class="li sel"><span class="lead"><svg class="i"><use href="#car"/></svg></span><span class="t"><b>CL-30418</b><span>Collision · Adyar, Chennai</span><span>Next: assess coverage and reserve</span></span><span class="tr">Reported<br>2 Dec</span></div>
+          <div class="li"><span class="lead"><svg class="i"><use href="#car"/></svg></span><span class="t"><b>CL-30611</b><span>Collision · Velachery, Chennai</span><span>Next: assess coverage and reserve</span></span><span class="tr">Reported<br>4 Dec</span></div>
+          <div class="sub">Waiting on others</div>
+          <div class="li"><span class="lead warn"><svg class="i"><use href="#check"/></svg></span><span class="t"><b>CL-30877</b><span>₹1,82,000 payout · approved</span><span>Waiting on: settlement</span></span><span class="tr">Today</span></div>
+          <div class="li"><span class="lead muted"><svg class="i"><use href="#pause"/></svg></span><span class="t"><b>CL-30502</b><span>Investigation open · payouts held</span><span>Waiting on: investigator</span></span><span class="tr">3 Dec</span></div>
+          <div class="li"><span class="lead muted"><svg class="i"><use href="#doc"/></svg></span><span class="t"><b>CL-29915</b><span>Injury · documents pending</span><span>Waiting on: intake</span></span><span class="tr">1 Dec</span></div>
+        </div>
+      </section>
+      <section class="pane detail">
+        <div class="d-h"><div class="grow"><h2>CL-30418</h2><p>Private car · collision · Adyar, Chennai</p></div><span class="status info">Received</span></div>
+        <div class="facts"><div><span>Incident</span><b>1 Dec 2026</b></div><div><span>Reported</span><b>2 Dec (1 day later)</b></div><div><span>Garage estimate</span><b>₹1,80,000</b></div><div><span>Reserve</span><b>Not set yet</b></div></div>
+        <div class="content">
+          <div class="card task"><div class="over">Next step <span class="pin">3</span></div><h3>Assess coverage and set the reserve</h3><p>Runs extraction, the coverage check with clause citations, the photo damage check and the reserve. The result is a recommendation for you; it never decides the claim.</p>
+            <div class="row" style="margin-top:16px"><span class="btn filled"><svg class="i s"><use href="#check"/></svg>Run assessment</span><span class="btn text">Open claim</span></div></div>
+          <div class="grid2">
+            <div class="card outlined"><h3>Evidence received</h3><p>3 photos · claim form · e-mail · call transcript · scanned estimate (2 pages)</p></div>
+            <div class="card outlined"><h3>Checks</h3><p>Fraud check: no lead · Coverage: not run · Damage: not run</p></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div data-n="1">利用者の切り替えはアカウントメニューの中に置き、「(demo)」と表示します。業務画面にデモの道具を並べません。</div>
+  <div data-n="2">「あなたの番」は、API が返す状態と自分の役割の一致で絞ります（表示だけ）。web/ に役割の名前は書きません（D1 の A 案）。</div>
+  <div data-n="3">右ペインは「次の作業」を 1 つだけ塗りのボタンにします（M3 All buttons）。開いた請求の詳細は B の画面です。</div>
+  <div data-n="4">左端は M3 のナビゲーションレール（5 項目＋上端の FAB「新規受付」）。バッジは自分の番の件数です。</div>
+</div>
+
+<!-- ============ B. Claim workspace ============ -->
+<div class="frame-title">B. 請求（Claim）<small>CL-30418 の査定結果を見ている。右は Copilot の補助ペイン（Q1）</small></div>
+<div class="window">
+  <nav class="rail">
+    <div class="fab"><svg class="i"><use href="#plus"/></svg></div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#home"/></svg><span class="badge">1</span></span>My work</div>
+    <div class="ritem on"><span class="ind"><svg class="i"><use href="#folder"/></svg></span>Claims</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#check"/></svg></span>Approvals</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#shield"/></svg></span>Investigations</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#chart"/></svg></span>Oversight</div>
+  </nav>
+  <div class="main">
+    <header class="appbar">
+      <span class="iconbtn"><svg class="i"><use href="#back"/></svg></span><h1>CL-30418</h1><span class="status warn">In review</span>
+      <div class="search" style="max-width:360px"><svg class="i"><use href="#search"/></svg>Search a claim ID</div>
+      <div class="seg"><span class="on">EN</span><span>日本語</span></div>
+      <div class="avatar"><i>AA</i>adjuster_a <small>· Adjuster (demo)</small></div>
+    </header>
+    <div class="body">
+      <section class="pane detail">
+        <div class="stepper"><span class="st done"><span class="dot">✓</span>Intake</span><span class="line"></span><span class="st now"><span class="dot">2</span>Assessment</span><span class="line"></span><span class="st"><span class="dot">3</span>Payout request</span><span class="line"></span><span class="st"><span class="dot">4</span>Approval</span><span class="line"></span><span class="st"><span class="dot">5</span>Paid</span><span class="pin">1</span></div>
+        <div class="tabs"><span>Overview</span><span>Evidence</span><span class="on">Assessment</span><span>Payout</span><span>History</span><span class="pin" style="align-self:center">2</span></div>
+        <div class="scroll"><div class="content">
+          <div class="banner"><svg class="i"><use href="#pause"/></svg><span class="grow"><b>Coverage check held:</b> the model is not available (no key). The other checks ran. Nothing is assumed covered. <span class="code">llm_unavailable</span></span><span class="btn text">Retry</span><span class="pin">3</span></div>
+          <div class="grid2">
+            <div class="card filled"><div class="over">Recommendation (advice)</div><h3>Standard review</h3><p>Not every stage could be checked, so it is not a fast-track candidate.</p><p class="code" style="margin-top:6px">standard_review · stage_not_checked: coverage, damage</p></div>
+            <div class="card filled"><div class="over">Reserve</div><div class="money">₹1,79,000</div><p>Estimate ₹1,80,000 − deductible ₹1,000 (OD-4), within IDV (DF-1)</p></div>
+          </div>
+          <div class="card outlined"><h3>How the reserve was computed</h3>
+            <dl class="kv" style="margin-top:8px"><dt>Estimate total</dt><dd>₹1,80,000 · OD-1</dd><dt>Depreciation</dt><dd>₹0 · zero-depreciation cover ZD-1</dd><dt>IDV cap</dt><dd>not reached · DF-1</dd><dt>Deductible</dt><dd>− ₹1,000 · OD-4</dd></dl></div>
+          <div class="row"><span class="btn filled"><svg class="i s"><use href="#pay"/></svg>Request payout</span><span class="btn outlined">Run assessment again</span><span class="pin">4</span></div>
+        </div></div>
+      </section>
+      <aside class="pane support">
+        <div class="pane-h"><h2>Copilot</h2><p>About CL-30418 only. It proposes; it never approves or pays.</p></div>
+        <div class="scroll" style="padding:8px 16px; display:grid; gap:12px; align-content:start">
+          <div class="bubble me">Which clauses cover this damage?</div>
+          <div class="bubble ai">Rear-end collision damage is covered under accidental external means.
+            <div class="cite">“Loss or damage caused by accidental external means, including a collision…”<small>MOTOR-PKG 2026.1 · OD-2.1 · p.2 — open</small></div><span class="pin">5</span></div>
+          <div class="chips" style="padding:0"><span class="chip">Missing documents?</span><span class="chip">How was the reserve computed?</span></div>
+        </div>
+        <div style="padding:12px 16px 16px"><div class="field o"><span>Ask about this claim</span>&nbsp;</div></div>
+      </aside>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div data-n="1">段階表示（受付 → 査定 → 支払申請 → 承認 → 支払済）。API の状態から描く表示で、判断はしません。</div>
+  <div data-n="2">タブは業務の段階に合わせて 5 つにします（概要・証拠・査定・支払・履歴）。今の 8 タブ＋「その他」はやめます。不正・振込先・調査は、関係するときだけ概要にカードで出します。</div>
+  <div data-n="3">保留や拒否はバナーで、平易な文・次の一手・小さなコードの順に出します。</div>
+  <div data-n="4">主要な操作は 1 つ（支払申請）。やり直しは outlined のボタンにします。</div>
+  <div data-n="5">Copilot は M3 の supporting pane。引用を押すと約款のページを開きます。幅が足りないときは重ねて表示します。</div>
+</div>
+
+<!-- ============ C. Approval ============ -->
+<div class="frame-title">C. 承認（Approvals）<small>senior_a が ₹4.2 lakh の支払を判断する（Q5）</small></div>
+<div class="window">
+  <nav class="rail">
+    <div class="fab"><svg class="i"><use href="#plus"/></svg></div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#home"/></svg></span>My work</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#folder"/></svg></span>Claims</div>
+    <div class="ritem on"><span class="ind"><svg class="i"><use href="#check"/></svg><span class="badge">1</span></span>Approvals</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#shield"/></svg></span>Investigations</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#chart"/></svg></span>Oversight</div>
+  </nav>
+  <div class="main">
+    <header class="appbar">
+      <h1>Approvals</h1>
+      <div class="search"><svg class="i"><use href="#search"/></svg>Search a claim ID</div>
+      <div class="seg"><span class="on">EN</span><span>日本語</span></div>
+      <div class="avatar"><i>SA</i>senior_a <small>· Senior adjuster (demo)</small></div>
+    </header>
+    <div class="body">
+      <section class="pane list">
+        <div class="pane-h"><h2>Waiting for you</h2><p>Payouts whose required approver is your role <span class="pin">1</span></p></div>
+        <div class="scroll">
+          <div class="li sel"><span class="lead warn"><svg class="i"><use href="#pay"/></svg></span><span class="t"><b>₹4,20,000 · CL-30418</b><span>Requested by adjuster_a</span><span>Above reserve by ₹2,41,000</span></span><span class="tr">10:12</span></div>
+          <div class="sub">Other payouts in progress</div>
+          <div class="li"><span class="lead muted"><svg class="i"><use href="#pay"/></svg></span><span class="t"><b>₹1,82,000 · CL-30877</b><span>Approved · voided after a payee change</span></span><span class="tr">09:40</span></div>
+        </div>
+      </section>
+      <section class="pane detail">
+        <div class="d-h"><div class="grow"><h2>₹4,20,000 payout</h2><p>CL-30418 · requested by adjuster_a · needs a senior adjuster</p></div><span class="status warn">Waiting for approval</span></div>
+        <div class="scroll"><div class="content">
+          <div class="card outlined"><h3>Amount against the evidence <span class="pin">2</span></h3>
+            <div class="bars"><div class="bar"><span>Garage estimate</span><i><b style="width:43%"></b></i><span class="v">₹1,80,000</span></div><div class="bar"><span>Reserve</span><i><b style="width:42.6%"></b></i><span class="v">₹1,79,000</span></div><div class="bar req"><span>Requested</span><i><b style="width:100%"></b></i><span class="v"><b>₹4,20,000</b></span></div></div>
+            <p style="margin-top:12px">Above the estimate by <b>₹2,40,000</b>. Reason given: <b>supplementary estimate</b> <span class="code">supplementary_estimate</span></p></div>
+          <div class="grid2">
+            <div class="card outlined"><h3>Basis</h3><div class="cite">Clause OD-2.1 · accidental external means<small>MOTOR-PKG 2026.1 · p.2</small></div></div>
+            <div class="card outlined"><h3>Before you approve <span class="pin">3</span></h3><p>Payee: version 1 (from intake), no change pending<br>Investigation: none open<br>Fraud check: no lead</p></div>
+          </div>
+          <div class="row"><span class="btn filled"><svg class="i s"><use href="#check"/></svg>Approve ₹4,20,000</span><span class="btn text">Open the claim</span><span style="flex:1"></span><span style="font-size:12px;line-height:16px;color:var(--on-surface-variant);max-width:300px">Approving does not move money. Execution re-checks the approval, amount, payee version and holds.</span><span class="pin">4</span></div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div data-n="1">一覧は「必要な承認者が自分の役割」の支払だけです（API の値の一致で表示を絞るだけで、判断は API）。それ以外は下に分けて出します。</div>
+  <div data-n="2">金額・見積・準備金の比較と、超過の理由コードを判断のそばに置きます。</div>
+  <div data-n="3">振込先の版・調査・不正の状態を承認の前に 1 枚で見せます。Q3 では「支払の後に振込先が変わり、前の承認が無効」とここに出ます。</div>
+  <div data-n="4">主要な操作は「承認」1 つ。差し戻しは API にないので出しません（弱点として記録）。自分の申請は API が self_approval で止め、理由をバナーに出します。</div>
+</div>
+
+<!-- ============ D. New claim ============ -->
+<div class="frame-title">D. 新規受付（New claim）<small>intake_agent が電話の第一報を入れる</small></div>
+<div class="window">
+  <nav class="rail">
+    <div class="fab"><svg class="i"><use href="#plus"/></svg></div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#home"/></svg></span>My work</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#folder"/></svg></span>Claims</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#check"/></svg></span>Approvals</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#shield"/></svg></span>Investigations</div>
+    <div class="ritem"><span class="ind"><svg class="i"><use href="#chart"/></svg></span>Oversight</div>
+  </nav>
+  <div class="main">
+    <header class="appbar">
+      <span class="iconbtn"><svg class="i"><use href="#back"/></svg></span><h1>New claim</h1>
+      <div class="search" style="max-width:360px"><svg class="i"><use href="#search"/></svg>Search a claim ID</div>
+      <div class="avatar"><i>IA</i>intake_agent <small>· Intake (demo)</small></div>
+    </header>
+    <div class="body">
+      <section class="pane list" style="width:300px">
+        <div class="pane-h"><h2>First notice of loss</h2><p>By phone. Values go straight to the API, which tokenises them.</p></div>
+        <div class="vstep" style="padding:8px 12px"><div class="done"><span class="dot">✓</span>Incident</div><div class="on"><span class="dot">2</span>Vehicle and estimate</div><div><span class="dot">3</span>Claimant</div><div><span class="dot">4</span>Payee</div><div><span class="dot">5</span>Review and record</div></div>
+        <p class="sub" style="font-weight:400">Ask the caller for the vehicle registration as written on the RC book.<span class="pin">1</span></p>
+      </section>
+      <section class="pane detail">
+        <div class="d-h"><div class="grow"><h2>Vehicle and estimate</h2><p>Step 2 of 5</p></div></div>
+        <div class="content" style="max-width:640px">
+          <div class="field"><span>Vehicle registration</span>&nbsp;</div>
+          <div class="field"><span>VIN (17 characters)</span>&nbsp;</div>
+          <div class="field"><span>Garage estimate (₹)</span>&nbsp;</div>
+          <div class="row" style="margin-top:8px"><span class="btn filled">Next</span><span class="btn outlined">Back</span><span class="pin">2</span></div>
+          <div class="card filled"><h3>After you record it <span class="pin">3</span></h3><p>The API creates the claim, or links it to the claim already open for the same policy, vehicle and incident date, and says which. The claim opens on its Overview tab.</p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <div data-n="1">今の 1 枚の長いフォームを 5 段階に分け、各段で聞くことを左に示します。送信は最後の 1 回だけです（API は 1 回の POST のまま）。</div>
+  <div data-n="2">「次へ」が主要な操作。「戻る」は outlined。段階の移動は HTML のフォームだけで、スクリプトは書きません。</div>
+  <div data-n="3">結果は「新しい請求」か「既存の請求につないだ」かをはっきり出し、その請求を開きます。</div>
+  <div data-n="4">書類の追加は、請求の「証拠」タブから行います（API の POST /intake/documents に claim_id を付けます）。</div>
+</div>
+</body>
+</html>
