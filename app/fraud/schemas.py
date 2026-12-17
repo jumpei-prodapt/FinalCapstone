@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
 
+from app.domain import SignalDismissalReason
 from app.fraud.rules import item_key
 from app.schemas import Money, _Input
 
@@ -72,7 +73,18 @@ class EstimateIn(_Input):
         return self
 
 
-INPUT_MODELS: tuple[type[BaseModel], ...] = (RepairRatesIn, EstimateLineIn, EstimateIn)
+class DismissalIn(_Input):
+    """Why a signal is dismissed or a case closed as cleared (ADR-155): a code, no text."""
+
+    reason_code: SignalDismissalReason
+
+
+INPUT_MODELS: tuple[type[BaseModel], ...] = (
+    RepairRatesIn,
+    EstimateLineIn,
+    EstimateIn,
+    DismissalIn,
+)
 
 
 def input_field_names() -> frozenset[str]:
@@ -101,3 +113,11 @@ class FraudSignalOut(BaseModel):
 class FraudCheckOut(BaseModel):
     claim_id: str
     signals: list[FraudSignalOut]
+
+
+class DismissalOut(BaseModel):
+    signal_id: str
+    claim_id: str
+    reason_code: str
+    # The claim's signals still open after this one was dismissed.
+    open_signals: list[str]
