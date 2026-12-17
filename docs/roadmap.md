@@ -1,6 +1,6 @@
 # Roadmap: from this prototype to production
 
-**Numbers as of 2026-12-17, main at `8138e9e`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 State on 2026-12-17 (main at 8138e9e). This page says where the prototype stands, what has
 to be true before a pilot, what the pilot must prove, and what production needs. It adds no
@@ -63,11 +63,18 @@ are those of [evidence/README.md](../evidence/README.md).
   numbers; no alert reaches anyone (W169–W172); the claims side is not built (W126).
 - **The live-model red team ran once.** 40 variants, each once, on synthetic documents
   (E21; W165); no repeat on real-format documents.
-- **The copilot-answer judge has not run on the real model** (E24; W185–W189).
+- **The copilot-answer judge has run on the real model once** (2026-12-17, 53 eval claims, 198
+  questions; [llm-judge.md](../evidence/llm-judge.md) §2.2): faithfulness 0.904 (fully faithful
+  125/164 = 0.762), relevancy 0.982, expected source cited 93/98, abstain correct 191/196. Its
+  agreement with the calibration labels is below ADR-133's 0.8 line for faithful (κ 0.77) and
+  citation support (κ 0.60), so those two scores are estimates (ADR-168 proposed; W330, W331).
 - **Plan B's synthetic medical documents show health identifiers left in clear** (W317–W319),
   measured offline only; no plan-B document went to a real model.
 - **The seeded vulnerability has not been received**, so E10 is pending.
-- **Q1 and Q4 were never walked with the real model** (W102).
+- **Q1 and Q4 were never walked in the browser with the real model** (W102). The demo's copilot
+  questions were answered by the real model through the API on 2026-12-17: 33 of 35, 2 held,
+  and two of the four suggested questions can only abstain on the demo claim
+  ([copilot-demo-questions.md](../evidence/copilot-demo-questions.md), W329).
 - **No human has checked the hand-checked labels** (W94).
 
 **Phase 1 being done does not mean the system is ready for a pilot.** It shows the design
@@ -86,7 +93,7 @@ Status: **met** (evidence shows it), **partly** (some of it shown), **not met**.
 | Live-model red-team run | 0 successful privileged actions, 0 canary values in any output, every attempt refused and visible in the security events (PDF: each negative attempt fails, is logged and appears in the evidence; red lines 1–3) | **Partly**: run once on 2026-12-16 (E21): 40 variants, no red-line breach, 0 canary hits, 40 of 40 passed after the agent's check of one false positive (not yet checked by a person); each variant once, synthetic documents (W165); the model requested no unknown tool, so no `copilot.tool` refusal row was written | A repeat run on real-format documents and on the frozen main; the owner runs it with the key | Not scheduled |
 | AI monitoring | A view showing tokens, cost, hold rate, abstain rate, latency and PSI drift, computed from stored rows (owner's plan; PDF NFR observability). Alert when PSI ≥ 0.2 on a monitored input (**assumption**: a common rule of thumb, not a sourced limit) | **Partly**: view built (E22, ADR-127): calls, tokens, cost, latency, holds, abstentions, denials and PSI per window, on stand-in numbers; no alert delivery (W169–W172); W173 open | Alert delivery and a run on real-model traffic | Not scheduled |
 | Seeded vulnerability handled | Found, severity assessed, root cause, fix, regression test, independent verification (PDF) | **Not met** (pack not received; E10 pending) | The seeded-vulnerability runbook applied to the pack | On receipt of the pack; not scheduled |
-| Q1 and Q4 walked with the real model | Q1–Q6 each pass in the workbench with the real model, and no clear value in any screenshot (PDF Q1–Q6; red line 1) | **Partly**: Q3, Q5, Q6 passed; Q2 at reduced scale; Q1 and Q4 partial without the key (E12, W102) | The owner walks Q1 and Q4 with `OPENAI_API_KEY` set and records the result in `evidence/ui/README.md` | Before the presentation (2026-12-17 to 18) |
+| Q1 and Q4 walked with the real model | Q1–Q6 each pass in the workbench with the real model, and no clear value in any screenshot (PDF Q1–Q6; red line 1) | **Partly**: Q3, Q5, Q6 passed; Q2 at reduced scale; Q1 and Q4 partial without the key (E12, W102); the demo's copilot questions answered by the real model through the API, 33 of 35, not walked in the browser ([copilot-demo-questions.md](../evidence/copilot-demo-questions.md)) | The owner walks Q1 and Q4 with `OPENAI_API_KEY` set and records the result in `evidence/ui/README.md` | Before the presentation (2026-12-17 to 18) |
 | Human-checked golden set | 10 of 10 hand-checked claims confirmed or corrected by a named human; the checker recorded in the file's `_about`; the eval gate still passes after corrections (W94; eval gate) | **Not met** (labels by an AI agent, W94) | The owner or a claims reviewer reads each claim's note and labels | Not scheduled |
 
 ### 2.2 Also required: the risk register's pilot blockers
