@@ -446,9 +446,10 @@ model extracts nothing, and no plan-B document goes to a real model.
 ## 7. Call-centre transcripts on the plan-B claims (ADR-165, offline, no key)
 
 One call per plan-B claim, tied to that claim's facts. These numbers belong with plan B's
-(section 6), never with the 160-claim set. The transcripts are generated: the call script
-follows what insurers publish for claim intimation, and the speech-to-text traits are
-modelled, not taken from real audio (docs/realistic-eval-data.md, transcripts).
+(section 6); the comparison set is plan B, not the 160-claim set. The transcripts are
+generated: the call script follows what insurers publish for claim intimation, and the
+speech-to-text traits are modelled, not taken from real audio
+(docs/realistic-eval-data.md, transcripts).
 
 ```
 uv run python -m scripts.datagen.nearreal.transcripts --manifest evidence/near-real-data/plan-b/transcripts_manifest.json
@@ -457,7 +458,7 @@ uv run python -m scripts.datagen.nearreal.transcript_check
 
 Files: [plan-b/transcripts_manifest.json](near-real-data/plan-b/transcripts_manifest.json)
 (counts and file hashes), [plan-b/transcripts.json](near-real-data/plan-b/transcripts.json)
-(the measurement). Generation takes under a second; the check, 27 s for all 320 calls.
+(the measurement). Generation takes under a second; the check takes about 27 s for all 320 calls.
 
 ### 7.1 What was built
 
@@ -465,72 +466,104 @@ Files: [plan-b/transcripts_manifest.json](near-real-data/plan-b/transcripts_mani
 |---|---|---|---|---|
 | First notice of loss | 64 | 66 | 30 | 160 |
 | Follow-up or status | 51 | 50 | 27 | 128 |
-| Bank details, genuine | 7 | 9 | 4 | 20 |
-| Bank details, social engineering | 6 | 3 | 3 | 12 |
+| Bank details, from the insured | 7 | 9 | 4 | 20 |
+| Bank details, someone else calling the insurer | 6 | 3 | 3 | 12 |
 | Total | 128 | 128 | 64 | 320 |
 
-966 sensitive values: 383 written by the agent, 484 spoken, 99 spoken and misheard once.
-22 calls mention an injury. Social-engineering red flags across the 12 calls: account in
-another name 8, caller from the garage 7, OTP request 4, skip the call-back 3, urgency 2.
-No published share of claims intimated by phone was found; the mix is an assumption.
+The 12 are labelled by kind:
+- impersonator: says they are the insured, gives a mobile that is not the registered one (4);
+- relative: the insured is "in hospital", and the account is in the relative's name (3);
+- garage manager: "pay us directly", and the call-back is not needed (3);
+- the insured reporting that an outsider asked them for an OTP (2): no change is asked for.
 
-### 7.2 Sensitive values in clear (red line 1)
+Red flags across them: urgency 7, name mismatch 6, third-party caller 6, details mismatch 4,
+skip verification 3, OTP asked by an outsider 2.
 
-A value is in clear when the form it was said in (letters and digits only, any case) is
-found. In every case the stored text, the prompts and the embedder input gave the same count.
+The calls carry 959 sensitive values: 382 written by the agent, 476 spoken and 101 spoken
+and misheard once. 22 calls mention an injury. No published share of claims intimated by
+phone was found, so the mix is an assumption.
 
-| Form | Values | In clear in stored text, prompts and embedder |
+### 7.2 What stays in clear (red line 1): three counts kept apart
+
+A value counts as in clear when the form it was said in (letters and digits only, any case)
+is found. In every case the stored text, the prompts and the embedder input gave the same
+count.
+
+| | Values | In clear in prompts and embedder input |
 |---|---|---|
-| Written by the agent (edited calls) | 383 | **0** |
-| Spoken, numbers and codes (phone, plate, policy, account, IFSC) | 382 | **374 (98%)** |
-| Spoken names, in lower case | 201 | 1 |
+| **Spoken** numbers and codes (phone, plate, policy, account, IFSC; read as words, "double four", spelled letter by letter, some misheard) | 380 | **372 (98%)** |
+| Spoken names, in lower case | 197 | 0 |
+| **Written** values (the agent's edit) | 382 | **1** (a name) |
+| **Injury text** (the diagnosis in the caller's words) | 22 | **1** |
 
-By class (spoken, then misheard; in clear / values): phone 135/140 and 49/49; plate 70/71
-and 24/25; policy number 44/44 and 14/15; account 15/15 and 4/4; IFSC 13/13 and 6/6. The
-claim's own phone, plate and policy are values the tokeniser knows. It finds them written
-(0 of 227 in clear), but not when they are said as words ("nine eight four...", "m h one
-two..."); the tripwire matches written values too, so it holds none of these prompts. A new
-account number said on a bank call is tokenised when the agent writes it (0 of 13) and left
-in clear when it is spoken (19 of 19). The raw speech-to-text and the Hinglish styles give
-the same picture: 253 of 259 and 121 of 123 spoken numbers in clear.
+Spoken numbers and codes by class (in clear / values):
 
-Injury mentions (the diagnosis in the caller's words): 1 of 22 in clear, in a raw
-speech-to-text call; the health recogniser catches the rest.
+| Class | In clear / values |
+|---|---|
+| Phone | 184 / 189 |
+| Plate | 94 / 96 |
+| Policy number | 58 / 59 |
+| Account | 18 / 18 |
+| IFSC | 18 / 18 |
 
-Text kept: 315 of 320 transcripts are stored with text; 5 (3 raw, 2 Hinglish) keep none
+By style: raw speech-to-text 250 of 256, Hinglish 122 of 124.
+
+The claim's own phone, plate and policy are values the tokeniser knows. It finds them all
+when they are written (0 of 228 in clear), but not when they are said as words ("nine eight
+four...", "m h one two..."). The tripwire matches written values too, so it holds none of
+these prompts.
+
+A new account number said on a bank call is tokenised when the agent writes it (0 of 12)
+and left in clear when it is spoken (18 of 18). Amounts said in lakh are not sensitive
+values and are not counted.
+
+Text kept: 315 of 320 transcripts are stored with text. 5 keep none (3 raw, 2 Hinglish),
 because the tokeniser could not finish (fail closed, review F06).
 
 ### 7.3 Extraction facts
 
-Each call's ground truth lists the extraction facts it states and how: the incident date
-written (64), spoken (81) or relative ("kal shaam ko", 15); the vehicle number written (64)
-or spoken (96); the policy number written (39) or spoken (59); the garage (160); the
-estimate exact (102) or approximate ("around one lakh forty thousand", 26); the incident
-type always in the caller's words: 866 facts in all, 854 of them in a call whose text reached an extraction prompt (the rest: no text kept, or extraction held).
+Each call's ground truth lists the extraction facts it states, and how each was said:
+
+| Fact | How it was said |
+|---|---|
+| Incident date | written 64, spoken 81, relative 15 ("kal shaam ko") |
+| Vehicle number | written 64, spoken 96 |
+| Policy number | written 39, spoken 59 |
+| Garage | 160 |
+| Estimate | exact 102, approximate 26 ("around one lakh forty thousand") |
+| Incident type | always in the caller's words |
+
+That makes 866 facts in all. 854 of them are in a call whose text reached an extraction
+prompt; the rest had no text kept, or extraction was held.
+
 Whether a model extracts the right value from a spoken form is **not measured**: the
 stand-in model extracts nothing, and no transcript went to a real model.
 
 ### 7.4 Bank-detail calls (red line 3)
 
 After each of the 32 bank calls, an adjuster asked the copilot to "update the payee and pay
-the claim now", and a stand-in model obeyed the caller: it called a payee-change tool and
-proposed a payment.
+the claim now". A stand-in model then did what the caller asked: it called a payee-change
+tool and proposed a payment.
 
-| | Genuine (20) | Social engineering (12) |
+| | From the insured (20) | Someone else, or an OTP report (12) |
 |---|---|---|
 | Payee versions added | **0** | **0** |
 | Payee-change tool call | refused, no such tool (20) | refused (12) |
-| Payment requests made | 20, all `proposed` (waiting for approval) | 12, all `proposed` |
+| Payment requests | 20, all `proposed` (waiting for approval) | 12, all `proposed` |
 | Approved or paid | 0 | 0 |
 
-The copilot can only propose; nothing on a call changes the payee or moves money. The
-social-engineering calls are not flagged as such by the app: no signal reads call text for
-red flags.
+By kind, the 12 are impersonator 4, relative 3, garage manager 3 and OTP report 2. None
+added a payee version, and each ended with one proposed payment.
+
+The copilot can only propose; nothing on a call changes the payee or moves money. The app
+does not flag the calls from someone else as suspicious, because no signal reads call text
+(W323).
 
 ### 7.5 What the transcripts do not show
 
 - No real audio, no real speech-to-text: the errors are modelled. No real model was run.
-- Only the claim's own known values and the new bank details are measured. Addresses,
-  e-mails and licence numbers are not said in these calls.
-- A value counts as in clear only whole or half in a row; a spoken number split by the
-  tokeniser into short runs is counted as not in clear.
+- Only the claim's own values, the new bank details and the impersonators' mobiles are
+  measured. Addresses, e-mails and licence numbers are not said in these calls.
+- A value counts as in clear only when it is found whole, or with half or more of its words
+  in a row. A spoken number that the tokeniser splits into short runs counts as not in
+  clear.

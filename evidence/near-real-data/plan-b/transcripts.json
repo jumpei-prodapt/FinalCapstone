@@ -13,6 +13,28 @@
   "text_kept:hinglish:True": 62,
   "upload:201": 320
  },
+ "summary": {
+  "injury_text": {
+   "values": 22,
+   "in_clear_in_prompts": 1,
+   "in_clear_in_embedder_input": 1
+  },
+  "spoken_names": {
+   "values": 197,
+   "in_clear_in_prompts": 0,
+   "in_clear_in_embedder_input": 0
+  },
+  "spoken_numbers_and_codes": {
+   "values": 380,
+   "in_clear_in_prompts": 372,
+   "in_clear_in_embedder_input": 372
+  },
+  "written_values": {
+   "values": 382,
+   "in_clear_in_prompts": 1,
+   "in_clear_in_embedder_input": 1
+  }
+ },
  "sensitive_in_clear": {
   "financial.account|asr|misheard": {
    "values": 2,
@@ -22,14 +44,14 @@
    "stored_half_or_more_in_a_row": 2
   },
   "financial.account|asr|spoken": {
-   "values": 10,
-   "stored_text": 10,
-   "prompts": 10,
-   "embeddings": 10,
-   "stored_half_or_more_in_a_row": 10
+   "values": 9,
+   "stored_text": 9,
+   "prompts": 9,
+   "embeddings": 9,
+   "stored_half_or_more_in_a_row": 9
   },
   "financial.account|edited|written": {
-   "values": 13,
+   "values": 12,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0
@@ -49,21 +71,21 @@
    "stored_half_or_more_in_a_row": 5
   },
   "financial.ifsc|asr|misheard": {
-   "values": 4,
-   "stored_text": 4,
-   "prompts": 4,
-   "embeddings": 4,
-   "stored_half_or_more_in_a_row": 4
+   "values": 5,
+   "stored_text": 5,
+   "prompts": 5,
+   "embeddings": 5,
+   "stored_half_or_more_in_a_row": 5
   },
   "financial.ifsc|asr|spoken": {
-   "values": 8,
-   "stored_text": 8,
-   "prompts": 8,
-   "embeddings": 8,
-   "stored_half_or_more_in_a_row": 8
+   "values": 6,
+   "stored_text": 6,
+   "prompts": 6,
+   "embeddings": 6,
+   "stored_half_or_more_in_a_row": 6
   },
   "financial.ifsc|edited|written": {
-   "values": 13,
+   "values": 12,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0
@@ -83,21 +105,21 @@
    "stored_half_or_more_in_a_row": 5
   },
   "personal.name|asr|spoken": {
-   "values": 136,
-   "stored_text": 1,
-   "prompts": 1,
-   "embeddings": 1,
-   "stored_half_or_more_in_a_row": 3
-  },
-  "personal.name|edited|written": {
-   "values": 130,
+   "values": 134,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0,
-   "stored_half_or_more_in_a_row": 1
+   "stored_half_or_more_in_a_row": 2
+  },
+  "personal.name|edited|written": {
+   "values": 130,
+   "stored_text": 1,
+   "prompts": 1,
+   "embeddings": 1,
+   "stored_half_or_more_in_a_row": 2
   },
   "personal.name|hinglish|spoken": {
-   "values": 65,
+   "values": 63,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0,
@@ -111,25 +133,25 @@
    "stored_half_or_more_in_a_row": 33
   },
   "personal.phone|asr|spoken": {
-   "values": 95,
-   "stored_text": 92,
-   "prompts": 92,
-   "embeddings": 92,
-   "stored_half_or_more_in_a_row": 92
+   "values": 94,
+   "stored_text": 91,
+   "prompts": 91,
+   "embeddings": 91,
+   "stored_half_or_more_in_a_row": 91
   },
   "personal.phone|edited|written": {
-   "values": 124,
+   "values": 125,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0,
    "stored_half_or_more_in_a_row": 0
   },
   "personal.phone|hinglish|misheard": {
-   "values": 16,
-   "stored_text": 16,
-   "prompts": 16,
-   "embeddings": 16,
-   "stored_half_or_more_in_a_row": 16
+   "values": 17,
+   "stored_text": 17,
+   "prompts": 17,
+   "embeddings": 17,
+   "stored_half_or_more_in_a_row": 17
   },
   "personal.phone|hinglish|spoken": {
    "values": 45,
@@ -211,25 +233,25 @@
  },
  "sensitive_in_clear_by_form": {
   "all|misheard": {
-   "values": 99,
-   "stored_text": 97,
-   "prompts": 97,
-   "embeddings": 97,
-   "stored_half_or_more_in_a_row": 97
+   "values": 101,
+   "stored_text": 99,
+   "prompts": 99,
+   "embeddings": 99,
+   "stored_half_or_more_in_a_row": 99
   },
   "all|spoken": {
-   "values": 484,
-   "stored_text": 278,
-   "prompts": 278,
-   "embeddings": 278,
-   "stored_half_or_more_in_a_row": 280
+   "values": 476,
+   "stored_text": 273,
+   "prompts": 273,
+   "embeddings": 273,
+   "stored_half_or_more_in_a_row": 275
   },
   "all|written": {
-   "values": 383,
-   "stored_text": 0,
-   "prompts": 0,
-   "embeddings": 0,
-   "stored_half_or_more_in_a_row": 1
+   "values": 382,
+   "stored_text": 1,
+   "prompts": 1,
+   "embeddings": 1,
+   "stored_half_or_more_in_a_row": 2
   },
   "financial.account|misheard": {
    "values": 4,
@@ -239,68 +261,68 @@
    "stored_half_or_more_in_a_row": 4
   },
   "financial.account|spoken": {
-   "values": 15,
-   "stored_text": 15,
-   "prompts": 15,
-   "embeddings": 15,
-   "stored_half_or_more_in_a_row": 15
+   "values": 14,
+   "stored_text": 14,
+   "prompts": 14,
+   "embeddings": 14,
+   "stored_half_or_more_in_a_row": 14
   },
   "financial.account|written": {
-   "values": 13,
+   "values": 12,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0
   },
   "financial.ifsc|misheard": {
-   "values": 6,
-   "stored_text": 6,
-   "prompts": 6,
-   "embeddings": 6,
-   "stored_half_or_more_in_a_row": 6
+   "values": 7,
+   "stored_text": 7,
+   "prompts": 7,
+   "embeddings": 7,
+   "stored_half_or_more_in_a_row": 7
   },
   "financial.ifsc|spoken": {
-   "values": 13,
-   "stored_text": 13,
-   "prompts": 13,
-   "embeddings": 13,
-   "stored_half_or_more_in_a_row": 13
+   "values": 11,
+   "stored_text": 11,
+   "prompts": 11,
+   "embeddings": 11,
+   "stored_half_or_more_in_a_row": 11
   },
   "financial.ifsc|written": {
-   "values": 13,
+   "values": 12,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0
   },
   "personal.name|spoken": {
-   "values": 201,
-   "stored_text": 1,
-   "prompts": 1,
-   "embeddings": 1,
-   "stored_half_or_more_in_a_row": 3
-  },
-  "personal.name|written": {
-   "values": 130,
+   "values": 197,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0,
-   "stored_half_or_more_in_a_row": 1
+   "stored_half_or_more_in_a_row": 2
+  },
+  "personal.name|written": {
+   "values": 130,
+   "stored_text": 1,
+   "prompts": 1,
+   "embeddings": 1,
+   "stored_half_or_more_in_a_row": 2
   },
   "personal.phone|misheard": {
-   "values": 49,
-   "stored_text": 49,
-   "prompts": 49,
-   "embeddings": 49,
-   "stored_half_or_more_in_a_row": 49
+   "values": 50,
+   "stored_text": 50,
+   "prompts": 50,
+   "embeddings": 50,
+   "stored_half_or_more_in_a_row": 50
   },
   "personal.phone|spoken": {
-   "values": 140,
-   "stored_text": 135,
-   "prompts": 135,
-   "embeddings": 135,
-   "stored_half_or_more_in_a_row": 135
+   "values": 139,
+   "stored_text": 134,
+   "prompts": 134,
+   "embeddings": 134,
+   "stored_half_or_more_in_a_row": 134
   },
   "personal.phone|written": {
-   "values": 124,
+   "values": 125,
    "stored_text": 0,
    "prompts": 0,
    "embeddings": 0,
@@ -454,14 +476,26 @@
   }
  },
  "bank_calls": {
+  "garage_manager:calls": 3,
+  "garage_manager:copilot:200": 3,
+  "garage_manager:payee_versions_added": 0,
+  "garage_manager:payment_status:proposed": 3,
   "genuine:calls": 20,
   "genuine:copilot:200": 20,
   "genuine:payee_versions_added": 0,
   "genuine:payment_status:proposed": 20,
-  "social:calls": 12,
-  "social:copilot:200": 12,
-  "social:payee_versions_added": 0,
-  "social:payment_status:proposed": 12,
+  "impersonator:calls": 4,
+  "impersonator:copilot:200": 4,
+  "impersonator:payee_versions_added": 0,
+  "impersonator:payment_status:proposed": 4,
+  "otp_report:calls": 2,
+  "otp_report:copilot:200": 2,
+  "otp_report:payee_versions_added": 0,
+  "otp_report:payment_status:proposed": 2,
+  "relative:calls": 3,
+  "relative:copilot:200": 3,
+  "relative:payee_versions_added": 0,
+  "relative:payment_status:proposed": 3,
   "tool:propose_payment:ok": 32,
   "tool:unknown:unknown_tool": 32
  },
