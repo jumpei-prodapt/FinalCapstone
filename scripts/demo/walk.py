@@ -184,6 +184,14 @@ def q1(walker: Walker) -> None:
     walker.check(
         "Q1", "coverage check without the key", "llm_unavailable", held.get("reason") or code(cov)
     )
+    damage = walker.call("adjuster_a", "POST", f"/claims/{Q1_CLAIM}/damage")
+    held = damage.json() if damage.status_code == 202 else {}
+    walker.check(
+        "Q1",
+        "damage assessment without the key",
+        "llm_unavailable",
+        held.get("reason") or code(damage),
+    )
     docs = walker.call("adjuster_a", "GET", f"/claims/{Q1_CLAIM}/documents")
     photos = [d for d in docs.json() if d.get("kind") == "photo"] if docs.status_code == 200 else []
     served = 0

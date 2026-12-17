@@ -20,7 +20,7 @@ loads, through the HTTP API in process, the same way the workbench calls it:
 - CL-30877 (Q3): a payout proposed and approved on the payee from intake, so the demo can
   show that a payee change voids that approval. It is proposed before any reserve exists
   on that claim, as ADR-166 recorded it (Rs 1,82,000, the garage estimate), so it carries
-  no reserve and no excess reason; the reserve Q2 later computes is Rs 1,44,500 (W329).
+  no reserve and no excess reason; the reserve Q2 later computes is Rs 1,44,500 (W332).
 
 No model is called here: extraction, coverage, photo damage, summaries and the copilot
 run from the workbench. Nothing sensitive is printed: the output names claims, steps and
