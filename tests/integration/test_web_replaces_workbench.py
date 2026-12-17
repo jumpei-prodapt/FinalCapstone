@@ -5,12 +5,13 @@ test (tests/integration/test_web_*.py); the cases here are the ones that did not
 
 - every web screen as every role the demo seed creates, on the demo's own data: no clear
   value, no rejection wording, every refusal or hold shown with its code, no server error;
-- the reveals: an entitled reveal writes an audit row, an investigator with no open case on
-  the claim is refused with `entitlement` and the refusal is audited;
+- the reveals: an entitled photo or bank-detail reveal writes an audit row, an investigator
+  with no open case on the claim is refused with `entitlement` and the refusal is audited;
+- coverage with no model: held with its code, nothing claimed, each empty state said once;
 - the photos tab: each estimate line against the photos after a damage run, never the
   garage's item name or a judging word, and no comparison from a held run;
 - fraud signals: a role whose fraud reads the API refuses is told the results are
-  incomplete;
+  incomplete; each investigation reason is listed once, with every stage it came from;
 - AI monitoring: the claims manager sees the checks (the unknown-tool denial red), the
   model calls and the drift; `ai_ops` sees the report; an adjuster sees the refusal;
 - the Copilot pane: its citations are the ones the API checked (an unread page is dropped),
@@ -232,6 +233,21 @@ def test_an_investigator_without_an_open_case_is_refused_and_the_refusal_is_audi
     )
 
 
+def test_a_bank_detail_reveal_by_the_claims_manager_is_audited(demo: Demo) -> None:
+    from scripts.demo import seed
+
+    claim_id = seed.PAYEE_CLAIM
+    web = demo.web()
+    web.act_as("claims_manager")
+    before = len(demo.audit_rows(claim_id))
+    reply = web.post(f"/claims/{claim_id}/payee/unmask", version="1", purpose="payment_dispute")
+    assert 'data-code="revealed"' in reply.text, "the entitled reveal is the API's answer"
+    assert reply.headers["cache-control"] == "no-store"
+    after = demo.audit_rows(claim_id)
+    assert len(after) > before
+    assert any(r.action == "payee.unmasked" and r.actor == "claims_manager" for r in after)
+
+
 # --- the photos tab: estimate lines against the photos (ADR-146) ---
 
 CLAIM = "CL-30418"
@@ -296,6 +312,26 @@ def test_a_held_damage_run_shows_no_comparison(
     assert "seen_in_photos" not in html
 
 
+# --- coverage with no model: held, nothing claimed ---
+
+
+def test_without_the_model_coverage_is_held_and_nothing_is_claimed(
+    api: Api, web: Web, fake_llm: FakeLLM
+) -> None:
+    fake_llm.fail_with(ConnectionError("down"))
+    api.load_wording()
+    claim_id = api.submitted_claim_id()
+    web.act_as("adj_a")
+
+    html = web.post(f"/claims/{claim_id}/coverage").text
+
+    assert 'data-code="llm_unavailable"' in html
+    assert 'data-testid="coverage-results"' not in html, "no coverage is shown or assumed"
+    assert html.count("No completed coverage check yet") == 1
+    assert html.count("No facts extracted yet") == 1, "the empty facts table says so once"
+    no_clear_values(html)
+
+
 # --- fraud signals: a refused read is shown, never counted as unchecked ---
 
 
@@ -307,6 +343,29 @@ def test_refused_reads_on_the_fraud_screen_are_shown_as_incomplete(api: Api, web
 
     assert "results incomplete" in html, "the refused reads are named"
     no_clear_values(html)
+
+
+CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
+
+
+def test_each_investigation_reason_is_listed_once_with_its_stages(demo: Demo) -> None:
+    web = demo.web()
+    web.act_as("adjuster_a")
+    html = web.client.get("/fraud").text
+    start = html.index('data-testid="candidates"')
+    table = html[start : html.index("</table>", start)]
+    rows = [CELL.findall(row) for row in re.findall(r"<tr>(.*?)</tr>", table, re.S)]
+    rows = [cells for cells in rows if len(cells) == 4]
+    assert rows, "no investigation candidates on the demo data"
+    for claim, _signals, _recommendation, reasons in rows:
+        rec = demo.http.get(
+            f"/claims/{claim}/recommendation",
+            headers={"Authorization": f"Bearer {demo.tokens['adjuster_a']}"},
+        ).json()
+        assert rec["reasons"], claim
+        for reason in rec["reasons"]:  # every reason and its stage is shown, each code once
+            assert reasons.count(reason["code"]) == 1, f"{claim}: {reasons}"
+            assert reason["stage"] in reasons, f"{claim}: {reasons}"
 
 
 # --- AI monitoring (ADR-127, ADR-152) ---
