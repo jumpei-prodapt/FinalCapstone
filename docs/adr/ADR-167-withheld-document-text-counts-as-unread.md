@@ -5,7 +5,7 @@ importance: high
 criteria: [red_line_control, presented_claim]
 decided_by: human
 status: accepted
-approved_in: 'Owner in chat in the withheld-text-unread session on 2026-12-17. First asked to choose between A (a stored warning code), B (a new OCR status) and C (a boolean column), answered "案A 警告コード (推奨)"; then shown option D from the independent advisor review relayed by the PM (derive on read, no schema change; A breaks an existing database), answered "案Dで"'
+approved_in: 'Owner in chat in the withheld-text-unread session on 2026-12-17. First asked to choose between A (a stored warning code), B (a new OCR status) and C (a boolean column), answered "案A 警告コード (推奨)"; then shown option D from the independent advisor review relayed by the PM (derive on read, no schema change; A breaks an existing database), answered "案Dで"; then asked whether to bump the rules version to v5 in the same pull request (a protected-path change), answered "v5 に上げる (推奨)"'
 date: 2026-12-17
 sources:
   - "app/intake/documents.py _tokenised_pages (fail closed per document, review F06: no page text is kept when any page cannot be tokenised)"
@@ -16,7 +16,7 @@ sources:
   - "command: uv run python -m harness.eval_gate (output identical to origin/main 7809e71)"
   - docs/adr/ADR-154-fast-track-guards-unread-documents-and-claimant-identity.md
   - "docs/weaknesses.md W112, W320 (plan B: 56 of 120 medical documents stored with no text through F06)"
-revisit_when: Intake tokenises page by page (one bad page withholds only itself), a reader starts giving a non-photo page with no text on purpose, or the rules version is bumped (W328)
+revisit_when: Intake tokenises page by page (one bad page withholds only itself), or a reader starts giving a non-photo page with no text on purpose
 reviewed: true
 ---
 
@@ -71,8 +71,9 @@ document still fast-tracks.
 - Plan B claims with a withheld medical report or transcript (about 56 + 5 documents) no
   longer fast-track. No presented number is a plan-B recommendation count; the eval gate
   output is identical to main.
-- The rules version stays `recommendation-v4`: it is pinned in the protected helper
-  `tests/support/recommendation.py`, and bumping it is a spec change left open (W328).
+- The rules version is `recommendation-v5`, as ADR-154 asks for each rule change; the
+  protected helper `tests/support/recommendation.py` asserts it (a `Spec-Change:` commit,
+  owner approved in chat; W328 fixed).
 - A blank page in a read document now counts as unread; a reader that ever gives a
   non-photo page with no text on purpose must revisit this rule.
 - Extraction and coverage still complete over the other documents without naming the
