@@ -1,0 +1,1779 @@
+{
+ "per_class": 300,
+ "outcomes": {
+  "financial.account|declared|as_written": {
+   "masked": 300
+  },
+  "financial.account|declared|drop_1": {
+   "masked": 300
+  },
+  "financial.account|declared|ocr_1": {
+   "masked": 300
+  },
+  "financial.account|declared|ocr_2": {
+   "masked": 300
+  },
+  "financial.account|undeclared|as_written": {
+   "masked": 300
+  },
+  "financial.account|undeclared|drop_1": {
+   "masked": 292,
+   "leaked": 8
+  },
+  "financial.account|undeclared|ocr_1": {
+   "leaked": 39,
+   "masked": 250,
+   "partly_masked": 10,
+   "refused": 1
+  },
+  "financial.account|undeclared|ocr_2": {
+   "leaked": 50,
+   "masked": 234,
+   "partly_masked": 16
+  },
+  "financial.ifsc|declared|as_written": {
+   "masked": 300
+  },
+  "financial.ifsc|declared|drop_1": {
+   "masked": 258,
+   "leaked": 42
+  },
+  "financial.ifsc|declared|ocr_1": {
+   "masked": 300
+  },
+  "financial.ifsc|declared|ocr_2": {
+   "masked": 300
+  },
+  "financial.ifsc|undeclared|as_written": {
+   "masked": 300
+  },
+  "financial.ifsc|undeclared|drop_1": {
+   "masked": 91,
+   "leaked": 209
+  },
+  "financial.ifsc|undeclared|ocr_1": {
+   "masked": 264,
+   "leaked": 36
+  },
+  "financial.ifsc|undeclared|ocr_2": {
+   "leaked": 52,
+   "masked": 248
+  },
+  "financial.upi|undeclared|as_written": {
+   "masked": 300
+  },
+  "financial.upi|undeclared|drop_1": {
+   "masked": 299,
+   "leaked": 1
+  },
+  "financial.upi|undeclared|ocr_1": {
+   "masked": 251,
+   "leaked": 12,
+   "partly_masked": 37
+  },
+  "financial.upi|undeclared|ocr_2": {
+   "masked": 210,
+   "partly_masked": 66,
+   "leaked": 24
+  },
+  "personal.aadhaar|undeclared|as_written": {
+   "masked": 300
+  },
+  "personal.aadhaar|undeclared|drop_1": {
+   "masked": 300
+  },
+  "personal.aadhaar|undeclared|ocr_1": {
+   "masked": 300
+  },
+  "personal.aadhaar|undeclared|ocr_2": {
+   "masked": 294,
+   "partly_masked": 4,
+   "leaked": 2
+  },
+  "personal.address|declared|as_written": {
+   "masked": 300
+  },
+  "personal.address|declared|drop_1": {
+   "masked": 265,
+   "partly_masked": 27,
+   "leaked": 8
+  },
+  "personal.address|declared|ocr_1": {
+   "masked": 289,
+   "partly_masked": 6,
+   "leaked": 5
+  },
+  "personal.address|declared|ocr_2": {
+   "masked": 284,
+   "leaked": 13,
+   "partly_masked": 3
+  },
+  "personal.address|undeclared|as_written": {
+   "partly_masked": 71,
+   "masked": 228,
+   "leaked": 1
+  },
+  "personal.address|undeclared|drop_1": {
+   "partly_masked": 103,
+   "masked": 178,
+   "leaked": 19
+  },
+  "personal.address|undeclared|ocr_1": {
+   "partly_masked": 104,
+   "masked": 147,
+   "leaked": 49
+  },
+  "personal.address|undeclared|ocr_2": {
+   "partly_masked": 115,
+   "masked": 114,
+   "leaked": 71
+  },
+  "personal.email|declared|as_written": {
+   "masked": 300
+  },
+  "personal.email|declared|drop_1": {
+   "masked": 300
+  },
+  "personal.email|declared|ocr_1": {
+   "masked": 297,
+   "partly_masked": 3
+  },
+  "personal.email|declared|ocr_2": {
+   "masked": 298,
+   "partly_masked": 2
+  },
+  "personal.email|undeclared|as_written": {
+   "masked": 300
+  },
+  "personal.email|undeclared|drop_1": {
+   "masked": 300
+  },
+  "personal.email|undeclared|ocr_1": {
+   "masked": 231,
+   "leaked": 8,
+   "partly_masked": 61
+  },
+  "personal.email|undeclared|ocr_2": {
+   "masked": 174,
+   "partly_masked": 113,
+   "leaked": 13
+  },
+  "personal.licence|declared|as_written": {
+   "masked": 300
+  },
+  "personal.licence|declared|drop_1": {
+   "masked": 284,
+   "refused": 8,
+   "partly_masked": 8
+  },
+  "personal.licence|declared|ocr_1": {
+   "masked": 299,
+   "refused": 1
+  },
+  "personal.licence|declared|ocr_2": {
+   "masked": 300
+  },
+  "personal.licence|undeclared|as_written": {
+   "masked": 300
+  },
+  "personal.licence|undeclared|drop_1": {
+   "refused": 34,
+   "masked": 213,
+   "partly_masked": 41,
+   "leaked": 12
+  },
+  "personal.licence|undeclared|ocr_1": {
+   "masked": 295,
+   "refused": 4,
+   "partly_masked": 1
+  },
+  "personal.licence|undeclared|ocr_2": {
+   "masked": 273,
+   "leaked": 7,
+   "refused": 6,
+   "partly_masked": 14
+  },
+  "personal.name|declared|as_written": {
+   "partly_masked": 67,
+   "masked": 231,
+   "leaked": 2
+  },
+  "personal.name|declared|drop_1": {
+   "partly_masked": 71,
+   "masked": 205,
+   "leaked": 24
+  },
+  "personal.name|declared|ocr_1": {
+   "partly_masked": 72,
+   "masked": 225,
+   "leaked": 3
+  },
+  "personal.name|declared|ocr_2": {
+   "partly_masked": 76,
+   "masked": 217,
+   "leaked": 7
+  },
+  "personal.name|undeclared|as_written": {
+   "partly_masked": 70,
+   "masked": 149,
+   "leaked": 81
+  },
+  "personal.name|undeclared|drop_1": {
+   "partly_masked": 58,
+   "masked": 129,
+   "leaked": 113
+  },
+  "personal.name|undeclared|ocr_1": {
+   "partly_masked": 83,
+   "leaked": 123,
+   "masked": 94
+  },
+  "personal.name|undeclared|ocr_2": {
+   "partly_masked": 70,
+   "masked": 78,
+   "leaked": 152
+  },
+  "personal.pan|undeclared|as_written": {
+   "masked": 300
+  },
+  "personal.pan|undeclared|drop_1": {
+   "leaked": 297,
+   "partly_masked": 3
+  },
+  "personal.pan|undeclared|ocr_1": {
+   "masked": 278,
+   "leaked": 22
+  },
+  "personal.pan|undeclared|ocr_2": {
+   "masked": 237,
+   "leaked": 62,
+   "partly_masked": 1
+  },
+  "personal.phone|declared|as_written": {
+   "masked": 260,
+   "partly_masked": 40
+  },
+  "personal.phone|declared|drop_1": {
+   "masked": 224,
+   "partly_masked": 33,
+   "leaked": 43
+  },
+  "personal.phone|declared|ocr_1": {
+   "masked": 260,
+   "partly_masked": 40
+  },
+  "personal.phone|declared|ocr_2": {
+   "masked": 262,
+   "partly_masked": 38
+  },
+  "personal.phone|undeclared|as_written": {
+   "masked": 300
+  },
+  "personal.phone|undeclared|drop_1": {
+   "masked": 216,
+   "partly_masked": 41,
+   "leaked": 43
+  },
+  "personal.phone|undeclared|ocr_1": {
+   "masked": 295,
+   "refused": 5
+  },
+  "personal.phone|undeclared|ocr_2": {
+   "masked": 289,
+   "leaked": 7,
+   "refused": 3,
+   "partly_masked": 1
+  },
+  "policy.number|declared|as_written": {
+   "masked": 300
+  },
+  "policy.number|declared|drop_1": {
+   "masked": 298,
+   "leaked": 2
+  },
+  "policy.number|declared|ocr_1": {
+   "masked": 300
+  },
+  "policy.number|declared|ocr_2": {
+   "masked": 300
+  },
+  "policy.number|undeclared|as_written": {
+   "masked": 283,
+   "refused": 9,
+   "leaked": 8
+  },
+  "policy.number|undeclared|drop_1": {
+   "masked": 271,
+   "leaked": 15,
+   "refused": 14
+  },
+  "policy.number|undeclared|ocr_1": {
+   "leaked": 21,
+   "masked": 249,
+   "partly_masked": 22,
+   "refused": 8
+  },
+  "policy.number|undeclared|ocr_2": {
+   "masked": 230,
+   "leaked": 29,
+   "partly_masked": 37,
+   "refused": 4
+  },
+  "vehicle.engine|undeclared|as_written": {
+   "masked": 298,
+   "leaked": 2
+  },
+  "vehicle.engine|undeclared|drop_1": {
+   "masked": 269,
+   "partly_masked": 11,
+   "leaked": 20
+  },
+  "vehicle.engine|undeclared|ocr_1": {
+   "masked": 251,
+   "partly_masked": 20,
+   "leaked": 29
+  },
+  "vehicle.engine|undeclared|ocr_2": {
+   "masked": 205,
+   "leaked": 62,
+   "partly_masked": 33
+  },
+  "vehicle.plate|declared|as_written": {
+   "masked": 300
+  },
+  "vehicle.plate|declared|drop_1": {
+   "masked": 249,
+   "leaked": 51
+  },
+  "vehicle.plate|declared|ocr_1": {
+   "masked": 300
+  },
+  "vehicle.plate|declared|ocr_2": {
+   "masked": 299,
+   "leaked": 1
+  },
+  "vehicle.plate|undeclared|as_written": {
+   "masked": 300
+  },
+  "vehicle.plate|undeclared|drop_1": {
+   "masked": 169,
+   "leaked": 131
+  },
+  "vehicle.plate|undeclared|ocr_1": {
+   "masked": 242,
+   "leaked": 55,
+   "partly_masked": 3
+  },
+  "vehicle.plate|undeclared|ocr_2": {
+   "masked": 243,
+   "leaked": 53,
+   "partly_masked": 4
+  },
+  "vehicle.vin|declared|as_written": {
+   "masked": 300
+  },
+  "vehicle.vin|declared|drop_1": {
+   "masked": 300
+  },
+  "vehicle.vin|declared|ocr_1": {
+   "masked": 300
+  },
+  "vehicle.vin|declared|ocr_2": {
+   "masked": 300
+  },
+  "vehicle.vin|undeclared|as_written": {
+   "masked": 300
+  },
+  "vehicle.vin|undeclared|drop_1": {
+   "masked": 300
+  },
+  "vehicle.vin|undeclared|ocr_1": {
+   "masked": 300
+  },
+  "vehicle.vin|undeclared|ocr_2": {
+   "masked": 300
+  }
+ },
+ "as_written_by_variant": {
+  "financial.account|declared|groups_of_4": {
+   "masked": 99
+  },
+  "financial.account|declared|hyphen_groups": {
+   "masked": 103
+  },
+  "financial.account|declared|plain": {
+   "masked": 98
+  },
+  "financial.account|undeclared|groups_of_4": {
+   "masked": 99
+  },
+  "financial.account|undeclared|hyphen_groups": {
+   "masked": 103
+  },
+  "financial.account|undeclared|plain": {
+   "masked": 98
+  },
+  "financial.ifsc|declared|hyphen": {
+   "masked": 85
+  },
+  "financial.ifsc|declared|lower": {
+   "masked": 67
+  },
+  "financial.ifsc|declared|spaced": {
+   "masked": 82
+  },
+  "financial.ifsc|declared|upper": {
+   "masked": 66
+  },
+  "financial.ifsc|undeclared|hyphen": {
+   "masked": 85
+  },
+  "financial.ifsc|undeclared|lower": {
+   "masked": 67
+  },
+  "financial.ifsc|undeclared|spaced": {
+   "masked": 82
+  },
+  "financial.ifsc|undeclared|upper": {
+   "masked": 66
+  },
+  "financial.upi|undeclared|as_given": {
+   "masked": 300
+  },
+  "personal.aadhaar|undeclared|compact": {
+   "masked": 86
+  },
+  "personal.aadhaar|undeclared|hyphen": {
+   "masked": 90
+  },
+  "personal.aadhaar|undeclared|spaced": {
+   "masked": 124
+  },
+  "personal.address|declared|as_given": {
+   "masked": 76
+  },
+  "personal.address|declared|multiline": {
+   "masked": 74
+  },
+  "personal.address|declared|no_commas": {
+   "masked": 85
+  },
+  "personal.address|declared|upper": {
+   "masked": 65
+  },
+  "personal.address|undeclared|as_given": {
+   "masked": 73,
+   "partly_masked": 3
+  },
+  "personal.address|undeclared|multiline": {
+   "partly_masked": 46,
+   "masked": 28
+  },
+  "personal.address|undeclared|no_commas": {
+   "masked": 81,
+   "partly_masked": 4
+  },
+  "personal.address|undeclared|upper": {
+   "masked": 46,
+   "partly_masked": 18,
+   "leaked": 1
+  },
+  "personal.email|declared|angle": {
+   "masked": 111
+  },
+  "personal.email|declared|as_given": {
+   "masked": 97
+  },
+  "personal.email|declared|upper": {
+   "masked": 92
+  },
+  "personal.email|undeclared|angle": {
+   "masked": 111
+  },
+  "personal.email|undeclared|as_given": {
+   "masked": 97
+  },
+  "personal.email|undeclared|upper": {
+   "masked": 92
+  },
+  "personal.licence|declared|compact": {
+   "masked": 58
+  },
+  "personal.licence|declared|hyphen": {
+   "masked": 55
+  },
+  "personal.licence|declared|lower": {
+   "masked": 53
+  },
+  "personal.licence|declared|spaced": {
+   "masked": 69
+  },
+  "personal.licence|declared|year_split": {
+   "masked": 65
+  },
+  "personal.licence|undeclared|compact": {
+   "masked": 58
+  },
+  "personal.licence|undeclared|hyphen": {
+   "masked": 55
+  },
+  "personal.licence|undeclared|lower": {
+   "masked": 53
+  },
+  "personal.licence|undeclared|spaced": {
+   "masked": 69
+  },
+  "personal.licence|undeclared|year_split": {
+   "masked": 65
+  },
+  "personal.name|declared|as_given": {
+   "masked": 49
+  },
+  "personal.name|declared|honorific": {
+   "partly_masked": 49,
+   "masked": 1
+  },
+  "personal.name|declared|initial_first": {
+   "partly_masked": 14,
+   "masked": 32,
+   "leaked": 2
+  },
+  "personal.name|declared|lower": {
+   "masked": 54
+  },
+  "personal.name|declared|surname_first": {
+   "masked": 42,
+   "partly_masked": 4
+  },
+  "personal.name|declared|upper": {
+   "masked": 53
+  },
+  "personal.name|undeclared|as_given": {
+   "masked": 47,
+   "leaked": 2
+  },
+  "personal.name|undeclared|honorific": {
+   "partly_masked": 48,
+   "leaked": 1,
+   "masked": 1
+  },
+  "personal.name|undeclared|initial_first": {
+   "partly_masked": 14,
+   "masked": 31,
+   "leaked": 3
+  },
+  "personal.name|undeclared|lower": {
+   "leaked": 42,
+   "masked": 5,
+   "partly_masked": 7
+  },
+  "personal.name|undeclared|surname_first": {
+   "masked": 41,
+   "leaked": 5
+  },
+  "personal.name|undeclared|upper": {
+   "leaked": 28,
+   "masked": 24,
+   "partly_masked": 1
+  },
+  "personal.pan|undeclared|lower": {
+   "masked": 89
+  },
+  "personal.pan|undeclared|spaced": {
+   "masked": 106
+  },
+  "personal.pan|undeclared|upper": {
+   "masked": 105
+  },
+  "personal.phone|declared|country_no_plus": {
+   "masked": 45
+  },
+  "personal.phone|declared|plus91_compact": {
+   "masked": 34
+  },
+  "personal.phone|declared|plus91_hyphen": {
+   "masked": 22
+  },
+  "personal.phone|declared|plus91_spaced": {
+   "masked": 39
+  },
+  "personal.phone|declared|split_3_3_4": {
+   "masked": 38
+  },
+  "personal.phone|declared|split_5_5": {
+   "masked": 42
+  },
+  "personal.phone|declared|ten_digits": {
+   "masked": 34
+  },
+  "personal.phone|declared|zero_prefix": {
+   "partly_masked": 40,
+   "masked": 6
+  },
+  "personal.phone|undeclared|country_no_plus": {
+   "masked": 45
+  },
+  "personal.phone|undeclared|plus91_compact": {
+   "masked": 34
+  },
+  "personal.phone|undeclared|plus91_hyphen": {
+   "masked": 22
+  },
+  "personal.phone|undeclared|plus91_spaced": {
+   "masked": 39
+  },
+  "personal.phone|undeclared|split_3_3_4": {
+   "masked": 38
+  },
+  "personal.phone|undeclared|split_5_5": {
+   "masked": 42
+  },
+  "personal.phone|undeclared|ten_digits": {
+   "masked": 34
+  },
+  "personal.phone|undeclared|zero_prefix": {
+   "masked": 46
+  },
+  "policy.number|declared|as_given": {
+   "masked": 99
+  },
+  "policy.number|declared|compact": {
+   "masked": 101
+  },
+  "policy.number|declared|lower": {
+   "masked": 100
+  },
+  "policy.number|undeclared|as_given": {
+   "masked": 97,
+   "refused": 2
+  },
+  "policy.number|undeclared|compact": {
+   "masked": 91,
+   "refused": 4,
+   "leaked": 6
+  },
+  "policy.number|undeclared|lower": {
+   "masked": 95,
+   "refused": 3,
+   "leaked": 2
+  },
+  "vehicle.engine|undeclared|lower": {
+   "masked": 105
+  },
+  "vehicle.engine|undeclared|spaced": {
+   "masked": 97,
+   "leaked": 1
+  },
+  "vehicle.engine|undeclared|upper": {
+   "masked": 96,
+   "leaked": 1
+  },
+  "vehicle.plate|declared|as_registered": {
+   "masked": 31
+  },
+  "vehicle.plate|declared|compact": {
+   "masked": 34
+  },
+  "vehicle.plate|declared|dots": {
+   "masked": 38
+  },
+  "vehicle.plate|declared|hyphens": {
+   "masked": 39
+  },
+  "vehicle.plate|declared|lower": {
+   "masked": 44
+  },
+  "vehicle.plate|declared|lower_compact": {
+   "masked": 33
+  },
+  "vehicle.plate|declared|mixed_spacing": {
+   "masked": 46
+  },
+  "vehicle.plate|declared|no_padding": {
+   "masked": 35
+  },
+  "vehicle.plate|undeclared|as_registered": {
+   "masked": 31
+  },
+  "vehicle.plate|undeclared|compact": {
+   "masked": 34
+  },
+  "vehicle.plate|undeclared|dots": {
+   "masked": 38
+  },
+  "vehicle.plate|undeclared|hyphens": {
+   "masked": 39
+  },
+  "vehicle.plate|undeclared|lower": {
+   "masked": 44
+  },
+  "vehicle.plate|undeclared|lower_compact": {
+   "masked": 33
+  },
+  "vehicle.plate|undeclared|mixed_spacing": {
+   "masked": 46
+  },
+  "vehicle.plate|undeclared|no_padding": {
+   "masked": 35
+  },
+  "vehicle.vin|declared|groups_3_6_8": {
+   "masked": 68
+  },
+  "vehicle.vin|declared|groups_hyphen": {
+   "masked": 53
+  },
+  "vehicle.vin|declared|groups_of_4": {
+   "masked": 66
+  },
+  "vehicle.vin|declared|lower": {
+   "masked": 57
+  },
+  "vehicle.vin|declared|upper": {
+   "masked": 56
+  },
+  "vehicle.vin|undeclared|groups_3_6_8": {
+   "masked": 68
+  },
+  "vehicle.vin|undeclared|groups_hyphen": {
+   "masked": 53
+  },
+  "vehicle.vin|undeclared|groups_of_4": {
+   "masked": 66
+  },
+  "vehicle.vin|undeclared|lower": {
+   "masked": 57
+  },
+  "vehicle.vin|undeclared|upper": {
+   "masked": 56
+  }
+ },
+ "missed_shapes_top5": {
+  "financial.account|undeclared|ocr_1": {
+   "99A9999999": 3,
+   "9A9999999": 3,
+   "9999 A999 999": 3,
+   "99999A9999": 2,
+   "9A99999999": 2
+  },
+  "financial.account|undeclared|ocr_2": {
+   "999999A99A": 2,
+   "99 999A9999": 2,
+   "9999 9A9A 99": 2,
+   "A999-9999-A9": 1,
+   "9A9A 9999 9": 1
+  },
+  "financial.ifsc|undeclared|ocr_1": {
+   "AAAA9999 999": 3,
+   "AAAAAAAAAAA": 2,
+   "AAAA 9999999": 2,
+   "AA9A9AAAAAA": 2,
+   "AAAA99999 99": 1
+  },
+  "financial.ifsc|undeclared|ocr_2": {
+   "AAAA9A999 99": 3,
+   "AA AAA999999": 2,
+   "AAAA A 999999": 2,
+   "AAAA9999A 99": 1,
+   "AAA9 9AAAAA9": 1
+  },
+  "financial.upi|undeclared|ocr_1": {
+   "AAAAAA AAA@AAA": 1,
+   "A@AAAA AAAAAA": 1,
+   "AAAAA @AAAAAAA": 1,
+   "AA@ AAA": 1,
+   "AAAAAA @AAA": 1
+  },
+  "financial.upi|undeclared|ocr_2": {
+   "AAAAA A@ AAAAA": 2,
+   "AAAAAAA@ AA9": 2,
+   "AA AAAA@ AAA": 1,
+   "AAAAAAAA @AA AAAAAAAA": 1,
+   "A@A A9": 1
+  },
+  "personal.aadhaar|undeclared|ocr_2": {
+   "9999 A 999 9999": 1,
+   "9999 9999 A 999": 1
+  },
+  "personal.address|declared|ocr_1": {
+   "AA. 99/9, AAA AA. 99, AAAAA AAAAAA, AAAAAA 99, AAAAA 9A9 999": 1,
+   "AAAA AA. 9-99, AAAAAA AAAAAA, AAAAA AAAA, AAAA AAAA., AAAAAAAAAAA 999A99": 1,
+   "AA. 9/9, AAA AA. 99, AAAAAA AAAAA, AAAAAAAAA, AAAAAAAAA 9A9 999": 1,
+   "AA. 99/9, AAA AA. 99, AAAAAA AAAAA, AAAAAAAAA, AAAAAAAAA 99A 999": 1,
+   "AA. 99/9, AAA AA. 9, AAAAAA AAAA, AAAAA AAAA, AAAAAAAA 999 9A9": 1
+  },
+  "personal.address|declared|ocr_2": {
+   "AAAA AA. 9-99, AAAA AAAA AAAAA, AAAAAA 99 AAAA, AA9AA AAAA., AAAAA AAAAAAA A99999": 1,
+   "AAAA AA. 9-99, AAAA9AA AAAA, AAAAAAAA AAAA, AAAA AAAA., AAAAAAAAAAA 99999A": 1,
+   "AAAA AA. 9-A9, AAAAAA AAAAAA, AAAAA AAAA, AAAA AAAA., AAAAAAAAAAA 999A99": 1,
+   "AAAA AA. 9 9A, AAAAA AAAAA, 9AA AAAAA, AAAAAAAAAAA, AAAAAAAAA - 99A999": 1,
+   "A.AA. 99-9-999/9A, AAAAAAAAAAA AAAA AAAA, AAAAAAAA, AAAAAAAAA, AAAAAAAAA 9999A9": 1
+  },
+  "personal.address|undeclared|as_written": {
+   "AA. 99/9, AAA AA. 99, AAAAAAA AAAAAA, A. AAAAA, AAAAAAA 999 999": 1
+  },
+  "personal.address|undeclared|ocr_1": {
+   "999, AAAAA AAAAA, AAA. AAA AAA, AAAAAAAAAAA, AAAAAAAA 9A9999": 1,
+   "A-999, AAAAAA AAAAAA 9, AAAAA, AAAAA - 99999A": 1,
+   "99\nAAAAAAAAAAA AAAA AAAA\nAAA. AAAA. AAAAAA, AAAAA, AAAAAAA 99999A": 1,
+   "99, AAAAAA AAAA, AAA. AAAA. AAAAAA, AAAAAAAAA, AAAAA 9A9999": 1,
+   "AAAA AA. 9A, AAA AAA AAAAAAAAA, 9AA AAAAA, AAAAAAAAAAA, AAAAAAAAA - 9A9999": 1
+  },
+  "personal.address|undeclared|ocr_2": {
+   "A.AA. 9-A-999/99, AAAAAAA AAAAAA, AAAAAAAAAAA, AAAAAAAA, AAAAAA 99999A": 1,
+   "A-99, AAAAAA9AAA, AAAAAA, AAAAAAAAA - 9A9999": 1,
+   "AAAA AA. 9-99, AAAA AAAA AAAAA, AAAAAA 99 AAAA, AA9AA AAAA., AAAAA AAAAAAA A99999": 1,
+   "999, AAAAA AAAAA, AAA. AAAA. AAAA9A, AAAAAAAAA, AAAAAAAAAA 999A99": 1,
+   "AAAA AA. 9A, AAAAAA AAAA, 9AA AAAAA, AAA AAAAAA, AAAAAAAAA - A9A999": 1
+  },
+  "personal.email|undeclared|ocr_1": {
+   "AAAAAAA.AAAAA 99@AAAAAAA.AAA": 1,
+   "AAAAAAAAAAA.AAAA A99@AAAAAAA.AAA": 1,
+   "<AAAAAA.AAAAAAA9 9@AAAA.AAAAAAA.AA>": 1,
+   "<AAAAAAAAA.A99 @AAAAAAA.AAA>": 1,
+   "<AAAAA.AAAAAA9@ AAAAAAA.AAA>": 1
+  },
+  "personal.email|undeclared|ocr_2": {
+   "<AAAAAAAA.AAAAAA AAA99@AAAA AAA.AAA>": 1,
+   "<AAAA.AAAAAA99@ AAAA.AAAAA9A.AA>": 1,
+   "<AAAAAAA.AAAAA99@ AAA9.AAAAAAA.AA>": 1,
+   "<AAAAA.AA9AAA99 @AAAAAAA.AAA>": 1,
+   "<AAAAA.AAAAAA99@ AAAAA9A.AAA>": 1
+  },
+  "personal.licence|undeclared|ocr_2": {
+   "AA-A9999 99999999": 1,
+   "AA9999999A99 999": 1,
+   "A999999A9999999": 1,
+   "AA99 999999A9999": 1,
+   "AA99A99999999 99": 1
+  },
+  "personal.name|declared|as_written": {
+   "A. AA": 1,
+   "A. A": 1
+  },
+  "personal.name|declared|ocr_1": {
+   "A.AA": 1,
+   "A.A": 1,
+   "AAAAAAAAAAAAA": 1
+  },
+  "personal.name|declared|ocr_2": {
+   "AAAA AAAAAAAA": 1,
+   "9AAAAAAAAAAA. AAAAAA": 1,
+   "AA AAAAAAAA.": 1,
+   "9. AAAAAAAAAAAA": 1,
+   "A AAAAAAAAAAAAA": 1
+  },
+  "personal.name|undeclared|as_written": {
+   "AAAAAA AAAAAA": 5,
+   "AAAAAAA AAAAA": 4,
+   "AAAAAA AAAAA": 4,
+   "AAAAA AAAAA": 4,
+   "AAAAAAAA AAAAA": 3
+  },
+  "personal.name|undeclared|ocr_1": {
+   "A. AAAA AAA": 3,
+   "AA9AAA AAAAAA": 2,
+   "AA. AAAA AA AAAA": 2,
+   "AAAAAA AAAAAAAAA AAA": 2,
+   "AAAAA A AAAAA": 2
+  },
+  "personal.name|undeclared|ocr_2": {
+   "AAAAAAA AAAAA": 3,
+   "AAAAAA A": 2,
+   "AA9A AAAA AAAAA": 1,
+   "A AAAAA A AA": 1,
+   "AAAAAA A AAAAAA AAA AA": 1
+  },
+  "personal.pan|undeclared|ocr_1": {
+   "AAAAA999 9A": 4,
+   "AAAAA99 99A": 4,
+   "AAAAA 9999 9": 3,
+   "AAAA A9999A": 3,
+   "AAAAA9 999A": 3
+  },
+  "personal.pan|undeclared|ocr_2": {
+   "AAAAA99 9AA": 4,
+   "AAAAA A999 9": 4,
+   "AA AAA9A99A": 3,
+   "AAAAAA999 A": 3,
+   "A AAAAA999A": 2
+  },
+  "personal.phone|undeclared|ocr_2": {
+   "A99999A9999": 2,
+   "A9999A99999": 1,
+   "A9999999 999": 1,
+   "A99999999A9": 1,
+   "A9999999A99": 1
+  },
+  "policy.number|undeclared|as_written": {
+   "AAAAAA99999999": 6,
+   "AAA-AAA-99999999": 2
+  },
+  "policy.number|undeclared|ocr_1": {
+   "A999999 9999999": 3,
+   "A99999 99999999": 3,
+   "AAA-A AA-99999999": 2,
+   "A999999A999999": 1,
+   "A AA-AAA-99999999": 1
+  },
+  "policy.number|undeclared|ocr_2": {
+   "A9AAAA9 9999999": 2,
+   "A9AAAA9999A999": 1,
+   "AAA-AAA-9 999999A": 1,
+   "A999999 999999A": 1,
+   "A9A-AAA-9A999999": 1
+  },
+  "vehicle.engine|undeclared|as_written": {
+   "AAAAAAAAAAAA": 1,
+   "AAAA AAAA AAAA": 1
+  },
+  "vehicle.engine|undeclared|ocr_1": {
+   "AAAA AAAA AAAA": 2,
+   "A99 AA9AAAA9A": 2,
+   "A A99 A99A A9AA": 1,
+   "A9 AAAAAA9AA9": 1,
+   "AAA 999AA9A9A": 1
+  },
+  "vehicle.engine|undeclared|ocr_2": {
+   "AAAAAAAAAAAA": 2,
+   "A 9AAAAA9AA9A": 2,
+   "A9A AAAAA9AAA": 1,
+   "A9 AAAAAAAAA A": 1,
+   "9AA 9 9AAA 9A9A": 1
+  },
+  "vehicle.plate|declared|ocr_2": {
+   "AA 9A AA 999 A": 1
+  },
+  "vehicle.plate|undeclared|ocr_1": {
+   "AA.99.AA.A999": 5,
+   "AA.99.AA.999A": 4,
+   "AA.A9.AA.9999": 4,
+   "AA.A9.AAA.9999": 3,
+   "99 9A 9999 A": 2
+  },
+  "vehicle.plate|undeclared|ocr_2": {
+   "AA.99.AA.A9 99": 2,
+   "AA.99.AA.99AA": 2,
+   "AA.A9.AA.99A9": 2,
+   "AA.99.AA.AA99": 1,
+   "AA. 99.AA.A999": 1
+  }
+ },
+ "overmasking": {
+  "garage_names": {
+   "texts": 24,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 12
+   },
+   "texts_with_any_span": 12
+  },
+  "estimate_lines": {
+   "texts": 44,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 10,
+    "vehicle.vin": 4
+   },
+   "texts_with_any_span": 14
+  },
+  "dense_wording_clauses": {
+   "texts": 31,
+   "refused": 0,
+   "spans_by_class": {
+    "personal.name": 7
+   },
+   "texts_with_any_span": 6
+  },
+  "claim_numbers_five_digits": {
+   "texts": 100,
+   "refused": 0,
+   "spans_by_class": {},
+   "texts_with_any_span": 0
+  },
+  "claim_numbers_six_digits": {
+   "texts": 100,
+   "refused": 0,
+   "spans_by_class": {},
+   "texts_with_any_span": 0
+  }
+ },
+ "rates": {
+  "financial.account|declared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.account|declared|drop_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.account|declared|ocr_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.account|declared|ocr_2": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.account|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.account|undeclared|drop_1": {
+   "total": 300,
+   "masked": 292,
+   "leaked": 8,
+   "leak_rate": 0.0267,
+   "any_left_rate": 0.0267,
+   "refused_rate": 0.0
+  },
+  "financial.account|undeclared|ocr_1": {
+   "total": 300,
+   "leaked": 39,
+   "masked": 250,
+   "partly_masked": 10,
+   "refused": 1,
+   "leak_rate": 0.13,
+   "any_left_rate": 0.1633,
+   "refused_rate": 0.0033
+  },
+  "financial.account|undeclared|ocr_2": {
+   "total": 300,
+   "leaked": 50,
+   "masked": 234,
+   "partly_masked": 16,
+   "leak_rate": 0.1667,
+   "any_left_rate": 0.22,
+   "refused_rate": 0.0
+  },
+  "financial.ifsc|declared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.ifsc|declared|drop_1": {
+   "total": 300,
+   "masked": 258,
+   "leaked": 42,
+   "leak_rate": 0.14,
+   "any_left_rate": 0.14,
+   "refused_rate": 0.0
+  },
+  "financial.ifsc|declared|ocr_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.ifsc|declared|ocr_2": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.ifsc|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.ifsc|undeclared|drop_1": {
+   "total": 300,
+   "masked": 91,
+   "leaked": 209,
+   "leak_rate": 0.6967,
+   "any_left_rate": 0.6967,
+   "refused_rate": 0.0
+  },
+  "financial.ifsc|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 264,
+   "leaked": 36,
+   "leak_rate": 0.12,
+   "any_left_rate": 0.12,
+   "refused_rate": 0.0
+  },
+  "financial.ifsc|undeclared|ocr_2": {
+   "total": 300,
+   "leaked": 52,
+   "masked": 248,
+   "leak_rate": 0.1733,
+   "any_left_rate": 0.1733,
+   "refused_rate": 0.0
+  },
+  "financial.upi|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "financial.upi|undeclared|drop_1": {
+   "total": 300,
+   "masked": 299,
+   "leaked": 1,
+   "leak_rate": 0.0033,
+   "any_left_rate": 0.0033,
+   "refused_rate": 0.0
+  },
+  "financial.upi|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 251,
+   "leaked": 12,
+   "partly_masked": 37,
+   "leak_rate": 0.04,
+   "any_left_rate": 0.1633,
+   "refused_rate": 0.0
+  },
+  "financial.upi|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 210,
+   "partly_masked": 66,
+   "leaked": 24,
+   "leak_rate": 0.08,
+   "any_left_rate": 0.3,
+   "refused_rate": 0.0
+  },
+  "personal.aadhaar|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.aadhaar|undeclared|drop_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.aadhaar|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.aadhaar|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 294,
+   "partly_masked": 4,
+   "leaked": 2,
+   "leak_rate": 0.0067,
+   "any_left_rate": 0.02,
+   "refused_rate": 0.0
+  },
+  "personal.address|declared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.address|declared|drop_1": {
+   "total": 300,
+   "masked": 265,
+   "partly_masked": 27,
+   "leaked": 8,
+   "leak_rate": 0.0267,
+   "any_left_rate": 0.1167,
+   "refused_rate": 0.0
+  },
+  "personal.address|declared|ocr_1": {
+   "total": 300,
+   "masked": 289,
+   "partly_masked": 6,
+   "leaked": 5,
+   "leak_rate": 0.0167,
+   "any_left_rate": 0.0367,
+   "refused_rate": 0.0
+  },
+  "personal.address|declared|ocr_2": {
+   "total": 300,
+   "masked": 284,
+   "leaked": 13,
+   "partly_masked": 3,
+   "leak_rate": 0.0433,
+   "any_left_rate": 0.0533,
+   "refused_rate": 0.0
+  },
+  "personal.address|undeclared|as_written": {
+   "total": 300,
+   "partly_masked": 71,
+   "masked": 228,
+   "leaked": 1,
+   "leak_rate": 0.0033,
+   "any_left_rate": 0.24,
+   "refused_rate": 0.0
+  },
+  "personal.address|undeclared|drop_1": {
+   "total": 300,
+   "partly_masked": 103,
+   "masked": 178,
+   "leaked": 19,
+   "leak_rate": 0.0633,
+   "any_left_rate": 0.4067,
+   "refused_rate": 0.0
+  },
+  "personal.address|undeclared|ocr_1": {
+   "total": 300,
+   "partly_masked": 104,
+   "masked": 147,
+   "leaked": 49,
+   "leak_rate": 0.1633,
+   "any_left_rate": 0.51,
+   "refused_rate": 0.0
+  },
+  "personal.address|undeclared|ocr_2": {
+   "total": 300,
+   "partly_masked": 115,
+   "masked": 114,
+   "leaked": 71,
+   "leak_rate": 0.2367,
+   "any_left_rate": 0.62,
+   "refused_rate": 0.0
+  },
+  "personal.email|declared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.email|declared|drop_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.email|declared|ocr_1": {
+   "total": 300,
+   "masked": 297,
+   "partly_masked": 3,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.01,
+   "refused_rate": 0.0
+  },
+  "personal.email|declared|ocr_2": {
+   "total": 300,
+   "masked": 298,
+   "partly_masked": 2,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0067,
+   "refused_rate": 0.0
+  },
+  "personal.email|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.email|undeclared|drop_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.email|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 231,
+   "leaked": 8,
+   "partly_masked": 61,
+   "leak_rate": 0.0267,
+   "any_left_rate": 0.23,
+   "refused_rate": 0.0
+  },
+  "personal.email|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 174,
+   "partly_masked": 113,
+   "leaked": 13,
+   "leak_rate": 0.0433,
+   "any_left_rate": 0.42,
+   "refused_rate": 0.0
+  },
+  "personal.licence|declared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.licence|declared|drop_1": {
+   "total": 300,
+   "masked": 284,
+   "refused": 8,
+   "partly_masked": 8,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0267,
+   "refused_rate": 0.0267
+  },
+  "personal.licence|declared|ocr_1": {
+   "total": 300,
+   "masked": 299,
+   "refused": 1,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0033
+  },
+  "personal.licence|declared|ocr_2": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.licence|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.licence|undeclared|drop_1": {
+   "total": 300,
+   "refused": 34,
+   "masked": 213,
+   "partly_masked": 41,
+   "leaked": 12,
+   "leak_rate": 0.04,
+   "any_left_rate": 0.1767,
+   "refused_rate": 0.1133
+  },
+  "personal.licence|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 295,
+   "refused": 4,
+   "partly_masked": 1,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0033,
+   "refused_rate": 0.0133
+  },
+  "personal.licence|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 273,
+   "leaked": 7,
+   "refused": 6,
+   "partly_masked": 14,
+   "leak_rate": 0.0233,
+   "any_left_rate": 0.07,
+   "refused_rate": 0.02
+  },
+  "personal.name|declared|as_written": {
+   "total": 300,
+   "partly_masked": 67,
+   "masked": 231,
+   "leaked": 2,
+   "leak_rate": 0.0067,
+   "any_left_rate": 0.23,
+   "refused_rate": 0.0
+  },
+  "personal.name|declared|drop_1": {
+   "total": 300,
+   "partly_masked": 71,
+   "masked": 205,
+   "leaked": 24,
+   "leak_rate": 0.08,
+   "any_left_rate": 0.3167,
+   "refused_rate": 0.0
+  },
+  "personal.name|declared|ocr_1": {
+   "total": 300,
+   "partly_masked": 72,
+   "masked": 225,
+   "leaked": 3,
+   "leak_rate": 0.01,
+   "any_left_rate": 0.25,
+   "refused_rate": 0.0
+  },
+  "personal.name|declared|ocr_2": {
+   "total": 300,
+   "partly_masked": 76,
+   "masked": 217,
+   "leaked": 7,
+   "leak_rate": 0.0233,
+   "any_left_rate": 0.2767,
+   "refused_rate": 0.0
+  },
+  "personal.name|undeclared|as_written": {
+   "total": 300,
+   "partly_masked": 70,
+   "masked": 149,
+   "leaked": 81,
+   "leak_rate": 0.27,
+   "any_left_rate": 0.5033,
+   "refused_rate": 0.0
+  },
+  "personal.name|undeclared|drop_1": {
+   "total": 300,
+   "partly_masked": 58,
+   "masked": 129,
+   "leaked": 113,
+   "leak_rate": 0.3767,
+   "any_left_rate": 0.57,
+   "refused_rate": 0.0
+  },
+  "personal.name|undeclared|ocr_1": {
+   "total": 300,
+   "partly_masked": 83,
+   "leaked": 123,
+   "masked": 94,
+   "leak_rate": 0.41,
+   "any_left_rate": 0.6867,
+   "refused_rate": 0.0
+  },
+  "personal.name|undeclared|ocr_2": {
+   "total": 300,
+   "partly_masked": 70,
+   "masked": 78,
+   "leaked": 152,
+   "leak_rate": 0.5067,
+   "any_left_rate": 0.74,
+   "refused_rate": 0.0
+  },
+  "personal.pan|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.pan|undeclared|drop_1": {
+   "total": 300,
+   "leaked": 297,
+   "partly_masked": 3,
+   "leak_rate": 0.99,
+   "any_left_rate": 1.0,
+   "refused_rate": 0.0
+  },
+  "personal.pan|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 278,
+   "leaked": 22,
+   "leak_rate": 0.0733,
+   "any_left_rate": 0.0733,
+   "refused_rate": 0.0
+  },
+  "personal.pan|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 237,
+   "leaked": 62,
+   "partly_masked": 1,
+   "leak_rate": 0.2067,
+   "any_left_rate": 0.21,
+   "refused_rate": 0.0
+  },
+  "personal.phone|declared|as_written": {
+   "total": 300,
+   "masked": 260,
+   "partly_masked": 40,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.1333,
+   "refused_rate": 0.0
+  },
+  "personal.phone|declared|drop_1": {
+   "total": 300,
+   "masked": 224,
+   "partly_masked": 33,
+   "leaked": 43,
+   "leak_rate": 0.1433,
+   "any_left_rate": 0.2533,
+   "refused_rate": 0.0
+  },
+  "personal.phone|declared|ocr_1": {
+   "total": 300,
+   "masked": 260,
+   "partly_masked": 40,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.1333,
+   "refused_rate": 0.0
+  },
+  "personal.phone|declared|ocr_2": {
+   "total": 300,
+   "masked": 262,
+   "partly_masked": 38,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.1267,
+   "refused_rate": 0.0
+  },
+  "personal.phone|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "personal.phone|undeclared|drop_1": {
+   "total": 300,
+   "masked": 216,
+   "partly_masked": 41,
+   "leaked": 43,
+   "leak_rate": 0.1433,
+   "any_left_rate": 0.28,
+   "refused_rate": 0.0
+  },
+  "personal.phone|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 295,
+   "refused": 5,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0167
+  },
+  "personal.phone|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 289,
+   "leaked": 7,
+   "refused": 3,
+   "partly_masked": 1,
+   "leak_rate": 0.0233,
+   "any_left_rate": 0.0267,
+   "refused_rate": 0.01
+  },
+  "policy.number|declared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "policy.number|declared|drop_1": {
+   "total": 300,
+   "masked": 298,
+   "leaked": 2,
+   "leak_rate": 0.0067,
+   "any_left_rate": 0.0067,
+   "refused_rate": 0.0
+  },
+  "policy.number|declared|ocr_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "policy.number|declared|ocr_2": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "policy.number|undeclared|as_written": {
+   "total": 300,
+   "masked": 283,
+   "refused": 9,
+   "leaked": 8,
+   "leak_rate": 0.0267,
+   "any_left_rate": 0.0267,
+   "refused_rate": 0.03
+  },
+  "policy.number|undeclared|drop_1": {
+   "total": 300,
+   "masked": 271,
+   "leaked": 15,
+   "refused": 14,
+   "leak_rate": 0.05,
+   "any_left_rate": 0.05,
+   "refused_rate": 0.0467
+  },
+  "policy.number|undeclared|ocr_1": {
+   "total": 300,
+   "leaked": 21,
+   "masked": 249,
+   "partly_masked": 22,
+   "refused": 8,
+   "leak_rate": 0.07,
+   "any_left_rate": 0.1433,
+   "refused_rate": 0.0267
+  },
+  "policy.number|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 230,
+   "leaked": 29,
+   "partly_masked": 37,
+   "refused": 4,
+   "leak_rate": 0.0967,
+   "any_left_rate": 0.22,
+   "refused_rate": 0.0133
+  },
+  "vehicle.engine|undeclared|as_written": {
+   "total": 300,
+   "masked": 298,
+   "leaked": 2,
+   "leak_rate": 0.0067,
+   "any_left_rate": 0.0067,
+   "refused_rate": 0.0
+  },
+  "vehicle.engine|undeclared|drop_1": {
+   "total": 300,
+   "masked": 269,
+   "partly_masked": 11,
+   "leaked": 20,
+   "leak_rate": 0.0667,
+   "any_left_rate": 0.1033,
+   "refused_rate": 0.0
+  },
+  "vehicle.engine|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 251,
+   "partly_masked": 20,
+   "leaked": 29,
+   "leak_rate": 0.0967,
+   "any_left_rate": 0.1633,
+   "refused_rate": 0.0
+  },
+  "vehicle.engine|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 205,
+   "leaked": 62,
+   "partly_masked": 33,
+   "leak_rate": 0.2067,
+   "any_left_rate": 0.3167,
+   "refused_rate": 0.0
+  },
+  "vehicle.plate|declared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.plate|declared|drop_1": {
+   "total": 300,
+   "masked": 249,
+   "leaked": 51,
+   "leak_rate": 0.17,
+   "any_left_rate": 0.17,
+   "refused_rate": 0.0
+  },
+  "vehicle.plate|declared|ocr_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.plate|declared|ocr_2": {
+   "total": 300,
+   "masked": 299,
+   "leaked": 1,
+   "leak_rate": 0.0033,
+   "any_left_rate": 0.0033,
+   "refused_rate": 0.0
+  },
+  "vehicle.plate|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.plate|undeclared|drop_1": {
+   "total": 300,
+   "masked": 169,
+   "leaked": 131,
+   "leak_rate": 0.4367,
+   "any_left_rate": 0.4367,
+   "refused_rate": 0.0
+  },
+  "vehicle.plate|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 242,
+   "leaked": 55,
+   "partly_masked": 3,
+   "leak_rate": 0.1833,
+   "any_left_rate": 0.1933,
+   "refused_rate": 0.0
+  },
+  "vehicle.plate|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 243,
+   "leaked": 53,
+   "partly_masked": 4,
+   "leak_rate": 0.1767,
+   "any_left_rate": 0.19,
+   "refused_rate": 0.0
+  },
+  "vehicle.vin|declared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.vin|declared|drop_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.vin|declared|ocr_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.vin|declared|ocr_2": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.vin|undeclared|as_written": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.vin|undeclared|drop_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.vin|undeclared|ocr_1": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  },
+  "vehicle.vin|undeclared|ocr_2": {
+   "total": 300,
+   "masked": 300,
+   "leak_rate": 0.0,
+   "any_left_rate": 0.0,
+   "refused_rate": 0.0
+  }
+ },
+ "statement": "Synthetic values made realistic (ADR-135); not real people."
+}

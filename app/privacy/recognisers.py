@@ -22,6 +22,7 @@ import bisect
 import re
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from functools import lru_cache
 
 from app.privacy.misreads import (
     DIGIT_LOOKALIKES,
@@ -36,9 +37,12 @@ from app.privacy.wordlists import (
     BUSINESS_SUFFIXES,
     COMMON_CAPITALISED,
     FUNCTION_WORDS,
+    HINGLISH_WORDS,
     MEDICAL_TERMS,
     MONEY_WORDS,
     NAME_TITLES,
+    ORDINARY_WORDS,
+    PERSON_VERBS,
     PLACE_NAMES,
     STATE_CODES,
     STREET_WORDS,
@@ -200,11 +204,12 @@ _PLATE = re.compile(
     + r"(?P<s>[A-Za-z]{2})[ \-.]?\d{1,2}[A-Za-z]?[ \-.]?(?:[A-Za-z]{1,3}[ \-.]?)?\d{4}"
     + _NOT_ALNUM_AFTER
 )
-# The number written without its leading zeros ("MH 12 AB 123"): capitals and separators
-# only, so ordinary lower-case words around a small number are not read as a plate.
+# The number written without its leading zeros ("MH 12 AB 123", "MH12 AB 123"), or with
+# a digit lost to a poor scan: capitals and separators only, so ordinary lower-case words
+# around a small number are not read as a plate.
 _UNPADDED_PLATE = re.compile(
     _NOT_ALNUM_BEFORE
-    + r"(?P<s>[A-Z]{2})[ \-.]\d{1,2}[A-Z]?[ \-.][A-Z]{1,3}[ \-.]\d{1,3}"
+    + r"(?P<s>[A-Z]{2})[ \-.]?\d{1,2}[A-Z]?[ \-.][A-Z]{1,3}[ \-.]\d{1,3}"
     + _NOT_ALNUM_AFTER
 )
 _BH_PLATE = re.compile(
@@ -273,12 +278,57 @@ _JOINED_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("financial.account", re.compile(r"\d{12,18}")),
 )
 _PIECE = re.compile(r"[A-Za-z0-9]+")
+# The shortest joined or misread shape: a plate, two letters, one digit and four digits.
+_SHORTEST_SHAPE = 7
 _JOIN_GAP = re.compile(r"[ \t\r\n.\-/]{1,3}")
 _MAX_PIECES = 6
+# The lengths each shape can fullmatch (its regex's least and greatest width; a unit test
+# keeps them in step). Joins are tried per length, so a run of short pieces ("AB 12 AB 12
+# ...", review 2026-12-16) costs a dictionary lookup per join, not a regex per shape.
+_JOINED_LENGTHS: dict[str, tuple[int, int]] = {
+    "personal.pan": (10, 10),
+    "financial.ifsc": (11, 11),
+    "personal.licence": (15, 15),
+    "vehicle.plate": (7, 12),
+    "vehicle.vin": (17, 17),
+    "personal.aadhaar": (12, 12),
+    "personal.phone": (10, 12),
+    "financial.account": (12, 18),
+}
 
 
+def _by_length(
+    shapes: tuple[tuple[str, re.Pattern[str]], ...], lengths: dict[str, tuple[int, int]]
+) -> dict[int, tuple[tuple[str, re.Pattern[str]], ...]]:
+    """For each length, the shapes that can match a value that long, in their order."""
+    longest = max(high for _, high in lengths.values())
+    return {
+        n: tuple(
+            (data_class, shape)
+            for data_class, shape in shapes
+            if lengths[data_class][0] <= n <= lengths[data_class][1]
+        )
+        for n in range(longest + 1)
+    }
+
+
+_JOINED_BY_LENGTH = _by_length(_JOINED_SHAPES, _JOINED_LENGTHS)
+
+
+def _gaps_fit(text: str, pieces: list[re.Match[str]], gap: re.Pattern[str]) -> list[bool]:
+    """Whether the gap after each piece joins it to the next one: read once per text, not
+    once per join that crosses it."""
+    return [
+        gap.fullmatch(text, pieces[k].end(), pieces[k + 1].start()) is not None
+        for k in range(len(pieces) - 1)
+    ]
+
+
+# A text that repeats a few pieces asks about the same joins again and again; the answer
+# depends only on the joined string, so it is kept (bounded; a cache miss costs nothing).
+@lru_cache(maxsize=4096)
 def _joined_class(joined: str) -> str | None:
-    for data_class, shape in _JOINED_SHAPES:
+    for data_class, shape in _JOINED_BY_LENGTH.get(len(joined), ()):
         match = shape.fullmatch(joined)
         if match is None:
             continue
@@ -292,16 +342,19 @@ def _joined_class(joined: str) -> str | None:
 
 def split_values(text: str) -> Iterator[Span]:
     pieces = [m for m in _PIECE.finditer(text) if not any(c.islower() for c in m.group())]
+    words = [m.group() for m in pieces]
+    joins = _gaps_fit(text, pieces, _JOIN_GAP)
     for i, first in enumerate(pieces):
         best: Span | None = None
-        joined = first.group()
+        joined = words[i]
         for j in range(i + 1, min(len(pieces), i + _MAX_PIECES)):
-            gap = text[pieces[j - 1].end() : pieces[j].start()]
-            if not _JOIN_GAP.fullmatch(gap):
+            if not joins[j - 1]:
                 break
-            joined += pieces[j].group()
+            joined += words[j]
             if len(joined) > 20:
                 break
+            if len(joined) < _SHORTEST_SHAPE:
+                continue  # no shape is this short
             data_class = _joined_class(joined)
             # A VIN is the loosest shape: it replaces a shorter, specific match only when
             # the pieces it adds hold a digit, so "<PAN pieces> CLAIMED" stays a PAN and
@@ -337,6 +390,16 @@ _MISREAD_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("personal.phone", re.compile(rf"(?:91|0)?(?P<D>{_DT}{{10}})")),
     ("financial.account", re.compile(rf"(?P<D>{_DT}{{12,18}})")),
 )
+_MISREAD_LENGTHS: dict[str, tuple[int, int]] = {
+    "personal.licence": (15, 15),
+    "personal.pan": (10, 10),
+    "financial.ifsc": (11, 11),
+    "vehicle.plate": (7, 11),
+    "personal.aadhaar": (12, 12),
+    "personal.phone": (10, 12),
+    "financial.account": (12, 18),
+}
+_MISREAD_BY_LENGTH = _by_length(_MISREAD_SHAPES, _MISREAD_LENGTHS)
 _MAX_SWAPS = 2
 # Pieces of one misread value: joined by a space, hyphen or slash, or by a dot with no
 # space after it (a full stop ends a sentence, not a value).
@@ -361,11 +424,12 @@ def _swapped(match: re.Match[str]) -> tuple[list[int], str]:
     return swapped, "".join(chars).upper()
 
 
-def _misread_class(joined: str, lone: set[int], lower_pieces: bool) -> str | None:
+@lru_cache(maxsize=4096)
+def _misread_class(joined: str, lone: frozenset[int], lower_pieces: bool) -> str | None:
     """The class of a joined value read with one or two look-alikes swapped back. A swap
     inside a piece of one character ("I", "O" as a word) does not count: that is a word.
     Pieces with lower-case letters are read as a plate only, which a state code anchors."""
-    for data_class, shape in _MISREAD_SHAPES:
+    for data_class, shape in _MISREAD_BY_LENGTH.get(len(joined), ()):
         if lower_pieces and data_class != "vehicle.plate":
             continue
         match = shape.fullmatch(joined)
@@ -404,25 +468,42 @@ def misread_values(text: str) -> Iterator[Span]:
     Pieces in lower case count as a plate only: other lower-case words beside numbers are
     ordinary text ("Jan 2026 to 31" is not an IFSC)."""
     pieces = list(_ANY_PIECE.finditer(text))
+    words = [m.group() for m in pieces]
+    lower = [any(c.islower() for c in word) for word in words]
+    joins = _gaps_fit(text, pieces, _MISREAD_GAP)
+    # A start whose pieces, up to where joining stops, hold fewer characters than the
+    # shortest shape ("a-a-a-...") is passed over without trying a join.
+    run_end = list(range(len(pieces)))  # the last piece joining reaches from each one
+    for k in range(len(pieces) - 2, -1, -1):
+        if joins[k]:
+            run_end[k] = run_end[k + 1]
+    total = [0]  # characters in the pieces before each one
+    for word in words:
+        total.append(total[-1] + len(word))
     i = 0
     while i < len(pieces):
+        last = min(run_end[i], i + _MAX_PIECES - 1)
+        if total[last + 1] - total[i] < _SHORTEST_SHAPE:
+            i += 1
+            continue
         first = pieces[i]
         best: tuple[int, Span] | None = None
         joined = ""
+        has_lower = False
         lone: set[int] = set()
         for j in range(i, min(len(pieces), i + _MAX_PIECES)):
-            piece = pieces[j].group()
-            if j > i:
-                gap = text[pieces[j - 1].end() : pieces[j].start()]
-                if not _MISREAD_GAP.fullmatch(gap):
-                    break
+            piece = words[j]
+            if j > i and not joins[j - 1]:
+                break
             if len(piece) == 1:
                 lone.add(len(joined))
             joined += piece
+            has_lower = has_lower or lower[j]
             if len(joined) > 20:
                 break
-            lower_pieces = j > i and any(c.islower() for c in joined)
-            data_class = _misread_class(joined, lone, lower_pieces)
+            if len(joined) < _SHORTEST_SHAPE:
+                continue  # no shape is this short
+            data_class = _misread_class(joined, frozenset(lone), j > i and has_lower)
             if data_class is not None:
                 best = (j, Span(first.start(), pieces[j].end(), data_class))
         if best is None:
@@ -430,6 +511,98 @@ def misread_values(text: str) -> Iterator[Span]:
             continue
         yield best[1]
         i = best[0] + 1
+
+
+# Values right after the word that names their class, damaged by a poor scan: one
+# character lost ("PAN: UXWPG466H"), a look-alike in a place the strict rules and
+# misread_values do not fold, or a separator moved ("IFSC code UTIB 005049"). The cue says
+# what the value is, so a value of about the right length and mix of letters and digits
+# is masked as that class (ADR-156). Exact values are found by the rules before this one.
+_NEAR_CUES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "personal.pan",
+        re.compile(r"(?:\bpan\b|permanent\s+account\s+number)(?:\s+card)?" + _FILLER, re.I),
+    ),
+    ("financial.ifsc", re.compile(r"\bifsc\b(?:\s+code)?" + _FILLER, re.I)),
+    (
+        "vehicle.plate",
+        re.compile(
+            r"(?:\bregn?\b\.?|\bregistration\b|\bvehicle\b|\bcar\b|\bbike\b|\bscooter\b"
+            r"|\btruck\b)(?P<label>" + _FILLER + r")",
+            re.I,
+        ),
+    ),
+    (
+        "personal.phone",
+        re.compile(
+            r"(?:\bphone\b|\bmobile\b|\bmob\b|\bcell\b|\btel\b|\bwhatsapp\b|\bph\b"
+            r"|\bcontact\b|reach\s+me\s+(?:on|at)|alternate\s+(?:no|number))" + _FILLER,
+            re.I,
+        ),
+    ),
+    ("financial.account", re.compile(r"(?:account|\ba/c\b|\bacct\b|\bac\b)" + _FILLER, re.I)),
+)
+_NEAR_PIECE = re.compile(r"[A-Za-z0-9]+")
+_NEAR_GAP = re.compile(r"[ \t\-./]{1,2}")
+_NEAR_LENGTH = {
+    "personal.pan": (8, 11),
+    "financial.ifsc": (9, 12),
+    "vehicle.plate": (6, 11),
+    "personal.phone": (9, 13),
+    "financial.account": (8, 20),
+}
+
+
+def _near_class_fits(data_class: str, joined: str, labelled: bool) -> bool:
+    low, high = _NEAR_LENGTH[data_class]
+    if not low <= len(joined) <= high:
+        return False
+    letters = sum(c.isalpha() for c in joined)
+    digits = len(joined) - letters
+    as_digits = sum(c.isdigit() or c in TO_DIGIT for c in joined)
+    if data_class == "personal.pan":
+        return letters >= 3 and digits >= 2
+    if data_class == "financial.ifsc":
+        head = "".join(TO_LETTER.get(c, c) for c in joined[:3])
+        return head.isalpha() and "0" in joined[3:5].replace("O", "0") and digits >= 1
+    if data_class == "vehicle.plate":
+        if letters < 2 or digits < 2:
+            return False
+        state = "".join(TO_LETTER.get(c, c) for c in joined[:2]).upper()
+        return labelled or state in STATE_CODES or (joined[:2].isdigit() and "BH" in joined)
+    return as_digits == len(joined) and digits >= len(joined) - 2  # phone, account
+
+
+def cued_near_values(text: str) -> Iterator[Span]:
+    for data_class, cue in _NEAR_CUES:
+        for match in cue.finditer(text):
+            labelled = bool(match.groupdict().get("label", "").strip())
+            pieces: list[re.Match[str]] = []
+            pos, case = match.end(), ""
+            if text.startswith("+", pos):
+                pos += 1  # a country code's plus
+            while len(pieces) < 5:
+                piece = _NEAR_PIECE.match(text, pos)
+                if piece is None:
+                    break
+                word = piece.group()
+                if word.isalpha() and len(word) >= 4 and (pieces or data_class == "vehicle.plate"):
+                    break  # a word, not a piece of a code
+                letters = "".join(c for c in word if c.isalpha() and c not in TO_DIGIT)
+                piece_case = "lower" if letters.islower() else "upper" if letters else ""
+                if case and piece_case and piece_case != case:
+                    break  # "KA 05 was": a word of the sentence after a code
+                case = case or piece_case
+                pieces.append(piece)
+                gap = _NEAR_GAP.match(text, piece.end())
+                if gap is None:
+                    break
+                pos = gap.end()
+            for last in range(len(pieces), 0, -1):
+                joined = "".join(p.group() for p in pieces[:last])
+                if _near_class_fits(data_class, joined, labelled):
+                    yield Span(pieces[0].start(), pieces[last - 1].end(), data_class)
+                    break
 
 
 # --- word-list rules: addresses, diagnoses, names ---
@@ -565,9 +738,13 @@ def diagnoses(text: str) -> Iterator[Span]:
         yield Span(start, right.end() if right else word.end(), "health.diagnosis")
 
 
-_CAP_WORD = r"[A-Z][a-z][A-Za-z'\-]{0,30}"
+# A capitalised word; two capitals before the first lower-case letter too ("DSouza").
+_CAP_WORD = r"[A-Z][A-Z]?[a-z][A-Za-z'\-]{0,30}"
 _NAME_RUN = re.compile(rf"(?<![A-Za-z'\-]){_CAP_WORD}(?:[ \t]{{1,3}}{_CAP_WORD}){{1,3}}")
 _INITIALS = re.compile(rf"(?<![A-Za-z])(?:[A-Z]\.[ \t]?){{1,3}}{_CAP_WORD}(?:[ \t]{_CAP_WORD})?")
+# One initial in lower case, as OCR gives it ("k. Pavithra"); not a run of them ("e.g.",
+# "a.m."), which the dot before excludes (ADR-156).
+_LOWER_INITIAL = re.compile(rf"(?<![A-Za-z.])[a-z]\.[ \t]?{_CAP_WORD}(?:[ \t]{_CAP_WORD})?")
 _NAME_CUE = re.compile(
     r"(?:\b(?i:" + "|".join(NAME_TITLES) + r")\.?|\b(?i:i\s+am|i'm|my\s+name\s+is|name\s*(?:is|:)"
     r"|this\s+is|speaking\s+with|regards|sincerely|yours\s+(?:faithfully|sincerely|truly)"
@@ -711,18 +888,222 @@ def letters_view(text: str) -> str:
     return "".join(chars)
 
 
-def _possible_name_beside(text: str, word: re.Match[str], other: re.Match[str]) -> bool:
-    """Whether `other`, a word right beside `word` (only spaces or line breaks between
-    them), could be another part of the same name: not listed itself, not a common word."""
-    gap = text[min(word.end(), other.end()) : max(word.start(), other.start())]
-    if not gap.isspace():
-        return False  # punctuation, a digit or a blanked value between: not one name
-    folded = other.group().lower().removesuffix("'s")
-    return (
-        fold_text(other.group()) not in _FOLDED_NAME_WORDS
-        and folded not in FUNCTION_WORDS
-        and folded not in COMMON_CAPITALISED
-        and folded not in NAME_TITLES
+# --- names in any case, read by context (ADR-156) ---
+#
+# Transcripts, OCR and hurried letters lose capitals ("insured: tushar shinde", "MY
+# BROTHER KAVYA BHAT"), so after a cue, before a verb of speaking, and beside a listed
+# name word, the words are read in any case. A word stops the name when it is an ordinary
+# word (FUNCTION_WORDS, COMMON_CAPITALISED, NAME_TITLES, ORDINARY_WORDS), a lower-case
+# Hinglish word (HINGLISH_WORDS), a lower-case word ending in -ing or -ly ("i am writing",
+# "kindly"), or holds a digit; a comma, a line break or other punctuation ends it too.
+
+_ORDINARY = FUNCTION_WORDS | COMMON_CAPITALISED | ORDINARY_WORDS | frozenset(NAME_TITLES)
+_RELATIONS = (
+    r"(?:brother|sister|father|mother|son|daughter)(?:[ \-]in[ \-]law)?|wife|husband|uncle"
+    r"|aunt|cousin|nephew|niece|friend|neighbou?r|colleague|spouse"
+)
+_ROLES = (
+    r"driver|owner|claimant|insured|assured|customer|caller|witness|nominee|complainant"
+    r"|applicant|proposer|policy\s?holder|beneficiary|payee|account\s+holder"
+)
+_ANY_CASE_CUE = re.compile(
+    r"(?<![A-Za-z])(?i:"
+    r"(?:mr|mrs|ms|miss|dr|shri|sri|smt|kumari|kum)\b\.?"
+    r"|my\s+name\s+is|name\s+is|i\s+am|i'm|this\s+is|speaking\s+with|i,"
+    # Relation marks on forms, also as OCR misreads them ("S/|", "S/0"); care of.
+    r"|[sdwc][/|\\][o0|l1](?![A-Za-z])|s/d/w\s+of|(?:son|daughter|wife|husband)\s+of"
+    r"|care\s+of|father'?s\s+name"
+    r"|(?:(?:my|his|her|our|their|your|the)\s+)?(?:" + _RELATIONS + r")(?:'?s?\s+name)?"
+    r"|regards|sincerely|faithfully|truly|thanking\s+you|signed(?:\s+by)?"
+    r"|spoke|spoken|talked|speak|met|contact(?:ed)?|attn|attention"
+    r"|(?:reported|told|informed|driven|attended|accompanied|handed\s+over)\s+by"
+    r"|handed\s+over\s+to|statement\s+of|on\s+behalf\s+of|(?:to|with)"
+    r")(?![A-Za-z])"
+)
+# A role is a label before a name ("Insured: tushar shinde", "Driver name - ravi", a role
+# word starting its line) or a word of a sentence ("the insured bears the cost"): in a
+# sentence only a capitalised or ALL-CAPS name after it is read.
+_ROLE_CUE = re.compile(r"(?<![A-Za-z])(?i:(?:" + _ROLES + r")(?P<label>'?s?\s+name)?)(?![A-Za-z'])")
+_CUE_TAIL = re.compile(r"[ \t]{0,3}(?:[,:\-][ \t]{0,3})?(?:\r?\n[ \t]{0,3})?")
+_PHRASE_GAP = re.compile(r"[ \t]{1,3}")
+_MAX_NAME_WORDS = 5
+# A name written in lower case has at most three words beside its initials.
+_MAX_LOWER_NAME_WORDS = 4
+
+
+def _name_like(word: str, lower_ok: bool = True) -> bool:
+    """Whether one word may be part of a name: an initial ("K", "K.", "k.") or a word that
+    is not ordinary, in any case when lower_ok, else with a capital. "I" alone is the
+    pronoun."""
+    bare = word.rstrip(".")
+    if len(bare) == 1:
+        return word.endswith(".") or (bare.isupper() and bare != "I")
+    key = bare.lower().removesuffix("'s")
+    if key in _ORDINARY:
+        return False
+    if bare.islower():
+        return lower_ok and key not in HINGLISH_WORDS and not key.endswith(("ing", "ly"))
+    return True
+
+
+def _phrase_words(text: str, start: int, lower_ok: bool = True) -> list[re.Match[str]]:
+    """The name-like words from start, one to three spaces or tabs apart."""
+    words: list[re.Match[str]] = []
+    pos = start
+    while len(words) < _MAX_NAME_WORDS:
+        word = _NAME_WORD.match(text, pos)
+        if word is None or not _name_like(word.group(), lower_ok):
+            break
+        if not words and word.group() == "A":
+            break  # the article starting a sentence ("Caller: A stone hit the car")
+        after = word.end()
+        if after < len(text) and (text[after].isalnum() or text[after] in "'@"):
+            break  # glued to a digit or an address: not a plain word
+        words.append(word)
+        gap = _PHRASE_GAP.match(text, after)
+        if gap is None:
+            break
+        pos = gap.end()
+    return words
+
+
+def _real_phrase(words: list[re.Match[str]]) -> bool:
+    """A name needs a word of two or more letters, two initials, or an initial with a dot:
+    a lone capital after a cue ("Contact A") is not one."""
+    long_words = [w for w in words if len(w.group().rstrip(".")) > 1]
+    return bool(long_words) or len(words) > 1 or words[0].group().endswith(".")
+
+
+# The first word of every cue above: the cue patterns are tried only where one starts, so
+# a long text costs one pass of a simple word pattern (ADR-031: linear time).
+_CUE_FIRST_WORDS = frozenset(
+    """
+    mr mrs ms miss dr shri sri smt kumari kum my name i i'm this speaking s d w c son daughter
+    wife husband care father father's his her our their your the brother sister mother uncle
+    aunt cousin nephew niece friend neighbour neighbor colleague spouse regards sincerely
+    faithfully truly thanking signed spoke spoken talked speak met contact contacted attn
+    attention reported told informed driven attended accompanied handed statement on to with
+    """.split()
+)
+_ROLE_FIRST_WORDS = frozenset(
+    """
+    driver owner claimant insured assured customer caller witness nominee complainant
+    applicant proposer policy policyholder beneficiary payee account
+    """.split()
+)
+_CUE_START = re.compile(r"(?<![A-Za-z])[A-Za-z][A-Za-z']*")
+
+
+def _cued_any_case(text: str) -> Iterator[Span]:
+    for word in _CUE_START.finditer(text):
+        first = word.group().lower()
+        if first in _CUE_FIRST_WORDS:
+            cue = _ANY_CASE_CUE.match(text, word.start())
+            if cue is not None and not (
+                cue.group().lower() in ("to", "with") and not _after_speaking(text, cue.start())
+            ):
+                yield from _phrase_after(text, cue.end(), lower_ok=True)
+        if first.removesuffix("'s") in _ROLE_FIRST_WORDS:
+            role = _ROLE_CUE.match(text, word.start())
+            if role is None:
+                continue
+            tail = _CUE_TAIL.match(text, role.end())
+            label = (
+                bool(role.group("label"))
+                or _starts_line(text, role.start())
+                or bool(tail and tail.group().strip())
+            )
+            yield from _phrase_after(text, role.end(), lower_ok=label)
+
+
+def _starts_line(text: str, at: int) -> bool:
+    """Whether only white space stands between the start of the line and `at`. It reads
+    back over the white space alone, so a long line with many role words costs each
+    character once, not once per role word (review 2026-12-16: "driver is " repeated)."""
+    k = at
+    while k > 0 and text[k - 1] != "\n" and text[k - 1].isspace():
+        k -= 1
+    return k == 0 or text[k - 1] == "\n"
+
+
+def _phrase_after(text: str, cue_end: int, lower_ok: bool) -> Iterator[Span]:
+    tail = _CUE_TAIL.match(text, cue_end)
+    start = tail.end() if tail else cue_end
+    if start == cue_end and text[cue_end - 1] != ",":
+        return  # a cue glued to the next word is not one
+    words = _phrase_words(text, start, lower_ok)
+    lower_words = sum(1 for w in words if len(w.group().rstrip(".")) > 1 and w.group().islower())
+    if lower_words >= _MAX_LOWER_NAME_WORDS:
+        return  # four lower-case words in a row are a sentence ("driver ne bola brake fail")
+    if words and _real_phrase(words):
+        yield Span(words[0].start(), words[-1].end(), "personal.name")
+
+
+_SPEAKING = re.compile(r"(?i:spoke|spoken|talked|speak|speaking|told|said|wrote|sent)[ \t]+$")
+
+
+def _after_speaking(text: str, at: int) -> bool:
+    """Whether "to" or "with" at `at` follows a verb of speaking ("spoke to", "sent to")."""
+    return _SPEAKING.search(text, max(0, at - 12), at) is not None
+
+
+_PERSON_VERB = re.compile(
+    r"(?<![A-Za-z0-9'\-])(?i:" + "|".join(sorted(PERSON_VERBS)) + r")(?![A-Za-z0-9'\-])"
+)
+
+
+def _before_person_verbs(text: str) -> Iterator[Span]:
+    """One to three name-like words right before "called", "told" and the like ("manasi
+    gaikwad called twice"), after the start of a line or an ordinary word."""
+    for verb in _PERSON_VERB.finditer(text):
+        window = max(0, verb.start() - 120)
+        before = list(_NAME_WORD.finditer(text, window, verb.start()))
+        run: list[re.Match[str]] = []
+        edge = verb.start()
+        for word in reversed(before):
+            glued = (word.start() > 0 and text[word.start() - 1].isalnum()) or (
+                word.end() < len(text) and text[word.end()].isalnum()
+            )
+            if (
+                len(run) == 3
+                or glued
+                or (word.start() == window and window > 0)
+                or not _PHRASE_GAP.fullmatch(text, word.end(), edge)
+                or not _name_like(word.group())
+            ):
+                break
+            run.insert(0, word)
+            edge = word.start()
+        if run and _real_phrase(run):
+            yield Span(run[0].start(), run[-1].end(), "personal.name")
+
+
+def _listed_with_neighbours(text: str) -> Iterator[Span]:
+    """A listed given name or surname in any case or misread, with no cue and no capital
+    ("spoke to rajesh", "RAJESH called"), and the name-like words right beside it
+    ("rajesh sundaram", "Meenakshi<line break>Sundaram"): the whole run is one name, so no
+    part of it is left in clear (ADR-138, widened by ADR-156: before, a listed word beside
+    an unlisted one was left for the gateway to hold)."""
+    words = list(_WORD.finditer(text))
+    for i, word in enumerate(words):
+        if fold_text(word.group()) not in _FOLDED_NAME_WORDS:
+            continue
+        first = last = i
+        while first > 0 and i - first < 2 and _joins(text, words[first - 1], words[first]):
+            first -= 1
+        while last + 1 < len(words) and last - i < 2 and _joins(text, words[last], words[last + 1]):
+            last += 1
+        yield Span(words[first].start(), words[last].end(), "personal.name")
+
+
+def _joins(text: str, left: re.Match[str], right: re.Match[str]) -> bool:
+    """Whether two words are one name run: only spaces or line breaks between them, and
+    each is a listed name word or name-like."""
+    gap = text[left.end() : right.start()]
+    if not gap or not gap.isspace() or len(gap) > 3:
+        return False
+    return all(
+        fold_text(w.group()) in _FOLDED_NAME_WORDS or _name_like(w.group()) for w in (left, right)
     )
 
 
@@ -744,7 +1125,7 @@ def names(text: str) -> Iterator[Span]:
             end = word.end()
         if end > match.start("v"):
             yield Span(match.start("v"), end, "personal.name")
-    for rule in (_NAME_CUE, _NAME_RUN, _INITIALS, _HYPHEN_NAME):
+    for rule in (_NAME_CUE, _NAME_RUN, _INITIALS, _LOWER_INITIAL, _HYPHEN_NAME):
         group: str | int = "v" if rule is _NAME_CUE else 0
         # Listed places are common words only in a run with no cue (ADR-094): after
         # "Driver:" or "my name is", or as a surname after an initial, a place-like word is
@@ -754,20 +1135,9 @@ def names(text: str) -> Iterator[Span]:
             start, end = _without_common_edges(text, match.start(group), match.end(group), places)
             if start < end:
                 yield Span(start, end, "personal.name")
-    # A listed given name or surname in any case or misread, with no cue and no capital
-    # ("spoke to rajesh", "RAJESH called"): the gateway holds such a word anyway (ADR-040),
-    # so intake tokenises it instead (ADR-138). Only when no other possible name word
-    # stands right beside it: in "rajesh sundaram" or "Meenakshi<line break>Sundaram" the
-    # unlisted part would be left in clear and the prompt would pass the gateway, so the
-    # listed word stays and the gateway holds the call, as before.
-    words = list(_WORD.finditer(text))
-    for i, word in enumerate(words):
-        if fold_text(word.group()) not in _FOLDED_NAME_WORDS:
-            continue
-        beside = [words[i - 1]] if i > 0 else []
-        beside += [words[i + 1]] if i + 1 < len(words) else []
-        if not any(_possible_name_beside(text, word, other) for other in beside):
-            yield Span(word.start(), word.end(), "personal.name")
+    yield from _cued_any_case(text)
+    yield from _before_person_verbs(text)
+    yield from _listed_with_neighbours(text)
 
 
 # --- catch-all ---
@@ -796,6 +1166,7 @@ RULES: tuple[Rule, ...] = (
     shaped_values,  # licence before plate and phone: a licence starts like a plate
     split_values,  # the same shapes written in pieces
     misread_values,  # the same shapes misread by OCR (ADR-138)
+    cued_near_values,  # a damaged value right after its class word (ADR-156)
     addresses,  # before names: "17 Gandhi Road" is an address, not a name
     diagnoses,  # before names: "Canary-grade" style capitals inside a diagnosis
     names,
