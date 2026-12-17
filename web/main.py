@@ -24,8 +24,10 @@ in web/static, its history cache off; no-store on every page and fragment.
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 import httpx
 from fastapi import FastAPI, Request
@@ -35,7 +37,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from web import claim_screens, display, other_screens
+from web import claim_screens, display, i18n, other_screens
 from web.api import TIMEOUT_SECONDS, ApiClient
 from web.core import HERE, Ui, Users, read_users
 from web.sessions import COOKIE
@@ -45,6 +47,12 @@ API_URL = os.environ.get("WEB_API_URL", "http://127.0.0.1:8000")
 TOKENS_FILE = Path(os.environ.get("WEB_TOKENS_FILE", str(ROOT / "data" / "demo" / "tokens.json")))
 
 SUGGESTED = claim_screens.SUGGESTED
+# Where an identity or language switch may return to: one of our pages, never a URL.
+RETURN_TO = re.compile(
+    r"^/(claims|approvals|investigations|intake|fraud|security|monitoring"
+    r"|claims/CL-[0-9]{5,8})?$"
+)
+FILTERS = {"open": "Open", "settled": "Settled", "all": "All"}
 # The names the demo serves on; a request for any other Host is refused (DNS rebinding).
 HOSTS = ("127.0.0.1", "localhost", "[::1]")
 CSP = (
@@ -115,12 +123,23 @@ def create_app(
         request.state.session = ui.sessions.sign_in(
             ui.session(request), username, entry["role"], entry["token"]
         )
-        return RedirectResponse("/", status_code=303)
+        back = await ui.field(request, "next", 80)
+        return RedirectResponse(back if RETURN_TO.match(back) else "/", status_code=303)
 
-    @app.get("/", response_class=HTMLResponse)
-    def worklist(request: Request) -> HTMLResponse:
-        if ui.token(request) is None:
-            return ui.render(request, "worklist.html", rows=[], reply=None)
+    @app.post("/lang", response_model=None)
+    async def switch_language(request: Request) -> Response:
+        """The screen language, a UI preference of this session (ADR-151, third revision)."""
+        if not await ui.csrf_ok(request):
+            return ui.refused(request, "csrf", 403)
+        lang = await ui.field(request, "lang", 4)
+        if lang in i18n.LANGS:
+            ui.session(request).lang = lang
+        back = await ui.field(request, "next", 80)
+        return RedirectResponse(back if RETURN_TO.match(back) else "/", status_code=303)
+
+    def claim_rows(request: Request) -> tuple[Any, list[dict[str, Any]]]:
+        """One row per claim the API lists for this user, with the words the screens show.
+        Every value is read from the API; "your turn" compares its labels with the role."""
         listed, ids = ui.list_claims(request)
         status = {
             str(i.get("claim_id")): str(i.get("status", ""))
@@ -133,21 +152,81 @@ def create_app(
             pays = ui.get(request, f"/claims/{claim_id}/payments")
             payments = pays.body if pays.ok and isinstance(pays.body, list) else []
             body = detail.body if detail.ok and isinstance(detail.body, dict) else {}
-            waits, next_actor = display.waiting_on(status.get(claim_id, ""), payments)
+            code = status.get(claim_id, "")
+            waits, next_actor = display.waiting_on(code, payments)
+            step = display.step(code, payments)
+            words, tab = claim_screens.NEXT_BY_STATUS.get(code, claim_screens.NEXT_BY_STEP[step])
+            tag, tone = display.status_tag(code)
+            pay = display.open_payment(payments)
             rows.append(
                 {
                     "claim_id": claim_id,
-                    "status": status.get(claim_id, ""),
+                    "status": code,
+                    "tag": tag,
+                    "tone": tone,
+                    "step": step,
+                    "settled": code in display.SETTLED,
                     "incident_type": body.get("incident_type", "—"),
                     "incident_date": body.get("incident_date", "—"),
+                    "location": body.get("location", ""),
                     "estimate": body.get("estimate_amount"),
                     "reserve": body.get("reserve"),
+                    "payout": pay.get("amount") if pay else None,
+                    "hold": pay.get("hold_reason") if pay else None,
                     "waits": waits,
                     "next": next_actor,
+                    "next_words": words,
+                    "next_tab": tab,
                     "my_turn": next_actor == ui.role(request),
                 }
             )
-        return ui.render(request, "worklist.html", rows=rows, reply=listed)
+        return listed, rows
+
+    @app.get("/", response_class=HTMLResponse)
+    def my_work(request: Request, c: str = "") -> HTMLResponse:
+        """My work: the claims waiting on this user first, then the rest; a selected claim
+        shows its summary and the one next step beside the list (list-detail)."""
+        if ui.token(request) is None:
+            return ui.render(request, "worklist.html", rows=[], reply=None, chosen=None)
+        listed, rows = claim_rows(request)
+        chosen = next((r for r in rows if r["claim_id"] == c), None)
+        if chosen is None:
+            chosen = next((r for r in rows if r["my_turn"]), rows[0] if rows else None)
+        return ui.render(request, "worklist.html", rows=rows, reply=listed, chosen=chosen)
+
+    @app.get("/claims", response_class=HTMLResponse)
+    def all_claims(request: Request, filter: str = "open", q: str = "") -> HTMLResponse:
+        """Every claim the API lists for this user; the filter and the search only pick rows."""
+        if filter not in FILTERS:
+            filter = "open"
+        q = q.strip()[:40]
+        if ui.token(request) is None:
+            return ui.render(
+                request, "claims.html", rows=[], reply=None, filter=filter, q=q, filters=FILTERS
+            )
+        listed, rows = claim_rows(request)
+        if filter == "open":
+            rows = [r for r in rows if not r["settled"]]
+        elif filter == "settled":
+            rows = [r for r in rows if r["settled"]]
+        if q:
+            rows = [
+                r
+                for r in rows
+                if q.lower() in f"{r['claim_id']} {r['status']} {r['location']}".lower()
+            ]
+        return ui.render(
+            request, "claims.html", rows=rows, reply=listed, filter=filter, q=q, filters=FILTERS
+        )
+
+    @app.get("/investigations", response_class=HTMLResponse)
+    def investigations(request: Request) -> HTMLResponse:
+        """Claims under investigation or with a payout held, as the API reports them."""
+        if ui.token(request) is None:
+            return ui.render(request, "investigations.html", rows=[], reply=None)
+        listed, rows = claim_rows(request)
+        rows = [r for r in rows if r["status"] == "investigation" or r["hold"]]
+        return ui.render(request, "investigations.html", rows=rows, reply=listed)
 
     claim_screens.register(app, ui)
     other_screens.register(app, ui)

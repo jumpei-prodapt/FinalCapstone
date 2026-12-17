@@ -1,5 +1,5 @@
 {% import "macros.html" as m %}
-<div class="tabpane" data-testid="tab-investigation">
+<section class="sec" id="sec-investigation" data-testid="tab-investigation">
   {% include "partials/action.html" %}
   <h3>Investigation cases</h3>
   {% if cases.ok %}
@@ -7,7 +7,7 @@
   {% else %}
   {% with r=cases, prefix="Investigation cases" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
-  <form method="post" action="/claims/{{ claim_id }}/investigations" hx-post="/claims/{{ claim_id }}/investigations" hx-target="#tab-body" class="card formgrid" data-testid="open-case">
+  <form method="post" action="/claims/{{ claim_id }}/investigations" hx-post="/claims/{{ claim_id }}/investigations" hx-target="#sec-investigation" hx-swap="outerHTML" class="card formgrid" data-testid="open-case">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     <h3>Open an investigation (investigator; holds every payout)</h3>
     <label>Reason code <select name="reason_code">{% for r in reasons %}<option>{{ r }}</option>{% endfor %}</select></label>
@@ -28,4 +28,4 @@
     </form>
     <div id="notes" aria-live="polite"></div>
   </div>
-</div>
+</section>

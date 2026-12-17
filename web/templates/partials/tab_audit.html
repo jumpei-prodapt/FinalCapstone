@@ -1,5 +1,5 @@
 {% import "macros.html" as m %}
-<div class="tabpane" data-testid="tab-audit">
+<section class="sec" id="sec-audit" data-testid="tab-audit">
   <h3>Audit trail</h3>
   <p class="note">Ids, actions, outcomes and reason codes only; rows never hold personal values. Viewing it is itself audited.</p>
   {% if trail.ok %}
@@ -13,4 +13,4 @@
     <a class="btn" href="/claims/{{ claim_id }}/trace?reads=1" hx-get="/claims/{{ claim_id }}/trace?reads=1" hx-target="#trace">…with read requests</a>
   </div>
   <div id="trace" aria-live="polite"></div>
-</div>
+</section>

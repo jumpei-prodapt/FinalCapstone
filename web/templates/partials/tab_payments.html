@@ -1,8 +1,8 @@
-<div class="tabpane" data-testid="tab-payments">
+<section class="sec" id="sec-payments" data-testid="tab-payments">
   {% include "partials/action.html" %}
   <details class="card"{% if action is defined and done_label == "Propose payout" %} open{% endif %}>
     <summary>Propose a payout (a proposal moves no money)</summary>
-    <form method="post" action="/claims/{{ claim_id }}/payments" hx-post="/claims/{{ claim_id }}/payments" hx-target="#tab-body" class="formgrid" data-testid="propose-form">
+    <form method="post" action="/claims/{{ claim_id }}/payments" hx-post="/claims/{{ claim_id }}/payments" hx-target="#sec-payments" hx-swap="outerHTML" class="formgrid" data-testid="propose-form">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
       <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
       <label>Amount (INR) <input type="text" name="amount" value="420000.00" inputmode="decimal" maxlength="20"></label>
@@ -29,11 +29,11 @@
     </table>
     {% endif %}
     <div class="actions">
-      <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-target="#tab-body">
+      <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/approve" hx-target="#sec-payments" hx-swap="outerHTML">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
         <button type="submit" class="btn">Approve</button>
       </form>
-      <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-target="#tab-body">
+      <form method="post" action="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-post="/claims/{{ claim_id }}/payments/{{ p.payment_id }}/execute" hx-target="#sec-payments" hx-swap="outerHTML">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
         <button type="submit" class="btn">Execute</button>
       </form>
@@ -48,4 +48,4 @@
   {% else %}
   {% with r=pays, prefix="Payouts" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
-</div>
+</section>

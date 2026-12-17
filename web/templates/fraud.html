@@ -2,6 +2,7 @@
 {% import "macros.html" as m %}
 {% block title %}Fraud cases{% endblock %}
 {% block content %}
+{% include "partials/oversight_nav.html" %}
 <h1>Fraud cases <span class="jp">不正案件</span></h1>
 <div class="msg info">A signal is a lead for an investigator to review, <strong>not a fraud finding</strong>. Counts are measured on the data loaded now (a reduced synthetic batch), not the scenario's full numbers.</div>
 {% if not session.token %}

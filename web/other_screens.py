@@ -67,12 +67,37 @@ def register(app: FastAPI, ui: Ui) -> None:
         return {"listed": listed, "rows": rows, "payee_rows": payee_rows, "unread": unread}
 
     @app.get("/approvals", response_class=HTMLResponse)
-    def approvals(request: Request) -> HTMLResponse:
+    def approvals(request: Request, p: str = "") -> HTMLResponse:
+        """Approvals as list and detail: payouts routed to this user's role first (compared
+        with the API's required_approver_role), then the rest; the selected payout shows its
+        basis and the checks beside the one action. The API decides the approval."""
         if ui.token(request) is None:
             return ui.render(
-                request, "approvals.html", listed=None, rows=[], payee_rows=[], unread=[]
+                request,
+                "approvals.html",
+                listed=None,
+                rows=[],
+                payee_rows=[],
+                unread=[],
+                chosen=None,
+                claim=None,
             )
-        return ui.render(request, "approvals.html", **queue(request))
+        found = queue(request)
+        role = ui.role(request)
+        for row in found["rows"]:
+            row["for_me"] = row.get("required_approver_role") == role and (
+                row.get("status") == "proposed"
+            )
+        found["rows"].sort(key=lambda row: not row["for_me"])
+        chosen = next((r for r in found["rows"] if r.get("payment_id") == p), None)
+        if chosen is None and found["rows"]:
+            chosen = found["rows"][0]
+        claim: dict[str, Any] | None = None
+        if chosen is not None:
+            got = ui.get(request, f"/claims/{chosen['claim_id']}")
+            claim = got.body if got.ok and isinstance(got.body, dict) else {}
+            chosen = {**chosen, "estimate": display.estimate_of(chosen)}
+        return ui.render(request, "approvals.html", chosen=chosen, claim=claim, **found)
 
     @app.post("/payments/{payment_id}/approve", response_class=HTMLResponse)
     async def approve(request: Request, payment_id: str) -> HTMLResponse:

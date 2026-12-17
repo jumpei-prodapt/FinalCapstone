@@ -1,35 +1,82 @@
 {% extends "base.html" %}
-{% block title %}Worklist{% endblock %}
+{% block title %}{{ t("My work") }}{% endblock %}
 {% block content %}
-<h1>Worklist <span class="jp">担当一覧</span></h1>
+<div class="pagehead">
+  <div>
+    <h1>{{ t("My work") }}</h1>
+    {% if session.token %}<p class="lead">{{ t("Claims waiting on you come first. Pick one to see what it needs, then open it.") }}</p>{% endif %}
+  </div>
+</div>
 {% if not session.token %}
-<p class="lead">Pick a demo identity at the top to see the claims your role can see.</p>
-{% else %}
-<p class="lead">Claims the API lists for <strong>{{ session.username }}</strong> ({{ session.role }}). “Your turn” marks claims waiting on your role.</p>
-{% if reply.status == 403 %}
+<div class="card filled">
+  <h2>{{ t("Pick a demo identity") }}</h2>
+  <p>{{ t("Choose who you are acting as in the menu at the top right. Each identity sees the claims and actions its role has in the API.") }}</p>
+</div>
+{% elif reply.status == 403 %}
 {% include "partials/nothing_to_see.html" %}
 {% else %}
-{% with r=reply, prefix="Claims" %}{% include "partials/reply.html" %}{% endwith %}
-{% endif %}
+{% with r=reply, prefix=t("Claims") %}{% include "partials/reply.html" %}{% endwith %}
 {% if reply.ok %}
-<table class="grid" data-testid="worklist">
-  <thead><tr><th>Claim</th><th>Status</th><th>Incident</th><th>Estimate</th><th>Reserve</th><th>Waiting on</th><th>Next</th></tr></thead>
-  <tbody>
-  {% for r in rows %}
-    <tr{% if r.my_turn %} class="mine"{% endif %}>
-      <td><a class="link" href="/claims/{{ r.claim_id }}">{{ r.claim_id }}</a></td>
-      <td><span class="badge s-{{ r.status }}">{{ r.status }}</span></td>
-      <td>{{ r.incident_type }} · {{ r.incident_date }}</td>
-      <td class="num">{{ rupees(r.estimate) }}</td>
-      <td class="num">{{ rupees(r.reserve) }}</td>
-      <td>{{ r.waits }}</td>
-      <td>{{ r.next }}{% if r.my_turn %} <span class="badge mine">your turn</span>{% endif %}</td>
-    </tr>
-  {% else %}
-    <tr><td colspan="7" class="muted">No claims for this identity.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+{% set mine = rows | selectattr("my_turn") | list %}
+{% set others = rows | rejectattr("my_turn") | rejectattr("settled") | list %}
+{% set settled = rows | rejectattr("my_turn") | selectattr("settled") | list %}
+<div class="split">
+  <div data-testid="worklist">
+    {% for heading, group, testid in [(t("Your turn"), mine, "your-turn"), (t("Waiting on others"), others, "waiting-others"), (t("Settled"), settled, "settled")] %}
+    {% if group or loop.first %}
+    <h2 class="listhead">{{ heading }} <span class="tag">{{ group | length }}</span></h2>
+    <ul class="list" data-testid="{{ testid }}">
+      {% for r in group %}
+      <li><a class="item{% if chosen and chosen.claim_id == r.claim_id %} on{% endif %}" href="/?c={{ r.claim_id }}">
+        <span class="title">{{ r.claim_id }}</span>
+        <span class="end"><span class="tag {{ r.tone }}">{{ t(r.tag) }}</span></span>
+        <span class="sub">{{ r.incident_type }} · {{ r.incident_date }}{% if r.location %} · {{ r.location }}{% endif %}</span>
+        <span class="sub">{{ t("Waiting on") }}: {{ r.waits }}</span>
+      </a></li>
+      {% else %}
+      <li class="empty">{{ t("Nothing is waiting on you.") }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+    {% if not rows %}<p class="muted">{{ t("No claims for this identity.") }}</p>{% endif %}
+  </div>
+  <div>
+    {% if chosen %}
+    {% set r = chosen %}
+    <div class="card" data-testid="chosen">
+      <div class="between">
+        <div>
+          <span class="label">{{ t("Claim") }}</span>
+          <h2><a href="/claims/{{ r.claim_id }}">{{ r.claim_id }}</a></h2>
+        </div>
+        <span class="tag {{ r.tone }}">{{ t(r.tag) }} <span class="code">{{ r.status }}</span></span>
+      </div>
+      <ol class="stepper" aria-label="{{ t('Claim steps') }}">
+        {% for s in steps %}<li class="{% if loop.index0 < r.step %}done{% elif loop.index0 == r.step %}current{% endif %}">{{ t(s) }}</li>{% endfor %}
+      </ol>
+      <dl class="facts">
+        <div><dt>{{ t("Incident") }}</dt><dd>{{ r.incident_type }} · {{ r.incident_date }}</dd></div>
+        <div><dt>{{ t("Garage estimate") }}</dt><dd class="num">{{ rupees(r.estimate) }}</dd></div>
+        <div><dt>{{ t("Reserve") }}</dt><dd class="num">{{ rupees(r.reserve) }}</dd></div>
+        {% if r.payout %}<div><dt>{{ t("Open payout") }}</dt><dd class="num">{{ rupees(r.payout) }}</dd></div>{% endif %}
+      </dl>
+      <div class="msg {% if r.hold %}warn{% else %}info{% endif %}">
+        <strong>{{ t("Waiting on") }}:</strong> {{ r.waits }}<br>
+        <strong>{{ t("Next to act") }}:</strong> {{ r.next }}{% if r.my_turn %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}
+        {% if r.hold %}<br>{{ t("Payout held") }} <span class="code">{{ r.hold }}</span>{% endif %}
+      </div>
+      <div class="actions">
+        <a class="btn filled" href="/claims/{{ r.claim_id }}?tab={{ r.next_tab }}">{{ t(r.next_words) }}</a>
+        <a class="btn" href="/claims/{{ r.claim_id }}">{{ t("Open claim") }}</a>
+      </div>
+      <p class="note">{{ t("The labels are read from the API. Whoever acts, the API decides each step and records it.") }}</p>
+    </div>
+    {% else %}
+    <div class="card filled"><p class="muted">{{ t("Select a claim to see what it needs.") }}</p></div>
+    {% endif %}
+  </div>
+</div>
 {% endif %}
 {% endif %}
 {% endblock %}

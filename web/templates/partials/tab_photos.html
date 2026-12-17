@@ -1,5 +1,5 @@
 {% import "macros.html" as m %}
-<div class="tabpane" data-testid="tab-photos">
+<section class="sec" id="sec-photos" data-testid="tab-photos">
   {% include "partials/action.html" %}
   <p class="note">Blurred by the API's redactor (plates and faces, no metadata). The model only ever sees the blurred copy.</p>
   {% if docs.ok %}
@@ -29,7 +29,7 @@
   {% endif %}
 
   <h3>Damage read from the photos</h3>
-  <form method="post" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" hx-target="#tab-body" class="actions">
+  <form method="post" action="/claims/{{ claim_id }}/damage" hx-post="/claims/{{ claim_id }}/damage" hx-target="#sec-photos" hx-swap="outerHTML" class="actions">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     <button type="submit" class="btn primary">Assess damage from photos</button>
     <span class="note">Needs the model; held without the key. Evidence for the adjuster: it changes no recommendation, reserve or status.</span>
@@ -54,4 +54,4 @@
   {% else %}
   {% with r=rec, prefix="Recommendation" %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
-</div>
+</section>

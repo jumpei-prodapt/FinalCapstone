@@ -28,6 +28,8 @@ class Session:
     username: str | None = None
     role: str | None = None
     token: str | None = field(default=None, repr=False)
+    # The screen language, a UI preference of this session: "en" (default) or "ja".
+    lang: str = "en"
     seen: float = field(default_factory=time.monotonic)
 
 
@@ -66,6 +68,7 @@ class SessionStore:
             self._sessions.pop(old.sid, None)
             session = self._new()
             session.username, session.role, session.token = username, role, token
+            session.lang = old.lang
             return session
 
     def __len__(self) -> int:

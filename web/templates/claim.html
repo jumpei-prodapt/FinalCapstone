@@ -1,46 +1,67 @@
 {% extends "base.html" %}
 {% block title %}{{ claim_id }}{% endblock %}
-{% block mainclass %}with-panel{% endblock %}
 {% block content %}
 <div class="claim-layout">
 <section class="claim-main">
-  <p class="crumb"><a href="/" class="link">Worklist</a> › {{ claim_id }}</p>
-  <h1>Claim <span data-testid="claim-id">{{ claim_id }}</span> <span class="jp">請求</span></h1>
+  <p class="crumb"><a href="/">{{ t("My work") }}</a> › <a href="/claims">{{ t("Claims") }}</a> › {{ claim_id }}</p>
+  <div class="claimhead">
+    <h1>{{ t("Claim") }} <span data-testid="claim-id">{{ claim_id }}</span></h1>
+    {% if claim.ok %}{% set tag, tone = status_tag(c.status) %}<span class="tag {{ tone }}">{{ t(tag) }} <span class="code">{{ c.status }}</span></span>{% endif %}
+  </div>
   {% if claim.status == 403 and claim.code == "role" %}
   {% include "partials/nothing_to_see.html" %}
   {% else %}
-  {% with r=claim, prefix="Claim" %}{% include "partials/reply.html" %}{% endwith %}
+  {% with r=claim, prefix=t("Claim") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
   {% if claim.ok %}
-  <div class="card hub" data-testid="waiting-on">
-    <div><span class="label">Status</span><span class="badge s-{{ c.status }}">{{ c.status }}</span></div>
-    <div><span class="label">Waiting on</span><strong>{{ waits }}</strong></div>
-    <div><span class="label">Next to act</span><strong data-testid="next-actor">{{ next_actor }}</strong>{% if next_actor == session.role %} <span class="badge mine">your turn</span>{% endif %}</div>
+  <ol class="stepper" aria-label="{{ t('Claim steps') }}" data-testid="stepper">
+    {% for s in steps %}<li class="{% if loop.index0 < step %}done{% elif loop.index0 == step %}current{% endif %}"{% if loop.index0 == step %} aria-current="step"{% endif %}>{{ t(s) }}</li>{% endfor %}
+  </ol>
+  {% if c.status == "investigation" or (payout and payout.hold_reason) %}
+  <div class="msg warn" role="status" data-testid="hold-banner">
+    <strong>{{ t("Payouts on this claim are held.") }}</strong>
+    {% if payout and payout.hold_reason %}<span class="code">{{ payout.hold_reason }}</span>{% endif %}
+    {{ t("While an investigation is open, the API executes no payout. It resumes only when the investigation is closed.") }}
   </div>
-  <div class="card overview">
+  {% endif %}
+  <div class="card tonal nextstep" data-testid="waiting-on">
+    <div class="what">
+      <span class="label">{{ t("Waiting on") }}</span>
+      <strong>{{ waits }}</strong>
+      <span>{{ t("Next to act") }}: <strong data-testid="next-actor">{{ next_actor }}</strong>{% if next_actor == session.role %} <span class="badge mine">{{ t("your turn") }}</span>{% endif %}</span>
+    </div>
+    {% if step == 2 and payout %}
+    <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="/approvals?p={{ payout.payment_id }}">{{ t(next_words) }}</a>
+    {% elif tab != next_tab %}
+    <a class="btn {% if mine %}filled{% else %}tonal{% endif %}" href="/claims/{{ claim_id }}?tab={{ next_tab }}" hx-get="/claims/{{ claim_id }}/tab/{{ next_tab }}{% if mine %}?lead=1{% endif %}" hx-target="#claim-tabs" hx-swap="outerHTML">{{ t(next_words) }}</a>
+    {% else %}
+    <span class="note">{{ t(next_words) }} · {{ t("in the tab below") }}</span>
+    {% endif %}
+  </div>
+  <div class="card">
     <dl class="facts">
-      <div><dt>Incident</dt><dd>{{ c.incident_type }} · {{ c.incident_date }}</dd></div>
-      <div><dt>Reported</dt><dd>{{ c.reported_date }}{% if c.days_to_report is not none %} ({{ c.days_to_report }} days later){% endif %}</dd></div>
+      <div><dt>{{ t("Incident") }}</dt><dd>{{ c.incident_type }} · {{ c.incident_date }}</dd></div>
+      <div><dt>{{ t("Reported") }}</dt><dd>{{ c.reported_date }}{% if c.days_to_report is not none %} ({{ c.days_to_report }} {{ t("days later") }}){% endif %}</dd></div>
       {% if c.location is defined %}
-      <div><dt>Location</dt><dd>{{ c.location }}</dd></div>
-      <div><dt>Garage estimate</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>
-      <div><dt>Reserve</dt><dd class="num">{{ rupees(c.reserve) }}</dd></div>
-      <div><dt>Policy age</dt><dd>{% if c.policy_age_days is not none %}{{ c.policy_age_days }} days{% else %}—{% endif %}</dd></div>
+      <div><dt>{{ t("Location") }}</dt><dd>{{ c.location }}</dd></div>
+      <div><dt>{{ t("Garage estimate") }}</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>
+      <div><dt>{{ t("Reserve") }}</dt><dd class="num">{{ rupees(c.reserve) }}</dd></div>
+      <div><dt>{{ t("Policy age") }}</dt><dd>{% if c.policy_age_days is not none %}{{ c.policy_age_days }} {{ t("days") }}{% else %}—{% endif %}</dd></div>
       {% endif %}
     </dl>
     {% if c.description is defined %}<p class="desc">{{ c.description }}</p>{% endif %}
     {% if c.policy_number is defined %}
     <details class="masked" data-testid="masked-identifiers">
-      <summary>Masked identifiers (as the API returns them)</summary>
+      <summary>{{ t("Masked identifiers") }}</summary>
       <dl class="facts">
-        <div><dt>Policy number</dt><dd class="mono">{{ c.policy_number }}</dd></div>
-        <div><dt>Vehicle reg</dt><dd class="mono">{{ c.vehicle_reg }}</dd></div>
+        <div><dt>{{ t("Policy number") }}</dt><dd class="mono">{{ c.policy_number }}</dd></div>
+        <div><dt>{{ t("Vehicle registration") }}</dt><dd class="mono">{{ c.vehicle_reg }}</dd></div>
         <div><dt>VIN</dt><dd class="mono">{{ c.vin }}</dd></div>
-        <div><dt>Claimant</dt><dd class="mono">{{ c.claimant.name }}</dd></div>
-        <div><dt>Phone</dt><dd class="mono">{{ c.claimant.phone }}</dd></div>
-        <div><dt>Payee account</dt><dd class="mono">{{ c.payee.account_token }} (v{{ c.payee.version }})</dd></div>
+        <div><dt>{{ t("Claimant") }}</dt><dd class="mono">{{ c.claimant.name }}</dd></div>
+        <div><dt>{{ t("Phone") }}</dt><dd class="mono">{{ c.claimant.phone }}</dd></div>
+        <div><dt>{{ t("Payee account") }}</dt><dd class="mono">{{ c.payee.account_token }} (v{{ c.payee.version }})</dd></div>
       </dl>
-      <p class="note">Tokens, not values. Revealing a value is in the Streamlit workbench, for an entitled role; the API decides who may and audits it.</p>
+      <p class="note">{{ t("Tokens, not values (Policy number and the rest are kept in the vault). Revealing a value is for an entitled role; the API decides and records it.") }}</p>
     </details>
     {% endif %}
   </div>
@@ -49,8 +70,8 @@
 </section>
 {% if claim.ok %}
 <aside class="copilot" aria-label="Copilot" data-testid="copilot-panel">
-  <h2>Copilot <span class="jp">この請求について聞く</span></h2>
-  <p class="note">Answers about {{ claim_id }} only. The copilot proposes; it never approves or pays, and it never decides a claim. Suggested questions only fill the box.</p>
+  <h2><svg class="icon sm"><use href="#i-spark"/></svg>Copilot</h2>
+  <p class="note">{{ t("Answers about this claim only, with the sources it used. It proposes; it never approves, pays or decides a claim.") }}</p>
   <ul class="suggest">
     {% for s in suggested %}
     <li><a href="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-get="/claims/{{ claim_id }}/copilot/input?q={{ loop.index0 }}" hx-target="#copilot-input" hx-swap="outerHTML" class="chip">{{ s }}</a></li>
@@ -59,7 +80,7 @@
   <form method="post" action="/claims/{{ claim_id }}/copilot" hx-post="/claims/{{ claim_id }}/copilot" hx-target="#copilot-answer" class="ask">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     {% include "partials/copilot_input.html" %}
-    <button type="submit" class="btn primary">Ask</button>
+    <button type="submit" class="btn tonal">{{ t("Ask") }}</button>
   </form>
   <div id="copilot-answer" aria-live="polite"></div>
 </aside>

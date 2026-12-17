@@ -1,5 +1,5 @@
 {% import "macros.html" as m %}
-<div class="tabpane" data-testid="tab-documents">
+<section class="sec" id="sec-documents" data-testid="tab-documents">
   {% if docs.ok %}
   <table class="grid" data-testid="documents">
     <thead><tr><th>Kind</th><th>File (tokenised)</th><th>Pages</th><th>OCR</th><th>Received</th><th>Document id</th><th></th></tr></thead>
@@ -33,4 +33,4 @@
     <button type="submit" class="btn">Open document</button>
   </form>
   <div id="doc-view" aria-live="polite"></div>
-</div>
+</section>
