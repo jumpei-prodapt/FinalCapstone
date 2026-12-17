@@ -91,6 +91,11 @@ The seed leaves CL-30877 with a ₹1,82,000.00 payout proposed by `adjuster_a` a
    `excess_reason_required`, `payment.requested` (route senior_adjuster, excess reason),
    `self_approval`, `authority_limit`, `payment.execute` denied `approval_required`.
 
+Every payout proposed on CL-30418 counts toward the claim's committed total (ADR-166): a
+second rehearsal on the same database routes the new ₹4.2 lakh to `claims_manager`
+(₹8.4 lakh committed), not `senior_adjuster`. **Re-seed (`make demo` without `KEEP=1`)
+before each rehearsal of Q5 and before the presentation** (W325).
+
 ## Q6. Garage asks for the medical report
 
 1. `garage_partner` → **Claim** → `CL-29915`: party view only (overview card, no tabs), no documents listed.
