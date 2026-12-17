@@ -1,4 +1,4 @@
-# The removed Streamlit workbench: its screens (E35, ADR-169)
+# The removed Streamlit workbench: its screens (E36, ADR-169)
 
 The Streamlit workbench (`ui/`, port 8501) was the demo's UI in week 1 and the fallback
 beside the HTMX web UI from ADR-151. ADR-169 removed it on 2026-12-17; these screenshots
