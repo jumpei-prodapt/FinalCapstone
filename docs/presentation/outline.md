@@ -232,10 +232,14 @@ far lower. Both sets are synthetic, so we always show them side by side.
   account or phone rule (ADR-145) flags 30 of 30 injected shared-account claims and 118 of
   120 staged-ring claims on the 19,020-claim v2 set, the generator's own injection only
   ([shared-accounts.md](../../evidence/shared-accounts.md), E29; W225, W226).
-- Copilot-answer judge: **not run on the real model yet** (one owner command). Calibration
-  set of 100 items: two blind model labellers agree at **κ 0.941** (380 labels); the
-  stand-in judge, the baseline a real judge must beat, scores κ 0.647 abstained, 0.252
-  relevant, 0.321 faithful, 0.307 citation support ([llm-judge.md §3](../../evidence/llm-judge.md), E24; W185–W189).
+- Copilot answers with the real model (one run, 2026-12-17, 53 eval claims, 196 of 198
+  judged): faithfulness **0.904**, fully faithful **0.762** (125/164), relevancy **0.982**,
+  expected source cited **93/98** (no judge), abstain correct **191/196** (W331). Judge
+  (gpt-6.1-terra) agreement on 100 calibration items, κ [95%]: abstained 0.81 [0.61, 0.96],
+  relevant 0.83 [0.64, 0.97], faithful 0.77 [0.63, 0.89], citation support 0.60 [0.39, 0.77];
+  the last two are below ADR-133's 0.8, so those scores are estimates (ADR-168, accepted: keep the judge, report them as estimates beside their κ, diagnose the cause after the presentation). The
+  stand-in judge's κ (0.647 / 0.252 / 0.321 / 0.307) is the baseline it beat
+  ([llm-judge.md §2.2, §3.4](../../evidence/llm-judge.md), E24; W185–W189).
 
 **Evidence:** [evidence/metrics.md](../../evidence/metrics.md) §1–§4; [evidence/datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md).
 
@@ -251,8 +255,9 @@ is still about one half. Comparing the photos with the repair estimate line by l
 real model agreed with our labels on thirty-one of thirty-two lines, but one agent wrote
 those labels. The three older fraud rules, perfect on my own scenarios, are no better than
 chance on the public Kaggle labels, and the new shared-account rule has only been tested
-on data I injected. The judge for copilot answers is built and calibrated on a hundred
-items, but it has not yet run on the real model. I show these because they tell you
+on data I injected. The copilot, run once with the real model, cited the expected source on
+ninety-three of ninety-eight questions; the judge's faithfulness score is an estimate,
+because its agreement with our labels is below our own line. I show these because they tell you
 exactly what a pilot must measure.
 
 ---
@@ -464,8 +469,8 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 | Damage vs estimate (new) | 5 | Real model, 8 claims: 31 of 32 line outcomes agree with agent labels; parts precision 0.8333, recall 1.0 (18 named, 15 labelled) | [evidence/damage-vs-estimate/real/summary.json](../../evidence/damage-vs-estimate/real/summary.json), E30 |
 | Shared account or phone signal (new) | 5 | v2 set: 30 of 30 injected shared-account claims (precision 0.71), 118 of 120 staged-ring phones (precision 1.00); demo unchanged (ADR-145) | [evidence/shared-accounts.md](../../evidence/shared-accounts.md), E29 |
 | Business-logic checks (new) | 8 | 33 rules; 40 random orders keep I1–I7; 5 rules switched off each fail; one gap fixed (ADR-143 part A), part B open (W215) | [evidence/business-logic.md](../../evidence/business-logic.md), E27 |
-| Judge calibration κ (new) | 5 | 100 items; Codex vs Antigravity κ 0.941 (380 labels); stand-in judge κ 0.647 / 0.252 / 0.321 / 0.307 | [evidence/llm-judge.md §3](../../evidence/llm-judge.md), E24 |
-| Real-model judge scores | 5 | **Not run.** One command for the owner (needs the key) | [evidence/llm-judge.md §5](../../evidence/llm-judge.md) |
+| Judge calibration κ (new) | 5 | 100 items; Codex vs Antigravity κ 0.941 (380 labels); real judge gpt-6.1-terra κ 0.81 / 0.83 / 0.77 / 0.60 (abstained / relevant / faithful / citation support); stand-in judge, baseline only, 0.647 / 0.252 / 0.321 / 0.307 | [evidence/llm-judge.md §3](../../evidence/llm-judge.md), E24 |
+| Real-model judge scores | 5 | One run, 2026-12-17: faithfulness 0.904, fully faithful 0.762 (125/164), relevancy 0.982, expected source 93/98, abstain 191/196; citation support 173/173 is the judge's verdict (κ 0.60) | [evidence/llm-judge.md §2.2](../../evidence/llm-judge.md) |
 | AI monitoring | 8 | View built; numbers are the stand-in's; flood surge PSI 9.67 on peril; W173 (v2 prompts held) open | [evidence/ai-monitoring.md](../../evidence/ai-monitoring.md), E22 |
 | Weakness rows | 9 | Highest id W240 on a841025 (225 rows); W1–W162 and W211 mapped to a phase, W163–W240 not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
 | Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11 **[owner: update 12/17]** | [business-case.md §6.2](../business-case.md) A12, "update the day before the presentation" |

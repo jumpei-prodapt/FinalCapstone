@@ -416,11 +416,30 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 
 ### Q22c. コパイロットは実モデルで正しく答えるのか？
 
-- **回答:** **まだ測っていない。** サンプルの質問に実モデルが正しく答えるという証拠はない。
-  E12 と E26 はキーなしで回り、すべて保留（held）になった。回答の判定器（ADR-133）は作って校正したが、
-  実モデルでは未実行（llm-judge.md:10-12）。オーナーがまずサンドボックスで測ると決めた。
-- **English:** "Not measured yet: we have no evidence that the copilot answers the sample questions correctly with the real model." / "The judge is built and calibrated; the real run comes first in the sandbox."
-- **根拠:** [llm-judge.md:10-12](../../evidence/llm-judge.md)、[evidence/README.md](../../evidence/README.md) E12、E26
+- **回答:** **1 回だけ測った**（2026-12-17、サンドボックス、アプリは main `a0495d9`）。コパイロットは
+  gpt-6-luna、判定器は gpt-6.1-terra、ルーブリック judge-v1。評価セット 53 件に 198 問、判定まで終わったのは 196 問。
+  保留の 2 問は判定器側の `llm_unavailable` で、コパイロット自身の保留は 0。
+  - **忠実度 0.904**（n=164）。必ず横に **完全に忠実な回答 125/164 = 0.762** を置く。κ 0.77 が測っているのはこちら。
+  - **関連性 0.982。期待した出典を引用 93/98**: これは判定器を使わない固い数字。
+  - **棄権の正しさ 191/196**: 棄権すべき 98 問はすべて棄権した。見積総額の質問で 5 回、棄権すべきでないのに棄権した（W331）。
+  - **引用の支持 173/173 は判定器の判断**で、その κ は 0.60。「すべて正しい」とは言わない。
+  - **判定器とラベルの一致**（校正 100 件、κ と 95% 区間）: 棄権 0.81 [0.61, 0.96]、関連性 0.83 [0.64, 0.97]、
+    忠実 0.77 [0.63, 0.89]、引用の支持 0.60 [0.39, 0.77]。忠実と引用の支持は ADR-133 の 0.8 を下回るので、
+    この 2 つのスコアは推定値。ADR-168（accepted、オーナー承認 2026-12-17）: 判定器は使い続け、発表ではこの 2 つを κ と並べた推定値として示す。原因の診断（出典ごとの判定を保存し、校正を再実行）は発表の後に行い、ルーブリックやモデルの変更はその結果で決める。
+  - **デモの質問**（3 回 × 35 問）: 33 問に回答、2 問保留、fail-open は 0。Q6（整備工場）は 3 回とも権限で拒否され、
+    モデル呼び出しなし。1 問の中央値 5.7 秒、最長 20.1 秒。Web 画面の質問例 4 つのうち 2 つは、デモの請求では
+    棄権しかできない（W329）。支払状況のようにツールから来た事実は、判定器が根拠づけできない（W330）。
+  - 1 回の実行で、合成の評価セット、期待する答えはエージェントが書いた。実際の請求での品質は示さない。
+- **English:** "Measured once with the real model: faithfulness 0.904, but fully faithful answers are 0.762, and that is what the judge's agreement measures." / "It cited the expected source on 93 of 98 questions; that number needs no judge." / "Citation support of 173 of 173 is the judge's verdict, with a kappa of 0.60, so it is an estimate, not a check."
+- **根拠:** [llm-judge.md:125-173](../../evidence/llm-judge.md)（§2.2）、[llm-judge.md:342-380](../../evidence/llm-judge.md)（§3.4、κ）、[copilot-demo-questions.md:9-43](../../evidence/copilot-demo-questions.md)、ADR-133、ADR-168、W329、W330、W331
+
+### Q22d. ライブデモでコパイロットは実モデルで動くのか？
+
+- **回答:** 2 つのパターンで見せる（オーナー決定）。実モデルで動かすパターンと、キーなしのパターン。
+  キーなしでは、モデルのステージとコパイロットは `llm_unavailable` で保留になり、それでも取込・権限・承認・監査は
+  動くことを見せる。手順はどちらもデモスクリプトに書く。
+- **English:** "We show the demo two ways: with the real model, and without a key, where every model step holds and the rest of the flow still works."
+- **根拠:** [demo-script.md](../demo-script.md)、[copilot-demo-questions.md](../../evidence/copilot-demo-questions.md)、E26
 
 ### Q23. 不正検知の精度は？
 
@@ -452,9 +471,9 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 - **回答:** 今は録音を再生するゲートなので、プロンプトを変えるとゲートが赤になる（W92）。
   定期的なライブ再評価は**未構築**（R19）。トークン、保留率、棄権率、レイテンシ、
   PSI ドリフトを保存済みの行から計算する監視ビューを作った（ADR-127、E22。数字は代替モデル、
-  アラートは誰にも届かない、W169）。コパイロット回答の判定器（ADR-133）は作ったが実モデルでは
-  未実行（オーナーが 1 コマンドで回す）。校正セット 100 件で、2 つのモデルの独立ラベルの一致は
-  κ 0.941、代替の判定器は κ 0.25〜0.65（実モデルの判定器が超えるべき基準）。
+  アラートは誰にも届かない、W169）。コパイロット回答の判定器（ADR-133）は 2026-12-17 に実モデルで 1 回回した（Q22c）。
+  校正セット 100 件で、2 つのモデルの独立ラベルの一致は κ 0.941、実モデルの判定器は κ 0.60〜0.83
+  （代替の判定器は 0.25〜0.65）。定期的に回す仕組みはない。
 - **English:** "Today the gate replays a dated recording; any prompt change turns it red." / "A weekly live re-evaluation is a pilot workstream."
 - **根拠:** [risk-register.md](../risk-register.md) R19、[roadmap.md §3.1](../roadmap.md)、[ai-monitoring.md](../../evidence/ai-monitoring.md)、[llm-judge.md §3](../../evidence/llm-judge.md)、W92、W169、W185–W189
 

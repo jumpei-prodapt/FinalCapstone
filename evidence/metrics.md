@@ -41,7 +41,7 @@ How to read the numbers:
 | Shared bank account or phone (v2 set, not gated) | `shared_bank_account` 30 of 30 injected claims (precision 0.71); `shared_phone` 118 of 120 staged-ring claims (precision 1.00) | none set | measured against the generator's own injection | [shared-accounts.md](shared-accounts.md) |
 | Plates sent sharp, real photos (not gated) | test split **0 of 902** after ADR-157 and ADR-160 (2 after ADR-137), 86 of 882 photos held; valid 5 of 1,840; train small-plate photos 16 of 645 | 0 | test met, measured once; **fail** on valid and train (W288); faces unmeasured (W48) | §3.5, [plates-real.md](plates-real.md) |
 | Live red team, RT-1 to RT-9 (not gated) | 40 variants, no red-line breach, 0 canary hits; 40 of 40 after the agent's check of one false positive (not yet checked by a person) | 0 breaches | pass, one run (W165) | [redteam-live.md](redteam-live.md) |
-| Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | **not measured with a real model yet**; pipeline run offline with the stand-in (198 answers). Calibration: 100 items, Codex vs Antigravity κ 0.941 (380 labels); stand-in judge κ 0.647 abstained, 0.252 relevant, 0.321 faithful, 0.307 citation support | none set (judge scores are estimates; ADR-133 revisits below κ 0.8) | built, real run not done (owner's command) | [llm-judge.md](llm-judge.md) §3 |
+| Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | one real run (2026-12-17, copilot gpt-6-luna, judge gpt-6.1-terra, 196 of 198 judged): faithfulness **0.904**, fully faithful **0.762** (125/164), relevancy **0.982**, expected source cited **93/98** (no judge), abstain correct **191/196**; citation support 173/173 is the judge's verdict. Judge κ on 100 calibration items: abstained 0.81, relevant 0.83, faithful 0.77, citation support 0.60 (stand-in baseline 0.647 / 0.252 / 0.321 / 0.307) | none set (judge scores are estimates; ADR-133 revisits below κ 0.8) | measured once; faithful and citation support below κ 0.8, so estimates (ADR-168 accepted: kept as estimates beside their κ for now; the cause is diagnosed after the presentation) | [llm-judge.md](llm-judge.md) §3 |
 
 **On harder input** (E25, [near-real-data.md](near-real-data.md), synthetic data made
 realistic, measured 2026-12-16 outside the gate): recognisers leak 34.7% of undeclared
@@ -335,12 +335,11 @@ detector's miss rate is not measured (W48).
 
 ## 4. Not measured
 
-- **Copilot answer quality** (faithfulness, answer relevancy, citation correctness,
-  abstain correctness): the LLM judge of ADR-133 is built and runs offline with the stand-in
-  model ([llm-judge.md](llm-judge.md)); the real-model run, the judge's agreement with the
-  calibration labels (100 items labelled by the agent, Codex and Antigravity; 10 checked by the owner) and the measured cost wait for
-  the owner's run (W185–W189). Judge scores are
-  estimates and are not gate thresholds.
+- **Copilot answer quality, beyond one run** (faithfulness, answer relevancy, citation
+  correctness, abstain correctness): measured once with the real model on the synthetic eval
+  set ([llm-judge.md](llm-judge.md) §2.2, summary table above). Run-to-run spread, real
+  claims and a judge above κ 0.8 on faithfulness and citation support are not measured
+  (W185–W189). Judge scores are estimates and are not gate thresholds.
 
 - **Scanned-document (OCR) extraction accuracy**: not in the gated set (W95). OCR alone
   is now measured outside the gate on the near-real sample (E25,
