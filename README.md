@@ -332,7 +332,9 @@ first and the selected claim's next step beside the list, the claim with its ste
 next-step card and tabs that follow the work (Assessment, Evidence, Payout, Investigation,
 History) beside the Copilot pane, approvals as list and detail with the payout's basis and
 the checks before you approve, and an English/日本語 switch in the top bar. Pick the user in
-the account menu at the top right.
+the account menu at the top right. The [claim checklist](docs/adr/ADR-172-claim-work-guidance.md)
+links to four checks. Recalculate after running them to refresh the saved results. A
+payout proposal starts blank and shows the estimate and reserve for comparison.
 
 - The browser walk of Q1 (outside `make check`; needs Google Chrome; installs Playwright into
   the `browser` dependency group; no browser download):

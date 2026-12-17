@@ -230,4 +230,5 @@ The table below is generated (`make adr-index`).
 | [ADR-168](ADR-168-judge-agreement-below-revisit-line.md) | ADR-133's revisit condition is met: the real judge agrees with the calibration labels below 0.8 on faithful (kappa 0.77) and citation support (0.60); keep the judge for the presentation and report those two scores as estimates, then find the cause before changing the rubric | high | human | accepted |
 | [ADR-169](ADR-169-htmx-only-ui-streamlit-removed.md) | The HTMX web UI is the only UI; make demo starts the API and web/, and the Streamlit workbench is removed, its screens kept as screenshots | high | human | accepted |
 | [ADR-171](ADR-171-scheduled-live-evaluation.md) | The scheduled evaluation is designed, not built: no scheduled or dispatch workflow is added, no model key goes into CI, and live runs stay manual in the sandbox under a cap the owner agrees per task | high | human | accepted |
+| [ADR-172](ADR-172-claim-work-guidance.md) | Show the same next task in My work and the claim, with a checklist from the last calculation | low | ai (not yet reviewed) | accepted |
 <!-- adr-index:end -->
