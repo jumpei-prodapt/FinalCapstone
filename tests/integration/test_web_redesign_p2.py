@@ -114,3 +114,42 @@ def test_japanese_reaches_the_claim_sections_and_keeps_the_codes(web: Web, api: 
     intake = web.client.get("/intake").text
     assert "受付を記録" in intake
     no_clear_values(payout)
+
+
+def test_an_open_payee_change_is_the_next_step_before_the_payout(web: Web, api: Api) -> None:
+    """Payouts wait until a payee change is decided (ADR-070), so the claim's next step is
+    the change's open step, read from the API's payee history, not the voided approval."""
+    claim_id, _ = api.approved_payment("150000.00")
+    web.act_as("adj_a")
+    asked = web.post(f"/claims/{claim_id}/payee", use_scenario="on")
+    assert 'data-code="done"' in asked.text
+
+    def card(page: str) -> str:
+        start = page.index('data-testid="waiting-on"')
+        return page[start : page.index('id="claim-tabs"', start)]
+
+    page = web.client.get(f"/claims/{claim_id}").text
+    assert not re.search(r"\b1 days later", page), "one day is singular"
+    own = card(page)
+    assert "Payee change v2: call-back verification" in own
+    assert "Verify payee change" in own and "/approvals?p=" not in own
+    assert "your turn" not in own, "the requester cannot verify their own change"
+
+    web.act_as("adj_b")
+    other = card(web.client.get(f"/claims/{claim_id}").text)
+    assert (
+        "your turn" in other and 'href="/claims/' + claim_id + '?tab=payments#sec-payee"' in other
+    )
+
+    verified = web.post(
+        f"/claims/{claim_id}/payee/verification",
+        version="2",
+        channel="phone_on_file",
+        outcome="confirmed",
+        use_scenario_digits="on",
+    )
+    assert 'data-code="done"' in verified.text
+    web.act_as("senior")
+    decide = card(web.client.get(f"/claims/{claim_id}").text)
+    assert "Payee change v2: approval" in decide and "Decide payee change" in decide
+    assert "your turn" in decide

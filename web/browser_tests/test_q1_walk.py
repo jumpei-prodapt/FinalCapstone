@@ -210,6 +210,9 @@ def test_p2_screens_in_the_browser(web_url: str) -> None:
         act_as(page, "adjuster_b")
         page.goto(web_url + "/claims/CL-30877?tab=payee")
         expect(page.get_by_test_id("payee-verify")).to_be_visible()
+        # The claim's next step is the change, not the payout it voided.
+        expect(page.get_by_test_id("waiting-on")).to_contain_text("Payee change v2")
+        expect(page.get_by_test_id("waiting-on")).to_contain_text("your turn")
         expect(page.locator('[data-testid="payee-steps"] [aria-current="step"]')).to_have_text(
             "Verify by call-back"
         )
