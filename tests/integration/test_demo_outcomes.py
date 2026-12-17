@@ -158,7 +158,7 @@ def test_the_seed_starts_each_scene_from_the_state_the_script_describes(demo: De
         "adjuster",
     )
     # Proposed before any reserve existed on CL-30877 (ADR-166 recorded the seed as it is):
-    # no reserve on the payment, so no excess reason was asked (W329).
+    # no reserve on the payment, so no excess reason was asked (W332).
     assert (seeded["reserve"], seeded["exceeds_reserve_by"], seeded["excess_reason_code"]) == (
         None,
         None,

@@ -82,6 +82,7 @@ def test_the_walk_follows_the_presentation_and_q5_comes_before_q1(
         ("Q1", "reserve (INR)", "179000.00"),
         ("Q1", "reserve steps cite clauses", "OD-1, ZD-1, DF-1, OD-4"),
         ("Q1", "coverage check without the key", "llm_unavailable"),
+        ("Q1", "damage assessment without the key", "llm_unavailable"),
         ("Q1", "photos served blurred (not held)", "3"),
         ("Q2", "fast-track candidates without the key", "none"),
         ("Q2", "CL-29915 never fast-tracked (ADR-154)", "document_unread"),
