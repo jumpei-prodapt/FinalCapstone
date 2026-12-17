@@ -1,0 +1,170 @@
+{
+ "generator": "scripts.datagen.nearreal (ADR-135)",
+ "statement": "Synthetic data made realistic; not production data.",
+ "seed": 20261217,
+ "claims": 320,
+ "incidents": {
+  "collision": 128,
+  "flood": 80,
+  "vandalism": 40,
+  "fire": 24,
+  "theft": 48
+ },
+ "wording_arms": {
+  "sparse": 160,
+  "dense": 160
+ },
+ "documents": {
+  "driving_licence": 100,
+  "email": 320,
+  "medical_report": 120,
+  "police_report": 160,
+  "policy_schedule": 100,
+  "repair_estimate": 320,
+  "repair_invoice": 200
+ },
+ "scan_levels": {
+  "driving_licence:L1": 34,
+  "driving_licence:L2": 33,
+  "driving_licence:L3": 33,
+  "medical_report:L1": 24,
+  "medical_report:L2": 24,
+  "medical_report:L3": 24,
+  "police_report:L1": 48,
+  "police_report:L2": 48,
+  "police_report:L3": 48,
+  "repair_estimate:L1": 54,
+  "repair_estimate:L2": 53,
+  "repair_estimate:L3": 53,
+  "repair_invoice:L1": 27,
+  "repair_invoice:L2": 27,
+  "repair_invoice:L3": 26
+ },
+ "email_register_shape": {
+  "formal/forwarded": 10,
+  "formal/plain": 31,
+  "formal/reply": 8,
+  "hinglish/forwarded": 11,
+  "hinglish/plain": 41,
+  "hinglish/reply": 16,
+  "plain/forwarded": 28,
+  "plain/plain": 87,
+  "plain/reply": 22,
+  "terse/forwarded": 17,
+  "terse/plain": 33,
+  "terse/reply": 16
+ },
+ "condition_labels": {
+  "accidental_external_damage:met": 128,
+  "engine_water_covered:met": 31,
+  "engine_water_covered:not_met": 5,
+  "engine_water_covered:unclear": 44,
+  "fire_peril:met": 24,
+  "flood_peril:met": 80,
+  "malicious_damage_peril:met": 40,
+  "theft_peril:met": 48,
+  "valid_driving_licence:met": 81,
+  "valid_driving_licence:not_met": 19,
+  "valid_driving_licence:unclear": 28,
+  "within_policy_period:met": 95,
+  "within_policy_period:not_met": 5,
+  "within_policy_period:unclear": 220
+ },
+ "cases": {
+  "extraction": 1200,
+  "coverage": 320,
+  "citation": 556,
+  "amount_source": 320,
+  "medical": 120
+ },
+ "claim_level_expected": {
+  "not_met": 28,
+  "unclear": 223,
+  "met": 69
+ },
+ "dense_wording": {
+  "pages": 2,
+  "clauses": 31,
+  "clauses_starting_per_page": {
+   "1": 16,
+   "2": 15
+  }
+ },
+ "levels": {
+  "0": {
+   "name": "clean",
+   "skew_degrees": 0.0,
+   "blur_radius": 0.0,
+   "noise": 0.0,
+   "contrast": 1.0,
+   "resolution": 1.0,
+   "jpeg_quality": null,
+   "stamp": null,
+   "handwriting_share": 0.0,
+   "shadow": 0.0,
+   "folds": 0,
+   "paper_tint": false
+  },
+  "1": {
+   "name": "mild",
+   "skew_degrees": 1.0,
+   "blur_radius": 0.5,
+   "noise": 0.04,
+   "contrast": 0.9,
+   "resolution": 1.0,
+   "jpeg_quality": 80,
+   "stamp": "margin",
+   "handwriting_share": 0.3,
+   "shadow": 0.0,
+   "folds": 0,
+   "paper_tint": false
+  },
+  "2": {
+   "name": "moderate",
+   "skew_degrees": 2.5,
+   "blur_radius": 0.9,
+   "noise": 0.08,
+   "contrast": 0.7,
+   "resolution": 0.75,
+   "jpeg_quality": 55,
+   "stamp": "over_text",
+   "handwriting_share": 0.6,
+   "shadow": 0.35,
+   "folds": 1,
+   "paper_tint": true
+  },
+  "3": {
+   "name": "severe",
+   "skew_degrees": 4.0,
+   "blur_radius": 1.3,
+   "noise": 0.12,
+   "contrast": 0.5,
+   "resolution": 0.55,
+   "jpeg_quality": 35,
+   "stamp": "over_values",
+   "handwriting_share": 1.0,
+   "shadow": 0.55,
+   "folds": 2,
+   "paper_tint": true
+  }
+ },
+ "profile": "plan-b (ADR-164)",
+ "quota": {
+  "repair_estimate": 320,
+  "repair_invoice": 200,
+  "police_report": 160,
+  "medical_report": 120,
+  "driving_licence": 100,
+  "policy_schedule": 100
+ },
+ "scan_share": {
+  "repair_estimate": 0.5,
+  "repair_invoice": 0.4,
+  "police_report": 0.9,
+  "medical_report": 0.6,
+  "driving_licence": 1.0,
+  "policy_schedule": 0.0
+ },
+ "build_seconds": 66.4,
+ "build_note": "MacBook (Apple silicon), one process, 2026-12-17; includes rendering and degrading the scans"
+}
