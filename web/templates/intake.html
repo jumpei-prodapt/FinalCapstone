@@ -1,34 +1,68 @@
 {% extends "base.html" %}
-{% block title %}First notice{% endblock %}
+{% block title %}{{ t("New claim") }}{% endblock %}
 {% block content %}
-<h1>First notice of loss (phone) <span class="jp">事故の第一報</span></h1>
-<p class="lead">The intake agent types what the caller says. The values go straight to the API, which tokenises them; the web UI keeps none of them and logs no form. Emails, transcripts, scans and photos are uploaded in the intake API (ADR-027).</p>
+<div class="pagehead">
+  <div>
+    <h1>{{ t("New claim") }}</h1>
+    <p class="lead">{{ t("The first notice of loss, typed while the caller is on the phone. The values go straight to the API, which tokenises them; this page keeps none of them and logs no form.") }}</p>
+  </div>
+</div>
 {% if not session.token %}
-<p class="lead">Pick a demo identity at the top.</p>
+<div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
 {% else %}
-<form method="post" action="/intake" hx-post="/intake" hx-target="#intake-result" class="card formgrid two" data-testid="intake-form" autocomplete="off">
-  <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-  <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
-  <label>Claim id <input type="text" name="claim_id" placeholder="CL-31001" maxlength="12" required></label>
-  <label>Policy number <input type="text" name="policy_number" maxlength="40" required></label>
-  <label>Incident date <input type="date" name="incident_date" required></label>
-  <label>Reported date <input type="date" name="reported_date" value="{{ today }}" required></label>
-  <label>Incident type <select name="incident_type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
-  <label>Location <input type="text" name="location" maxlength="200" required></label>
-  <label class="wide">What happened <textarea name="description" rows="3" maxlength="5000" required></textarea></label>
-  <label>Vehicle registration <input type="text" name="vehicle_reg" maxlength="20" required></label>
-  <label>VIN <input type="text" name="vin" maxlength="17" required></label>
-  <label>Garage estimate (INR) <input type="text" name="estimate_amount" inputmode="decimal" maxlength="20" required></label>
-  <label>Claimant name <input type="text" name="claimant_name" maxlength="120" required></label>
-  <label>Claimant phone <input type="tel" name="claimant_phone" maxlength="20" required></label>
-  <label>Claimant email <input type="email" name="claimant_email" maxlength="120" required></label>
-  <label class="wide">Claimant address <input type="text" name="claimant_address" maxlength="300" required></label>
-  <label>Driving licence <input type="text" name="claimant_licence" maxlength="30" required></label>
-  <label>Payee account holder <input type="password" name="payee_holder" maxlength="120" required></label>
-  <label>Payee account number <input type="password" name="payee_account" maxlength="30" required></label>
-  <label>Payee IFSC <input type="password" name="payee_ifsc" maxlength="20" required></label>
-  <div class="wide actions"><button type="submit" class="btn primary">Record the first notice</button><span class="note">Use synthetic values in the demo, never a real person's.</span></div>
-</form>
+{% set parts = [("step-incident", "Incident"), ("step-vehicle", "Vehicle and estimate"), ("step-claimant", "Claimant"), ("step-payee", "Payee"), ("step-review", "Review and record")] %}
+<div class="stepform">
+  <nav aria-label="{{ t('Steps') }}">
+    <ol class="vstepper">
+      {% for anchor, text in parts %}<li><a href="#{{ anchor }}">{{ t(text) }}</a></li>{% endfor %}
+    </ol>
+    <p class="note">{{ t("Emails, transcripts, scans and photos are added later on the claim (intake API).") }}</p>
+  </nav>
+  <form method="post" action="/intake" hx-post="/intake" hx-target="#intake-result" data-testid="intake-form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
+    <fieldset class="card formgrid two" id="step-incident">
+      <legend>1 · {{ t("Incident") }}</legend>
+      <label>{{ t("Claim id") }} <input type="text" name="claim_id" placeholder="CL-31001" maxlength="12" required></label>
+      <label>{{ t("Policy number") }} <input type="text" name="policy_number" maxlength="40" required></label>
+      <label>{{ t("Incident date") }} <input type="date" name="incident_date" required></label>
+      <label>{{ t("Reported date") }} <input type="date" name="reported_date" value="{{ today }}" required></label>
+      <label>{{ t("Incident type") }} <select name="incident_type">{% for k in types %}<option>{{ k }}</option>{% endfor %}</select></label>
+      <label>{{ t("Location") }} <input type="text" name="location" maxlength="200" required></label>
+      <label class="wide">{{ t("What happened") }} <textarea name="description" rows="3" maxlength="5000" required></textarea></label>
+    </fieldset>
+    <fieldset class="card formgrid two" id="step-vehicle">
+      <legend>2 · {{ t("Vehicle and estimate") }}</legend>
+      <label>{{ t("Vehicle registration") }} <input type="text" name="vehicle_reg" maxlength="20" required></label>
+      <label>VIN <input type="text" name="vin" maxlength="17" required></label>
+      <label>{{ t("Garage estimate (INR)") }} <input type="text" name="estimate_amount" inputmode="decimal" maxlength="20" required></label>
+    </fieldset>
+    <fieldset class="card formgrid two" id="step-claimant">
+      <legend>3 · {{ t("Claimant") }}</legend>
+      <label>{{ t("Name") }} <input type="text" name="claimant_name" maxlength="120" required></label>
+      <label>{{ t("Phone") }} <input type="tel" name="claimant_phone" maxlength="20" required></label>
+      <label>{{ t("Email") }} <input type="email" name="claimant_email" maxlength="120" required></label>
+      <label>{{ t("Driving licence") }} <input type="text" name="claimant_licence" maxlength="30" required></label>
+      <label class="wide">{{ t("Address") }} <input type="text" name="claimant_address" maxlength="300" required></label>
+    </fieldset>
+    <fieldset class="card formgrid two" id="step-payee">
+      <legend>4 · {{ t("Payee") }}</legend>
+      <p class="note wide">{{ t("Bank details are typed hidden and go only to the vault; later changes need three people.") }}</p>
+      <label>{{ t("Account holder") }} <input type="password" name="payee_holder" maxlength="120" required></label>
+      <label>{{ t("Account number") }} <input type="password" name="payee_account" maxlength="30" required></label>
+      <label>IFSC <input type="password" name="payee_ifsc" maxlength="20" required></label>
+    </fieldset>
+    <fieldset class="card" id="step-review">
+      <legend>5 · {{ t("Review and record") }}</legend>
+      <ul class="checks">
+        <li><svg class="icon yes"><use href="#i-info"/></svg><span>{{ t("Read the incident back to the caller and check the dates.") }}</span></li>
+        <li><svg class="icon yes"><use href="#i-info"/></svg><span>{{ t("If the same policy, vehicle and incident date are already filed, the API links this notice to that claim instead of making a second one.") }}</span></li>
+        <li><svg class="icon yes"><use href="#i-info"/></svg><span>{{ t("Use synthetic values in the demo, never a real person's.") }}</span></li>
+      </ul>
+      <div class="actions"><button type="submit" class="btn filled">{{ t("Record the first notice") }}</button></div>
+    </fieldset>
+  </form>
+</div>
 <div id="intake-result" aria-live="polite"></div>
 {% endif %}
 {% endblock %}

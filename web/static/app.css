@@ -182,7 +182,7 @@ details.card[open] > summary { margin-bottom: 12px; }
 .actions form { margin: 0; }
 
 /* --- forms --- */
-input[type=text], input[type=date], input[type=email], input[type=tel], input[type=password], input[type=search], select, textarea {
+input[type=text], input[type=number], input[type=date], input[type=email], input[type=tel], input[type=password], input[type=search], select, textarea {
   font: 400 14px/20px var(--font); padding: 8px 12px; border: 1px solid var(--outline); border-radius: 4px; background: var(--surface-lowest); color: var(--on-surface);
 }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: var(--primary); }
@@ -269,3 +269,22 @@ table.grid { width: 100%; border-collapse: separate; border-spacing: 0; backgrou
 .plain { list-style: none; padding: 0; }
 .masked { margin-top: 12px; }
 .masked > summary { cursor: pointer; color: var(--primary); font-weight: 500; }
+
+/* --- P2: the new-claim stepper, the payee steps, the party view --- */
+.stepform { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+.stepform > nav { position: sticky; top: 88px; }
+.stepform fieldset { margin: 0 0 16px; }
+.stepform legend { font-size: 16px; line-height: 24px; font-weight: 500; padding: 0 4px; }
+.vstepper { list-style: none; padding: 0; margin: 0 0 16px; counter-reset: vstep; }
+.vstepper li { counter-increment: vstep; position: relative; padding: 0 0 20px 36px; }
+.vstepper li::before { content: counter(vstep); position: absolute; left: 0; top: -2px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; background: var(--primary-container); color: var(--on-primary-container); }
+.vstepper li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 26px; bottom: 2px; width: 1px; background: var(--outline-variant); }
+.vstepper a { color: var(--on-surface); text-decoration: none; font-weight: 500; }
+.vstepper a:hover { color: var(--primary); }
+@media (max-width: 839px) { .stepform { grid-template-columns: 1fr; } .stepform > nav { position: static; } }
+.steps3 { display: grid; gap: 12px; }
+.steps3 > details > summary { cursor: pointer; font-weight: 500; }
+.steps3 > details[open] > summary { margin-bottom: 12px; }
+.steps3 .done-step > summary::after { content: " ✓"; color: #1b6c33; }
+.party { border-left: 4px solid var(--primary); }
+.formgrid label.check { flex-direction: row; align-items: center; font-size: 14px; color: var(--on-surface); }

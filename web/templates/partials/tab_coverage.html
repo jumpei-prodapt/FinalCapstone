@@ -4,21 +4,21 @@
   <div class="actions">
     <form method="post" action="/claims/{{ claim_id }}/extraction" hx-post="/claims/{{ claim_id }}/extraction" hx-target="#sec-coverage" hx-swap="outerHTML">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-      <button type="submit" class="btn">Run extraction</button>
+      <button type="submit" class="btn">{{ t("Run extraction") }}</button>
     </form>
     <form method="post" action="/claims/{{ claim_id }}/coverage" hx-post="/claims/{{ claim_id }}/coverage" hx-target="#sec-coverage" hx-swap="outerHTML">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-      <button type="submit" class="btn primary">Run coverage check</button>
+      <button type="submit" class="btn primary">{{ t("Run coverage check") }}</button>
     </form>
-    <span class="note">Both need the model; without the key they are held and store nothing. Coverage is never assumed: without evidence a condition stays unclear.</span>
+    <span class="note">{{ t("Both need the model; without the key they are held and store nothing. Coverage is never assumed: without evidence a condition stays unclear.") }}</span>
   </div>
 
-  <h3>Coverage</h3>
+  <h3>{{ t("Coverage") }}</h3>
   {% if coverage.ok and coverage.body.status == "completed" %}
   {% set b = coverage.body %}
   <p class="note">Wording {{ b.wording.product_code }} {{ b.wording.version }} · assessment {{ b.assessment_id }}</p>
   <table class="grid" data-testid="coverage-results">
-    <thead><tr><th>Condition</th><th>Result</th><th>Policy citation</th><th>Evidence</th><th>Missing documents</th></tr></thead>
+    <thead><tr><th>{{ t("Condition") }}</th><th>{{ t("Result") }}</th><th>{{ t("Policy citation") }}</th><th>{{ t("Evidence") }}</th><th>{{ t("Missing documents") }}</th></tr></thead>
     <tbody>
     {% for r in b.results %}
       <tr>
@@ -35,29 +35,29 @@
   {% if missing %}<div class="msg warn">Documents still missing: {{ missing | join(", ") }}</div>{% endif %}
   <div id="cited" aria-live="polite"></div>
   {% elif coverage.code == "coverage_not_found" %}
-  <p class="muted" data-testid="coverage-none">No completed coverage check yet. Coverage is not assumed.</p>
+  <p class="muted" data-testid="coverage-none">{{ t("No completed coverage check yet. Coverage is not assumed.") }}</p>
   {% else %}
-  {% with r=coverage, prefix="Coverage" %}{% include "partials/reply.html" %}{% endwith %}
+  {% with r=coverage, prefix=t("Coverage") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
 
-  <h3>Extracted facts</h3>
+  <h3>{{ t("Extracted facts") }}</h3>
   {% if facts.ok %}
-  {{ m.table(facts.body, [("field","Field"),("value","Value (tokenised)"),("confidence","Confidence"),("needs_review","Needs review"),("review_status","Review"),("page","Page")], testid="facts", mono=("value",), empty="No facts extracted yet (extraction needs the model).", small=true) }}
+  {{ m.table(facts.body, [("field", t("Field")),("value", t("Value (tokenised)")),("confidence", t("Confidence")),("needs_review", t("Needs review")),("review_status", t("Review")),("page", t("Page"))], testid="facts", mono=("value",), empty=t("No facts extracted yet (extraction needs the model)."), small=true) }}
   {% else %}
-  {% with r=facts, prefix="Facts" %}{% include "partials/reply.html" %}{% endwith %}
+  {% with r=facts, prefix=t("Facts") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
 
-  <h3>Search this claim's documents</h3>
+  <h3>{{ t("Search this claim's documents") }}</h3>
   <form method="post" action="/claims/{{ claim_id }}/search" hx-post="/claims/{{ claim_id }}/search" hx-target="#sec-coverage" hx-swap="outerHTML" class="actions">
     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
     <input type="text" name="query" value="{{ query or '' }}" maxlength="1000" aria-label="Search query" class="grow">
-    <button type="submit" class="btn">Search</button>
+    <button type="submit" class="btn">{{ t("Search") }}</button>
   </form>
   {% if found is defined %}
   {% if found.ok and not found.held %}
-  {{ m.table(found.body.results, [("document_id","Document"),("page","Page"),("text","Text (tokenised)")], mono=("document_id",), empty="No match.", small=true) }}
+  {{ m.table(found.body.results, [("document_id", t("Document")),("page", t("Page")),("text", t("Text (tokenised)"))], mono=("document_id",), empty=t("No match."), small=true) }}
   {% else %}
-  {% with r=found, prefix="Search" %}{% include "partials/reply.html" %}{% endwith %}
+  {% with r=found, prefix=t("Search") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
   {% endif %}
 </section>

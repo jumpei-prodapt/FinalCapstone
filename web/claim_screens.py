@@ -36,7 +36,7 @@ LABELS = {
 }
 SECTIONS = {
     "assessment": ("assessment",),
-    "coverage": ("coverage", "documents", "photos"),
+    "coverage": ("documents", "coverage", "photos"),
     "payments": ("payments", "payee"),
     "investigation": ("investigation",),
     "audit": ("audit",),
@@ -192,8 +192,13 @@ def register(app: FastAPI, ui: Ui) -> None:
         waits, next_actor = display.waiting_on(status, payments)
         step = display.step(status, payments)
         words, next_tab = NEXT_BY_STATUS.get(status, NEXT_BY_STEP[step])
+        # A party (garage, claimant) gets the API's party view, which has no policy number:
+        # its page opens on the documents shared with it, and says what happens next.
+        party = "policy_number" not in body
+        if party:
+            next_tab = "coverage"
         tab = TAB_OF.get(tab, next_tab if tab == "" else TABS[0])
-        mine = next_actor == ui.role(request)
+        mine = next_actor == ui.role(request) and not party
         return ui.render(
             request,
             "claim.html",
@@ -207,6 +212,7 @@ def register(app: FastAPI, ui: Ui) -> None:
             next_tab=next_tab,
             payout=display.open_payment(payments),
             mine=mine,
+            party=party,
             lead=mine and tab == next_tab and tab in LEAD_TABS,
             tab=tab,
             tabs=TABS,

@@ -1,16 +1,16 @@
 {% import "macros.html" as m %}
 <section class="sec" id="sec-audit" data-testid="tab-audit">
-  <h3>Audit trail</h3>
-  <p class="note">Ids, actions, outcomes and reason codes only; rows never hold personal values. Viewing it is itself audited.</p>
+  <h3>{{ t("Audit trail") }}</h3>
+  <p class="note">{{ t("Ids, actions, outcomes and reason codes only; rows never hold personal values. Viewing it is itself audited.") }}</p>
   {% if trail.ok %}
-  {{ m.table(rows | reverse | list, [("seq","Seq"),("ts","Time (UTC)"),("actor","Actor"),("action","Action"),("outcome","Outcome"),("reason","Reason"),("target_id","Target")], testid="audit", mono=("target_id",), empty="No rows.", small=true) }}
+  {{ m.table(rows | reverse | list, [("seq", t("Seq")),("ts", t("Time (UTC)")),("actor", t("Actor")),("action", t("Action")),("outcome", t("Outcome")),("reason", t("Reason")),("target_id", t("Target"))], testid="audit", mono=("target_id",), empty=t("No rows."), small=true) }}
   {% else %}
-  {% with r=trail, prefix="Audit trail" %}{% include "partials/reply.html" %}{% endwith %}
+  {% with r=trail, prefix=t("Audit trail") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
-  <h3>Trace, intake to decision</h3>
+  <h3>{{ t("Trace, intake to decision") }}</h3>
   <div class="actions">
-    <a class="btn" href="/claims/{{ claim_id }}/trace" hx-get="/claims/{{ claim_id }}/trace" hx-target="#trace">Show the claim's trace</a>
-    <a class="btn" href="/claims/{{ claim_id }}/trace?reads=1" hx-get="/claims/{{ claim_id }}/trace?reads=1" hx-target="#trace">…with read requests</a>
+    <a class="btn" href="/claims/{{ claim_id }}/trace" hx-get="/claims/{{ claim_id }}/trace" hx-target="#trace">{{ t("Show the claim's trace") }}</a>
+    <a class="btn" href="/claims/{{ claim_id }}/trace?reads=1" hx-get="/claims/{{ claim_id }}/trace?reads=1" hx-target="#trace">{{ t("…with read requests") }}</a>
   </div>
   <div id="trace" aria-live="polite"></div>
 </section>

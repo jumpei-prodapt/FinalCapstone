@@ -24,6 +24,13 @@
     {{ t("While an investigation is open, the API executes no payout. It resumes only when the investigation is closed.") }}
   </div>
   {% endif %}
+  {% if party %}
+  <div class="card tonal party" data-testid="party-view">
+    <h2>{{ t("Your claim") }}</h2>
+    <p data-testid="waiting-on"><span class="label">{{ t("Waiting on") }}</span><strong>{{ waits }}</strong></p>
+    <p>{{ t("You see this claim's status and the documents shared with you. Other documents, such as medical reports, stay with the insurer; if you ask for one, the screen names the proper channel and the request is recorded.") }}</p>
+  </div>
+  {% else %}
   <div class="card tonal nextstep" data-testid="waiting-on">
     <div class="what">
       <span class="label">{{ t("Waiting on") }}</span>
@@ -38,10 +45,11 @@
     <span class="note">{{ t(next_words) }} · {{ t("in the tab below") }}</span>
     {% endif %}
   </div>
+  {% endif %}
   <div class="card">
     <dl class="facts">
       <div><dt>{{ t("Incident") }}</dt><dd>{{ c.incident_type }} · {{ c.incident_date }}</dd></div>
-      <div><dt>{{ t("Reported") }}</dt><dd>{{ c.reported_date }}{% if c.days_to_report is not none %} ({{ c.days_to_report }} {{ t("days later") }}){% endif %}</dd></div>
+      <div><dt>{{ t("Reported") }}</dt><dd>{{ c.reported_date }}{% if c.days_to_report is defined and c.days_to_report is not none %} ({{ c.days_to_report }} {{ t("days later") }}){% endif %}</dd></div>
       {% if c.location is defined %}
       <div><dt>{{ t("Location") }}</dt><dd>{% if c.location is token %}<span class="muted">{{ t("hidden value") }}</span>{% else %}{{ c.location }}{% endif %}</dd></div>
       <div><dt>{{ t("Garage estimate") }}</dt><dd class="num">{{ rupees(c.estimate_amount) }}</dd></div>

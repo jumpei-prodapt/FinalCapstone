@@ -1,35 +1,37 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{% block title %}AI monitoring{% endblock %}
+{% block title %}{{ t("AI monitoring") }}{% endblock %}
 {% block content %}
+<div class="pagehead"><div>
+<h1>{{ t("Oversight") }}</h1>
+<p class="lead">{{ t("AI monitoring: counts, rates, durations, token counts, ₹ and reason codes only; no claim, person or text. Each view is audited. What each status asks of whom: docs/ai-monitoring-alerts.md.") }}</p>
+</div></div>
 {% include "partials/oversight_nav.html" %}
-<h1>AI monitoring <span class="jp">AI監視</span></h1>
-<p class="lead">Counts, rates, durations, token counts, ₹ and reason codes only: no claim, person or text. Each view is audited. What each status asks of whom: docs/ai-monitoring-alerts.md.</p>
 <form method="get" action="/monitoring" class="actions">
-  <label>Window <select name="hours">{% for value, text in windows.items() %}<option value="{{ value }}"{% if value == hours %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
-  <button type="submit" class="btn">Show the report</button>
+  <label>{{ t("Window") }} <select name="hours">{% for value, text in windows.items() %}<option value="{{ value }}"{% if value == hours %} selected{% endif %}>{{ t(text) }}</option>{% endfor %}</select></label>
+  <button type="submit" class="btn">{{ t("Show the report") }}</button>
 </form>
 {% if report is none %}
-<p class="lead">Pick a demo identity at the top.</p>
+<div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
 {% elif report.ok %}
 {% set b = report.body %}
-<p data-testid="monitoring-summary"><span class="badge st-{{ b.summary.status }}">{{ b.summary.status }}</span> · window {{ b.window.since[:16] }} → {{ b.window.until[:16] }} UTC · checks: {% for k, v in b.summary.checks_by_status.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
-<h2>Checks against thresholds</h2>
-{{ m.table(b.checks, [("status","Status"),("metric","Metric"),("value","Value"),("count","n"),("amber","Amber at"),("red","Red at"),("source","Threshold source")], testid="checks", small=true) }}
+<p data-testid="monitoring-summary"><span class="badge st-{{ b.summary.status }}">{{ b.summary.status }}</span> · {{ t("window") }} {{ b.window.since[:16] }} → {{ b.window.until[:16] }} UTC · {{ t("checks") }}: {% for k, v in b.summary.checks_by_status.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+<h2>{{ t("Checks against thresholds") }}</h2>
+{{ m.table(b.checks, [("status", t("Status")),("metric", t("Metric")),("value", t("Value")),("count", t("n")),("amber", t("Amber at")),("red", t("Red at")),("source", t("Threshold source"))], testid="checks", small=true) }}
 {% set calls = b.model_calls %}
-<h2>Model calls</h2>
+<h2>{{ t("Model calls") }}</h2>
 <div class="stats">
-  <div class="card"><span class="label">Calls</span><span class="numlg">{{ calls.calls }}</span></div>
-  <div class="card"><span class="label">Held</span><span class="numlg">{{ calls.held }}</span></div>
-  <div class="card"><span class="label">Tokens in / out</span><span class="numlg">{{ calls.tokens_in }} / {{ calls.tokens_out }}</span></div>
-  <div class="card"><span class="label">Cost ₹</span><span class="numlg">{{ calls.cost_inr }}</span></div>
+  <div class="card"><span class="label">{{ t("Calls") }}</span><span class="numlg">{{ calls.calls }}</span></div>
+  <div class="card"><span class="label">{{ t("Held") }}</span><span class="numlg">{{ calls.held }}</span></div>
+  <div class="card"><span class="label">{{ t("Tokens in / out") }}</span><span class="numlg">{{ calls.tokens_in }} / {{ calls.tokens_out }}</span></div>
+  <div class="card"><span class="label">{{ t("Cost ₹") }}</span><span class="numlg">{{ calls.cost_inr }}</span></div>
 </div>
-{{ m.table(calls.by_stage, [("stage","Stage"),("calls","Calls"),("held","Held"),("tokens_in","Tokens in"),("tokens_cached","Cached"),("tokens_out","Tokens out"),("cost_inr","Cost ₹"),("latency_ms_p50","P50 ms"),("latency_ms_p95","P95 ms")], small=true) }}
-<h2>Stages</h2>
-{{ m.table(b.stages.by_stage, [("stage","Stage"),("runs","Runs"),("completed","Completed"),("held","Held"),("hold_rate","Hold rate")], small=true) }}
-<h2>Drift (PSI)</h2>
-{{ m.table(b.drift.features if b.drift.features is defined else [], [("feature","Feature"),("psi","PSI"),("status","Status"),("window_count","n")], empty="No drift data.", small=true) }}
+{{ m.table(calls.by_stage, [("stage", t("Stage")),("calls", t("Calls")),("held", t("Held")),("tokens_in", t("Tokens in")),("tokens_cached", t("Cached")),("tokens_out", t("Tokens out")),("cost_inr", t("Cost ₹")),("latency_ms_p50","P50 ms"),("latency_ms_p95","P95 ms")], small=true) }}
+<h2>{{ t("Stages") }}</h2>
+{{ m.table(b.stages.by_stage, [("stage", t("Stage")),("runs", t("Runs")),("completed", t("Completed")),("held", t("Held")),("hold_rate", t("Hold rate"))], small=true) }}
+<h2>{{ t("Drift (PSI)") }}</h2>
+{{ m.table(b.drift.features if b.drift.features is defined else [], [("feature", t("Feature")),("psi", t("PSI")),("status", t("Status")),("window_count", t("n"))], empty=t("No drift data."), small=true) }}
 {% else %}
-{% with r=report, prefix="AI monitoring" %}{% include "partials/reply.html" %}{% endwith %}
+{% with r=report, prefix=t("AI monitoring") %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}
 {% endblock %}
