@@ -1,0 +1,96 @@
+{
+ "set": "train_small",
+ "date": "2026-12-17",
+ "model_calls": 0,
+ "detectors": {
+  "before": "VouchedPlateDetector at 52ffd0c (ADR-157)",
+  "after": "VouchedPlateDetector today (ADR-160)",
+  "sure_holds": "today's, with any sure box above the cap holding the photo"
+ },
+ "large_plates": {
+  "sure": {
+   "plates": 1,
+   "before": {
+    "sent_blurred": 1
+   },
+   "after": {
+    "sent_blurred": 1
+   }
+  },
+  "unsure_only": {
+   "plates": 0,
+   "before": {},
+   "after": {}
+  },
+  "no_model_box": {
+   "plates": 0,
+   "before": {},
+   "after": {}
+  }
+ },
+ "before": {
+  "photos": 453,
+  "photos_held": 169,
+  "held_reasons": {
+   "image_detection_uncertain": 164,
+   "image_plate_not_found": 5
+  },
+  "plates": 645,
+  "plates_sent_sharp": 16,
+  "plates_missed": 80,
+  "mean_coverage": 0.8919,
+  "blurred_share_of_sent": {
+   "median": 0.0255,
+   "mean": 0.0794,
+   "p90": 0.2639
+  }
+ },
+ "after": {
+  "photos": 453,
+  "photos_held": 188,
+  "held_reasons": {
+   "image_detection_uncertain": 188
+  },
+  "plates": 645,
+  "plates_sent_sharp": 16,
+  "plates_missed": 82,
+  "mean_coverage": 0.8886,
+  "blurred_share_of_sent": {
+   "median": 0.0231,
+   "mean": 0.0486,
+   "p90": 0.105
+  },
+  "against_before": {
+   "plates_newly_sent_sharp": 0,
+   "plates_no_longer_sent_sharp": 0,
+   "photos_moved": {
+    "sent:None -> held:image_detection_uncertain": 19,
+    "held:image_plate_not_found -> held:image_detection_uncertain": 5
+   }
+  }
+ },
+ "sure_holds": {
+  "photos": 453,
+  "photos_held": 191,
+  "held_reasons": {
+   "image_detection_uncertain": 191
+  },
+  "plates": 645,
+  "plates_sent_sharp": 16,
+  "plates_missed": 84,
+  "mean_coverage": 0.8867,
+  "blurred_share_of_sent": {
+   "median": 0.0229,
+   "mean": 0.0452,
+   "p90": 0.094
+  },
+  "against_before": {
+   "plates_newly_sent_sharp": 0,
+   "plates_no_longer_sent_sharp": 0,
+   "photos_moved": {
+    "sent:None -> held:image_detection_uncertain": 22,
+    "held:image_plate_not_found -> held:image_detection_uncertain": 5
+   }
+  }
+ }
+}

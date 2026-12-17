@@ -1,0 +1,22 @@
+{
+ "set": "fixtures",
+ "date": "2026-12-17",
+ "model_calls": 0,
+ "detectors": {
+  "before": "VouchedPlateDetector at 52ffd0c (ADR-157)",
+  "after": "VouchedPlateDetector today (ADR-160)",
+  "sure_holds": "today's, with any sure box above the cap holding the photo"
+ },
+ "before": {
+  "photos": 12,
+  "sent_blurred": 12
+ },
+ "after": {
+  "photos": 12,
+  "sent_blurred": 12
+ },
+ "sure_holds": {
+  "photos": 12,
+  "sent_blurred": 12
+ }
+}

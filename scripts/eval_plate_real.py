@@ -400,7 +400,8 @@ def main(argv: list[str] | None = None) -> int:
     described = {
         "default": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with "
         "LPD-YuNet and YOLOv9-t, release rule; ADR-157: small-plate pass, PP-OCRv3 text "
-        "rows), via app.imaging.redact",
+        "rows; ADR-160: unsure model boxes above 0.059 of the photo dropped), via "
+        "app.imaging.redact",
         "tiles-and-text": "ADR-137 with ADR-157's small-plate pass and its optional tiles "
         "(both plate models on 2 x 2 tiles, PP-OCRv3 text rows) and the default face "
         "detector, via app.imaging.redact",

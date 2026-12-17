@@ -1,0 +1,98 @@
+{
+ "set": "test",
+ "date": "2026-12-17",
+ "model_calls": 0,
+ "detectors": {
+  "before": "VouchedPlateDetector at 52ffd0c (ADR-157)",
+  "after": "VouchedPlateDetector today (ADR-160)",
+  "sure_holds": "today's, with any sure box above the cap holding the photo"
+ },
+ "large_plates": {
+  "sure": {
+   "plates": 41,
+   "before": {
+    "sent_blurred": 34,
+    "held": 7
+   },
+   "after": {
+    "held": 10,
+    "sent_blurred": 31
+   }
+  },
+  "unsure_only": {
+   "plates": 0,
+   "before": {},
+   "after": {}
+  },
+  "no_model_box": {
+   "plates": 0,
+   "before": {},
+   "after": {}
+  }
+ },
+ "before": {
+  "photos": 882,
+  "photos_held": 75,
+  "held_reasons": {
+   "image_detection_uncertain": 73,
+   "image_plate_not_found": 2
+  },
+  "plates": 902,
+  "plates_sent_sharp": 0,
+  "plates_missed": 10,
+  "mean_coverage": 0.9919,
+  "blurred_share_of_sent": {
+   "median": 0.111,
+   "mean": 0.1449,
+   "p90": 0.2907
+  }
+ },
+ "after": {
+  "photos": 882,
+  "photos_held": 86,
+  "held_reasons": {
+   "image_detection_uncertain": 86
+  },
+  "plates": 902,
+  "plates_sent_sharp": 0,
+  "plates_missed": 11,
+  "mean_coverage": 0.9915,
+  "blurred_share_of_sent": {
+   "median": 0.1087,
+   "mean": 0.1353,
+   "p90": 0.2605
+  },
+  "against_before": {
+   "plates_newly_sent_sharp": 0,
+   "plates_no_longer_sent_sharp": 0,
+   "photos_moved": {
+    "sent:None -> held:image_detection_uncertain": 11,
+    "held:image_plate_not_found -> held:image_detection_uncertain": 2
+   }
+  }
+ },
+ "sure_holds": {
+  "photos": 882,
+  "photos_held": 115,
+  "held_reasons": {
+   "image_detection_uncertain": 115
+  },
+  "plates": 902,
+  "plates_sent_sharp": 0,
+  "plates_missed": 16,
+  "mean_coverage": 0.9859,
+  "blurred_share_of_sent": {
+   "median": 0.1057,
+   "mean": 0.13,
+   "p90": 0.2529
+  },
+  "against_before": {
+   "plates_newly_sent_sharp": 0,
+   "plates_no_longer_sent_sharp": 0,
+   "photos_moved": {
+    "sent:None -> held:image_detection_uncertain": 40,
+    "held:image_plate_not_found -> held:image_detection_uncertain": 2
+   }
+  }
+ }
+}

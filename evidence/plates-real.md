@@ -1,27 +1,90 @@
-# Plate detection and blur on real photos (W55, W56, W145, W150, W174, W199, W287, W288; ADR-129, ADR-137, ADR-157)
+# Plate detection and blur on real photos (W55, W56, W145, W150, W174, W199, W287, W288, W297; ADR-129, ADR-137, ADR-157, ADR-160)
 
 **Status: measured on 2026-12-17, offline (no call to a language model).** Outputs:
-[plates-real/summary.json](plates-real/summary.json) (after ADR-157, the app's default
-today), [plates-real/before-adr157/summary.json](plates-real/before-adr157/summary.json)
-(ADR-137 alone, the default before),
-[plates-real/tiles-and-text/summary.json](plates-real/tiles-and-text/summary.json) (the
-option not chosen), [plates-real/before-adr137/summary.json](plates-real/before-adr137/summary.json)
+[plates-real/summary.json](plates-real/summary.json) (after ADR-160, the app's default
+today), [plates-real/adr160/](plates-real/adr160/) (ADR-160 against the redactor before
+it, photo by photo, on every set below),
+[plates-real/before-adr160/summary.json](plates-real/before-adr160/summary.json) (ADR-157,
+the default before), [plates-real/before-adr157/summary.json](plates-real/before-adr157/summary.json)
+(ADR-137 alone), [plates-real/tiles-and-text/summary.json](plates-real/tiles-and-text/summary.json)
+(an option ADR-157 did not choose), [plates-real/before-adr137/summary.json](plates-real/before-adr137/summary.json)
 (the shape detector of ADR-056 alone) and [plates-real/blur-on-damage/](plates-real/blur-on-damage/)
 (labelled damage under the blur). Counts and rates only: no image, file name, box or plate
 text is committed.
 
-**In short:** on 882 real photos with 902 labelled plates (the test split), the redactor
-of ADR-157 sends **no plate sharp**, against **2 plates in 2 photos** with ADR-137 and
-21 in 18 photos with the shape detector alone. It holds the same **75 photos (8.5%)** as
-ADR-137 and misses **10 plates (1.1%)** against 14. The two plates ADR-137 sent sharp
-(under 40 px wide) are now found by a text detector; no plate model sees them. Zero here
-is one public, non-Indian set: on the train split's small-plate photos 15 plates are still
-not fully blurred (W288). The cost is about 0.14 s more per photo and slightly more of
-each photo blurred.
+**In short:** on 882 real photos with 902 labelled plates (the test split), today's
+redactor sends **no plate sharp**, against **2 plates in 2 photos** with ADR-137 and 21 in
+18 photos with the shape detector alone. ADR-160 (a plate-model box the model is unsure of
+is dropped when it is larger than 0.059 of the photo) cuts the labelled damage under the
+blur on 163 damage close-ups from **68% to 20%**, and sends no plate sharp that ADR-157
+blurred or held, on any set measured. It holds **86 test photos (9.8%)** against 75, and
+misses 11 plates against 10. Zero here is one public, non-Indian set: on the train
+split's small-plate photos 16 plates are still sent sharp, as before ADR-160 (W288), and a
+large plate the models are unsure of is now left to the other detectors (W297).
+
+## ADR-160: unsure plate-model boxes capped at 0.059 of the photo (every set, photo by photo)
+
+The owner chose ADR-160's option B with conditions (ADR-160 is recorded in PR #104). A
+plate-model box larger than 0.059 of the photo (the 95th percentile of labelled plate area
+on the valid split) is neither blurred nor counted, unless the model scores it 0.7
+(VOUCH_MIN) or more: such a box stays, blurred and vouching, up to 0.25 of the photo (the
+cap before), and a larger one holds the photo (condition (a)). A photo whose only
+candidates the cap dropped is held as uncertain, not as "no plate", so ADR-118's
+`--accept-no-plate` evaluation cannot send it (condition (b)).
+
+Each photo went through three detectors on the same model answers: ADR-157's (before,
+loaded from git at 52ffd0c), ADR-160's (after) and the alternative for condition (a) in
+which any sure box above 0.059 holds the photo.
+
+| Set | | Before (ADR-157) | **After (ADR-160)** | Sure box above the cap holds |
+|---|---|---|---|---|
+| Test, 882 photos, 902 plates | Plates sent sharp | 0 | **0** | 0 |
+| | Plates missed (< 90% blurred) | 10 | 11 | 16 |
+| | Photos held | 75 | **86** | 115 |
+| | Blurred share of a sent photo, median / mean / p90 | 0.111 / 0.1449 / 0.2907 | 0.1087 / 0.1353 / 0.2605 | 0.1057 / 0.1300 / 0.2529 |
+| Valid, 1,765 photos, 1,840 plates | Plates sent sharp | 6 | **5** | 5 |
+| | Plates missed | 34 | 37 | 43 |
+| | Photos held | 174 | **187** | 253 |
+| Train photos with a plate under 40 px, 453 photos, 645 plates | Plates sent sharp | 16 | **16** | 16 |
+| | Plates missed | 80 | 82 | 84 |
+| | Photos held | 169 | **188** | 191 |
+| Damage close-ups, 163 (no plates labelled) | Labelled damage pixels blurred | 0.6842 | **0.1993** | 0.1889 |
+| | Blurred share of a photo, median | 0.5066 | 0.0483 | 0.0483 |
+| | Photos the app sends | 40 | **39** | 34 |
+| | Damage pixels blurred on the photos sent | 0.5511 | 0.3376 | 0.2960 |
+| Lighting: relit 240 / held-out 108 (fixture variants) | Sent blurred, held, sent sharp | 230, 10, 0 / 106, 2, 0 | 230, 10, 0 / 105, 3, 0 | 229, 11, 0 / 105, 3, 0 |
+| Fixtures, 12 (the demo claims' photos) | Sent blurred | 12 | 12 | 12 |
+
+**Photo by photo against before:** no plate on any set is newly sent sharp. On valid one
+plate sent sharp before is now held. Photos only move from sent to held, or from "no
+plate found" to "uncertain" (both held): test 11 and 2, valid 13 and 1, train small 19
+and 5, damage 1 and 1, held-out 1.
+
+**Plates larger than the cap** (labelled area above 0.059 of the photo), by the best
+plate-shaped model box covering half of the plate: test 41, all with a box scoring 0.7 or
+more (before: 34 sent blurred, 7 held; after: 31 and 10); valid 89, 87 with such a box (1
+sent sharp before, now held) and 2 with only boxes under 0.7 (held before and after);
+train small 1, sent blurred. No plate above the cap had no model box at all. So the path
+ADR-160 opens, a large plate whose only model boxes score under 0.7 being dropped while
+another box releases the photo, occurred on 2 plates and was held both times (W297).
+
+**Why sure boxes are kept to 0.25 rather than holding the photo:** the alternative holds
+29 more test photos (115 against 86) and 66 more valid photos, sends 5 fewer damage
+close-ups, and blurs only 1 point less of the damage (18.9% against 19.9%), with the same
+plates sent sharp.
+
+Commands (no model call; each set runs about 5 to 17 minutes on the development laptop):
+
+    uv run python -m scripts.eval_plate_cap --split all   # evidence/plates-real/adr160/
+    uv run python -m scripts.eval_plate_real              # summary.json (after ADR-160)
+    uv run python -m scripts.eval_blur_damage             # blur-on-damage/default.json
+
+`blur-on-damage/adr157.json` is the same damage measure before ADR-160 (it was
+`default.json`).
 
 ## ADR-157: small rows of text blurred too (test split, 882 photos, 902 plates)
 
-| | ADR-137 (before) | **ADR-157: text rows (after, default)** | Text rows and plate models on tiles (not chosen) |
+| | ADR-137 (before) | **ADR-157: text rows (after; the default until ADR-160)** | Text rows and plate models on tiles (not chosen) |
 |---|---|---|---|
 | Photos released | 807 | 807 | 807 |
 | **Plates sent sharp** | **2** (2 photos) | **0** | **0** |
@@ -42,7 +105,7 @@ kept.
 Commands (no key, no model call; the splits are under `data/plates-vrp/`, git-ignored, see
 ADR-129):
 
-    uv run python -m scripts.eval_plate_real                                  # after ADR-157
+    uv run python -m scripts.eval_plate_real --out evidence/plates-real/before-adr160  # after ADR-157 (at 52ffd0c)
     uv run python -m scripts.eval_plate_real --plate-detector adr137 \
         --out evidence/plates-real/before-adr157                               # before
     uv run python -m scripts.eval_plate_real --plate-detector tiles-and-text \

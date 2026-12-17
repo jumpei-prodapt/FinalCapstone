@@ -205,6 +205,7 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
   - ② 文字検出 + タイル（写真を 4 分割して両モデルを再実行）: 見逃し 14 → 5、1 枚あたり +0.66 秒（中央値 0.209 → 0.870 秒）。
   - 保留はどちらも 75 枚で変わらない。オーナーは ①「文字検出のみ」を採用した（ADR-157。赤線 1 の結果は
     どちらも 0 で、遅延の増え方が ② より小さい）。タイルは評価用のオプションとして残す。
+  - その後 ADR-160（損傷を隠す大きな枠を落とす、Q18c）で保留は 75 → 86 枚。鮮明なまま送信は 0 のまま。
   - 正確な数字は [plates-real.md](../../evidence/plates-real.md) を正とする。
 - **用語:**
   - 「見逃し」は、正解のプレートのうちぼかし範囲がプレートの 90% 未満しか覆っていないもの。
@@ -254,6 +255,14 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
   - **今回の小さいプレート対策（文字検出）の影響はわずか:** 幅 8% 以下の文字列だけをぼかすため。
   - **送られる写真に限ると:** この 163 枚のうちアプリが実際に送るのは 40 枚。残りはプレートが
     見つからないため保留される。
+  - **ADR-160 で対処した（2026-12-17、オーナーが条件つきで採用）:** モデルが自信のない（スコア 0.7 未満の）
+    枠のうち、写真の 5.9% より大きいものはぼかさず、送ってよいかの判定にも使わない。
+    - 損傷画素がぼかしに入る割合は 68% → 20%（送る写真では 55% → 34%）。送る写真は 40 → 39 枚。
+    - プレートの実写真では、test・valid・train の小さいプレート・照明の派生・フィクスチャのどれでも、
+      新たに鮮明なまま送られたプレートは 0。test の保留は 75 → 86 枚。
+    - 残る弱点: モデルが自信のない大きなプレートは、モデルの枠ではぼかされなくなった（W297）。
+      valid の 2 件はどちらも保留された。
+    - 正確な数字は [plates-real.md](../../evidence/plates-real.md) の ADR-160 の節を正とする。
 - **なぜこうなったか:** 赤線 1 を優先し、ぼかしの閾値を低くした（ADR-137）。ぼかしすぎは損傷判定の
   精度を下げるだけで、漏洩は取り返しがつかない。その非対称で選んだ。
 - **次の手:** マスキングと損傷判定の入力のトレードオフを、精度検証用のサンドボックス環境で
@@ -262,9 +271,9 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
   - 重なった枠を一つの大きな四角にまとめず、個別にぼかす。
   - プレートが写っていない損傷のアップ写真の扱いを決める（W150）。
   - 損傷判定の再現率と組で測る（W57、W177、W201）。
-- **英語のフレーズ:** "Yes, the blur hides damage, and we measured how much: on 163 damage close-ups, 68% of damaged pixels fall inside a blur area." / "Almost all of it comes from low-confidence plate-model boxes, not from faces or the small-plate pass." / "We chose that side on purpose: a missed plate is a privacy leak, an over-blurred dent is a weaker assessment." / "We are now measuring that trade-off with several patterns, with the damage model in the loop."
+- **英語のフレーズ:** "Yes, the blur hid damage, and we measured how much: on 163 damage close-ups, 68% of damaged pixels fell inside a blur area; after ADR-160, 20%." / "Almost all of it comes from low-confidence plate-model boxes, not from faces or the small-plate pass." / "We chose that side on purpose: a missed plate is a privacy leak, an over-blurred dent is a weaker assessment." / "We are now measuring that trade-off with several patterns, with the damage model in the loop."
 - **根拠:** [by-detector.json](../../evidence/plates-real/blur-on-damage/by-detector.json)（`uv run python -m scripts.eval_blur_damage_split`）、
-  `evidence/plates-real/blur-on-damage/`、ADR-137、ADR-157、W57、W150、W177、W201、W287
+  `evidence/plates-real/blur-on-damage/`、[adr160/damage.json](../../evidence/plates-real/adr160/damage.json)（`uv run python -m scripts.eval_plate_cap --split damage`）、ADR-137、ADR-157、ADR-160、W57、W150、W177、W201、W287、W297
 
 ### Q19. プロンプトインジェクションで支払が起きないか？
 

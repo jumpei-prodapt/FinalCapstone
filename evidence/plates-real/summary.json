@@ -1,53 +1,52 @@
 {
  "dataset": "Vehicle Registration Plates v1 (Augmented Startups, Roboflow Universe), CC BY 4.0, test split, via Hugging Face keremberke/license-plate-object-detection",
  "dataset_url": "https://huggingface.co/datasets/keremberke/license-plate-object-detection",
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "model_calls": 0,
- "detectors": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with LPD-YuNet and YOLOv9-t, release rule; ADR-157: small-plate pass, PP-OCRv3 text rows), via app.imaging.redact",
+ "detectors": "app.imaging.detectors defaults (ADR-137: the ADR-056 shape detector with LPD-YuNet and YOLOv9-t, release rule; ADR-157: small-plate pass, PP-OCRv3 text rows; ADR-160: unsure model boxes above 0.059 of the photo dropped), via app.imaging.redact",
  "found_coverage": 0.9,
  "dark_mean_grey_below": 70.0,
  "photos": {
   "count": 882,
-  "sent": 807,
-  "held": 75,
-  "held_rate": 0.085,
+  "sent": 796,
+  "held": 86,
+  "held_rate": 0.0975,
   "held_reasons": {
-   "image_detection_uncertain": 73,
-   "image_plate_not_found": 2
+   "image_detection_uncertain": 86
   },
   "detector_status": {
-   "ok": 809,
-   "uncertain": 73
+   "ok": 796,
+   "uncertain": 86
   },
-  "with_stray_boxes": 656,
+  "with_stray_boxes": 639,
   "redact_seconds": {
-   "median": 0.329,
-   "p95": 0.544,
-   "max": 0.957
+   "median": 0.344,
+   "p95": 0.63,
+   "max": 2.53
   },
   "blurred_share_of_sent": {
-   "median": 0.111,
-   "mean": 0.1449,
-   "p90": 0.2907
+   "median": 0.1087,
+   "mean": 0.1353,
+   "p90": 0.2605
   },
   "dark": 100
  },
  "plates": {
   "plates": 902,
-  "found": 892,
-  "missed": 10,
-  "miss_rate": 0.0111,
+  "found": 891,
+  "missed": 11,
+  "miss_rate": 0.0122,
   "coverage": {
    "none": 5,
    "under_0.5": 2,
-   "0.5_to_0.9": 3,
-   "0.9_up": 892
+   "0.5_to_0.9": 4,
+   "0.9_up": 891
   },
-  "mean_coverage": 0.9919,
-  "sent_blurred": 820,
+  "mean_coverage": 0.9915,
+  "sent_blurred": 809,
   "sent_sharp": 0,
   "sent_unjudged": 0,
-  "held": 82,
+  "held": 93,
   "sent_sharp_rate": 0.0
  },
  "plates_by": {
@@ -72,20 +71,20 @@
    },
    "not_dark": {
     "plates": 802,
-    "found": 792,
-    "missed": 10,
-    "miss_rate": 0.0125,
+    "found": 791,
+    "missed": 11,
+    "miss_rate": 0.0137,
     "coverage": {
      "none": 5,
      "under_0.5": 2,
-     "0.5_to_0.9": 3,
-     "0.9_up": 792
+     "0.5_to_0.9": 4,
+     "0.9_up": 791
     },
-    "mean_coverage": 0.991,
-    "sent_blurred": 723,
+    "mean_coverage": 0.9905,
+    "sent_blurred": 712,
     "sent_sharp": 0,
     "sent_unjudged": 0,
-    "held": 79,
+    "held": 90,
     "sent_sharp_rate": 0.0
    }
   },
@@ -101,11 +100,11 @@
      "0.5_to_0.9": 0,
      "0.9_up": 22
     },
-    "mean_coverage": 0.9301,
-    "sent_blurred": 21,
+    "mean_coverage": 0.9207,
+    "sent_blurred": 18,
     "sent_sharp": 0,
     "sent_unjudged": 0,
-    "held": 3,
+    "held": 6,
     "sent_sharp_rate": 0.0
    },
    "40_to_79px": {
@@ -120,10 +119,10 @@
      "0.9_up": 248
     },
     "mean_coverage": 0.9894,
-    "sent_blurred": 220,
+    "sent_blurred": 214,
     "sent_sharp": 0,
     "sent_unjudged": 0,
-    "held": 32,
+    "held": 38,
     "sent_sharp_rate": 0.0
    },
    "80_to_159px": {
@@ -138,48 +137,48 @@
      "0.9_up": 568
     },
     "mean_coverage": 0.9996,
-    "sent_blurred": 544,
+    "sent_blurred": 543,
     "sent_sharp": 0,
     "sent_unjudged": 0,
-    "held": 25,
+    "held": 26,
     "sent_sharp_rate": 0.0
    },
    "under_40px": {
     "plates": 57,
-    "found": 54,
-    "missed": 3,
-    "miss_rate": 0.0526,
+    "found": 53,
+    "missed": 4,
+    "miss_rate": 0.0702,
     "coverage": {
      "none": 2,
      "under_0.5": 1,
-     "0.5_to_0.9": 0,
-     "0.9_up": 54
+     "0.5_to_0.9": 1,
+     "0.9_up": 53
     },
-    "mean_coverage": 0.9518,
-    "sent_blurred": 35,
+    "mean_coverage": 0.9486,
+    "sent_blurred": 34,
     "sent_sharp": 0,
     "sent_unjudged": 0,
-    "held": 22,
+    "held": 23,
     "sent_sharp_rate": 0.0
    }
   },
   "shape": {
    "2_to_3": {
     "plates": 172,
-    "found": 170,
-    "missed": 2,
-    "miss_rate": 0.0116,
+    "found": 169,
+    "missed": 3,
+    "miss_rate": 0.0174,
     "coverage": {
      "none": 1,
      "under_0.5": 0,
-     "0.5_to_0.9": 1,
-     "0.9_up": 170
+     "0.5_to_0.9": 2,
+     "0.9_up": 169
     },
-    "mean_coverage": 0.993,
-    "sent_blurred": 151,
+    "mean_coverage": 0.9919,
+    "sent_blurred": 149,
     "sent_sharp": 0,
     "sent_unjudged": 0,
-    "held": 21,
+    "held": 23,
     "sent_sharp_rate": 0.0
    },
    "3_up": {
@@ -194,10 +193,10 @@
      "0.9_up": 343
     },
     "mean_coverage": 0.9949,
-    "sent_blurred": 318,
+    "sent_blurred": 311,
     "sent_sharp": 0,
     "sent_unjudged": 0,
-    "held": 27,
+    "held": 34,
     "sent_sharp_rate": 0.0
    },
    "under_2": {
@@ -211,11 +210,11 @@
      "0.5_to_0.9": 2,
      "0.9_up": 379
     },
-    "mean_coverage": 0.9887,
-    "sent_blurred": 351,
+    "mean_coverage": 0.9881,
+    "sent_blurred": 349,
     "sent_sharp": 0,
     "sent_unjudged": 0,
-    "held": 34,
+    "held": 36,
     "sent_sharp_rate": 0.0
    }
   }
