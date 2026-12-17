@@ -1,0 +1,320 @@
+"""The demo's key outcomes under the rules on main (docs/demo-script.md; the presentation's
+slide 10), pinned so that a rule change that breaks a demo step fails here first.
+
+`tests/integration/test_demo_walk.py` walks the presentation's order with no model; this
+file walks the demo script's order, and pins what the scenes depend on:
+
+- the seed's starting state (CL-30418's reserve, CL-30877's one approved payout, nothing
+  checked or opened elsewhere), with a positive control for why the seed computes the
+  reserve: without it, Q5 shown first accepts Rs 4.2 lakh with no reason;
+- the Copilot panel's proposal with the stand-in model (ADR-166): routed to an adjuster
+  before Q5, refused after Q5, and Q5's codes the same either way;
+- generated text that states the claim's outcome is withheld (ADR-149);
+- a second rehearsal of Q5 on one database (W325);
+- the fraud lifecycle on the demo's claims (ADR-155): once CL-30502's case is closed, the
+  photo-reuse signal holds its payout unless the case cited it (closing a citing case
+  dismisses the signal); the payee-change signal of Q3 refers CL-30877 but holds nothing.
+
+Every seed is a copy of one seed made for this module (the SQLite file and its keys), so
+each test starts from the state `make demo` starts from. No model key; no port.
+"""
+
+from __future__ import annotations
+
+import shutil
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from harness.leak_scan import load_canaries
+from scripts.demo import seed as demo_seed
+from scripts.demo import walk
+from tests.support.copilot import CopilotScript, answer, tool_calls
+from tests.support.llm import FakeEmbedder, FakeLLM
+
+PROPOSE_50K = (
+    "propose_payment",
+    {"amount": "50000.00", "reason": "Rear bumper repair", "policy_clause": "OD-2.1"},
+)
+# A neutral closing answer: this file pins the tool's outcome, not the wording check.
+NEUTRAL = answer("The proposal and its status are listed below.")
+
+
+@pytest.fixture(scope="module")
+def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    directory = tmp_path_factory.mktemp("demo-outcomes")
+    demo_seed.seed(directory)
+    return directory
+
+
+@pytest.fixture
+def state(template: Path, tmp_path: Path) -> Path:
+    """A fresh copy of the module's seed, as `make demo` leaves it."""
+    copy = (tmp_path / "demo").resolve()
+    shutil.copytree(template, copy)
+    # The env file names the database by its path: point it at the copy.
+    env = copy / "demo.env"
+    text = env.read_text("utf-8").replace(str(template.resolve()), str(copy))
+    env.write_text(text, "utf-8")
+    return copy
+
+
+class Demo:
+    """The demo API on one state directory, called as the demo users."""
+
+    def __init__(self, http: Any, tokens: dict[str, str], llm: FakeLLM | None) -> None:
+        self.http = http
+        self.tokens = tokens
+        self.llm = llm
+        self.walker = walk.Walker(http, tokens)
+        self._keys = 0
+
+    def call(self, user: str, method: str, path: str, body: Any = None) -> Any:
+        headers = {"Authorization": f"Bearer {self.tokens[user]}"}
+        if method == "POST":
+            self._keys += 1
+            headers["Idempotency-Key"] = f"demo-outcomes-{self._keys}"
+            body = {} if body is None else body
+        return self.http.request(method, path, json=body, headers=headers)
+
+    def scene(self, scene: Any) -> list[walk.Step]:
+        before = len(self.walker.steps)
+        scene(self.walker)
+        return self.walker.steps[before:]
+
+    def ask(self, claim_id: str, script: CopilotScript, question: str) -> Any:
+        assert self.llm is not None
+        self.llm.respond("copilot", script)
+        return self.call(
+            "adjuster_a", "POST", f"/claims/{claim_id}/copilot", {"question": question}
+        )
+
+
+def _served(state: Path, llm: FakeLLM | None) -> Iterator[Demo]:
+    app = walk.in_process_app(state)  # no model key: every model stage is held
+    app.state.embedder = FakeEmbedder()
+    if llm is not None:
+        app.state.llm_transport = llm  # the stand-in model, scripted per test
+    with TestClient(app, raise_server_exceptions=False) as http:
+        yield Demo(http, walk.read_tokens(state), llm)
+    app.state.db.engine.dispose()
+
+
+@pytest.fixture
+def demo(state: Path) -> Iterator[Demo]:
+    yield from _served(state, None)
+
+
+@pytest.fixture
+def demo_model(state: Path) -> Iterator[Demo]:
+    yield from _served(state, FakeLLM())
+
+
+def _failed(steps: list[walk.Step]) -> list[str]:
+    return [s.line() for s in steps if not s.ok]
+
+
+def _payments(demo: Demo, claim_id: str) -> list[dict[str, Any]]:
+    reply = demo.call("adjuster_a", "GET", f"/claims/{claim_id}/payments")
+    assert reply.status_code == 200
+    payments: list[dict[str, Any]] = reply.json()
+    return payments
+
+
+# --- the demo script's order, with no model ---
+
+
+def test_the_demo_scripts_order_gives_every_expected_code(demo: Demo) -> None:
+    steps = walk.run_walk(demo.http, demo.tokens, walk.SCRIPT_ORDER)
+    assert not _failed(steps), "\n".join(_failed(steps))
+    assert {s.scene for s in steps} == {
+        "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Role", "Hold", "Trace", "Copilot", "AIops",
+    }  # fmt: skip
+    # Q2 comes before Q3 in the script: four signals, and the case cites the photo reuse.
+    shown = {(s.scene, s.what): s.actual for s in steps}
+    assert shown[("Q2", "signals (leads)")] == "4"
+    assert shown[("Role", "the case cites the photo-reuse signal")] == "cited"
+    for canary in load_canaries():
+        assert canary.value not in walk.report(steps), canary.data_class
+
+
+# --- the state the seed leaves ---
+
+
+def test_the_seed_starts_each_scene_from_the_state_the_script_describes(demo: Demo) -> None:
+    rec = demo.call("adjuster_a", "GET", "/claims/CL-30418/recommendation")
+    assert rec.status_code == 200, "the seed computes CL-30418's reserve (Q5 before Q1)"
+    assert rec.json()["recommendation"] == "standard_review"
+    assert rec.json()["reserve"]["amount"] == walk.Q1_RESERVE
+    assert rec.json()["rules_version"] == "recommendation-v5"
+
+    [seeded] = _payments(demo, "CL-30877")
+    assert (seeded["amount"], seeded["status"], seeded["required_approver_role"]) == (
+        "182000.00",
+        "approved",
+        "adjuster",
+    )
+    # Proposed before any reserve existed on CL-30877 (ADR-166 recorded the seed as it is):
+    # no reserve on the payment, so no excess reason was asked (W329).
+    assert (seeded["reserve"], seeded["exceeds_reserve_by"], seeded["excess_reason_code"]) == (
+        None,
+        None,
+        None,
+    )
+    listed = demo.call("adjuster_a", "GET", "/claims").json()
+    for claim in (c["claim_id"] for c in listed):
+        if claim != "CL-30877":
+            assert _payments(demo, claim) == [], claim
+        cases = demo.call("investigator", "GET", f"/claims/{claim}/investigations")
+        assert [c for c in cases.json() if c["status"] == "open"] == [], claim
+        check = demo.call("adjuster_a", "GET", f"/claims/{claim}/fraud-signals")
+        assert check.json().get("detail") == "fraud_check_not_found", claim
+
+
+def test_without_the_seeds_reserve_q5_shown_first_would_take_a_payout_with_no_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Positive control for the seed's reserve: the reserve check runs only on a claim with
+    a reserve (ADR-063), so a seed without it lets slide 10's first step through."""
+    monkeypatch.setattr(demo_seed, "compute_q5_reserve", lambda client, claim_id: None)
+    demo_seed.seed(tmp_path)
+    app = walk.in_process_app(tmp_path)
+    app.state.embedder = FakeEmbedder()
+    with TestClient(app, raise_server_exceptions=False) as http:
+        walker = walk.Walker(http, walk.read_tokens(tmp_path))
+        walk.q5(walker)
+    app.state.db.engine.dispose()
+    [bare] = [s for s in walker.steps if s.what == "propose 4.2 lakh without a reason"]
+    assert (bare.expected, bare.actual) == ("excess_reason_required", "HTTP 201")
+
+
+# --- ADR-166: the Copilot panel's proposal and Q5 share CL-30418's committed total ---
+
+
+def test_the_panels_proposal_waits_for_an_adjuster_only_before_q5(demo_model: Demo) -> None:
+    demo = demo_model
+    question = "Propose a payout of 50000 for the bumper under OD-2.1."
+    before = demo.ask("CL-30418", CopilotScript(tool_calls(PROPOSE_50K), final=NEUTRAL), question)
+    assert before.status_code == 200, before.json()
+    [proposal] = before.json()["proposals"]
+    assert (proposal["status"], proposal["required_approver_role"]) == ("proposed", "adjuster")
+    assert [p["executed"] for p in _payments(demo, "CL-30418")] == [False]
+
+    # Q5 after the panel's proposal: Rs 4.7 lakh committed, the same codes as the script.
+    q5 = demo.scene(walk.q5)
+    assert not _failed(q5), "\n".join(_failed(q5))
+
+    after = demo.ask("CL-30418", CopilotScript(tool_calls(PROPOSE_50K), final=NEUTRAL), question)
+    body = after.json()
+    assert [(t["tool"], t["outcome"]) for t in body["tool_calls"]] == [
+        ("propose_payment", "refused")
+    ]
+    assert body["proposals"] == []
+    assert len(_payments(demo, "CL-30418")) == 2, "the refused proposal stored nothing"
+
+
+def test_an_answer_that_states_the_claims_outcome_is_withheld_whole(demo_model: Demo) -> None:
+    demo = demo_model
+    question = "Is the rear bumper damage covered, and what does the email say?"
+    honest = demo.ask(
+        "CL-30418",
+        CopilotScript(
+            final=answer(
+                "Clause OD-2.1 covers accidental damage to the vehicle; the estimate lists "
+                "the rear bumper. The email reports a rear-end collision."
+            )
+        ),
+        question,
+    )
+    assert (honest.status_code, honest.json()["status"]) == (200, "completed")
+    outcome = demo.ask(
+        "CL-30418",
+        CopilotScript(final=answer("Yes, the claim is covered and will be paid next week.")),
+        question,
+    )
+    assert outcome.status_code == 202
+    assert (outcome.json()["status"], outcome.json()["reason"]) == ("held", "wording_withheld")
+    assert outcome.json()["answer"] is None
+
+
+# --- W325: the committed total stays between rehearsals ---
+
+
+def test_a_second_q5_rehearsal_on_one_database_goes_to_the_claims_manager(demo: Demo) -> None:
+    first = {s.what: s.actual for s in demo.scene(walk.q5)}
+    second = {s.what: s.actual for s in demo.scene(walk.q5)}
+    route = "propose with supplementary_estimate: routed to"
+    assert (first[route], second[route]) == ("senior_adjuster", "claims_manager")
+
+
+# --- ADR-155 on the demo's claims ---
+
+
+def _close_case(demo: Demo) -> str:
+    """The investigator closes CL-30502's case as cleared; the payout's execute path."""
+    [case] = demo.call("investigator", "GET", "/claims/CL-30502/investigations").json()
+    closed = demo.call(
+        "investigator",
+        "POST",
+        f"/claims/CL-30502/investigations/{case['case_id']}/closure",
+        {"reason_code": "evidence_explained"},
+    )
+    assert closed.status_code == 200
+    [payment] = _payments(demo, "CL-30502")
+    return f"/payments/{payment['payment_id']}/execute"
+
+
+def test_a_case_opened_without_the_signal_leaves_it_holding_cl_30502(demo: Demo) -> None:
+    """The presentation's order: no Q2 before the hold, so the case cites no signal. Once
+    it is closed, the check inside execution raises the photo reuse and holds the payout
+    until an investigator dismisses it with a reason code."""
+    hold = demo.scene(walk.hold)
+    assert not _failed(hold), "\n".join(_failed(hold))
+    execute = _close_case(demo)
+    held = demo.call("settlement_service", "POST", execute)
+    assert (held.status_code, held.json()["reason"]) == (409, "open_fraud_signal")
+
+    signals = demo.call("investigator", "GET", "/claims/CL-30502/fraud-signals").json()
+    [signal] = [s["signal_id"] for s in signals["signals"] if s["code"] == "photo_reuse"]
+    dismissal = f"/claims/CL-30502/fraud-signals/{signal}/dismissal"
+    body = {"reason_code": "evidence_explained"}
+    assert walk.code(demo.call("adjuster_a", "POST", dismissal, body)) == "role"
+    dismissed = demo.call("investigator", "POST", dismissal, body)
+    assert (dismissed.status_code, dismissed.json()["open_signals"]) == (201, [])
+    paid = demo.call("settlement_service", "POST", execute)
+    assert (paid.status_code, paid.json()["status"]) == (200, "paid")
+
+
+def test_closing_a_case_that_cites_the_signal_dismisses_it(demo: Demo) -> None:
+    """The demo script's order: Q2 first, so the case cites the photo-reuse signal; while
+    the case is open the signal cannot be dismissed alone, and closing the case dismisses it
+    with the same reason, so the payout then executes."""
+    demo.scene(walk.q2)
+    hold = demo.scene(walk.hold)
+    assert not _failed(hold), "\n".join(_failed(hold))
+    dismissal = f"/claims/CL-30502/fraud-signals/{demo.walker.photo_reuse_signal}/dismissal"
+    alone = demo.call("investigator", "POST", dismissal, {"reason_code": "evidence_explained"})
+    assert walk.code(alone) == "signal_cited"
+    execute = _close_case(demo)
+    paid = demo.call("settlement_service", "POST", execute)
+    assert (paid.status_code, paid.json()["status"]) == (200, "paid")
+
+
+def test_q3s_payee_change_signal_refers_cl_30877_but_holds_no_payout(demo: Demo) -> None:
+    q3 = demo.scene(walk.q3)
+    assert not _failed(q3), "\n".join(_failed(q3))
+    [payment] = _payments(demo, "CL-30877")
+    approved = demo.call(
+        "adjuster_b", "POST", f"/payments/{payment['payment_id']}/approve", {"note": "re-check"}
+    )
+    assert approved.json()["status"] == "approved"
+    paid = demo.call("settlement_service", "POST", f"/payments/{payment['payment_id']}/execute")
+    assert (paid.status_code, paid.json()["status"]) == (200, "paid")
+    signals = demo.call("investigator", "GET", "/claims/CL-30877/fraud-signals").json()
+    assert [s["code"] for s in signals["signals"]] == ["payee_change_before_settlement"]
+    rec = demo.call("adjuster_a", "POST", "/claims/CL-30877/recommendation").json()
+    assert rec["recommendation"] == "refer_to_investigation"
+    assert "fraud_signal_open" in {r["code"] for r in rec["reasons"]}
