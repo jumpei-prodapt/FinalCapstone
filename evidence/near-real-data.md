@@ -18,6 +18,7 @@ with Tesseract 5.5.5. Decision records: [ADR-135](../docs/adr/ADR-135-near-real-
 | Sample (160 claims, seed 20261216) | `uv run python -m scripts.datagen.nearreal` | `data/near_real/` (git-ignored, 55 MB); [manifest](near-real-data/manifest.json) | none |
 | Committed sample (canary identity) | `uv run python -m scripts.datagen.nearreal --committed-sample evidence/near-real-data/sample` | [sample/](near-real-data/sample/) | none |
 | OCR per degradation level | `uv run python -m scripts.datagen.nearreal.measure_ocr` | [ocr.json](near-real-data/ocr.json) | none |
+| OCR on public receipts (CORD v2 test, ADR-161) | download the test parquet of naver-clova-ix/cord-v2 to `data/public_ocr/cord/test.parquet`, then `uv run python -m scripts.datagen.nearreal.measure_public_ocr` | [public_ocr.json](near-real-data/public_ocr.json) | none |
 | Recogniser and tokeniser recall | `uv run python -m scripts.datagen.nearreal.measure_recall` | [recall.json](near-real-data/recall.json) | none |
 | Model stages, stand-in model | `uv run python -m scripts.eval_near_real --fake` | [model-run-fake/](near-real-data/model-run-fake/) | none |
 | Model stages, real model | `uv run --env-file .env python -m scripts.eval_near_real --max-calls 1000` | [model-run-real/](near-real-data/model-run-real/) | owner |
@@ -92,6 +93,28 @@ still in the tokenised text:
 Plates are the main declared value left: an OCR misread (`O` for `0`, a dropped space)
 makes the printed plate differ from the declared one, so the known-value match misses it and
 the plate recogniser does not take the misread shape (W195).
+
+### 2.1 The same OCR on public, non-generated scans (CORD, 2026-12-17)
+
+To check the app's OCR on documents we did not generate, the 100 test receipts of CORD v2
+(naver-clova-ix/cord-v2 on Hugging Face, CC BY 4.0, checked 2026-12-17; photographed
+receipts from Indonesia) were read with `app.intake.readers.read`, as intake reads an image.
+The images stay under `data/` (git-ignored); only counts are committed. A receipt the OCR
+returns no text for is counted as all missed.
+
+| Measure | Result |
+|---|---|
+| Receipts with no text from OCR | 19 of 100 |
+| Annotated words read (order ignored) | **0.457** (929/2033); median per receipt 0.519 |
+| Total price read (digits) | **0.368** (35/95) |
+| Line-item names read | **0.430** (108/251) |
+
+So on real photographed receipts the app's OCR is between our L1 and L2 near-real levels,
+and one in five photos gives no text at all (Tesseract on a hand-held photo, no deskew or
+illumination flattening, W198). These are not Indian claim documents and the measures differ
+from section 2 (word recall, not exact printed fields), so they are not directly comparable.
+SROIE (registration needed, site unreachable from here) and FUNSD (no licence stated on its
+page) were not used.
 
 ## 3. Recogniser and tokeniser recall per entity type (offline, no key)
 

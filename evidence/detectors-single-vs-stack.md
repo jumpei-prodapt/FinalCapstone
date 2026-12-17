@@ -4,7 +4,7 @@ The plate decisions so far (ADR-056, ADR-137, ADR-157, ADR-160) were measured on
 combined stack. At the owner's request (2026-12-17), this measures each detector on its own,
 side by side with the stack, with **no model call**. Measured on 2026-12-17 on the redactor
 of `task/small-plates` at `1e128ff`. Its code is the same as PR #102's (only comments
-differ), and main does not have it yet. Counts and rates:
+differ), merged into main on 2026-12-17. Counts and rates:
 [detectors-single-vs-stack.json](detectors-single-vs-stack.json).
 
 ## In short
