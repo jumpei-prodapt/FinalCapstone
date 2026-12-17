@@ -1,0 +1,828 @@
+{
+ "rule": "each arm blurs its own boxes from the app's blur thresholds (ADR-137; text rows with ADR-157's width limit) and releases a photo only on its own vouch (the app's vouch threshold; the shape detector's own ok; text rows alone: any row they blur). The no_* arms are the stack with that part finding nothing, under the stack's own rule. Faces on in every arm.",
+ "model_calls": 0,
+ "splits": {
+  "test": {
+   "date": "2026-12-17",
+   "app_commit": "1e128ff",
+   "model_calls": 0,
+   "split": "test",
+   "arms": {
+    "no_shape": {
+     "photos": {
+      "count": 882,
+      "sent": 848,
+      "held": 34,
+      "held_reasons": {
+       "image_detection_uncertain": 32,
+       "image_plate_not_found": 2
+      }
+     },
+     "plates": {
+      "plates": 902,
+      "found": 892,
+      "missed": 10,
+      "sent_sharp": 0,
+      "sent_unjudged": 0,
+      "held": 37
+     },
+     "photos_sent_with_a_sharp_plate": 0,
+     "blurred_share_of_sent": {
+      "median": 0.1104,
+      "mean": 0.1423,
+      "p90": 0.2907
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 24,
+       "missed": 2,
+       "sent_sharp": 0,
+       "held": 3
+      },
+      "40_to_79px": {
+       "plates": 252,
+       "missed": 4,
+       "sent_sharp": 0,
+       "held": 17
+      },
+      "80_to_159px": {
+       "plates": 569,
+       "missed": 1,
+       "sent_sharp": 0,
+       "held": 1
+      },
+      "under_40px": {
+       "plates": 57,
+       "missed": 3,
+       "sent_sharp": 0,
+       "held": 16
+      }
+     }
+    },
+    "no_lpd": {
+     "photos": {
+      "count": 882,
+      "sent": 794,
+      "held": 88,
+      "held_reasons": {
+       "image_detection_uncertain": 85,
+       "image_plate_not_found": 3
+      }
+     },
+     "plates": {
+      "plates": 902,
+      "found": 888,
+      "missed": 14,
+      "sent_sharp": 0,
+      "sent_unjudged": 0,
+      "held": 96
+     },
+     "photos_sent_with_a_sharp_plate": 0,
+     "blurred_share_of_sent": {
+      "median": 0.0817,
+      "mean": 0.1088,
+      "p90": 0.2127
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 24,
+       "missed": 2,
+       "sent_sharp": 0,
+       "held": 4
+      },
+      "40_to_79px": {
+       "plates": 252,
+       "missed": 6,
+       "sent_sharp": 0,
+       "held": 37
+      },
+      "80_to_159px": {
+       "plates": 569,
+       "missed": 2,
+       "sent_sharp": 0,
+       "held": 29
+      },
+      "under_40px": {
+       "plates": 57,
+       "missed": 4,
+       "sent_sharp": 0,
+       "held": 26
+      }
+     }
+    },
+    "no_yolo": {
+     "photos": {
+      "count": 882,
+      "sent": 639,
+      "held": 243,
+      "held_reasons": {
+       "image_detection_uncertain": 233,
+       "image_plate_not_found": 10
+      }
+     },
+     "plates": {
+      "plates": 902,
+      "found": 854,
+      "missed": 48,
+      "sent_sharp": 4,
+      "sent_unjudged": 0,
+      "held": 257
+     },
+     "photos_sent_with_a_sharp_plate": 3,
+     "blurred_share_of_sent": {
+      "median": 0.1081,
+      "mean": 0.1444,
+      "p90": 0.2824
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 24,
+       "missed": 4,
+       "sent_sharp": 0,
+       "held": 9
+      },
+      "40_to_79px": {
+       "plates": 252,
+       "missed": 22,
+       "sent_sharp": 1,
+       "held": 113
+      },
+      "80_to_159px": {
+       "plates": 569,
+       "missed": 2,
+       "sent_sharp": 0,
+       "held": 94
+      },
+      "under_40px": {
+       "plates": 57,
+       "missed": 20,
+       "sent_sharp": 3,
+       "held": 41
+      }
+     }
+    },
+    "no_text": {
+     "photos": {
+      "count": 882,
+      "sent": 807,
+      "held": 75,
+      "held_reasons": {
+       "image_detection_uncertain": 71,
+       "image_plate_not_found": 4
+      }
+     },
+     "plates": {
+      "plates": 902,
+      "found": 888,
+      "missed": 14,
+      "sent_sharp": 2,
+      "sent_unjudged": 0,
+      "held": 82
+     },
+     "photos_sent_with_a_sharp_plate": 2,
+     "blurred_share_of_sent": {
+      "median": 0.1091,
+      "mean": 0.1433,
+      "p90": 0.2907
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 24,
+       "missed": 2,
+       "sent_sharp": 0,
+       "held": 3
+      },
+      "40_to_79px": {
+       "plates": 252,
+       "missed": 5,
+       "sent_sharp": 0,
+       "held": 32
+      },
+      "80_to_159px": {
+       "plates": 569,
+       "missed": 1,
+       "sent_sharp": 0,
+       "held": 25
+      },
+      "under_40px": {
+       "plates": 57,
+       "missed": 6,
+       "sent_sharp": 2,
+       "held": 22
+      }
+     }
+    }
+   },
+   "photos_in_split": 882
+  },
+  "valid": {
+   "date": "2026-12-17",
+   "app_commit": "1e128ff",
+   "model_calls": 0,
+   "split": "valid",
+   "arms": {
+    "no_shape": {
+     "photos": {
+      "count": 1765,
+      "sent": 1682,
+      "held": 83,
+      "held_reasons": {
+       "image_detection_uncertain": 78,
+       "image_plate_not_found": 5
+      }
+     },
+     "plates": {
+      "plates": 1840,
+      "found": 1802,
+      "missed": 38,
+      "sent_sharp": 5,
+      "sent_unjudged": 0,
+      "held": 115
+     },
+     "photos_sent_with_a_sharp_plate": 4,
+     "blurred_share_of_sent": {
+      "median": 0.1112,
+      "mean": 0.142,
+      "p90": 0.2875
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 45,
+       "missed": 8,
+       "sent_sharp": 0,
+       "held": 9
+      },
+      "40_to_79px": {
+       "plates": 497,
+       "missed": 4,
+       "sent_sharp": 1,
+       "held": 29
+      },
+      "80_to_159px": {
+       "plates": 1121,
+       "missed": 0,
+       "sent_sharp": 0,
+       "held": 7
+      },
+      "under_40px": {
+       "plates": 177,
+       "missed": 26,
+       "sent_sharp": 4,
+       "held": 70
+      }
+     }
+    },
+    "no_lpd": {
+     "photos": {
+      "count": 1765,
+      "sent": 1552,
+      "held": 213,
+      "held_reasons": {
+       "image_detection_uncertain": 205,
+       "image_plate_not_found": 8
+      }
+     },
+     "plates": {
+      "plates": 1840,
+      "found": 1790,
+      "missed": 50,
+      "sent_sharp": 6,
+      "sent_unjudged": 0,
+      "held": 249
+     },
+     "photos_sent_with_a_sharp_plate": 5,
+     "blurred_share_of_sent": {
+      "median": 0.0813,
+      "mean": 0.1086,
+      "p90": 0.2202
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 45,
+       "missed": 4,
+       "sent_sharp": 0,
+       "held": 16
+      },
+      "40_to_79px": {
+       "plates": 497,
+       "missed": 9,
+       "sent_sharp": 0,
+       "held": 76
+      },
+      "80_to_159px": {
+       "plates": 1121,
+       "missed": 8,
+       "sent_sharp": 2,
+       "held": 77
+      },
+      "under_40px": {
+       "plates": 177,
+       "missed": 29,
+       "sent_sharp": 4,
+       "held": 80
+      }
+     }
+    },
+    "no_yolo": {
+     "photos": {
+      "count": 1765,
+      "sent": 1296,
+      "held": 469,
+      "held_reasons": {
+       "image_detection_uncertain": 457,
+       "image_plate_not_found": 12
+      }
+     },
+     "plates": {
+      "plates": 1840,
+      "found": 1731,
+      "missed": 109,
+      "sent_sharp": 10,
+      "sent_unjudged": 1,
+      "held": 523
+     },
+     "photos_sent_with_a_sharp_plate": 10,
+     "blurred_share_of_sent": {
+      "median": 0.1101,
+      "mean": 0.1452,
+      "p90": 0.2859
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 45,
+       "missed": 5,
+       "sent_sharp": 1,
+       "held": 16
+      },
+      "40_to_79px": {
+       "plates": 497,
+       "missed": 30,
+       "sent_sharp": 6,
+       "held": 199
+      },
+      "80_to_159px": {
+       "plates": 1121,
+       "missed": 9,
+       "sent_sharp": 0,
+       "held": 186
+      },
+      "under_40px": {
+       "plates": 177,
+       "missed": 65,
+       "sent_sharp": 3,
+       "held": 122
+      }
+     }
+    },
+    "no_text": {
+     "photos": {
+      "count": 1765,
+      "sent": 1591,
+      "held": 174,
+      "held_reasons": {
+       "image_detection_uncertain": 172,
+       "image_plate_not_found": 2
+      }
+     },
+     "plates": {
+      "plates": 1840,
+      "found": 1798,
+      "missed": 42,
+      "sent_sharp": 6,
+      "sent_unjudged": 0,
+      "held": 210
+     },
+     "photos_sent_with_a_sharp_plate": 5,
+     "blurred_share_of_sent": {
+      "median": 0.112,
+      "mean": 0.1453,
+      "p90": 0.293
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 45,
+       "missed": 4,
+       "sent_sharp": 1,
+       "held": 14
+      },
+      "40_to_79px": {
+       "plates": 497,
+       "missed": 6,
+       "sent_sharp": 1,
+       "held": 60
+      },
+      "80_to_159px": {
+       "plates": 1121,
+       "missed": 0,
+       "sent_sharp": 0,
+       "held": 61
+      },
+      "under_40px": {
+       "plates": 177,
+       "missed": 32,
+       "sent_sharp": 4,
+       "held": 75
+      }
+     }
+    }
+   },
+   "photos_in_split": 1765
+  },
+  "train-small": {
+   "date": "2026-12-17",
+   "app_commit": "1e128ff",
+   "model_calls": 0,
+   "split": "train-small",
+   "arms": {
+    "no_shape": {
+     "photos": {
+      "count": 453,
+      "sent": 299,
+      "held": 154,
+      "held_reasons": {
+       "image_detection_uncertain": 149,
+       "image_plate_not_found": 5
+      }
+     },
+     "plates": {
+      "plates": 645,
+      "found": 565,
+      "missed": 80,
+      "sent_sharp": 20,
+      "sent_unjudged": 0,
+      "held": 221
+     },
+     "photos_sent_with_a_sharp_plate": 17,
+     "blurred_share_of_sent": {
+      "median": 0.0255,
+      "mean": 0.0763,
+      "p90": 0.2603
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 1,
+       "missed": 0,
+       "sent_sharp": 0,
+       "held": 0
+      },
+      "40_to_79px": {
+       "plates": 69,
+       "missed": 2,
+       "sent_sharp": 1,
+       "held": 16
+      },
+      "80_to_159px": {
+       "plates": 12,
+       "missed": 0,
+       "sent_sharp": 0,
+       "held": 0
+      },
+      "under_40px": {
+       "plates": 563,
+       "missed": 78,
+       "sent_sharp": 19,
+       "held": 205
+      }
+     }
+    },
+    "no_lpd": {
+     "photos": {
+      "count": 453,
+      "sent": 269,
+      "held": 184,
+      "held_reasons": {
+       "image_detection_uncertain": 173,
+       "image_plate_not_found": 11
+      }
+     },
+     "plates": {
+      "plates": 645,
+      "found": 558,
+      "missed": 87,
+      "sent_sharp": 15,
+      "sent_unjudged": 0,
+      "held": 271
+     },
+     "photos_sent_with_a_sharp_plate": 13,
+     "blurred_share_of_sent": {
+      "median": 0.0169,
+      "mean": 0.0361,
+      "p90": 0.0841
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 1,
+       "missed": 0,
+       "sent_sharp": 0,
+       "held": 0
+      },
+      "40_to_79px": {
+       "plates": 69,
+       "missed": 2,
+       "sent_sharp": 1,
+       "held": 23
+      },
+      "80_to_159px": {
+       "plates": 12,
+       "missed": 0,
+       "sent_sharp": 0,
+       "held": 3
+      },
+      "under_40px": {
+       "plates": 563,
+       "missed": 85,
+       "sent_sharp": 14,
+       "held": 245
+      }
+     }
+    },
+    "no_yolo": {
+     "photos": {
+      "count": 453,
+      "sent": 142,
+      "held": 311,
+      "held_reasons": {
+       "image_detection_uncertain": 282,
+       "image_plate_not_found": 29
+      }
+     },
+     "plates": {
+      "plates": 645,
+      "found": 421,
+      "missed": 224,
+      "sent_sharp": 23,
+      "sent_unjudged": 0,
+      "held": 449
+     },
+     "photos_sent_with_a_sharp_plate": 17,
+     "blurred_share_of_sent": {
+      "median": 0.0241,
+      "mean": 0.0683,
+      "p90": 0.1693
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 1,
+       "missed": 1,
+       "sent_sharp": 1,
+       "held": 0
+      },
+      "40_to_79px": {
+       "plates": 69,
+       "missed": 8,
+       "sent_sharp": 0,
+       "held": 40
+      },
+      "80_to_159px": {
+       "plates": 12,
+       "missed": 2,
+       "sent_sharp": 0,
+       "held": 5
+      },
+      "under_40px": {
+       "plates": 563,
+       "missed": 213,
+       "sent_sharp": 22,
+       "held": 404
+      }
+     }
+    },
+    "no_text": {
+     "photos": {
+      "count": 453,
+      "sent": 284,
+      "held": 169,
+      "held_reasons": {
+       "image_detection_uncertain": 156,
+       "image_plate_not_found": 13
+      }
+     },
+     "plates": {
+      "plates": 645,
+      "found": 540,
+      "missed": 105,
+      "sent_sharp": 20,
+      "sent_unjudged": 0,
+      "held": 249
+     },
+     "photos_sent_with_a_sharp_plate": 18,
+     "blurred_share_of_sent": {
+      "median": 0.022,
+      "mean": 0.0758,
+      "p90": 0.2526
+     },
+     "by_width": {
+      "160px_up": {
+       "plates": 1,
+       "missed": 0,
+       "sent_sharp": 0,
+       "held": 0
+      },
+      "40_to_79px": {
+       "plates": 69,
+       "missed": 7,
+       "sent_sharp": 1,
+       "held": 20
+      },
+      "80_to_159px": {
+       "plates": 12,
+       "missed": 0,
+       "sent_sharp": 0,
+       "held": 2
+      },
+      "under_40px": {
+       "plates": 563,
+       "missed": 98,
+       "sent_sharp": 19,
+       "held": 227
+      }
+     }
+    }
+   },
+   "photos_in_split": 453
+  },
+  "damage": {
+   "date": "2026-12-17",
+   "app_commit": "1e128ff",
+   "model_calls": 0,
+   "split": "damage",
+   "arms": {
+    "no_shape": {
+     "all_163": {
+      "photos": 163,
+      "blurred_share_median": 0.5066,
+      "blurred_share_mean": 0.5169,
+      "damage_pixels_blurred_share": 0.6842,
+      "photos_with_damage_largely_hidden": 116,
+      "strict": {
+       "held:image_detection_uncertain": 119,
+       "held:image_plate_not_found": 3,
+       "sent": 41
+      },
+      "released_adr118": 44
+     }
+    },
+    "no_lpd": {
+     "all_163": {
+      "photos": 163,
+      "blurred_share_median": 0.0239,
+      "blurred_share_mean": 0.0413,
+      "damage_pixels_blurred_share": 0.092,
+      "photos_with_damage_largely_hidden": 6,
+      "strict": {
+       "held:image_detection_uncertain": 73,
+       "held:image_plate_not_found": 56,
+       "sent": 34
+      },
+      "released_adr118": 90
+     }
+    },
+    "no_yolo": {
+     "all_163": {
+      "photos": 163,
+      "blurred_share_median": 0.5054,
+      "blurred_share_mean": 0.5125,
+      "damage_pixels_blurred_share": 0.6698,
+      "photos_with_damage_largely_hidden": 113,
+      "strict": {
+       "held:image_detection_uncertain": 136,
+       "held:image_plate_not_found": 6,
+       "sent": 21
+      },
+      "released_adr118": 27
+     }
+    },
+    "no_text": {
+     "all_163": {
+      "photos": 163,
+      "blurred_share_median": 0.5008,
+      "blurred_share_mean": 0.514,
+      "damage_pixels_blurred_share": 0.6838,
+      "photos_with_damage_largely_hidden": 115,
+      "strict": {
+       "held:image_detection_uncertain": 117,
+       "held:image_plate_not_found": 6,
+       "sent": 40
+      },
+      "released_adr118": 46
+     }
+    }
+   }
+  }
+ },
+ "seconds": {
+  "date": "2026-12-17T02:37:53+00:00",
+  "app_commit": "1e128ff",
+  "photos": 150,
+  "how": "app.imaging.redact wall time per photo (plate arm + face detector), one process, sequential, no cache, one warm-up photo per arm",
+  "seconds": {
+   "no_shape": {
+    "median": 0.271,
+    "p95": 0.488
+   },
+   "no_lpd": {
+    "median": 0.235,
+    "p95": 0.522
+   },
+   "no_yolo": {
+    "median": 0.156,
+    "p95": 0.416
+   },
+   "no_text": {
+    "median": 0.23,
+    "p95": 0.528
+   },
+   "stack": {
+    "median": 0.358,
+    "p95": 0.579
+   }
+  }
+ },
+ "models": {
+  "stack": {
+   "files": [
+    {
+     "file": "license_plate_detection_lpd_yunet_2023mar.onnx",
+     "bytes": 4146213,
+     "licence": "Apache-2.0"
+    },
+    {
+     "file": "yolo-v9-t-640-license-plates-end2end.onnx",
+     "bytes": 7835770,
+     "licence": "MIT (weights; trained with GPL-3.0 code, W200)"
+    },
+    {
+     "file": "text_detection_en_ppocrv3_2023may.onnx",
+     "bytes": 2423490,
+     "licence": "Apache-2.0"
+    }
+   ],
+   "bytes": 14405473
+  },
+  "no_shape": {
+   "files": [
+    {
+     "file": "license_plate_detection_lpd_yunet_2023mar.onnx",
+     "bytes": 4146213,
+     "licence": "Apache-2.0"
+    },
+    {
+     "file": "yolo-v9-t-640-license-plates-end2end.onnx",
+     "bytes": 7835770,
+     "licence": "MIT (weights; trained with GPL-3.0 code, W200)"
+    },
+    {
+     "file": "text_detection_en_ppocrv3_2023may.onnx",
+     "bytes": 2423490,
+     "licence": "Apache-2.0"
+    }
+   ],
+   "bytes": 14405473
+  },
+  "no_lpd": {
+   "files": [
+    {
+     "file": "yolo-v9-t-640-license-plates-end2end.onnx",
+     "bytes": 7835770,
+     "licence": "MIT (weights; trained with GPL-3.0 code, W200)"
+    },
+    {
+     "file": "text_detection_en_ppocrv3_2023may.onnx",
+     "bytes": 2423490,
+     "licence": "Apache-2.0"
+    }
+   ],
+   "bytes": 10259260
+  },
+  "no_yolo": {
+   "files": [
+    {
+     "file": "license_plate_detection_lpd_yunet_2023mar.onnx",
+     "bytes": 4146213,
+     "licence": "Apache-2.0"
+    },
+    {
+     "file": "text_detection_en_ppocrv3_2023may.onnx",
+     "bytes": 2423490,
+     "licence": "Apache-2.0"
+    }
+   ],
+   "bytes": 6569703
+  },
+  "no_text": {
+   "files": [
+    {
+     "file": "license_plate_detection_lpd_yunet_2023mar.onnx",
+     "bytes": 4146213,
+     "licence": "Apache-2.0"
+    },
+    {
+     "file": "yolo-v9-t-640-license-plates-end2end.onnx",
+     "bytes": 7835770,
+     "licence": "MIT (weights; trained with GPL-3.0 code, W200)"
+    }
+   ],
+   "bytes": 11981983
+  }
+ }
+}
