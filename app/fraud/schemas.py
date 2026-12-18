@@ -110,9 +110,25 @@ class FraudSignalOut(BaseModel):
     linked_claims: list[str]
 
 
+class EstimateComparison(BaseModel):
+    estimate: Money
+    market: Money
+    above_market_pct: str
+
+
+class FraudReview(BaseModel):
+    holding_signal: bool
+    inflated_signal_id: str | None
+    comparison: EstimateComparison | None
+
+
 class FraudCheckOut(BaseModel):
     claim_id: str
     signals: list[FraudSignalOut]
+
+
+class FraudCheckView(FraudCheckOut):
+    review: FraudReview | None = None
 
 
 class DismissalOut(BaseModel):

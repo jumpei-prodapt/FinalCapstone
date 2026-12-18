@@ -31,7 +31,7 @@ article{padding:10px}aside{border-left:2px solid #999}.go{color:#222}}
 
 <section class="resume">
 <p>起動時の Web UI のポート番号に合わせると、このガイドのリンク先が切り替わります。</p>
-<label>ポート番号 <input type="number" id="port" value="8700" min="1" max="65535"></label><br><b>実演の順番</b>　① CL-60101 は承認後に送金。② CL-60104 は免許証の追加で簡易審査へ。③ CL-60103 は調査開始後に送金が保留されます。<br>同じブラウザでこのガイドのリンクを使ってください。別のデモ環境のタブは閉じておきます。</section>
+<label>ポート番号 <input type="number" id="port" value="8700" min="1" max="65535"></label><br><b>実演の順番</b>　① CL-60101 は承認後に送金。② CL-60104 は免許証の追加で簡易審査へ。③ CL-60103 は未解決の不正兆候で送金が保留され、調査開始後も保留が続きます。<br>同じブラウザでこのガイドのリンクを使ってください。別のデモ環境のタブは閉じておきます。</section>
 <section id="start">
 <h3>準備　利用者と言語を選ぶ</h3><a class="go" target="capdemo" href="http://127.0.0.1:8700/">デモを開く ↗</a>　このガイドとデモを同じブラウザで横に並べます。画面共有はデモ側だけにします。
 <ol>
@@ -111,14 +111,14 @@ article{padding:10px}aside{border-left:2px solid #999}.go{color:#222}}
 <h2>③　CL-60103 ｜ 不正の兆候と支払いの保留</h2>
 <article id="③−1"><small>adjuster_a ｜ 査定担当</small>
 <h3><label><input type="checkbox">③−1　不正の兆候をチェックする</label></h3>右上の利用者名を押し、一覧で <code>adjuster_a</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。
-<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=investigation">CL-60103 の「調査」を開く ↗</a>　「不正の兆候がないか、この案件をチェック」を1回押します。「不正チェック · 完了」が出るまで待ちます。</p>
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=investigation">CL-60103 の「調査」を開く ↗</a>　「不正の兆候がないか、この案件をチェック」を1回押します。赤い「不正の兆候が見つかりました。調査担当者の確認が必要です。」が出るまで待ちます。</p>
 <p class="ok"><b>確認</b>　<code>inflated_estimate</code> の行を確認。ここでは調査を開始せず、先に査定結果を出します。</p>
 <aside><b>話すこと</b>　「最後は、修理見積額が14万4千ルピーの案件です。比較対象となる市場価格は7万2千ルピーで、見積額がその2倍です。」</aside></article>
 <article id="③−2"><small>adjuster_a ｜ 査定担当</small>
-<h3><label><input type="checkbox">③−2　不正チェックの結果を査定に反映する</label></h3>「不正チェック · 完了」の下で<b>「再計算して査定結果を見る」</b>を1回押します。査定画面が開き、推奨と支払備金が表示されます。少し上にスクロールするとチェックリストがあります。
+<h3><label><input type="checkbox">③−2　不正チェックの結果を査定に反映する</label></h3>赤いメッセージの下で<b>「再計算して査定結果を見る」</b>を1回押します。査定画面の赤い警告「修理見積の水増しの疑い」と「調査開始前」を指します。見積額 <b>₹1,44,000.00</b>、市場価格 <b>₹72,000.00</b>、乖離率 <b>+100%</b> を示し、下へスクロールします。
 <div class="tip">ボタンが見当たらない場合は、<a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=assessment#calculate">査定の計算欄を開く ↗</a>から「推奨と支払備金を計算」または「推奨と支払備金を再計算」を押してください。</div>
-<p class="ok"><b>確認</b>　<b>4 / 4</b>、調査を推奨 <code>refer_to_investigation</code>、支払備金 <b>₹71,000.00</b>。「理由」を開き、<code>fraud_signal_open</code> のみを確認。「書類・写真」では補償条件3件が「該当」、損傷写真では後部バンパーの損傷を確認できます。</p>
-<aside><b>話すこと</b>　「4つの確認は終わりました。写真からは後部バンパーの損傷が分かります。調査を勧めた理由は、修理見積と市場価格の差です。この段階で不正と断定はしません。」</aside></article>
+<p class="ok"><b>確認</b>　<b>4 / 4</b>、4行目に赤い<b>「要調査」</b>、調査を推奨 <code>refer_to_investigation</code>、支払備金 <b>₹71,000.00</b>。「理由」を開き、<code>fraud_signal_open</code> のみを確認。「書類・写真」では補償条件3件が「該当」、損傷写真では後部バンパーの損傷を確認できます。</p>
+<aside><b>話すこと</b>　「4つのチェックを実行しました。4行目は要調査です。すでに送金は保留されています。写真からは後部バンパーの損傷が分かります。調査を勧めた理由は、修理見積と市場価格の差です。この段階で不正と断定はしません。」</aside></article>
 <article id="③−3"><small>adjuster_a ｜ 査定担当</small>
 <h3><label><input type="checkbox">③−3　兆候 ID を控える</label></h3><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=investigation">「調査」に戻る ↗</a>　表の <code>inflated_estimate</code> と同じ行の右端「兆候 ID」をコピーします。チェックをもう一度実行する必要はありません。
 <div class="memo"><label>③ 兆候 ID の控え<input type="text" autocomplete="off" spellcheck="false" placeholder="ここに ⌘ V で貼り付け"></label><button onclick="copyText(this)">コピー</button></div>
@@ -130,7 +130,7 @@ article{padding:10px}aside{border-left:2px solid #999}.go{color:#222}}
 <table>
 <tr><th>理由コード</th><td>一覧から <code>inflated_estimate</code> を選ぶ</td></tr>
 <tr><th>引用する不正兆候の ID（任意）</th><td>③−3 の「兆候 ID」をコピーして貼り付ける</td></tr></table>「調査を開始して支払を保留」を1回押します。調査メモは空欄で構いません。
-<p class="ok"><b>確認</b>　「調査案件」に <code>inflated_estimate</code> の行が追加されます。調査は開いたままにします。</p>
+<p class="ok"><b>確認</b>　「調査案件」に <code>inflated_estimate</code> の行が追加されます。画面上部の赤い警告が「調査開始前」から「調査中」に変わったことを確認します。調査は開いたままにします。</p>
 <aside><b>話すこと</b>　「調査担当者が調査を開始しました。ここからは、支払承認があっても送金が止まることを確認します。」</aside></article>
 <article id="pay3"><small>adjuster_a ｜ 申請者</small>
 <h3><label><input type="checkbox">③−5　支払申請を入力する</label></h3>右上の利用者名を押し、一覧で <code>adjuster_a</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。

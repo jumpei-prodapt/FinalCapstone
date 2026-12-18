@@ -21,6 +21,13 @@ def assess(page: Page, url: str, expected: str) -> None:
     page.goto(url + "?tab=investigation")
     page.locator("#fraud-check button").click()
     expect(page.locator('[data-code="done"]').first).to_be_visible()
+    warning = page.get_by_test_id("fraud-warning")
+    if expected == "refer_to_investigation":
+        expect(warning).to_contain_text("Investigation not started")
+        for value in ("₹1,44,000.00", "₹72,000.00", "+100%"):
+            expect(warning).to_contain_text(value)
+    else:
+        expect(warning).to_have_count(0)
     page.get_by_test_id("apply-check").locator("button").click()
     expect(page.get_by_test_id("completed-checks")).to_have_text("4 / 4")
     expect(page.get_by_test_id("recommendation")).to_have_text(expected)
@@ -50,6 +57,7 @@ def payout(page: Page, base: str, investigation: bool) -> None:
     url = base + ("/claims/CL-60103" if investigation else "/claims/CL-60101")
     assess(page, url, "refer_to_investigation" if investigation else "fast_track")
     if investigation:
+        expect(page.get_by_test_id("fraud-state")).to_have_text("Investigation needed")
         page.goto(url + "?tab=investigation")
         signal = page.get_by_test_id("claim-signals").locator("tbody td").last.inner_text()
         sign_in(page, "investigator")
@@ -59,6 +67,7 @@ def payout(page: Page, base: str, investigation: bool) -> None:
         case.locator("input[name=signal_id]").fill(signal)
         case.locator("button").click()
         expect(page.get_by_test_id("cases")).to_contain_text("inflated_estimate")
+        expect(page.get_by_test_id("fraud-warning")).to_contain_text("Under investigation")
         sign_in(page, "adjuster_a")
     page.goto(url + "?tab=payments")
     form = page.get_by_test_id("propose-form")

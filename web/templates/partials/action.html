@@ -2,11 +2,15 @@
 {% if action is defined and action is not none %}
 {% if action.ok and not action.held %}
 {% set b = action.body if action.body is mapping else {} %}
-<div class="msg ok" role="status" data-code="done">
+<div class="msg {{ 'error' if done_label == 'Fraud check' and fraud_review else 'ok' }}" role="status" data-code="done">
+  {% if done_label == "Fraud check" and fraud_review %}
+  <strong>{{ t("Fraud signals require review.") }}</strong>
+  {% else %}
   {% if done_label == "Compute" %}
   <strong>{{ t("Calculation saved.") }}</strong>
   {% else %}
   <strong>{{ t(done_label or "Done") }} · {{ t("Done") }}</strong>
+  {% endif %}
   {% endif %}
   {% if b.status is defined and b.status != "completed" %} · {{ t("Status") }} <strong>{{ t(label(b.status)) }}</strong>{% endif %}
   {% if b.amount is defined %} · {{ t("Amount") }} {{ rupees(b.amount) }}{% endif %}

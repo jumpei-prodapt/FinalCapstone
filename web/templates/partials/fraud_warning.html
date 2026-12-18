@@ -1,0 +1,26 @@
+<aside id="fraud-warning" class="msg error fraud-warning" data-testid="fraud-warning" role="alert">
+  <div class="between">
+    <strong>{{ t("Possible inflated repair estimate") if fraud_review.inflated_signal_id else t("Fraud signals require review.") }}</strong>
+    <span class="tag error">{{ t("Under investigation") if c.status == "investigation" else t("Investigation not started") }}</span>
+  </div>
+  {% if fraud_review.comparison %}
+    {% set comparison = fraud_review.comparison %}
+    <dl>
+      <div><dt>{{ t("Estimate at check") }}</dt><dd>{{ rupees(comparison.estimate, with_lakh=false) }}</dd></div>
+      <div><dt>{{ t("Market price for the same items") }}</dt><dd>{{ rupees(comparison.market, with_lakh=false) }}</dd></div>
+      <div><dt>{{ t("Above market") }}</dt><dd>+{{ comparison.above_market_pct }}%</dd></div>
+    </dl>
+  {% endif %}
+  {% if c.status == "investigation" %}
+    {% if not payout_hold_reason %}<p data-testid="hold-banner">{{ t("An investigation is open. Payout execution is on hold.") }}</p>{% endif %}
+  {% elif fraud_review.holding_signal %}
+    <p>{{ t("An investigator must review the signal. Payout execution is on hold until it is resolved.") }}</p>
+  {% else %}
+    <p>{{ t("An investigator needs to review the open fraud signal.") }}</p>
+  {% endif %}
+  {% if tab == "investigation" and fraud_review.inflated_signal_id and signals.ok and fraud_review.inflated_signal_id not in signals.body.signals | map(attribute="signal_id") | list %}
+  <p>{{ t("Signal id") }} <code>{{ fraud_review.inflated_signal_id }}</code></p>
+  {% elif tab != "investigation" and next_tab != "investigation" %}
+  <a href="/claims/{{ claim_id }}?tab=investigation#fraud-check">{{ t("Review investigation") }} →</a>
+  {% endif %}
+</aside>

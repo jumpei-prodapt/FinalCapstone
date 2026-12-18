@@ -50,6 +50,7 @@ from app.domain import (
 )
 from app.errors import DomainError, Forbidden, Unauthorized
 from app.fraud import api as fraud_api
+from app.fraud import service as fraud_service
 from app.idempotency import require_key
 from app.imaging.detectors import install as install_detectors
 from app.intake import documents, forms, multipart
@@ -365,7 +366,9 @@ def _install_routes(app: FastAPI) -> None:
         if parties.is_party(user):
             return parties.claim_view(db, user, claim_id)
         _require_role(db, user, STAFF_ROLES, "claim.view", claim_id)
-        return claims.view(db, claim_id)
+        view = claims.view(db, claim_id)
+        view.can_view_fraud_signals = Role(user.role) in fraud_service.CHECK_ROLES
+        return view
 
     @app.post("/claims/{claim_id}/parties", response_model=PartyLinkOut, status_code=201)
     def link_party(
