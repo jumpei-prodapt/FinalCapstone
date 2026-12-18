@@ -84,8 +84,8 @@ every capability is labelled built, partial, stubbed or designed only.
 - **Stubbed:** policy admin, payment rails, garage portal ([scope-matrix.md §3](../scope-matrix.md)).
 - **Designed only:** job queue, multi-agent orchestration, catastrophe mode, letters,
   fairness monitoring ([scope-matrix.md §5](../scope-matrix.md)).
-- Test suite: **2,126 passed** in `make check` on main at a841025 (2026-12-16, after #82).
-  CI: update when run [49785752835](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49785752835) on main a841025 finishes (the last finished run, [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337) on f9c6454, passed 2,124 on SQLite and on PostgreSQL, every job green) ([evidence/README.md](../../evidence/README.md) E1).
+- Test suite: **2,915 passed** on main at 782feb6 (2026-12-18, after #139): CI run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569) on SQLite and on PostgreSQL, every job green, and `make check` in the unzipped submission zip on 2026-12-19
+  ([evidence/README.md](../../evidence/README.md) E1, E32).
   **111 ADRs, 88 decided by the owner** (90 high, 21 low; 108 accepted, 2 proposed,
   1 superseded; ADR-147 decided by the agent) ([docs/adr/README.md](../adr/README.md)).
 
@@ -463,9 +463,9 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 
 | Number on the slides | Slide | Today (main at f9c6454 or a841025, 2026-12-16) | Re-read from |
 |---|---|---|---|
-| Test count | 2 | 2,126 passed in local `make check` on a841025. CI: update when run [49785752835](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49785752835) on main a841025 finishes (the last finished run, [49771868337](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49771868337) on f9c6454, passed 2,124 on SQLite and on PostgreSQL, every job green) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
+| Test count | 2 | 2,915 passed on main at 782feb6 (2026-12-18, after #139): CI run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569), SQLite and PostgreSQL, every job green; the same count in `make check` in the unzipped zip on 2026-12-19 (E32) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
 | ADR count and human-decided count | 2 | 111 ADRs, 88 decided by a human (90 high, 21 low; 108 accepted, 2 proposed, 1 superseded) on a841025; ADR-147 decided by the agent (low) | [docs/adr/README.md](../adr/README.md) |
-| Leakage tests | 4 | 60 tests, each 0 canary hits; security job 141 leakage and negative tests passed (run 49771868337) | `uv run pytest tests/leakage --collect-only`; CI security job |
+| Leakage tests | 4 | 60 tests, each 0 canary hits; security job 154 leakage and negative tests passed (run 50287670569, main at 782feb6) | `uv run pytest tests/leakage --collect-only`; CI security job |
 | Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53, Wilson 95% 0.774–0.947) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded). Always beside near-real: 0.549 (778/1,416) / 0.556 (89/160) / 0.980 (244/249) ([near-real-data.md §4.2](../../evidence/near-real-data.md)) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
 | Real-photo plate leak | 4, 8 | Test split after ADR-157 and ADR-160: 0 of 902 sent sharp, 86 held (measured once a configuration); valid 5 of 1,840, train small plates 16 of 645 (W288). After ADR-137: 2. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
 | Synthetic plate result | 4 | 0 sharp in 348 variants (6 held) | [scope-matrix.md §1](../scope-matrix.md); W55 |

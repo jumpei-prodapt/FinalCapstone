@@ -1,4 +1,109 @@
-# Submission zip dry run (2026-12-16)
+# Submission zip dry run
+
+What a panel member does with the zip, rehearsed by an AI agent: build it with `git archive`,
+unzip it into a new folder outside the repository and follow the README from scratch, without
+a model key (pattern B). The latest run is first; the earlier runs follow.
+
+## 2026-12-19, main at 782feb6 (after #139)
+
+**What changed since the last run (78c288a, 2026-12-16):** the HTMX web UI is the only UI
+(ADR-169), the one-command demo launcher (`make demo`, `make demo-check`), the business-flow
+claims CL-60101 to CL-60104 with recorded model replies (ADR-172), the document upload with
+live reassessment (ADR-175), CL-60103 completed with its evidence (ADR-176) and the fraud
+warning on the claim (ADR-177).
+
+**How clean it was.** macOS (Apple silicon). `HOME` and `TMPDIR` pointed at new empty folders,
+so uv downloaded Python and every package into an empty cache; no `OPENAI_API_KEY` in the
+environment and no `.env`. Not a new machine: uv, Tesseract and Docker were already installed.
+Other sessions were running jobs on the same laptop, so the times are one run's wall clock on
+a shared machine. The run used the unzipped folder's own `data/`; the main checkout's
+`data/demo` was not touched.
+
+### The zip
+
+```bash
+git archive --format=zip --prefix=FinalCapstone/ -o FinalCapstone.zip origin/main
+```
+
+- Commit 782feb6. 1,070 files, the same number as `git ls-tree -r origin/main`: tracked files
+  only. **23.3 MB zipped** (23,290,921 bytes), 35 MB unpacked; at 78c288a it was 3.6 MB.
+  Most of the growth is the three ONNX detectors in `app/imaging/models/` (7.8, 4.1 and 2.4 MB,
+  each with its licence file), then the screenshots in `evidence/` and the load-test CSVs.
+- Not in it: `.env`, `data/`, `research/`, `.venv`, `.claude/`, the assignment PDF, a database,
+  a key or token file. `.env.example` is in it with empty values. The only `sk-` string is the
+  fake value in `tests/unit/test_demo_launch.py`. No home-folder path and no chat or
+  document-sharing link in any tracked file (lock file left out).
+- **Canary values outside `tests/` and `eval/`.** The harness scanner (`harness.leak_scan.LeakScanner`
+  over every text file, 665 scanned, 61 binary files skipped) finds canary values in 10 files.
+  All of them are there by design: the committed samples that use the repository's canary identity
+  so that nothing realistic is published (`evidence/datagen-v2/sample/` 4 files,
+  `evidence/near-real-data/sample/` 3 e-mails, [near-real-data.md](near-real-data.md), W148),
+  ADR-020 (it names the synthetic PAN and the UIDAI test Aadhaar), `docs/weaknesses.md` (one
+  IFSC and one plate, both canaries) and the scanner's own docstring example. Compared with the
+  same scan of 78c288a, the only new files are the three near-real sample e-mails. No file
+  outside these holds a canary. The values are synthetic; none is a real person's.
+- **Images added since 78c288a: 35, each looked at.** 15 Streamlit screenshots kept as the record
+  of the removed workbench (`evidence/streamlit-ui/`), 2 Copilot-panel screenshots
+  (`evidence/ui/`), 13 web-UI screenshots (`evidence/web-ui/`), the 4 business-flow photos
+  (`scripts/demo/flow/`) and the favicon (an SVG car outline). The only readable plates are the
+  painted canary plate (3 flow photos) and the synthetic "DEMO 0000" (`rear_impact.jpg`); one
+  flow photo has a lot-number sticker on the windscreen, which is not a plate. Car photos inside
+  the screenshots are blurred; identifiers on screen are tokens. No face in any of them. The 8 PDFs
+  added under `evidence/near-real-data/sample/` hold the canary identity; the licence card has no
+  photo.
+
+### Steps and results
+
+| # | Step (README) | Result | Time |
+|---|---|---|---|
+| 1 | Build the zip, unzip into a new empty folder | pass | about 1 s |
+| 2 | `uv sync --frozen`, empty cache (Python 3.13 and every package downloaded) | pass | 71 s |
+| 3 | `make check` | pass: lint, types, harness self-test 226 passed, ADR check, then **2,915 passed**, 1 warning (Pillow's decompression-bomb warning on the large-image test, as before) | 6 min 51 s |
+| 4 | `make demo OPEN=0` (re-seed, start API and web UI) | pass: ports 8000 and 8700 were taken on this laptop, so the launcher took 8002 and 8702 and printed them; "Model key: not set" | seed 44 s, of which 31 s the first download of the embedding model (W202; Hugging Face prints an "unauthenticated requests" warning) |
+| 5 | Web UI, `adjuster_a`, Q1 on CL-30418 | pass: *Compute recommendation and reserve* → `standard_review`, reserve ₹1,79,000.00 from OD-1, ZD-1, DF-1, OD-4; *Run coverage check* → held `llm_unavailable` | - |
+| 6 | Web UI, CL-60103: *Investigation* → *Check this claim* → *Recalculate and view assessment* | pass: 4/4 checks, `refer_to_investigation`, reserve ₹71,000.00; the fraud warning shows "Possible inflated repair estimate", ₹1,44,000 against ₹72,000 (+100 %), payout on hold until reviewed | - |
+| 7 | Web UI, CL-60104: the same, then *Upload and reassess* with `data/demo/CL-60104-licence.pdf` | recalculation pass: `standard_review`; the seed wrote the PDF where the guide says. **Upload not walked:** the agent's browser needs the owner's approval to set a file, and no one was there to give it. The upload through the web UI and the API is tested in `make check` (`tests/integration/test_web_supplement.py`, `tests/integration/test_demo_licence.py`), not in `make demo-check` | - |
+| 8 | Stop the demo (the agent stopped the launcher with a signal in place of Ctrl-C) | pass: it printed "stopping the API and the web UI", then "stopped"; neither port answered afterwards | - |
+| 9 | `make demo-check` | pass: **97/97 steps as expected**, exit 0 ([demo-check.md](demo-check.md)) | 33 s (with `make check` running at the same time) |
+| 10 | LeakScanner over the demo output, the demo-check output, its app log and the `make check` output | 0 canary hits | - |
+
+Not run this time: `make gate-ai`, `make security-core`, PostgreSQL, the Docker Compose path and
+Windows. CI run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569)
+on the same commit ran the gates (evidence/README.md E1).
+
+### What failed and what was done
+
+- Nothing in the README path failed.
+- Stale: the README's test paragraph still quoted the 2026-12-16 run (1,703 tests at 78c288a)
+  and said the dry run had not been repeated. Updated in the same change as this record.
+- Left as is: the canary-identity samples (by design, see above); the zip's size (23 MB, still
+  small for a submission); W202 (the first `make demo` downloads the embedding model unless
+  `make demo-warm` ran); W203 (no `.git` in the zip, so `make setup` and `make gate-security`
+  need a clone).
+- Open for the owner: walk step 7's upload once by hand in the morning repeat.
+
+### Morning repeat on the final commit (about 10 minutes)
+
+Run from any folder outside the repository; `REPO` is the clone, `C` the commit to submit.
+
+```bash
+REPO=~/path/to/FinalCapstone; C=origin/main; D=$(mktemp -d); git -C "$REPO" fetch origin
+git -C "$REPO" archive --format=zip --prefix=FinalCapstone/ -o "$D/FinalCapstone.zip" "$C"
+git -C "$REPO" rev-parse "$C"; ls -l "$D/FinalCapstone.zip"; cd "$D" && unzip -q FinalCapstone.zip && cd FinalCapstone
+unzip -l ../FinalCapstone.zip | awk '{print $4}' | grep -E '(^|/)\.env$|/data/|/research/|\.venv/|\.claude/' ; echo "exclusions checked"
+env -u OPENAI_API_KEY uv sync --frozen && env -u OPENAI_API_KEY make check
+env -u OPENAI_API_KEY make demo-check
+env -u OPENAI_API_KEY make demo   # walk Q1, CL-60103 and the CL-60104 upload, then Ctrl-C
+```
+
+For the canary scan, run the harness scanner over the unzipped folder (`tests/` and `eval/`
+left out) and compare the list of files with the one above. For images, list those added since
+782feb6 with `git -C "$REPO" diff --name-only --diff-filter=A 782feb6 "$C"` and look at each one.
+
+# Earlier runs
+
+## 2026-12-16, main at f19cd20, repeated at 78c288a
+
 
 **Since ADR-169 (2026-12-17)** `make demo` and the Compose stack start the API and the web UI
 only. The runs below predate the removal of the Streamlit workbench: its steps (port 8501,
@@ -13,7 +118,7 @@ Python or model cache), no extra environment variables, no `OPENAI_API_KEY`. It 
 machine: uv 0.11.6, Tesseract 5.5.5, Docker and the PostgreSQL image were already there.
 Times are wall clock from one run; download times depend on the network.
 
-## The zip
+### The zip
 
 ```bash
 git archive --format=zip --prefix=FinalCapstone/ -o FinalCapstone.zip origin/main
@@ -32,7 +137,7 @@ git archive --format=zip --prefix=FinalCapstone/ -o FinalCapstone.zip origin/mai
   of the public repository; the owner will turn the share off on the chat service.
 - `eval/canaries.json` holds the synthetic test values, by design (ADR-020).
 
-## Steps and results
+### Steps and results
 
 | # | Step | Result | Time |
 |---|---|---|---|
@@ -58,7 +163,7 @@ all the checks (steps 4-6) about 8 minutes. PostgreSQL (steps 9-11) adds about 2
 An earlier attempt of step 2 inside the agent's network sandbox took almost 6 minutes and a
 cold install failed once on a download there; those are not counted as a panel member's.
 
-## Repeated on the newer main (78c288a)
+### Repeated on the newer main (78c288a)
 
 Main moved during the run, so the zip was built again and unzipped into another new folder.
 
@@ -70,7 +175,7 @@ Main moved during the run, so the zip was built again and unzipped into another 
   demo script and `scripts/demo` did not change; the workbench gained the *AI monitoring*
   screen, which the demo script does not cover and this run did not open.
 
-## Docker Compose path for graders (ADR-153), 2026-12-16
+### Docker Compose path for graders (ADR-153), 2026-12-16
 
 Rehearsal of the Windows graders' path, on this Mac: the zip built with `git archive` from
 branch `task/compose-stack` (commit 1bf9449), unzipped into a new folder outside the
@@ -99,7 +204,7 @@ Also built: the linux/amd64 image (what a Windows PC builds), under emulation on
 container of it: `platform.machine()` x86_64, `tesseract` found, the embedding model read
 offline (384 dimensions).
 
-### The stack on linux/amd64 under emulation (after review)
+#### The stack on linux/amd64 under emulation (after review)
 
 After the review of PR #95: `OPENAI_BASE_URL` and `OPENAI_MODEL` removed from the api service
 (an empty base URL would have broken a run with a key). Zip from commit b0d69a3, unzipped into
@@ -123,7 +228,7 @@ built from checked the same way (`git archive` into a new folder, `build --no-ca
 Not run: Windows, a run with the key, Q2–Q6 under Compose, a slow network. A first build elsewhere also downloads the two base images, which were already
 present here: their download is not in the times above.
 
-## Demo path without a model key
+### Demo path without a model key
 
 | Demo step ([demo-script](../docs/demo-script.md)) | Result |
 |---|---|
@@ -135,13 +240,13 @@ present here: their download is not in the times above.
 | Document search (not in the script) | README said "held"; in fact it downloads the embedding model and shows "None." |
 | Q4, Q6, role difference, trace log | not walked in this run |
 
-## Fixed in this change
+### Fixed in this change
 
 README setup (requirements and versions table, the zip path first, PostgreSQL notes), the demo
 commands (headless, two terminals, port in use, where the demo script is), what works without
 a key, the model download; the key commands in `.env.example`; one line in the demo script.
 
-## Not fixed by documentation
+### Not fixed by documentation
 
 W202 (network and downloads on first run), W203 (no `.git` in the zip), W204 (two terminals,
 fixed ports, no check that the workbench reaches the right API).
