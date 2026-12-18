@@ -20,7 +20,16 @@
 {% else %}
 {% with r=action, prefix=done_label %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}
-{% if done_label in ("Extraction", "Coverage check", "Fraud check") and action.ok and not action.held %}
+{% if done_label == "Fraud check" and action.ok and not action.held %}
+<form method="post" class="actions follow-up" hx-disabled-elt="find button"
+      action="/claims/{{ claim_id }}/recommendation" hx-post="/claims/{{ claim_id }}/recommendation"
+      hx-target="#sec-investigation" hx-swap="outerHTML" data-testid="apply-check">
+  <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+  <button type="submit" class="btn primary">{{ t("Recalculate and view assessment") }} →</button>
+  <span class="running" role="status">{{ t("Working…") }}</span>
+  <a href="/claims/{{ claim_id }}?tab=assessment#calculate">{{ t("Recalculate with saved results") }} →</a>
+</form>
+{% elif done_label in ("Extraction", "Coverage check") and action.ok and not action.held %}
 <div class="actions follow-up">
     {% if done_label == "Extraction" %}<a href="#coverage-check">{{ t("Check policy coverage") }} →</a>
     {% elif done_label == "Coverage check" %}<a href="#sec-photos">{{ t("Assess photo damage") }} →</a>

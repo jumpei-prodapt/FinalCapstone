@@ -1,21 +1,22 @@
 {% extends "base.html" %}
 {% block title %}{{ t("Approvals") }}{% endblock %}
 {% block content %}
+{% set restricted = listed is not none and listed.status == 403 %}
 <div class="pagehead">
   <div>
-    <h1>{{ t("Approvals") }}</h1>
+    <h1>{{ t("Payment execution") if restricted else t("Approvals") }}</h1>
   </div>
 </div>
 {% if not session.token %}
 <div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
 {% else %}
-{% if listed is not none and listed.status == 403 %}
-{% include "partials/nothing_to_see.html" %}
+{% if restricted %}
+<p data-code="nothing_to_see">{{ t("This account cannot list claims. Enter the payment ID from the approved payout.") }}</p>
 {% else %}
 {% with r=listed, prefix=t("Claims") %}{% include "partials/reply.html" %}{% endwith %}
 {% if unread %}<div class="msg warn">{{ t("Not everything could be read:") }} {{ unread | join("; ") }}</div>{% endif %}
 {% endif %}
-<div class="split">
+<div{% if not restricted %} class="split"{% endif %}>
   <div>
     {% if listed is not none and listed.ok %}
     {% set mine = rows | selectattr("for_me") | list %}
@@ -35,11 +36,12 @@
     </ul>
     {% endfor %}
     {% endif %}
-    <details class="card filled"{% if listed is not none and listed.status == 403 %} open{% endif %}>
+    <details class="card filled"{% if restricted %} open{% endif %}>
       <summary>{{ t("Execute a payment by id") }}</summary>
-      <form method="post" action="/payments/execute" hx-post="/payments/execute" hx-target="#execute-result" class="actions" data-testid="execute-form">
+      <p class="muted">{{ t("Execution checks your permission, the approval and any investigation holds.") }}</p>
+      <form method="post" hx-disabled-elt="find button" action="/payments/execute" hx-post="/payments/execute" hx-target="#execute-result" class="actions" data-testid="execute-form">
         <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
-        <input type="text" name="payment_id" maxlength="40" class="mono grow" aria-label="{{ t('Payment id') }}" placeholder="{{ t('Payment id') }}">
+        <input type="text" name="payment_id" required maxlength="40" class="mono grow" aria-label="{{ t('Payment id') }}" placeholder="{{ t('Payment id') }}">
         <button type="submit" class="btn">{{ t("Execute payment") }}</button>
       </form>
       <div id="execute-result" aria-live="polite"></div>
@@ -108,7 +110,7 @@
       {% endif %}
       <div id="result-{{ p.payment_id }}" aria-live="polite"></div>
     </div>
-    {% else %}
+    {% elif listed is not none and listed.ok and not unread %}
     <div class="card filled"><p class="muted">{{ t("No payout is waiting.") }}</p></div>
     {% endif %}
     {% if listed is not none and listed.ok %}

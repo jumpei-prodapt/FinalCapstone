@@ -21,8 +21,8 @@ def assess(page: Page, url: str, expected: str) -> None:
     page.goto(url + "?tab=investigation")
     page.locator("#fraud-check button").click()
     expect(page.locator('[data-code="done"]').first).to_be_visible()
-    page.goto(url + "?tab=assessment")
-    page.locator("#calculate button").click()
+    page.get_by_test_id("apply-check").locator("button").click()
+    expect(page.get_by_test_id("completed-checks")).to_have_text("4 / 4")
     expect(page.get_by_test_id("recommendation")).to_have_text(expected)
     no_clear_values(page)
 
@@ -77,6 +77,9 @@ def payout(page: Page, base: str, investigation: bool) -> None:
     payment = page.get_by_test_id("payout").locator("p.note.mono").inner_text().split()[-1]
     sign_in(page, "settlement_service")
     page.goto(base + "/approvals")
+    expect(page.locator("h1")).to_have_text("Payment execution")
+    expect(page.locator("body")).not_to_contain_text("No payout is waiting.")
+    expect(page.locator("body")).not_to_contain_text("There is no screen here for this user.")
     execute = page.get_by_test_id("execute-form")
     if not execute.is_visible():
         page.locator("details:has([data-testid=execute-form]) summary").click()

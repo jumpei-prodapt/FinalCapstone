@@ -162,10 +162,13 @@ def load(path: Path = RECORDING_FILE) -> dict[str, dict[str, str]]:
         return {}
     data = json.loads(path.read_text("utf-8"))
     meta = data.get("meta") or {}
-    # The licence case was recorded separately to preserve the first two runs.
-    extra = meta.get("additional_seed_recording", meta)
-    if not usable(meta) or not isinstance(extra, dict) or not usable(extra):
+    if not isinstance(meta, dict) or not usable(meta):
         return {}
+    # Keep the original replies when adding a separately recorded claim.
+    for key in ("additional_seed_recording", "investigation_recording"):
+        extra = meta.get(key, meta)
+        if not isinstance(extra, dict) or not usable(extra):
+            return {}
     replies: dict[str, dict[str, str]] = data["replies"]
     return replies
 

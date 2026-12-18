@@ -1,0 +1,203 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>実演ガイド｜Capstone</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:0 18px 80px;background:#f2f5f8;color:#182f43;font:16px/1.78 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+header{padding:26px 0 12px}
+h1,h2,h3,p{margin:0 0 8px}
+h1{font-size:26px}
+h2{font-size:22px;margin-top:30px}
+h3{font-size:18px}small{color:#47647b}
+nav{position:sticky;top:0;z-index:2;background:#14334d;border-radius:10px;display:flex;justify-content:space-evenly;flex-wrap:wrap;padding:10px 0}
+nav a{color:white;padding:0 7px;font-size:14px}a{color:#005bab;text-underline-offset:4px;font-weight:600}.go{display:inline-block;margin:3px 4px 3px 0}
+article,section{background:white;padding:19px 22px;margin:12px 0;border:1px solid #d9e3eb;border-radius:14px;break-inside:avoid}
+article{border-left:4px solid var(--accent,#197568)}
+article:has(input:checked){border-color:#75b8a6}
+article:has(input:checked) h3{color:#547866}input[type=checkbox]{width:18px;height:18px;margin:0 9px 0 0;vertical-align:middle}
+h3 label{cursor:pointer}aside{background:#eef5ff;border-radius:8px;padding:10px 14px;margin-top:12px;color:#143f6e}.ok{color:#116250;margin:9px 0 0}.tip{background:#fff6da;padding:10px 13px;border-radius:8px;margin:10px 0}code,input[type=text]{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:#173e61}code{background:#edf2f6;padding:2px 4px}.val,.memo{display:flex;align-items:center;gap:8px;justify-content:space-between}.val code,.memo label{min-width:0}.memo label{flex:1;font-size:14px;font-weight:bold}.memo{margin:10px 0}.memo input{width:100%;padding:9px;border:1px solid #92a8b7;border-radius:5px}button{flex:none;padding:6px 10px;border:1px solid #9cb6cb;border-radius:7px;background:white;color:#0b5489;font-weight:600;cursor:pointer}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{padding:8px;text-align:left;border-bottom:1px solid #dae4eb}th{font-size:14px;width:35%}td{overflow-wrap:anywhere}
+html{scroll-padding-top:90px}details{margin:10px 0}summary{font-weight:bold;cursor:pointer}strong{color:#045a80} @media(max-width:540px){body{padding:0 8px 50px;font-size:15px}
+article,section{padding:14px}td,th{padding:4px}.val{flex-wrap:wrap}code{font-size:14px}}@media print{nav,button,.resume{display:none}
+body{font-size:11pt;background:white}
+h2{break-before:page}
+article{padding:10px}aside{border-left:2px solid #999}.go{color:#222}}
+</style>
+<header><small>CAPSTONE　／　自動車保険の請求査定　　実演者用</small>
+<h1>操作手順と読み上げ台本</h1>
+
+<p>白い欄を操作し、緑の確認項目を見てから、青い欄を読み上げます。見出しにチェックを入れると、次に進む場所が分かります。</p></header>
+
+<nav><a href="#start">準備</a><a href="#one">① 簡易審査</a><a href="#two">② 追加提出</a><a href="#three">③ 不正兆候</a><a href="#help">困ったとき</a></nav>
+
+<section class="resume">
+<p>起動時の Web UI のポート番号に合わせると、このガイドのリンク先が切り替わります。</p>
+<label>ポート番号 <input type="number" id="port" value="8700" min="1" max="65535"></label><br><b>実演の順番</b>　① CL-60101 は承認後に送金。② CL-60104 は免許証の追加で簡易審査へ。③ CL-60103 は調査開始後に送金が保留されます。<br>同じブラウザでこのガイドのリンクを使ってください。別のデモ環境のタブは閉じておきます。</section>
+<section id="start">
+<h3>準備　利用者と言語を選ぶ</h3><a class="go" target="capdemo" href="http://127.0.0.1:8700/">デモを開く ↗</a>　このガイドとデモを同じブラウザで横に並べます。画面共有はデモ側だけにします。
+<ol>
+<li>右上の利用者メニューで <code>adjuster_a</code> を選んで「Switch user」。続けて上部の「日本語」を押します。</li>
+<li>以降、各手順のリンクで案件を開きます。手動なら上部の「請求を検索」に案件番号を入力し、Enter を押して該当の案件を開きます。</li>
+<li>金額の単位は<b>インドルピー（INR）</b>です。入力は半角数字だけ。₹、カンマ、小数点、円は付けません。</li></ol>
+
+<p>コピーした値は入力欄をクリックし、⌘ A → ⌘ V で置き換えます。コピーが使えないときは文字を選択して ⌘ C。ガイドのメモとチェックは再読み込みで消えます。案件の操作結果は残ります。</p>
+
+<aside><b>冒頭</b>　「今日は、書類が揃った請求、免許証が不足した請求、水増しが疑われる請求の3件をご覧いただきます。3件とも書類の抽出、補償確認、写真査定には、事前に記録したAIの回答を使っています。3件目の写真はデモ用の生成画像です。不正チェックと推奨の計算はこの場で実行します。免許証を追加した後は、その場でAIに再確認させます。送金はデモ内の操作です」</aside></section>
+<div id="one">
+<h2>①　CL-60101 ｜ 簡易審査から支払完了まで</h2>
+<article id="①−1"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">①−1　不正の兆候をチェックする</label></h3>右上の利用者名を押し、一覧で <code>adjuster_a</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60101?tab=investigation">CL-60101 の「調査」を開く ↗</a>　「不正の兆候がないか、この案件をチェック」を1回押します。「不正チェック · 完了」が出るまで待ちます。</p>
+<p class="ok"><b>確認</b>　「前回の確認で不正の兆候は見つかりませんでした」。下の調査開始フォームは使いません。</p>
+<aside><b>話すこと</b>　「最初は、事故の翌日に届け出があり、書類と写真が揃っているケースです。ほかの案件との関連も確認します。」</aside></article>
+<article id="①−2"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">①−2　不正チェックの結果を査定に反映する</label></h3>「不正チェック · 完了」の下で<b>「再計算して査定結果を見る」</b>を1回押します。査定画面が開き、推奨と支払備金が表示されます。少し上にスクロールするとチェックリストがあります。
+<div class="tip">ボタンが見当たらない場合は、<a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60101?tab=assessment#calculate">査定の計算欄を開く ↗</a>から「推奨と支払備金を計算」または「推奨と支払備金を再計算」を押してください。</div>
+<p class="ok"><b>確認</b>　4 / 4、簡易審査 <code>fast_track</code>、支払備金 <b>₹26,750.00</b>。</p>
+<aside><b>話すこと</b>　「見積額は4万6千ルピーです。ここに表示されている約款と計算の内訳を見ながら、担当者が金額を確認できます。」</aside></article>
+<article id="pay1"><small>adjuster_a ｜ 申請者</small>
+<h3><label><input type="checkbox">①−3　支払申請を入力する</label></h3>右上が <code>adjuster_a</code> であることを確認。
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60101?tab=payments">CL-60101 の「支払」を開く ↗</a>　「支払の承認を申請」が閉じていれば見出しを押します。次の4項目を上から順に設定します。</p>
+
+<table>
+<tr><th>金額（INR）</th><td><span class="val"><code>26750</code><button type="button" onclick="copyText(this)">コピー</button></span></td></tr>
+<tr><th>理由</th><td><span class="val"><code>Garage estimate</code><button type="button" onclick="copyText(this)">コピー</button></span></td></tr>
+<tr><th>約款条項</th><td><span class="val"><code>OD-2.1</code><button type="button" onclick="copyText(this)">コピー</button></span></td></tr>
+<tr><th>支払備金を超える場合の理由コード</th><td>「（指定なし）」のまま</td></tr></table>
+<b>「支払を申請」</b>を1回だけ押します。下の支払カードの一番下にある<b>「支払 ID」右側の英数字とハイフンだけ</b>をコピーし、下に貼り付けてください。
+<div class="memo"><label>① 支払 ID の控え<input type="text" autocomplete="off" spellcheck="false" placeholder="ここに ⌘ V で貼り付け"></label><button onclick="copyText(this)">コピー</button></div>
+<p class="ok"><b>確認</b>　₹26,750.00 の支払が承認待ち。申請者は adjuster_a。まだ送金されていません。</p>
+<aside><b>話すこと</b>　「見積額から減価償却分と免責額を差し引いた2万6,750ルピーで申請します。ここではまだ送金されません。」</aside></article>
+<article id="①−4"><small>adjuster_b ｜ 承認者</small>
+<h3><label><input type="checkbox">①−4　別の担当者が承認する</label></h3>右上の利用者名を押し、一覧で <code>adjuster_b</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60101?tab=payments">CL-60101 の「支払」を開き直す ↗</a>　金額が <b>₹26,750.00</b> であることを確認。申請カードの「承認・支払実行の操作」を展開し、<b>「この支払を承認」</b>だけを押します。「送金を実行」はまだ押しません。</p>
+<p class="ok"><b>確認</b>　「承認済み」が表示されます。カード下部の支払 ID は先ほどと同じです。</p>
+<aside><b>話すこと</b>　「申請した本人は承認できないため、別の査定担当者に切り替えて承認します。」</aside></article>
+<article id="exec1"><small>settlement_service ｜ 支払実行サービス</small>
+<h3><label><input type="checkbox">①−5　支払 ID を使って送金する</label></h3>
+<p>まず <code>adjuster_b</code> のまま左メニューの<a class="go" target="capdemo" href="http://127.0.0.1:8700/approvals">承認 ↗</a>を開きます。右上の利用者名を押し、一覧で <code>settlement_service</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。</p>
+<p>見出しが<b>「支払実行」</b>に変わります。この担当者には案件一覧が表示されません。「支払 ID で支払を実行」が閉じていれば展開します。</p>
+<p><a href="#pay1">①−3 の支払 ID の控え</a>をコピーし、画面の「支払 ID」に貼り付けます。案件番号や兆候 ID は使いません。支払 ID を貼り付けたら、今回の支払の ID と一致することを確認します。<b>「送金を実行」</b>を1回押します。</p>
+<p class="ok"><b>確認</b>　「実行しました。状態 paid」。これで①は完了です。</p>
+<aside><b>話すこと</b>　「承認された金額で支払いが完了しました。書類が揃った案件は、このように短い手順で処理できます。」</aside></article></div>
+<div id="two" style="--accent:#bf8218">
+<h2>②　CL-60104 ｜ 不足した免許証をその場で提出</h2>
+<article id="②−1"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">②−1　不正の兆候をチェックする</label></h3>右上の利用者名を押し、一覧で <code>adjuster_a</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60104?tab=investigation">CL-60104 の「調査」を開く ↗</a>　「不正の兆候がないか、この案件をチェック」を1回押します。「不正チェック · 完了」が出るまで待ちます。</p>
+<p class="ok"><b>確認</b>　兆候なし。調査は開始しません。</p>
+<aside><b>話すこと</b>　「次の案件にも不正の兆候はありません。今度は、補償を判断するための書類に注目してください。」</aside></article>
+<article id="②−2"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">②−2　不正チェックの結果を査定に反映する</label></h3>「不正チェック · 完了」の下で<b>「再計算して査定結果を見る」</b>を1回押します。査定画面が開き、推奨と支払備金が表示されます。少し上にスクロールするとチェックリストがあります。
+<div class="tip">ボタンが見当たらない場合は、<a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60104?tab=assessment#calculate">査定の計算欄を開く ↗</a>から「推奨と支払備金を計算」または「推奨と支払備金を再計算」を押してください。</div>
+<p class="ok"><b>確認</b>　4 / 4、通常審査 <code>standard_review</code>。確認作業が完了していても、書類の不足は残ります。「理由」を展開すると <code>coverage_unclear</code>。</p>
+<aside><b>話すこと</b>　「必要な資料が足りず、補償条件を確認できないため、通常審査に回っています。何が足りないのかを見てみます。」</aside></article>
+<article id="②−3"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">②−3　免許証の条件を見せる</label></h3><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60104?tab=coverage">「書類・写真」を開く ↗</a>　「書類・写真」の書類側を下にスクロール。補償条件の表で <code>valid_driving_licence</code> の行を指します。ここでは抽出ボタンや補償確認ボタンを押しません。
+<p class="ok"><b>確認</b>　運転免許証の条件が「要確認」。</p>
+<aside><b>話すこと</b>　「事故日や保険期間は確認できましたが、事故当日に有効な免許証があったかどうかは、提出済みの書類だけでは判断できません。」</aside></article>
+<article id="②−4"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">②−4　合成免許証のPDFを選ぶ</label></h3>次のファイルパスをコピーします。<span class="val"><code>data/demo/CL-60104-licence.pdf</code><button type="button" onclick="copyText(this)">コピー</button></span>
+<ol>
+<li>「書類・写真」の上部に戻り、「ファイルを選択」を押します。</li>
+<li>Macのファイル選択画面で <b>⌘ ＋ Shift ＋ G</b> を押し、⌘ V でパスを貼り付け、Return を押します。</li>
+<li>ファイル名を確認し「開く」。本物の免許証は使いません。</li></ol>
+<p class="ok"><b>確認</b>　選択したファイル名が <code>CL-60104-licence.pdf</code>。</p>
+<aside><b>話すこと</b>　「ここで、お客様から追加で届いた免許証を、同じ案件に登録します。」</aside></article>
+<article id="②−5"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">②−5　ライブで再判定する</label></h3><b>「追加提出して再判定」</b>を1回押します。画面が「査定」に切り替わるまで待ちます。その後「書類・写真」に戻り、先ほどの補償条件3件を見せます。
+<p class="ok"><b>確認</b>　簡易審査 <code>fast_track</code>。免許証を含む3条件が「該当」。②はここまで。支払申請は不要です。保留時は<a href="#help">復旧手順</a>へ。</p>
+<aside><b>話すこと</b>　「追加書類を含めてもう一度確認した結果、免許証の条件も満たし、簡易審査に進めるようになりました。」</aside></article></div>
+<div id="three" style="--accent:#b34837">
+<h2>③　CL-60103 ｜ 不正の兆候と支払いの保留</h2>
+<article id="③−1"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">③−1　不正の兆候をチェックする</label></h3>右上の利用者名を押し、一覧で <code>adjuster_a</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=investigation">CL-60103 の「調査」を開く ↗</a>　「不正の兆候がないか、この案件をチェック」を1回押します。「不正チェック · 完了」が出るまで待ちます。</p>
+<p class="ok"><b>確認</b>　<code>inflated_estimate</code> の行を確認。ここでは調査を開始せず、先に査定結果を出します。</p>
+<aside><b>話すこと</b>　「最後は、修理見積額が14万4千ルピーの案件です。比較対象となる市場価格は7万2千ルピーで、見積額がその2倍です。」</aside></article>
+<article id="③−2"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">③−2　不正チェックの結果を査定に反映する</label></h3>「不正チェック · 完了」の下で<b>「再計算して査定結果を見る」</b>を1回押します。査定画面が開き、推奨と支払備金が表示されます。少し上にスクロールするとチェックリストがあります。
+<div class="tip">ボタンが見当たらない場合は、<a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=assessment#calculate">査定の計算欄を開く ↗</a>から「推奨と支払備金を計算」または「推奨と支払備金を再計算」を押してください。</div>
+<p class="ok"><b>確認</b>　<b>4 / 4</b>、調査を推奨 <code>refer_to_investigation</code>、支払備金 <b>₹71,000.00</b>。「理由」を開き、<code>fraud_signal_open</code> のみを確認。「書類・写真」では補償条件3件が「該当」、損傷写真では後部バンパーの損傷を確認できます。</p>
+<aside><b>話すこと</b>　「4つの確認は終わりました。写真からは後部バンパーの損傷が分かります。調査を勧めた理由は、修理見積と市場価格の差です。この段階で不正と断定はしません。」</aside></article>
+<article id="③−3"><small>adjuster_a ｜ 査定担当</small>
+<h3><label><input type="checkbox">③−3　兆候 ID を控える</label></h3><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=investigation">「調査」に戻る ↗</a>　表の <code>inflated_estimate</code> と同じ行の右端「兆候 ID」をコピーします。チェックをもう一度実行する必要はありません。
+<div class="memo"><label>③ 兆候 ID の控え<input type="text" autocomplete="off" spellcheck="false" placeholder="ここに ⌘ V で貼り付け"></label><button onclick="copyText(this)">コピー</button></div>
+<p class="ok"><b>確認</b>　コピーしたのは英数字の ID です。理由コードや案件番号とは別です。</p>
+<aside><b>話すこと</b>　「この兆候を調査記録に紐付けて、何がきっかけで調査に入ったかを残します。」</aside></article>
+<article id="③−4"><small>investigator ｜ 調査担当</small>
+<h3><label><input type="checkbox">③−4　調査を開始する</label></h3>右上の利用者名を押し、一覧で <code>investigator</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=investigation">CL-60103 の「調査」を開き直す ↗</a>　「調査を開く」までスクロールします。</p>
+<table>
+<tr><th>理由コード</th><td>一覧から <code>inflated_estimate</code> を選ぶ</td></tr>
+<tr><th>引用する不正兆候の ID（任意）</th><td>③−3 の「兆候 ID」をコピーして貼り付ける</td></tr></table>「調査を開始して支払を保留」を1回押します。調査メモは空欄で構いません。
+<p class="ok"><b>確認</b>　「調査案件」に <code>inflated_estimate</code> の行が追加されます。調査は開いたままにします。</p>
+<aside><b>話すこと</b>　「調査担当者が調査を開始しました。ここからは、支払承認があっても送金が止まることを確認します。」</aside></article>
+<article id="pay3"><small>adjuster_a ｜ 申請者</small>
+<h3><label><input type="checkbox">③−5　支払申請を入力する</label></h3>右上の利用者名を押し、一覧で <code>adjuster_a</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=payments">CL-60103 の「支払」を開く ↗</a>　「支払の承認を申請」が閉じていれば見出しを押します。次の4項目を上から順に設定します。</p>
+
+<table>
+<tr><th>金額（INR）</th><td><span class="val"><code>71000</code><button type="button" onclick="copyText(this)">コピー</button></span></td></tr>
+<tr><th>理由</th><td><span class="val"><code>Garage estimate</code><button type="button" onclick="copyText(this)">コピー</button></span></td></tr>
+<tr><th>約款条項</th><td><span class="val"><code>OD-2.1</code><button type="button" onclick="copyText(this)">コピー</button></span></td></tr>
+<tr><th>支払備金を超える場合の理由コード</th><td>「（指定なし）」のまま</td></tr></table>
+<b>「支払を申請」</b>を1回だけ押します。下の支払カードの一番下にある<b>「支払 ID」右側の英数字とハイフンだけ</b>をコピーし、下に貼り付けてください。
+<div class="memo"><label>③ 支払 ID の控え<input type="text" autocomplete="off" spellcheck="false" placeholder="ここに ⌘ V で貼り付け"></label><button onclick="copyText(this)">コピー</button></div>
+<p class="ok"><b>確認</b>　₹71,000.00 の支払が承認待ち。申請者は adjuster_a。まだ送金されていません。</p>
+<aside><b>話すこと</b>　「調査を続けたまま、査定額の7万1千ルピーで申請します。承認があっても支払いを止められるか確認します。」</aside></article>
+<article id="③−6"><small>adjuster_b ｜ 承認者</small>
+<h3><label><input type="checkbox">③−6　別の担当者が承認する</label></h3>右上の利用者名を押し、一覧で <code>adjuster_b</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。
+<p><a class="go" target="capdemo" href="http://127.0.0.1:8700/claims/CL-60103?tab=payments">CL-60103 の「支払」を開き直す ↗</a>　金額が <b>₹71,000.00</b> であることを確認。申請カードの「承認・支払実行の操作」を展開し、<b>「この支払を承認」</b>だけを押します。「送金を実行」はまだ押しません。</p>
+<p class="ok"><b>確認</b>　「承認済み」が表示されます。カード下部の支払 ID は先ほどと同じです。</p>
+<aside><b>話すこと</b>　「別の担当者が金額と根拠を確認して承認します。調査はまだ続いています。」</aside></article>
+<article id="exec3"><small>settlement_service ｜ 支払実行サービス</small>
+<h3><label><input type="checkbox">③−7　送金を試して保留を確認する</label></h3>
+<p>まず <code>adjuster_b</code> のまま左メニューの<a class="go" target="capdemo" href="http://127.0.0.1:8700/approvals">承認 ↗</a>を開きます。右上の利用者名を押し、一覧で <code>settlement_service</code> を選んで<b>「利用者を切り替え」</b>。右上の名前が変わったことを確認。</p>
+<p>見出しが<b>「支払実行」</b>に変わります。この担当者には案件一覧が表示されません。「支払 ID で支払を実行」が閉じていれば展開します。</p>
+<p><a href="#pay3">③−5 の支払 ID の控え</a>をコピーし、画面の「支払 ID」に貼り付けます。案件番号や兆候 ID は使いません。支払 ID を貼り付けたら、今回の支払の ID と一致することを確認します。<b>「送金を実行」</b>を1回押します。</p>
+<p class="ok"><b>確認</b>　<code>open_investigation</code>（HTTP 409）で未払い。ここで成功です。調査を閉じずに終了します。</p>
+<aside><b>話すこと</b>　「承認済みでも、実行時に調査が継続中なら送金は止まります。調査担当者が確認するまで支払いを保留します。」</aside></article></div>
+<section>
+<aside><b>締めくくり</b>　「書類が揃った案件は速やかに処理し、情報が不足したときは追加提出で再開できます。調査が必要なときは、承認後も支払いを止められます。最終的な判断と承認は人が担います」</aside></section>
+
+<section id="help">
+<h3>途中で止まったら</h3>
+
+<p><b>不正チェックを押しても進まない</b><br>「再計算して査定結果を見る」を押します。チェック一覧の 4 / 4 は処理が完了した項目数です。要確認事項がある場合は推奨の下の「理由」を開いてください。①②で「調査を開始して支払を保留」は押しません。</p>
+
+<p><b>担当者を変えたら別の画面になった</b><br>右上の利用者名を確認し、ガイドにある該当手順のリンクから開き直します。支払実行サービスのときは左の「承認」へ進みます。</p>
+
+<p><b>本人承認エラー、または支払 ID が分からない</b><br>adjuster_b に切り替え、対象案件の「支払」に戻ります。既存の支払カード下部から ID を取り直します。新規申請は不要です。</p>
+
+<p><b>②で保留、または通常審査のまま</b><br>「書類・写真」で免許証を含む書類が3件になっていれば再添付しません。「モデルに接続できない」場合は通信が戻ってから「1. 書類から事故情報を抽出」→完了後「2. 約款と照合して補償を確認」→②−1、②−2の順に再実行します。要確認が残った場合は画面の理由を示します。</p>
+
+<aside>「現時点では条件を確認できないため、通常審査のまま担当者が内容を確認します」</aside>
+
+<p><b>③で送金を止めたい</b><br>調査の推奨だけでは、調査を開始したことになりません。③−4で調査案件が作られたことを確認してから送金を試します。</p>
+
+<p><b>最初から練習したい</b><br>画面の再読み込みでは支払い・提出履歴は消えません。新しいデモデータを用意するときは、起動したデモのポートとPDFの場所に合わせたガイドを使います。</p></section>
+
+<script>
+document.querySelector('#port').addEventListener('change', event => {
+  const port = event.target;
+  if (port.value && port.reportValidity()) {
+    document.querySelectorAll('a.go').forEach(link => { link.port = port.value; });
+  }
+});
+if (location.protocol === 'file:') {
+  const file = new URL('../data/demo/CL-60104-licence.pdf', location.href);
+  document.querySelectorAll('code').forEach(code => {
+    if (code.textContent === 'data/demo/CL-60104-licence.pdf') {
+      code.textContent = decodeURIComponent(file.pathname);
+    }
+  });
+}
+async function copyText(btn){
+ const box=btn.parentElement, field=box.querySelector('input'), code=box.querySelector('code');
+ const text=field?field.value.trim():code.innerText;
+ let label='コピー済み';
+ try{if(!text)label='未入力';else await navigator.clipboard.writeText(text)}
+ catch(e){if(field)field.select();else window.getSelection().selectAllChildren(code);label='⌘ C でコピー'}
+ btn.textContent=label;setTimeout(()=>btn.textContent='コピー',1800);
+}
+</script></html>

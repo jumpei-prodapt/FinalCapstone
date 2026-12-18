@@ -378,18 +378,24 @@ Say which of the three you are showing, every time.
   the current API accepts it. Today `POST /claims` requires the estimate and payee (W183).
 
 
-## Three-claim rehearsal (ADR-175)
+## Three-claim rehearsal (ADR-175, ADR-176)
 
-Run `make demo-warm` once, then `make demo ENV_FILE=.env` before each rehearsal.
+Open [the Japanese presenter guide](demo-guide.ja.html) locally in a browser.
+Set the guide's port to the Web UI port printed at launch. The PDF link assumes
+the default data/demo directory. For a custom DEMO_DIR use the PDF in that folder.
+
+Run `make demo-warm` once. For live calls, use `make demo` with OPENAI_API_KEY
+in the environment or pass an ENV_FILE containing only that key. A development
+DATABASE_URL in the key file can point the API away from the seeded database.
 Use a fresh seed. Only synthetic data belongs here. Tell the panel that the initial
-extraction, coverage and damage results for CL-60101 and CL-60104 come from recorded
+extraction, coverage and damage results for all three claims come from recorded
 real model replies. The licence submission runs live. CL-60102 stays available for late notice.
 
 For each claim, use `adjuster_a`, open **Investigation**, check this claim, then
-**Assessment** and compute the recommendation. For payouts, propose from **Payout**
+**Recalculate and view assessment**. The button saves a new recommendation and opens its basis. For payouts, propose from **Payout**
 with the garage estimate as the reason and OD-2.1 as the clause. Copy the payment ID.
-Switch to `adjuster_b` to approve. Switch to `settlement_service` and use **Approvals**
-→ **Execute a payment by id**. This role has no access to the claim page.
+Switch to `adjuster_b` to approve. Open **Approvals** before switching to
+`settlement_service`. On **Payment execution** use **Execute a payment by id**. This role has no access to the claim page.
 
 1. **CL-60101** shows `fast_track`. Propose ₹26,750, approve and execute. Show `paid`.
 2. **CL-60104** shows `standard_review`. In **Evidence**, show the unclear licence
@@ -400,7 +406,7 @@ Switch to `adjuster_b` to approve. Switch to `settlement_service` and use **Appr
    licence citation under **Evidence**. A live model can differ. Without a key, show
    the hold and `standard_review`. After a hold, retry the checks on the attached
    documents without uploading again (W376).
-3. **CL-60103** shows `refer_to_investigation`. Copy the `inflated_estimate` signal ID.
+3. **CL-60103** shows 4/4 and `refer_to_investigation`. Disclose that the rear impact photo is synthetic. Copy the `inflated_estimate` signal ID.
    As `investigator`, open a case with that reason and ID. As `adjuster_a`, propose
    ₹71,000. Approve and attempt execution as above. Show `open_investigation`.
    Leave the investigation open for the panel. The API walk also tests release after closure.
@@ -417,9 +423,9 @@ minutes and **in both patterns**: the seed stores their model stages from the re
 | CL-60101 | policy schedule, driving licence copy and repair estimate (digital PDFs), one photo, garage estimate ₹46,000, reported the day after the loss, filed by the policyholder | `fast_track` |
 | CL-60102 | the same documents, reported 16 days after the loss | `standard_review`, reason `late_notice` (CN-1) |
 | CL-60104 | parking collision, policy schedule, estimate and photo, driving licence missing | `standard_review` before upload. Live reassessment only after upload (ADR-175) |
-| CL-60103 | garage estimate ₹1,44,000 at twice the market rates, from a garage no other claim uses | `refer_to_investigation`, signal `inflated_estimate` |
+| CL-60103 | policy schedule, licence, repair estimate, synthetic rear impact photo, garage estimate ₹1,44,000 at twice the market rates, from a garage no other claim uses | `refer_to_investigation`, signal `inflated_estimate` |
 
-**Recorded replies, said plainly.** For CL-60101 and CL-60102 the seed ran extraction,
+**Recorded replies, said plainly.** For the original CL-60101 and CL-60102 the seed ran extraction,
 coverage and damage with answers the real model gave once to exactly these tokenised
 prompts (recorded on 2026-12-17 at 18:14 IST, ₹0.26, `evidence/demo-flow-recording.md`). Every check of a
 live call ran again on the replay: the prompt scan, the photo blur, the reply scan, the
@@ -471,7 +477,7 @@ Re-seed before each run-through: the payouts below stay paid.
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
 | 1. **Fraud cases** → *Run fraud checks on the batch* | CL-60103: `inflated_estimate`, no linked claim (₹1,44,000 against ₹72,000 at market rates) | — | — |
-| 2. **Claim** → `CL-60103` → *Compute recommendation and reserve* | **`refer_to_investigation`**, reason `fraud_signal_open`; reserve ₹71,000.00 | also `stage_not_checked` for extraction, coverage, damage (no model stage is run for this claim) | the same, unless its stages are run live |
+| 2. **Claim** → `CL-60103` → *Compute recommendation and reserve* | **`refer_to_investigation`**, reason `fraud_signal_open`; reserve ₹71,000.00 | all four checks completed. The only reason is `fraud_signal_open` | the same, unless its stages are run live |
 | 3. `investigator` → *Investigation* tab → *Open investigation*, reason `inflated_estimate`, cite the signal id from step 1 | case open, citing the signal | — | — |
 | 4. `adjuster_a` proposes ₹71,000; `adjuster_b` approves | `approved` | — | — |
 | 5. `settlement_service` → *Execute a payment by id* | **`open_investigation`**: held while the case is open (audit row `payment.held`) | — | — |

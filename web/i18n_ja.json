@@ -1,4 +1,8 @@
 {
+ "Payment execution": "支払実行",
+ "This account cannot list claims. Enter the payment ID from the approved payout.": "このアカウントでは案件一覧を表示できません。承認済みの支払 ID を入力してください。",
+ "Execution checks your permission, the approval and any investigation holds.": "実行時に権限、承認内容、調査による支払保留の有無を確認します。",
+ "Recalculate and view assessment": "再計算して査定結果を見る",
  "Synthetic PDF only (up to 1,000 KB)": "デモ用の架空データのみ（PDF、1,000 KBまで）",
  "Upload and reassess": "追加提出して再判定",
  "Reassessment": "再判定",
