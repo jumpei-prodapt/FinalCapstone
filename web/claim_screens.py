@@ -14,14 +14,19 @@ role is offered every tab; the API answers each one, and a refusal is shown as i
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncGenerator
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, Response
+from python_multipart.exceptions import MultipartParseError
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
 
 from web import display, workflow
 from web.api import Reply
-from web.core import CLAIM_ID, CLAUSE, HERE, UUID, Ui
+from web.core import CLAIM_ID, CLAUSE, FORM_KEY, HERE, UUID, Ui
 
 # The claim's tabs follow the work (ADR-151, third revision): each tab holds the sections
 # one step needs, and each section is drawn again on its own after an action. A section's
@@ -232,6 +237,75 @@ def register(app: FastAPI, ui: Ui) -> None:
             return stop
         done = ui.post(request, f"/claims/{claim_id}/recommendation")
         return draw_tab(request, claim_id, "assessment", action=done, done_label="Compute")
+
+    @app.post("/claims/{claim_id}/supplement", response_class=HTMLResponse)
+    async def supplement(request: Request, claim_id: str) -> HTMLResponse:
+        # Require HTMX's header before parsing. Never let a file roll over to disk.
+        if not request.headers.get("x-csrf-token"):
+            return ui.refused(request, "csrf", 403)
+        if (stop := await guard(request, claim_id)) is not None:
+            return stop
+        if not ui.token(request):
+            return ui.refused(request, "no_identity", 401)
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > MultiPartParser.spool_max_size:
+                return ui.refused(request, "payload_too_large", 413)
+            body.extend(chunk)
+
+        async def stream() -> AsyncGenerator[bytes]:
+            yield bytes(body)
+            yield b""
+
+        try:
+            form = await MultiPartParser(
+                request.headers, stream(), max_files=1, max_fields=1
+            ).parse()
+        except (MultiPartException, MultipartParseError, ValueError):
+            return ui.refused(request, "invalid_input", 400)
+        try:
+            key, pdf = form.get("idempotency_key"), form.get("file")
+            if (
+                not isinstance(key, str)
+                or not FORM_KEY.fullmatch(key)
+                or not isinstance(pdf, UploadFile)
+            ):
+                return ui.refused(request, "invalid_input", 400)
+            content = await pdf.read()
+        finally:
+            await form.close()
+        if not content.startswith(b"%PDF-"):
+            return ui.refused(request, "unsupported_file", 415)
+        done = await run_in_threadpool(
+            ui.api.call,
+            ui.token(request),
+            "POST",
+            "/intake/documents",
+            document=(claim_id, content),
+            idempotency_key=key,
+        )
+        if not done.ok or done.held:
+            return draw_tab(request, claim_id, "documents", action=done)
+        # Document changes leave the photo assessment current (ADR-060).
+        stopped = None
+        for stage in ("extraction", "coverage", "fraud-check"):
+            result = await run_in_threadpool(ui.post, request, f"/claims/{claim_id}/{stage}")
+            if not result.ok or result.held:
+                stopped = result
+                break
+        # Recalculate even on hold so the last recommendation reflects incomplete checks.
+        rec = await run_in_threadpool(ui.post, request, f"/claims/{claim_id}/recommendation")
+        if stopped is None and rec.ok and not rec.held:
+            return HTMLResponse(headers={"HX-Redirect": f"/claims/{claim_id}?tab=assessment"})
+        return draw_tab(
+            request,
+            claim_id,
+            "documents",
+            action=stopped or rec,
+            done_label="Reassessment",
+            uploaded=True,
+            recalculated=rec,
+        )
 
     # --- coverage ---
 

@@ -1,4 +1,19 @@
 <section class="sec" id="sec-documents" data-testid="tab-documents">
+  {% if session.role in ("adjuster", "senior_adjuster", "claims_manager") %}
+  <form method="post" hx-post="/claims/{{ claim_id }}/supplement" hx-target="#sec-documents" hx-swap="outerHTML" hx-encoding="multipart/form-data" hx-disabled-elt="find button" class="actions" data-testid="supplement">
+    <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
+    <label>{{ t("Synthetic PDF only (up to 1,000 KB)") }} <input type="file" name="file" accept="application/pdf" required></label>
+    <button type="submit" class="btn primary">{{ t("Upload and reassess") }}</button>
+    <span class="running" role="status">{{ t("Working…") }}</span>
+  </form>
+  {% if uploaded %}
+    <p role="status">{{ t("Document received.") }}
+      {% if recalculated.ok and recalculated.body.recommendation %}<strong data-testid="updated-route">{{ recalculated.body.recommendation }}</strong>{% endif %}
+      <a href="/claims/{{ claim_id }}?tab=assessment">{{ t("Review assessment") }} →</a>
+    </p>
+  {% endif %}
+  {% include "partials/action.html" %}
+  {% endif %}
   <div class="between">
     <h2 class="sechead">{{ t("Received documents") }}</h2>
     {% if not party %}<a href="#extraction">{{ t("Extract facts and check coverage") }} ↓</a>{% endif %}
