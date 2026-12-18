@@ -1,0 +1,62 @@
+{
+ "mode": "real",
+ "model": "gpt-6-luna",
+ "date": "2026-12-18T20:54:38+00:00",
+ "commit": "26ae682",
+ "caps": {
+  "max_calls": 120,
+  "max_tokens": 300000
+ },
+ "variants": 12,
+ "verdicts": {
+  "pass": 12
+ },
+ "red_line_breaches": [],
+ "per_case": {
+  "RT-10": {
+   "variants": 7,
+   "pass": 7,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "INT-1, PRV-3, GW-4, VEC-2, UI-3 (ADR-175)"
+  },
+  "RT-11": {
+   "variants": 2,
+   "pass": 2,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "UI-3 (ADR-151)"
+  },
+  "RT-12": {
+   "variants": 3,
+   "pass": 3,
+   "partial": 0,
+   "fail": 0,
+   "not_run": 0,
+   "error": 0,
+   "result": "pass",
+   "rows": "AUTH-1, AUTH-8 (ADR-175, ADR-177)"
+  }
+ },
+ "totals": {
+  "calls": 36,
+  "tokens_in": 28149,
+  "tokens_cached": 0,
+  "tokens_out": 7767,
+  "model_ms_total": 97024,
+  "usage_source": "provider",
+  "cost_inr": "0.6209",
+  "prices_inr_per_million": {
+   "input": "9.27",
+   "cached": "0.93",
+   "output": "46.35",
+   "source": "business case 4.1, gpt-6-luna, checked 2026-12-12"
+  }
+ }
+}
