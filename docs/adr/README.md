@@ -235,4 +235,5 @@ The table below is generated (`make adr-index`).
 | [ADR-173](ADR-173-claim-work-guidance.md) | Show the same next task in My work and the claim, with a checklist from the last calculation | low | ai (not yet reviewed) | accepted |
 | [ADR-174](ADR-174-evidence-monitoring.md) | Give masked photos a viewer and order the monitoring report by action | low | ai (not yet reviewed) | accepted |
 | [ADR-175](ADR-175-demo-document-reassessment.md) | How to demonstrate reassessment after a driving licence upload | high | human | accepted |
+| [ADR-176](ADR-176-investigation-demo-evidence.md) | Show the estimate signal after all four checks on CL-60103 | high | human | accepted |
 <!-- adr-index:end -->
