@@ -456,25 +456,41 @@ tampered recorded reply (still blocked by the gateway).
 
 ## Add a missing document from the claim screen (ADR-175)
 
-An adjuster adds a document a claim lacks, sees it masked at once, and runs the stages
+An adjuster adds the document a claim lacks, sees it masked at once, and runs the stages
 again. The screen passes the file to the API's own intake as the signed-in user (ADR-175):
 the API decides who may upload, tokenises the text, keeps the original encrypted and
-audits the upload. Until the business-flow claim stopped for a missing document lands
-(demo-flow-data), use **CL-30418**, which lacks `policy_schedule` and `driving_licence`.
+audits the upload.
 
-**Before the session:** write the two sample PDFs (synthetic values of CL-30418's form) to
-a folder outside git, for example the demo's own data folder:
+**The claim: CL-60105**, a business-flow claim with every document but the driving
+licence copy (claim form, policy schedule, RC, PAN copy, cancelled cheque, estimate,
+photo). Its seeded coverage has `valid_driving_licence` **unclear**, missing
+`driving_licence` (EX-3), so its recommendation is `standard_review` with
+`coverage_unclear`. **CL-60105 comes with the demo-flow-data set, which is not on main
+yet:** the "Both" cells for steps 1 and 5 are what that set is built to give, not walked
+here. Until it lands, use CL-30418 (below).
+
+**Before the session:** write the licence copy to a folder outside git, for example the
+demo's own data folder:
 `PYTHONPATH=. .venv/bin/python -m scripts.demo.upload_samples --out data/demo/uploads`.
-They hold the synthetic values in clear, as a real scan would; never put them in the repo.
+It carries the claim's own identity (the same name and licence number as the form and
+every flow document: the first canary of each class) and the reference CL-60105, in
+clear, as a real scan would. Never put it in the repo. The seed's copies of what it sent
+(`data/demo/originals/`) hold no licence for CL-60105, since it was never sent.
 
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
-| 1. `adjuster_a` → **Claim** → `CL-30418` → *Evidence* → *2. Run coverage check* | — | held `llm_unavailable`, "No completed coverage check yet." | as Q1 step 2: `within_policy_period` **unclear**, missing `policy_schedule`; `valid_driving_licence` **unclear**, missing `driving_licence` |
-| 2. Same tab, *Received documents* → *Add a missing document* → choose `driving_licence.pdf` → *Upload and mask* | "Document added and masked", the new row (kind `document`, 1 page), and its text below: name and licence number as tokens (`tok_name_…`, `tok_lic_…`), the rest readable (walked in a browser on an isolated demo, pattern B, 2026-12-18). Say: *the original is kept encrypted; only an entitled role can reveal it, and every reveal is audited.* *History* (as `claims_manager`) shows `document.received` with no value from the file | — | — |
-| 3. Repeat step 2 with `policy_schedule.pdf` | policy number, name and registration as tokens | — | — |
-| 4. *1. Extract facts from documents*, then *2. Run coverage check* | — | both **held `llm_unavailable`** (walked in a browser), nothing stored; the claim stays where it was. This is the fail-closed design: the API has no model, and an uploaded document makes a new prompt for which no recorded reply exists (the seed's recordings, ADR-172, cover only the prompts made before the session), so nothing may answer it (W392) | the model reads the new pages; **not measured** (no real-model run was made for this scene). Expected: `within_policy_period` and `valid_driving_licence` can become **met**, citing the new documents; if the model leaves one unclear, the missing list still names the kind (the upload is stored as kind `other`, W391) |
-| 5. *Assessment* → *Compute recommendation and reserve again* | reserve by fixed rules, ₹1,79,000.00 | `standard_review`, `stage_not_checked` as in Q1 | `coverage_unclear` drops out when every condition is met; `standard_review` stays while damage or fraud is not checked (Q1, Q2) |
-| 6. *Payout* → propose, approve as another adjuster or above, execute as `settlement_service` | the normal approvals of Q5: no self-approval, the authority limit, idempotent execution | — | — |
+| 1. `adjuster_a` → **Claim** → `CL-60105` → *Evidence* | the documents above; coverage (stored by the seed from recorded replies): `valid_driving_licence` **unclear**, missing `driving_licence`. *Assessment*: `standard_review`, `coverage_unclear` | — | — |
+| 2. *Received documents* → *Add a missing document* → choose `driving_licence.pdf` → *Upload and mask* | "Document added and masked", the new row (kind `document`, 1 page) and its text below: name and licence number as tokens (`tok_name_…`, `tok_lic_…`), the rest readable (walked on CL-30418 in a browser, isolated demo, 2026-12-18). Say: *the original is kept encrypted; only an entitled role can reveal it, and every reveal is audited.* *History* (as `claims_manager`) shows `document.received` with no value from the file | — | — |
+| 3. *1. Extract facts from documents*, then *2. Run coverage check* | — | both **held `llm_unavailable`**, nothing stored (walked on CL-30418). This is the fail-closed design: the API has no model, and an uploaded document makes a new prompt for which no recorded reply exists (the seed's recordings, ADR-172, cover only the prompts made before the session), so nothing may answer it (W392) | the live model reads the claim with the new page; **not measured**. Expected: `valid_driving_licence` **met**, citing the licence; if the model leaves it unclear, the missing list still names `driving_licence` (the upload is stored as kind `other`, W391). A held live run counts as in "Main flow end to end": retry once after 30 s |
+| 4. *Assessment* → *Compute recommendation and reserve again* | reserve by fixed rules | **do not compute after step 3 in B**: the latest run of a stage decides (ADR-060), so the held re-runs turn `coverage_unclear` into `stage_not_checked` for extraction and coverage. Re-seed to get the seeded state back | with every condition met and the other checks as the seed left them: `coverage_unclear` drops out (not measured) |
+| 5. *Payout* → propose, approve as another adjuster or above, execute as `settlement_service` | the normal approvals of Q5: no self-approval, the authority limit, idempotent execution | — | — |
+
+**Until CL-60105 lands: CL-30418.** It lacks `policy_schedule` and `driving_licence`;
+write both with `--claim CL-30418`. Step 1 needs the key (coverage is not seeded for the
+batch: held `llm_unavailable` in B; in A as Q1 step 2, `within_policy_period` and
+`valid_driving_licence` **unclear**). Upload both files (the schedule shows the policy
+number, name and registration as tokens), then steps 3 to 5 as above; in A, Q1's other
+reasons (`stage_not_checked` for damage and fraud until Q2) stay.
 
 **A refusal to show:** switch to `investigator` (it may read the claim but not add to it)
 and try *Upload and mask*: the API answers `role` (HTTP 403), the attempt is audited,
@@ -483,6 +499,8 @@ its upload, sent directly, gets the same `role` (tested). A file over 10 MB is
 refused by the screen before the API is called; an empty file or one intake cannot read
 gets the API's own code (`empty_file`, `unsupported_file`).
 
-Pinned by `tests/integration/test_web_document_upload.py` (stand-in model): no canary from
-the uploaded PDF in the screen, the logs, the audit rows or the prompts; the refused role;
-the held re-run without a model; coverage completing over the new page.
+Pinned by `tests/integration/test_web_document_upload.py` (stand-in model, on CL-30418's
+form): no canary from the uploaded PDF in the screen, the logs, the audit rows or the
+prompts; the refused role; the held re-run without a model; coverage completing over the
+new page. `tests/unit/test_upload_samples.py` pins that the licence carries the claim's
+own name and licence number.
