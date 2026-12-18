@@ -50,7 +50,7 @@ def test_every_demo_step_gives_the_expected_code(steps: list[walk.Step]) -> None
 def test_every_scene_of_the_demo_script_is_walked(steps: list[walk.Step]) -> None:
     assert {s.scene for s in steps} == {
         "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Role", "Hold", "Trace", "Copilot", "AIops",
-        "Flow", "Review", "Invest",
+        "Flow", "Review", "Invest", "Amount", "Missing", "Flood",
     }  # fmt: skip
 
 

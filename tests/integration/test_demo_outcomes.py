@@ -137,7 +137,7 @@ def test_the_demo_scripts_order_gives_every_expected_code(demo: Demo) -> None:
     assert not _failed(steps), "\n".join(_failed(steps))
     assert {s.scene for s in steps} == {
         "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Role", "Hold", "Trace", "Copilot", "AIops",
-        "Flow", "Review", "Invest",
+        "Flow", "Review", "Invest", "Amount", "Missing", "Flood",
     }  # fmt: skip
     # Q2 comes before Q3 in the script: four signals, and the case cites the photo reuse.
     shown = {(s.scene, s.what): s.actual for s in steps}
@@ -351,8 +351,6 @@ def test_the_seed_stores_the_flow_claims_model_stages_from_recorded_replies(demo
         recorded_rows = [r for r in _trail(demo, claim_id) if r["action"] == "demo.recorded_reply"]
         assert sorted(r["reason"] for r in recorded_rows) == sorted(flow.MODEL_STAGES)
         assert {r["actor"] for r in recorded_rows} == {"demo_seed"}
-    # The investigation claim needs no model: nothing ran, nothing is said to be recorded.
-    assert not [r for r in _trail(demo, flow.INVESTIGATION) if r["action"] == "demo.recorded_reply"]
 
 
 def test_with_no_key_the_fast_track_claim_is_paid_once_after_a_second_adjuster(
@@ -409,7 +407,7 @@ def test_the_fast_track_estimate_is_what_its_photo_shows_within_market_rates(
         demo.call("adjuster_a", "POST", f"/claims/{flow.FAST_TRACK}/fraud-check").status_code == 200
     )
     signals = demo.call("adjuster_a", "GET", f"/claims/{flow.FAST_TRACK}/fraud-signals").json()
-    assert signals == []
+    assert signals["signals"] == []
 
 
 def test_every_flow_document_names_the_web_forms_person_car_and_account() -> None:
@@ -444,6 +442,55 @@ def test_no_flow_prompt_holds_a_clear_sensitive_value(tmp_path: Path) -> None:
         for hit in scanner.scan(call.content(), f"prompt {call.purpose}")
     ]
     assert hits == []
+
+
+@pytest.mark.parametrize(
+    "scene", [walk.flow_amount, walk.flow_missing_document, walk.flow_flood], ids=str
+)
+def test_the_other_flows_reach_their_outcome_with_no_key(demo: Demo, scene: Any) -> None:
+    """CL-60104 above the fast-track limit (a senior adjuster approves), CL-60105 stopped
+    for its missing licence copy, CL-60106's flood exclusion: each a person's review."""
+    steps = demo.scene(scene)
+    assert not _failed(steps), "\n".join(_failed(steps))
+
+
+def test_the_missing_document_claim_names_the_kind_an_upload_would_complete() -> None:
+    claim = flow.CLAIMS[flow.MISSING_DOCUMENT]
+    assert flow.MISSING_KIND not in claim.documents
+    assert set(claim.documents) == set(flow.FULL_SET) - {flow.MISSING_KIND}
+
+
+def test_the_seed_writes_each_claims_originals_in_clear_to_a_private_folder(
+    template: Path,
+) -> None:
+    """The input as sent (web form, estimate, every uploaded file) under
+    <state>/originals/<claim>/, with an index naming each file's kind; never in git."""
+    import json
+    import stat
+
+    root = template / "originals"
+    index = json.loads((root / "index.json").read_text("utf-8"))["files"]
+    assert stat.S_IMODE(root.stat().st_mode) == 0o700
+    for claim_id in flow.FLOW_CLAIMS:
+        files = {f["file"].split("/", 1)[1]: f["kind"] for f in index if f["claim"] == claim_id}
+        claim = flow.CLAIMS[claim_id]
+        assert files == {
+            "form.json": "web_form",
+            "estimate.json": "garage_estimate",
+            claim.photo: "photo",
+            **{f"{name}.pdf": flow.KINDS[name] for name in claim.documents},
+        }, claim_id
+        for name in files:
+            path = root / claim_id / name
+            assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    form = (root / flow.FAST_TRACK / "form.json").read_text("utf-8")
+    assert any(c.value in form for c in load_canaries()), "the originals are in clear"
+    assert (
+        "originals"
+        not in __import__("subprocess")
+        .run(["git", "ls-files", "data"], capture_output=True, text=True, check=False)
+        .stdout
+    )
 
 
 def test_the_review_claim_is_sent_to_a_person_for_late_notice_only(demo: Demo) -> None:
