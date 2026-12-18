@@ -67,11 +67,16 @@ INJURY_PAGES = "30"
 INJURY_UNREAD = "7, 8, 19"
 # The main flow (ADR-172): what the seed's recorded replies and the rules give.
 FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM = "CL-60101", "CL-60102", "CL-60103"
-FLOW_CLAIMS = (FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM)
+AMOUNT_CLAIM, MISSING_CLAIM, FLOOD_CLAIM = "CL-60104", "CL-60105", "CL-60106"
+FLOW_CLAIMS = (
+    FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM, AMOUNT_CLAIM, MISSING_CLAIM, FLOOD_CLAIM
+)  # fmt: skip
 # Rs 41,000 less 50% on the plastic front bumper assembly (OD-3: ZD-1 covers only the first
 # two claims of the policy year) and the Rs 1,000 deductible (OD-4).
 FAST_TRACK_RESERVE = "30750.00"
-INVESTIGATION_RESERVE = "71000.00"
+INVESTIGATION_RESERVE = "119000.00"  # Rs 1,68,000 less 50% on the bumper and OD-4
+# Rs 2,41,000 less 50% on the plastic rear bumper and OD-4: above an adjuster's Rs 2 lakh.
+AMOUNT_RESERVE = "211250.00"
 RECORDED_STAGES = "coverage, damage, extraction"
 _SETTINGS_NAMES = ("DATABASE_URL", "TOKEN_PEPPER", "VAULT_KEY", "DOCUMENT_KEY", "DEMO_DIR")
 
@@ -619,6 +624,7 @@ def flow_investigation(walker: Walker) -> None:
     """CL-60103: an inflated estimate from a garage no other claim uses. The case cites the
     signal; the approved payout is held while the case is open and paid once it is closed."""
     scene, claim_id = "Invest", INVESTIGATION_CLAIM
+    _recorded_stages(walker, scene, claim_id)
     walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
     reply = walker.call("investigator", "GET", f"/claims/{claim_id}/fraud-signals")
     signals = reply.json().get("signals", []) if reply.status_code == 200 else []
@@ -663,7 +669,93 @@ def flow_investigation(walker: Walker) -> None:
     walker.audited(scene, claim_id, (("payment.held", "open_investigation"),))
 
 
-FLOW_SCENES = (flow_fast_track, flow_review, flow_investigation)
+def _reasons(body: dict[str, Any]) -> str:
+    return ", ".join(str(r.get("code")) for r in body.get("reasons") or []) or "none"
+
+
+def _coverage(walker: Walker, claim_id: str) -> dict[str, dict[str, Any]]:
+    reply = walker.call("adjuster_a", "GET", f"/claims/{claim_id}/coverage")
+    results = reply.json().get("results", []) if reply.status_code == 200 else []
+    return {str(r.get("condition_code")): r for r in results}
+
+
+def flow_amount(walker: Walker) -> None:
+    """CL-60104: a crushed rear corner; every check clears but the reserve is above an
+    adjuster's Rs 2 lakh, so a person looks and the payout needs a senior adjuster."""
+    scene, claim_id = "Amount", AMOUNT_CLAIM
+    _recorded_stages(walker, scene, claim_id)
+    walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
+    body = _recommend(walker, claim_id)
+    walker.check(scene, "recommendation", "standard_review", str(body.get("recommendation")))
+    walker.check(scene, "reasons", "reserve_above_fast_track_limit", _reasons(body))
+    reserve = str((body.get("reserve") or {}).get("amount", "none"))
+    walker.check(scene, "reserve (INR)", AMOUNT_RESERVE, reserve)
+    proposed = _propose(
+        walker, "adjuster_a", claim_id, AMOUNT_RESERVE, reason="Repairs per garage estimate"
+    )
+    payment = proposed.json() if proposed.status_code == 201 else {}
+    walker.check(
+        scene,
+        f"propose {AMOUNT_RESERVE}: routed to",
+        "senior_adjuster",
+        payment.get("required_approver_role", code(proposed)),
+    )
+    payment_id = str(payment.get("payment_id", "missing"))
+    low = walker.call("adjuster_b", "POST", f"/payments/{payment_id}/approve", {"note": "walk"})
+    walker.check(scene, "adjuster_b approves (above their limit)", "authority_limit", code(low))
+    ok = walker.call("senior_a", "POST", f"/payments/{payment_id}/approve", {"note": "walk"})
+    walker.check(scene, "senior_a approves", "approved", ok.json().get("status", code(ok)))
+    done = walker.call("settlement_service", "POST", f"/payments/{payment_id}/execute")
+    walker.check(scene, "settlement executes", "paid", done.json().get("status", code(done)))
+
+
+def flow_missing_document(walker: Walker) -> None:
+    """CL-60105: no driving licence copy. The licence condition (EX-3) is unclear and names
+    the missing kind; the claim waits for a person (coverage_unclear), never a rejection."""
+    scene, claim_id = "Missing", MISSING_CLAIM
+    _recorded_stages(walker, scene, claim_id)
+    licence = _coverage(walker, claim_id).get("valid_driving_licence", {})
+    walker.check(scene, "EX-3 licence condition", "unclear", str(licence.get("result")))
+    missing = ", ".join(licence.get("missing_documents") or []) or "none"
+    walker.check(scene, "missing documents", "driving_licence", missing)
+    walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
+    body = _recommend(walker, claim_id)
+    walker.check(scene, "recommendation", "standard_review", str(body.get("recommendation")))
+    walker.check(scene, "reasons", "coverage_unclear", _reasons(body))
+
+
+def flow_flood(walker: Walker) -> None:
+    """CL-60106: flood water in the engine, no engine-protect add-on: EX-2 takes the engine
+    away (not_met). A person looks (coverage_not_met); the system never rejects."""
+    scene, claim_id = "Flood", FLOOD_CLAIM
+    _recorded_stages(walker, scene, claim_id)
+    results = _coverage(walker, claim_id)
+    walker.check(
+        scene, "flood peril (OD-2.5)", "met", str(results.get("flood_peril", {}).get("result"))
+    )
+    walker.check(
+        scene,
+        "EX-2 engine water",
+        "not_met",
+        str(results.get("engine_water_covered", {}).get("result")),
+    )
+    walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
+    body = _recommend(walker, claim_id)
+    walker.check(scene, "recommendation", "standard_review", str(body.get("recommendation")))
+    walker.check(scene, "reasons", "coverage_not_met", _reasons(body))
+    claim = walker.call("adjuster_a", "GET", f"/claims/{claim_id}")
+    status = str(claim.json().get("status")) if claim.status_code == 200 else code(claim)
+    walker.check(scene, "claim status (never rejected)", "received", status)
+
+
+FLOW_SCENES = (
+    flow_fast_track,
+    flow_review,
+    flow_investigation,
+    flow_amount,
+    flow_missing_document,
+    flow_flood,
+)
 
 Scene = Callable[[Walker], None]
 # The presentation's order (slide 10: Q5, Q3, the hold, Q6, Q1), the other scenes, the trace,

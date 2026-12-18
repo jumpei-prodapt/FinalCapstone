@@ -39,6 +39,8 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
+import shutil
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -92,10 +94,43 @@ class SeedError(RuntimeError):
     """A step got an unexpected status. The message names the step, never a body."""
 
 
+class Originals:
+    """Each claim's input exactly as the seed sends it (the web form, the estimate, every
+    uploaded file), canary values in clear, written to <state>/originals/<claim>/ with an
+    index naming each file's kind, so the owner can compare them with the masked screens.
+    The folder is git-ignored and private to the user (0700, files 0600); nothing is
+    printed. The claim folder is the claim the input was sent to."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.index: list[dict[str, str]] = []
+        if root.exists():
+            shutil.rmtree(root)
+
+    def write(self, claim_id: str, name: str, content: bytes, kind: str) -> None:
+        folder = self.root / claim_id
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        os.chmod(self.root, 0o700)
+        target = folder / name
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(content)
+        self.index.append({"claim": claim_id, "file": f"{claim_id}/{name}", "kind": kind})
+
+    def save_index(self) -> None:
+        if not self.index:
+            return
+        body = json.dumps({"files": self.index}, indent=2) + "\n"
+        fd = os.open(self.root / "index.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(body)
+
+
 class Client:
-    def __init__(self, http: Any, tokens: dict[str, str]) -> None:
+    def __init__(self, http: Any, tokens: dict[str, str], originals: Originals | None = None):
         self.http = http
         self.tokens = tokens
+        self.originals = originals
 
     def call(
         self,
@@ -113,6 +148,13 @@ class Client:
         response = self.http.request(method, path, json=json_body, headers=headers)
         if response.status_code not in ok:
             raise SeedError(f"{method} {path} -> {response.status_code}")
+        if self.originals is not None and method == "POST":
+            text = json.dumps(json_body, indent=2, ensure_ascii=False).encode("utf-8")
+            if path == "/claims":
+                self.originals.write(str(json_body["claim_id"]), "form.json", text, "web_form")
+            elif path.startswith("/claims/") and path.endswith("/estimates"):
+                claim_id = path.split("/")[2]
+                self.originals.write(claim_id, "estimate.json", text, "garage_estimate")
         return response.json()
 
     def upload(
@@ -123,6 +165,7 @@ class Client:
         content: bytes,
         content_type: str,
         document_kind: str | None = None,
+        index_kind: str | None = None,
     ) -> dict[str, Any]:
         data = {"kind": kind, "claim_id": claim_id}
         if document_kind is not None:
@@ -138,6 +181,9 @@ class Client:
         )
         if response.status_code not in (200, 201):
             raise SeedError(f"upload {kind} for {claim_id} -> {response.status_code}")
+        if self.originals is not None:
+            label = index_kind or document_kind or kind
+            self.originals.write(claim_id, filename, content, label)
         result: dict[str, Any] = response.json()
         return result
 
@@ -416,8 +462,9 @@ def seed(
         directory,
     )
     filed: dict[str, str] = {}
+    originals = Originals(paths(directory).originals)
     with TestClient(app, raise_server_exceptions=False) as http:
-        client = Client(http, tokens)
+        client = Client(http, tokens, originals)
         load_reference(client)
         claims = sorted(p.name for p in (FIXTURES / "claims").iterdir() if p.is_dir())
         for claim in claims:
@@ -428,6 +475,7 @@ def seed(
         approve_payout_before_payee_change(client, filed[PAYEE_CLAIM])
         outcomes = seed_flow(client, app, transport, refs)
         filed.update({claim_id: claim_id for claim_id in flow.FLOW_CLAIMS})
+    originals.save_index()
     if report is not None:
         report.update(outcomes)
     app.state.db.engine.dispose()
@@ -453,8 +501,6 @@ def _local_embedder() -> Any:
 
 
 def main() -> None:
-    import os
-
     from scripts.demo.launch import FASTEMBED_DIR
 
     # The warmed local embedding model (make demo-warm), the folder the demo's API uses.
@@ -468,6 +514,8 @@ def main() -> None:
         shown = ", ".join(f"{stage} {result}" for stage, result in stages.items())
         print(f"{claim_id} from recorded replies: {shown}")  # noqa: T201
     print(f"users: {len(USERS)}; tokens in {TOKENS_FILE}")  # noqa: T201
+    # The path only: the files hold the canary values in clear (W384).
+    print(f"originals (values in clear, git-ignored): {paths().originals}")  # noqa: T201
 
 
 if __name__ == "__main__":

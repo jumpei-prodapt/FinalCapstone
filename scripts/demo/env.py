@@ -49,6 +49,11 @@ class DemoPaths:
     def tokens_file(self) -> Path:
         return self.directory / "tokens.json"
 
+    @property
+    def originals(self) -> Path:
+        """Each claim's input exactly as the seed sent it, values in clear (git-ignored)."""
+        return self.directory / "originals"
+
 
 def paths(directory: Path | None = None) -> DemoPaths:
     return DemoPaths(DEMO_DIR if directory is None else Path(directory).resolve())

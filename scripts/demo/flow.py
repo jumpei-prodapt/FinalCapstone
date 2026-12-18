@@ -1,31 +1,38 @@
-"""The demo's business-flow claims (ADR-172): one claim per recommendation, filed by the seed.
+"""The demo's business-flow claims (ADR-172): one claim per business flow, filed by the seed.
 
-The Chennai batch (Q1 to Q6) shows the controls; these three show the main flow end to end:
+The Chennai batch (Q1 to Q6) shows the controls; these six show the main flows end to end.
+Every claim holds a full claim file (signed claim form, policy schedule, registration
+certificate, driving licence copy, PAN card copy, cancelled cheque, repair estimate) and one
+photo of its own, unless its flow is the missing document; each estimate lists the damage
+its photo shows (scripts/demo/flow_photos.py):
 
-- CL-60101, **fast_track**: the full set of claim documents (signed claim form, policy
-  schedule, registration certificate, driving licence copy, PAN card copy, cancelled cheque,
-  repair estimate), one photo, a garage estimate whose lines are the damage the photo shows
-  (front bumper, bonnet) and are within the market rates and an adjuster's limit, filed by
-  the policyholder the day after the loss. Then the adjuster's fraud check, the
-  recommendation, a payout proposed by adjuster_a and approved by adjuster_b, executed once.
-  No Aadhaar copy (KYC is done when the policy is issued, and the PAN and cheque are the
-  least data that identify the payee) and no FIR (own damage, no injury, no third party).
-- CL-60102, **standard_review**: schedule, licence and estimate, reported 16 days after the loss, so
-  the reason is `late_notice` (clause CN-1, more than 7 days): a person looks.
+- CL-60101, **fast_track**: front bumper and bonnet, Rs 41,000 below the market rates, filed
+  the day after the loss. Fraud check, recommendation, a payout proposed by adjuster_a and
+  approved by adjuster_b, executed once.
+- CL-60102, **standard_review** for `late_notice`: reported 16 days after the loss (CN-1).
 - CL-60103, **refer_to_investigation**: an estimate at twice the market rates from a garage
-  no other claim uses, so the fraud check raises `inflated_estimate` linking no other claim.
-  An investigator's case cites the signal, the approved payout is held while the case is
-  open, and closing the case releases it.
+  no other claim uses (`inflated_estimate`). An investigator's case cites the signal, the
+  approved payout is held while the case is open, and closing the case releases it.
+- CL-60104, **standard_review** for `reserve_above_fast_track_limit`: a crushed rear corner,
+  the garage's rates 20% above the market reference (below the 1.5x of ADR-049), reserve
+  above an adjuster's Rs 2 lakh, so the payout is routed to a senior adjuster.
+- CL-60105, **stopped for a missing document**: no driving licence copy, so the licence
+  condition (EX-3) cannot be met (`coverage_unclear`, missing `driving_licence`). A person
+  asks for the copy; uploading it and re-running the stages completes the claim.
+- CL-60106, **flood with an exclusion**: water in the engine (hydrostatic lock) and the
+  cabin, and a bumper broken by debris; the schedule has no engine-protect add-on, so EX-2
+  takes the engine away (`coverage_not_met`): `standard_review`, never a rejection.
 
-All three are filed by the batch's synthetic claimant on the batch's policy (the schedule
-holds that claimant's phone and account, ADR-154), so the identity check passes and no
+No Aadhaar copy (KYC is done when the policy is issued; the PAN copy and the cheque are the
+least data that identify the payee) and no FIR (own damage, no injury, no third party).
+All are filed by the batch's synthetic claimant on the batch's policy and car (the canaries
+hold one plate, VIN and engine number; W382), so the identity check passes and no
 shared-account or shared-phone signal (ADR-145) touches the batch. Each has its own garage
-and its own photo, so the batch's photo-reuse and same-garage signals stay as they were.
+and photo, so the batch's photo-reuse and same-garage signals stay as they were.
 
-Extraction, coverage and damage of CL-60101 and CL-60102 are run by the seed with the
-model's recorded replies (scripts/demo/recorded.py), so the claims reach their
-recommendation with no key. CL-60103 needs no model: its fraud signal decides.
-The personal values are the test canaries (eval/canaries.json); no value is printed.
+Extraction, coverage and damage of every flow claim are run by the seed with the model's
+recorded replies (scripts/demo/recorded.py), so the claims reach their recommendation with
+no key. The personal values are the test canaries (eval/canaries.json); no value is printed.
 """
 
 from __future__ import annotations
@@ -44,9 +51,14 @@ FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "synthet
 FAST_TRACK = "CL-60101"
 REVIEW = "CL-60102"
 INVESTIGATION = "CL-60103"
-FLOW_CLAIMS = (FAST_TRACK, REVIEW, INVESTIGATION)
+AMOUNT = "CL-60104"
+MISSING_DOCUMENT = "CL-60105"
+FLOOD = "CL-60106"
+FLOW_CLAIMS = (FAST_TRACK, REVIEW, INVESTIGATION, AMOUNT, MISSING_DOCUMENT, FLOOD)
+# The document kind CL-60105 lacks: a scene that uploads it completes the claim.
+MISSING_KIND = "driving_licence"
 # The claims whose model stages the seed replays, and the stages, in the order run.
-RECORDED_CLAIMS = (FAST_TRACK, REVIEW)
+RECORDED_CLAIMS = FLOW_CLAIMS
 MODEL_STAGES = ("extraction", "coverage", "damage")
 
 # Materials of the flow estimates' lines (ADR-062), added to the seed's catalogue. Paint
@@ -54,14 +66,19 @@ MODEL_STAGES = ("extraction", "coverage", "damage")
 CATALOGUE = {
     "front bumper assembly": "plastic",
     "bonnet repair and paint": "labour",
-    "rear bumper repair and paint": "plastic",
+    "quarter panel repair and paint": "labour",
+    "engine hydrostatic lock repair": "labour",
+    "interior cleaning and upholstery": "labour",
 }
-# Market rates of CL-60101's parts, added to the seed's rates: the data generator v2's rates
-# (evidence/datagen-v2/sample/market_rates.json). With them the fraud check judges the
-# estimate (every item priced) instead of leaving it unjudged; no batch claim has these items.
+# Market rates of the flow items the batch does not price, added to the seed's rates: the
+# data generator v2's rates (evidence/datagen-v2/sample/market_rates.json). With them the
+# fraud check judges every flow estimate (every item priced); no batch claim has these items.
 MARKET_RATES = {
     "front bumper assembly": 42000,
     "bonnet repair and paint": 65000,
+    "quarter panel repair and paint": 45000,
+    "engine hydrostatic lock repair": 85000,
+    "interior cleaning and upholstery": 30000,
 }
 
 _SCHEDULE = [
@@ -89,7 +106,7 @@ _CLAIM_FORM = [
     "Date of accident: {incident_date}",
     "Date reported: {reported_date}",
     "Place of accident: {location}",
-    "Type of loss: collision, own damage; no injury; no third party property damaged",
+    "Type of loss: {loss}, own damage; no injury; no third party property damaged",
     "Description: {description}",
     "Workshop: {garage_name}",
     "Estimate amount: Rs {total:,}",
@@ -108,15 +125,15 @@ _REGISTRATION = [
     "Chassis number: {{vehicle.vin}}",
     "Engine number: {{vehicle.engine}}",
     "Class of vehicle: LMV (motor car)",
-    "Body type: hatchback; fuel: petrol",
+    "Fuel: petrol",
     "Month and year of manufacture: 05/2021",
     "Hypothecation: none",
 ]
 _PAN_CARD = [
     "PERMANENT ACCOUNT NUMBER CARD (copy, self-attested, synthetic)",
-    "Name: {{personal.name}}",
-    "Permanent Account Number (PAN): {{personal.pan}}",
-    "Self-attested by the card holder on 2026-12-11",
+    "Name: {{{{personal.name}}}}",
+    "Permanent Account Number (PAN): {{{{personal.pan}}}}",
+    "Self-attested by the card holder on {reported_date}",
 ]
 _CANCELLED_CHEQUE = [
     "CANCELLED CHEQUE (copy, synthetic)",
@@ -138,6 +155,17 @@ _LICENCE = [
 ]
 
 
+FULL_SET = (
+    "claim_form",
+    "policy_schedule",
+    "registration_certificate",
+    "driving_licence",
+    "pan_card",
+    "cancelled_cheque",
+    "repair_estimate",
+)
+
+
 @dataclass(frozen=True)
 class FlowClaim:
     claim_id: str
@@ -149,11 +177,9 @@ class FlowClaim:
     garage_name: str
     items: tuple[tuple[str, int], ...]
     cause: str
-    documents: bool  # the schedule, licence and estimate documents
-    photo: str | None  # a file in scripts/demo/flow/
-    # The rest of a full claim file: signed claim form, registration certificate, PAN card
-    # copy and cancelled cheque (CL-60101 only).
-    full_set: bool = False
+    photo: str  # a file in scripts/demo/flow/
+    incident_type: str = "collision"
+    documents: tuple[str, ...] = FULL_SET  # in upload order
 
     @property
     def total(self) -> int:
@@ -178,40 +204,89 @@ CLAIMS: dict[str, FlowClaim] = {
             ("labour and consumables", 8500),
         ),
         "front collision with an auto-rickshaw at low speed",
-        documents=True,
-        photo="front_collision.jpg",
-        full_set=True,
+        "front_collision.jpg",
     ),
     REVIEW: FlowClaim(
         REVIEW,
         "2026-11-22",
         "2026-12-08",
         "Anna Nagar, Chennai",
-        "Rear bumper scraped against a pillar while reversing in a basement car park; "
-        "reported on return from travel.",
+        "Left rear quarter panel scraped against a pillar while reversing in a basement car "
+        "park; reported on return from travel.",
         "GAR-062",
         "Demo Car Care, Anna Nagar",
         (
-            ("rear bumper repair and paint", 18000),
+            ("quarter panel repair and paint", 18000),
             ("labour and consumables", 6000),
         ),
-        "rear bumper scraped against a pillar while reversing",
-        documents=True,
-        photo="rear_hatchback.jpg",
+        "rear quarter panel scraped against a pillar while reversing",
+        "rear_hatchback.jpg",
     ),
     INVESTIGATION: FlowClaim(
         INVESTIGATION,
         "2026-12-05",
         "2026-12-06",
         "Tambaram, Chennai",
-        "Rear-ended in slow traffic; rear bumper and tail lamp damaged.",
+        "Rear-ended in slow traffic; rear bumper damaged.",
         "GAR-063",
         "Demo Motor Works, Tambaram",
-        # Twice the market rates of these items (Rs 48,000 and Rs 24,000): inflated (ADR-049).
-        (("rear bumper assembly", 96000), ("tail lamp unit", 48000)),
+        # Twice the market rates of these items (Rs 48,000 and Rs 36,000): inflated (ADR-049).
+        (("rear bumper assembly", 96000), ("labour and consumables", 72000)),
         "rear-end collision in slow traffic",
-        documents=False,
-        photo=None,
+        "rear_saloon.jpg",
+    ),
+    AMOUNT: FlowClaim(
+        AMOUNT,
+        "2026-12-12",
+        "2026-12-13",
+        "Guindy, Chennai",
+        "A reversing delivery truck hit the left rear corner in a car park; rear bumper "
+        "torn off, left rear quarter panel crushed and boot lid pushed in.",
+        "GAR-064",
+        "Demo Body Shop, Guindy",
+        # The garage's rates, 20% above the market reference (Rs 2,01,000 for these items):
+        # below the 1.5x of ADR-049, so no signal; the reserve is above Rs 2 lakh.
+        (
+            ("rear bumper assembly", 57500),
+            ("quarter panel repair and paint", 54000),
+            ("boot lid repair and paint", 86500),
+            ("labour and consumables", 43000),
+        ),
+        "rear corner crushed by a reversing truck",
+        "rear_corner_crushed.jpg",
+    ),
+    MISSING_DOCUMENT: FlowClaim(
+        MISSING_DOCUMENT,
+        "2026-12-14",
+        "2026-12-15",
+        "Adyar, Chennai",
+        "Front left corner of the bumper scraped against a concrete bollard while parking.",
+        "GAR-065",
+        "Demo Auto Care, Adyar",
+        (("front bumper assembly", 16500), ("labour and consumables", 5500)),
+        "front bumper scraped against a bollard while parking",
+        "front_corner_scrape.jpg",
+        documents=tuple(name for name in FULL_SET if name != MISSING_KIND),
+    ),
+    FLOOD: FlowClaim(
+        FLOOD,
+        "2026-12-02",
+        "2026-12-03",
+        "Velachery, Chennai",
+        "Car parked in a flooded street during heavy rain; water entered the engine and the "
+        "cabin, the engine was cranked once and stopped; floating debris broke the front "
+        "bumper.",
+        "GAR-066",
+        "Demo Motors, Velachery",
+        (
+            ("engine hydrostatic lock repair", 85000),
+            ("interior cleaning and upholstery", 30000),
+            ("front bumper assembly", 21000),
+            ("labour and consumables", 14000),
+        ),
+        "flood water in the engine and cabin; bumper broken by floating debris",
+        "front_bumper_torn.jpg",
+        incident_type="flood",
     ),
 }
 
@@ -227,7 +302,7 @@ def _form(claim: FlowClaim) -> dict[str, Any]:
             "claim_id": claim.claim_id,
             "incident_date": claim.incident_date,
             "reported_date": claim.reported_date,
-            "incident_type": "collision",
+            "incident_type": claim.incident_type,
             "location": claim.location,
             "description": claim.description,
             "estimate_amount": f"{claim.total:.2f}",
@@ -259,35 +334,48 @@ def _claim_form_lines(claim: FlowClaim) -> list[str]:
             description=claim.description,
             garage_name=claim.garage_name,
             total=claim.total,
+            loss=claim.incident_type,
         )
         for line in _CLAIM_FORM
     ]
+
+
+def _lines(claim: FlowClaim, name: str) -> list[str]:
+    if name == "claim_form":
+        return _claim_form_lines(claim)
+    if name == "repair_estimate":
+        return _estimate_lines(claim)
+    if name == "pan_card":
+        return [line.format(reported_date=claim.reported_date) for line in _PAN_CARD]
+    return {
+        "policy_schedule": _SCHEDULE,
+        "registration_certificate": _REGISTRATION,
+        "driving_licence": _LICENCE,
+        "cancelled_cheque": _CANCELLED_CHEQUE,
+    }[name]
+
+
+# The kind of each document, as the originals' index names it (intake is not told: ADR-072).
+KINDS = {
+    "claim_form": "claim_form",
+    "policy_schedule": "policy_schedule",
+    "registration_certificate": "registration_certificate",
+    "driving_licence": "driving_licence",
+    "pan_card": "other (PAN card copy)",
+    "cancelled_cheque": "other (cancelled cheque)",
+    "repair_estimate": "repair_estimate",
+}
 
 
 def documents(claim: FlowClaim) -> list[tuple[str, str, list[str]]]:
     """(stable name, document kind, lines) of the claim's documents, canaries filled, in
     the order they are uploaded. Every canary is the first of its class, the one the web
     form uses (CL-30418's form), so every document names the same person, car and account."""
-    if not claim.documents:
-        return []
     canaries = canary_values()
-    if claim.full_set:
-        listed = [
-            ("claim_form", "claim_form", _claim_form_lines(claim)),
-            ("policy_schedule", "policy_schedule", _SCHEDULE),
-            ("registration_certificate", "registration_certificate", _REGISTRATION),
-            ("driving_licence", "driving_licence", _LICENCE),
-            ("pan_card", "other", _PAN_CARD),
-            ("cancelled_cheque", "other", _CANCELLED_CHEQUE),
-            ("repair_estimate", "repair_estimate", _estimate_lines(claim)),
-        ]
-    else:
-        listed = [
-            ("policy_schedule", "policy_schedule", _SCHEDULE),
-            ("driving_licence", "driving_licence", _LICENCE),
-            ("repair_estimate", "repair_estimate", _estimate_lines(claim)),
-        ]
-    return [(name, kind, [fill(line, canaries) for line in lines]) for name, kind, lines in listed]
+    return [
+        (name, KINDS[name], [fill(line, canaries) for line in _lines(claim, name)])
+        for name in claim.documents
+    ]
 
 
 def estimate_body(claim: FlowClaim) -> dict[str, Any]:
@@ -307,15 +395,21 @@ def file_flow_claim(client: Any, claim: FlowClaim, refs: DocRefs) -> str:
     claim_id = str(intake["claim_id"])
     # The kind is not declared: intake accepts a declared kind for a medical report only
     # (ADR-072); the model reads what each page is, as in the eval (ADR-090).
-    for name, _kind, lines in documents(claim):
+    for name, kind, lines in documents(claim):
         uploaded = client.upload(
-            claim_id, "document", f"{name}.pdf", pdf_with_text(lines), "application/pdf"
+            claim_id,
+            "document",
+            f"{name}.pdf",
+            pdf_with_text(lines),
+            "application/pdf",
+            index_kind=kind,
         )
         refs.add(str(uploaded["document_id"]), f"eval-doc:{claim.claim_id}:{name}")
-    if claim.photo is not None:
-        content = (FLOW_DIR / claim.photo).read_bytes()
-        uploaded = client.upload(claim_id, "photo", claim.photo, content, "image/jpeg")
-        refs.add(str(uploaded["document_id"]), f"eval-doc:{claim.claim_id}:photo")
+    content = (FLOW_DIR / claim.photo).read_bytes()
+    uploaded = client.upload(
+        claim_id, "photo", claim.photo, content, "image/jpeg", index_kind="photo"
+    )
+    refs.add(str(uploaded["document_id"]), f"eval-doc:{claim.claim_id}:photo")
     client.call(
         "intake_agent",
         "POST",
