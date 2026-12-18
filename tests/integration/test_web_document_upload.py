@@ -3,9 +3,10 @@
 The Evidence tab posts the file to the API's intake as the signed-in user; intake
 tokenises it. Checked here against the real API in process: no canary from the uploaded
 PDF reaches the rendered screen, the logs, the audit rows or the model's prompts; a role
-the API refuses sees the API's code and nothing is stored; the size, type and CSRF checks
-stop a request before the API; without a model the re-run is held (fail closed); with the
-stand-in model the coverage check completes over the new page.
+the API refuses sees the API's code and nothing is stored; the size cap and the CSRF check
+stop a request before the API, and an empty or unreadable file is the API's answer;
+without a model the re-run is held (fail closed); with the stand-in model the coverage
+check completes over the new page.
 
 No canary value is ever printed: failures name data classes only.
 """
@@ -134,17 +135,20 @@ def test_a_role_the_api_refuses_sees_its_code_and_nothing_is_stored(api: Api, we
     assert len(api.documents_of(claim_id)) == before
 
 
-def test_size_type_and_csrf_are_checked_before_the_api(api: Api, web: Web) -> None:
+def test_the_size_and_csrf_are_checked_before_the_api_and_the_rest_by_the_api(
+    api: Api, web: Web
+) -> None:
     claim_id = _waiting_claim(api)
     before = len(api.documents_of(claim_id))
     web.act_as("adj_a")
 
+    # The API's own answers, passed on: the web UI has no rule of its own for these.
     unsupported = _upload(web, claim_id, b"plain text, not a document")
-    assert unsupported.status_code == 415
+    assert unsupported.status_code == 422
     assert 'data-code="unsupported_file"' in unsupported.text
 
     empty = _upload(web, claim_id, b"")
-    assert empty.status_code == 400
+    assert empty.status_code == 422
     assert 'data-code="empty_file"' in empty.text
 
     too_large = _upload(web, claim_id, b"%PDF-" + b"0" * (claim_screens.MAX_DOCUMENT_BYTES + 1))
@@ -158,7 +162,7 @@ def test_size_type_and_csrf_are_checked_before_the_api(api: Api, web: Web) -> No
     assert no_csrf.status_code == 403
     assert 'data-code="csrf"' in no_csrf.text
 
-    assert len(api.documents_of(claim_id)) == before, "nothing reached intake"
+    assert len(api.documents_of(claim_id)) == before, "nothing was stored"
 
 
 def test_a_file_under_the_cap_is_never_spooled_to_disk() -> None:
