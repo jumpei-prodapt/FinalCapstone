@@ -161,7 +161,10 @@ def load(path: Path = RECORDING_FILE) -> dict[str, dict[str, str]]:
     if not path.exists():
         return {}
     data = json.loads(path.read_text("utf-8"))
-    if not usable(data.get("meta") or {}):
+    meta = data.get("meta") or {}
+    # The licence case was recorded separately to preserve the first two runs.
+    extra = meta.get("additional_seed_recording", meta)
+    if not usable(meta) or not isinstance(extra, dict) or not usable(extra):
         return {}
     replies: dict[str, dict[str, str]] = data["replies"]
     return replies

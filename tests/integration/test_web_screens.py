@@ -142,7 +142,17 @@ def test_every_post_route_with_the_token_is_answered_by_the_api(route: str) -> N
     web = fake_web(answer)
     web.act_as("adj_a")
     calls.clear()
-    reply = web.post(concrete(route), **POST_FORMS.get(route, {}))
+    if route == "/claims/{claim_id}/supplement":
+        # HTMX sends a multipart file with the token in the header.
+        reply = web.client.post(
+            concrete(route),
+            headers={"X-CSRF-Token": web.csrf()},
+            data={"idempotency_key": A_KEY},
+            files={"file": ("additional.pdf", b"%PDF-1.7", "application/pdf")},
+        )
+        assert "POST /intake/documents" in calls
+    else:
+        reply = web.post(concrete(route), **POST_FORMS.get(route, {}))
     assert any(call.startswith("POST ") for call in calls), (route, calls)
     assert 'data-code="role"' in reply.text, route
 

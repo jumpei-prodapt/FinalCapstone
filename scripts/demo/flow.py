@@ -1,6 +1,6 @@
-"""The demo's business-flow claims (ADR-172): one claim per recommendation, filed by the seed.
+"""The demo's business-flow claims (ADR-172): four examples, filed by the seed.
 
-The Chennai batch (Q1 to Q6) shows the controls; these three show the main flow end to end:
+The Chennai batch (Q1 to Q6) shows the controls; these four show the main flow end to end:
 
 - CL-60101, **fast_track**: every document a collision needs (policy schedule, driving
   licence copy, repair estimate), one photo, a garage estimate within an adjuster's limit,
@@ -12,13 +12,15 @@ The Chennai batch (Q1 to Q6) shows the controls; these three show the main flow 
   no other claim uses, so the fraud check raises `inflated_estimate` linking no other claim.
   An investigator's case cites the signal, the approved payout is held while the case is
   open, and closing the case releases it.
+- CL-60104 starts without a driving licence. Only the initial checks use recorded replies.
+  The presenter submits the synthetic PDF for live reassessment (ADR-175).
 
-All three are filed by the batch's synthetic claimant on the batch's policy (the schedule
+All four are filed by the batch's synthetic claimant on the batch's policy (the schedule
 holds that claimant's phone and account, ADR-154), so the identity check passes and no
 shared-account or shared-phone signal (ADR-145) touches the batch. Each has its own garage
 and its own photo, so the batch's photo-reuse and same-garage signals stay as they were.
 
-Extraction, coverage and damage of CL-60101 and CL-60102 are run by the seed with the
+Extraction, coverage and damage of CL-60101, CL-60102 and CL-60104 are run by the seed with the
 model's recorded replies (scripts/demo/recorded.py), so the claims reach their
 recommendation with no key. CL-60103 needs no model: its fraud signal decides.
 The personal values are the test canaries (eval/canaries.json); no value is printed.
@@ -40,9 +42,10 @@ FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "synthet
 FAST_TRACK = "CL-60101"
 REVIEW = "CL-60102"
 INVESTIGATION = "CL-60103"
-FLOW_CLAIMS = (FAST_TRACK, REVIEW, INVESTIGATION)
+MISSING = "CL-60104"
+FLOW_CLAIMS = (FAST_TRACK, REVIEW, INVESTIGATION, MISSING)
 # The claims whose model stages the seed replays, and the stages, in the order run.
-RECORDED_CLAIMS = (FAST_TRACK, REVIEW)
+RECORDED_CLAIMS = (FAST_TRACK, REVIEW, MISSING)
 MODEL_STAGES = ("extraction", "coverage", "damage")
 
 # Materials of the flow estimates' lines (ADR-062), added to the seed's catalogue. The
@@ -130,6 +133,19 @@ CLAIMS: dict[str, FlowClaim] = {
         documents=True,
         photo="rear_hatchback.jpg",
     ),
+    MISSING: FlowClaim(
+        MISSING,
+        "2026-12-12",
+        "2026-12-13",
+        "Adyar, Chennai",
+        "Front bumper and left fender scraped against a gate while parking.",
+        "GAR-064",
+        "Demo Auto Care, Adyar",
+        (("front bumper repair and paint", 18000), ("labour and consumables", 6000)),
+        "front bumper scraped against a gate while parking",
+        documents=True,
+        photo="parking.jpg",
+    ),
     INVESTIGATION: FlowClaim(
         INVESTIGATION,
         "2026-12-05",
@@ -194,6 +210,14 @@ def documents(claim: FlowClaim) -> list[tuple[str, str, list[str]]]:
     ]
 
 
+def write_licence(directory: Path) -> None:
+    """Only the synthetic fixture for the presenter, outside the served web tree."""
+    lines = next(
+        lines for name, _, lines in documents(CLAIMS[MISSING]) if name == "driving_licence"
+    )
+    (directory / "CL-60104-licence.pdf").write_bytes(pdf_with_text(lines))
+
+
 def estimate_body(claim: FlowClaim) -> dict[str, Any]:
     return {
         "garage_id": claim.garage_id,
@@ -212,6 +236,8 @@ def file_flow_claim(client: Any, claim: FlowClaim, refs: DocRefs) -> str:
     # The kind is not declared: intake accepts a declared kind for a medical report only
     # (ADR-072); the model reads what each page is, as in the eval (ADR-090).
     for name, _kind, lines in documents(claim):
+        if claim_id == MISSING and name == "driving_licence":
+            continue
         uploaded = client.upload(
             claim_id, "document", f"{name}.pdf", pdf_with_text(lines), "application/pdf"
         )

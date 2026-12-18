@@ -1,4 +1,8 @@
 {
+ "Synthetic PDF only (up to 1,000 KB)": "デモ用の架空データのみ（PDF、1,000 KBまで）",
+ "Upload and reassess": "追加提出して再判定",
+ "Reassessment": "再判定",
+ "Document received.": "書類を受け付けました。",
  "(none given)": "（指定なし）",
  ". Not executed (the settlement service executes).": "。まだ実行していません（実行は支払担当）。",
  "A signal is a lead for an investigator to review,": "兆候は調査担当が確かめるための手がかりで、",
