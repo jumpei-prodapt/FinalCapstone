@@ -1,76 +1,392 @@
 {
   "meta": {
     "model": "gpt-6-luna",
-    "recorded_at": "2026-12-17T12:44:36+00:00",
+    "recorded_at": "2026-12-17T23:57:02+00:00",
     "claims": [
       "CL-60101",
-      "CL-60102"
+      "CL-60102",
+      "CL-60103",
+      "CL-60104",
+      "CL-60105",
+      "CL-60106"
     ],
-    "calls_answered": 10,
+    "calls_answered": 47,
+    "replies_reused": 6,
     "tokens": {
-      "in": 8192,
+      "in": 41406,
       "cached": 0,
-      "out": 4073
+      "out": 10367
     },
-    "spend_inr": "0.26",
+    "spend_inr": "0.86",
     "complete": true
   },
   "replies": {
+    "052a05f074b6d4ff2c48c40ae5444b807cccc3a70894b3e9e0a9cc132910925e": {
+      "scope": "CL-60102",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-11-22\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"tok_name_4cnal5mu7av2inrlkn6w, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"collision, own damage\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Left rear quarter panel\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"24000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Car Care\",\"confidence\":1,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"No third party property damaged\",\"confidence\":1,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"No injury\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "0ed735b3e9774a0f975e40780bf3a90a50f33fac175c4bc706af247af1ba3d34": {
+      "scope": "CL-60101",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-10\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"front collision with an auto-rickshaw at low speed\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Auto Works, tok_name_ixnnof277p2sjfta2b7z\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"front bumper assembly; bonnet repair and paint\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"41000.00\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "10ca81937bc6d261ed66eddbfaa5f673588430e82607112988775927bc805a37": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-12\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Guindy, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"collision, own damage\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper torn off; left rear quarter panel crushed; boot lid pushed in\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"241000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"A reversing delivery truck hit the vehicle\",\"confidence\":1,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"No injury\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "110f6aa6ffafb4f2e7b3032a94237bebe30a185e6aac0d566868d6ed1103991d": {
+      "scope": "CL-60102",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-22\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear quarter panel scraped against a pillar while reversing\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Car Care, tok_name_4cnal5mu7av2inrlkn6w\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Quarter panel\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"24000.00\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
     "15596613e615bdc43b50551aa87c226b6dea9a83ce547ba0a99a9809e166e5b8": {
+      "recorded_at": "2026-12-17T12:44:36+00:00",
       "scope": "CL-60101",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}"
     },
-    "45206c774dde04fc42214d52a5c3b9be195297198d452dbc68f9cbbaf60b8de9": {
-      "scope": "CL-60102",
+    "17d534e7ee4d2504dbbe160eb0cc3759f8cdc1e6c80d97dc6f5a8bc3a2c1c520": {
+      "scope": "CL-60106",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "20893f3d25fec7519b8cfd24c1af2078fced2d54b99680707d63b8ab1d2030b6": {
+      "scope": "CL-60106",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-02\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Velachery, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"flood, own damage\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"engine, cabin, front bumper\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"150000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Motors, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"no third party property damaged\",\"confidence\":1,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"no injury\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "25dbd5afadefd00d412e912aa7ba881a3281bc0cec32d6d1e56ab0e843e2bd2e": {
+      "scope": "CL-60103",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "28e46f8185a593e27fe5a2e912eb49bdc990db79c65f3188631d8613ca4d0851": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "2a51449a23269894d0f02913d56724fad093f297a333a4d98cf57cc4f4d8af2d": {
+      "scope": "CL-60106",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-02\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Flood water in the engine and cabin; bumper broken by floating debris\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Motors, Velachery\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Engine (hydrostatic lock repair); interior upholstery; front bumper assembly\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"150000.00\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "2b941b94c6b85e3355e6cf44b5ab77f01a2571ec7249ed6c15ad8ca8e6b2d6a5": {
+      "scope": "CL-60103",
       "purpose": "coverage",
       "model": "gpt-6-luna",
-      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-60102 states that the rear bumper scraped against a pillar while reversing, showing accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive, and the claim incident date is 2026-11-22.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:driving_licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared in the claim record, covers LMV, and is valid through 2039-02-28, including the incident date.\"}]}"
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60103:repair_estimate\",\"page\":1},\"rationale\":\"The repair estimate for claim CL-60103 states the cause was a rear-end collision in slow traffic.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60103:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive; the claim incident date, 2026-12-05, falls within that period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60103:driving_licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared in the claim record, covers LMV, and is valid through 2039-02-28, including the incident date.\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "2de6a1fea339f1e4afd110fcc613820687c0eb2bc745ed02c0830c9b1659e624": {
+      "scope": "CL-60101",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "32ffbbca25fb57c375a571f862822c47f27d1de673587e90029e5c879cc5437a": {
+      "scope": "CL-60105",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60105:claim_form\",\"page\":1},\"rationale\":\"The claim form for CL-60105 describes the bumper scraping against a concrete bollard while parking, an accidental external cause.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60105:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31 inclusive; the claim record gives the incident date as 2026-12-14.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy for the licence declared in the claim record is provided, and the documents do not establish whether the driver was under the influence.\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "3e4db010fb472edc1858c7bef2515b24d41b1590a9b591bbcb8c500560eb722d": {
+      "scope": "CL-60103",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
     },
     "47c959429dd25af8682633e19fbfd26980595935ead5a65bedc827c19152d9d2": {
+      "recorded_at": "2026-12-17T12:44:36+00:00",
       "scope": "CL-60101",
       "purpose": "damage",
       "model": "gpt-6-luna",
       "reply": "{\"damages\":[{\"part\":\"bonnet\",\"type\":\"deformation\",\"severity\":\"moderate\"},{\"part\":\"front_bumper\",\"type\":\"broken\",\"severity\":\"moderate\"},{\"part\":\"front_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}"
     },
-    "53847e4cdb9cd8077b61d1a12812bae5756349a17b98a146a3f596f13d91ca81": {
+    "49a640a65fe190ea29459dcb8d9c4e18132f433f17a53365086c0481cd426394": {
+      "scope": "CL-60106",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "539f058c3d832c79057c3d226ab546d6f6a534f6886827bef7b7b348f5369ca1": {
       "scope": "CL-60102",
       "purpose": "extraction",
       "model": "gpt-6-luna",
-      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-22\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear bumper scraped against a pillar while reversing\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"24000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Car Care, tok_name_4cnal5mu7av2inrlkn6w\",\"confidence\":1,\"page\":1}]}"
+      "reply": "{\"facts\":[{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "53e54d8eecfa28e0eada05761d8b246bb2b65d5045b7fa8458f86bbe0f26d609": {
+      "scope": "CL-60101",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-10\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"tok_name_ixnnof277p2sjfta2b7z, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"collision, own damage\",\"confidence\":1,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"An auto-rickshaw hit the parked car\",\"confidence\":1,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"No injury\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front bumper broken; bonnet dented\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Auto Works\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"41000.00\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
     },
     "5c17d5ed4771c6ef22cad730d42d6ae0d0d88f1b6a00ef26e06dbbd9cd5c77f3": {
+      "recorded_at": "2026-12-17T12:44:36+00:00",
       "scope": "CL-60102",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}"
     },
-    "7bd450028b1f2f3bc5301294f2a8adbd445690c73c6052ab6f30d171f5cde06b": {
-      "scope": "CL-60101",
+    "5df64a3647cf7999452c43896bc4444c177cfa481b01a06486d3af69ba6aad00": {
+      "scope": "CL-60102",
       "purpose": "extraction",
       "model": "gpt-6-luna",
-      "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Demo Auto Works, tok_name_ixnnof277p2sjfta2b7z\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-10\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Front collision with an auto-rickshaw at low speed\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front bumper; headlamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"46000.00\",\"confidence\":1,\"page\":1}]}"
+      "reply": "{\"facts\": []}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "63225d7dcebeb2b3024ddae728a0f119a2d2910bda1700b18dac648ed9bf8bd2": {
+      "scope": "CL-60103",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "671d69c0e1c5f3f5fa5958112c30f5dcca9300e949793e59aa2a758388a7d04e": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-12\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear corner crushed by a reversing truck\",\"confidence\":0.99,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Body Shop, Guindy\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper assembly; quarter panel; boot lid\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"241000.00\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "6bd840d18a50119dedb5dbee174e36f3c5c3f49cf03105f2bf02a6d5c1bf75b2": {
+      "scope": "CL-60103",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-05\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Tambaram, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"collision, own damage\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper\",\"confidence\":1,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"No injury\",\"confidence\":1,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"No third party property damaged\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Motor Works, Tambaram\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"168000.00\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "72d7f9642bb89209f179c2fa1db15f861058b3afced5ccb2caa59186ae6ca400": {
+      "scope": "CL-60103",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "78e65628e0ead9c32f2d6c6741dcd8d777fab3a019f6fa14bb30802b2e15f840": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "7a843784efa9a04fe290a3e60f60c54a2af1c196f5567a03419938b7b2a42522": {
+      "scope": "CL-60106",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60106:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for CL-60106 and the 2026-12-02 incident records flood water as the cause of the damage.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"not_met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60106:policy_schedule\",\"page\":1},\"rationale\":\"The estimate shows a hydrostatic lock repair, and the schedule lists ZD-1 but not the EP-1 add-on that restores cover for engine water damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60106:policy_schedule\",\"page\":1},\"rationale\":\"The claim incident date, 2026-12-02, falls within the scheduled period of 2026-04-01 to 2027-03-31, inclusive.\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "91c4eaefd3156d4ef4b5175ff8513b9b214d30d7e1b8536526825a8c155603e6": {
+      "scope": "CL-60101",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-60101 records the cause as a front collision with an auto-rickshaw.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive; the claim incident date is 2026-12-10.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:driving_licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared in the claim record and is valid for LMV through 2039-02-28, including the incident date.\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
     },
     "9814bdb5553dafb05adbffd2c933be8fc77cbc286b0f9b7d7b5b58c10b50b16b": {
+      "recorded_at": "2026-12-17T12:44:36+00:00",
       "scope": "CL-60102",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
     },
+    "9ba290989079cccd0b6bd450019f91414da10ea2a685e7cff7f68bb6bf42dc14": {
+      "scope": "CL-60103",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-05\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"rear-end collision in slow traffic\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Motor Works, Tambaram\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"168000.00\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
     "a793fbdb37d3705493f609c7b5d8f07851f9bb05354e955a75e3a4667b78f677": {
+      "recorded_at": "2026-12-17T12:44:36+00:00",
       "scope": "CL-60101",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
     },
-    "ec1bf6defb3e88c3f285e48ca52fbf94f0ef373801b6bb487832a411597c5c2e": {
+    "aec855488dd0cf91ff35d108f8047894ca30eace8c334ef6e38c9d4e107173e1": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "b03f3a5b082a2d9eaacb5ac063e3ba241a473f6d3242dfdd7ed46cc6b5e577cb": {
       "scope": "CL-60101",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "bd8f581ee6323732fa00d514b957d190bf183f39af60d00498c403675af7a19a": {
+      "scope": "CL-60103",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\": []}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "bf4be953547786761cbf7bbd11b003822b316d32ce047199e422a364effe532c": {
+      "scope": "CL-60101",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\": []}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "c3e76ce100fb1ed2a339f720ab74aed8702bf6a3c0d25559d8de9ce63bb8594a": {
+      "scope": "CL-60106",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "c4fd5b1b41a2b3add8d97530e64eff0b5e94ee8346f0ff5847618fc4e2ef502f": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "c62244d170455d734e70422d520b5b8ab8eee148e4afe6b6d8020a48582a1d1d": {
+      "scope": "CL-60105",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "c7aa388fbb7d3d07c41247202d062ed9c77053b23d790f19e14c0b2b29b7608e": {
+      "scope": "CL-60104",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"rear_bumper\",\"type\":\"broken\",\"severity\":\"severe\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "d04bd0b465820d2f4a2fd284e87af3646c1162a84aa3e61dea687aa0136b468a": {
+      "scope": "CL-60106",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "d88aac7171d3c48935bee13ebb9839235c35ad04440a4939dac4203f635a2c39": {
+      "scope": "CL-60104",
       "purpose": "coverage",
       "model": "gpt-6-luna",
-      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-60101 records a front collision with an auto-rickshaw on the incident date.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive; the claim incident date is 2026-12-10.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60101:driving_licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared in the claim record and shows LMV validity from 2019-03-01 to 2039-02-28, including the incident date.\"}]}"
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60104:repair_estimate\",\"page\":1},\"rationale\":\"The estimate states the rear corner was crushed by a reversing truck, showing accidental external damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60104:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive; the claim incident date, 2026-12-12, falls within that period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60104:driving_licence\",\"page\":1},\"rationale\":\"The licence number matches the one declared in the claim record and is valid through 2039-02-28 for an LMV, covering the incident date.\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "d9c9fee663a1dc216b9a4c872bfdd036f8f4c182dadfd9bc0472e9884d0f5c84": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "e03ee29565f0cb0830b17e845aa5eafba7c0394ddb05d6e1af540c5309135886": {
+      "scope": "CL-60106",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"front_bumper\",\"type\":\"broken\",\"severity\":\"severe\"},{\"part\":\"bonnet\",\"type\":\"deformation\",\"severity\":\"moderate\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "e4eda1dc902a7aaffbe3a286917f542bb41401f999f34ccd8f90dcb16a206a6e": {
+      "scope": "CL-60105",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "e51743a1911ac55909e93a02635828edcacffd1e5b2285e6ddff8d14f24d136e": {
+      "scope": "CL-60105",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\": []}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "e850f0896611db5766d7abbc7e963fd7949b45526db3f3f807d905c3b88dde72": {
+      "scope": "CL-60102",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "edf13c825d7f08e8ffe6a3ae8c83aba4ceca7c4cbb129d12c3372ae9c90ead5a": {
+      "scope": "CL-60105",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-14\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"collision, own damage\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front left corner of the bumper scraped\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"22000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Auto Care, Adyar\",\"confidence\":1,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"No injury\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "f040bbdd6c74ca24926d9ea662bd8c90206a38d7fcc949e34f16338a7d10b701": {
+      "scope": "CL-60105",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"front_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "f1bbf2a388494b77c613e5dd6f49ef46784f2530f28726abb8e397abf08b3613": {
+      "scope": "CL-60105",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "f596fc904401d79b8d839c84097371254cc92adccc8c79601faa9ba91c26b1f2": {
+      "scope": "CL-60102",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for this claim describes the rear quarter panel being scraped against a pillar while reversing, an accidental external cause.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive; the claim record gives an incident date of 2026-11-22.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60102:driving_licence\",\"page\":1},\"rationale\":\"The licence copy matches the number declared in the claim record and shows LMV validity through 2039-02-28, covering the incident date.\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "f7987bd174b9186c3c7ccadc5e29878d7e77d5205d57d80f6b2e24dc1d0ff97f": {
+      "scope": "CL-60105",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-14\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Front bumper scraped against a bollard while parking\",\"confidence\":0.98,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front bumper assembly\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"22000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Auto Care, Adyar\",\"confidence\":1,\"page\":1}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "f8d86d7737e48b777664910b6898b63a4aac1c808c9dfb2de46a2bb70a9f5988": {
+      "scope": "CL-60106",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
+    },
+    "f9815ab8b4d696f792ec3c5d6f6cd6c545c34f8d4894ed73e5ae338a8def78ac": {
+      "scope": "CL-60103",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"rear_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}",
+      "recorded_at": "2026-12-17T23:57:02+00:00"
     },
     "f9e2bdd1dc1bb15f347e2f9384cf8c2c68d55b1c5b2219e16464bf6463028411": {
+      "recorded_at": "2026-12-17T12:44:36+00:00",
       "scope": "CL-60102",
       "purpose": "damage",
       "model": "gpt-6-luna",
