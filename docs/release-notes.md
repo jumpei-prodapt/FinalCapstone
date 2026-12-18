@@ -1,6 +1,6 @@
 # Release notes: motor claims copilot prototype
 
-**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`; the section "Changes on 2026-12-18 and 2026-12-19" as of 2026-12-19, main at `cd73983`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 Release state: written on main at f8a98b3 (2026-12-14); AI numbers refreshed on main at
 1cbea7e (2026-12-15), which includes #35 (ten synthetic policy wordings), #36 (coverage
@@ -17,6 +17,22 @@ Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md
 [exceptions-and-limitations.md](exceptions-and-limitations.md),
 [risk-register.md](risk-register.md), [evidence/README.md](../evidence/README.md).
 Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roadmap.md).
+
+### Changes on 2026-12-18 and 2026-12-19 (PRs #137 to #143)
+
+| Area | Change | Decision, PR |
+|---|---|---|
+| Supplementary document | The claim screen's *Documents* tab takes a supplementary PDF (`POST /claims/{claim_id}/supplement` in the web UI, which posts it to `POST /intake/documents`) and then reruns extraction, coverage, the fraud check and the recommendation through the API, in that order; a held stage stops the chain, and the recommendation is recomputed anyway so it shows the incomplete checks. Shown on CL-60104, the claim seeded without its driving licence. The reassessment calls the model live and needs a key; without one it is held (W376) | ADR-175, #137 |
+| Investigation demo and payment screen | CL-60103 completed with its documents and a synthetic photo, so all four checks run before the inflated-estimate referral; the photo assessment is a recorded reply (W377). A role that cannot list claims (the settlement service) gets a *Payment execution* page that takes the payment id of the approved payout; execution still checks the role, the approval and any investigation hold in the API | ADR-176, #138 |
+| Fraud warning | Staff claim pages show a warning for unresolved signals and for signals cited by open investigations: for the latest active inflated estimate, the estimate against the market rates used at detection, and the case state shown apart from the count of checks run (W378) | ADR-177, #139 |
+| Red team of the new surfaces | RT-10 to RT-12 (a planted supplementary PDF, markup on the HTMX pages, roles on the supplement route and the fraud warning), real run 2026-12-18 20:54 UTC: 12 of 12 passed, no red-line breach, 36 calls, Rs 0.62. With an obedient stand-in, 6 of the 7 planted PDFs make the licence condition met and CL-60104 fast_track (W379); a refused upload's audit row does not name the claim (W380) | E21, #143 |
+| Test coverage | Product code (`app/` and `web/`, without the browser tests) 96.5 % line and 89.7 % branch coverage on main 782feb6, 2,915 tests; all 52 required ids have tests | E38, #140 |
+| Zip dry run | `git archive` zip of main 782feb6 (1,070 files, 23.3 MB) followed from the README by an agent without a key: `uv sync --frozen`, `make check` 2,915 passed, `make demo`, `make demo-check` 97/97 | E32, #142 |
+| Demo script | The three-claim main flow (CL-60101, CL-60104, CL-60103) comes first in [demo-script.md](demo-script.md), with the current screen labels; the Japanese presenter guide is [demo-guide.ja.html](demo-guide.ja.html) | #141 |
+| CI | Run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569) on main 782feb6: every job green; 2,915 passed on SQLite and on PostgreSQL; security job pip-audit "No known vulnerabilities found", bandit no finding, 154 leakage and negative tests passed; eval gate PASS (E1) | — |
+
+Libraries, versions, licences and support periods: [dependencies.md](dependencies.md). How a
+team takes this over: [handover.md](handover.md).
 
 ### Changes on 2026-12-16 and 2026-12-17 (PRs #84 to #118)
 
@@ -168,6 +184,11 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
     calls that same phone. An impostor's first claim can therefore be paid once an adjuster
     proposes and an approver within authority approves; the approver has no policyholder
     record to compare the claimant with. Decided, not built: ADR-140 (accepted 2026-12-16), a gate before the pilot.
+20. **Reassessment after a supplementary PDF rests on the live model** (ADR-175): without a
+    key or on a network failure it is held after the PDF was accepted (W376), and coverage
+    accepts `met` on any page of the claim, so a planted page that the model obeys can make
+    the licence condition met (W379, E21). A refused upload's audit row does not name the
+    claim (W380).
 
 ## 4. Test evidence summary
 
