@@ -454,6 +454,27 @@ def test_the_other_flows_reach_their_outcome_with_no_key(demo: Demo, scene: Any)
     assert not _failed(steps), "\n".join(_failed(steps))
 
 
+def test_the_flood_claim_whose_engine_is_excluded_goes_to_a_person_never_rejected(
+    demo: Demo,
+) -> None:
+    """CL-60106: EX-2 not_met (flood water in the engine, no engine-protect add-on) gives
+    standard_review for coverage_not_met; the claim keeps an open status, and the status
+    enum has no rejection value at all (red line 2)."""
+    from app.domain import ClaimStatus
+
+    coverage = demo.call("adjuster_a", "GET", f"/claims/{flow.FLOOD}/coverage").json()
+    results = {r["condition_code"]: r["result"] for r in coverage["results"]}
+    assert results["engine_water_covered"] == "not_met"
+    assert results["flood_peril"] == "met"
+    demo.call("adjuster_a", "POST", f"/claims/{flow.FLOOD}/fraud-check")
+    body = demo.call("adjuster_a", "POST", f"/claims/{flow.FLOOD}/recommendation").json()
+    assert body["recommendation"] == "standard_review"
+    assert [r["code"] for r in body["reasons"]] == ["coverage_not_met"]
+    status = demo.call("adjuster_a", "GET", f"/claims/{flow.FLOOD}").json()["status"]
+    assert status == ClaimStatus.RECEIVED
+    assert not [s for s in ClaimStatus if "reject" in s.value or "denied" in s.value]
+
+
 def test_the_missing_document_claim_names_the_kind_an_upload_would_complete() -> None:
     claim = flow.CLAIMS[flow.MISSING_DOCUMENT]
     assert flow.MISSING_KIND not in claim.documents
