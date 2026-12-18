@@ -1,0 +1,94 @@
+{
+ "packages": {
+  "app": {
+   "statements": 8775,
+   "covered_lines": 8526,
+   "line_pct": 97.2,
+   "branches": 1992,
+   "covered_branches": 1811,
+   "branch_pct": 90.9
+  },
+  "scripts": {
+   "statements": 12303,
+   "covered_lines": 8256,
+   "line_pct": 67.1,
+   "branches": 2714,
+   "covered_branches": 1585,
+   "branch_pct": 58.4
+  },
+  "web": {
+   "statements": 1656,
+   "covered_lines": 1127,
+   "line_pct": 68.1,
+   "branches": 426,
+   "covered_branches": 330,
+   "branch_pct": 77.5
+  },
+  "TOTAL": {
+   "statements": 22734,
+   "covered_lines": 17909,
+   "line_pct": 78.8,
+   "branches": 5132,
+   "covered_branches": 3726,
+   "branch_pct": 72.6
+  }
+ },
+ "least_covered": [
+  {
+   "module": "web/browser_tests/test_claim_desk.py",
+   "pct": 0.0,
+   "statements": 73
+  },
+  {
+   "module": "web/browser_tests/test_evidence_ops.py",
+   "pct": 0.0,
+   "statements": 97
+  },
+  {
+   "module": "web/browser_tests/test_flow.py",
+   "pct": 0.0,
+   "statements": 99
+  },
+  {
+   "module": "web/browser_tests/test_q1_walk.py",
+   "pct": 0.0,
+   "statements": 160
+  },
+  {
+   "module": "web/serve.py",
+   "pct": 0.0,
+   "statements": 22
+  },
+  {
+   "module": "app/llm/embeddings.py",
+   "pct": 58.1,
+   "statements": 29
+  },
+  {
+   "module": "app/config.py",
+   "pct": 74.5,
+   "statements": 39
+  },
+  {
+   "module": "app/reference_data.py",
+   "pct": 83.7,
+   "statements": 99
+  },
+  {
+   "module": "app/wordings.py",
+   "pct": 87.0,
+   "statements": 55
+  },
+  {
+   "module": "web/claim_screens.py",
+   "pct": 88.3,
+   "statements": 397
+  }
+ ],
+ "totals_reported": "78",
+ "commit": "782feb6",
+ "date": "2026-12-19",
+ "tests_passed": 2915,
+ "coverage_py": "7.18.0",
+ "pytest_cov": "7.1.0"
+}
