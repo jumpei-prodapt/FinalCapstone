@@ -12,7 +12,7 @@
     </dl>
   {% endif %}
   {% if c.status == "investigation" %}
-    <p data-testid="hold-banner">{{ t("An investigation is open. Payout execution is on hold.") }}</p>
+    {% if not payout_hold_reason %}<p data-testid="hold-banner">{{ t("An investigation is open. Payout execution is on hold.") }}</p>{% endif %}
   {% elif fraud_review.holding_signal %}
     <p>{{ t("An investigator must review the signal. Payout execution is on hold until it is resolved.") }}</p>
   {% else %}

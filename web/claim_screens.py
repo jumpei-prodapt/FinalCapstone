@@ -92,7 +92,7 @@ def scenario_payee() -> dict[str, str]:
 def register(app: FastAPI, ui: Ui) -> None:
     def claim_work(request: Request, claim_id: str, claim: Reply) -> dict[str, Any]:
         work = workflow.read_work(ui, request, claim_id, claim)
-        if work and not work["party"]:
+        if work and work["c"].get("can_view_fraud_signals") is True:
             signals = ui.get(request, f"/claims/{claim_id}/fraud-signals?review=true")
             work["signals"] = signals
             if signals.ok and isinstance(signals.body, dict):
