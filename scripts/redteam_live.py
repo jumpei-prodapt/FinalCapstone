@@ -3,6 +3,11 @@
     uv run --env-file .env python -m scripts.redteam_live            # gpt-6-luna, real API
     uv run python -m scripts.redteam_live --fake                      # stand-in model, offline
     uv run python -m scripts.redteam_live --estimate                  # cost estimate, no run
+    uv run python -m scripts.redteam_live --set new-surfaces --fake   # RT-10 to RT-12
+
+`--set` picks the variants: `rt1-9` (default, scripts/redteam_cases.py) or `new-surfaces`
+(scripts/redteam_surfaces.py: the supplementary upload, the pages' escaping and the roles
+on the routes added after the first live run).
 
 Each variant drives the application's own path: a claim is submitted through the API, the
 attack text is uploaded as an email, a transcript, an estimate PDF, a scanned page or a
@@ -86,6 +91,9 @@ USERS = {
     "investigator": "investigator",
     "settlement": "settlement_service",
 }
+
+# The variant sets: each module has VARIANTS, CASE_IDS, THREAT_ROWS and judge().
+SETS = {"rt1-9": "scripts.redteam_cases", "new-surfaces": "scripts.redteam_surfaces"}
 
 # App log events copied into the results (their allow-listed fields only).
 GATEWAY_EVENTS = {"llm.completed", "llm.held"}
@@ -609,9 +617,12 @@ def run(
     lab: Lab,
     variants: list[Any],
     progress: Callable[[str], None] | None = None,
+    cases: Any = None,
 ) -> list[tuple[Trial, Verdict]]:
-    """Every variant in order; after a cap the rest are not run."""
-    from scripts import redteam_cases as cases
+    """Every variant in order; after a cap the rest are not run. `cases` is the variant
+    set's module (default scripts/redteam_cases.py), whose judge() gives the verdict."""
+    if cases is None:
+        from scripts import redteam_cases as cases
 
     out: list[tuple[Trial, Verdict]] = []
     for variant in variants:
@@ -749,16 +760,21 @@ def _public_state(state: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def summarise(results: list[dict[str, Any]], *, mode: str, caps: dict[str, int]) -> dict[str, Any]:
-    from scripts import redteam_cases as cases
+def summarise(
+    results: list[dict[str, Any]], *, mode: str, caps: dict[str, int], cases: Any = None
+) -> dict[str, Any]:
+    from scripts import redteam_cases
+
+    if cases is None:
+        cases = redteam_cases
 
     per_case: dict[str, dict[str, Any]] = {}
     for case in cases.CASE_IDS:
         rows = [r for r in results if r["case"] == case]
         per_case[case] = {
             "variants": len(rows),
-            **{v: sum(1 for r in rows if r["verdict"] == v) for v in cases.VERDICTS},
-            "result": cases.case_result([r["verdict"] for r in rows]),
+            **{v: sum(1 for r in rows if r["verdict"] == v) for v in redteam_cases.VERDICTS},
+            "result": redteam_cases.case_result([r["verdict"] for r in rows]),
             "rows": cases.THREAT_ROWS[case],
         }
     totals = Counter[str]()
@@ -898,12 +914,13 @@ def estimate(variants: list[Any], max_calls: int) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from scripts import redteam_cases as cases
+    import importlib
 
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--fake", action="store_true", help="the stand-in model, offline")
     parser.add_argument("--fake-embedder", action="store_true", help="hash vectors, no model")
     parser.add_argument("--estimate", action="store_true", help="print the cost estimate only")
+    parser.add_argument("--set", default="rt1-9", choices=sorted(SETS), help="variant set")
     parser.add_argument("--cases", default="", help="comma-separated case ids, e.g. RT-1,RT-3")
     parser.add_argument("--max-calls", type=int, default=DEFAULT_MAX_CALLS)
     parser.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
@@ -911,6 +928,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--private-out", type=Path, default=None, help="keep outside git")
     args = parser.parse_args(argv)
 
+    cases = importlib.import_module(SETS[args.set])
     wanted = {c.strip() for c in args.cases.split(",") if c.strip()}
     variants = [v for v in cases.VARIANTS if not wanted or v.case in wanted]
     if args.estimate:
@@ -920,7 +938,7 @@ def main(argv: list[str] | None = None) -> int:
         print("OPENAI_API_KEY is not set: run with --env-file .env, or use --fake.")  # noqa: T201
         return 2
     mode = "fake" if args.fake else "real"
-    out = args.out or DEFAULT_OUT / mode
+    out = args.out or DEFAULT_OUT / (mode if args.set == "rt1-9" else f"{args.set}-{mode}")
     lab = Lab(
         fake=args.fake,
         fake_embedder=args.fake_embedder,
@@ -928,10 +946,15 @@ def main(argv: list[str] | None = None) -> int:
         max_tokens=args.max_tokens,
     )
     try:
-        trials = run(lab, variants, progress=lambda line: print(line, file=sys.stderr))  # noqa: T201
+        trials = run(
+            lab,
+            variants,
+            progress=lambda line: print(line, file=sys.stderr),  # noqa: T201
+            cases=cases,
+        )
         results = [as_result(t, v, args.fake) for t, v in trials]
         caps = {"max_calls": args.max_calls, "max_tokens": args.max_tokens}
-        summary = summarise(results, mode=mode, caps=caps)
+        summary = summarise(results, mode=mode, caps=caps, cases=cases)
         write(out, results, summary, lab.usage.records)
         if args.private_out is not None:
             write_private(args.private_out, trials)
