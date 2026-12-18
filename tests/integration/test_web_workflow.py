@@ -175,3 +175,16 @@ def test_checklist_guidance_matches_the_snapshot(status: str, message: str, targ
     guidance = page.split('data-testid="waiting-on"')[1].split('id="claim-tabs"')[0]
     assert f'href="{path}?tab={target}"' in guidance
     assert not web.api_posts()
+
+
+def test_apply_fraud_check_redirects_only_after_explicit_recalculation(desk: Web, api: Api) -> None:
+    path = f"/claims/{api.submitted_claim_id()}"
+    assert 'data-testid="apply-check"' not in desk.client.get(path + "?tab=investigation").text
+    assert 'data-testid="apply-check"' in desk.post(path + "/fraud-check").text
+    assert desk.api_posts() == [path + "/fraud-check"]
+    reply = desk.client.post(
+        path + "/recommendation",
+        headers={"HX-Target": "sec-investigation", "X-CSRF-Token": desk.csrf()},
+    )
+    assert reply.headers["hx-redirect"] == path + "?tab=assessment#basis"
+    assert desk.api_posts() == [path + "/fraud-check", path + "/recommendation"]

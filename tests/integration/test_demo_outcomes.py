@@ -351,8 +351,9 @@ def test_the_seed_stores_the_flow_claims_model_stages_from_recorded_replies(demo
         recorded_rows = [r for r in _trail(demo, claim_id) if r["action"] == "demo.recorded_reply"]
         assert sorted(r["reason"] for r in recorded_rows) == sorted(flow.MODEL_STAGES)
         assert {r["actor"] for r in recorded_rows} == {"demo_seed"}
-    # The investigation claim needs no model: nothing ran, nothing is said to be recorded.
-    assert not [r for r in _trail(demo, flow.INVESTIGATION) if r["action"] == "demo.recorded_reply"]
+    assert flow.INVESTIGATION in flow.RECORDED_CLAIMS
+    # The batch control has no model runs, so no replay should be disclosed there.
+    assert not [r for r in _trail(demo, "CL-30418") if r["action"] == "demo.recorded_reply"]
 
 
 def test_with_no_key_the_fast_track_claim_is_paid_once_after_a_second_adjuster(
