@@ -479,8 +479,9 @@ They hold the synthetic values in clear, as a real scan would; never put them in
 **A refusal to show:** switch to `investigator` (it may read the claim but not add to it)
 and try *Upload and mask*: the API answers `role` (HTTP 403), the attempt is audited,
 nothing is stored (walked in a browser). `settlement_service` has no claim screen at all;
-its upload, sent directly, gets the same `role` (tested). Files other than PDF
-or JPG, empty files and files over 10 MB are refused by the screen before the API is called.
+its upload, sent directly, gets the same `role` (tested). A file over 10 MB is
+refused by the screen before the API is called; an empty file or one intake cannot read
+gets the API's own code (`empty_file`, `unsupported_file`).
 
 Pinned by `tests/integration/test_web_document_upload.py` (stand-in model): no canary from
 the uploaded PDF in the screen, the logs, the audit rows or the prompts; the refused role;
