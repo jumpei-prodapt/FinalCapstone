@@ -77,25 +77,31 @@ PAYEE_DECISIONS = {"approve": "approve", "send_back": "decline"}
 # API without being drawn on screen.
 SCENARIO_PAYEE = HERE.parent / "tests/fixtures/synthetic/claims/CL-30877/payee_change.json"
 INVALID = Reply(400, {"detail": "invalid_input"})
-# A document added from the Evidence tab (ADR-175): PDF or JPG, at most 10 MB (the API takes
-# 20 MB). The form parser keeps a file in memory up to its spool size and writes the rest to
-# a temporary file; the spool is raised to the cap, so no part of an upload touches the disk
-# in clear (as the API's intake, ADR-037). The length is checked before anything is read.
+# A document added from the Evidence tab (ADR-175): at most 10 MB (the API takes 20 MB), the
+# one rule the web UI applies itself, since it bounds what is read into memory; whether the
+# file is empty or of a kind intake reads is the API's answer. The form parser keeps a file
+# in memory up to its spool size and writes the rest to a temporary file; the spool is
+# raised to the cap, so no part of an upload touches the disk in clear (as the API's
+# intake, ADR-037). The length is checked before anything is read.
 MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
 FORM_ENVELOPE_BYTES = 64 * 1024
 MultiPartParser.spool_max_size = MAX_DOCUMENT_BYTES + FORM_ENVELOPE_BYTES
-# (extension, media type) by the file's first bytes; the browser's name and type are not
-# passed on (a file name can hold a person's name), so the API sees a fixed name.
-DOCUMENT_TYPES = ((b"%PDF-", ("pdf", "application/pdf")), (b"\xff\xd8\xff", ("jpg", "image/jpeg")))
-EMPTY_FILE = Reply(400, {"detail": "empty_file"})
+# (extension, media type) named by the file's first bytes; the browser's name and type are
+# not passed on (a file name can hold a person's name), so the API sees a fixed name.
+DOCUMENT_TYPES = (
+    (b"%PDF-", ("pdf", "application/pdf")),
+    (b"\xff\xd8\xff", ("jpg", "image/jpeg")),
+    (b"\x89PNG", ("png", "image/png")),
+)
+OTHER_TYPE = ("bin", "application/octet-stream")
 TOO_LARGE = Reply(413, {"detail": "upload_too_large"})
-UNSUPPORTED = Reply(415, {"detail": "unsupported_file"})
 NEXT_BY_STATUS = workflow.NEXT_BY_STATUS
 NEXT_BY_STEP = workflow.NEXT_BY_STEP
 
 
-def document_type(content: bytes) -> tuple[str, str] | None:
-    return next((kind for magic, kind in DOCUMENT_TYPES if content.startswith(magic)), None)
+def document_type(content: bytes) -> tuple[str, str]:
+    """(extension, media type) by the first bytes; intake decides whether it reads it."""
+    return next((kind for magic, kind in DOCUMENT_TYPES if content.startswith(magic)), OTHER_TYPE)
 
 
 def scenario_payee() -> dict[str, str]:
@@ -312,13 +318,9 @@ def register(app: FastAPI, ui: Ui) -> None:
         content = (
             await upload.read(MAX_DOCUMENT_BYTES + 1) if isinstance(upload, UploadFile) else b""
         )
-        if not content:
-            return draw_tab(request, claim_id, "documents", 400, added=EMPTY_FILE)
         if len(content) > MAX_DOCUMENT_BYTES:
             return draw_tab(request, claim_id, "documents", 413, added=TOO_LARGE)
         kind = document_type(content)
-        if kind is None:
-            return draw_tab(request, claim_id, "documents", 415, added=UNSUPPORTED)
         key = await ui.form_key(request) or new_key()
         added = ui.api.upload(
             ui.token(request),
