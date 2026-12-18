@@ -1,5 +1,5 @@
 <section class="sec" id="sec-documents" data-testid="tab-documents">
-  {% if session.role in ("adjuster", "senior_adjuster", "claims_manager") %}
+  {% if not party %}
   <form method="post" hx-post="/claims/{{ claim_id }}/supplement" hx-target="#sec-documents" hx-swap="outerHTML" hx-encoding="multipart/form-data" hx-disabled-elt="find button" class="actions" data-testid="supplement">
     <input type="hidden" name="idempotency_key" value="{{ new_key() }}">
     <label>{{ t("Synthetic PDF only (up to 1,000 KB)") }} <input type="file" name="file" accept="application/pdf" required></label>
