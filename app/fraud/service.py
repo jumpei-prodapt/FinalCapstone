@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import func, or_, select
@@ -19,7 +20,13 @@ from sqlalchemy.orm import Session
 from app import audit, idempotency
 from app.claims import get_claim, known_values, lock_claim
 from app.db import Database
-from app.domain import PAYEE_CLOSED_STATUSES, DocumentWarningCode, InvestigationReason, Role
+from app.domain import (
+    PAYEE_CLOSED_STATUSES,
+    DocumentWarningCode,
+    InvestigationReason,
+    InvestigationStatus,
+    Role,
+)
 from app.errors import Conflict, DomainError, Forbidden, NotFound
 from app.fraud import rules
 from app.fraud.models import (
@@ -33,9 +40,12 @@ from app.fraud.models import (
     RepairRateSet,
 )
 from app.fraud.schemas import (
+    EstimateComparison,
     EstimateIn,
     EstimateOut,
     FraudCheckOut,
+    FraudCheckView,
+    FraudReview,
     FraudSignalOut,
     RepairRatesIn,
     RepairRatesOut,
@@ -46,9 +56,11 @@ from app.models import (
     Claim,
     Document,
     DocumentWarning,
+    InvestigationCase,
     Payee,
     PaymentRequest,
     User,
+    paise_to_rupees,
     rupees_to_paise,
 )
 from app.observability import log_event
@@ -160,14 +172,16 @@ def _current_rates(session: Session, tokenizer: Tokenizer) -> tuple[int | None, 
     rate_set_id = session.scalar(select(func.max(RepairRateSet.id)))
     if rate_set_id is None:
         return None, {}
+    return int(rate_set_id), _rates_for(session, tokenizer, rate_set_id)
+
+
+def _rates_for(session: Session, tokenizer: Tokenizer, rate_set_id: int) -> dict[str, int]:
     rows = session.execute(
         select(RepairRate.item, RepairRate.amount_paise).where(
             RepairRate.rate_set_id == rate_set_id
         )
     ).all()
-    return int(rate_set_id), {
-        item_mac(tokenizer, str(row.item)): int(row.amount_paise) for row in rows
-    }
+    return {item_mac(tokenizer, str(row.item)): int(row.amount_paise) for row in rows}
 
 
 # --- estimates ---
@@ -519,7 +533,73 @@ def _shared_values(session: Session, claim_id: str) -> list[tuple[InvestigationR
     return found
 
 
-def latest_check(db: Database, claim_id: str, user: User) -> FraudCheckOut:
+def _comparison(
+    session: Session, tokenizer: Tokenizer, claim_id: str, signal_id: str
+) -> EstimateComparison | None:
+    """Read the exact estimate and rates used by this signal, even after a later check."""
+    row = session.execute(
+        select(Estimate, Claim.incident_type, FraudCheck.rate_set_id)
+        .join(Claim, Claim.claim_id == Estimate.claim_id)
+        .join(FraudCheck, FraudCheck.estimate_id == Estimate.id)
+        .join(FraudSignal, FraudSignal.check_id == FraudCheck.check_id)
+        .where(
+            Estimate.claim_id == claim_id,
+            FraudSignal.claim_id == claim_id,
+            FraudSignal.signal_id == signal_id,
+        )
+    ).one_or_none()
+    if row is None or row.rate_set_id is None:
+        return None
+    [facts] = _facts(session, [(row[0], row[1])])
+    market = rules.market_value_paise(facts, _rates_for(session, tokenizer, row.rate_set_id))
+    if not market or market <= 0:
+        return None
+    pct = Decimal((facts.total_paise - market) * 100) / Decimal(market)
+    return EstimateComparison(
+        estimate=paise_to_rupees(facts.total_paise),
+        market=paise_to_rupees(market),
+        above_market_pct=format(pct, ".2f").rstrip("0").rstrip("."),
+    )
+
+
+def _review(session: Session, tokenizer: Tokenizer, claim_id: str) -> FraudReview | None:
+    from app.fraud import lifecycle
+
+    # A case takes over from the signal it cites until an investigator closes it.
+    ids = lifecycle.open_signal_ids(session, claim_id)
+    ids.extend(
+        session.scalars(
+            select(InvestigationCitation.signal_id)
+            .join(InvestigationCase, InvestigationCase.case_id == InvestigationCitation.case_id)
+            .where(
+                InvestigationCitation.claim_id == claim_id,
+                InvestigationCase.status == InvestigationStatus.OPEN.value,
+            )
+        )
+    )
+    if not ids:
+        return None
+    active = session.scalars(
+        select(FraudSignal)
+        .join(FraudCheck, FraudCheck.check_id == FraudSignal.check_id)
+        .where(FraudSignal.claim_id == claim_id, FraudSignal.signal_id.in_(ids))
+        .order_by(FraudCheck.id.desc())
+    ).all()
+    if not active:
+        return None
+    inflated = next(
+        (s.signal_id for s in active if s.code == InvestigationReason.INFLATED_ESTIMATE), None
+    )
+    return FraudReview(
+        holding_signal=any(s.code in lifecycle.HOLDING for s in active),
+        inflated_signal_id=inflated,
+        comparison=_comparison(session, tokenizer, claim_id, inflated) if inflated else None,
+    )
+
+
+def latest_check(
+    db: Database, claim_id: str, user: User, tokenizer: Tokenizer | None = None
+) -> FraudCheckView:
     """The latest kept result, or 404 fraud_check_not_found if the check never ran."""
     _authorise(db, user, CHECK_ROLES, "fraud.view", claim_id)
     with db.session() as session:
@@ -551,7 +631,8 @@ def latest_check(db: Database, claim_id: str, user: User) -> FraudCheckOut:
             )
             for row in rows
         ]
-    return FraudCheckOut(claim_id=claim_id, signals=signals)
+        review = _review(session, tokenizer, claim_id) if tokenizer else None
+    return FraudCheckView(claim_id=claim_id, signals=signals, review=review)
 
 
 # --- citing a signal when a case opens ---

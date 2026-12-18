@@ -1,4 +1,13 @@
 {
+ "Possible inflated repair estimate": "修理見積の水増しの疑い",
+ "Investigation needed": "要調査",
+ "Investigation not started": "調査開始前",
+ "Fraud signals require review.": "不正の兆候が見つかりました。調査担当者の確認が必要です。",
+ "Estimate at check": "検知時の修理見積額",
+ "Market price for the same items": "同じ修理項目の市場価格",
+ "Above market": "市場価格との乖離率",
+ "An investigation is open. Payout execution is on hold.": "調査中のため、支払実行を保留しています。",
+ "An investigator must review the signal. Payout execution is on hold until it is resolved.": "調査担当者による確認が必要です。兆候が未解決の間は支払いを実行できません。",
  "Payment execution": "支払実行",
  "This account cannot list claims. Enter the payment ID from the approved payout.": "このアカウントでは案件一覧を表示できません。承認済みの支払 ID を入力してください。",
  "Execution checks your permission, the approval and any investigation holds.": "実行時に権限、承認内容、調査による支払保留の有無を確認します。",

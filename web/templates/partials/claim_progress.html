@@ -8,7 +8,9 @@
   <ol class="stepper" aria-label="{{ t('Claim steps') }}" data-testid="stepper">
     {% for s in steps %}<li class="{% if loop.index0 < step %}done{% elif loop.index0 == step %}current{% endif %}"{% if loop.index0 == step %} aria-current="step"{% endif %}>{{ t(s) }}</li>{% endfor %}
   </ol>
-  {% if c.status == "investigation" or (payout and payout.hold_reason) %}
+  {% if fraud_review and not party %}
+    {% include "partials/fraud_warning.html" %}
+  {% elif c.status == "investigation" or (payout and payout.hold_reason) %}
   <div class="msg warn" role="status" data-testid="hold-banner">
     <strong>{{ t("Payouts on this claim are held.") }}</strong>
     {% if payout and payout.hold_reason %}<span class="code">{{ payout.hold_reason }}</span>{% endif %}

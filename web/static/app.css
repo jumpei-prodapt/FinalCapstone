@@ -582,3 +582,13 @@ button:disabled { cursor: default; }
   .ops-counts dd span { line-height: 18px; }
   .file-actions .btn { min-height: 40px; }
 }
+
+/* A completed check may still require investigation. */
+.fraud-warning { border-left: 5px solid var(--error); }
+.fraud-warning strong { font-size: 1.1rem; }
+.fraud-warning .tag.error, .check-number.alert-number { color: white; background: var(--error); font-weight: 700; }
+.fraud-warning dl { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 12px 0; }
+.fraud-warning dt { font-size: .85rem; }
+.fraud-warning dd { margin: 0; font-weight: 700; font-size: 1.18rem; font-variant-numeric: tabular-nums; }
+.fraud-warning p { margin: 6px 0; }
+.fraud-warning a { color: inherit; font-weight: 600; text-decoration: underline; }

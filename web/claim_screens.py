@@ -90,6 +90,15 @@ def scenario_payee() -> dict[str, str]:
 
 
 def register(app: FastAPI, ui: Ui) -> None:
+    def claim_work(request: Request, claim_id: str, claim: Reply) -> dict[str, Any]:
+        work = workflow.read_work(ui, request, claim_id, claim)
+        if work and not work["party"]:
+            signals = ui.get(request, f"/claims/{claim_id}/fraud-signals?review=true")
+            work["signals"] = signals
+            if signals.ok and isinstance(signals.body, dict):
+                work["fraud_review"] = signals.body.get("review")
+        return work
+
     def tab_context(
         request: Request, claim_id: str, tab: str, work: dict[str, Any]
     ) -> dict[str, Any]:
@@ -145,7 +154,8 @@ def register(app: FastAPI, ui: Ui) -> None:
         if tab == "investigation":
             return {
                 "cases": get(request, f"/claims/{claim_id}/investigations"),
-                "signals": get(request, f"/claims/{claim_id}/fraud-signals"),
+                "signals": known.get("signals")
+                or get(request, f"/claims/{claim_id}/fraud-signals"),
                 "reasons": INVESTIGATION_REASONS,
             }
         trail = get(request, f"/claims/{claim_id}/audit")
@@ -154,7 +164,7 @@ def register(app: FastAPI, ui: Ui) -> None:
     def draw_tab(
         request: Request, claim_id: str, tab: str, status_code: int = 200, **extra: Any
     ) -> HTMLResponse:
-        work = workflow.read_work(ui, request, claim_id, ui.get(request, f"/claims/{claim_id}"))
+        work = claim_work(request, claim_id, ui.get(request, f"/claims/{claim_id}"))
         context = section_context(request, claim_id, tab, work)
         return ui.render(
             request,
@@ -193,7 +203,7 @@ def register(app: FastAPI, ui: Ui) -> None:
     def render_claim(
         request: Request, claim_id: str, claim: Reply, tab: str, *, partial: bool
     ) -> HTMLResponse:
-        work = workflow.read_work(ui, request, claim_id, claim)
+        work = claim_work(request, claim_id, claim)
         selected = TAB_OF.get(tab, work["next_tab"] if not tab else TABS[0])
         return ui.render(
             request,
@@ -238,8 +248,13 @@ def register(app: FastAPI, ui: Ui) -> None:
         done = ui.post(request, f"/claims/{claim_id}/recommendation")
         if request.headers.get("HX-Target") == "sec-investigation":
             if done.ok and not done.held:
+                anchor = (
+                    "claim-progress"
+                    if done.body.get("recommendation") == "refer_to_investigation"
+                    else "basis"
+                )
                 return HTMLResponse(
-                    headers={"HX-Redirect": f"/claims/{claim_id}?tab=assessment#basis"}
+                    headers={"HX-Redirect": f"/claims/{claim_id}?tab=assessment#{anchor}"}
                 )
             return draw_tab(request, claim_id, "investigation", action=done, done_label="Compute")
         return draw_tab(request, claim_id, "assessment", action=done, done_label="Compute")
