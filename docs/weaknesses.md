@@ -375,7 +375,8 @@ production claims and the headline numbers. Numbers are as measured in the entry
 | W372 | The web UI shows a stage completed from a recorded reply like a live one; only the audit row and the presenter say it was recorded | demo | open | ADR-172 option 4 (a badge) not built |
 | W373 | The web UI has no button to close an investigation case or dismiss a signal; the demo closes CL-60103's case through the API | demo | open | — |
 | W374 | A recorded damage reply is keyed by the claim, not by the photo's bytes, so each recorded claim may have one photo only | demo | accepted | the photo is a committed file (scripts/demo/flow_photos.py) |
-| W375 | The flow claims are the batch claimant's 11th to 13th claim on one policy in six weeks, and no rule looks at claim frequency | NFR | open | — |
+| W375 | The flow claims are the batch claimant's 11th to 14th claim on one policy in six weeks, and no rule looks at claim frequency | NFR | open | — |
+| W376 | Live licence reassessment can be held after the PDF was accepted | demo | open | — |
 
 ## Entries
 
@@ -692,3 +693,4 @@ production claims and the headline numbers. Numbers are as measured in the entry
 | W373 | Found while writing the demo script for ADR-172 (from the templates, not walked in a browser). The web UI has *Open investigation* but no way to close a case or to dismiss a fraud signal: `POST /claims/{id}/investigations/{case}/closure` and the signal dismissal exist only in the API (ADR-155). The demo closes CL-60103's case with a `curl` line as the investigator. |
 | W374 | Found while building ADR-172. The damage prompt is the same text for every photo; the photo goes as an image, blurred by an ONNX plate detector whose output may differ by a pixel between machines. The replay key therefore holds the claim and the number of images, not the image bytes, and each recorded claim has exactly one photo. A changed photo file would get the old reply; the photos are committed files made by `scripts/demo/flow_photos.py`. |
 | W375 | Found while building ADR-172. The three flow claims are filed by the batch's synthetic claimant on the batch's policy (so the identity check of ADR-154 passes and no shared-account or shared-phone signal of ADR-145 touches the batch). That makes 13 claims on one policy with incidents between 2026-11-05 and 2026-12-10. No rule of ADR-049 or ADR-145 looks at how often one policy claims, so nothing flags it; a real portfolio would. The same history is why ZD-1 does not apply to them (only the first two claims of a policy year, `app/reserve.py`). |
+| W376 | CL-60104 (ADR-175) depends on a working model key, local embeddings and live responses after upload. The PDF stays attached if a later step is held. Check the latest assessment, then retry extraction, coverage, fraud and recommendation on that claim without uploading again. The initial coverage record may still be visible until a fresh check completes. Use only synthetic PDFs. |

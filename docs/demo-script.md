@@ -378,9 +378,36 @@ Say which of the three you are showing, every time.
   the current API accepts it. Today `POST /claims` requires the estimate and payee (W183).
 
 
+## Three-claim rehearsal (ADR-175)
+
+Run `make demo-warm` once, then `make demo ENV_FILE=.env` before each rehearsal.
+Use a fresh seed. Only synthetic data belongs here. Tell the panel that the initial
+extraction, coverage and damage results for CL-60101 and CL-60104 come from recorded
+real model replies. The licence submission runs live. CL-60102 stays available for late notice.
+
+For each claim, use `adjuster_a`, open **Investigation**, check this claim, then
+**Assessment** and compute the recommendation. For payouts, propose from **Payout**
+with the garage estimate as the reason and OD-2.1 as the clause. Copy the payment ID.
+Switch to `adjuster_b` to approve. Switch to `settlement_service` and use **Approvals**
+→ **Execute a payment by id**. This role has no access to the claim page.
+
+1. **CL-60101** shows `fast_track`. Propose ₹26,750, approve and execute. Show `paid`.
+2. **CL-60104** shows `standard_review`. In **Evidence**, show the unclear licence
+   condition. Choose `data/demo/CL-60104-licence.pdf` and press **Upload and reassess**.
+   The API receives the PDF, extracts the updated document set, checks coverage and
+   fraud and recalculates the recommendation. The photo has not changed.
+   On success the page opens **Assessment**. Check for `fast_track` and show the new
+   licence citation under **Evidence**. A live model can differ. Without a key, show
+   the hold and `standard_review`. After a hold, retry the checks on the attached
+   documents without uploading again (W376).
+3. **CL-60103** shows `refer_to_investigation`. Copy the `inflated_estimate` signal ID.
+   As `investigator`, open a case with that reason and ID. As `adjuster_a`, propose
+   ₹71,000. Approve and attempt execution as above. Show `open_investigation`.
+   Leave the investigation open for the panel. The API walk also tests release after closure.
+
 ## Main flow end to end (ADR-172)
 
-Three synthetic claims, one per recommendation, filed by the seed next to the Chennai batch
+The original three synthetic claims cover the three recommendations alongside the Chennai batch
 (`scripts/demo/flow.py`). They show the whole flow, intake to an executed payout, in a few
 minutes and **in both patterns**: the seed stores their model stages from the real model's
 **recorded replies**, so nothing here waits for a live call.
@@ -389,6 +416,7 @@ minutes and **in both patterns**: the seed stores their model stages from the re
 |---|---|---|
 | CL-60101 | policy schedule, driving licence copy and repair estimate (digital PDFs), one photo, garage estimate ₹46,000, reported the day after the loss, filed by the policyholder | `fast_track` |
 | CL-60102 | the same documents, reported 16 days after the loss | `standard_review`, reason `late_notice` (CN-1) |
+| CL-60104 | parking collision, policy schedule, estimate and photo, driving licence missing | `standard_review` before upload. Live reassessment only after upload (ADR-175) |
 | CL-60103 | garage estimate ₹1,44,000 at twice the market rates, from a garage no other claim uses | `refer_to_investigation`, signal `inflated_estimate` |
 
 **Recorded replies, said plainly.** For CL-60101 and CL-60102 the seed ran extraction,
@@ -411,9 +439,9 @@ live run counts**: the latest run of a stage decides (ADR-060), so a hold makes 
 Re-run once after 30 s, or re-seed to get the recorded state back. Show the live re-run
 after the payout, not before it, if the network is in doubt.
 
-**Order.** Run this after the Q-scenes or on its own; it uses its own three claims. If Q2's
+**Order.** Run this after the Q-scenes or on its own; it uses its own four claims. If Q2's
 *Run fraud checks on the batch* and *Compute recommendations on the batch* ran first, the
-batch screen also lists these claims: 13 claims checked, 5 signals on 5 claims (the fifth is
+batch screen also lists these claims: 14 claims checked before the licence upload, 5 signals on 5 claims (the fifth is
 CL-60103's `inflated_estimate`, no linked claim), 5 investigation candidates, and **CL-60101
 is the fast-track candidate**. `make demo-check` counts Q2 on the batch only (10 claims).
 Re-seed before each run-through: the payouts below stay paid.
