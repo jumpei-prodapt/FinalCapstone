@@ -380,76 +380,142 @@ Say which of the three you are showing, every time.
 
 ## Main flow end to end (ADR-172)
 
-Three synthetic claims, one per recommendation, filed by the seed next to the Chennai batch
-(`scripts/demo/flow.py`). They show the whole flow, intake to an executed payout, in a few
-minutes and **in both patterns**: the seed stores their model stages from the real model's
-**recorded replies**, so nothing here waits for a live call.
+Six synthetic claims, one per business flow, filed by the seed next to the Chennai batch
+(`scripts/demo/flow.py`). They show each flow, intake to an outcome a person can act on, in
+a few minutes and **in both patterns**: the seed stores their model stages from the real
+model's **recorded replies**, so nothing here waits for a live call. The batch (Q1 to Q6)
+is unchanged.
 
-| Claim | What it has | Recommendation |
-|---|---|---|
-| CL-60101 | policy schedule, driving licence copy and repair estimate (digital PDFs), one photo, garage estimate ₹46,000, reported the day after the loss, filed by the policyholder | `fast_track` |
-| CL-60102 | the same documents, reported 16 days after the loss | `standard_review`, reason `late_notice` (CN-1) |
-| CL-60103 | garage estimate ₹1,44,000 at twice the market rates, from a garage no other claim uses | `refer_to_investigation`, signal `inflated_estimate` |
+| Claim | Flow | What it has | Recommendation (A and B) |
+|---|---|---|---|
+| CL-60101 | fast-track, paid | full file; front bumper and bonnet, estimate ₹41,000 below the market rates; reported the next day | **`fast_track`**, reserve ₹30,750 |
+| CL-60102 | late notice | full file; left rear quarter panel, ₹24,000; reported 16 days after the loss | `standard_review`, `late_notice` (CN-1) |
+| CL-60103 | fraud | full file; rear bumper, ₹1,68,000 at twice the market rates, a garage no other claim uses | `refer_to_investigation`, `inflated_estimate`; reserve ₹1,19,000 |
+| CL-60104 | amount | full file; rear corner crushed, ₹2,41,000 at the garage's rates (20% above the market reference, below the 1.5× flag) | `standard_review`, `reserve_above_fast_track_limit`; reserve ₹2,11,250, payout routed to a senior adjuster |
+| CL-60105 | stopped: a document missing | full file **except the driving licence copy**; front bumper scrape, ₹22,000 | `standard_review`, `coverage_unclear`: EX-3 `unclear`, missing `driving_licence` |
+| CL-60106 | flood exclusion | full file; engine hydrostatic lock, cabin cleaning, front bumper, ₹1,50,000; no engine-protect add-on | `standard_review`, `coverage_not_met`: EX-2 `not_met`. Never a rejection |
 
-**Recorded replies, said plainly.** For CL-60101 and CL-60102 the seed ran extraction,
-coverage and damage with answers the real model gave once to exactly these tokenised
-prompts (recorded on 2026-12-17 at 18:14 IST, ₹0.26, `evidence/demo-flow-recording.md`). Every check of a
-live call ran again on the replay: the prompt scan, the photo blur, the reply scan, the
-parsers and each stage's own checks. A prompt with no recording is held, never answered.
-The claim's *Audit* tab shows one row `demo.recorded_reply` per stage (actor `demo_seed`). If the recording is missing, made by a stand-in model or incomplete, the seed refuses it: the two claims' stages are held and CL-60101 shows `standard_review` with `stage_not_checked`.
-Say it like this: *"These two claims were prepared before the session: the model's answers
-to their documents were recorded once and replayed into the system, so the screens do not
+The **full file** is the signed claim form, the policy schedule, the registration
+certificate, the driving licence copy, a PAN card copy, a cancelled cheque and the repair
+estimate (digital PDFs), and one photo of the claim's own.
+
+**Assumptions.** Every document names the same person, car and account: the first canary of
+each class, as the web form. The canaries hold one plate, VIN and engine number, so all six
+claims (and the batch) are on one policy and one car, while the photos show different car
+models (W382). No Aadhaar copy: KYC is done when the policy is issued, and the PAN copy and
+the cancelled cheque are the least data that identify the payee. No FIR: own damage, no
+injury, no third party. The registration certificate, PAN copy and cheque are read by
+extraction and tokenised like every page, but **no rule checks them yet** (W380, W381): say
+so if asked.
+
+**Photo against estimate.** *Evidence* → *Damage photos* shows each estimate line against
+what the model saw. On CL-60101, CL-60102, CL-60103 and CL-60105 every part line is seen in
+the photo. On CL-60104 the model reported only the rear bumper (severe), so the quarter
+panel and boot lid lines show *not seen in photos*; on CL-60106 it also saw the bonnet
+deformed, which no line lists. Both are the model's real answers, kept as they are: a
+person looks (W383).
+
+**Recorded replies, said plainly.** The seed ran extraction, coverage and damage with
+answers the real model gave once to exactly these tokenised prompts: CL-60101's and
+CL-60102's photo, schedule and licence on 2026-12-17 (18:14 IST, ₹0.26), everything else on
+2026-12-18 (05:27 IST, ₹0.86), `evidence/demo-flow-recording.md`. Every check of a live call
+ran again on the replay: the prompt scan, the photo blur, the reply scan, the parsers and
+each stage's own checks. A prompt with no recording is held, never answered. The claim's
+*History* tab shows one row `demo.recorded_reply` per stage (actor `demo_seed`). If the
+recording is missing, made by a stand-in model or incomplete, the seed refuses it: the
+stages are held and every flow claim shows `standard_review` with `stage_not_checked`.
+Say it like this: *"These claims were prepared before the session: the model's answers to
+their documents were recorded once and replayed into the system, so the screens do not
 depend on the network today. In pattern A I can re-run any step live."*
 
-**Pattern A, re-running a stage live.** With the key, on CL-60101: *Coverage* tab → *Run
-extraction*, *Run coverage check*; *Photos* → *Assess damage from photos*. Each run
-replaces the recorded result with the live model's (a new completion row after the
-`demo.recorded_reply` row), then *Compute recommendation and reserve* again. The live
-result is the model's own and can differ from the recording (A column below). **A held
-live run counts**: the latest run of a stage decides (ADR-060), so a hold makes the stage
-`held` and the claim `standard_review` with `stage_not_checked` until a run completes.
-Re-run once after 30 s, or re-seed to get the recorded state back. Show the live re-run
-after the payout, not before it, if the network is in doubt.
+**The originals: what was sent before masking.** The seed writes each claim's input exactly
+as it sent it, values in clear, to `data/demo/originals/<claim>/` (git-ignored, readable by
+you only): `form.json` (the web form), `estimate.json` (the garage estimate), the PDFs and
+the photo, with `data/demo/originals/index.json` naming each file's kind. The batch claims'
+inputs are there too. To compare: open `data/demo/originals/CL-60101/claim_form.pdf` beside
+**Claims** → `CL-60101`. The claim page's *Masked identifiers* show the same name, phone,
+plate and account masked; *Evidence* → *Received documents* → *Read text* shows the page
+text as the system holds it, each value a token. The model only ever received the tokens (the recording file holds no clear value; a
+test scans it) and the photo with its plate blurred.
 
-**Order.** Run this after the Q-scenes or on its own; it uses its own three claims. If Q2's
+**Pattern A, re-running a stage live.** With the key, on any flow claim: *Evidence* tab →
+*1. Extract facts from documents*, *2. Run coverage check*; *Evidence* → *Damage photos* →
+*Reanalyse all photos*. Each run replaces the recorded result with the live model's (a new
+completion row after the `demo.recorded_reply` row), then *Assessment* → *Compute
+recommendation and reserve* again. The live result is the model's own and can differ from
+the recording. **A held live run counts**: the latest run of a stage decides (ADR-060), so a
+hold makes the stage `held` and the claim `standard_review` with `stage_not_checked` until a
+run completes. Re-run once after 30 s, or re-seed to get the recorded state back. Show the
+live re-run after the payout, not before it, if the network is in doubt.
+
+**Order.** Run this after the Q-scenes or on its own; it uses its own six claims. If Q2's
 *Run fraud checks on the batch* and *Compute recommendations on the batch* ran first, the
-batch screen also lists these claims: 13 claims checked, 5 signals on 5 claims (the fifth is
-CL-60103's `inflated_estimate`, no linked claim), 5 investigation candidates, and **CL-60101
-is the fast-track candidate**. `make demo-check` counts Q2 on the batch only (10 claims).
-Re-seed before each run-through: the payouts below stay paid.
+batch screen also lists these claims: 16 claims checked, 5 signals on 5 claims (the fifth
+is CL-60103's `inflated_estimate`, no linked claim), 5 investigation candidates, and
+**CL-60101 is the fast-track candidate**. `make demo-check` counts Q2 on the batch only (10
+claims). Re-seed before each run-through: the payouts below stay paid.
 
 ### CL-60101: fast-track and one payout
 
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
-| 1. `adjuster_a` → **Claim** → `CL-60101` → *Coverage* tab | the documents and the stages the seed stored | extraction, coverage, damage completed from recorded replies; coverage (MOTOR-PKG 2026.1): `accidental_external_damage`, `within_policy_period`, `valid_driving_licence` all **met**; damage: bonnet deformation, front bumper broken and scratched (moderate) | the same (the seed replays in A too); *Run coverage check* live: not measured after the recording (the recording run itself was one live run, W371); a live result can differ |
-| 2. *Audit* tab (as `claims_manager`) | three rows `demo.recorded_reply` (extraction, coverage, damage), actor `demo_seed` | — | — |
-| 3. **Fraud cases** → *Run fraud checks on the batch* | no signal on CL-60101 | — | — |
-| 4. **Claim** → *Assessment* → *Compute recommendation and reserve* | **`fast_track`**, reason `all_checks_clear` citing the coverage assessment, the extraction, damage and fraud runs and the reserve. Reserve **₹26,750.00**: estimate ₹46,000 (OD-1), depreciation ₹18,250 (OD-3, 50% on the plastic parts: ZD-1 covers only the first two claims of the policy year and this is a later one), IDV cap ₹0 (DF-1), deductible ₹1,000 (OD-4) | — | — (after a live re-run, the result of step 1's live runs) |
-| 5. *Payments* → *Propose payout* ₹26,750, OD-2.1 | routed to `adjuster` (within ₹2 lakh) | — | — |
-| 6. **Approvals** as `adjuster_a` → *Approve* | `self_approval`: no one approves their own request | — | — |
-| 7. **Approvals** as `adjuster_b` → *Approve* | `approved` | — | — |
-| 8. `settlement_service` → **Approvals** → *Execute a payment by id* (the payment id from step 5) | `paid`; a second *Execute* answers `paid` again and pays nothing (one `payment.executed` row) | — | — |
-| 9. *Audit* tab (as `claims_manager`) | `payment.requested`, `payment.approve` refused `self_approval`, `payment.approved`, `payment.executed`, each once | — | — |
+| 1. `adjuster_a` → **Claims** → `CL-60101` → *Evidence* tab | the seven documents and one photo, and the stages the seed stored | extraction, coverage, damage completed from recorded replies; coverage (MOTOR-PKG 2026.1): `accidental_external_damage`, `within_policy_period`, `valid_driving_licence` all **met**; damage: bonnet deformation, front bumper broken and scratched (moderate) | the same (the seed replays in A too); *2. Run coverage check* live: not measured after the recording; a live result can differ |
+| 2. *Evidence* → *Damage photos* | front bumper assembly ₹18,500 and bonnet repair and paint ₹14,000 **seen in the photo**, labour ₹8,500 a part no photo shows; no damage without an estimate line | — | — |
+| 3. *History* tab (as `claims_manager`) | three rows `demo.recorded_reply` (extraction, coverage, damage), actor `demo_seed` | — | — |
+| 4. **Oversight** → *Fraud signals* → *Run fraud checks on the batch* | no signal on CL-60101 (every item priced; ₹41,000 against ₹1,43,000 at market rates) | — | — |
+| 5. **Claims** → `CL-60101` → *Assessment* → *Compute recommendation and reserve* | **`fast_track`**, reason `all_checks_clear` citing the coverage assessment, the extraction, damage and fraud runs and the reserve. Reserve **₹30,750.00**: estimate ₹41,000 (OD-1), depreciation ₹9,250 (OD-3, 50% on the plastic front bumper assembly: ZD-1 covers only the first two claims of the policy year and this is a later one), IDV cap ₹0 (DF-1), deductible ₹1,000 (OD-4) | — | — (after a live re-run, the result of step 1's live runs) |
+| 6. *Payout* tab → *Propose payout* ₹30,750, OD-2.1 | routed to `adjuster` (within ₹2 lakh) | — | — |
+| 7. **Approvals** as `adjuster_a` → *Approve* | `self_approval`: no one approves their own request | — | — |
+| 8. **Approvals** as `adjuster_b` → *Approve* | `approved` | — | — |
+| 9. `settlement_service` → **Approvals** → *Execute a payment by id* (the payment id from step 6) | `paid`; a second *Execute* answers `paid` again and pays nothing (one `payment.executed` row) | — | — |
+| 10. *History* tab (as `claims_manager`) | `payment.requested`, `payment.approve` refused `self_approval`, `payment.approved`, `payment.executed`, each once | — | — |
 
 ### CL-60102: a person looks (late notice)
 
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
-| 1. `adjuster_a` → **Claim** → `CL-60102` → *Compute recommendation and reserve* (after the batch fraud check) | **`standard_review`**, the only reason `late_notice` (reported 16 days after the loss; CN-1 sends notice after 7 days to a person). Never a rejection: the claim's status does not move | stages completed from recorded replies; coverage: all three conditions **met** (recorded); damage: left quarter panel, scratch, minor | the same unless re-run live |
+| 1. `adjuster_a` → **Claims** → `CL-60102` → *Assessment* → *Compute recommendation and reserve* (after the batch fraud check) | **`standard_review`**, the only reason `late_notice` (reported 16 days after the loss; CN-1 sends notice after 7 days to a person). Never a rejection: the claim's status does not move | stages completed from recorded replies; coverage: all three conditions **met**; damage: left quarter panel, scratch, minor (the estimate's quarter panel line is seen) | the same unless re-run live |
 
 ### CL-60103: investigation, hold and release
 
 | Step | Both | B: no key | A: with the key |
 |---|---|---|---|
-| 1. **Fraud cases** → *Run fraud checks on the batch* | CL-60103: `inflated_estimate`, no linked claim (₹1,44,000 against ₹72,000 at market rates) | — | — |
-| 2. **Claim** → `CL-60103` → *Compute recommendation and reserve* | **`refer_to_investigation`**, reason `fraud_signal_open`; reserve ₹71,000.00 | also `stage_not_checked` for extraction, coverage, damage (no model stage is run for this claim) | the same, unless its stages are run live |
+| 1. **Oversight** → *Fraud signals* → *Run fraud checks on the batch* | CL-60103: `inflated_estimate`, no linked claim (₹1,68,000 against ₹84,000 at market rates) | — | — |
+| 2. **Claims** → `CL-60103` → *Assessment* → *Compute recommendation and reserve* | **`refer_to_investigation`**, reason `fraud_signal_open`; reserve ₹1,19,000.00 | stages completed from recorded replies (coverage all met; damage: rear bumper scratch, moderate) | the same, unless re-run live |
 | 3. `investigator` → *Investigation* tab → *Open investigation*, reason `inflated_estimate`, cite the signal id from step 1 | case open, citing the signal | — | — |
-| 4. `adjuster_a` proposes ₹71,000; `adjuster_b` approves | `approved` | — | — |
+| 4. `adjuster_a` proposes ₹1,19,000; `adjuster_b` approves | `approved` | — | — |
 | 5. `settlement_service` → *Execute a payment by id* | **`open_investigation`**: held while the case is open (audit row `payment.held`) | — | — |
 | 6. The investigator closes the case, reason `evidence_explained` | the case is closed and the signal it cites is dismissed with it (ADR-155). The web UI has no button for this (W373): run it from a terminal, the token read from the demo's own file: `curl -s -X POST -H "Authorization: Bearer $(jq -r .investigator.token data/demo/tokens.json)" -H 'Content-Type: application/json' -d '{"reason_code":"evidence_explained"}' http://127.0.0.1:8000/claims/CL-60103/investigations/<case id>/closure` | — | — |
 | 7. *Execute a payment by id* again | **`paid`**: the hold is released | — | — |
 
-`make demo-check` walks these three tables (scenes `Flow`, `Review`, `Invest`) with no key;
-`tests/integration/test_demo_outcomes.py` pins them, a missing recording (held) and a
-tampered recorded reply (still blocked by the gateway).
+### CL-60104: above the fast-track limit
+
+| Step | Both | B: no key | A: with the key |
+|---|---|---|---|
+| 1. `adjuster_a` → **Claims** → `CL-60104` → *Assessment* → *Compute recommendation and reserve* (after the batch fraud check: no signal) | **`standard_review`**, the only reason `reserve_above_fast_track_limit`. Reserve **₹2,11,250.00**: estimate ₹2,41,000, depreciation ₹28,750 (50% on the plastic rear bumper), deductible ₹1,000 | coverage all met; damage: rear bumper broken (severe); quarter panel and boot lid lines *not seen in photos* | the same unless re-run live |
+| 2. *Payout* tab → *Propose payout* ₹2,11,250, OD-2.1 | routed to **`senior_adjuster`** (above ₹2 lakh, within ₹5 lakh) | — | — |
+| 3. **Approvals** as `adjuster_b` → *Approve* | refused `authority_limit` | — | — |
+| 4. **Approvals** as `senior_a` → *Approve*; `settlement_service` executes | `approved`, then `paid` | — | — |
+
+### CL-60105: stopped for a missing document
+
+| Step | Both | B: no key | A: with the key |
+|---|---|---|---|
+| 1. `adjuster_a` → **Claims** → `CL-60105` → *Evidence* tab | six documents (no driving licence copy) and one photo; coverage: `accidental_external_damage` and `within_policy_period` **met**, `valid_driving_licence` (EX-3) **`unclear`**, missing document `driving_licence` | from recorded replies | the same unless re-run live |
+| 2. *Assessment* → *Compute recommendation and reserve* | **`standard_review`**, the only reason `coverage_unclear`: a person asks the claimant for the licence copy. Never a rejection | — | — |
+
+Uploading a `driving_licence` copy for CL-60105 and re-running *1. Extract facts from
+documents* and *2. Run coverage check* (pattern A) completes the claim; another section adds
+that scene.
+
+### CL-60106: flood, an exclusion applies
+
+| Step | Both | B: no key | A: with the key |
+|---|---|---|---|
+| 1. `adjuster_a` → **Claims** → `CL-60106` → *Evidence* tab | coverage: `flood_peril` (OD-2.5) **met**, `engine_water_covered` (EX-2) **`not_met`** (the estimate's engine hydrostatic lock repair, and the schedule's add-ons hold no engine-protect cover), `within_policy_period` **met** | from recorded replies; damage: front bumper broken (severe), bonnet deformed (moderate, no estimate line) | the same unless re-run live |
+| 2. *Assessment* → *Compute recommendation and reserve* | **`standard_review`**, the only reason `coverage_not_met`: a person decides what is payable (the bumper and cabin are not excluded). The claim's status stays `received`: **the system never rejects** (red line 2) | — | — |
+
+`make demo-check` walks these six tables (scenes `Flow`, `Review`, `Invest`, `Amount`,
+`Missing`, `Flood`) with no key; `tests/integration/test_demo_outcomes.py` pins them, the
+originals folder, a missing recording (held) and a tampered recorded reply (still blocked
+by the gateway).
