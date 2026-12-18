@@ -67,7 +67,7 @@ INJURY_PAGES = "30"
 INJURY_UNREAD = "7, 8, 19"
 # The main flow (ADR-172): what the seed's recorded replies and the rules give.
 FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM = "CL-60101", "CL-60102", "CL-60103"
-FLOW_CLAIMS = (FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM)
+FLOW_CLAIMS = (FAST_TRACK_CLAIM, REVIEW_CLAIM, INVESTIGATION_CLAIM, "CL-60104")
 FAST_TRACK_RESERVE = "26750.00"  # Rs 46,000 less 50% on plastic parts (OD-3) and OD-4
 INVESTIGATION_RESERVE = "71000.00"
 RECORDED_STAGES = "coverage, damage, extraction"
@@ -611,6 +611,14 @@ def flow_review(walker: Walker) -> None:
     walker.check(scene, "recommendation", "standard_review", str(body.get("recommendation")))
     reasons = ", ".join(str(r.get("code")) for r in body.get("reasons") or []) or "none"
     walker.check(scene, "reasons", "late_notice", reasons)
+
+    # The live upload follows this state in the browser (ADR-175).
+    claim_id = "CL-60104"
+    walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
+    body = _recommend(walker, claim_id)
+    walker.check(scene, "before licence", "standard_review", str(body.get("recommendation")))
+    reasons = ", ".join(str(r.get("code")) for r in body.get("reasons") or [])
+    walker.check(scene, "before licence reasons", "coverage_unclear", reasons)
 
 
 def flow_investigation(walker: Walker) -> None:

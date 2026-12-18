@@ -13,7 +13,22 @@
       "out": 4073
     },
     "spend_inr": "0.26",
-    "complete": true
+    "complete": true,
+    "additional_seed_recording": {
+      "model": "gpt-6-luna",
+      "recorded_at": "2026-12-18T00:37:44+00:00",
+      "claims": [
+        "CL-60104"
+      ],
+      "calls_answered": 4,
+      "tokens": {
+        "in": 3296,
+        "cached": 0,
+        "out": 1230
+      },
+      "spend_inr": "0.09",
+      "complete": true
+    }
   },
   "replies": {
     "15596613e615bdc43b50551aa87c226b6dea9a83ce547ba0a99a9809e166e5b8": {
@@ -75,6 +90,30 @@
       "purpose": "damage",
       "model": "gpt-6-luna",
       "reply": "{\"damages\":[{\"part\":\"quarter_panel_left\",\"type\":\"scratch\",\"severity\":\"minor\"}]}"
+    },
+    "29f78ba4442fededd81d043117bd9bbdfe185ca9f6ee1f86ab0843ecfea2d23a": {
+      "scope": "CL-60104",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60104:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-60104 says the front bumper was scraped against a gate while parking, showing damage from accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60104:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive; the claim incident date, 2026-12-12, falls within that period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or other page establishes whether the driver held the declared licence or was not under the influence.\"}]}"
+    },
+    "c4fd5b1b41a2b3add8d97530e64eff0b5e94ee8346f0ff5847618fc4e2ef502f": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}"
+    },
+    "c7aa388fbb7d3d07c41247202d062ed9c77053b23d790f19e14c0b2b29b7608e": {
+      "scope": "CL-60104",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"quarter_panel_right\",\"type\":\"dent\",\"severity\":\"moderate\"},{\"part\":\"quarter_panel_right\",\"type\":\"scratch\",\"severity\":\"minor\"},{\"part\":\"rear_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}"
+    },
+    "c8cbd9fa4ee62d8a0859ed5992d275ccd829790d37a629d582cd87cc008e53e0": {
+      "scope": "CL-60104",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-12\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Front bumper scraped against a gate while parking\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front bumper\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"24000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Auto Care, Adyar\",\"confidence\":1,\"page\":1}]}"
     }
   }
 }
