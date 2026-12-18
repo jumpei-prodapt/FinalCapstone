@@ -24,7 +24,7 @@ loads, through the HTTP API in process, the same way the workbench calls it:
 
 - the business-flow claims (ADR-172, scripts/demo/flow.py): CL-60101 (fast_track),
   CL-60102 (standard_review, late notice) and CL-60103 (refer_to_investigation, an
-  inflated estimate), plus CL-60104 (missing licence). The three non-fraud claims run here
+  inflated estimate), plus CL-60104 (missing licence). All four claims run here
   with the model's recorded replies (scripts/demo/recordings/flow_replies.json), so they
   are completed with no key; an audit row `demo.recorded_reply` per stage says so. A
   prompt with no recording is held, never answered.

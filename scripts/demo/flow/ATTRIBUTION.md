@@ -1,5 +1,9 @@
 # Attribution: photos of the demo's business-flow claims
 
+- `rear_impact.jpg` (CL-60103) is a synthetic image generated with OpenAI image
+  generation on 2026-12-18. The fictional plate reads DEMO 0000. It goes through
+  the same intake and image checks as the other photos.
+
 - `front_collision.jpg` (CL-60101), `rear_hatchback.jpg` (CL-60102) and
   `parking.jpg` (CL-60104) are made from
   `evidence/datagen-v2/sample/photos/CL-300043_1.jpg`, `CL-100052_1.jpg` and

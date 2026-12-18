@@ -20,9 +20,9 @@ holds that claimant's phone and account, ADR-154), so the identity check passes 
 shared-account or shared-phone signal (ADR-145) touches the batch. Each has its own garage
 and its own photo, so the batch's photo-reuse and same-garage signals stay as they were.
 
-Extraction, coverage and damage of CL-60101, CL-60102 and CL-60104 are run by the seed with the
+Extraction, coverage and damage of all four claims are run by the seed with the
 model's recorded replies (scripts/demo/recorded.py), so the claims reach their
-recommendation with no key. CL-60103 needs no model: its fraud signal decides.
+recommendation with no key. CL-60103 is referred on the estimate signal alone.
 The personal values are the test canaries (eval/canaries.json); no value is printed.
 """
 
@@ -45,7 +45,7 @@ INVESTIGATION = "CL-60103"
 MISSING = "CL-60104"
 FLOW_CLAIMS = (FAST_TRACK, REVIEW, INVESTIGATION, MISSING)
 # The claims whose model stages the seed replays, and the stages, in the order run.
-RECORDED_CLAIMS = (FAST_TRACK, REVIEW, MISSING)
+RECORDED_CLAIMS = FLOW_CLAIMS
 MODEL_STAGES = ("extraction", "coverage", "damage")
 
 # Materials of the flow estimates' lines (ADR-062), added to the seed's catalogue. The
@@ -157,8 +157,8 @@ CLAIMS: dict[str, FlowClaim] = {
         # Twice the market rates of these items (Rs 48,000 and Rs 24,000): inflated (ADR-049).
         (("rear bumper assembly", 96000), ("tail lamp unit", 48000)),
         "rear-end collision in slow traffic",
-        documents=False,
-        photo=None,
+        documents=True,
+        photo="rear_impact.jpg",
     ),
 }
 

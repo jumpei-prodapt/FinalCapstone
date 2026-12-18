@@ -625,6 +625,7 @@ def flow_investigation(walker: Walker) -> None:
     """CL-60103: an inflated estimate from a garage no other claim uses. The case cites the
     signal; the approved payout is held while the case is open and paid once it is closed."""
     scene, claim_id = "Invest", INVESTIGATION_CLAIM
+    _recorded_stages(walker, scene, claim_id)
     walker.call("adjuster_a", "POST", f"/claims/{claim_id}/fraud-check")
     reply = walker.call("investigator", "GET", f"/claims/{claim_id}/fraud-signals")
     signals = reply.json().get("signals", []) if reply.status_code == 200 else []
@@ -634,6 +635,8 @@ def flow_investigation(walker: Walker) -> None:
     walker.check(scene, "fraud signals", "inflated_estimate (0 links)", shown or "none")
     body = _recommend(walker, claim_id)
     walker.check(scene, "recommendation", "refer_to_investigation", str(body.get("recommendation")))
+    reasons = ", ".join(str(r.get("code")) for r in body.get("reasons") or [])
+    walker.check(scene, "only referral reason", "fraud_signal_open", reasons)
     reserve = str((body.get("reserve") or {}).get("amount", "none"))
     walker.check(scene, "reserve (INR)", INVESTIGATION_RESERVE, reserve)
     case: dict[str, Any] = {"reason_code": "inflated_estimate"}
