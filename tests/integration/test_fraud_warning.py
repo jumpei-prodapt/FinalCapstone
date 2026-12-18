@@ -1,9 +1,12 @@
 """Fraud warnings follow unresolved evidence across checks and case closure."""
 
+import pytest
+
 from tests.integration.test_web_ui import Web
 from tests.integration.test_web_ui import web as web
 from tests.support import fraud
 from tests.support.api import Api
+from web.api import Reply
 
 
 def test_warning_history_and_closure(api: Api, web: Web) -> None:
@@ -46,3 +49,34 @@ def test_warning_history_and_closure(api: Api, web: Web) -> None:
     assert closed.is_success
     assert "review" not in api.call("adj_a", "GET", view).json()
     assert 'data-testid="fraud-warning"' not in web.client.get(assessment).text
+
+
+def test_intake_claim_view_does_not_request_fraud_review(api: Api, web: Web) -> None:
+    path = f"/claims/{api.submitted_claim_id()}"
+    web.act_as("intake")
+
+    assert web.client.get(path + "?tab=coverage").is_success
+    assert ("GET", path + "/fraud-signals?review=true") not in web.api_calls
+
+
+def test_fraud_warning_keeps_payment_hold_reason(
+    api: Api, web: Web, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = f"/claims/{api.submitted_claim_id()}"
+    web.act_as("adj_a")
+    client = web.app.state.api
+    real_get = client.get
+
+    def get(token: str | None, requested_path: str) -> Reply:
+        if requested_path == path + "/fraud-signals?review=true":
+            return Reply(200, {"signals": [], "review": {"holding_signal": False}})
+        if requested_path == path + "/payments":
+            return Reply(200, [{"status": "held", "hold_reason": "fraud_check_failed"}])
+        return real_get(token, requested_path)
+
+    monkeypatch.setattr(client, "get", get)
+    page = web.client.get(path + "?tab=coverage")
+    assert page.is_success
+    assert 'data-testid="fraud-warning"' in page.text
+    assert page.text.count('data-testid="hold-banner"') == 1
+    assert "fraud_check_failed" in page.text
