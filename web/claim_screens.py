@@ -236,6 +236,12 @@ def register(app: FastAPI, ui: Ui) -> None:
         if (stop := await guard(request, claim_id)) is not None:
             return stop
         done = ui.post(request, f"/claims/{claim_id}/recommendation")
+        if request.headers.get("HX-Target") == "sec-investigation":
+            if done.ok and not done.held:
+                return HTMLResponse(
+                    headers={"HX-Redirect": f"/claims/{claim_id}?tab=assessment#basis"}
+                )
+            return draw_tab(request, claim_id, "investigation", action=done, done_label="Compute")
         return draw_tab(request, claim_id, "assessment", action=done, done_label="Compute")
 
     @app.post("/claims/{claim_id}/supplement", response_class=HTMLResponse)
