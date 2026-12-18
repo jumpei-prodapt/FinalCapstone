@@ -90,5 +90,23 @@
  "date": "2026-12-19",
  "tests_passed": 2915,
  "coverage_py": "7.18.0",
- "pytest_cov": "7.1.0"
+ "pytest_cov": "7.1.0",
+ "product_code_excluding_web_browser_tests": {
+  "web_product": {
+   "statements": 1227,
+   "covered_lines": 1127,
+   "line_pct": 91.9,
+   "branches": 396,
+   "covered_branches": 330,
+   "branch_pct": 83.3
+  },
+  "app_plus_web_product": {
+   "statements": 10002,
+   "covered_lines": 9653,
+   "line_pct": 96.5,
+   "branches": 2388,
+   "covered_branches": 2141,
+   "branch_pct": 89.7
+  }
+ }
 }

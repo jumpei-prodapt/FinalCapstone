@@ -28,6 +28,13 @@ per-package summary is in [test-coverage/summary.json](test-coverage/summary.jso
 
 (coverage.py's own combined figure for the total is 78 %.)
 
+Product code, from the same run's JSON with `web/browser_tests/*` (Playwright test code, not run here) left out:
+
+| Scope | Statements | Line % | Branches | Branch % |
+|---|---:|---:|---:|---:|
+| `web/` without `web/browser_tests` | 1,227 | 91.9 | 396 | 83.3 |
+| `app/` + `web/` without `web/browser_tests` | 10,002 | 96.5 | 2,388 | 89.7 |
+
 Least-covered modules of `app/` and `web/` (modules with ≥ 10 statements; % is coverage.py's combined line+branch):
 
 | Module | % | Why low |
