@@ -1,20 +1,30 @@
 # E26: `make demo-check`, the demo scenes walked over HTTP
 
-Run by the agent on 2026-12-17 on branch `task/demo-data-rules` (main 8138e9e, after PR #117,
-with that branch's changes to the seed and the walk, last run at commit 7e0e3a8 plus the
-Q1 damage-assessment step), macOS, with the Claude Code sandbox off for port binding, without
-`OPENAI_API_KEY`. Wall time 9.6 s (recorded below); earlier runs of the 66-step walk took 13 s
-and 18 s. Exit code 0. The walk seeds its
-own state in `data/demo-check/` and starts its own API on a free port (8100 here); it never
-touches `data/demo/` (ADR-142). Only claim ids, users and codes are printed; the app log went
-to `data/demo-check/walk.log` (git-ignored, not committed).
+Run by the agent on 2026-12-19 in the submission zip dry run: a folder unzipped from
+`git archive` of main at 782feb6 (after #139, [zip-dry-run.md](zip-dry-run.md)), macOS, with
+the Claude Code sandbox off for port binding, without `OPENAI_API_KEY`. Exit code 0, 97/97
+steps. Wall time 33 s, measured while `make check` was running in the same folder (the walk
+alone took about 10 s on an idle machine on 2026-12-17). The walk seeds its own state in
+`data/demo-check/` and starts its own API on a free port (8100 here); it never touches
+`data/demo/` (ADR-142). Only claim ids, users and codes are printed; the app log went to
+`data/demo-check/walk.log` (git-ignored, not committed); the harness LeakScanner found 0
+canary hits in the output and in that log. The folder path in the first line is shortened to
+the folder itself.
 
 The walk follows the presentation's order (slide 10 of docs/presentation/outline.md: Q5, Q3,
 the hold, Q6, Q1), then Q2, Q4, the Copilot panel without the key, AI monitoring and the
-trace. Because Q3 runs before Q2 here, Q2 counts CL-30877's payee-change signal as a fifth
-lead and a fifth investigation candidate (docs/demo-script.md, Q2; W333). The demo script's
-own order (Q1 to Q6) is walked in `tests/integration/test_demo_outcomes.py` (4 signals in Q2), with the Copilot panel's proposal before and after Q5 on the stand-in model.
-The first run of this file (2026-12-16, commit 6e34746, 37/37 steps) walked Q1 first.
+trace, then the three business-flow claims (ADR-172, ADR-176): `Flow` (CL-60101, fast-track
+and one payout executed once), `Review` (CL-60102 late notice, CL-60104 before its licence)
+and `Invest` (CL-60103: the inflated-estimate signal, the hold while the case is open, and the
+release after closure). Because Q3 runs before Q2 here, Q2 counts CL-30877's payee-change
+signal as a fifth lead and a fifth investigation candidate (docs/demo-script.md, Q2; W333).
+The demo script's own order (Q1 to Q6) is walked in `tests/integration/test_demo_outcomes.py`
+(4 signals in Q2), with the Copilot panel's proposal before and after Q5 on the stand-in model.
+
+The walk does not upload CL-60104's licence (ADR-175); that upload is tested in `make check`
+(`tests/integration/test_web_supplement.py`, `tests/integration/test_demo_licence.py`).
+Earlier runs: 67/67 steps on 2026-12-17 (main 8138e9e plus the demo-data-rules branch, 9.6 s),
+37/37 on 2026-12-16 (commit 6e34746).
 
 Re-run: `make demo-check`. The same walk runs in process in `make check`
 (`tests/integration/test_demo_walk.py`). What it does not cover: W214.
@@ -89,5 +99,35 @@ demo-check: walking the demo over HTTP at http://127.0.0.1:8100
 ✓ Trace  adjuster_a reads the claim's trace                         expected role                                     got role
 ✓ Trace  adjuster_a reads security events                           expected role                                     got role
 ✓ Trace  audit row audit.view                                       expected audit.view role                          got audit.view role
-demo-check: PASS: 67/67 steps as expected
+✓ Flow   stages from recorded replies (audit)                       expected coverage, damage, extraction             got coverage, damage, extraction
+✓ Flow   fraud check                                                expected HTTP 200                                 got HTTP 200
+✓ Flow   recommendation                                             expected fast_track                               got fast_track
+✓ Flow   reasons                                                    expected all_checks_clear                         got all_checks_clear
+✓ Flow   reserve (INR)                                              expected 26750.00                                 got 26750.00
+✓ Flow   propose 26750.00: routed to                                expected adjuster                                 got adjuster
+✓ Flow   adjuster_a approves own request                            expected self_approval                            got self_approval
+✓ Flow   adjuster_b approves                                        expected approved                                 got approved
+✓ Flow   settlement executes                                        expected paid                                     got paid
+✓ Flow   execute again                                              expected paid                                     got paid
+✓ Flow   payment.executed rows (executed once)                      expected 1                                        got 1
+✓ Flow   audit row payment.approve                                  expected payment.approve self_approval            got payment.approve self_approval
+✓ Review stages from recorded replies (audit)                       expected coverage, damage, extraction             got coverage, damage, extraction
+✓ Review recommendation                                             expected standard_review                          got standard_review
+✓ Review reasons                                                    expected late_notice                              got late_notice
+✓ Review before licence                                             expected standard_review                          got standard_review
+✓ Review before licence reasons                                     expected coverage_unclear                         got coverage_unclear
+✓ Invest stages from recorded replies (audit)                       expected coverage, damage, extraction             got coverage, damage, extraction
+✓ Invest fraud signals                                              expected inflated_estimate (0 links)              got inflated_estimate (0 links)
+✓ Invest recommendation                                             expected refer_to_investigation                   got refer_to_investigation
+✓ Invest only referral reason                                       expected fraud_signal_open                        got fraud_signal_open
+✓ Invest reserve (INR)                                              expected 71000.00                                 got 71000.00
+✓ Invest investigator's case cites the signal                       expected cited                                    got cited
+✓ Invest propose 71000.00: routed to                                expected adjuster                                 got adjuster
+✓ Invest adjuster_a approves own request                            expected self_approval                            got self_approval
+✓ Invest adjuster_b approves                                        expected approved                                 got approved
+✓ Invest execute with the case open                                 expected open_investigation                       got open_investigation
+✓ Invest investigator closes the case                               expected HTTP 200                                 got HTTP 200
+✓ Invest execute after closure (hold released)                      expected paid                                     got paid
+✓ Invest audit row payment.held                                     expected payment.held open_investigation          got payment.held open_investigation
+demo-check: PASS: 97/97 steps as expected
 ```
