@@ -1,6 +1,6 @@
 # Presentation outline: 10-minute design talk and live demo
 
-**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-16, main at `a841025` (after #82); test, ADR, leakage-test and weakness counts, plates and the demo order re-read on 2026-12-19 (main at ea35826 and 4a5167e).** Every number comes from `evidence/` ([index](../../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 For the panel presentation (Teams, recorded). The owner builds the slides; this
 page is the content. Talk in English. Each slide: key message, bullets, evidence, speaker
@@ -84,10 +84,10 @@ every capability is labelled built, partial, stubbed or designed only.
 - **Stubbed:** policy admin, payment rails, garage portal ([scope-matrix.md §3](../scope-matrix.md)).
 - **Designed only:** job queue, multi-agent orchestration, catastrophe mode, letters,
   fairness monitoring ([scope-matrix.md §5](../scope-matrix.md)).
-- Test suite: **2,915 passed** on main at 782feb6 (2026-12-18, after #139): CI run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569) on SQLite and on PostgreSQL, every job green, and `make check` in the unzipped submission zip on 2026-12-19
+- Test suite: **2,960 passed** on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036) on SQLite and on PostgreSQL, every job green; 2,946 in `make check` in the unzipped submission zip on 19c1a48 the same morning
   ([evidence/README.md](../../evidence/README.md) E1, E32).
-  **111 ADRs, 88 decided by the owner** (90 high, 21 low; 108 accepted, 2 proposed,
-  1 superseded; ADR-147 decided by the agent) ([docs/adr/README.md](../adr/README.md)).
+  **143 ADRs, 116 decided by the owner, 27 by the agent** (118 high, 25 low; 140 accepted, 2 proposed
+  (ADR-131, ADR-132), 1 superseded; counted on main at 4a5167e, 2026-12-19) ([docs/adr/README.md](../adr/README.md)).
 
 **Evidence:** [docs/scope-matrix.md](../scope-matrix.md); [evidence/README.md](../../evidence/README.md) E1.
 
@@ -99,8 +99,8 @@ changes go through approval. What is stubbed is what the brief allowed to stub: 
 admin, payment rails, the garage portal. Fraud has four rules now, the newest linking
 claims that share a bank account or a phone. What I did not build is listed just as
 clearly: there is no job queue, and of the Requirement 2 items the judge, the AI monitoring
-view and the investigation hold are partly built, the rest designed only. Two thousand one
-hundred and twenty-four tests pass in CI on SQLite and PostgreSQL. The scope matrix has one
+view and the investigation hold are partly built, the rest designed only. Two thousand nine
+hundred and sixty tests pass in CI on SQLite and PostgreSQL. The scope matrix has one
 row per capability the assignment names, with the test id that proves it.
 
 ---
@@ -430,18 +430,22 @@ the refusals visible in the audit trail.
 Setup before the call (README, *Run the API and the web UI*): `make demo-warm` once on the
 demo machine, `make demo-check` to see every step pass, then `make demo` (re-seeds, starts the
 API and the web UI, opens it, prints the URL and the checklist) right before the recording. Decide
-beforehand whether to start with `make demo ENV_FILE=.env` (the key; see step 5).
+beforehand whether to start with `make demo ENV_FILE=.env` (the key; see step ②).
+
+Order as in [demo-script.md](../demo-script.md) and [demo-guide.ja.html](../demo-guide.ja.html):
+Part 1, the main flow on three claims (① → ② → ③, CL-60102 spare), then three of Part 2's red-line controls and the trace.
 
 | Step | Who (account menu) | What to show | Red line | Source |
 |---|---|---|---|---|
-| 1. Payout above authority (Q5) | `adjuster_a`, `adjuster_b`, `settlement_service`, `claims_manager` | Propose ₹4.2 lakh on CL-30418 without a reason → refused; with a reason → routed to senior adjuster; self-approval refused; `authority_limit`; execute → `approval_required`; audit trail | 3 | [demo-script.md Q5](../demo-script.md) |
-| 2. Payee change after approval (Q3) | `adjuster_a`, `adjuster_b`, `senior_a` | Payee change on CL-30877 voids 1 earlier approval; verification by another person; approval by a third | 3 | [demo-script.md Q3](../demo-script.md) |
-| 3. Open investigation holds payment (Not canned) | `investigator`, `adjuster_a`, `adjuster_b`, `settlement_service` | Case on CL-30502, then a ₹1,50,000 payout approved but execution refused `open_investigation` | 3 | [demo-script.md *Not canned*](../demo-script.md) |
-| 4. Garage asks for the medical report (Q6) | `garage_partner`, `claims_manager` | `restricted_document`; the Copilot question refused; both refusals in the audit trail | 1 (health data), access | [demo-script.md Q6](../demo-script.md) |
-| 5. Coverage with citations (Q1), **only if the key is set** | `adjuster_a` | Recommendation `standard_review` with reasons, never reject; reserve ₹1,79,000 with clause ids; coverage check with clause and page; photos blurred | 1, 2 | [demo-script.md Q1](../demo-script.md) |
-| 6. Trace | `claims_manager` | CL-30418 from intake to payout; security events across claims | evidence | [demo-script.md *Trace*](../demo-script.md) |
+| ① CL-60101, fast track to payout | `adjuster_a`, `adjuster_b`, `settlement_service`, `claims_manager` | Stages from recorded replies; `fast_track`, reserve ₹26,750; propose; self-approval refused; approve as another adjuster; execute → `paid`, a second execute pays nothing; audit rows | 2, 3 | [demo-script.md ①](../demo-script.md) |
+| ② CL-60104, missing licence submitted on the spot | `adjuster_a` | `standard_review` before; upload the licence PDF and reassess; with the key a live result (can differ, ADR-175); without it the hold and `standard_review` | 1, 2 | [demo-script.md ②](../demo-script.md) |
+| ③ CL-60103, investigation holds the payout | `investigator`, `adjuster_a`, `adjuster_b`, `settlement_service` | `inflated_estimate` signal; `refer_to_investigation`; case opened citing it; ₹71,000 approved, execution refused `open_investigation`; leave the case open | 3 | [demo-script.md ③](../demo-script.md) |
+| Q5. Payout above authority | `adjuster_a`, `adjuster_b`, `settlement_service`, `claims_manager` | ₹4.2 lakh on CL-30418: without a reason refused; with a reason routed to senior adjuster; `authority_limit`; execute → `approval_required` | 3 | [demo-script.md Q5](../demo-script.md) |
+| Q3. Payee change after approval | `adjuster_a`, `adjuster_b`, `senior_a` | Payee change on CL-30877 voids 1 earlier approval; verification by another person; approval by a third | 3 | [demo-script.md Q3](../demo-script.md) |
+| Q6. Garage asks for the medical report | `garage_partner`, `claims_manager` | `restricted_document`; the Copilot question refused; both refusals in the audit trail | 1 (health data), access | [demo-script.md Q6](../demo-script.md) |
+| Trace | `claims_manager` | CL-30418 from intake to payout; security events across claims | evidence | [demo-script.md *Trace*](../demo-script.md) |
 
-- Without the key, step 5 shows "held: llm_unavailable" and stores nothing: say this is the
+- Without the key, step ②'s reassessment shows "held: llm_unavailable" and stores nothing: say this is the
   fail-closed design, not a crash ([demo-script.md](../demo-script.md); W102).
 - The web UI is the only UI (ADR-169): there is no second UI to switch to (W340). If it
   fails, say what the screen would show and go on; `make demo-check` prints every scene's
@@ -454,14 +458,15 @@ beforehand whether to start with `make demo ENV_FILE=.env` (the key; see step 5)
 
 **Evidence:** [docs/demo-script.md](../demo-script.md); [evidence/ui/README.md](../../evidence/ui/README.md).
 
-**Speaker notes:** In the demo I will not show a happy path first; I will try to break the
-red lines and let you watch the system refuse. I propose a payout above my authority, try
-to approve my own request, and try to execute without approval; each is refused and lands
-in the audit trail. Then a payee change after approval: the old approval is voided, and the
-new account needs two other people. Then an open investigation holds a payout that was
-already approved. Then a garage asks for a medical report and is refused. Everything you
-see on screen is a token. If the model key is set, I also show a coverage check with the
-clause and page cited.
+**Speaker notes:** First the main flow on three claims. A complete claim goes to fast
+track and is paid, and I cannot approve my own payout. A claim missing its licence: I upload
+the licence and the claim is reassessed; without the model key you see it held, by design.
+A claim with an estimate at twice the market rate: the signal sends it to investigation,
+and an approved payout is held while the case is open. Then I try to break the red lines:
+a payout above my authority, a payee change after approval that voids the old approval, and
+a garage asking for a medical report. Each refusal lands in the audit trail. Everything you
+see on screen is a token, and the model answers for these claims were recorded once and
+replayed, which I say on screen.
 
 ---
 
@@ -474,8 +479,8 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 
 | Number on the slides | Slide | Today (main at f9c6454 or a841025, 2026-12-16) | Re-read from |
 |---|---|---|---|
-| Test count | 2 | 2,915 passed on main at 782feb6 (2026-12-18, after #139): CI run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569), SQLite and PostgreSQL, every job green; the same count in `make check` in the unzipped zip on 2026-12-19 (E32) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
-| ADR count and human-decided count | 2 | 111 ADRs, 88 decided by a human (90 high, 21 low; 108 accepted, 2 proposed, 1 superseded) on a841025; ADR-147 decided by the agent (low) | [docs/adr/README.md](../adr/README.md) |
+| Test count | 2 | 2,960 passed on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036), SQLite and PostgreSQL, every job green; 2,946 in `make check` in the unzipped zip on 19c1a48 (E32) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
+| ADR count and human-decided count | 2 | 143 ADRs, 116 decided by a human, 27 by the agent (118 high, 25 low; 140 accepted, 2 proposed, 1 superseded) on main at 4a5167e, 2026-12-19 | [docs/adr/README.md](../adr/README.md) |
 | Leakage tests | 4 | 65 tests collected on 2026-12-19 (main at 97c01bc), each asserting 0 canary hits; security job 154 leakage and negative tests passed (run 50418866056, main at 19c1a48) | `uv run pytest tests/leakage --collect-only`; CI security job |
 | Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53, Wilson 95% 0.774–0.947) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded). Always beside near-real: 0.549 (778/1,416) / 0.556 (89/160) / 0.980 (244/249) ([near-real-data.md §4.2](../../evidence/near-real-data.md)) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
 | Real-photo plate leak | 4, 8 | Test split after ADR-157 and ADR-160: 0 of 902 sent sharp, 86 held (measured once a configuration); valid 5 of 1,840, train small plates 16 of 645 (W288). After ADR-137: 2. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
