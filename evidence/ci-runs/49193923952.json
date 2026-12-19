@@ -1,0 +1,68 @@
+{
+  "run_id": 49193923952,
+  "url": "https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49193923952",
+  "head_sha": "765879d9c07e7a7734c67bb6646d55f099b7d969",
+  "branch": "evidence/ci-fail-functional",
+  "event": "workflow_dispatch",
+  "created_at": "2026-12-14T01:46:32Z",
+  "updated_at": "2026-12-14T01:52:40Z",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "name": "security",
+      "conclusion": "success",
+      "started_at": "2026-12-14T01:46:35Z",
+      "completed_at": "2026-12-14T01:48:09Z",
+      "log_excerpt": [
+        "No known vulnerabilities found",
+        "140 passed in 66.51s (0:01:06)"
+      ]
+    },
+    {
+      "name": "check",
+      "conclusion": "success",
+      "started_at": "2026-12-14T01:46:36Z",
+      "completed_at": "2026-12-14T01:50:09Z",
+      "log_excerpt": [
+        "193 passed in 3.52s",
+        "1270 passed, 1 warning in 166.33s (0:02:46)"
+      ]
+    },
+    {
+      "name": "protected-paths",
+      "conclusion": "success",
+      "started_at": "2026-12-14T01:46:35Z",
+      "completed_at": "2026-12-14T01:46:46Z",
+      "log_excerpt": []
+    },
+    {
+      "name": "functional",
+      "conclusion": "success",
+      "started_at": "2026-12-14T01:46:35Z",
+      "completed_at": "2026-12-14T01:52:39Z",
+      "log_excerpt": [
+        "193 passed in 4.13s",
+        "1270 passed, 20 warnings in 305.13s (0:05:05)"
+      ]
+    },
+    {
+      "name": "ai-quality",
+      "conclusion": "failure",
+      "started_at": "2026-12-14T01:46:35Z",
+      "completed_at": "2026-12-14T01:46:57Z",
+      "log_excerpt": [
+        "30 passed in 11.23s",
+        "eval-gate: FAIL: no recording of the model's replies (eval/recordings/replies.json); run python -m harness.eval_gate --record with OPENAI_API_KEY (ADR-090)",
+        "Process completed with exit code 2."
+      ]
+    },
+    {
+      "name": "promote-staging",
+      "conclusion": "skipped",
+      "started_at": "2026-12-14T01:52:40Z",
+      "completed_at": "2026-12-14T01:52:39Z",
+      "log_excerpt": []
+    }
+  ],
+  "excerpt_note": "A few result lines per job from `gh run view <id> --log`, timestamps stripped; whole logs are not committed."
+}

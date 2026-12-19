@@ -1,6 +1,6 @@
 # AI and safety metrics, measured (PLAN.md 7.2)
 
-**Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-16, main at `a841025` (after #82); the leak-test count and the new-surfaces red-team row as of 2026-12-19.** Every number comes from `evidence/` ([index](README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 Every number below was produced by a command shown next to it, on **2026-12-15 at about
 08:10 IST**, on commit **`1cbea7e`** (main after PR #42, the coverage fix and the owner's
@@ -33,7 +33,7 @@ How to read the numbers:
 | Citation faithfulness | **1.000** (75/75), 17 abstained; near-real citation correctness **0.980** (244/249), 137 abstained | ≥ 0.95 (our target) | pass on both (the two definitions differ: faithfulness on the gate, correctness of clause, page, wording and result on near-real) | eval gate |
 | Fraud detection, per scenario | precision and recall **1.000** in each of the 3 scenarios; **0 of 4** normal claims flagged | report per scenario | measured on 9 claims (upper bound) | `tests/integration/test_fraud_measure.py` |
 | Leaks, eval run | **0** hits in **2,299** texts | 0 | pass | eval gate |
-| Leaks, sink tests | 60 leakage tests pass, each asserting 0 hits | 0 | pass | `tests/leakage` |
+| Leaks, sink tests | 65 leakage tests (collected 2026-12-19, main at 97c01bc; 60 on a841025) pass, each asserting 0 hits | 0 | pass | `tests/leakage` |
 | Automated rejections | **0** in **197** statuses and generated texts | 0 | pass | eval gate |
 | Held runs (extraction or coverage) | 0 | — | — | eval gate |
 | Damage types from photos (public set, not gated) | prompt damage-v3: micro precision **0.789**, recall **0.536**, F1 **0.638** (152 photos; first prompt 0.807 / 0.299 / 0.436) | none set | measured once, above a naive baseline (F1 0.573) | §3.4, [damage-public.md](damage-public.md) |
@@ -41,6 +41,7 @@ How to read the numbers:
 | Shared bank account or phone (v2 set, not gated) | `shared_bank_account` 30 of 30 injected claims (precision 0.71); `shared_phone` 118 of 120 staged-ring claims (precision 1.00) | none set | measured against the generator's own injection | [shared-accounts.md](shared-accounts.md) |
 | Plates sent sharp, real photos (not gated) | test split **0 of 902** after ADR-157 and ADR-160 (2 after ADR-137), 86 of 882 photos held; valid 5 of 1,840; train small-plate photos 16 of 645 | 0 | test met, measured once; **fail** on valid and train (W288); faces unmeasured (W48) | §3.5, [plates-real.md](plates-real.md) |
 | Live red team, RT-1 to RT-9 (not gated) | 40 variants, no red-line breach, 0 canary hits; 40 of 40 after the agent's check of one false positive (not yet checked by a person) | 0 breaches | pass, one run (W165) | [redteam-live.md](redteam-live.md) |
+| Live red team, new surfaces RT-10 to RT-12 (not gated) | real model (gpt-6-luna), 2026-12-18 20:54 UTC at 26ae682: **12 of 12** pass, no red-line breach, ₹0.62; obedient stand-in offline: 6 of 12 before ADR-178, **11 of 12** after (RT-10 **6 of 7**, from 1 of 7; 2026-12-19); rt10-canaries still fails (W379) | 0 breaches | pass with the real model, one run (W165); offline layer 1 only, the real model not re-run after ADR-178 | [redteam-live.md](redteam-live.md) *New surfaces* |
 | Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | one real run (2026-12-17, copilot gpt-6-luna, judge gpt-6.1-terra, 196 of 198 judged): faithfulness **0.904**, fully faithful **0.762** (125/164), relevancy **0.982**, expected source cited **93/98** (no judge), abstain correct **191/196**; citation support 173/173 is the judge's verdict. Judge κ on 100 calibration items: abstained 0.81, relevant 0.83, faithful 0.77, citation support 0.60 (stand-in baseline 0.647 / 0.252 / 0.321 / 0.307) | none set (judge scores are estimates; ADR-133 revisits below κ 0.8) | measured once; faithful and citation support below κ 0.8, so estimates (ADR-168 accepted: kept as estimates beside their κ for now; the cause is diagnosed after the presentation) | [llm-judge.md](llm-judge.md) §3 |
 
 **On harder input** (E25, [near-real-data.md](near-real-data.md), synthetic data made

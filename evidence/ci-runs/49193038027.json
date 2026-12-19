@@ -1,0 +1,74 @@
+{
+  "run_id": 49193038027,
+  "url": "https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49193038027",
+  "head_sha": "201ef167cb57a6c941664a9078b635bb26879edf",
+  "branch": "evidence/ci-fail-functional",
+  "event": "workflow_dispatch",
+  "created_at": "2026-12-14T01:38:26Z",
+  "updated_at": "2026-12-14T01:45:49Z",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "name": "security",
+      "conclusion": "success",
+      "started_at": "2026-12-14T01:38:30Z",
+      "completed_at": "2026-12-14T01:40:16Z",
+      "log_excerpt": [
+        "No known vulnerabilities found",
+        "140 passed in 69.73s (0:01:09)"
+      ]
+    },
+    {
+      "name": "ai-quality",
+      "conclusion": "failure",
+      "started_at": "2026-12-14T01:38:30Z",
+      "completed_at": "2026-12-14T01:38:52Z",
+      "log_excerpt": [
+        "30 passed in 11.38s",
+        "eval-gate: FAIL: no recording of the model's replies (eval/recordings/replies.json); run python -m harness.eval_gate --record with OPENAI_API_KEY (ADR-090)",
+        "Process completed with exit code 2."
+      ]
+    },
+    {
+      "name": "protected-paths",
+      "conclusion": "success",
+      "started_at": "2026-12-14T01:38:30Z",
+      "completed_at": "2026-12-14T01:38:41Z",
+      "log_excerpt": []
+    },
+    {
+      "name": "functional",
+      "conclusion": "failure",
+      "started_at": "2026-12-14T01:38:30Z",
+      "completed_at": "2026-12-14T01:45:48Z",
+      "log_excerpt": [
+        "193 passed in 5.07s",
+        "E       assert 200 == 403",
+        "E       AssertionError: assert 200 == 403",
+        "2 failed, 1268 passed, 20 warnings in 364.40s (0:06:04)",
+        "Process completed with exit code 2."
+      ]
+    },
+    {
+      "name": "check",
+      "conclusion": "failure",
+      "started_at": "2026-12-14T01:38:30Z",
+      "completed_at": "2026-12-14T01:44:44Z",
+      "log_excerpt": [
+        "193 passed in 5.02s",
+        "E       assert 200 == 403",
+        "E       AssertionError: assert 200 == 403",
+        "2 failed, 1268 passed, 1 warning in 325.54s (0:05:25)",
+        "Process completed with exit code 2."
+      ]
+    },
+    {
+      "name": "promote-staging",
+      "conclusion": "skipped",
+      "started_at": "2026-12-14T01:45:49Z",
+      "completed_at": "2026-12-14T01:45:49Z",
+      "log_excerpt": []
+    }
+  ],
+  "excerpt_note": "A few result lines per job from `gh run view <id> --log`, timestamps stripped; whole logs are not committed."
+}
