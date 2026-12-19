@@ -246,6 +246,27 @@ def register(app: FastAPI, ui: Ui) -> None:
             request, "monitoring.html", report=report, windows=WINDOWS, hours=hours, **review
         )
 
+    # --- claims operations (ADR-179) ---
+
+    @app.get("/monitoring/claims", response_class=HTMLResponse)
+    def claims_monitoring(request: Request, hours: str = "168") -> HTMLResponse:
+        if hours not in WINDOWS:
+            hours = "168"
+        if ui.token(request) is None:
+            return ui.render(
+                request, "monitoring_claims.html", report=None, windows=WINDOWS, hours=hours
+            )
+        report = ui.get(request, f"/monitoring/claims?{urlencode({'hours': hours})}")
+        review = ops.claims_triage(report.body) if report.ok else {}
+        return ui.render(
+            request,
+            "monitoring_claims.html",
+            report=report,
+            windows=WINDOWS,
+            hours=hours,
+            **review,
+        )
+
     # --- first notice by phone ---
 
     @app.get("/intake", response_class=HTMLResponse)
