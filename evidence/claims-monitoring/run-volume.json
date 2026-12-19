@@ -1,0 +1,97 @@
+{
+ "v2_claims": 19020,
+ "sampled": 2000,
+ "seed": 7,
+ "filed": 2000,
+ "not_filed_by_status": {},
+ "file_seconds": 38.0,
+ "recommendation_http": {
+  "200": 2000
+ },
+ "recommend_seconds": 15.7,
+ "read_seconds": [
+  1.06,
+  1.076,
+  1.095
+ ],
+ "report": {
+  "status": "green",
+  "claims": {
+   "total": 2000,
+   "open": 2000,
+   "by_status": {
+    "received": 2000,
+    "pending_docs": 0,
+    "in_review": 0,
+    "investigation": 0,
+    "approved": 0,
+    "paid": 0,
+    "closed": 0
+   },
+   "received_in_window": 2000
+  },
+  "held": {
+   "count": 0,
+   "by_reason": {},
+   "oldest_age_hours": null
+  },
+  "recommendations": {
+   "runs": 2000,
+   "claims": 2000,
+   "by_recommendation": {
+    "fast_track": 0,
+    "standard_review": 2000,
+    "refer_to_investigation": 0
+   },
+   "fast_track_rate": 0.0,
+   "refer_to_investigation_rate": 0.0
+  },
+  "cycle_times": {
+   "intake_to_recommendation": {
+    "claims": 2000,
+    "reached": 2000,
+    "pending": 0,
+    "p50_hours": 0.01,
+    "p95_hours": 0.01
+   },
+   "intake_to_payout": {
+    "claims": 2000,
+    "reached": 0,
+    "pending": 2000,
+    "p50_hours": null,
+    "p95_hours": null
+   }
+  },
+  "approvals_pending": 0,
+  "payout_requests": {
+   "requests": 0,
+   "by_required_role": {
+    "adjuster": 0,
+    "senior_adjuster": 0,
+    "claims_manager": 0,
+    "committee": 0
+   },
+   "above_adjuster_authority": 0,
+   "above_adjuster_share": null,
+   "paid_in_window_requests": 0,
+   "paid_above_adjuster_authority": 0,
+   "approvals": 0,
+   "approvals_beyond_authority": 0,
+   "self_approvals": 0
+  },
+  "payee_changes_on_hold": 0,
+  "open_investigations": 0,
+  "checks": {
+   "held_oldest_hours": "no_data",
+   "approval_pending_oldest_hours": "no_data",
+   "payee_change_pending_oldest_hours": "no_data",
+   "investigation_open_oldest_hours": "no_data",
+   "intake_to_recommendation_p95_hours": "green",
+   "intake_to_payout_p95_hours": "no_data",
+   "approvals_beyond_authority": "green",
+   "self_approvals": "green"
+  }
+ },
+ "leaks_in_logs_and_reports": [],
+ "texts_scanned": 18010
+}

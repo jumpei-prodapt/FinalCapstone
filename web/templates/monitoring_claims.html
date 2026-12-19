@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}{{ t("Claims operations") }}{% endblock %}
+{% block content %}
+<div class="pagehead ops-head">
+  <h1>{{ t("Oversight") }}</h1>
+  {% if report and report.ok %}
+  <div class="period">
+    <nav aria-label="{{ t('Window') }}">
+    {% for value, text in windows.items() %}
+      <a href="/monitoring/claims?hours={{ value }}"{% if value == hours %} aria-current="page"{% endif %}>{{ t(text) }}</a>
+    {% endfor %}
+    </nav>
+    <a class="btn" href="/monitoring/claims?hours={{ hours }}">{{ t("Refresh report") }}</a>
+  </div>
+  {% endif %}
+</div>
+{% include "partials/oversight_nav.html" %}
+{% if report is none %}
+<div class="card filled"><p>{{ t("Pick a demo identity in the menu at the top right.") }}</p></div>
+{% elif report.ok %}
+{% set b = report.body %}
+{% set counts = b.summary.checks_by_status %}
+{% set urgent = counts.get("red", 0) %}
+{% set today = counts.get("amber", 0) %}
+<div class="ops">
+  <section class="card ops-overview" data-testid="claims-ops-summary">
+    <div class="between">
+      <h2>
+        {% if urgent %}{{ t("Checks need immediate attention") }}
+        {% elif today %}{{ t("Review these checks today") }}
+        {% else %}{{ t("No threshold alerts in this period") }}{% endif %}
+      </h2>
+      <span>{{ b.window.since[:16] | replace("T"," ") }} – {{ b.window.until[:16] | replace("T"," ") }} UTC</span>
+    </div>
+    <dl class="ops-counts">
+      <div><dt>{{ t("Open claims") }}</dt><dd>{{ b.claims.open }}</dd></div>
+      <div><dt>{{ t("Received in this period") }}</dt><dd>{{ b.claims.received_in_window }}</dd></div>
+      <div{% if b.held.count %} class="caution"{% endif %}><dt>{{ t("Held items") }}</dt><dd>{{ b.held.count }}</dd></div>
+      <div><dt>{{ t("Payouts waiting for approval") }}</dt><dd>{{ b.approvals.pending.count }}</dd></div>
+      <div><dt>{{ t("Payee changes waiting") }}</dt><dd>{{ b.payee_changes_on_hold.count }}</dd></div>
+      <div><dt>{{ t("Open investigations") }}</dt><dd>{{ b.open_investigations.count }}</dd></div>
+    </dl>
+    <p class="muted">{{ t("Queues and ages are as of the time of this read; flows count the selected period.") }}</p>
+  </section>
+
+  {% if alerts %}
+  <section class="ops-alerts">
+    <h2>{{ t("Checks to review") }}</h2>
+    {% for a in alerts %}
+    <article class="ops-alert {{ a.status }}" data-testid="claims-ops-alert">
+      <div>
+        <span class="badge st-{{ a.status }}">{{ t("Act now") if a.status == "red" else t("Review today") }}</span>
+        <h3>{{ t(a.title) }}</h3>
+      </div>
+      <div><strong class="num">{{ a.value }}</strong> <span>{{ t("Red at") if a.status == "red" else t("Amber at") }} {{ a.limit }}</span></div>
+      <div><strong>{{ t(a.owner) }}</strong><p>{{ t(a.action) }}</p></div>
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <div class="ops-body">
+    <section class="card" data-testid="claims-ops-held">
+      <h2>{{ t("What waits and why") }}</h2>
+      <table class="grid small">
+        <thead><tr><th>{{ t("Queue") }}</th><th>{{ t("Items") }}</th><th>{{ t("Oldest") }}</th><th>{{ t("Oldest claims") }}</th></tr></thead>
+        <tbody>
+        {% for title, q in [("Held items", b.held), ("Payouts waiting for approval", b.approvals.pending), ("Payee changes waiting", b.payee_changes_on_hold), ("Open investigations", b.open_investigations)] %}
+          <tr><th scope="row">{{ t(title) }}</th><td>{{ q.count }}</td>
+            <td>{{ q.oldest_age_hours ~ " h" if q.oldest_age_hours is not none else "—" }}</td>
+            <td>{% for cid in q.oldest_claim_ids %}<a class="mono" href="/claims/{{ cid }}">{{ cid }}</a>{{ ", " if not loop.last }}{% else %}—{% endfor %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <h3>{{ t("Held items by reason") }}</h3>
+      <table class="grid small">
+        <tbody>
+        {% for code, n in b.held.by_reason.items() %}
+          {% set stage, _, reason = code.partition(":") %}
+          <tr><td>{{ t(stage) }} · <code>{{ label(reason) }}</code></td><td>{{ n }}</td></tr>
+        {% else %}<tr><td class="muted">{{ t("No holds recorded.") }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+    <section class="card usage">
+      <h2>{{ t("Recommendations in this period") }}</h2>
+      {% set mix = b.recommendations %}
+      <dl>
+        <div><dt>{{ t("Claims with a recommendation") }}</dt><dd>{{ mix.claims }}</dd></div>
+        {% for code, n in mix.by_recommendation.items() %}
+        <div><dt>{{ label(code) }}</dt><dd>{{ n }}</dd></div>
+        {% endfor %}
+        <div><dt>{{ t("Fast-track rate") }}</dt><dd>{{ (mix.fast_track_rate * 100) | round(1) ~ "%" if mix.fast_track_rate is number else "—" }}</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="card stage-overview">
+    <h2>{{ t("Open claims by step") }}</h2>
+    <table>
+      <thead><tr><th>{{ t("Stage") }}</th><th>{{ t("Completed") }}</th><th>{{ t("Held") }}</th><th>{{ t("Out of date") }}</th><th>{{ t("Not run") }}</th></tr></thead>
+      <tbody>
+        {% for row in b.stages.by_stage %}
+        <tr><th scope="row">{{ t(row.stage) }}</th><td>{{ row.completed }}</td>
+          <td>{% if row.held %}<span class="tag warn">{{ row.held }}</span>{% else %}0{% endif %}</td>
+          <td>{{ row.stale }}</td><td>{{ row.not_run }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <div class="ops-body">
+    <section class="card" data-testid="claims-ops-cycle">
+      <h2>{{ t("Cycle times") }}</h2>
+      <table class="grid small">
+        <thead><tr><th></th><th>{{ t("Received") }}</th><th>{{ t("Reached") }}</th><th>{{ t("Not yet") }}</th><th>P50</th><th>P95</th></tr></thead>
+        <tbody>
+        {% for title, c in [("Intake to recommendation", b.cycle_times.intake_to_recommendation), ("Intake to payout", b.cycle_times.intake_to_payout)] %}
+          <tr><th scope="row">{{ t(title) }}</th><td>{{ c.claims }}</td><td>{{ c.reached }}</td><td>{{ c.pending }}</td>
+            <td>{{ c.p50_hours ~ " h" if c.p50_hours is not none else "—" }}</td><td>{{ c.p95_hours ~ " h" if c.p95_hours is not none else "—" }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    <section class="card usage">
+      <h2>{{ t("Payout requests in this period") }}</h2>
+      {% set w = b.approvals.window %}
+      <dl>
+        <div><dt>{{ t("Requests") }}</dt><dd>{{ w.requests }}</dd></div>
+        <div><dt>{{ t("Above the adjuster's authority") }}</dt><dd>{{ w.above_adjuster_authority }}</dd></div>
+        <div><dt>{{ t("Approvals beyond authority") }}</dt><dd>{{ w.approvals_beyond_authority }}</dd></div>
+        <div><dt>{{ t("Approvals by the requester") }}</dt><dd>{{ w.self_approvals }}</dd></div>
+      </dl>
+      <table class="grid small" data-testid="claims-by-required-role">
+        <thead><tr><th>{{ t("Required approver") }}</th><th>{{ t("Requests") }}</th><th>{{ t("Waiting for approval") }}</th></tr></thead>
+        <tbody>{% for role, n in w.by_required_role.items() %}<tr><td>{{ label(role) }}</td><td>{{ n }}</td><td>{{ b.approvals.pending.by_required_role[role] }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+  </div>
+
+  <h2>{{ t("Detailed report") }}</h2>
+  <details class="ops-detail">
+    <summary>{{ t("Checks against thresholds") }} ({{ b.checks | length }})</summary>
+    {{ m.table(b.checks, [("status", t("Status")),("metric", t("Metric")),("value", t("Value")),("count", t("n")),("amber", t("Amber at")),("red", t("Red at")),("source", t("Threshold source"))], testid="claims-checks", small=true) }}
+  </details>
+  <details class="ops-detail">
+    <summary>{{ t("Claims by status") }}</summary>
+    <table class="grid small" data-testid="claims-by-status">
+      <tbody>{% for code, n in b.claims.by_status.items() %}<tr><td>{{ label(code) }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</div>
+{% else %}
+{% with r=report, prefix=t("Claims operations") %}{% include "partials/reply.html" %}{% endwith %}
+{% endif %}
+{% endblock %}
