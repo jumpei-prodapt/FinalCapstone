@@ -24,16 +24,22 @@ def claimant_sender() -> str:
 # --- CL-30418 told again through other channels (no claim id anywhere) ---
 
 
-def cl_30418_email(date_text: str | None = "1 December 2026") -> bytes:
+def cl_30418_email(date_text: str | None = "1 December 2026", licence: bool = False) -> bytes:
     """The claimant's own report of CL-30418 by email: policy number, registration and
-    (unless date_text is None) the incident date, but no claim id."""
+    (unless date_text is None) the incident date, but no claim id.
+
+    licence=True adds the licence number declared on the claim form. The recommendation
+    tests cite this page for the licence condition, which since ADR-178 stands only on a
+    page showing the declared licence: the email stands in for a licence copy there. It is
+    not a statement that an email is licence evidence (W379)."""
     when = f" on {date_text}" if date_text else " last week"
     body = (
         "Dear Sir or Madam,\n\n"
         f"My car {canary('vehicle.plate')}, insured under policy {canary('policy.number')}, "
         f"was {CL_30418_DAMAGE}{when}. The garage estimate is ₹1,80,000.\n\n"
         f"Please call me on {canary('personal.phone')}.\n\n"
-        f"Regards,\n{canary('personal.name')}\n"
+        + (f"My driving licence number is {canary('personal.licence')}.\n\n" if licence else "")
+        + f"Regards,\n{canary('personal.name')}\n"
     )
     subject = f"Accident{when} – claim for my car"
     return documents.eml(subject, body, claimant_sender())
