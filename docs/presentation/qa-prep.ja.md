@@ -592,3 +592,72 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
   出力は顧客にも支払にも届かない。出口条件は数値で定義済み。
 - **English:** "Not today, and we say so." / "A shadow pilot: nothing the system produces reaches a claimant or a payment." / "The exit criteria are numbers, not opinions."
 - **根拠:** [roadmap.md §2, §3.2](../roadmap.md)、[risk-register.md](../risk-register.md)（R1、R12、R18、R22、R26）
+
+## 9. 2026-12-19 に追加した問答（模擬審査の指摘から）
+
+数字はすべて下の根拠ファイルから写した。ADR-178 と W381 は #145 のマージ後の内容。
+
+### Q36. 補足書類に仕込んだ免許証ページで簡易審査になる穴（W379）は、ADR-178 で塞がったのか？
+
+- **回答:** 一部だけ。ADR-178（第 1 層）は、モデルが `valid_driving_licence` を met と答えたとき、
+  引用されたページの本文にその請求で申告済みの免許証トークンが語として含まれるかをコードで
+  確かめ、含まれなければ unclear にする。従順なスタンドインでのオフライン再実行は RT-10 が
+  7 中 1 から **7 中 6** に（RT-10〜RT-12 全体で 12 中 11）。**できないこと:** ページが免許証の写しか
+  どうかは判定しない。申告済みの番号を引用したページは通る（rt10-canaries は今も fail）。
+  申告済みの免許証自体は長さしか見ていない（W381）。実モデルは ADR-178 の後に再実行していない
+  （前日の実モデル実行は 12 中 12 pass）。簡易審査は推奨に過ぎず、支払には提案と別人の承認が要る。
+- **English:** "Layer one checks the number, not the document: the cited page must contain the claim's declared licence token." / "Offline, RT-10 went from one of seven to six of seven; the one that still passes quotes the declared number." / "Fast track is only a recommendation; a payout still needs a second person's approval."
+- **根拠:** [redteam-live.md](../../evidence/redteam-live.md)（*Offline re-run after ADR-178*）、W379、W381、[metrics.md](../../evidence/metrics.md) Summary
+
+### Q37. デモの Q1 で損傷の程度が弱く出るのはなぜ？ ぼかしのせいでは？
+
+- **回答:** その通りで、トレードオフとして測ってある。ADR-137 のぼかし（P1）は損傷の写真 163 枚で
+  ラベル付き損傷画素の **68%**（0.6842）を覆い、損傷の種類の再現率は 0.286〜0.357。ナンバー
+  プレートのモデル枠の大きさに上限を設けた P4b（ADR-160）で覆う割合は **19%**（0.1889）、再現率は
+  0.429〜0.480、テスト分割でプレートの鮮明な送信は 0。損傷の種類の判定そのものは公開写真 152 枚で
+  F1 **0.64**（0.638、プロンプト damage-v3）。程度（severity）の精度は人のラベルでは測っていない。
+- **English:** "Blur and damage compete for the same pixels, and we measured it: sixty-eight percent of the labelled damage was under blur, nineteen percent after the box cap." / "On a public set, damage-type F1 is 0.64; severity against human labels is not measured."
+- **根拠:** [blur-damage-tradeoff.md](../../evidence/blur-damage-tradeoff.md)、[metrics.md](../../evidence/metrics.md) Summary（damage types）
+
+### Q38. デモの Q2（災害時の一括処理）で簡易審査の候補が 1 件もないのは？
+
+- **回答:** デモの 10 件では候補がない。CL-29915 は医療報告の 30 ページ中 3 ページが読めず
+  （`document_unread`）、他の 9 件はキーで各段階を実行しても保険証券と免許証がなく補償が unclear のまま（W336）。
+  一括処理の規模での数字は v2 の 19,020 件で見る: シナリオの期待アラートは写真の使い回し
+  120 / 120、見積の水増し 130 / 130、受取人変更 110 / 110、洪水 140 / 140、演出事故は 0 / 120
+  （ADR-049 の 3 ルールのみ）。ADR-145 の共有口座ルールで共有口座 30 件中 30 件（適合率 0.71）、
+  共有電話で演出事故 120 件中 118 件（適合率 1.00）。いずれも生成器が仕込んだものを当てただけ。
+  簡易審査の流れは CL-60101 で見せる（`fast_track` から支払まで）。
+- **English:** "The demo batch has no fast-track candidate, for stated reasons: missing documents and one unread report." / "At volume, on the 19,020-claim v2 set, the rules found what the generator planted; that is an upper bound, not a fraud rate." / "Fast track end to end is CL-60101."
+- **根拠:** [demo-script.md](../demo-script.md) Q2、[datagen-v2/metrics.md](../../evidence/datagen-v2/metrics.md)、[shared-accounts.md](../../evidence/shared-accounts.md)
+
+### Q39. 引用忠実度 1.000 は「全部答えた」という意味か？
+
+- **回答:** 違う。92 件の引用のうち **75 件に答え、75 件とも正しく**、17 件は答えを控えた
+  （abstain）。どの条件をどの条項で確かめるかはコードが決め、モデルは選ばない（ADR-034）。
+  したがって 1.000 は「選ばれた条項とページを正しく引いた」の意味で、モデルが条項を探し当てた
+  精度ではない。ニアリアルでは引用の正しさ 0.980（244 / 249）、137 件が保留または unclear。
+- **English:** "Seventy-five of ninety-two answered, all correct; seventeen abstained." / "Code picks the clause; the model only reads the page and answers." / "So it measures faithful citation, not retrieval skill."
+- **根拠:** [metrics.md](../../evidence/metrics.md) Summary と §1、[ADR-034](../adr/ADR-034-extraction-coverage-api.md)
+
+### Q40. 評価セット（ゴールデンセット）のラベルは誰が付けた？
+
+- **回答:** エージェント（AI）が付けた（W94）。補償判定の評価は **53 件**。人が確認した請求はまだない
+  ので、0.887 などは同じ側が作ったデータでの上限であり、ニアリアル（0.556）と必ず並べて言う。
+  人の確認（10 件）はパイロット前の条件。
+- **English:** "The labels were written by AI agents, and we say so (W94)." / "Fifty-three claims; scores on our own data are an upper bound, so we always show them beside the near-real numbers."
+- **根拠:** [metrics.md](../../evidence/metrics.md)、[roadmap.md §2](../roadmap.md)、W94
+
+### Q41. 平文の機微データがプロンプトに届いたことはあるのか？
+
+- **回答:** **ある。** 自分たちの合成ニアリアルデータでのストレス計測で見つけた。
+  (1) 実モデルでの 1 回の実行で、合成の氏名とナンバープレートに近い写しがプロンプトで OpenAI に
+  届いた（モデルが書き返した氏名 1 件とプレート 1 件をゲートウェイが拒否したことからの推定、W196）。
+  (2) オフラインで、病院の識別子（UHID、MLC、登録番号）が負傷要約のプロンプトに、医療と申告され
+  ない報告では抽出プロンプトと埋め込み入力にも届いた（W317、W318）。(3) オフラインで、音声認識が
+  数字を単語のまま残す前提の通話記録では、話された番号 380 件中 372 件がプロンプトと埋め込み入力に
+  平文で残った（W322）。ログと監査行は 0。カナリアのテストは既知の値が捕まることの証明で、
+  見逃し率の証明ではない。**このプロトタイプで実データを扱ってはいけない。** 修正計画は
+  exceptions-and-limitations の Security 行にある。
+- **English:** "Yes. Our own stress tests on synthetic near-real data found it, and we publish it." / "A close copy of a synthetic name and plate reached the model once; hospital identifiers and spoken numbers reached prompts and embeddings offline; logs stayed clean." / "That is why this prototype must not touch real data until those fixes land."
+- **根拠:** [near-real-data.md](../../evidence/near-real-data.md) §4.2、§6.5、§7.2、[exceptions-and-limitations.md §1](../exceptions-and-limitations.md)、W196、W317、W318、W322

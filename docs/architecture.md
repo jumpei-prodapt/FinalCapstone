@@ -174,8 +174,9 @@ are arithmetic on stated assumptions.
 - **Design response:** intake stores the encrypted original and returns; OCR, extraction,
   coverage and damage become jobs in the PostgreSQL job table above, each worker pool with
   its own concurrency limit, so a surge becomes a queue whose depth and drain time can be
-  watched instead of slow requests. The gateway gets a per-call deadline well below 60 s
-  and a circuit breaker. Several API processes behind a load balancer; PostgreSQL, not
+  watched instead of slow requests. The gateway's per-call limit and circuit breaker are
+  already built (ADR-148: 20 s an attempt and one retry, so a hung call is held after
+  40.5 s as measured; 32 calls in flight). Several API processes behind a load balancer; PostgreSQL, not
   SQLite.
 - **Concurrent OCR slots needed** = peak claims per second × OCR pages per claim × seconds
   per page ÷ target utilisation. Example, every input but one assumed: 40,000 claims a day
@@ -198,7 +199,12 @@ are arithmetic on stated assumptions.
   on average at 40,000 a day, about 3.8 million at a peak factor of 3, and about 4.6
   million during the PDF's load test (100 claims a minute). ADR-010 cites the Launch
   tier's 10 million tokens a minute for Luna-class models; whether residency projects
-  share these limits is open in ADR-010; gpt-6-luna accepted the blurred photos in the real
+  share these limits is open in ADR-010. ADR-010 also quotes the research's surge estimate
+  of about 2.5 million tokens a minute. **Which figure is current:** the load test's
+  measured 1.35 million tokens a minute at 100 claims a minute (below); ADR-010's 2.5 million
+  and the 1.3 to 4.6 million above come from token use per claim assumed before anything
+  was measured, so they are kept as the decision's inputs, not as the current estimate
+  (ADR-010 is a record and is not edited). gpt-6-luna accepted the blurred photos in the real
   load test (1,003 damage calls). Token
   use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
   test measured 13,491 tokens and 9.49 calls a claim (₹0.1846, on the fixture photos; with the
@@ -227,6 +233,22 @@ are arithmetic on stated assumptions.
 | Availability 99.9% | Several API instances and workers; managed PostgreSQL with a standby; the queue keeps intake independent of OCR and the model | None (W128) |
 | Recoverability: rollback in 15 min, affected claims reprocessed | Every release is a versioned artefact (code, prompts, wording index, recogniser rules); rollback is redeploying the previous one. Coverage runs store the wording version and the prompt version, and recommendation runs the rule version, so affected claims can be found by query, but only if the prompt version was changed by hand: in the drill it was not, and affected claims were found by the stored condition statement and the deploy window instead (W133; production stamps a computed hash); extraction replaces its facts on a re-run and damage results are not stored (W57), so those stages need run history added before every affected claim can be identified | [evidence/drill.md](../evidence/drill.md): one coverage catalogue release rolled back in 10 s, 7 affected claims reprocessed and verified, on a local database with a stand-in model |
 | Observability | OTLP traces with a claim id on every span so one claim's intake, OCR, stages, approval and payment join into one view; metrics from the audit and run tables; dashboard | Traces in the database, joined by claim id, with a log view; an AI monitoring view computed from the spans and audit rows (model calls, tokens, cost, latency, holds, abstentions, denials, PSI drift; ADR-127, docs/ai-monitoring-alerts.md); no export, claims metrics or alert delivery (W91, W126, W169, W170) |
+
+**Copilot latency budget (designed, not measured).** The load test of 2026-12-15 (before
+ADR-148) missed the copilot P95 target: 17.43 s against 8 s, 1,256 of 1,260 answered,
+while a single copilot model call took P50 1.67 s and P95 4.04 s
+([load-test.md](../evidence/load-test.md)). The time went to waiting for request threads
+held by OCR and other model calls (W113), and to several calls in a row. The budget the
+design sets for one question, none of it measured yet:
+
+| Part | Design | Bound |
+|---|---|---|
+| Context | The claim's facts, coverage, reserve and signals precomputed by the stage jobs and read from stored rows, not fetched by the model turn by turn | no model call to gather context |
+| Sequential model calls | A cap on calls in a row per question (today ADR-148 caps the whole run at 20 s, each turn at min(15 s, budget left)) | a fixed number, to be set from the measured per-call P95 (4.04 s); not set yet |
+| Streaming | The first tokens shown as they arrive, so the adjuster sees the answer start before it ends | time to first token, not to the last |
+| Worker pool | Copilot calls in their own pool and gateway slots, apart from OCR, extraction and damage jobs, so a surge of stage jobs cannot take the copilot's threads | copilot waits only for copilot calls |
+
+Whether this meets P95 8 s is unknown until the load test is re-run on the job queue.
 
 ### 4.3 Requirement 2 items (designed; mostly not built)
 
