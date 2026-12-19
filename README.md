@@ -148,11 +148,12 @@ Re-running `scripts.demo.seed` deletes the demo database in `data/demo/`.
 | `make gate-ai` | the no-rejection tests, then the eval gate replaying the recorded model replies (no key needed) |
 | `make sim` | the three failure simulations (about 8 minutes, `evidence/failure-sims.md`) |
 
-In a folder unzipped from `git archive` on 2026-12-19 (main at 782feb6), `make check` passed
-(2,915 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop shared
-with other jobs, and `make demo-check` passed 97/97 steps without a model key
-([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). CI run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569)
-on the same commit passed every job: 2,915 tests on SQLite and on PostgreSQL. The PostgreSQL
+In a folder unzipped from `git archive` on 2026-12-19 (main at 5406b9c), `make check` passed
+(3,007 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop shared
+with other jobs, and `make demo-check` passed 103/103 steps without a model key
+([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). The latest CI run recorded in
+[evidence/ci-runs/](evidence/ci-runs/README.md), run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036)
+on ea35826, passed every job: 2,960 tests on SQLite and on PostgreSQL. The PostgreSQL
 targets took 13 to 15 minutes each in the 2026-12-16 dry run; they were not repeated locally.
 
 `make help` lists the rest. Results of each are summarised in
