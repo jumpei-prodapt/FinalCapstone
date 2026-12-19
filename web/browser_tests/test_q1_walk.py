@@ -5,7 +5,7 @@ Not part of `make check`: it needs a browser. Run it with
     uv run --group browser python -m pytest -p no:cacheprovider web/browser_tests -q
 
 It seeds its own state in data/web-check/ (never the running demo's data/demo/), starts its
-own API with no model key (model stages are held: `llm_unavailable`) and its own web UI on
+own API with no model key (pattern B: recorded replies where recorded, ADR-179) and its own web UI on
 free ports, then drives Google Chrome (channel "chrome"; set PLAYWRIGHT_CHANNEL="" to use
 Playwright's own Chromium after `playwright install chromium`). Screenshots go to
 evidence/web-ui/ when WEB_EVIDENCE=1.
@@ -13,7 +13,7 @@ evidence/web-ui/ when WEB_EVIDENCE=1.
 The walk (the redesign, ADR-151 third revision): pick adjuster_a → My work → select
 CL-30418 (its step and next step beside the list) → Run assessment → the claim (stepper,
 what it waits on, whose turn; masked identifiers) → compute recommendation and reserve
-(standard_review, ₹1,79,000.00) → Evidence tab: coverage (held without the key) and the
+(standard_review, ₹1,79,000.00) → Evidence tab: coverage (the recorded reply, badged) and the
 documents → Payout tab → a suggested Copilot question fills the box only → ask (held
 without the key). Every page is checked for the
 canary values and for console errors (a CSP violation would be one).
@@ -128,8 +128,9 @@ def test_q1_walk_in_the_browser(web_url: str) -> None:
         # No hx-push-url: the history cache is off, so the URL stays the claim's (ADR-151).
         expect(page).to_have_url(f"{web_url}/claims/CL-30418?tab=assessment")
         page.get_by_role("button", name="Run coverage check").click()
-        expect(page.locator('[data-code="llm_unavailable"]')).to_be_visible()
-        shot(page, "coverage-held-without-key")
+        expect(page.get_by_test_id("coverage-results")).to_contain_text("within_policy_period")
+        expect(page.get_by_test_id("recorded-reply").first).to_be_visible()
+        shot(page, "coverage-recorded-without-key")
 
         # Documents and photos are in the Evidence tab with the coverage check.
         expect(page.get_by_test_id("documents")).to_be_visible()

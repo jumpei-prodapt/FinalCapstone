@@ -139,9 +139,10 @@ def test_the_demo_scripts_order_gives_every_expected_code(demo: Demo) -> None:
         "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Role", "Hold", "Trace", "Copilot", "AIops",
         "Flow", "Review", "Invest",
     }  # fmt: skip
-    # Q2 comes before Q3 in the script: four signals, and the case cites the photo reuse.
+    # Q2 comes before Q3 in the script: five signals (the batch's four and CL-60103's on the
+    # batch screen, ADR-179), and the case cites the photo reuse.
     shown = {(s.scene, s.what): s.actual for s in steps}
-    assert shown[("Q2", "signals (leads)")] == "4"
+    assert shown[("Q2", "signals (leads)")] == "5"
     assert shown[("Role", "the case cites the photo-reuse signal")] == "cited"
     for canary in load_canaries():
         assert canary.value not in walk.report(steps), canary.data_class
@@ -352,8 +353,11 @@ def test_the_seed_stores_the_flow_claims_model_stages_from_recorded_replies(demo
         assert sorted(r["reason"] for r in recorded_rows) == sorted(flow.MODEL_STAGES)
         assert {r["actor"] for r in recorded_rows} == {"demo_seed"}
     assert flow.INVESTIGATION in flow.RECORDED_CLAIMS
-    # The batch control has no model runs, so no replay should be disclosed there.
-    assert not [r for r in _trail(demo, "CL-30418") if r["action"] == "demo.recorded_reply"]
+    # ADR-179: the batch's stages are replayed too and disclosed the same way; CL-29915's
+    # medical report is never read for a stage, so nothing is disclosed there.
+    rows = [r for r in _trail(demo, "CL-30418") if r["action"] == "demo.recorded_reply"]
+    assert sorted(r["reason"] for r in rows) == sorted(flow.MODEL_STAGES)
+    assert not [r for r in _trail(demo, "CL-29915") if r["action"] == "demo.recorded_reply"]
 
 
 def test_with_no_key_the_fast_track_claim_is_paid_once_after_a_second_adjuster(

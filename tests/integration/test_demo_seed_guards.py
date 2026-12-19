@@ -71,7 +71,9 @@ def test_q1_scan_is_read_and_q1_carries_no_unread_document(
     assert scans == ["done"], scans
     body = recommendations[q1]
     assert body["recommendation"] == "standard_review"
-    assert _codes(body) == {"stage_not_checked"}, body["reasons"]
+    # The seed's recorded stages leave coverage unclear (schedule and licence missing,
+    # ADR-179) and fraud not yet checked: still no unread document.
+    assert _codes(body) == {"coverage_unclear", "stage_not_checked"}, body["reasons"]
 
 
 def test_only_the_injury_claim_carries_an_unread_document(
