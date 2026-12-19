@@ -172,13 +172,14 @@ minutes and **in both patterns**: the seed stores their model stages from the re
 | CL-60104 | parking collision, policy schedule, estimate and photo, driving licence missing | `standard_review` before upload. Live reassessment only after upload (ADR-175) |
 | CL-60103 | policy schedule, licence, repair estimate, synthetic rear impact photo, garage estimate ₹1,44,000 at twice the market rates, from a garage no other claim uses | `refer_to_investigation`, signal `inflated_estimate` |
 
-**Recorded replies, said plainly.** For the original CL-60101 and CL-60102 the seed ran extraction,
-coverage and damage with answers the real model gave once to exactly these tokenised
-prompts (recorded on 2026-12-17 at 18:14 IST, ₹0.26, `evidence/demo-flow-recording.md`). Every check of a
+**Recorded replies, said plainly.** For all four claims the seed ran the model stages with answers the real model gave once to exactly these tokenised
+prompts: CL-60101 and CL-60102 (extraction, coverage and damage; recorded on 2026-12-17 at 18:14 IST, ₹0.26, `evidence/demo-flow-recording.md`),
+CL-60104 (the initial checks only, before the licence upload; recorded 2026-12-18, ₹0.09) and CL-60103 (recorded 2026-12-18, ₹0.11); the dates and
+spend of the last two are in the `meta` block of `scripts/demo/recordings/flow_replies.json`. Every check of a
 live call ran again on the replay: the prompt scan, the photo blur, the reply scan, the
 parsers and each stage's own checks. A prompt with no recording is held, never answered.
-The claim's *History* tab shows one row `demo.recorded_reply` per stage (actor `demo_seed`). If the recording is missing, made by a stand-in model or incomplete, the seed refuses it: the two claims' stages are held and CL-60101 shows `standard_review` with `stage_not_checked`.
-Say it like this: *"These two claims were prepared before the session: the model's answers
+The claim's *History* tab shows one row `demo.recorded_reply` per stage (actor `demo_seed`). If the recording is missing, made by a stand-in model or incomplete, the seed refuses it: the claims' stages are held and CL-60101 shows `standard_review` with `stage_not_checked`.
+Say it like this: *"These claims were prepared before the session: the model's answers
 to their documents were recorded once and replayed into the system, so the screens do not
 depend on the network today. In pattern A I can re-run any step live."*
 

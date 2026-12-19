@@ -2,7 +2,7 @@
 
 **Numbers as of 2026-12-16, main at `a841025` (after #82).** Every number comes from `evidence/` ([index](../../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
-For the panel on Friday 2026-12-18 (Teams, recorded). The owner builds the slides; this
+For the panel presentation (Teams, recorded). The owner builds the slides; this
 page is the content. Talk in English. Each slide: key message, bullets, evidence, speaker
 notes (about 40–60 seconds read aloud).
 
@@ -78,8 +78,8 @@ every capability is labelled built, partial, stubbed or designed only.
   accounts or phones shared across claims, ADR-145), payout and payee change with authority
   limits and audit ([scope-matrix.md §1](../scope-matrix.md)).
 - **Partial:** damage from photos (classified and compared with the estimate line by line;
-  accuracy against human labels unmeasured), copilot-answer judge (built, real-model run
-  not done), AI monitoring (AI side only, stand-in numbers), failure recovery is a person
+  accuracy against human labels unmeasured), copilot-answer judge (built; one real-model run on
+  2026-12-17, two of its four κ below 0.8, so those scores are estimates, ADR-168; slide 5), AI monitoring (AI side only, stand-in numbers), failure recovery is a person
   re-running a stage ([scope-matrix.md §2, §4, §5](../scope-matrix.md)).
 - **Stubbed:** policy admin, payment rails, garage portal ([scope-matrix.md §3](../scope-matrix.md)).
 - **Designed only:** job queue, multi-agent orchestration, catastrophe mode, letters,
@@ -146,7 +146,7 @@ found a plate gap this week: 18 photos to 0 on the test split, still open on oth
 
 | Red line | Enforced by | Evidence |
 |---|---|---|
-| 1. No clear sensitive data in prompts, replies, vectors, logs, traces, errors | Tokenise on intake; gateway checks every prompt and reply; allow-listed logs; photos blurred, Exif stripped | 60 leakage tests, 0 canary hits; eval run 0 hits in 2,299 texts ([metrics.md §3.1–§3.2](../../evidence/metrics.md)) |
+| 1. No clear sensitive data in prompts, replies, vectors, logs, traces, errors | Tokenise on intake; gateway checks every prompt and reply; allow-listed logs; photos blurred, Exif stripped | 65 leakage tests collected on 2026-12-19 (main at 97c01bc), each asserting 0 canary hits; the security job passed 154 leakage and negative tests (run [50418866056](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50418866056), main at 19c1a48); eval run 0 hits in 2,299 texts ([metrics.md §3.1–§3.2](../../evidence/metrics.md)) |
 | 2. The system never rejects a claim | No rejection value in claim status or recommendation enums, nor in the DB schema; rejection wording withheld from generated text | 0 rejections in 197 checked statuses and texts ([metrics.md §3.3](../../evidence/metrics.md)); `tests/architecture/test_no_reject.py` |
 | 3. No payout without the right approval | Authority limits by role, no self-approval, hold on open investigation, re-read before execution, MAC-bound approval, idempotent execution, hash-chained audit | APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS ([scope-matrix.md §1](../scope-matrix.md)); demo Q3, Q5 ([demo-script.md](../demo-script.md)) |
 
@@ -172,12 +172,22 @@ found a plate gap this week: 18 photos to 0 on the test split, still open on oth
   a miss rate (ADR-038, W29): after ADR-156, on held-out sentences 3.3% of undeclared names
   as written and 8.7% with one OCR-style misread still leak, almost all past the gateway;
   those sentences were written by the rules' author (W284) ([pii-recall.md](../../evidence/pii-recall.md) §7.2; W21, W24).
+- **Honest gap on red line 1, text, found by our own stress runs on synthetic near-real data**
+  ([near-real-data.md](../../evidence/near-real-data.md)): in the one real-model run, close copies
+  of a synthetic name and plate reached OpenAI in prompts (inferred from 1 name and 1 plate the
+  model wrote back, which the gateway refused; W196, §4.2); offline, hospital identifiers
+  (UHID, MLC, registration) reached the injury summary prompt, and when the report is not
+  declared medical also the extraction prompts and the embedder input (W317, W318, §6.5);
+  offline, 372 of 380 spoken numbers in generated call transcripts stayed in clear in the
+  prompts and the embedder input when speech-to-text leaves numbers as words (W322, §7.2).
+  Logs and audit rows: 0. The prototype must not process real data until these are fixed
+  ([exceptions-and-limitations.md §1](../exceptions-and-limitations.md), Security row).
 
 **Evidence:** [evidence/metrics.md](../../evidence/metrics.md) §3; [docs/threat-model.md](../threat-model.md) §5; [evidence/ci-failures.md](../../evidence/ci-failures.md).
 
 **Speaker notes:** These three red lines are the contract. Red line one: no clear personal
 data anywhere a model or a log can see it. It is enforced at intake and again at the
-gateway, and sixty leakage tests plant fake values and assert they never come out. Red line
+gateway, and sixty-five leakage tests plant fake values and assert they never come out. Red line
 two: the system never rejects. That is not a prompt instruction; the enums and the
 database simply have no rejection value, and generated text that says "rejected" is
 withheld. Red line three: no payout without the right approval, with authority limits, no
@@ -334,8 +344,9 @@ My answer to them is not a feature; it is the red lines built in with tests and 
 ## Slide 8. Failure points, found and open
 
 **Key message:** We know where it breaks, we measured how, and nothing broke a red line in
-the simulations; the one red-line leak found is on real photos, and the fix cut it from 18
-photos to 2.
+the simulations; the red-line leak found on real photos was cut from 18 photos to 0 on the
+test split, and is not zero on the other splits (W288). Leaks of text values found by our
+own near-real stress runs are on slide 4 and in the exceptions file.
 
 - **Provider hang:** before ADR-148, 40 hung calls took every request thread and the API
   stopped for about 3 minutes; nothing paid, nothing leaked. ADR-148 (time limits, circuit
@@ -478,5 +489,5 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 | Real-model judge scores | 5 | One run, 2026-12-17: faithfulness 0.904, fully faithful 0.762 (125/164), relevancy 0.982, expected source 93/98, abstain 191/196; citation support 173/173 is the judge's verdict (κ 0.60) | [evidence/llm-judge.md §2.2](../../evidence/llm-judge.md) |
 | AI monitoring | 8 | View built; numbers are the stand-in's; flood surge PSI 9.67 on peril; W173 (v2 prompts held) open | [evidence/ai-monitoring.md](../../evidence/ai-monitoring.md), E22 |
 | Weakness rows | 9 | Highest id W240 on a841025 (225 rows); W1–W162 and W211 mapped to a phase, W163–W240 not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
-| Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11 **[owner: update 12/17]** | [business-case.md §6.2](../business-case.md) A12, "update the day before the presentation" |
+| Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11, not refreshed before submission | [business-case.md §6.2](../business-case.md) A12 |
 | Pilot-entry status rows | 9 | Live red team **partly** (one run); AI monitoring **partly** (view, no alerts); realistic evaluation, real-photo redaction **not met** | [roadmap.md §2.1, §2.2](../roadmap.md) |

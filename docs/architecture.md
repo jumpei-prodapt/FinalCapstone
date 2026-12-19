@@ -174,8 +174,9 @@ are arithmetic on stated assumptions.
 - **Design response:** intake stores the encrypted original and returns; OCR, extraction,
   coverage and damage become jobs in the PostgreSQL job table above, each worker pool with
   its own concurrency limit, so a surge becomes a queue whose depth and drain time can be
-  watched instead of slow requests. The gateway gets a per-call deadline well below 60 s
-  and a circuit breaker. Several API processes behind a load balancer; PostgreSQL, not
+  watched instead of slow requests. The gateway's per-call limit and circuit breaker are
+  already built (ADR-148: 20 s an attempt and one retry, so a hung call is held after
+  40.5 s as measured; 32 calls in flight). Several API processes behind a load balancer; PostgreSQL, not
   SQLite.
 - **Concurrent OCR slots needed** = peak claims per second × OCR pages per claim × seconds
   per page ÷ target utilisation. Example, every input but one assumed: 40,000 claims a day
@@ -198,7 +199,12 @@ are arithmetic on stated assumptions.
   on average at 40,000 a day, about 3.8 million at a peak factor of 3, and about 4.6
   million during the PDF's load test (100 claims a minute). ADR-010 cites the Launch
   tier's 10 million tokens a minute for Luna-class models; whether residency projects
-  share these limits is open in ADR-010; gpt-6-luna accepted the blurred photos in the real
+  share these limits is open in ADR-010. ADR-010 also quotes the research's surge estimate
+  of about 2.5 million tokens a minute. **Which figure is current:** the load test's
+  measured 1.35 million tokens a minute at 100 claims a minute (below); ADR-010's 2.5 million
+  and the 1.3 to 4.6 million above come from token use per claim assumed before anything
+  was measured, so they are kept as the decision's inputs, not as the current estimate
+  (ADR-010 is a record and is not edited). gpt-6-luna accepted the blurred photos in the real
   load test (1,003 damage calls). Token
   use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
   test measured 13,491 tokens and 9.49 calls a claim (₹0.1846, on the fixture photos; with the
