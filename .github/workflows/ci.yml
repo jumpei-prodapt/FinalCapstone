@@ -1,7 +1,9 @@
 # Release pipeline: build -> three gates -> promote to staging (simulated).
 # Promotion runs only if every gate passes. Protected file: changes need a Spec-Change line.
-# Every job has timeout-minutes (W97, ADR-100): about 3x the longest run measured on
-# 2026-12-13/14, so a hang fails the job instead of holding the runner for 6 hours.
+# Every job has timeout-minutes (W97, ADR-100): about 3x the longest run measured, rounded
+# up, so a hang fails the job instead of holding the runner for 6 hours. check and
+# functional were measured again on 2026-12-18/19 (ADR-100's revision, W385); the other
+# jobs keep the 2026-12-13/14 values.
 #
 # Jobs run on GitHub-hosted ubuntu-latest (ADR-125, which supersedes the self-hosted runner
 # of ADR-122). The repository is public, so standard hosted runners use no Actions minutes.
@@ -53,7 +55,7 @@ jobs:
   # The pull request verdict while the product is being built: the gates below stay red by
   # design until every required test exists (harness/required.yaml).
   check:
-    timeout-minutes: 15
+    timeout-minutes: 50
     runs-on: ubuntu-latest
     # Tesseract starts an OpenMP thread per CPU in every process; the tests run several OCR
     # calls at once and timed out on hosted runners (run 49545925532, test_surge_sim.py).
@@ -69,7 +71,7 @@ jobs:
       - run: make check
 
   functional:
-    timeout-minutes: 20
+    timeout-minutes: 55
     runs-on: ubuntu-latest
     services:
       postgres:
