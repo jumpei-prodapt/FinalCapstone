@@ -1,6 +1,6 @@
 # Architecture: target production and prototype
 
-**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right. Load-test figures are from the real run of 2026-12-15 (main at 14357e9), before ADR-148, and were not re-measured since.
+**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`; the supplement flow in §7 as of 2026-12-19, main at `cd73983`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right. Load-test figures are from the real run of 2026-12-15 (main at 14357e9), before ADR-148, and were not re-measured since.
 
 Two architectures are described here: the **target production**
 system the insurer needs, and the **prototype** in this repository. Section 6 lists every
@@ -384,6 +384,11 @@ text intake withheld (ADR-167), or with a claimant not shown to be the policyhol
 (ADR-154). The authority limit, the approval route and the reserve apply to the claim's
 committed total, not to one payment, so splitting a payout does not split the controls
 (ADR-166).
+
+A supplementary document added later (ADR-175) enters at intake like any other: the web UI's
+`POST /claims/{claim_id}/supplement` posts the PDF to `POST /intake/documents` and then reruns
+extraction, coverage, the fraud check and the recommendation through the API (edges E → G, H,
+F → J); a held stage stops the chain and the recommendation is recomputed to show it (W376, W379).
 
 ### 7.1 First notice before the estimate and payee (designed only)
 
