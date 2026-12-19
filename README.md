@@ -148,7 +148,7 @@ Re-running `scripts.demo.seed` deletes the demo database in `data/demo/`.
 | `make gate-ai` | the no-rejection tests, then the eval gate replaying the recorded model replies (no key needed) |
 | `make sim` | the three failure simulations (about 8 minutes, `evidence/failure-sims.md`) |
 
-In a folder unzipped from `git archive` on 2026-12-19 (main at 5406b9c), `make check` passed
+In a folder unzipped from `git archive` on 2026-12-19 (main at 70f1dda), `make check` passed
 (3,007 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop shared
 with other jobs, and `make demo-check` passed 103/103 steps without a model key
 ([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). The latest CI run recorded in
