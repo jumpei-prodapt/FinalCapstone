@@ -5,15 +5,17 @@ importance: high
 criteria: [spec_change]
 decided_by: human
 status: accepted
-approved_in: Owner in chat in the ci-evidence-timeouts session on 2026-12-14, choosing "承認する (Recommended)" for the values below
+approved_in: Owner in chat in the ci-evidence-timeouts session on 2026-12-14, choosing "承認する (Recommended)" for the values below; the revision of 2026-12-19 (check 50, functional 55) by the owner in chat in the recorded-six / ci-test-time session on 2026-12-19, choosing "check 50 分で承認（推奨）"
 date: 2026-12-14
 sources:
   - docs/weaknesses.md W97 (the one-off local hang this answers)
   - "command: uv run pytest -m 'not postgres' --durations=8 (2026-12-14, macOS: slowest test 19.29 s, tests/leakage/test_image_blur.py::test_photos_reach_the_model_blurred_and_without_exif; 1270 passed in 134.59 s)"
   - "command: gh run view <id> --json jobs for runs 49134041323, 49143645967, 49153731698, 49180571035, 49181374436, 49182823978, 49186061026 (2026-12-13/14: longest check 330 s, functional 404 s, security 108 s, ai-quality 26 s, protected-paths 14 s)"
+  - "command: gh run view <id> -R jumpei-prodapt/FinalCapstone --json jobs for the 25 ci runs 50390553877 to 50478639084 (2026-12-18/19, main and pull requests; checked 2026-12-19): longest check 914 s (run 50473847936 on main 5406b9c, cancelled at its 15-minute limit after pytest finished 3,007 passed in 868.24 s), longest completed check 880 s (50390553877), longest functional 1,057 s (50459132254 on 39fe304), security 187 s, ai-quality 76 s, promote-staging 7 s"
+  - "command: gh api repos/jumpei-prodapt/FinalCapstone/actions/jobs/<id>/logs for the cancelled jobs (checked 2026-12-19): check cancelled at the limit on 97c01bc (50423880817, 906 s), 568da90 (50424415916, 902 s) and 5406b9c; functional on c92b9bd (50438899737, 1,206 s, pytest 2,973 passed in 1,112.93 s before the cancel); protected-paths on 97c01bc (302 s) during the setup-uv step"
   - https://github.com/pytest-dev/pytest-timeout (thread method prints every thread's stack and ends the process with os._exit(1); checked 2026-12-14)
   - "command: a test file with time.sleep(30) run under this repo's pytest config with -o timeout=3 (2026-12-14: stack printed, exit code 1, the tests after it did not run)"
-revisit_when: A test legitimately needs more than 120 s, a job's measured run comes near its limit, or ai-quality starts calling the real model in CI
+revisit_when: A test legitimately needs more than 120 s, a job's longest measured run passes half of its limit (check 25 min, functional 27.5 min; the others at half of theirs), or ai-quality starts calling the real model in CI
 ---
 
 ## Context
@@ -51,3 +53,36 @@ the whole pytest process, so the tests after the hung one do not run and the har
 plugin's end-of-session summary is not printed; the run still fails (exit code 1), so the
 gate stays fail-closed. The values are measured on 2026-12-13/14 and go stale as the suite
 grows (W105).
+
+## Revision of 2026-12-19: check 50, functional 55
+
+**Why.** The suite grew from 1,270 tests to 3,007, and since ADR-179 the demo tests seed a
+batch with photo redaction. On main 5406b9c (run 50473847936) every test of `check` passed
+(3,007 in 868.24 s) and the job was then cancelled at its 15-minute limit: only time ran out,
+nothing failed. In the 25 runs of 2026-12-18/19 the limits cancelled `check` three times
+(97c01bc, 568da90, 5406b9c) and `functional` once (c92b9bd). The same code took 617 s and
+870 s on PostgreSQL on different runners. Making the tests faster without touching protected
+files saved about 2 % (W385), not enough for a margin.
+
+**Options put to the owner.** Revise these limits by this ADR's own rule (chosen); a
+Spec-Change to the protected `app` fixture, which builds an app and schema for each of about
+1,000 tests (about 0.1 s each, about 100 s of a local run); or pytest in parallel jobs or
+workers (workflow and Makefile). The other two stay as work after the submission (W385).
+
+**Decision.** The same rule, about three times the longest measured run, rounded up to five
+minutes, on the 2026-12-18/19 runs: `check` 914 s (a lower bound, cancelled at the limit)
+gives 45.7 minutes, so **50**; `functional` 1,057 s gives 52.9 minutes, so **55**. The
+cancelled `functional` run on c92b9bd (1,206 s or more) is left out: it ran a version of the
+demo tests that 39fe304 made faster before the merge. The 2026-12-14 values were rounded to
+the nearest five (16.5 minutes became 15); this revision rounds up, as the decision text
+says. Unchanged: the per-test limit of 120 s, protected-paths 5, security 10 (longest 187 s),
+ai-quality 15 (longest 76 s) and promote-staging 5.
+
+**Consequences.** A hang inside pytest still fails after 120 s with the stack of every thread,
+so the per-test limit still names the hung test. A longer job limit only delays catching a
+hang outside pytest (set-up steps such as `setup-uv`, which the 5-minute limit of
+protected-paths cut off once on 97c01bc): up to 50 or 55 minutes instead of 15 or 20. The CI
+test jobs take about 8 to 18 minutes per run (`check` 508 to 914 s, `functional` 637 to
+1,057 s in these 25 runs), so a fix forward through CI takes about that long before it can
+be promoted; a rollback redeploys the previous release and does not go through CI
+(evidence/drill.md).
