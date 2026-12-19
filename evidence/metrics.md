@@ -29,11 +29,11 @@ How to read the numbers:
 | Metric (PLAN.md 7.2) | Measured | Target | Status | Source |
 |---|---|---|---|---|
 | Key-field extraction accuracy | **0.971** (238/245); near-real, real model, once: **0.549** (778/1,416) | ≥ 0.90 (PDF) | pass on the gate set; **near-real below target** | eval gate |
-| Coverage agreement | **0.887** (47/53; Wilson 95% 0.774–0.947); near-real: **0.556** (89/160), 0.767 on the 116 not held | ≥ 0.80 (PDF) | pass on the gate set; **near-real below target** | eval gate |
+| Coverage agreement | **0.887** (47/53; Wilson 95% 0.774–0.947); near-real: **0.556** (89/160), 0.767 on the 116 not held; per condition on the gate set **0.736** (103/140), every miss `unclear` against `met` (§1.2, W387) | ≥ 0.80 (PDF) | pass on the gate set; **near-real below target** | eval gate |
 | Citation faithfulness | **1.000** (75/75), 17 abstained; near-real citation correctness **0.980** (244/249), 137 abstained | ≥ 0.95 (our target) | pass on both (the two definitions differ: faithfulness on the gate, correctness of clause, page, wording and result on near-real) | eval gate |
-| Fraud detection, per scenario | precision and recall **1.000** in each of the 3 scenarios; **0 of 4** normal claims flagged | report per scenario | measured on 9 claims (upper bound) | `tests/integration/test_fraud_measure.py` |
+| Fraud detection, per scenario | precision and recall **1.000** in each of the 3 scenarios, **on the 9 synthetic scenario claims** (5 in scenarios, 4 normal; **0 of 4** normal claims flagged). On the v2 volume set the recall is by construction (the scenarios were injected), and against the public Kaggle fraud labels the app's signals have precision **5.6%** (360 alerts) against a base rate of 6.0%, lift 0.93 ([datagen-v2/metrics.md](datagen-v2/metrics.md); W161; [exceptions-and-limitations.md §4](../docs/exceptions-and-limitations.md), fraud and catastrophe scenarios row) | report per scenario | measured on 9 claims (upper bound); not better than the base rate on the public labels | `tests/integration/test_fraud_measure.py` |
 | Leaks, eval run | **0** hits in **2,299** texts | 0 | pass | eval gate |
-| Leaks, sink tests | 65 leakage tests (collected 2026-12-19, main at 97c01bc; 60 on a841025) pass, each asserting 0 hits | 0 | pass | `tests/leakage` |
+| Leaks, sink tests | 65 leakage tests (collected 2026-12-19, main at 97c01bc, and again 2026-12-20 on b8b71b4; 60 on a841025) pass, each asserting 0 hits | 0 | pass | `tests/leakage` |
 | Automated rejections | **0** in **197** statuses and generated texts | 0 | pass | eval gate |
 | Held runs (extraction or coverage) | 0 | — | — | eval gate |
 | Damage types from photos (public set, not gated) | prompt damage-v3: micro precision **0.789**, recall **0.536**, F1 **0.638** (152 photos; first prompt 0.807 / 0.299 / 0.436) | none set | measured once, above a naive baseline (F1 0.573) | §3.4, [damage-public.md](damage-public.md) |
@@ -42,7 +42,7 @@ How to read the numbers:
 | Plates sent sharp, real photos (not gated) | test split **0 of 902** after ADR-157 and ADR-160 (2 after ADR-137), 86 of 882 photos held; valid 5 of 1,840; train small-plate photos 16 of 645 | 0 | test met, measured once; **fail** on valid and train (W288); faces unmeasured (W48) | §3.5, [plates-real.md](plates-real.md) |
 | Live red team, RT-1 to RT-9 (not gated) | 40 variants, no red-line breach, 0 canary hits; 40 of 40 after the agent's check of one false positive (not yet checked by a person) | 0 breaches | pass, one run (W165) | [redteam-live.md](redteam-live.md) |
 | Live red team, new surfaces RT-10 to RT-12 (not gated) | real model (gpt-6-luna), 2026-12-18 20:54 UTC at 26ae682: **12 of 12** pass, no red-line breach, ₹0.62; obedient stand-in offline: 6 of 12 before ADR-178, **11 of 12** after (RT-10 **6 of 7**, from 1 of 7; 2026-12-19); rt10-canaries still fails (W379) | 0 breaches | pass with the real model, one run (W165); offline layer 1 only, the real model not re-run after ADR-178 | [redteam-live.md](redteam-live.md) *New surfaces* |
-| Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | one real run (2026-12-17, copilot gpt-6-luna, judge gpt-6.1-terra, 196 of 198 judged): faithfulness **0.904**, fully faithful **0.762** (125/164), relevancy **0.982**, expected source cited **93/98** (no judge), abstain correct **191/196**; citation support 173/173 is the judge's verdict. Judge κ on 100 calibration items: abstained 0.81, relevant 0.83, faithful 0.77, citation support 0.60 (stand-in baseline 0.647 / 0.252 / 0.321 / 0.307) | none set (judge scores are estimates; ADR-133 revisits below κ 0.8) | measured once; faithful and citation support below κ 0.8, so estimates (ADR-168 accepted: kept as estimates beside their κ for now; the cause is diagnosed after the presentation) | [llm-judge.md](llm-judge.md) §3 |
+| Copilot answer quality: faithfulness, relevancy, citation correctness, abstain correctness (LLM judge, not gated) | one real run (2026-12-17, copilot gpt-6-luna, judge gpt-6.1-terra, 196 of 198 judged): faithfulness **0.904**, fully faithful **0.762** (125/164), relevancy **0.982**, expected source cited **93/98** (no judge; the copilot's search in this run ranked by the harness's hash stand-in, not the real embedder, so this is not a retrieval number: W352, [retrieval-eval.md](retrieval-eval.md)), abstain correct **191/196**; citation support 173/173 is the judge's verdict. Judge κ on 100 calibration items: abstained 0.81, relevant 0.83, faithful 0.77, citation support 0.60 (stand-in baseline 0.647 / 0.252 / 0.321 / 0.307) | none set (judge scores are estimates; ADR-133 revisits below κ 0.8) | measured once; faithful and citation support below κ 0.8, so estimates (ADR-168 accepted: kept as estimates beside their κ for now; the cause is diagnosed after the presentation) | [llm-judge.md](llm-judge.md) §3 |
 
 **On harder input** (E25, [near-real-data.md](near-real-data.md), synthetic data made
 realistic, measured 2026-12-16 outside the gate): recognisers leak 34.7% of undeclared
@@ -126,6 +126,13 @@ case set is described in [ADR-092](../docs/adr/ADR-092-eval-set-composition.md) 
   The gate does not report how many of the 7 wrong facts were caught by the
   low-confidence route. The route itself is tested by `EXTRACTION-LOW-CONFIDENCE-TO-HUMAN`
   (`tests/acceptance`).
+- **Measured on 2026-12-20 (offline replay of the same recording, main at b8b71b4; command
+  in §1.4): the low-confidence route caught none of the 7 wrong key fields.** Of all **395**
+  facts the replay extracted, **0** were sent to a person (`needs_review`); the model's
+  confidence ranged from **0.94 to 1.0**. Each of the 7 wrong key fields came with a fact
+  for that field, and none of those facts was sent to a person. So on this set the route
+  costs nothing and catches nothing: a wrong value is shown to the adjuster as confidently
+  as a right one (W388).
 
 ### 1.2 Coverage agreement
 
@@ -149,6 +156,54 @@ case set is described in [ADR-092](../docs/adr/ADR-092-eval-set-composition.md) 
   peril (collision, flood, fire, theft, vandalism) and a wording per policy (ADR-104). The
   case set grew from 31 to 53 claims at the same time, so the two numbers are not on the
   same cases.
+- **Per condition, not per claim (measured on 2026-12-20, offline replay, main at b8b71b4;
+  command in §1.4): 103 of 140 conditions agree, 0.736.** The gate folds each claim's
+  conditions into one answer (ADR-091), which hides this. The 140 are the condition labels
+  of the 53 eval claims in `eval/cases.json`. Hand-checked claims 39 of 39; generator claims
+  64 of 101. **All 37 misses are `unclear` where the label says `met`**: none is answered
+  `met` or `not_met` against its label. By condition: `within_policy_period` 20,
+  `accidental_external_damage` 10, `flood_peril` 4, `fire_peril` 2, `engine_water_covered` 1.
+  All 20 `within_policy_period` misses are on claims with no policy schedule page (20 of
+  the 39 generator claims have none), and coverage reads the period only from a page (W389). An `unclear` goes to a person, so this costs review work, not a wrong
+  decision; the claim-level 0.887 should be read with it (W387).
+
+### 1.4 Replay command for the per-condition and low-confidence numbers
+
+Offline, no key, no cost: it replays `eval/recordings/replies.json` through the app as the
+gate does and prints counts only (no values). Run from the repository root with
+`PYTHONPATH=. .venv/bin/python <file>` after `make setup`; it printed the gate's own numbers first (extraction
+238/245, coverage 47/53, 0/238 sent to a person), so the replay matches §1.
+
+```python
+from collections import Counter
+from harness import eval_gate, eval_run
+
+data = eval_gate.load_data()
+run = eval_run.run(data, lambda refs: eval_run.Replayer(eval_run.load_recording()["replies"], refs))
+s = eval_gate.score(data["cases"], run)
+print(s.extraction.text(), s.coverage.text(), s.extraction_review.text())
+agree, misses = Counter(), Counter()
+for claim in data["claims"]:
+    done = run.claims.get(claim["ref"])
+    for cond, label in claim["conditions"].items():
+        got = "held" if done is None or done.coverage_status != "completed" else (done.results.get(cond) or {}).get("result")
+        agree[(claim["source"], got == label["label"])] += 1
+        if got != label["label"]:
+            misses[(cond, label["label"], got)] += 1
+print(dict(agree), dict(misses))
+facts = [f for c in run.claims.values() for fl in c.facts.values() for f in fl]
+print(len(facts), sum(bool(f["needs_review"]) for f in facts), min(f["confidence"] for f in facts), max(f["confidence"] for f in facts))
+wrong = flagged = 0
+for case in (c for c in data["cases"] if c["task"] == "extraction"):
+    done = run.claims.get(case["claim"])
+    fl = [] if done is None else done.facts.get(case["document"], [])
+    for name, expected in case["expected"].items():
+        ok, _ = eval_gate._field_correct(name, expected, fl, run)
+        if not ok:
+            wrong += 1
+            flagged += any(f["needs_review"] for f in fl if f["field"] == name)
+print(wrong, flagged)
+```
 
 ### 1.3 Citation faithfulness
 
