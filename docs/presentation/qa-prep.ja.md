@@ -436,9 +436,11 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 ### Q22d. ライブデモでコパイロットは実モデルで動くのか？
 
 - **回答:** 2 つのパターンで見せる（オーナー決定）。実モデルで動かすパターンと、キーなしのパターン。
-  キーなしでは、モデルのステージとコパイロットは `llm_unavailable` で保留になり、それでも取込・権限・承認・監査は
-  動くことを見せる。手順はどちらもデモスクリプトに書く。
-- **English:** "We show the demo two ways: with the real model, and without a key, where every model step holds and the rest of the flow still works."
+  キーなしでは、抽出・補償チェック・写真の損害・負傷要約（Q1、Q2、Q4）は、実モデルが同じトークン化プロンプトに
+  一度返した応答を録音して再生し、画面と API に「録音した応答」と表示する（ADR-179）。録音に無いもの
+  （コパイロットの質問、その場で上げた書類や写真）は `llm_unavailable` で保留になる。取込・権限・承認・監査は
+  キーに関係なく動く。手順はどちらもデモスクリプトに書く。
+- **English:** "We show the demo two ways: with the real model live, and without a key, where the model steps answer with the real model's recorded replies, marked as recorded on screen and in the API, and anything not recorded, such as the copilot, holds."
 - **根拠:** [demo-script.md](../demo-script.md)、[copilot-demo-questions.md](../../evidence/copilot-demo-questions.md)、E26
 
 ### Q23. 不正検知の精度は？

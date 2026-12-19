@@ -157,11 +157,11 @@ def test_the_summary_names_urls_key_status_tokens_and_every_scene(tmp_path: Path
     assert str(tmp_path / "t.json") in text
     for scene in ("Q5", "Q3", "Hold", "Q6", "Q1", "Trace"):
         assert f"  {scene} " in text
-    assert "coverage needs the key" in text, "Q1 says what shows without the key"
+    assert "no key: recorded replies" in text, "Q1 says what shows without the key"
     order = [text.index(f"  {scene} ") for scene in ("Q5", "Q3", "Hold", "Q6", "Q1", "Trace")]
     assert order == sorted(order), "the presentation's order (slide 10)"
     with_key = launch.summary("u", "a", "set", tmp_path / "t.json", seeded=False)
-    assert "coverage needs the key" not in with_key and "KEEP=1" in with_key
+    assert "no key: recorded replies" not in with_key and "KEEP=1" in with_key
 
 
 # --- arguments ---

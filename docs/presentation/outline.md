@@ -445,8 +445,11 @@ Part 1, the main flow on three claims (① → ② → ③, CL-60102 spare), the
 | Q6. Garage asks for the medical report | `garage_partner`, `claims_manager` | `restricted_document`; the Copilot question refused; both refusals in the audit trail | 1 (health data), access | [demo-script.md Q6](../demo-script.md) |
 | Trace | `claims_manager` | CL-30418 from intake to payout; security events across claims | evidence | [demo-script.md *Trace*](../demo-script.md) |
 
-- Without the key, step ②'s reassessment shows "held: llm_unavailable" and stores nothing: say this is the
-  fail-closed design, not a crash ([demo-script.md](../demo-script.md); W102).
+- Without the key, the model stages answer from the real model's recorded replies (ADR-172,
+  ADR-179), each marked "Recorded model reply / 録音した応答" on screen (Q1, Q2 and Q4 too):
+  say so. Step ②'s reassessment is not in the recording: it shows "held: llm_unavailable" and
+  stores nothing; say this is the fail-closed design, not a crash
+  ([demo-script.md](../demo-script.md); W102).
 - The web UI is the only UI (ADR-169): there is no second UI to switch to (W340). If it
   fails, say what the screen would show and go on; `make demo-check` prints every scene's
   codes without a UI; the way back to the Streamlit workbench is commit c90f00a

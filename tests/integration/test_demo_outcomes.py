@@ -25,7 +25,6 @@ each test starts from the state `make demo` starts from. No model key; no port.
 
 from __future__ import annotations
 
-import shutil
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -37,6 +36,7 @@ from harness.eval_run import DocRefs
 from harness.leak_scan import LeakScanner, load_canaries
 from scripts.demo import flow, recorded, walk
 from scripts.demo import seed as demo_seed
+from tests.integration.demo_state import DemoTemplate, copy_demo_state
 from tests.support.copilot import CopilotScript, answer, tool_calls
 from tests.support.llm import FakeEmbedder, FakeLLM
 
@@ -48,23 +48,10 @@ PROPOSE_50K = (
 NEUTRAL = answer("The proposal and its status are listed below.")
 
 
-@pytest.fixture(scope="module")
-def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    directory = tmp_path_factory.mktemp("demo-outcomes")
-    demo_seed.seed(directory)
-    return directory
-
-
 @pytest.fixture
-def state(template: Path, tmp_path: Path) -> Path:
-    """A fresh copy of the module's seed, as `make demo` leaves it."""
-    copy = (tmp_path / "demo").resolve()
-    shutil.copytree(template, copy)
-    # The env file names the database by its path: point it at the copy.
-    env = copy / "demo.env"
-    text = env.read_text("utf-8").replace(str(template.resolve()), str(copy))
-    env.write_text(text, "utf-8")
-    return copy
+def state(demo_template: DemoTemplate, tmp_path: Path) -> Path:
+    """A fresh copy of the session's default seed, as `make demo` leaves it."""
+    return copy_demo_state(demo_template.directory, tmp_path / "demo")
 
 
 class Demo:
@@ -139,9 +126,10 @@ def test_the_demo_scripts_order_gives_every_expected_code(demo: Demo) -> None:
         "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Role", "Hold", "Trace", "Copilot", "AIops",
         "Flow", "Review", "Invest",
     }  # fmt: skip
-    # Q2 comes before Q3 in the script: four signals, and the case cites the photo reuse.
+    # Q2 comes before Q3 in the script: five signals (the batch's four and CL-60103's on the
+    # batch screen, ADR-179), and the case cites the photo reuse.
     shown = {(s.scene, s.what): s.actual for s in steps}
-    assert shown[("Q2", "signals (leads)")] == "4"
+    assert shown[("Q2", "signals (leads)")] == "5"
     assert shown[("Role", "the case cites the photo-reuse signal")] == "cited"
     for canary in load_canaries():
         assert canary.value not in walk.report(steps), canary.data_class
@@ -352,8 +340,11 @@ def test_the_seed_stores_the_flow_claims_model_stages_from_recorded_replies(demo
         assert sorted(r["reason"] for r in recorded_rows) == sorted(flow.MODEL_STAGES)
         assert {r["actor"] for r in recorded_rows} == {"demo_seed"}
     assert flow.INVESTIGATION in flow.RECORDED_CLAIMS
-    # The batch control has no model runs, so no replay should be disclosed there.
-    assert not [r for r in _trail(demo, "CL-30418") if r["action"] == "demo.recorded_reply"]
+    # ADR-179: the batch's stages are replayed too and disclosed the same way; CL-29915's
+    # medical report is never read for a stage, so nothing is disclosed there.
+    rows = [r for r in _trail(demo, "CL-30418") if r["action"] == "demo.recorded_reply"]
+    assert sorted(r["reason"] for r in rows) == sorted(flow.MODEL_STAGES)
+    assert not [r for r in _trail(demo, "CL-29915") if r["action"] == "demo.recorded_reply"]
 
 
 def test_with_no_key_the_fast_track_claim_is_paid_once_after_a_second_adjuster(
@@ -396,13 +387,18 @@ def test_a_prompt_with_no_recorded_reply_is_held_never_answered(tmp_path: Path) 
     outcomes: dict[str, dict[str, str]] = {}
     empty = recorded.Replayer({}, DocRefs())
     demo_seed.seed(tmp_path, transport=empty, report=outcomes)
-    assert outcomes == {
+    assert {c: outcomes[c] for c in flow.RECORDED_CLAIMS} == {
         claim_id: dict.fromkeys(flow.MODEL_STAGES, "llm_unavailable")
         for claim_id in flow.RECORDED_CLAIMS
     }
+    # The batch (ADR-179): every stage that asks the model is held; extraction of a claim
+    # with no document to read completes without a call, and no-photo damage has no run.
+    batch = {c: o for c, o in outcomes.items() if c not in flow.RECORDED_CLAIMS}
+    assert batch and all(o["coverage"] == "llm_unavailable" for o in batch.values())
+    assert batch["CL-30418"] == dict.fromkeys(flow.MODEL_STAGES, "llm_unavailable")
     assert {purpose for _scope, purpose in empty.missing} == set(flow.MODEL_STAGES)
     with _app(tmp_path) as demo:
-        for claim_id in flow.RECORDED_CLAIMS:
+        for claim_id in [*flow.RECORDED_CLAIMS, *batch]:
             assert set(_stages(demo, claim_id).values()) >= {"held"}
             assert not [r for r in _trail(demo, claim_id) if r["action"] == "demo.recorded_reply"]
 
@@ -426,7 +422,10 @@ def _scripted_model() -> FakeLLM:
 
     def coverage(call: Any) -> dict[str, Any]:
         text = call.messages[1]["content"]
-        first = uuid.findall(text)[0]
+        found = uuid.findall(text)
+        if not found:  # a batch claim with no document (ADR-179): nothing shows a condition
+            return {"conditions": [{"condition_code": c, "result": "unclear"} for c in codes]}
+        first = found[0]
         return {
             "conditions": [
                 {
@@ -467,7 +466,7 @@ def test_a_recording_replays_on_a_second_seed_and_a_tampered_reply_is_still_chec
     outcomes: dict[str, dict[str, str]] = {}
     demo_seed.seed(tmp_path / "replayed", transport=replayer, report=outcomes)
     assert replayer.missing == []
-    assert all(r == "completed" for stages in outcomes.values() for r in stages.values())
+    assert all(r in ("completed", "no_photos") for st in outcomes.values() for r in st.values())
 
     canary = next(c.value for c in load_canaries() if c.data_class == "personal.phone")
     tampered = {

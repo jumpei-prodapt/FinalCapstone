@@ -2,7 +2,7 @@
 {% if run.ok and not run.held %}{% set b = run.body %}
 <div class="card" data-testid="summary">
   <div class="between">
-    <h3>{{ t("Summary") }}</h3>
+    <h3>{{ t("Summary") }}{% if b.recorded_reply %} {% include "partials/recorded_badge.html" %}{% endif %}</h3>
     <span class="note">{{ t("Document") }} <span class="code">{{ b.document_id[:8] }}</span> · {{ t("pages read") }} {{ b.read_pages | join(", ") or "—" }}{% if b.unread_pages %} · {{ t("not read") }} {{ b.unread_pages | join(", ") }}{% endif %}</span>
   </div>
   <ul>{% for p in b.points %}<li><span class="plain">{{ p.text }}</span> <span class="tag">p.{{ p.pages | join(", ") }}</span></li>{% endfor %}</ul>

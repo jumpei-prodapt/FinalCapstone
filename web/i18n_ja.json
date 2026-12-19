@@ -741,5 +741,7 @@
  "your turn": "あなたの担当",
  "· clause": "· 条項",
  "· executed": "· 実行済み",
- "“not_seen_in_photos” cannot tell an undamaged part from one out of frame: a question for the surveyor, not a finding.": "写っていない箇所は調査担当に確認してください。"
+ "“not_seen_in_photos” cannot tell an undamaged part from one out of frame: a question for the surveyor, not a finding.": "写っていない箇所は調査担当に確認してください。",
+ "Recorded model reply": "録音した応答",
+ "The real model gave this answer to the same tokenised prompt once; it was recorded and replayed through the same checks, with no live call (ADR-179).": "実モデルが同じトークン化済みプロンプトに一度返した応答を録音し、同じ検査を通して再生しています。この場ではモデルを呼んでいません（ADR-179）。"
 }

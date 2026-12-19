@@ -8,7 +8,7 @@
     <div class="damage-desk" data-testid="photo-viewer">
       {% include "partials/photo_gallery.html" %}
       <div class="damage-review">
-        <h2 class="sechead">{{ t("Damage read from the photos") }}</h2>
+        <h2 class="sechead">{{ t("Damage read from the photos") }}{% if c and "damage" in (c.recorded_stages or []) %} {% include "partials/recorded_badge.html" %}{% endif %}</h2>
         {% if action and not completed %}
           {% if action.code == "llm_unavailable" %}
           <div class="msg warn" role="status" data-code="llm_unavailable">

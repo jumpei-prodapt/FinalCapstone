@@ -17,15 +17,15 @@ from fastapi.testclient import TestClient
 from harness.leak_scan import load_canaries
 from scripts.demo import env as demo_env
 from scripts.demo import walk
-from scripts.demo.seed import USERS, seed
+from scripts.demo.seed import USERS
+from tests.integration.demo_state import DemoTemplate, copy_demo_state
 from tests.support.llm import FakeEmbedder
 
 
 @pytest.fixture(scope="module")
-def seeded(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    directory = tmp_path_factory.mktemp("demo-check")
-    seed(directory)
-    return directory
+def seeded(demo_template: DemoTemplate, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A copy of the session's default seed: a fresh seed, as `make demo-check` makes."""
+    return copy_demo_state(demo_template.directory, tmp_path_factory.mktemp("demo-check") / "demo")
 
 
 @pytest.fixture(scope="module")
@@ -61,9 +61,10 @@ def test_the_walk_follows_the_presentation_and_q5_comes_before_q1(
     assert walk.SCENES[:5] == (walk.q5, walk.q3, walk.hold, walk.q6, walk.q1)
     scenes = [s.scene for s in steps]
     assert scenes.index("Q5") < scenes.index("Q1")
-    # Q3 ran before Q2 here: CL-30877's payee-change signal is the fifth lead.
+    # Q3 ran before Q2 here: CL-30877's payee-change signal is the sixth lead (the batch
+    # screen lists the flow claims too, so CL-60103's inflated estimate is the fifth).
     shown = {(s.scene, s.what): s.actual for s in steps}
-    assert shown[("Q2", "signals (leads)")] == "5"
+    assert shown[("Q2", "signals (leads)")] == "6"
 
 
 @pytest.mark.parametrize(
@@ -82,14 +83,18 @@ def test_the_walk_follows_the_presentation_and_q5_comes_before_q1(
         ("Q1", "recommendation", "standard_review"),
         ("Q1", "reserve (INR)", "179000.00"),
         ("Q1", "reserve steps cite clauses", "OD-1, ZD-1, DF-1, OD-4"),
-        ("Q1", "coverage check without the key", "llm_unavailable"),
-        ("Q1", "damage assessment without the key", "llm_unavailable"),
+        ("Q1", "stages from recorded replies (claim)", "extraction, coverage, damage"),
+        ("Q1", "coverage check (recorded reply)", walk.Q1_COVERAGE),
+        ("Q1", "photos with damage seen (recorded reply)", "3"),
+        ("Q1", "clicks answered from the recording (audit)", "coverage, damage"),
         ("Q1", "photos served blurred (not held)", "3"),
-        ("Q2", "fast-track candidates without the key", "none"),
+        ("Q2", "fast-track candidates", "CL-60101"),
+        ("Q2", "Chennai claims without coverage_unclear (CL-29915 apart)", "none"),
         ("Q2", "CL-29915 never fast-tracked (ADR-154)", "document_unread"),
         ("Q3", "seeded payout", "182000.00 approved, route adjuster"),
         ("Q4", "adjuster_a summarises the medical report", "medical_restricted"),
-        ("Q4", "injury_handler without the key", "llm_unavailable"),
+        ("Q4", "injury_handler (recorded reply)", "completed"),
+        ("Q4", "flagged as a recorded reply", "True"),
         ("Q4", "pages not read", "7, 8, 19"),
         ("Role", "adjuster_a reads the notes", "role"),
         ("Role", "adjuster_a shows the audit trail", "role"),

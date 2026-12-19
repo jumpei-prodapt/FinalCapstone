@@ -24,14 +24,20 @@ from sqlalchemy import select
 
 from app.models import Document
 from scripts.demo import walk
-from scripts.demo.seed import INJURY_CLAIM, seed
+from scripts.demo.seed import INJURY_CLAIM
+from tests.integration.demo_state import DemoTemplate, copy_demo_state
 from tests.support.llm import FakeEmbedder
 
 
 @pytest.fixture(scope="module")
-def seeded(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict[str, str]]:
-    directory = tmp_path_factory.mktemp("demo-seed-guards")
-    return directory, seed(directory)
+def seeded(
+    demo_template: DemoTemplate, tmp_path_factory: pytest.TempPathFactory
+) -> tuple[Path, dict[str, str]]:
+    """A copy of the session's default seed (a fresh seed, no model key)."""
+    copy = copy_demo_state(
+        demo_template.directory, tmp_path_factory.mktemp("demo-seed-guards") / "demo"
+    )
+    return copy, dict(demo_template.filed)
 
 
 @pytest.fixture(scope="module")
@@ -71,7 +77,9 @@ def test_q1_scan_is_read_and_q1_carries_no_unread_document(
     assert scans == ["done"], scans
     body = recommendations[q1]
     assert body["recommendation"] == "standard_review"
-    assert _codes(body) == {"stage_not_checked"}, body["reasons"]
+    # The seed's recorded stages leave coverage unclear (schedule and licence missing,
+    # ADR-179) and fraud not yet checked: still no unread document.
+    assert _codes(body) == {"coverage_unclear", "stage_not_checked"}, body["reasons"]
 
 
 def test_only_the_injury_claim_carries_an_unread_document(

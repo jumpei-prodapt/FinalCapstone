@@ -35,7 +35,17 @@ article{padding:10px}aside{border-left:2px solid #999}.go{color:#222}}
 <tr><td>予備</td><td>CL-60102</td><td>事故報告の遅れ</td><td><code>standard_review</code>（<code>late_notice</code>）</td></tr>
 <tr><td>統制</td><td>CL-30418 ほか</td><td>承認権限、受取口座の変更、医療情報、役割による違い</td><td>デモ台本の Part 2</td></tr>
 </tbody></table>
-<p>請求一覧に出る CL-30xxx の案件は統制の確認用で、この実演の流れには含みません。</p></section>
+<p>請求一覧に出る CL-30xxx の案件は統制の確認用で、この実演の流れには含みません。</p>
+<h3>パターン A（キーあり）と B（キーなし）</h3>
+<table><thead><tr><th>場面</th><th>A：キーあり</th><th>B：キーなし</th></tr></thead><tbody>
+<tr><td>①〜③ の抽出・補償確認・写真査定</td><td>シードが入れた録音を表示。押し直すとその場の実モデル</td><td>録音した実モデルの応答（バッジ「録音した応答」）</td></tr>
+<tr><td>② 免許証の追加後の再確認</td><td>その場の実モデル</td><td>保留 <code>llm_unavailable</code>（録音なし）</td></tr>
+<tr><td>Q1 CL-30418 の補償確認・損害</td><td>その場の実モデル</td><td>録音した応答（バッジ）。補償は「該当・不明・不明」、写真3枚とも損害あり</td></tr>
+<tr><td>Q2 バッチ（14件）</td><td colspan="2">簡易審査の候補は CL-60101（①の請求）。CL-30xxx は書類不足で <code>coverage_unclear</code>（B は録音した段から）</td></tr>
+<tr><td>Q4 CL-29915 の負傷要約</td><td>その場の実モデル（injury_handler のみ）</td><td>録音した要約（バッジ）。7・8・19 ページは未読</td></tr>
+<tr><td>コパイロットの質問</td><td>その場の実モデル</td><td>保留 <code>llm_unavailable</code>（録音なし）</td></tr>
+</tbody></table>
+<p>バッジ「録音した応答」は API の <code>recorded_stages</code> と <code>recorded_reply</code> から表示し、画面が推測することはありません。各再生は「履歴」に <code>demo.recorded_reply</code> として残ります（ADR-179）。</p></section>
 
 <nav><a href="#start">準備</a><a href="#one">① 簡易審査</a><a href="#two">② 追加提出</a><a href="#three">③ 不正兆候</a><a href="#help">困ったとき</a></nav>
 
@@ -51,7 +61,7 @@ article{padding:10px}aside{border-left:2px solid #999}.go{color:#222}}
 
 <p>コピーした値は入力欄をクリックし、⌘ A → ⌘ V で置き換えます。コピーが使えないときは文字を選択して ⌘ C。ガイドのメモとチェックは再読み込みで消えます。案件の操作結果は残ります。</p>
 
-<aside><b>冒頭</b>　「今日は、書類が揃った請求、免許証が不足した請求、水増しが疑われる請求の3件をご覧いただきます。3件とも書類の抽出、補償確認、写真査定には、事前に記録したAIの回答を使っています。3件目の写真はデモ用の生成画像です。不正チェックと推奨の計算はこの場で実行します。免許証を追加した後は、その場でAIに再確認させます。送金はデモ内の操作です」</aside></section>
+<aside><b>冒頭</b>　「今日は、書類が揃った請求、免許証が不足した請求、水増しが疑われる請求の3件をご覧いただきます。3件とも書類の抽出、補償確認、写真査定には、事前に記録したAIの回答を使っています。3件目の写真はデモ用の生成画像です。不正チェックと推奨の計算はこの場で実行します。免許証を追加した後は、その場でAIに再確認させます。送金はデモ内の操作です。キーなしで動かすときは、統制の場面（Q1、Q2、Q4）のAIの回答も事前に録音したもので、画面に「録音した応答」と表示されます。キーなしのとき、表示のないものは AI を使っていません」</aside></section>
 <div id="one">
 <h2>①　CL-60101 ｜ 簡易審査から支払完了まで</h2>
 <article id="①−1"><small>adjuster_a ｜ 査定担当</small>

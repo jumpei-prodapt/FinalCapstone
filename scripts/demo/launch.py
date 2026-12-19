@@ -207,8 +207,8 @@ CHECKLIST: tuple[tuple[str, str, str, str], ...] = (
         "adjuster_a",
         "My work > CL-30418 > Run assessment: Compute recommendation and reserve (the seed "
         "computed it, so Q5 works before Q1); Evidence: Run coverage check",
-        "standard_review, reserve 1,79,000.00; coverage: clauses with citations with the "
-        "key, held: llm_unavailable without it",
+        "standard_review, reserve 1,79,000.00; coverage: clauses with citations, live with "
+        "the key, the recorded reply (badged) without it",
     ),
     (
         "Trace",
@@ -222,7 +222,7 @@ CHECKLIST: tuple[tuple[str, str, str, str], ...] = (
 def checklist(key: str) -> list[str]:
     lines = []
     for scene, who, press, see in CHECKLIST:
-        note = "" if scene != "Q1" or key == "set" else "  [coverage needs the key: held]"
+        note = "" if scene != "Q1" or key == "set" else "  [no key: recorded replies, badged]"
         lines.append(f"  {scene:<5} as {who}{note}")
         for label, text in (("press:", press), ("see:  ", see)):
             lines.extend(

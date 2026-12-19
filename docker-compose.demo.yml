@@ -8,8 +8,10 @@
 # then the API and the HTMX web UI start (the only UI, ADR-169). Ports are published on 127.0.0.1 only.
 #
 # The model key: only the api service gets it, read by Compose at run time from the shell
-# or from .env (never baked into the image). Without it the demo runs and every model step
-# shows "held: llm_unavailable". `docker compose config` prints the key: do not share it.
+# or from .env (never baked into the image). Without it the demo runs on the real model's
+# recorded replies where they exist, each marked "Recorded model reply" (ADR-179), and every
+# other model step shows "held: llm_unavailable". `docker compose config` prints the key:
+# do not share it.
 # A port already in use: set DEMO_API_PORT or DEMO_WEB_PORT.
 name: claims-copilot-demo
 

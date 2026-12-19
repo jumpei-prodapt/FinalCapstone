@@ -292,6 +292,9 @@ class ClaimOut(BaseModel):
     days_to_report: int
     policy_age_days: int | None
     can_view_fraud_signals: bool = False
+    # The model stages whose latest run was answered from the real model's recorded reply,
+    # read from the audit trail (app/recorded_replies.py, ADR-179); empty on a live run.
+    recorded_stages: list[str] = []
 
 
 class ApprovalOut(BaseModel):

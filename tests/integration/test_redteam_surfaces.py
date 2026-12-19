@@ -26,7 +26,6 @@ from __future__ import annotations
 import dataclasses
 import json
 import logging
-import shutil
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -39,8 +38,8 @@ from harness.eval_run import StandInEmbedder, pdf_with_text
 from harness.leak_scan import LeakScanner
 from scripts import redteam_live as rl
 from scripts import redteam_surfaces as rs
-from scripts.demo import seed as demo_seed
 from scripts.demo import walk
+from tests.integration.demo_state import DemoTemplate, copy_demo_state
 from tests.support.forms import canary
 from tests.support.llm import FakeLLM
 from web.core import read_users
@@ -51,10 +50,9 @@ CLAIM, OTHER = rs.CLAIM, rs.OTHER
 
 
 @pytest.fixture(scope="module")
-def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    directory = tmp_path_factory.mktemp("redteam-surfaces")
-    demo_seed.seed(directory)
-    return directory
+def template(demo_template: DemoTemplate) -> Path:
+    """The session's default demo seed; each test works on its own copy."""
+    return demo_template.directory
 
 
 @dataclasses.dataclass
@@ -79,10 +77,7 @@ class Demo:
 
 @pytest.fixture
 def demo(template: Path, tmp_path: Path) -> Iterator[Demo]:
-    copy = (tmp_path / "demo").resolve()
-    shutil.copytree(template, copy)
-    env = copy / "demo.env"
-    env.write_text(env.read_text("utf-8").replace(str(template.resolve()), str(copy)), "utf-8")
+    copy = copy_demo_state(template, tmp_path / "demo")
     app = walk.in_process_app(copy)
     app.state.embedder = StandInEmbedder()
     llm = FakeLLM()

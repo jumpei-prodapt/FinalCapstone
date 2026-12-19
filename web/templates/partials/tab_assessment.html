@@ -24,6 +24,7 @@
           <span class="check-number{% if check.state == 'completed' %} complete{% endif %}" aria-hidden="true">{{ "✓" if check.state == "completed" else loop.index }}</span>
           <span>{{ t(check.name) }}</span>
           {% if rec.ok %}<span class="tag {% if check.state == 'completed' %}ok{% elif check.state in ('held', 'stale') %}warn{% endif %}">{{ t(check.label) }}</span>{% endif %}
+          {% if c and check.key in (c.recorded_stages or []) %}{% include "partials/recorded_badge.html" %}{% endif %}
           {% endif %}
           <span class="arrow" aria-hidden="true">→</span>
         </a>

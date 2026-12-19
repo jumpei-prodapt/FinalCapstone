@@ -97,6 +97,9 @@ class DocumentSummaryRunOut(BaseModel):
     unread_pages: list[int]
     points: list[SummaryPointOut]
     dropped_points: int
+    # True when the model's answer was a recorded reply, not a live one (the keyless demo,
+    # ADR-179): the screen says so beside the summary.
+    recorded_reply: bool = False
 
 
 class NoteAddedOut(BaseModel):

@@ -24,7 +24,7 @@ from app.copilot.wording import withheld_rule
 from app.db import Database
 from app.domain import ANALYSIS_ROLES, DocumentKind, OcrStatus, Role
 from app.errors import Forbidden, NotFound
-from app.llm.gateway import LLMGateway, LLMHeld
+from app.llm.gateway import LLMGateway, LLMHeld, noting_recorded
 from app.llm.prompts import JSON_OBJECT, StageReply, ThirdPartyText, build_messages, parse_reply
 from app.models import Document, DocumentPage, User
 from app.observability import log_event
@@ -146,8 +146,12 @@ def _run(
                 for page, text in sorted(read.items())
             ],
         )
-        reply = gateway.complete(purpose="summary", messages=messages, response_format=JSON_OBJECT)
+        with noting_recorded() as recorded:
+            reply = gateway.complete(
+                purpose="summary", messages=messages, response_format=JSON_OBJECT
+            )
         parsed = parse_reply(reply, _SummaryReply, purpose="summary")
+        out.recorded_reply = bool(recorded)
     except LLMHeld as held:
         return held.reason
     for point in parsed.points[:MAX_POINTS]:
