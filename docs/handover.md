@@ -76,8 +76,6 @@ machine with synthetic data only and must not process real claims
   - W94 (agent-written labels).
 - **Pilot blockers:** [risk-register.md](risk-register.md): R1, R12, R18, R22 and R26.
 - **Pending decisions** (status `proposed`):
-  - ADR-001 (fixed pipeline and one copilot agent);
-  - ADR-006 (fraud rules rather than a trained model);
   - ADR-131 (first notice before the estimate and payee);
   - ADR-132 (payment progress without an estimate or payee).
 - **Agent decisions not yet skimmed by a human:** 25 on 2026-12-19. `make adr-review` lists
