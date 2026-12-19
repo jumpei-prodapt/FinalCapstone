@@ -35,7 +35,18 @@ def test_claim_desk(web_url: str) -> None:
         expect(page.get_by_test_id("chosen")).to_contain_text("CL-30418")
         capture("01-queue")
         page.get_by_test_id("chosen").get_by_role("link", name="査定画面を開く").click()
-        expect(page.get_by_test_id("completed-checks")).to_have_text("0 / 4")
+        # The demo seed stores extraction, coverage and damage from recorded model replies
+        # (ADR-179), so three of the four checks are completed and each carries the badge;
+        # the fraud check has not run yet and carries none.
+        expect(page.get_by_test_id("completed-checks")).to_have_text("3 / 4")
+        checks = page.get_by_test_id("checklist").locator("li")
+        expect(checks).to_have_count(4)
+        for recorded in range(3):
+            expect(checks.nth(recorded).get_by_test_id("recorded-reply")).to_have_text(
+                "録音した応答"
+            )
+        expect(checks.nth(3).get_by_test_id("recorded-reply")).to_have_count(0)
+        expect(page.get_by_test_id("waiting-on")).to_contain_text("未完了の項目を確認してください")
         capture("02-assessment")
         page.set_viewport_size({"width": 390, "height": 844})
         capture("03-mobile")
@@ -46,8 +57,13 @@ def test_claim_desk(web_url: str) -> None:
         expect(page.locator('[data-code="done"]')).to_be_visible()
         page.get_by_role("link", name="保存済みの結果で再計算する画面へ").click()
         page.get_by_role("button", name="推奨と支払備金を再計算").click()
-        expect(page.get_by_test_id("completed-checks")).to_have_text("1 / 4")
+        # With the fraud check run, all four checks are completed (ADR-179 seed). Coverage stays
+        # unclear, so the claim waits on a review of the reasons before any payout.
+        expect(page.get_by_test_id("completed-checks")).to_have_text("4 / 4")
         expect(page.get_by_test_id("waiting-on")).to_have_count(1)
+        expect(page.get_by_test_id("waiting-on")).to_contain_text(
+            "支払申請の前に通常審査の理由を確認してください"
+        )
 
         page.get_by_role("tab", name="支払", exact=True).click()
         form = page.get_by_test_id("propose-form")
