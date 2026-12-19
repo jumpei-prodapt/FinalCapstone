@@ -237,5 +237,5 @@ The table below is generated (`make adr-index`).
 | [ADR-175](ADR-175-demo-document-reassessment.md) | How to demonstrate reassessment after a driving licence upload | high | human | accepted |
 | [ADR-176](ADR-176-investigation-demo-evidence.md) | Show the estimate signal after all four checks on CL-60103 | high | human | accepted |
 | [ADR-177](ADR-177-fraud-warning.md) | Show unresolved signals alongside the count of completed checks | low | ai (not yet reviewed) | accepted |
-| [ADR-178](ADR-178-licence-met-needs-the-declared-licence-on-the-page.md) | The licence condition (EX-3) is met only when the cited page shows the licence number declared on the claim form, checked in code by its token; otherwise unclear | high | human | proposed |
+| [ADR-178](ADR-178-licence-met-needs-the-declared-licence-on-the-page.md) | The licence condition (EX-3) is met only when the cited page shows the licence number declared on the claim form, checked in code by its token; otherwise unclear | high | human | accepted |
 <!-- adr-index:end -->

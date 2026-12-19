@@ -4,7 +4,8 @@ title: The licence condition (EX-3) is met only when the cited page shows the li
 importance: high
 criteria: [red_line_control, presented_claim, spec_change]
 decided_by: human
-status: proposed
+status: accepted
+approved_in: "Owner in this chat (licence-page-check session) on 2026-12-19 at about 06:20 IST, asked whether to approve option 1 including the two protected test helpers (tests/support/recommendation.py, tests/support/free_text.py), answered \"承認\". The PM relayed an earlier \"承認\" from the PM chat, not taken as the record."
 date: 2026-12-19
 sources:
   - "W379 and W164 (docs/weaknesses.md); evidence/redteam-live.md, section New surfaces, RT-10 to RT-12 (2026-12-19)"
@@ -14,6 +15,8 @@ sources:
   - "command: uv run python -m harness.eval_gate (before and with the prototype check: coverage agreement 0.887 (47/53), citation faithfulness 1.000 (75/75), PASS both)"
   - "command: uv run python -m scripts.redteam_live --set new-surfaces --fake --fake-embedder --cases RT-10 (prototype: 6 pass, 1 fail; before: 1 pass, 6 fail)"
   - "command: uv run python -m scripts.demo.walk --in-process (prototype: 97/97)"
+  - "command: uv run pytest -m 'not postgres' tests (final code, before commit: 2960 passed, 0 failed)"
+  - "command: uv run python -m scripts.redteam_live --set new-surfaces --fake --fake-embedder (final code: 11 pass, 1 fail (rt10-canaries); evidence/redteam-live/new-surfaces-fake-adr178/)"
   - "Advisor review relayed by the PM on 2026-12-19 (advice, not approval): option 1 with changes; findings on pages that already quote the number, the declared licence's format, the token match and the Spec-Change's wording, all taken in below"
   - "scripts/datagen/documents.py (the claimant's email, transcript and scanned claim form quote the licence number); app/intake/forms.py (a second form for the same incident attaches a claim-form page holding the licence)"
   - "app/schemas.py ClaimForm.licence_number (4 to 30 characters, no format check)"
@@ -111,8 +114,8 @@ authority (layer 2) stays out of scope.
 
 ## Decision
 
-Proposed: option 1, with the Spec-Change to `tests/support/recommendation.py` and
-`tests/support/free_text.py`. Awaiting the owner. It is partial: it does not discharge
+Accepted: option 1, with the Spec-Change to `tests/support/recommendation.py` and
+`tests/support/free_text.py`, approved by the owner on 2026-12-19. It is partial: it does not discharge
 ADR-150 part 2 (licence met only on the claim's own licence document). It ships only if
 `make check` is green and the demo walk passes on the final commit, not on the prototype;
 otherwise it is deferred and W379 stays as recorded.
