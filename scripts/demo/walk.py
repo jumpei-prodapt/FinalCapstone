@@ -23,8 +23,11 @@ signal only after Q2).
     uv run python -m scripts.demo.walk --in-process  same, without binding a port
 
 `make demo-check` seeds its own state directory (data/demo-check/ by default), never the
-running demo's data/demo/, and starts its own API on a free port with no model key, so
-model stages are held (`llm_unavailable`) as in the demo without the key.
+running demo's data/demo/, and starts its own API on a free port with no model key, as
+the demo runs in pattern B: a model stage whose tokenised prompt the recording holds is
+answered with the real model's recorded reply and disclosed (an audit row
+`demo.recorded_reply`, the claim's `recorded_stages`, the summary's `recorded_reply`);
+every other model call is held `llm_unavailable` (ADR-172, ADR-179).
 
 Output: one line per step with the expected and the actual code, then a summary. Only
 claim ids, users, status codes and reason codes are printed, never a personal value (the
@@ -59,10 +62,22 @@ INJURY_CLAIM = "CL-29915"
 Q1_RESERVE = "179000.00"
 Q1_RESERVE_CLAUSES = "OD-1, ZD-1, DF-1, OD-4"  # estimate, depreciation, IDV cap, deductible
 Q3_SEEDED_PAYOUT = "182000.00 approved, route adjuster"
-# Q2 on the reduced batch: the four claims a signal links (photo reuse on CL-30502, an
-# inflated estimate on CL-30611..13), each referred to investigation. After Q3, CL-30877's
-# payee-change signal is a fifth: it refers that claim too but holds no payout (ADR-155).
-Q2_FLAGGED = ("CL-30502", "CL-30611", "CL-30612", "CL-30613")
+# Q2 over every claim the batch screen lists (ADR-179 option B1): the ten Chennai claims and
+# the four flow claims. Five claims carry a signal (photo reuse on CL-30502, an inflated
+# estimate on CL-30611..13 linked, and on CL-60103 alone), each referred to investigation.
+# After Q3, CL-30877's payee-change signal is a sixth: it refers that claim too but holds no
+# payout (ADR-155). CL-60101, the claim with a schedule and a licence copy, is the one
+# fast-track candidate; the nine other Chennai claims show why not, from their recorded
+# coverage checks (coverage_unclear: the schedule and the licence are missing).
+Q2_CLAIMS = "14"
+Q2_FLAGGED = ("CL-30502", "CL-30611", "CL-30612", "CL-30613", "CL-60103")
+Q2_FAST_TRACK = "CL-60101"
+# Q1 in pattern B: the recorded coverage check (the policy schedule and licence missing)
+# and the recorded damage assessment of the three photos (ADR-179, recorded 2026-12-19).
+Q1_COVERAGE = (
+    "accidental_external_damage met, within_policy_period unclear, valid_driving_licence unclear"
+)
+Q1_DAMAGE_LINES = "1 seen_in_photos, 2 seen_in_photos, 3 not_seen_in_photos, 4 no_visible_part"
 INJURY_PAGES = "30"
 INJURY_UNREAD = "7, 8, 19"
 # The main flow (ADR-172): what the seed's recorded replies and the rules give.
@@ -163,20 +178,48 @@ def _propose(walker: Walker, user: str, claim_id: str, amount: str, **extra: str
     return walker.call(user, "POST", f"/claims/{claim_id}/payments", body, keyed=True)
 
 
+def _recorded_on_claim(walker: Walker, claim_id: str) -> str:
+    claim = walker.call("adjuster_a", "GET", f"/claims/{claim_id}")
+    stages = claim.json().get("recorded_stages") if claim.status_code == 200 else None
+    return ", ".join(stages or []) or "none"
+
+
+def _replayed_on_click(walker: Walker, claim_id: str) -> str:
+    trail = walker.call("claims_manager", "GET", f"/claims/{claim_id}/audit")
+    rows = trail.json() if trail.status_code == 200 else []
+    return ", ".join(
+        sorted(
+            str(r.get("reason"))
+            for r in rows
+            if r.get("action") == "demo.recorded_reply" and r.get("actor") == "demo_replay"
+        )
+    )
+
+
 def q1(walker: Walker) -> None:
-    """Q1 without the key: recommendation and reserve work; coverage is held."""
+    """Q1 in pattern B: the seed stored CL-30418's stages from the real model's recorded
+    replies; the recommendation reads them, and a click on coverage or damage is answered
+    from the recording again, disclosed (ADR-179)."""
+    walker.check(
+        "Q1",
+        "stages from recorded replies (claim)",
+        "extraction, coverage, damage",
+        _recorded_on_claim(walker, Q1_CLAIM),
+    )
     rec = walker.call("adjuster_a", "POST", f"/claims/{Q1_CLAIM}/recommendation")
     body = rec.json() if rec.status_code == 200 else {}
     walker.check("Q1", "recommendation", "standard_review", body.get("recommendation", code(rec)))
     reasons = body.get("reasons") or []
     others = sorted({r.get("code") for r in reasons} - {"stage_not_checked"})
-    walker.check("Q1", "reasons other than stage_not_checked", "none", ", ".join(others) or "none")
-    # Fraud is checked once Q2 ran; the three model stages stay not run without the key.
+    walker.check(
+        "Q1", "reasons other than stage_not_checked", "coverage_unclear", ", ".join(others)
+    )
+    # Fraud is checked once Q2 ran; the three model stages are completed (recorded).
     stages = {r.get("stage") for r in reasons if r.get("code") == "stage_not_checked"}
     walker.check(
         "Q1",
-        "stages not run without the key",
-        "coverage, damage, extraction",
+        "model stages not checked",
+        "none",
         ", ".join(sorted(s for s in stages if s != "fraud")) or "none",
     )
     reserve = body.get("reserve") or {}
@@ -191,18 +234,32 @@ def q1(walker: Walker) -> None:
     deductible = next((s.get("amount") for s in steps if s.get("step") == "deductible"), None)
     walker.check("Q1", "deductible OD-4 (INR)", "1000.00", str(deductible))
     cov = walker.call("adjuster_a", "POST", f"/claims/{Q1_CLAIM}/coverage")
-    held = cov.json() if cov.status_code == 202 else {}
-    walker.check(
-        "Q1", "coverage check without the key", "llm_unavailable", held.get("reason") or code(cov)
-    )
-    damage = walker.call("adjuster_a", "POST", f"/claims/{Q1_CLAIM}/damage")
-    held = damage.json() if damage.status_code == 202 else {}
+    done = cov.json() if cov.status_code in (200, 201) else {}
     walker.check(
         "Q1",
-        "damage assessment without the key",
-        "llm_unavailable",
-        held.get("reason") or code(damage),
+        "coverage check (recorded reply)",
+        Q1_COVERAGE,
+        ", ".join(f"{r.get('condition_code')} {r.get('result')}" for r in done.get("results") or [])
+        or done.get("reason")
+        or code(cov),
     )
+    damage = walker.call("adjuster_a", "POST", f"/claims/{Q1_CLAIM}/damage")
+    done = damage.json() if damage.status_code in (200, 201) else {}
+    seen = sum(1 for photo in done.get("photos") or [] if photo.get("damages"))
+    walker.check("Q1", "photos with damage seen (recorded reply)", "3", str(seen))
+    lines = (done.get("estimate_comparison") or {}).get("lines") or []
+    walker.check(
+        "Q1",
+        "estimate lines against the photos",
+        Q1_DAMAGE_LINES,
+        ", ".join(f"{line.get('line_no')} {line.get('outcome')}" for line in lines)
+        or done.get("reason")
+        or code(damage),
+    )
+    walker.check(
+        "Q1", "clicks answered from the recording (audit)", "coverage, damage",
+        _replayed_on_click(walker, Q1_CLAIM),
+    )  # fmt: skip
     docs = walker.call("adjuster_a", "GET", f"/claims/{Q1_CLAIM}/documents")
     photos = [d for d in docs.json() if d.get("kind") == "photo"] if docs.status_code == 200 else []
     served = 0
@@ -213,12 +270,12 @@ def q1(walker: Walker) -> None:
 
 
 def q2(walker: Walker) -> None:
-    """Q2 without the key: the batch's fraud checks and recommendations. Signals are leads;
-    no claim is fast-tracked without the model stages."""
+    """Q2 in pattern B: fraud checks and recommendations over every claim the batch screen
+    lists, from the stages stored by the seed (recorded replies). Signals are leads; the one
+    claim with every document is the fast-track candidate (ADR-179 option B1)."""
     listed = walker.call("adjuster_a", "GET", "/claims")
     ids = [c["claim_id"] for c in listed.json()] if listed.status_code == 200 else []
-    ids = [c for c in ids if c not in FLOW_CLAIMS]  # the batch; the flow has its own scenes
-    walker.check("Q2", "claims in the batch", "10", str(len(ids)))
+    walker.check("Q2", "claims on the batch screen", Q2_CLAIMS, str(len(ids)))
     refused = [
         c
         for c in ids
@@ -246,13 +303,16 @@ def q2(walker: Walker) -> None:
     walker.check("Q2", "claims with a signal", expected, ", ".join(flagged) or "none")
     outcomes: dict[str, list[str]] = {}
     unread = "not computed"
+    unclear: list[str] = []
     for claim_id in ids:
         rec = walker.call("adjuster_a", "POST", f"/claims/{claim_id}/recommendation")
         body = rec.json() if rec.status_code == 200 else {}
         outcomes.setdefault(str(body.get("recommendation", code(rec))), []).append(claim_id)
+        codes = {r.get("code") for r in body.get("reasons", [])}
         if claim_id == INJURY_CLAIM:
-            codes = {r.get("code") for r in body.get("reasons", [])}
             unread = "document_unread" if "document_unread" in codes else "no document_unread"
+        elif claim_id not in FLOW_CLAIMS and "coverage_unclear" not in codes:
+            unclear.append(claim_id)
     walker.check(
         "Q2",
         "investigation candidates (refer_to_investigation)",
@@ -261,24 +321,43 @@ def q2(walker: Walker) -> None:
     )
     walker.check(
         "Q2",
-        "fast-track candidates without the key",
-        "none",
+        "fast-track candidates",
+        Q2_FAST_TRACK,
         ", ".join(outcomes.get("fast_track", [])) or "none",
+    )
+    walker.check(
+        "Q2",
+        "Chennai claims without coverage_unclear (CL-29915 apart)",
+        "none",
+        ", ".join(unclear) or "none",
     )
     walker.check("Q2", "CL-29915 never fast-tracked (ADR-154)", "document_unread", unread)
 
 
 def q4(walker: Walker) -> None:
-    """Q4 without the key: only the injury handler may ask for the summary, and it is held."""
+    """Q4 in pattern B: only the injury handler may ask for the summary; it is answered with
+    the real model's recorded reply, flagged as recorded, citing only pages read."""
     report = _medical_report(walker)
     refused = walker.call("adjuster_a", "POST", f"/documents/{report}/summary")
     walker.check(
         "Q4", "adjuster_a summarises the medical report", "medical_restricted", code(refused)
     )
-    held = walker.call("injury_handler", "POST", f"/documents/{report}/summary")
-    body = held.json() if held.status_code == 202 else {}
+    asked = walker.call("injury_handler", "POST", f"/documents/{report}/summary")
+    body = asked.json() if asked.status_code in (200, 202) else {}
     walker.check(
-        "Q4", "injury_handler without the key", "llm_unavailable", body.get("reason") or code(held)
+        "Q4",
+        "injury_handler (recorded reply)",
+        "completed",
+        str(body.get("status") if body.get("status") == "completed" else body.get("reason")),
+    )
+    walker.check("Q4", "flagged as a recorded reply", "True", str(body.get("recorded_reply")))
+    points = body.get("points") or []
+    cited = {page for point in points for page in point.get("pages") or []}
+    walker.check(
+        "Q4",
+        "points citing pages, none unread",
+        "yes",
+        "yes" if points and not cited & {7, 8, 19} else "no",
     )
     walker.check("Q4", "page count", INJURY_PAGES, str(body.get("page_count")))
     walker.check(
