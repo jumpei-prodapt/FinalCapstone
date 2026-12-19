@@ -1,0 +1,75 @@
+{
+  "run_id": 49192407063,
+  "url": "https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49192407063",
+  "head_sha": "88b8f807c6a11d4425a4ed02b93642489618cb44",
+  "branch": "evidence/ci-fail-security",
+  "event": "workflow_dispatch",
+  "created_at": "2026-12-14T01:32:45Z",
+  "updated_at": "2026-12-14T01:34:06Z",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "name": "check",
+      "conclusion": "failure",
+      "started_at": "2026-12-14T01:32:49Z",
+      "completed_at": "2026-12-14T01:33:15Z",
+      "log_excerpt": [
+        "app/observability.py:61: error: Value expression in dictionary comprehension has incompatible type \"object\"; expected type \"str | int | float\"  [misc]",
+        "Found 1 error in 1 file (checked 80 source files)",
+        "make: *** [Makefile:49: typecheck] Error 1",
+        "Process completed with exit code 2."
+      ]
+    },
+    {
+      "name": "protected-paths",
+      "conclusion": "success",
+      "started_at": "2026-12-14T01:32:49Z",
+      "completed_at": "2026-12-14T01:32:57Z",
+      "log_excerpt": []
+    },
+    {
+      "name": "security",
+      "conclusion": "failure",
+      "started_at": "2026-12-14T01:32:49Z",
+      "completed_at": "2026-12-14T01:34:05Z",
+      "log_excerpt": [
+        "No known vulnerabilities found",
+        "E       AssertionError: log:app: personal.name (exact match)",
+        "E       assert [Hit(data_cla...re='log:app')] == []",
+        "1 failed, 139 passed in 52.13s",
+        "Process completed with exit code 2."
+      ]
+    },
+    {
+      "name": "functional",
+      "conclusion": "failure",
+      "started_at": "2026-12-14T01:32:49Z",
+      "completed_at": "2026-12-14T01:33:48Z",
+      "log_excerpt": [
+        "app/observability.py:61: error: Value expression in dictionary comprehension has incompatible type \"object\"; expected type \"str | int | float\"  [misc]",
+        "Found 1 error in 1 file (checked 80 source files)",
+        "make: *** [Makefile:49: typecheck] Error 1",
+        "Process completed with exit code 2."
+      ]
+    },
+    {
+      "name": "ai-quality",
+      "conclusion": "failure",
+      "started_at": "2026-12-14T01:32:49Z",
+      "completed_at": "2026-12-14T01:33:15Z",
+      "log_excerpt": [
+        "30 passed in 11.98s",
+        "eval-gate: FAIL: no recording of the model's replies (eval/recordings/replies.json); run python -m harness.eval_gate --record with OPENAI_API_KEY (ADR-090)",
+        "Process completed with exit code 2."
+      ]
+    },
+    {
+      "name": "promote-staging",
+      "conclusion": "skipped",
+      "started_at": "2026-12-14T01:34:06Z",
+      "completed_at": "2026-12-14T01:34:06Z",
+      "log_excerpt": []
+    }
+  ],
+  "excerpt_note": "A few result lines per job from `gh run view <id> --log`, timestamps stripped; whole logs are not committed."
+}

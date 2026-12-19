@@ -12,6 +12,8 @@ Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/<run id
 
 ## Summary
 
+Committed run records with job results and log excerpts, kept after GitHub's 90-day log expiry: [`ci-runs/`](ci-runs/README.md).
+
 | Gate | Break (branch) | Failed run | Failing gate job and test | Gates that stayed green | Promotion | Fix | Run after the fix |
 |---|---|---|---|---|---|---|---|
 | functional | Self-approval check removed from `app/payments.py` `approve()` (`evidence/ci-fail-functional`) | [49193038027](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49193038027) (first try [49192404020](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49192404020), see note 1) | functional: `APPROVAL-T02-NO-SELF-APPROVAL`, `tests/acceptance/test_payment_flow.py::test_t02_requester_cannot_approve_own_payout` and `::test_t02_a_senior_cannot_approve_a_payout_they_requested` (`assert 200 == 403`): 2 failed, 1268 passed | security | skipped | Revert commit | [49193923952](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49193923952): check, functional, security green; ai-quality red only at the eval-gate step (W92); promotion skipped |
