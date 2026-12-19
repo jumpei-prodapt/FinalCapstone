@@ -48,9 +48,12 @@ commit that still has it: `git worktree add ../fallback c90f00a`, then `make dem
 presentation, not on stage: it needs its own `make setup`. Its screens, as captured before
 the removal, are in `evidence/streamlit-ui/`.
 
-**Order and re-seeding.** The presentation shows the scenes in slide 10's order (Q5, Q3, Not
-canned, Q6, Q1, Trace; docs/presentation/outline.md); this script keeps the Q1–Q6 order.
-Both orders give the codes below on a fresh seed: the seed computes CL-30418's reserve, so
+**Order and re-seeding.** The presentation shows the scenes in slide 10's order: Part 1's
+flow (①, ②, ③), then Q5, Q3, Q6 and the trace (docs/presentation/outline.md); this script
+keeps the Q1–Q6 order. `make demo-check` walks the scenes in slide 10's earlier order (Q5, Q3,
+Not canned, Q6, Q1, the other scenes and the trace, then the flow; `SCENES` in
+`scripts/demo/walk.py`); it has not walked the flow-first order. Both walked orders give the
+codes below on a fresh seed: the seed computes CL-30418's reserve, so
 Q5 is refused without a reason even when it comes first. Three things depend on an earlier
 scene, and each step says so: Q2's counts after Q3, the investigator's case citing the
 photo-reuse signal only after Q2, and the Copilot panel's proposal before or after Q5. Every
@@ -72,7 +75,7 @@ main 70f1dda gave the same, and its Docker demo answered Q1's coverage check fro
 ([zip-dry-run.md](../evidence/zip-dry-run.md), E32).
 
 **Earlier, on 2026-12-19 on `782feb6`** (main after #139), with no key: `make demo-check`
-passed **97 of 97** steps, in slide 10's order and through the three-claim flow (scenes `Flow`,
+passed **97 of 97** steps, in `make demo-check`'s order and through the three-claim flow (scenes `Flow`,
 `Review`, `Invest`; CL-60104 only before the upload). It does not upload the licence: CL-60104
 after the upload rests on ADR-175's two live runs (pattern A) and `web/browser_tests/test_flow.py`
 (the hold, pattern B).
@@ -80,7 +83,7 @@ after the upload rests on ADR-175's two live runs (pattern A) and `web/browser_t
 **Earlier, re-checked on 2026-12-17 against the rules on main** (after ADR-154, ADR-155, ADR-166,
 ADR-167 with `recommendation-v5`, ADR-149 and ADR-150): every code and value in the steps
 below was produced by the app without the key, over its API, in both orders
-(`make demo-check` for slide 10's order, `tests/integration/test_demo_outcomes.py` for this
+(`make demo-check` for its own order, slide 10's earlier one, `tests/integration/test_demo_outcomes.py` for this
 script's order and for the Copilot panel with the stand-in model). The screens were not
 walked in a browser again (W262, W270).
 

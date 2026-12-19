@@ -256,7 +256,7 @@ What is built of each is in [scope-matrix.md](scope-matrix.md) §5; the column o
 
 | Item | Design | Built today |
 |---|---|---|
-| Multi-agent orchestration | Keep one copilot agent; the stages stay deterministic services sharing the claim record. Separate agents would be added only for a stage where an agent measurably beats the service on the evaluation set | Not in the product; one agent (ADR-075). Measured as an experiment (ADR-001, proposed): a supervisor with specialist agents matched the fixed stages on the 53 eval claims over 3 real-model runs each (coverage 46 to 48 of 53 against 46 to 47), at about 1.9 times the cost and twice the time, and skipped the fraud check on 5 of 38 runs ([multi-agent-comparison.md](../evidence/multi-agent-comparison.md), W277) |
+| Multi-agent orchestration | Keep one copilot agent; the stages stay deterministic services sharing the claim record. Separate agents would be added only for a stage where an agent measurably beats the service on the evaluation set | Not in the product; one agent (ADR-075). Measured as an experiment (ADR-001, accepted 2026-12-19): a supervisor with specialist agents matched the fixed stages on the 53 eval claims over 3 real-model runs each (coverage 46 to 48 of 53 against 46 to 47), at about 1.9 times the cost and twice the time, and skipped the fraud check on 5 of 38 runs ([multi-agent-comparison.md](../evidence/multi-agent-comparison.md), W277) |
 | Catastrophe mode | A surge flag per event (peril, region, dates) raises worker limits, puts claims of the event in their own queue, applies the same fast-track rule (ADR-060) and assigns claims to adjusters by open workload | Not built |
 | Letter drafting | Templates for acknowledgement, document request and settlement letters, filled from stored facts; the model only rephrases; every letter passes the no-rejection check (W75) and waits for an adjuster's sign-off | Not built (W75) |
 | LLM-as-judge | A judge prompt scores summaries and letters for faithfulness to the cited pages; calibrated on a human-graded sample before its score is trusted | Partly: a judge for copilot answers (ADR-133), run once with the real model on 2026-12-17: faithfulness 0.904, relevancy 0.982, abstain correct 191/196; its agreement with the calibration labels is below 0.8 for faithful (κ 0.77) and citation support (κ 0.60), so those scores are estimates ([llm-judge.md](../evidence/llm-judge.md) §2.2, §3.4; ADR-168); summaries and letters not judged |
@@ -442,7 +442,7 @@ flow above stays as it is (ADR-132 lists them).
 | ADR-019 | Azure India + OpenAI India residency | AWS Bedrock India profiles | Two vendors to contract with; residency terms "as announced" (secondary source) |
 | ADR-003 | One gateway, fail closed, transport swapped in tests | Mock at HTTP level, settings flag | False-positive holds send work to people (W37, W87) |
 | ADR-004 | Local Tesseract and local embeddings, pgvector | Cloud OCR and embedding APIs | Weaker OCR on noisy scans; one database to protect |
-| ADR-039 | fastembed + bge-small-en-v1.5 (MIT, 384 dims) | sentence-transformers with torch | Lighter image; retrieval quality unmeasured (W41) |
+| ADR-039 | fastembed + bge-small-en-v1.5 (MIT, 384 dims) | sentence-transformers with torch | Lighter image. Retrieval measured offline with this embedder (E35, [retrieval-eval.md](../evidence/retrieval-eval.md)): per claim every ranker returns every chunk at Top-5, so the eval set cannot tell rankers apart (W350); pooled across claims vector Recall@5 89% on 20 agent-written queries (W351); no adjuster-labelled measure yet (W41) |
 | ADR-046 | Images only as the redactor's type, damage stage only | Content parts in messages | One exit kept; vision only where needed |
 | ADR-056 | Rule-based plate detector, Haar face cascades | Trained plate model, text detector | No model files; tuned on 12 synthetic photos (W55); face miss rate unmeasured (W48). Amended by ADR-137 |
 | ADR-137 | Two trained plate models beside the shape detector; release only when a model vouches for a plate | Hold every stray box; a text reader; one model only | 2 of 902 test plates sent sharp at the time (W199); model provenance (W200); more blurred, slower (W201) |
@@ -451,5 +451,5 @@ flow above stays as it is (ADR-132 lists them).
 Single agent, not multi-agent: the copilot is one agent with six tools run as the calling
 user (ADR-075); the stages are logical roles in one service. Multi-agent orchestration is
 Requirement 2; a supervisor with specialist agents was measured as an experiment and not
-adopted (ADR-001, proposed; [multi-agent-comparison.md](../evidence/multi-agent-comparison.md)), and the
+adopted (ADR-001, accepted 2026-12-19; [multi-agent-comparison.md](../evidence/multi-agent-comparison.md)), and the
 rest is designed only ([scope-matrix.md](scope-matrix.md)).

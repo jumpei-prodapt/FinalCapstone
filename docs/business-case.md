@@ -117,16 +117,19 @@ quadrantChart
     "Tractable": [0.16, 0.29]
     "CCC": [0.08, 0.15]
     "Shift (closest competitor)": [0.81, 0.26]
-    "This copilot": [0.82, 0.78] radius: 12, color: #2b7de9
+    "This copilot, target design (not the prototype)": [0.82, 0.78] radius: 12, color: #2b7de9
 ```
 
 - **The positions are inferred from public information, not measured** (the owner's
   business research, 2026-12-13). Nobody scored these products against each other.
 - **Shift is the closest competitor.** Its India processing set-up is [unconfirmed], so
   its vertical position is unconfirmed.
-- "This copilot" sits high because the design keeps originals, the vault and logs in India
-  and uses India-resident inference (ADR-010). The legal question in section 2.5 is still
-  open.
+- "This copilot" is plotted at its **target design, not the prototype**. It sits high
+  because the target design keeps originals, the vault and logs in India and uses
+  India-resident inference (ADR-010). That is not built: the prototype runs on one laptop
+  and calls the standard OpenAI API, with no India residency
+  ([architecture.md §6](architecture.md), LLM endpoint row). The legal question
+  in section 2.5 is still open.
 
 Legend: ◎ = the official material describes it; △ = partly, or adjacent; – = **not found
 in the official material** (this does not mean "cannot"); ? = not researched.
@@ -231,7 +234,7 @@ estimated what that costs [unconfirmed].
 |---|---|---|---|
 | Clause-cited coverage decisions that can be audited | No feature page we read mentions clause citations (ProNavigator is guidance). We did not try the products | **Medium** [hypothesis] | Citation faithfulness 1.000 (75/75, 17 abstained); agreement 0.887 (47/53), misses all `unclear` (W108). [metrics §1](../evidence/metrics.md) |
 | Stopping payee-change fraud just before settlement through the approval flow | Shift and FRISS pages describe scores, tampering and networks, not approval control (S18, S19). The core system's payment side may do it [unconfirmed] | **Medium to weak** [hypothesis] | APPROVAL-T06 (a payee change voids the approval), PAYEE-CHANGE-OOB-TWO-APPROVERS, FRAUD-PAYEE-CHANGE-BEFORE-SETTLEMENT; demo Q3 ([evidence/ui](../evidence/ui/README.md)) |
-| DPDP-ready masking from the start | Obligations phase in over 18 months (S24). **We did not research other vendors' masking** | Regulation [primary]/[secondary]; the difference is [hypothesis] | 60 leakage tests, 0 hits in 2,299 eval texts ([metrics §3](../evidence/metrics.md)) |
+| DPDP-ready masking from the start | Obligations phase in over 18 months (S24). **We did not research other vendors' masking** | Regulation [primary]/[secondary]; the difference is [hypothesis] | 65 leakage tests, 0 hits in 2,299 eval texts ([metrics §3](../evidence/metrics.md)) |
 | One flow (intake → coverage → fraud → approved payout) | The four categories each own part of the flow. **But core systems own intake to close**, so "one flow" alone is not a difference | **Weak** [hypothesis] | The demo script ([docs/demo-script.md](demo-script.md)) |
 
 **Do not say:** "more accurate than X", "X cannot do Y", "ROI is N%". **Do say:** what we

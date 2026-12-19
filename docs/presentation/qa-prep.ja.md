@@ -558,10 +558,13 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 
 - **回答:** 守るデータベースを 1 つにするため。ベクトルはトークン化済みチャンクから作り、
   埋め込みはローカル（fastembed bge-small）なので外部に出ない。デモと高速テストは SQLite、CI は
-  PostgreSQL 16 で同じスイートを流す。検索品質は**測っていない**（W41）。2 接続での並行性の
-  証明もまだ（W2）。
-- **English:** "One database to protect, and embeddings stay local." / "Retrieval quality is not measured."
-- **根拠:** [ADR-004](../adr/ADR-004-local-ocr-and-embeddings.md)、[ADR-014](../adr/ADR-014-sqlite-fast-loop.md)、[architecture.md §8](../architecture.md)、W41、W2
+  PostgreSQL 16 で同じスイートを流す。検索品質はオフラインで一度測った（E35、実際の埋め込み
+  モデル）：請求ごとの検索では評価セットの請求がどれも Top-5 に全チャンクが収まるので、どの方式でも
+  Recall@5 は 100% になり、方式の差は測れない（W350）。全請求をまとめたストレステストではベクトル
+  検索の Recall@5 が 89%（エージェントが書いた 20 問、W351）。査定者のラベルでの測定はまだ。
+  2 接続での並行性の証明もまだ（W2）。
+- **English:** "One database to protect, and embeddings stay local." / "Retrieval was measured once offline (E35), on agent-written labels: per claim every chunk fits in the top five, so it cannot tell rankers apart."
+- **根拠:** [ADR-004](../adr/ADR-004-local-ocr-and-embeddings.md)、[ADR-014](../adr/ADR-014-sqlite-fast-loop.md)、[architecture.md §8](../architecture.md)、[retrieval-eval.md](../../evidence/retrieval-eval.md)（E35）、W41、W350、W351、W2
 
 ### Q33. なぜ全ステージで gpt-6-luna？
 
@@ -661,3 +664,19 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
   exceptions-and-limitations の Security 行にある。
 - **English:** "Yes. Our own stress tests on synthetic near-real data found it, and we publish it." / "A close copy of a synthetic name and plate reached the model once; hospital identifiers and spoken numbers reached prompts and embeddings offline; logs stayed clean." / "That is why this prototype must not touch real data until those fixes land."
 - **根拠:** [near-real-data.md](../../evidence/near-real-data.md) §4.2、§6.5、§7.2、[exceptions-and-limitations.md §1](../exceptions-and-limitations.md)、W196、W317、W318、W322
+
+## 10. 2026-12-20 に追加した問答（2 回目の模擬採点の指摘から）
+
+### Q42. デモの Q1（CL-30418）で、補償判定は保険期間を unclear と言うのに、予備金は保険証券から作れているのはなぜ？
+
+- **回答:** 両方とも設計どおりで、読む情報源が違うから。補償判定は請求に添付されたページだけを
+  証拠にし、`within_policy_period` は保険証券（policy schedule）のページを引用できたときだけ
+  met か not_met になる。CL-30418 にはそのページがないので unclear（missing `policy_schedule`）。
+  一方、予備金は保険会社側の証券レコード（`policy_schedules` テーブル）のうち、事故日を期間に含む
+  ものを読む（`app/reserve.py` の `schedule_for`）。データセットのラベルは met。つまり**システムは
+  答えを持っているのに、補償判定がそれを読んでいない**。誤った判定ではなく人に回るだけだが、
+  評価セットの条件単位の不一致 37 件のうち 20 件はこれ（すべて保険証券ページのない請求、W387）。
+  直し方は、期間の判定をコードで証券レコードから行い、レコードを引用すること。提出版ではコードを
+  変えていない（W389）。
+- **English:** "Both are by design, but they read different sources: coverage cites only the pages on the claim, the reserve reads the insurer's own schedule record." / "So the system holds the answer and the coverage check does not use it; it goes to a person, not to a wrong decision." / "The fix is to check the period in code from the record; we did not change code for the submission (W389)."
+- **根拠:** `app/coverage.py`（`_PERIOD`）、`app/reserve.py`（`schedule_for`）、[metrics.md §1.2](../../evidence/metrics.md)、[demo-script.md Q1](../demo-script.md)、W387、W389
