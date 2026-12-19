@@ -217,7 +217,17 @@ def load_reference(client: Client) -> None:
     )
 
 
-def file_claim(client: Client, claim: str) -> str:
+def _register(refs: Any, uploaded: dict[str, Any], ref: str) -> None:
+    """A stable reference for an uploaded document, so recorded prompts match (ADR-179).
+    A document landing on one already registered (a resubmission) keeps its first name."""
+    if refs is None:
+        return
+    document_id = str(uploaded["document_id"])
+    if document_id not in refs.by_id:
+        refs.add(document_id, ref)
+
+
+def file_claim(client: Client, claim: str, refs: Any = None) -> str:
     """The web form, its photos and the garage estimate. A resubmission (CL-30431 repeats
     CL-30418) lands on the existing claim. Returns the system's claim id."""
     folder = FIXTURES / "claims" / claim
@@ -226,7 +236,8 @@ def file_claim(client: Client, claim: str) -> str:
     )
     claim_id = str(intake["claim_id"])
     for photo in sorted(folder.glob("photo_*.jpg")):
-        client.upload(claim_id, "photo", photo.name, photo.read_bytes(), "image/jpeg")
+        uploaded = client.upload(claim_id, "photo", photo.name, photo.read_bytes(), "image/jpeg")
+        _register(refs, uploaded, f"eval-doc:{claim}:{photo.stem}")
     client.call(
         "intake_agent",
         "POST",
@@ -237,24 +248,18 @@ def file_claim(client: Client, claim: str) -> str:
     return claim_id
 
 
-def attach_cl_30418_documents(client: Client, claim_id: str) -> None:
+def attach_cl_30418_documents(client: Client, claim_id: str, refs: Any = None) -> None:
     folder = FIXTURES / "claims" / "CL-30418"
-    client.upload(
-        claim_id, "email", "email.eml", (folder / "email.eml").read_bytes(), "message/rfc822"
-    )
-    client.upload(
-        claim_id,
-        "transcript",
-        "transcript.txt",
-        (folder / "transcript.txt").read_bytes(),
-        "text/plain",
-    )
-    client.upload(
-        claim_id, "document", "scan.pdf", (folder / "scan.pdf").read_bytes(), "application/pdf"
-    )
+    for kind, name, content_type in (
+        ("email", "email.eml", "message/rfc822"),
+        ("transcript", "transcript.txt", "text/plain"),
+        ("document", "scan.pdf", "application/pdf"),
+    ):
+        uploaded = client.upload(claim_id, kind, name, (folder / name).read_bytes(), content_type)
+        _register(refs, uploaded, f"eval-doc:CL-30418:{name.split('.')[0]}")
 
 
-def file_injury_claim(client: Client) -> str:
+def file_injury_claim(client: Client, refs: Any = None) -> str:
     """CL-29915: a separate incident of the synthetic claimant, with the 30-page injury
     file of the acceptance tests (pages 7, 8 and 19 unreadable)."""
     from tests.support.copilot import injury_report_pdf
@@ -273,7 +278,7 @@ def file_injury_claim(client: Client) -> str:
     )
     intake = client.call("intake_agent", "POST", "/claims", json_body=form, keyed=True)
     claim_id = str(intake["claim_id"])
-    client.upload(
+    uploaded = client.upload(
         claim_id,
         "document",
         "injury-report.pdf",
@@ -281,6 +286,7 @@ def file_injury_claim(client: Client) -> str:
         "application/pdf",
         document_kind="medical_report",
     )
+    _register(refs, uploaded, f"eval-doc:{INJURY_CLAIM}:injury_report")
     for username, relation in (("garage_partner", "garage"), ("claimant_user", "claimant")):
         client.call(
             "intake_agent",
@@ -320,15 +326,18 @@ def approve_payout_before_payee_change(client: Client, claim_id: str) -> None:
     )
 
 
-def record_replayed_stages(app: Any, claim_id: str, outcome: dict[str, str]) -> None:
+def record_replayed_stages(
+    app: Any, claim_id: str, outcome: dict[str, str], served: set[str]
+) -> None:
     """One audit row per stage the seed completed from a recorded reply (ADR-172), on the
     claim's trail after the stage's own completion row: who ran it (the seed), which stage,
-    and that the model's answer was recorded, not live."""
+    and that the model's answer was recorded, not live. A stage that completed without
+    asking the model (no document to read) gets none (ADR-179)."""
     from app import audit
 
     with app.state.db.session() as session:
         for stage, result in outcome.items():
-            if result == "completed":
+            if result == "completed" and stage in served:
                 audit.record(
                     session,
                     actor="demo_seed",
@@ -336,6 +345,79 @@ def record_replayed_stages(app: Any, claim_id: str, outcome: dict[str, str]) -> 
                     claim_id=claim_id,
                     reason=stage,
                 )
+
+
+def register_claim_documents(client: Client, refs: Any, claim_id: str) -> None:
+    """Stable references for the claim's documents the seed did not upload by name (the
+    claim form intake made, a resubmission's), by kind and order listed (ADR-179)."""
+    if refs is None:
+        return
+    documents = client.call("claims_manager", "GET", f"/claims/{claim_id}/documents")
+    counts: dict[str, int] = {}
+    for document in documents:
+        kind = str(document.get("kind"))
+        counts[kind] = counts.get(kind, 0) + 1
+        _register(refs, document, f"eval-doc:{claim_id}:{kind}-{counts[kind]}")
+
+
+def batch_claims(filed: dict[str, str]) -> list[str]:
+    """The Chennai claims whose model stages the seed replays (ADR-179): every filed batch
+    claim but CL-29915, whose medical report is never read for a stage (its summary is Q4's,
+    asked by the injury handler)."""
+    return sorted({claim_id for claim_id in filed.values()} - {INJURY_CLAIM})
+
+
+def seed_batch_stages(
+    client: Client, app: Any, transport: Any, claim_ids: list[str]
+) -> dict[str, dict[str, str]]:
+    """Extraction, coverage and damage of the batch claims with `transport` (the replayer,
+    or the recorder in scripts.demo.record_flow), as adjuster_a runs them; one audit row
+    `demo.recorded_reply` per stage completed from a recorded reply (ADR-179)."""
+
+    def set_scope(scope: str) -> None:
+        transport.scope = scope
+
+    outcomes: dict[str, dict[str, str]] = {}
+    previous = app.state.llm_transport
+    app.state.llm_transport = transport
+    try:
+        for claim_id in claim_ids:
+            _run_and_disclose(client, app, transport, claim_id, set_scope, outcomes)
+    finally:
+        app.state.llm_transport = previous
+    return outcomes
+
+
+def record_injury_summary(client: Client, app: Any, transport: Any, claim_id: str) -> str:
+    """Q4's summary, asked as the injury handler with `transport` (the recording run only:
+    the seed stores no summary, the keyless API replays it per request). The outcome."""
+    documents = client.call("claims_manager", "GET", f"/claims/{claim_id}/documents")
+    report = next(d["document_id"] for d in documents if d.get("kind") == "medical_report")
+    previous = app.state.llm_transport
+    app.state.llm_transport = transport
+    transport.scope = claim_id
+    try:
+        reply = client.call("injury_handler", "POST", f"/documents/{report}/summary", ok=(200, 202))
+    finally:
+        transport.scope = ""
+        app.state.llm_transport = previous
+    return "completed" if reply.get("status") == "completed" else str(reply.get("reason"))
+
+
+def _run_and_disclose(
+    client: Client,
+    app: Any,
+    transport: Any,
+    claim_id: str,
+    set_scope: Any,
+    outcomes: dict[str, dict[str, str]],
+) -> None:
+    """The claim's model stages, then the audit rows for those a recording answered."""
+    before = len(getattr(transport, "served", []))
+    outcomes[claim_id] = flow.run_model_stages(client, claim_id, set_scope)
+    if isinstance(transport, recorded.Replayer):
+        served = {purpose for _scope, purpose in transport.served[before:]}
+        record_replayed_stages(app, claim_id, outcomes[claim_id], served)
 
 
 def seed_flow(client: Client, app: Any, transport: Any, refs: Any) -> dict[str, dict[str, str]]:
@@ -353,9 +435,7 @@ def seed_flow(client: Client, app: Any, transport: Any, refs: Any) -> dict[str, 
         for claim_id in flow.FLOW_CLAIMS:
             flow.file_flow_claim(client, flow.CLAIMS[claim_id], refs)
         for claim_id in flow.RECORDED_CLAIMS:
-            outcomes[claim_id] = flow.run_model_stages(client, claim_id, set_scope)
-            if isinstance(transport, recorded.Replayer):
-                record_replayed_stages(app, claim_id, outcomes[claim_id])
+            _run_and_disclose(client, app, transport, claim_id, set_scope, outcomes)
     finally:
         app.state.llm_transport = previous
     return outcomes
@@ -367,6 +447,7 @@ def seed(
     transport: Any = None,
     embedder: Any = None,
     report: dict[str, dict[str, str]] | None = None,
+    summary: bool = False,
 ) -> dict[str, str]:
     """Seed the demo state in `directory` (default DEMO_DIR, data/demo/). With a directory
     given, the settings come from that directory's env file only, never from the shell, so
@@ -376,7 +457,10 @@ def seed(
     recorded replies (no key, no network). `embedder` embeds their pages: by default a
     deterministic stand-in (the walk and the tests); `make demo` passes the local model
     when it is downloaded, so the copilot's search finds their pages. `report`,
-    if given, receives the flow claims' stage outcomes."""
+    if given, receives the flow and batch claims' stage outcomes. `summary` also asks
+    Q4's summary through `transport` (the recording run, ADR-179). The document ids and
+    their stable references go to the state's recorded_refs.json, for the keyless API's
+    replay (scripts/demo/serve.py)."""
     from fastapi.testclient import TestClient
 
     from app import users
@@ -420,14 +504,23 @@ def seed(
         load_reference(client)
         claims = sorted(p.name for p in (FIXTURES / "claims").iterdir() if p.is_dir())
         for claim in claims:
-            filed[claim] = file_claim(client, claim)
-        attach_cl_30418_documents(client, filed["CL-30418"])
+            filed[claim] = file_claim(client, claim, refs)
+        attach_cl_30418_documents(client, filed["CL-30418"], refs)
+        for claim_id in batch_claims(filed):
+            register_claim_documents(client, refs, claim_id)
+        outcomes = seed_batch_stages(client, app, transport, batch_claims(filed))
         compute_q5_reserve(client, filed["CL-30418"])
-        filed[INJURY_CLAIM] = file_injury_claim(client)
+        filed[INJURY_CLAIM] = file_injury_claim(client, refs)
+        register_claim_documents(client, refs, filed[INJURY_CLAIM])
         approve_payout_before_payee_change(client, filed[PAYEE_CLAIM])
-        outcomes = seed_flow(client, app, transport, refs)
+        outcomes.update(seed_flow(client, app, transport, refs))
+        if summary:
+            outcomes[INJURY_CLAIM] = {
+                "summary": record_injury_summary(client, app, transport, filed[INJURY_CLAIM])
+            }
         flow.write_licence(paths(directory).directory)
         filed.update({claim_id: claim_id for claim_id in flow.FLOW_CLAIMS})
+        recorded.write_refs(paths(directory).directory, refs, app.state.db, outcomes)
     if report is not None:
         report.update(outcomes)
     app.state.db.engine.dispose()

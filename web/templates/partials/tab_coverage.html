@@ -15,6 +15,7 @@
 
   {% if coverage.ok and coverage.body.status == "completed" %}
   {% set b = coverage.body %}
+  {% if c and "coverage" in (c.recorded_stages or []) %}<p>{% include "partials/recorded_badge.html" %}</p>{% endif %}
   <details><summary>{{ t("Policy clause") }} · {{ b.wording.product_code }} {{ b.wording.version }}</summary>ID {{ b.assessment_id }}</details>
   <table class="grid" data-testid="coverage-results">
     <thead><tr><th>{{ t("Condition") }}</th><th>{{ t("Result") }}</th><th>{{ t("Policy citation") }}</th><th>{{ t("Evidence") }}</th><th>{{ t("Missing documents") }}</th></tr></thead>
@@ -39,7 +40,7 @@
   {% with r=coverage, prefix=t("Coverage") %}{% include "partials/reply.html" %}{% endwith %}
   {% endif %}
 
-  <h3>{{ t("Extracted facts") }}</h3>
+  <h3>{{ t("Extracted facts") }}{% if c and "extraction" in (c.recorded_stages or []) %} {% include "partials/recorded_badge.html" %}{% endif %}</h3>
   {% if facts.ok %}
   {{ m.table(facts.body, [("field", t("Field")),("value", t("Value (tokenised)")),("confidence", t("Confidence")),("needs_review", t("Needs review")),("review_status", t("Review")),("page", t("Page"))], testid="facts", mono=("value",), empty=t("No facts extracted yet."), small=true) }}
   {% else %}

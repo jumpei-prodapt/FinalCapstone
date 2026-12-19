@@ -36,6 +36,11 @@ at once, then one call probes it. Every stop is the existing hold `llm_unavailab
 log's error_type says `CircuitOpen`, `Saturated` or the error's class. One call goes:
 prompt checks, breaker, slot, transport, reply checks.
 
+Recorded replies (ADR-172, ADR-179): a transport that answers from the real model's
+recorded replies, the demo's replayer, says so with `reply_source = "recorded"`. Its
+replies go through every check above; a caller inside `noting_recorded()` learns which of
+its completed calls were answered that way, so the answer can say it was recorded.
+
 This is the only module that may import an LLM SDK (tests/architecture).
 """
 
@@ -49,7 +54,7 @@ import math
 import os
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol, get_args
 
@@ -186,6 +191,25 @@ class CircuitOpen(RuntimeError):
 
 class Saturated(RuntimeError):
     """No call slot came free in time. Carries no data."""
+
+
+# The purposes of completed calls answered from recorded replies, for the caller in whose
+# context `noting_recorded` opened the list (ADR-179). None: nobody is noting.
+RECORDED_ANSWERS: contextvars.ContextVar[list[str] | None] = contextvars.ContextVar(
+    "llm_recorded_answers", default=None
+)
+RECORDED = "recorded"
+
+
+@contextlib.contextmanager
+def noting_recorded() -> Iterator[list[str]]:
+    """The purposes of the calls in this block that a recording answered (ADR-179)."""
+    noted: list[str] = []
+    token = RECORDED_ANSWERS.set(noted)
+    try:
+        yield noted
+    finally:
+        RECORDED_ANSWERS.reset(token)
 
 
 # Breaker states, as logged (`llm.breaker`, field status).
@@ -360,6 +384,9 @@ class LLMGateway:
             _log_held(stage, held, self._model)
             raise _bare(held)
         log_event("llm.completed", stage=stage, model=self._model, duration_ms=duration_ms)
+        noted = RECORDED_ANSWERS.get()
+        if noted is not None and getattr(self._state.llm_transport, "reply_source", "") == RECORDED:
+            noted.append(stage)
         return reply
 
     def _complete(

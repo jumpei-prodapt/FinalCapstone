@@ -265,8 +265,12 @@ def run_model_stages(
     set_scope(claim_id)
     outcome: dict[str, str] = {}
     for stage in MODEL_STAGES:
-        reply = client.call("adjuster_a", "POST", f"/claims/{claim_id}/{stage}", ok=(200, 201, 202))
+        # 409: nothing to run (a batch claim with no photos, ADR-179): the code, not a hold.
+        reply = client.call(
+            "adjuster_a", "POST", f"/claims/{claim_id}/{stage}", ok=(200, 201, 202, 409)
+        )
         held = reply.get("reason") if reply.get("status") == "held" else None
-        outcome[stage] = str(held) if held else "completed"
+        refused = reply.get("detail") if "status" not in reply else None
+        outcome[stage] = str(held or refused or "completed")
     set_scope("")
     return outcome

@@ -156,6 +156,7 @@ details.card[open] > summary { margin-bottom: 12px; }
 
 /* --- tags, badges and chips --- */
 .tag, .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 8px; font-size: 12px; line-height: 16px; font-weight: 500; background: var(--surface-high); color: var(--on-surface-variant); white-space: nowrap; }
+.tag.recorded { background: var(--warn-container); color: var(--on-warn-container); }
 .tag.info, .badge.mine { background: var(--primary-container); color: var(--on-primary-container); }
 .tag.warn { background: var(--warn-container); color: var(--on-warn-container); }
 .tag.error { background: var(--error-container); color: var(--on-error-container); }

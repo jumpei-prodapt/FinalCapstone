@@ -753,10 +753,11 @@ def served(directory: Path, port: int, timeout: float, log: TextIO) -> Iterator[
 
 
 def in_process_app(directory: Path) -> Any:
-    """The API app on the walk's state, built in this process with no model key."""
+    """The API app on the walk's state, built in this process with no model key: pattern B,
+    the recorded replies replayed as `scripts.demo.serve` does without the key (ADR-179)."""
     from app.config import Settings
-    from app.llm.gateway import UnavailableTransport
     from app.main import create_app
+    from scripts.demo import replay_api
 
     values = env_values(directory)
     app = create_app(
@@ -767,7 +768,7 @@ def in_process_app(directory: Path) -> Any:
             document_key=values["DOCUMENT_KEY"],
         )
     )
-    app.state.llm_transport = UnavailableTransport()
+    replay_api.install(app, directory)
     return app
 
 

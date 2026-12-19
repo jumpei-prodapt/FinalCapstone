@@ -28,6 +28,7 @@ from app import (
     payees,
     payments,
     recommendation_api,
+    recorded_replies,
     reveals,
     search,
     trace_store,
@@ -368,6 +369,7 @@ def _install_routes(app: FastAPI) -> None:
         _require_role(db, user, STAFF_ROLES, "claim.view", claim_id)
         view = claims.view(db, claim_id)
         view.can_view_fraud_signals = Role(user.role) in fraud_service.CHECK_ROLES
+        view.recorded_stages = recorded_replies.recorded_stages(db, claim_id)
         return view
 
     @app.post("/claims/{claim_id}/parties", response_model=PartyLinkOut, status_code=201)

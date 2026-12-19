@@ -4,9 +4,13 @@
         --state <sandbox folder>/state --cap-inr 20
 
 Seeds a demo state in --state (never data/demo/) with the live model behind the gateway,
-for the model stages of the recorded flow claims only (scripts/demo/flow.py), and writes
-the replies to scripts/demo/recordings/flow_replies.json. Everything the gateway checks on
-a live call is checked here too; only blurred photos without Exif reach the model.
+for the model stages of the flow claims (scripts/demo/flow.py) and of the Chennai batch,
+and Q4's injury summary (ADR-179), and writes the replies to
+scripts/demo/recordings/flow_replies.json. A prompt the committed recording already holds is
+answered from it and never sent again: a recorded reply is never re-recorded (ADR-172), so
+only new prompts cost anything; they are kept under the meta key `batch_recording`.
+Everything the gateway checks on a live call is checked here too; only blurred photos
+without Exif reach the model; every document is synthetic.
 
 Cost: the gateway logs each answered call's token counts (`llm.usage`, ADR-108); they are
 priced at the provider's list price and the exchange rate below. Once the spend reaches
@@ -83,6 +87,18 @@ class Capped:
         return reply
 
 
+def _committed(path: Path) -> dict[str, Any]:
+    """The committed recording (meta and replies), reused as it is; none if absent or not
+    the real model's (a stand-in's replies are never kept)."""
+    if not path.exists():
+        return {"meta": {}, "replies": {}}
+    data = json.loads(path.read_text("utf-8"))
+    meta = data.get("meta") or {}
+    if not recorded.usable(meta):
+        return {"meta": {}, "replies": {}}
+    return {"meta": meta, "replies": data.get("replies") or {}}
+
+
 def main(argv: list[str] | None = None) -> int:
     from app.llm.gateway import MODEL, OpenAITransport
     from harness.eval_run import DocRefs, StandInEmbedder
@@ -105,30 +121,34 @@ def main(argv: list[str] | None = None) -> int:
     usage = Usage()
     logging.getLogger("app").addHandler(usage)
     capped = Capped(OpenAITransport(key), usage, args.cap_inr)
-    recorder = recorded.Recorder(capped, DocRefs())
+    base = _committed(args.out)
+    recorder = recorded.Recorder(capped, DocRefs(), known=base["replies"])
     outcomes: dict[str, dict[str, str]] = {}
     args.state.mkdir(parents=True, exist_ok=True)
     # Embeddings stay local and are not recorded: a stand-in keeps the download out.
-    seed(args.state, transport=recorder, embedder=StandInEmbedder(), report=outcomes)
+    seed(args.state, transport=recorder, embedder=StandInEmbedder(), report=outcomes, summary=True)
 
-    complete = all(
-        result == "completed" for stages in outcomes.values() for result in stages.values()
-    )
-    meta = {
+    # A stage with nothing to run (no photos) is not a failed recording.
+    complete = recorder.failed == 0 and capped.refused == 0
+    run = {
         "model": MODEL,
         "recorded_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
-        "claims": list(flow.RECORDED_CLAIMS),
+        "claims": sorted(c for c in outcomes if c not in flow.RECORDED_CLAIMS),
         "calls_answered": usage.calls,
         "tokens": usage.tokens,
         "spend_inr": str(usage.inr()),
         "complete": complete,
     }
-    recorded.save(recorder.replies, meta, args.out)
+    meta = dict(base["meta"]) if base["meta"] else dict(run)
+    if base["meta"]:
+        meta[recorded.BATCH_RECORDING] = run
+    recorded.save({**base["replies"], **recorder.replies}, meta, args.out)
     for claim_id, stages in sorted(outcomes.items()):
         shown = ", ".join(f"{stage} {result}" for stage, result in stages.items())
         sys.stdout.write(f"{claim_id}: {shown}\n")
     sys.stdout.write(
-        f"record_flow: {len(recorder.replies)} replies, {usage.calls} calls answered, "
+        f"record_flow: {len(recorder.replies)} new replies ({recorder.reused} reused from the "
+        f"committed recording), {usage.calls} calls answered, "
         f"{recorder.failed} failed {sorted(set(recorder.errors))}, "
         f"{capped.refused} refused at the cap; tokens "
         f"{json.dumps(usage.tokens)}; spend Rs {usage.inr()} of Rs {args.cap_inr}\n"
