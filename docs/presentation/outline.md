@@ -430,8 +430,10 @@ beforehand whether to start with `make demo ENV_FILE=.env` (the key; see step 5)
 | 5. Coverage with citations (Q1), **only if the key is set** | `adjuster_a` | Recommendation `standard_review` with reasons, never reject; reserve ₹1,79,000 with clause ids; coverage check with clause and page; photos blurred | 1, 2 | [demo-script.md Q1](../demo-script.md) |
 | 6. Trace | `claims_manager` | CL-30418 from intake to payout; security events across claims | evidence | [demo-script.md *Trace*](../demo-script.md) |
 
-- Without the key, step 5 shows "held: llm_unavailable" and stores nothing: say this is the
-  fail-closed design, not a crash ([demo-script.md](../demo-script.md); W102).
+- Without the key, step 5 answers from the real model's recorded replies (ADR-179), each
+  marked "Recorded model reply / 録音した応答" on screen: say so. A prompt the recording does
+  not hold (a copilot question) shows "held: llm_unavailable" and stores nothing: say this is
+  the fail-closed design, not a crash ([demo-script.md](../demo-script.md); W102).
 - The web UI is the only UI (ADR-169): there is no second UI to switch to (W340). If it
   fails, say what the screen would show and go on; `make demo-check` prints every scene's
   codes without a UI; the way back to the Streamlit workbench is commit c90f00a

@@ -277,9 +277,13 @@ docker compose -f docker-compose.demo.yml down -v
 - **Without a model key** (the graders' case: no key is needed). You see the recommendation
   and the reserve, the fraud signals, payout approval by role and its refusals, the payee
   change that voids an approval, masking and audited reveal, the trace and the audit trail.
-  You do not see extraction, the coverage check with citations, the photo damage run, the
-  injury summary or copilot answers: those model steps show "held: llm_unavailable". Their
-  evidence is in the repository, for graders with or without Docker: `make gate-ai` replays
+  Extraction, the coverage check with citations, the photo damage run and the injury
+  summary of the demo's claims answer with the **real model's recorded replies** (recorded
+  once in a sandbox, replayed through the same gateway checks, ADR-172, ADR-179): each is
+  marked "Recorded model reply / 録音した応答" on screen and in the API (`recorded_stages`,
+  `recorded_reply`) and audited (`demo.recorded_reply`). Anything the recording does not
+  hold (copilot answers, a document or photo you upload) shows "held: llm_unavailable".
+  More evidence is in the repository, for graders with or without Docker: `make gate-ai` replays
   the recorded model replies with no key ([evidence/metrics.md](evidence/metrics.md), also
   printed by the ai-quality job of CI), the live red-team run
   ([evidence/redteam-live.md](evidence/redteam-live.md)), the damage stage on labelled photos
@@ -310,8 +314,9 @@ if one stops, the other is stopped too and the exit code is shown.
 
 - `make demo KEEP=1` keeps the current data (no re-seed).
 - `make demo ENV_FILE=.env` loads your key file into the API process only (`uv run --env-file`);
-  the web UI never gets the key, and nothing reads or prints it. Without it the model stages
-  answer "held: llm_unavailable" (fail closed).
+  the web UI never gets the key, and nothing reads or prints it. Without it a model stage is
+  answered from the real model's recorded reply where the recording holds that prompt,
+  marked as recorded, and is otherwise "held: llm_unavailable" (fail closed, ADR-179).
 - `make demo OPEN=0` does not open the browser.
 - `make demo-check` walks the demo's scenes over HTTP on its own seed (`data/demo-check/`) and
   its own API, without the key, and prints ✓/✗ per step with the expected and the actual code
@@ -380,17 +385,19 @@ would talk to whatever is on 8000. Start the API with `--port 8010` and the web 
   keys in `data/demo/demo.env` and twelve demo users, one per role, whose tokens go to
   `data/demo/tokens.json` (both mode 0600). It loads the policy wording, schedules, repair rates and
   the ten synthetic claims, and sets up the scenes of `docs/demo-script.md`. It also files the
-  three business-flow claims CL-60101 to CL-60103 (ADR-172) and runs the model stages of two
-  of them with the real model's recorded replies, so the main flow runs end to end with no key;
+  business-flow claims CL-60101 to CL-60104 (ADR-172) and runs the model stages of those and
+  of the batch with the real model's recorded replies (ADR-179), so the main flow and Q1, Q2
+  and Q4 run with no key;
   the TOKEN_PEPPER in `demo.env` is a fixed, published test value for that (W370). Re-run it to
   start over (under 30 seconds). It prints log lines, then one `filed CL-…` line per claim, the
   stages completed from recorded replies and the path of the token file; no personal values.
 - `scripts.demo.serve` runs the API on `http://127.0.0.1:8000`. The demo user in the account
   menu is demo-only identity: the API decides every request from the user's token (ADR-097, W100).
 - Model: put `OPENAI_API_KEY` in the API's environment before `scripts.demo.serve` (for example
-  `export OPENAI_API_KEY=...` in that terminal). Without it extraction, the coverage checklist,
-  the photo damage run, copilot answers and document summaries answer "held: llm_unavailable" and store
-  nothing. Document search runs locally but shows "None." until an extraction (which needs the
+  `export OPENAI_API_KEY=...` in that terminal). Without it the API answers a model stage or a
+  document summary from the recorded replies where the recording holds that prompt (marked and
+  audited, ADR-179) and holds everything else, copilot answers included, as "held:
+  llm_unavailable", storing nothing. Document search runs locally but shows "None." until an extraction (which needs the
   key) has indexed the documents; recommendation and reserve, fraud signals, approvals and payee changes work
   without it (W102).
 - The first document search downloads the local embedding model (about 64 MB) and takes some
