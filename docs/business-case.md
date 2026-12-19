@@ -1,6 +1,6 @@
 # Business case: market fit, ROI, capacity and cost
 
-Status: **draft for the M3 panel, 2026-12-14; AI numbers refreshed 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148); quality and limitation lines checked on 2026-12-17 (main at 8138e9e).** It is built from the owner's own research
+Status: **submitted version, 2026-12-19 (first written for the M3 panel, 2026-12-14); AI numbers refreshed 2026-12-15 (main at 1cbea7e); load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148); quality and limitation lines checked on 2026-12-17 (main at 8138e9e).** It is built from the owner's own research
 (sources checked on 2026-12-12 unless a row says otherwise; S31 on 2026-12-14) and from what this repository
 measured. Numbers that depend on the load test come from [evidence/load-test.md](../evidence/load-test.md), the real run against the OpenAI API on
 2026-12-15. Where that run did not measure something (the account's usage tier, regional
@@ -134,11 +134,11 @@ in the official material** (this does not mean "cannot"); ? = not researched.
 | Capability | Photo AI | Fraud SaaS | Core claims system | In-house LLM rollout | This copilot |
 |---|---|---|---|---|---|
 | Intake of several formats, one claim | △ photos and video | △ document extraction (Shift) | ◎ intake to close (Guidewire) | △ build it yourself | ◎ built: JSON, email, transcript, scan, photo ([tests/acceptance](../tests/acceptance), INTAKE-4-FORMATS-ONE-CLAIM) |
-| **Coverage decision citing clauses** | – | – | – (ProNavigator gives guidance, S20) | △ Q&A yes; verifying citations is up to you | built and measured: agreement 0.887, citation faithfulness 1.000 ([metrics](../evidence/metrics.md) §1) |
+| **Coverage decision citing clauses** | – | – | – (ProNavigator gives guidance, S20) | △ Q&A yes; verifying citations is up to you | built and measured: agreement 0.887, citation faithfulness 1.000 on the synthetic eval set ([metrics](../evidence/metrics.md) §1); on 160 near-real claims with the real model, coverage agreement **0.556** (89/160), below the 0.80 target ([near-real-data](../evidence/near-real-data.md) §4.2) |
 | Photo damage assessment | ◎ | – | – | △ image input exists (S6) | △ an LLM baseline, unscored (W95) |
 | Fraud correlation | △ image fraud (Inspektlabs, S15) | ◎ scores, document tampering, networks (S18, S19) | – (connects to partners, S19) | – | △ four rules (ADR-049, ADR-145: photo reuse, inflated estimate, payee change before settlement, accounts or phones shared across claims), measured on 9 synthetic claims, the v2 set and the Kaggle labels ([metrics](../evidence/metrics.md) §2, [shared-accounts](../evidence/shared-accounts.md)) |
 | **Approved payouts, payee-change control** | – | – (returns a score; something else stops the payment) | △ has workflow; payee-change control not described | – | △ built: authority limits, no self-approval, hold on investigation, payee change voids approval (APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS). Not built: a check that the claimant is the policyholder; the account given at intake is paid as filed (W211) |
-| Pseudonymisation and image blur by design | ? | ? | ? | ? build it yourself | ◎ built and tested (60 leakage tests, [metrics](../evidence/metrics.md) §3) |
+| Pseudonymisation and image blur by design | ? | ? | ? | ? build it yourself | △ built and tested on canaries (65 leakage tests, 0 hits, [metrics](../evidence/metrics.md) §3); our own near-real stress runs found leaks it does not stop yet: undeclared and misread names (W284), small plates on real photos (W288), hospital identifiers (W317), spoken numbers in call transcripts (W322) ([exceptions-and-limitations](exceptions-and-limitations.md) §1, Security row) |
 
 The "–" and "?" cells mean **the vendor's feature pages did not describe it.** We did not
 try the products. A product may have the feature under contract.
@@ -404,8 +404,9 @@ load because OCR, the API and the load generator share one machine with its CPU 
 
 - **A hanging LLM provider stopped the whole API for about 3 minutes** when 40 extraction
   requests waited at once: model calls run inside the request thread (W113, measured in
-  [failure-sims §1](../evidence/failure-sims.md)). Nothing leaked. Since ADR-148 a call is
-  cut after 20 s, at most 32 run at once and a circuit breaker stops calls after 3
+  [failure-sims §1](../evidence/failure-sims.md)). Nothing leaked. Since ADR-148 each attempt
+  is cut after 20 s with one retry, so a hung call is held after 40.5 s (measured,
+  [failure-sims](../evidence/failure-sims.md)), at most 32 run at once and a circuit breaker stops calls after 3
   failures; in the re-run the API kept answering. The job queue that would re-run held
   stages on its own is designed, not built.
 - **OCR runs inside the upload request** (W33). At 20 parallel clients, scan p50 was 2.7 s
@@ -463,7 +464,7 @@ saving. **We do not claim headcount reduction.**
 | A9 | Operations C_ops | ₹1 / 3 / 10 crore a year | [assumption] | Replace with a cloud estimate and a staffing plan |
 | A10 | Human review r, m_r | r = 30%, m_r = 5 min | [assumption] | Gives C_review ≈ ₹1.46 crore a year [calculated: 1,460,000 × 0.3 × 5 × ₹6.65]. Replace r with the measured share sent to a person |
 | A11 | LLM tokens per claim | **about 14,235 (9.49 calls)** | [measured] | Real run (13,491), with damage tokens from 152 public photos, prompt damage-v3 (2026-12-16); the 2 copilot questions and 5% summary a claim are [assumption] |
-| A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Update the day before the presentation [owner: update 12/17] |
+| A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Not refreshed before submission: every rupee figure converted from a USD price here uses this rate of 2026-12-11 |
 | A13 | Build cost C_build | **not set** | [unconfirmed] | Needed only for payback, which is shown only when N > 0 |
 
 ### 6.3 Worked examples (illustrations of the formula under the assumptions, not results)

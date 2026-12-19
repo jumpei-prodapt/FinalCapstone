@@ -380,8 +380,9 @@ would talk to whatever is on 8000. Start the API with `--port 8010` and the web 
   keys in `data/demo/demo.env` and twelve demo users, one per role, whose tokens go to
   `data/demo/tokens.json` (both mode 0600). It loads the policy wording, schedules, repair rates and
   the ten synthetic claims, and sets up the scenes of `docs/demo-script.md`. It also files the
-  three business-flow claims CL-60101 to CL-60103 (ADR-172) and runs the model stages of two
-  of them with the real model's recorded replies, so the main flow runs end to end with no key;
+  four business-flow claims CL-60101 to CL-60104 (ADR-172, ADR-175) and runs the model stages of all
+  four with the real model's recorded replies (CL-60104 only its checks before the licence upload),
+  so the main flow runs end to end with no key;
   the TOKEN_PEPPER in `demo.env` is a fixed, published test value for that (W370). Re-run it to
   start over (under 30 seconds). It prints log lines, then one `filed CL-…` line per claim, the
   stages completed from recorded replies and the path of the token file; no personal values.
