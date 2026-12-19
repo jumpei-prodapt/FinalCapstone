@@ -5,8 +5,8 @@ Not part of `make check`: it needs a browser. Run it with
     uv run --group browser python -m pytest -p no:cacheprovider web/browser_tests -q
 
 It seeds its own state in data/web-check/ (never the running demo's data/demo/), starts its
-own API with no model key (pattern B: recorded replies where recorded, ADR-179) and its own web UI on
-free ports, then drives Google Chrome (channel "chrome"; set PLAYWRIGHT_CHANNEL="" to use
+own API with no model key (pattern B: recorded replies where recorded, ADR-179) and its own
+web UI on free ports, then drives Google Chrome (channel "chrome"; set PLAYWRIGHT_CHANNEL="" to use
 Playwright's own Chromium after `playwright install chromium`). Screenshots go to
 evidence/web-ui/ when WEB_EVIDENCE=1.
 
