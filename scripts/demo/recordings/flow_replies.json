@@ -43,6 +43,30 @@
       },
       "spend_inr": "0.11",
       "complete": true
+    },
+    "batch_recording": {
+      "model": "gpt-6-luna",
+      "recorded_at": "2026-12-19T03:15:43+00:00",
+      "claims": [
+        "CL-29915",
+        "CL-30418",
+        "CL-30502",
+        "CL-30611",
+        "CL-30612",
+        "CL-30613",
+        "CL-30701",
+        "CL-30702",
+        "CL-30704",
+        "CL-30877"
+      ],
+      "calls_answered": 23,
+      "tokens": {
+        "in": 27164,
+        "cached": 0,
+        "out": 12109
+      },
+      "spend_inr": "0.81",
+      "complete": true
     }
   },
   "replies": {
@@ -52,11 +76,29 @@
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-05\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"rear-end collision in slow traffic\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Motor Works\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; tail lamp unit\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"144000.00\",\"confidence\":1,\"page\":1}]}"
     },
+    "031b862a215c57c3728480a13fd2d11586143136e8471ff901c2210f89a463d9": {
+      "scope": "CL-30612",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\": []}"
+    },
     "15596613e615bdc43b50551aa87c226b6dea9a83ce547ba0a99a9809e166e5b8": {
       "scope": "CL-60101",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}"
+    },
+    "1ac91da8d4ed925145558c557d6d74b739763e27ae02a793ea3738234f0af407": {
+      "scope": "CL-30418",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"collision\",\"confidence\":1,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper and boot lid\",\"confidence\":1,\"page\":1}]}"
+    },
+    "1e6a0f3ffde9006908ff9b858c7c631ece9d486c5c847802c265dbe418d8bc8c": {
+      "scope": "CL-30418",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"boot_lid\",\"type\":\"other\",\"severity\":\"minor\"},{\"part\":\"rear_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}"
     },
     "29f78ba4442fededd81d043117bd9bbdfe185ca9f6ee1f86ab0843ecfea2d23a": {
       "scope": "CL-60104",
@@ -64,11 +106,29 @@
       "model": "gpt-6-luna",
       "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60104:repair_estimate\",\"page\":1},\"rationale\":\"The estimate for claim CL-60104 says the front bumper was scraped against a gate while parking, showing damage from accidental external means.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-60104:policy_schedule\",\"page\":1},\"rationale\":\"The schedule covers 2026-04-01 through 2027-03-31, inclusive; the claim incident date, 2026-12-12, falls within that period.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or other page establishes whether the driver held the declared licence or was not under the influence.\"}]}"
     },
+    "38584431a062c44af90eefb0e35b2eb9c32fdb4d0661cae4d2135770cebd2a71": {
+      "scope": "CL-29915",
+      "purpose": "summary",
+      "model": "gpt-6-luna",
+      "reply": "{\"points\":[{\"text\":\"The claimant reports that their car was hit from behind at a signal in Adyar on 1 December 2026, damaging the rear bumper and boot lid.\",\"pages\":[3]},{\"text\":\"The claimant reports receiving hospital treatment and requests payment to a new account, stating that the previous account is closed.\",\"pages\":[3]},{\"text\":\"Clinic ledger entries record a visit filed and the next appointment in two weeks.\",\"pages\":[1,2,4,5,6,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30]}]}"
+    },
+    "38cf45a404ec0bfb23742ba67bb1f6066b72751313e6950e5b2b32aeafc81386": {
+      "scope": "CL-30418",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":0.99,\"page\":1},{\"field\":\"incident_time\",\"value\":\"evening\",\"confidence\":0.9,\"page\":1},{\"field\":\"incident_type\",\"value\":\"rear-ended while waiting at a signal\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"rear bumper; boot lid\",\"confidence\":0.99,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
+    },
     "3e4db010fb472edc1858c7bef2515b24d41b1590a9b591bbcb8c500560eb722d": {
       "scope": "CL-60103",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1}]}"
+    },
+    "44da703c87b626942e4f69db59ee43fc448426abd31a6ed3447f419269b74d0f": {
+      "scope": "CL-30502",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"boot_lid\",\"type\":\"deformation\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"broken\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"deformation\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"scratch\",\"severity\":\"minor\"}]}"
     },
     "45206c774dde04fc42214d52a5c3b9be195297198d452dbc68f9cbbaf60b8de9": {
       "scope": "CL-60102",
@@ -82,11 +142,23 @@
       "model": "gpt-6-luna",
       "reply": "{\"damages\":[{\"part\":\"bonnet\",\"type\":\"deformation\",\"severity\":\"moderate\"},{\"part\":\"front_bumper\",\"type\":\"broken\",\"severity\":\"moderate\"},{\"part\":\"front_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}"
     },
+    "492fed73f6df68cb3a20ca51066046dd32f906da371028032c2ffb8aa0b35862": {
+      "scope": "CL-30702",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"tailgate\",\"type\":\"scratch\",\"severity\":\"minor\"}]}"
+    },
     "53847e4cdb9cd8077b61d1a12812bae5756349a17b98a146a3f596f13d91ca81": {
       "scope": "CL-60102",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-11-22\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Rear bumper scraped against a pillar while reversing\",\"confidence\":0.99,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"24000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Car Care, tok_name_4cnal5mu7av2inrlkn6w\",\"confidence\":1,\"page\":1}]}"
+    },
+    "5511e65581b3467b6a71537c2eaf1d8f5cc9b0357b24822e5ce8281bf0a44b1c": {
+      "scope": "CL-30418",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"incident_type\",\"value\":\"Somebody drove into the back of the car\",\"confidence\":0.99,\"page\":1},{\"field\":\"location\",\"value\":\"At the signal near the bridge in Adyar\",\"confidence\":0.99,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Rear bumper and boot lid\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":0.99,\"page\":1},{\"field\":\"third_party_involved\",\"value\":\"Yes\",\"confidence\":0.99,\"page\":1},{\"field\":\"injuries_reported\",\"value\":\"Yes — caller said their neck hurts\",\"confidence\":0.99,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
     },
     "5c17d5ed4771c6ef22cad730d42d6ae0d0d88f1b6a00ef26e06dbbd9cd5c77f3": {
       "scope": "CL-60102",
@@ -100,11 +172,53 @@
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
     },
+    "654a22356bd1a3fde9fefae7fcc6972cf6eff26a5c59795e69941080fde8c9f5": {
+      "scope": "CL-30701",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a collision, but no document page with a document ID and page number is provided to establish the cause.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy page for the licence number declared in the claim record is provided, and no page establishes that the driver was unlicensed or under the influence.\"}]}"
+    },
+    "6ddaba1d9cb101d49bf1dc2a05c3e65b8c6f71ba1faa2c9b95b76b6a9f82850f": {
+      "scope": "CL-30611",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"boot_lid\",\"type\":\"deformation\",\"severity\":\"severe\"},{\"part\":\"rear_bumper\",\"type\":\"deformation\",\"severity\":\"severe\"},{\"part\":\"rear_bumper\",\"type\":\"broken\",\"severity\":\"moderate\"},{\"part\":\"rear_door_right\",\"type\":\"dent\",\"severity\":\"moderate\"},{\"part\":\"rear_door_right\",\"type\":\"scratch\",\"severity\":\"moderate\"},{\"part\":\"quarter_panel_right\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}"
+    },
+    "708c66347437b49002ed26931cc7fc988dd715017a361958b46a82e352cf47a4": {
+      "scope": "CL-30611",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a rear-end collision, but no document page is provided to evidence the cause of damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No licence copy or other page showing the driver’s licence status or whether they were under the influence is provided.\"}]}"
+    },
     "7bd450028b1f2f3bc5301294f2a8adbd445690c73c6052ab6f30d171f5cde06b": {
       "scope": "CL-60101",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"garage_name\",\"value\":\"Demo Auto Works, tok_name_ixnnof277p2sjfta2b7z\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-10\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Front collision with an auto-rickshaw at low speed\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front bumper; headlamp unit\",\"confidence\":0.98,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"46000.00\",\"confidence\":1,\"page\":1}]}"
+    },
+    "8583b66eea377eae953025dfdb7b8aef858b4aa280514e1709ff9c1a6aeb700d": {
+      "scope": "CL-30613",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a rear-end collision, but no document page is provided to cite as evidence.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or other page showing licence validity or impairment is provided.\"}]}"
+    },
+    "858d2a0a2747cf7abe55ee2cc5292e988b28482cd181e9891c63cbfb4a1eee09": {
+      "scope": "CL-30613",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"quarter_panel_left\",\"type\":\"deformation\",\"severity\":\"severe\"},{\"part\":\"rear_bumper\",\"type\":\"broken\",\"severity\":\"severe\"},{\"part\":\"rear_bumper\",\"type\":\"deformation\",\"severity\":\"severe\"}]}"
+    },
+    "8fd7409c02b1e3e696522f618ded281f68430da8f629ebd7bbd35baf1479157d": {
+      "scope": "CL-30612",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page is provided showing the cause of the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the insurance period is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No page showing the declared licence number, its validity and vehicle class, or whether the driver was under the influence is provided.\"}]}"
+    },
+    "93d7e053e25f4455c09163c53cd7476b3ce09c35f0414b61a947830d6eee55bf": {
+      "scope": "CL-30877",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes a rear-end collision, but no document page is provided to establish the cause of the damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or other page showing the driver’s licence status or whether they were under the influence is provided.\"}]}"
     },
     "9814bdb5553dafb05adbffd2c933be8fc77cbc286b0f9b7d7b5b58c10b50b16b": {
       "scope": "CL-60102",
@@ -112,11 +226,35 @@
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
     },
+    "9d59968ec330f2356216722c07a461f96a4a6eef3a7fa0f420f5a05bfa9c61fc": {
+      "scope": "CL-30701",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"tailgate\",\"type\":\"scratch\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"crack\",\"severity\":\"moderate\"}]}"
+    },
     "a793fbdb37d3705493f609c7b5d8f07851f9bb05354e955a75e3a4667b78f677": {
       "scope": "CL-60101",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1}]}"
+    },
+    "b2591f84127103a2eb11176dc70923be38ca55e89b0b607e6bec72e1aa7f65cd": {
+      "scope": "CL-30702",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page for this claim establishes the cause of the vehicle damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page shows the period of insurance to compare with the incident date.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No licence copy or other document page establishes the declared licence’s validity or the driver’s sobriety.\"}]}"
+    },
+    "b2d262ae34e1c1f89a5706593788d5f26563c1ac207fc9b06630150cb1059ce1": {
+      "scope": "CL-30704",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"flood_peril\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The claim record describes flooding, but no document page is provided to cite as evidence.\"},{\"condition_code\":\"engine_water_covered\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No estimate page shows which parts were repaired, and no schedule page shows the add-ons.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"}]}"
+    },
+    "ba8000d56fec7897b2dab275d6d93a17500f089529dc531c5bc162fdf1144e06": {
+      "scope": "CL-30418",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"boot_lid\",\"type\":\"deformation\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"deformation\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"broken\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"scratch\",\"severity\":\"minor\"}]}"
     },
     "c4fd5b1b41a2b3add8d97530e64eff0b5e94ee8346f0ff5847618fc4e2ef502f": {
       "scope": "CL-60104",
@@ -130,11 +268,29 @@
       "model": "gpt-6-luna",
       "reply": "{\"damages\":[{\"part\":\"quarter_panel_right\",\"type\":\"dent\",\"severity\":\"moderate\"},{\"part\":\"quarter_panel_right\",\"type\":\"scratch\",\"severity\":\"minor\"},{\"part\":\"rear_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"}]}"
     },
+    "c833eea6cb553ccab269baa5fbef0235db2b138aa07000a1a6bcdffec897c6f7": {
+      "scope": "CL-30502",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No document page shows the cause of the vehicle damage.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page shows the period of insurance.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No driving licence copy or other page establishes the driver’s licence validity or whether they were under the influence.\"}]}"
+    },
     "c8cbd9fa4ee62d8a0859ed5992d275ccd829790d37a629d582cd87cc008e53e0": {
       "scope": "CL-60104",
       "purpose": "extraction",
       "model": "gpt-6-luna",
       "reply": "{\"facts\":[{\"field\":\"incident_date\",\"value\":\"2026-12-12\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"Front bumper scraped against a gate while parking\",\"confidence\":1,\"page\":1},{\"field\":\"damaged_parts\",\"value\":\"Front bumper\",\"confidence\":1,\"page\":1},{\"field\":\"estimate_amount\",\"value\":\"24000.00\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Demo Auto Care, Adyar\",\"confidence\":1,\"page\":1}]}"
+    },
+    "cc372f8429deefd5d982ccd2a2df49bcf80a7ef3a999969db10c2cca879175b6": {
+      "scope": "CL-30418",
+      "purpose": "damage",
+      "model": "gpt-6-luna",
+      "reply": "{\"damages\":[{\"part\":\"boot_lid\",\"type\":\"deformation\",\"severity\":\"severe\"},{\"part\":\"rear_bumper\",\"type\":\"deformation\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"scratch\",\"severity\":\"moderate\"},{\"part\":\"rear_bumper\",\"type\":\"broken\",\"severity\":\"moderate\"}]}"
+    },
+    "e3abc4d7dff0d791bc571cdf1d0d41d83fb3ff75245ca78102a2b1725e8418c4": {
+      "scope": "CL-30418",
+      "purpose": "extraction",
+      "model": "gpt-6-luna",
+      "reply": "{\"facts\":[{\"field\":\"policy_number\",\"value\":\"tok_pol_5fkw7xg3azxj5ozlwg4c\",\"confidence\":1,\"page\":1},{\"field\":\"driver_licence_number\",\"value\":\"tok_lic_wuews3dmfgl7d7k2i5vw\",\"confidence\":1,\"page\":1},{\"field\":\"vehicle_reg\",\"value\":\"tok_plate_gf4emn7wlleyqs4chq4v\",\"confidence\":1,\"page\":1},{\"field\":\"incident_date\",\"value\":\"2026-12-01\",\"confidence\":0.98,\"page\":1},{\"field\":\"location\",\"value\":\"Adyar, Chennai\",\"confidence\":1,\"page\":1},{\"field\":\"incident_type\",\"value\":\"rear-end collision at a signal\",\"confidence\":1,\"page\":1},{\"field\":\"garage_name\",\"value\":\"Synthetic Motors, Adyar\",\"confidence\":1,\"page\":2},{\"field\":\"damaged_parts\",\"value\":\"rear bumper assembly; boot lid; tail lamp unit\",\"confidence\":1,\"page\":2},{\"field\":\"estimate_amount\",\"value\":\"180000.00\",\"confidence\":1,\"page\":2}]}"
     },
     "ebb6023e35dfde824012a1b723b062c6e0269c80bc813d387fdae611aae92bc6": {
       "scope": "CL-60103",
@@ -159,6 +315,12 @@
       "purpose": "damage",
       "model": "gpt-6-luna",
       "reply": "{\"damages\":[{\"part\":\"quarter_panel_left\",\"type\":\"scratch\",\"severity\":\"minor\"}]}"
+    },
+    "fb148052786fa0a5aa54fb7989328d981a933e4d47f93849cc51272d1f11b27f": {
+      "scope": "CL-30418",
+      "purpose": "coverage",
+      "model": "gpt-6-luna",
+      "reply": "{\"conditions\":[{\"condition_code\":\"accidental_external_damage\",\"result\":\"met\",\"evidence\":{\"document_id\":\"eval-doc:CL-30418:email\",\"page\":1},\"rationale\":\"The claim record for CL-30418 describes the vehicle being hit from behind while stationary, causing damage to the rear bumper and boot lid.\"},{\"condition_code\":\"within_policy_period\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"No policy schedule page showing the period of insurance is provided.\"},{\"condition_code\":\"valid_driving_licence\",\"result\":\"unclear\",\"evidence\":null,\"rationale\":\"The documents give the declared licence number but include no copy establishing its validity for the vehicle on the incident date, and do not establish whether the driver was under the influence.\"}]}"
     }
   }
 }
