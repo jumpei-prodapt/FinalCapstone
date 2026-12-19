@@ -4,6 +4,32 @@ What a panel member does with the zip, rehearsed by an AI agent: build it with `
 unzip it into a new folder outside the repository and follow the README from scratch, without
 a model key (pattern B). The latest run is first; the earlier runs follow.
 
+## 2026-12-19 final re-run, main at 4a5167e (after #147)
+
+The short re-run on the final code, after #145 (ADR-178, the licence-page check in
+`app/coverage.py`), #146 (the morning repeat record) and #147 (ADR headers): 20 files changed
+since 19c1a48. Same machine and set-up as the morning repeat (empty `HOME` and `TMPDIR`, no
+`OPENAI_API_KEY`, no `.env`, the unzipped folder's own `data/`, port 8001 and the owner's demo
+left alone).
+
+| # | Step | Result | Time |
+|---|---|---|---|
+| 1 | `git archive` from origin/main 4a5167e, unzip into a new empty folder | 1,087 files, the same as `git ls-tree -r`; 23.4 MB zipped (23,355,632 bytes). No `.env`, `data/`, `research/`, `.venv` or `.claude/`; no image or PDF added or changed since 19c1a48 | about 1 s |
+| 2 | Canary scan (harness LeakScanner, 680 text files outside `tests/` and `eval/`) | the same 10 files as at 782feb6, no new one | - |
+| 3 | `uv sync --frozen`, empty cache | pass | 70 s |
+| 4 | `make check` | pass: harness self-test 226 passed, then **2,960 passed**, 1 warning (the same Pillow warning) | 7 min 25 s |
+| 5 | `make demo-check` | pass: **97/97 steps as expected**, exit 0 | 12 s |
+| 6 | `make demo OPEN=0` | pass: API on 8002, web UI on 8702, "Model key: not set" | 49 s to both answering |
+| 7 | CL-60104 before the upload (web UI, `adjuster_a`: *Check this claim*, *Recalculate and view assessment*) | 4/4 checks completed, `standard_review`, reason `coverage_unclear` | - |
+| 8 | **CL-60104 upload** by the same `curl` path as the morning repeat (`POST /claims/CL-60104/supplement` as `adjuster_a`, the page's CSRF token and form key, `data/demo/CL-60104-licence.pdf`, 862 bytes) | **accepted**: HTTP 200, "Document received"; reassessment held **`llm_unavailable` (HTTP 202)**; recommendation recomputed: **`standard_review`** | under 1 s |
+| 9 | Read back from the API | 4 documents, the new one `attached`, OCR `done`; stages extraction `held`, coverage and fraud `stale`, damage `completed`; reasons `stage_not_checked` (coverage, extraction, fraud) and `coverage_unclear`; reserve ₹14,000.00; audit rows `document.received`, `extraction.held`, `recommendation.completed`, `reserve.set` by `adjuster_a` | - |
+| 10 | Stop the demo with one SIGINT to the launcher started here (as one Ctrl-C) | pass: "stopping the API and the web UI", "stopped", no traceback; both ports free, no process of the run left | - |
+| 11 | LeakScanner over the demo output, the demo-check output and its app log, the `make check` output and the upload's reply page | 0 canary hits | - |
+
+The traceback seen in the morning repeat came from two stop signals in a row; one signal
+stops the launcher cleanly here. Not run: the other scenes' screens (covered by `make demo-check`
+over HTTP), `make gate-ai`, `make security-core`, PostgreSQL, Compose and Windows.
+
 ## 2026-12-19 morning repeat, main at 19c1a48 (after #144)
 
 The short repeat on the commit planned for submission, following "Morning repeat on the final
