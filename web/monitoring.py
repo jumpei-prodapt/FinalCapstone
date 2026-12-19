@@ -130,3 +130,78 @@ def triage(report: dict[str, Any]) -> dict[str, Any]:
                 )
                 hold[source] = count
     return {"alerts": alerts, "holds": list(holds.values())}
+
+
+# --- the claims operations report (ADR-180) ---
+
+CLAIM_GUIDE = {
+    "held_oldest_hours": (
+        "Oldest held item",
+        "Operations lead",
+        "Open the oldest held claims and clear or re-run the step.",
+    ),
+    "approval_pending_oldest_hours": (
+        "Oldest payout waiting for approval",
+        "Operations lead",
+        "Ask the approver at the required level to decide.",
+    ),
+    "payee_change_pending_oldest_hours": (
+        "Oldest payee change waiting",
+        "Operations lead",
+        "Finish the call-back and the approval of the change.",
+    ),
+    "investigation_open_oldest_hours": (
+        "Oldest open investigation",
+        "Investigations",
+        "Review the case and close it or record why it stays open.",
+    ),
+    "intake_to_recommendation_p95_hours": (
+        "Intake to recommendation (P95)",
+        "Operations lead",
+        "Look for steps on hold that keep claims from a recommendation.",
+    ),
+    "intake_to_payout_p95_hours": (
+        "Intake to payout (P95)",
+        "Operations lead",
+        "Look for payouts waiting for approval or on hold.",
+    ),
+    "approvals_beyond_authority": (
+        "Approvals beyond authority",
+        "Security",
+        "Stop and review the approval: the authority control failed.",
+    ),
+    "self_approvals": (
+        "Approvals by the requester",
+        "Security",
+        "Stop and review the approval: the four-eyes control failed.",
+    ),
+}
+
+
+def _hours_value(metric: str, raw: Any) -> str:
+    if raw is None:
+        return "—"
+    value = Decimal(str(raw))
+    if metric.endswith("_hours"):
+        return f"{value:,.1f} h"
+    return f"{value:,.0f}"
+
+
+def claims_triage(report: dict[str, Any]) -> dict[str, Any]:
+    """The claims report's checks with a title, an owner and an action; red first."""
+    checks = []
+    for row in report["checks"]:
+        title, owner, action = CLAIM_GUIDE.get(
+            row["metric"], (label(row["metric"]), "Operations lead", "Review the details.")
+        )
+        checks.append(
+            {
+                "title": title,
+                "owner": owner,
+                "action": action,
+                "status": row["status"],
+                "value": _hours_value(row["metric"], row["value"]),
+                "limit": _hours_value(row["metric"], row.get(row["status"])),
+            }
+        )
+    return {"alerts": [c for s in ("red", "amber") for c in checks if c["status"] == s]}

@@ -33,7 +33,7 @@
       ("/claims", "i-list", "Claims", here.startswith("/claims")),
       ("/approvals", "i-approve", "Approvals", here == "/approvals"),
       ("/investigations", "i-search", "Investigations", here == "/investigations"),
-      ("/monitoring", "i-chart", "Oversight", here in ("/monitoring", "/fraud", "/security")),
+      ("/monitoring", "i-chart", "Oversight", here in ("/monitoring", "/monitoring/claims", "/fraud", "/security")),
     ] %}
     {% for href, icon, text, on in nav %}
     <a href="{{ href }}" class="railitem{% if on %} on{% endif %}"{% if on %} aria-current="page"{% endif %}><span class="pill"><svg class="icon"><use href="#{{ icon }}"/></svg></span>{{ t(text) }}</a>

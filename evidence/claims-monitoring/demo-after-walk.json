@@ -1,0 +1,224 @@
+{
+ "window": {
+  "since": "2026-12-18T03:17:13.999071+00:00",
+  "until": "2026-12-19T03:17:13.999071+00:00"
+ },
+ "as_of": "2026-12-19T03:17:13.999077+00:00",
+ "summary": {
+  "status": "green",
+  "checks_by_status": {
+   "green": 6,
+   "low_volume": 1,
+   "no_data": 1
+  }
+ },
+ "claims": {
+  "total": 14,
+  "open": 14,
+  "by_status": {
+   "received": 12,
+   "pending_docs": 0,
+   "in_review": 1,
+   "investigation": 1,
+   "approved": 0,
+   "paid": 0,
+   "closed": 0
+  },
+  "received_in_window": 14
+ },
+ "stages": {
+  "open_claims": 14,
+  "by_stage": [
+   {
+    "stage": "coverage",
+    "completed": 4,
+    "held": 1,
+    "stale": 0,
+    "not_run": 9
+   },
+   {
+    "stage": "extraction",
+    "completed": 4,
+    "held": 0,
+    "stale": 0,
+    "not_run": 10
+   },
+   {
+    "stage": "damage",
+    "completed": 4,
+    "held": 1,
+    "stale": 0,
+    "not_run": 9
+   },
+   {
+    "stage": "fraud",
+    "completed": 14,
+    "held": 0,
+    "stale": 0,
+    "not_run": 0
+   }
+  ]
+ },
+ "held": {
+  "count": 3,
+  "by_reason": {
+   "coverage:llm_unavailable": 1,
+   "damage:llm_unavailable": 1,
+   "payment:open_investigation": 1
+  },
+  "oldest_age_hours": 0.0,
+  "oldest_claim_ids": [
+   "CL-30502",
+   "CL-30418"
+  ]
+ },
+ "cycle_times": {
+  "intake_to_recommendation": {
+   "claims": 14,
+   "reached": 14,
+   "pending": 0,
+   "p50_hours": 0.0,
+   "p95_hours": 0.0
+  },
+  "intake_to_payout": {
+   "claims": 14,
+   "reached": 2,
+   "pending": 12,
+   "p50_hours": 0.0,
+   "p95_hours": 0.0
+  }
+ },
+ "recommendations": {
+  "runs": 16,
+  "claims": 14,
+  "by_recommendation": {
+   "fast_track": 1,
+   "standard_review": 7,
+   "refer_to_investigation": 6
+  },
+  "fast_track_rate": 0.0714,
+  "refer_to_investigation_rate": 0.4286
+ },
+ "approvals": {
+  "pending": {
+   "count": 2,
+   "oldest_age_hours": 0.0,
+   "oldest_claim_ids": [
+    "CL-30418",
+    "CL-30877"
+   ],
+   "by_required_role": {
+    "adjuster": 1,
+    "senior_adjuster": 1,
+    "claims_manager": 0,
+    "committee": 0
+   }
+  },
+  "window": {
+   "requests": 5,
+   "by_required_role": {
+    "adjuster": 4,
+    "senior_adjuster": 1,
+    "claims_manager": 0,
+    "committee": 0
+   },
+   "above_adjuster_authority": 1,
+   "above_adjuster_share": 0.2,
+   "paid_in_window_requests": 2,
+   "paid_above_adjuster_authority": 0,
+   "approvals": 4,
+   "approvals_beyond_authority": 0,
+   "self_approvals": 0
+  }
+ },
+ "payee_changes_on_hold": {
+  "count": 0,
+  "by_reason": {},
+  "oldest_age_hours": null,
+  "oldest_claim_ids": []
+ },
+ "open_investigations": {
+  "count": 1,
+  "by_reason": {
+   "photo_reuse": 1
+  },
+  "oldest_age_hours": 0.0,
+  "oldest_claim_ids": [
+   "CL-30502"
+  ]
+ },
+ "checks": [
+  {
+   "metric": "held_oldest_hours",
+   "value": 0.0,
+   "count": 3,
+   "amber": 24,
+   "red": 72,
+   "status": "green",
+   "source": "own assumption (ADR-180)"
+  },
+  {
+   "metric": "approval_pending_oldest_hours",
+   "value": 0.0,
+   "count": 2,
+   "amber": 24,
+   "red": 72,
+   "status": "green",
+   "source": "own assumption (ADR-180)"
+  },
+  {
+   "metric": "payee_change_pending_oldest_hours",
+   "value": null,
+   "count": 0,
+   "amber": 24,
+   "red": 72,
+   "status": "no_data",
+   "source": "own assumption (ADR-180)"
+  },
+  {
+   "metric": "investigation_open_oldest_hours",
+   "value": 0.0,
+   "count": 1,
+   "amber": 360,
+   "red": 720,
+   "status": "green",
+   "source": "own assumption (ADR-180)"
+  },
+  {
+   "metric": "intake_to_recommendation_p95_hours",
+   "value": 0.0,
+   "count": 14,
+   "amber": 24,
+   "red": 72,
+   "status": "green",
+   "source": "own assumption (ADR-180)"
+  },
+  {
+   "metric": "intake_to_payout_p95_hours",
+   "value": 0.0,
+   "count": 2,
+   "amber": 168,
+   "red": 360,
+   "status": "low_volume",
+   "source": "own assumption (ADR-180), near the IRDAI Master Circular 2024 decision within 7 days of the survey report (business case S3); counted here from intake"
+  },
+  {
+   "metric": "approvals_beyond_authority",
+   "value": 0.0,
+   "count": 4,
+   "amber": 1,
+   "red": 1,
+   "status": "green",
+   "source": "red line 3: any is a breach"
+  },
+  {
+   "metric": "self_approvals",
+   "value": 0.0,
+   "count": 4,
+   "amber": 1,
+   "red": 1,
+   "status": "green",
+   "source": "red line 3: any is a breach"
+  }
+ ]
+}

@@ -60,7 +60,7 @@ are those of [evidence/README.md](../evidence/README.md).
   Kaggle claims are run through the fraud rules only (lift 0.93, W161); damage on public
   photos is measured for types only, not parts or severity (E23, W95).
 - **AI monitoring is a view, not operations.** It runs on stored rows with stand-in
-  numbers; no alert reaches anyone (W169–W172); the claims side is not built (W126).
+  numbers; no alert reaches anyone (W169–W172); the claims side (ADR-180) is computed per read with no history (W126, W384).
 - **The live-model red team ran once.** 40 variants, each once, on synthetic documents
   (E21; W165); no repeat on real-format documents.
 - **The copilot-answer judge has run on the real model once** (2026-12-17, 53 eval claims, 198

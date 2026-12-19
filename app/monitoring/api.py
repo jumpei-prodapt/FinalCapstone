@@ -25,11 +25,14 @@ from app.db import Database
 from app.domain import Role
 from app.errors import BadRequest, Forbidden
 from app.models import User
-from app.monitoring import metrics
+from app.monitoring import claims, metrics
 from app.observability import log_event
 
 # The claims manager decides the business response; ai_ops watches the model (ADR-152).
 MONITORING_VIEW_ROLES = frozenset({Role.CLAIMS_MANAGER, Role.AI_OPS})
+# The claims operations report (ADR-180): the claims manager only. ai_ops watches the model
+# and reads no claim id (ADR-152); this report lists the claim ids of what waits longest.
+CLAIMS_MONITORING_VIEW_ROLES = frozenset({Role.CLAIMS_MANAGER})
 MAX_WINDOW_DAYS = 400
 
 
@@ -64,6 +67,25 @@ def ai_report(
     return out
 
 
+def claims_report(
+    db: Database, user: User, since: datetime | None, until: datetime | None, hours: int
+) -> dict[str, Any]:
+    """GET /monitoring/claims (ADR-180). Same window rules as the AI report; the state
+    part (queues, holds, ages) is taken at the time of the read."""
+    if Role(user.role) not in CLAIMS_MONITORING_VIEW_ROLES:
+        audit.record_denial(db, actor=user.username, action="monitoring.claims_view", reason="role")
+        log_event(
+            "access.denied", actor=user.username, reason="role", stage="monitoring.claims_view"
+        )
+        raise Forbidden("role")
+    start, end = window(since, until, hours)
+    out = claims.report(db, start, end)
+    with db.session() as session:
+        audit.record(session, actor=user.username, action="monitoring.claims_viewed")
+    log_event("monitoring.claims_viewed", actor=user.username, status=out["summary"]["status"])
+    return out
+
+
 def _db(request: Request) -> Database:
     database: Database = request.app.state.db
     return database
@@ -82,3 +104,13 @@ def install(app: FastAPI, current_user: Callable[..., User]) -> None:
         hours: Annotated[int, Query(ge=1, le=24 * MAX_WINDOW_DAYS)] = 24,
     ) -> dict[str, Any]:
         return ai_report(db, user, since, until, hours)
+
+    @app.get("/monitoring/claims")
+    def get_claims_monitoring(
+        db: DbDep,
+        user: UserDep,
+        since: Annotated[datetime | None, Query()] = None,
+        until: Annotated[datetime | None, Query()] = None,
+        hours: Annotated[int, Query(ge=1, le=24 * MAX_WINDOW_DAYS)] = 24,
+    ) -> dict[str, Any]:
+        return claims_report(db, user, since, until, hours)
