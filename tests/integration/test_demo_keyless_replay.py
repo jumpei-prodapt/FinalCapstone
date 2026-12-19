@@ -30,7 +30,8 @@ from app.main import create_app
 from harness.eval_run import DocRefs
 from scripts.demo import recorded, replay_api, walk
 from scripts.demo import seed as demo_seed
-from scripts.demo.env import env_values
+from scripts.demo.env import env_values, paths
+from tests.integration.demo_state import copy_demo_state
 from tests.support.llm import FakeEmbedder, FakeLLM
 
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
@@ -80,14 +81,22 @@ def recording(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return path
 
 
-@pytest.fixture
-def api(recording: Path, tmp_path: Path) -> Iterator[Any]:
-    state = tmp_path / "demo"
+@pytest.fixture(scope="module")
+def seeded(recording: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """One seed that replays the recording; each test works on its own copy of it."""
+    state = tmp_path_factory.mktemp("seeded") / "demo"
     outcomes: dict[str, dict[str, str]] = {}
     replayer = recorded.Replayer(recorded.load(recording), DocRefs())
     demo_seed.seed(state, transport=replayer, report=outcomes)
     assert outcomes[Q1] == dict.fromkeys(("extraction", "coverage", "damage"), "completed")
+    return state
+
+
+@pytest.fixture
+def api(recording: Path, seeded: Path, tmp_path: Path) -> Iterator[Any]:
+    state = copy_demo_state(seeded, tmp_path / "demo")
     values = env_values(state)
+    assert values["DATABASE_URL"] == f"sqlite:///{paths(state).db_file}"
     app = create_app(
         Settings(
             database_url=values["DATABASE_URL"],

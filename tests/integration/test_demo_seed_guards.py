@@ -24,14 +24,20 @@ from sqlalchemy import select
 
 from app.models import Document
 from scripts.demo import walk
-from scripts.demo.seed import INJURY_CLAIM, seed
+from scripts.demo.seed import INJURY_CLAIM
+from tests.integration.demo_state import DemoTemplate, copy_demo_state
 from tests.support.llm import FakeEmbedder
 
 
 @pytest.fixture(scope="module")
-def seeded(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict[str, str]]:
-    directory = tmp_path_factory.mktemp("demo-seed-guards")
-    return directory, seed(directory)
+def seeded(
+    demo_template: DemoTemplate, tmp_path_factory: pytest.TempPathFactory
+) -> tuple[Path, dict[str, str]]:
+    """A copy of the session's default seed (a fresh seed, no model key)."""
+    copy = copy_demo_state(
+        demo_template.directory, tmp_path_factory.mktemp("demo-seed-guards") / "demo"
+    )
+    return copy, dict(demo_template.filed)
 
 
 @pytest.fixture(scope="module")

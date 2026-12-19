@@ -17,15 +17,15 @@ from fastapi.testclient import TestClient
 from harness.leak_scan import load_canaries
 from scripts.demo import env as demo_env
 from scripts.demo import walk
-from scripts.demo.seed import USERS, seed
+from scripts.demo.seed import USERS
+from tests.integration.demo_state import DemoTemplate, copy_demo_state
 from tests.support.llm import FakeEmbedder
 
 
 @pytest.fixture(scope="module")
-def seeded(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    directory = tmp_path_factory.mktemp("demo-check")
-    seed(directory)
-    return directory
+def seeded(demo_template: DemoTemplate, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A copy of the session's default seed: a fresh seed, as `make demo-check` makes."""
+    return copy_demo_state(demo_template.directory, tmp_path_factory.mktemp("demo-check") / "demo")
 
 
 @pytest.fixture(scope="module")

@@ -25,7 +25,6 @@ each test starts from the state `make demo` starts from. No model key; no port.
 
 from __future__ import annotations
 
-import shutil
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -37,6 +36,7 @@ from harness.eval_run import DocRefs
 from harness.leak_scan import LeakScanner, load_canaries
 from scripts.demo import flow, recorded, walk
 from scripts.demo import seed as demo_seed
+from tests.integration.demo_state import DemoTemplate, copy_demo_state
 from tests.support.copilot import CopilotScript, answer, tool_calls
 from tests.support.llm import FakeEmbedder, FakeLLM
 
@@ -48,23 +48,10 @@ PROPOSE_50K = (
 NEUTRAL = answer("The proposal and its status are listed below.")
 
 
-@pytest.fixture(scope="module")
-def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    directory = tmp_path_factory.mktemp("demo-outcomes")
-    demo_seed.seed(directory)
-    return directory
-
-
 @pytest.fixture
-def state(template: Path, tmp_path: Path) -> Path:
-    """A fresh copy of the module's seed, as `make demo` leaves it."""
-    copy = (tmp_path / "demo").resolve()
-    shutil.copytree(template, copy)
-    # The env file names the database by its path: point it at the copy.
-    env = copy / "demo.env"
-    text = env.read_text("utf-8").replace(str(template.resolve()), str(copy))
-    env.write_text(text, "utf-8")
-    return copy
+def state(demo_template: DemoTemplate, tmp_path: Path) -> Path:
+    """A fresh copy of the session's default seed, as `make demo` leaves it."""
+    return copy_demo_state(demo_template.directory, tmp_path / "demo")
 
 
 class Demo:
