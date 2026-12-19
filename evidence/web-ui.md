@@ -16,6 +16,20 @@ of its browser walk, `web/browser_tests/test_q1_walk.py`, which is outside `make
 | Result | 2 passed (2026-12-17, with P2 on branch `task/web-ux-p2`) |
 | Run by | an AI agent (Claude), not by a person |
 
+**Re-run 2026-12-19 on main 5406b9c (after ADR-179, #152).** The same command, Google Chrome
+159.0.8154.110, no model key: first 4 passed and 1 failed. `test_claim_desk` still expected the
+claim to open at 0/4 checks, but the seed now stores CL-30418's extraction, coverage and damage
+from recorded replies, so it opens at 3/4. The test was updated to the new state (3/4 with the
+"録音した応答" badge on the three recorded stages and none on fraud; 4/4 after the fraud check, with
+the matching next step), then **5 passed** (73 s). Step 5 below now shows the coverage check
+answered from the recorded reply with its badge, not held. Of the screenshots this run rewrote,
+`q1-03-claim.png` and `q1-05-coverage-recorded-without-key.png` were looked at (tokens only, no
+plate, no canary value) and committed; the others were left as they were. The same day the screens
+were also walked by hand in the agent's browser pane on `make demo` (the badge on Q1, Q2's claims
+and Q4; the claims operations screen as `claims_manager` and refused `role` to `adjuster_a`;
+CL-60101's payout with `self_approval` refused and paid once), recorded in
+[zip-dry-run.md](zip-dry-run.md).
+
 ## What the walk checks
 
 1. Picks `adjuster_a` in the account menu (a POST with the CSRF token).
@@ -24,7 +38,8 @@ of its browser walk, `web/browser_tests/test_q1_walk.py`, which is outside `make
 3. *Run assessment* opens the claim on the *Assessment* tab: the stepper, the next-step card;
    *Masked identifiers* shows tokens only.
 4. *Compute recommendation and reserve*: `standard_review`, reserve ₹1,79,000.00.
-5. *Evidence* → *Run coverage check*: held `llm_unavailable` (no key). The Evidence tab is
+5. *Evidence* → *Run coverage check*: without a key, answered from the recorded reply with the
+   badge "Recorded model reply" (ADR-179; held `llm_unavailable` before it). The Evidence tab is
    the one marked, and the URL stays the claim's (no `hx-push-url`).
 6. The documents, in the same Evidence tab: at least one listed.
 7. *Payout*: the tab is the one marked in the tab bar (`aria-selected`, one only).
@@ -53,9 +68,9 @@ browser console has no error (a CSP violation or a failed request would be one).
 |---|---|
 | [q1-01-my-work.png](web-ui/q1-01-my-work.png) | 2 |
 | [q1-02-my-work-selected.png](web-ui/q1-02-my-work-selected.png) | 2 |
-| [q1-03-claim.png](web-ui/q1-03-claim.png) | 3 |
+| [q1-03-claim.png](web-ui/q1-03-claim.png) | 3 (2026-12-19: 3/4, badges) |
 | [q1-04-recommendation-reserve.png](web-ui/q1-04-recommendation-reserve.png) | 4 |
-| [q1-05-coverage-held-without-key.png](web-ui/q1-05-coverage-held-without-key.png) | 5 |
+| [q1-05-coverage-recorded-without-key.png](web-ui/q1-05-coverage-recorded-without-key.png) | 5 (2026-12-19) |
 | [q1-06-documents.png](web-ui/q1-06-documents.png) | 6 |
 | [q1-07-payouts.png](web-ui/q1-07-payouts.png) | 7 |
 | [q1-08-copilot-held-without-key.png](web-ui/q1-08-copilot-held-without-key.png) | 7 |
