@@ -3,8 +3,8 @@ id: ADR-001
 title: Deterministic stages run on request with a fixed rule over their outcomes, and one copilot agent with tools; no model chooses the path, and no multi-agent system
 importance: high
 criteria: [presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - docs/adr/ADR-075-copilot-contract.md (one agent, six tools, each run as the calling user; the only write is a proposed payout)
@@ -15,6 +15,7 @@ sources:
   - docs/scope-matrix.md (multi-agent orchestration is Requirement 2, designed only)
   - evidence/multi-agent-comparison.md (option 1 against option 2 on the 53 eval claims, gpt-6-luna, 3 runs each, measured 2026-12-16; re-run with scripts/experiments/multi_agent_compare.py)
 revisit_when: A measured comparison shows a multi-agent design beats this one on the evaluation set, or a stage needs its own deployment, scaling or owner
+approved_in: "Owner in the PM chat on 2026-12-19 (about 06:45 IST) approved the recommendation: option 1, as built."
 ---
 
 ## Context
@@ -81,9 +82,14 @@ claims, gpt-6-luna, 3 runs of each arm, text stages only. The tendency on this s
   check on 5 of 38 claim runs after a `not_met` finding (W277);
 - three injection texts (RT-1 twice, RT-6) did not change B's route in 9 runs.
 
-This is evidence for the recommendation, not the owner's decision: the status stays
-`proposed`. It does not meet `revisit_when` (option 2 did not beat option 1). What it does
+This was evidence for the recommendation, not the owner's decision; the owner accepted
+option 1 on 2026-12-19 (Decision below). It does not meet `revisit_when` (option 2 did not beat option 1). What it does
 not test is in W278.
+
+## Decision
+
+Accepted by the owner on 2026-12-19: option 1, as built (the recommendation above),
+with the measured comparison of 2026-12-16 as its evidence. `revisit_when` stands.
 
 ## Consequences
 

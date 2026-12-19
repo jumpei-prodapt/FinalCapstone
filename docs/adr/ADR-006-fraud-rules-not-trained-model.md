@@ -3,8 +3,8 @@ id: ADR-006
 title: Fraud signals come from explained rules over stored facts, not from a model trained on the public fraud labels
 importance: high
 criteria: [presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
 date: 2026-12-16
 sources:
   - docs/adr/ADR-049-fraud-signals.md (candidates with reasons, never verdicts; an investigator's case holds payment)
@@ -15,6 +15,7 @@ sources:
   - evidence/datagen-v2/metrics.md (the rules against the public labels, lift 0.93 on Kaggle; naive baselines 1.32 and 1.42)
   - docs/weaknesses.md W118, W159, W161
 revisit_when: Labelled Indian claims from an insurer's investigation unit are available, with enough confirmed fraud per scenario to train and test a model on held-out claims
+approved_in: "Owner in the PM chat on 2026-12-19 (about 06:45 IST) approved the recommendation: option 1, as built, with option 3 once labelled cases exist."
 ---
 
 ## Context
@@ -64,6 +65,11 @@ their lift is 0.93, but that is uninformative by construction (they fire where t
 generator injected scenarios, and the public rows have no photos, estimates or payee
 history, W161). The rules are there to put specific, explainable
 patterns in front of an investigator, not to estimate fraud.
+
+## Decision
+
+Accepted by the owner on 2026-12-19: option 1, as built, with option 3 as the path once an
+insurer's labelled cases exist (the recommendation above). `revisit_when` stands.
 
 ## Consequences
 
