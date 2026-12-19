@@ -50,3 +50,26 @@ def test_no_call_is_sent_once_the_cap_is_reached() -> None:
     with pytest.raises(record_flow.OverCap):
         capped.complete(purpose="extraction")
     assert (model.sent, capped.refused) == (1, 1)
+
+
+def test_a_prompt_already_recorded_is_answered_from_the_recording_never_sent_again() -> None:
+    """ADR-179: the recording run only sends prompts the committed file does not hold."""
+    from harness.eval_run import DocRefs
+    from scripts.demo import recorded
+
+    asked = {"purpose": "coverage", "model": "m", "messages": [{"role": "user", "content": "q"}]}
+    first = recorded.Recorder(Model(), DocRefs(), scope="CL-30418")
+    first.complete(**asked, response_format=None)
+    model = Model()
+    again = recorded.Recorder(model, DocRefs(), scope="CL-30418", known=first.replies)
+    assert again.complete(**asked, response_format=None) == '{"facts": []}'
+    assert (model.sent, again.reused, again.replies) == (0, 1, {})
+
+
+def test_each_photo_of_a_claim_has_its_own_key_and_the_first_keeps_the_bare_scope() -> None:
+    from scripts.demo import recorded
+
+    turn = recorded.Turn("CL-30418")
+    keys = [turn.keyed_scope("damage") for _ in range(3)]
+    assert keys == ["CL-30418", "CL-30418#2", "CL-30418#3"]
+    assert turn.keyed_scope("extraction") == turn.keyed_scope("extraction") == "CL-30418"

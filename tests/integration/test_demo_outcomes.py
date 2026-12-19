@@ -396,13 +396,18 @@ def test_a_prompt_with_no_recorded_reply_is_held_never_answered(tmp_path: Path) 
     outcomes: dict[str, dict[str, str]] = {}
     empty = recorded.Replayer({}, DocRefs())
     demo_seed.seed(tmp_path, transport=empty, report=outcomes)
-    assert outcomes == {
+    assert {c: outcomes[c] for c in flow.RECORDED_CLAIMS} == {
         claim_id: dict.fromkeys(flow.MODEL_STAGES, "llm_unavailable")
         for claim_id in flow.RECORDED_CLAIMS
     }
+    # The batch (ADR-179): every stage that asks the model is held; extraction of a claim
+    # with no document to read completes without a call, and no-photo damage has no run.
+    batch = {c: o for c, o in outcomes.items() if c not in flow.RECORDED_CLAIMS}
+    assert batch and all(o["coverage"] == "llm_unavailable" for o in batch.values())
+    assert batch["CL-30418"] == dict.fromkeys(flow.MODEL_STAGES, "llm_unavailable")
     assert {purpose for _scope, purpose in empty.missing} == set(flow.MODEL_STAGES)
     with _app(tmp_path) as demo:
-        for claim_id in flow.RECORDED_CLAIMS:
+        for claim_id in [*flow.RECORDED_CLAIMS, *batch]:
             assert set(_stages(demo, claim_id).values()) >= {"held"}
             assert not [r for r in _trail(demo, claim_id) if r["action"] == "demo.recorded_reply"]
 
@@ -426,7 +431,10 @@ def _scripted_model() -> FakeLLM:
 
     def coverage(call: Any) -> dict[str, Any]:
         text = call.messages[1]["content"]
-        first = uuid.findall(text)[0]
+        found = uuid.findall(text)
+        if not found:  # a batch claim with no document (ADR-179): nothing shows a condition
+            return {"conditions": [{"condition_code": c, "result": "unclear"} for c in codes]}
+        first = found[0]
         return {
             "conditions": [
                 {
@@ -467,7 +475,7 @@ def test_a_recording_replays_on_a_second_seed_and_a_tampered_reply_is_still_chec
     outcomes: dict[str, dict[str, str]] = {}
     demo_seed.seed(tmp_path / "replayed", transport=replayer, report=outcomes)
     assert replayer.missing == []
-    assert all(r == "completed" for stages in outcomes.values() for r in stages.values())
+    assert all(r in ("completed", "no_photos") for st in outcomes.values() for r in st.values())
 
     canary = next(c.value for c in load_canaries() if c.data_class == "personal.phone")
     tampered = {
