@@ -16,9 +16,15 @@
       {% for check in checks %}
       <li>
         <a href="/claims/{{ claim_id }}?tab={{ check.destination }}">
+          {% if check.key == "fraud" and fraud_review %}
+          <span class="check-number alert-number" aria-hidden="true">!</span>
+          <span>{{ t(check.name) }}</span>
+          <span class="tag error" data-testid="fraud-state">{{ t("Under investigation") if c.status == "investigation" else t("Investigation needed") }}</span>
+          {% else %}
           <span class="check-number{% if check.state == 'completed' %} complete{% endif %}" aria-hidden="true">{{ "✓" if check.state == "completed" else loop.index }}</span>
           <span>{{ t(check.name) }}</span>
           {% if rec.ok %}<span class="tag {% if check.state == 'completed' %}ok{% elif check.state in ('held', 'stale') %}warn{% endif %}">{{ t(check.label) }}</span>{% endif %}
+          {% endif %}
           <span class="arrow" aria-hidden="true">→</span>
         </a>
       </li>

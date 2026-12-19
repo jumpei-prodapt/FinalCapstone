@@ -70,7 +70,7 @@ with them.
 ## Numbers with no ADR, and open ones
 
 - **001 and 006** were candidates in `PLAN.md` section 3 written late, on 2026-12-16, as
-  proposed decisions the owner has not decided yet (pull request #85): 001, a fixed pipeline
+  proposed decisions (pull request #85), and accepted by the owner on 2026-12-19: 001, a fixed pipeline
   and one copilot agent, not multi-agent (also in ADR-075, ADR-060 and
   `docs/architecture.md` §8); 006, rules, not a trained model, for fraud (also in ADR-049,
   ADR-123 and ADR-145).
@@ -95,11 +95,11 @@ The table below is generated (`make adr-index`).
 <!-- adr-index:start -->
 | Id | Decision | Importance | Decided by | Status |
 |---|---|---|---|---|
-| [ADR-001](ADR-001-fixed-pipeline-one-copilot-agent.md) | Deterministic stages run on request with a fixed rule over their outcomes, and one copilot agent with tools; no model chooses the path, and no multi-agent system | high | ai | proposed |
+| [ADR-001](ADR-001-fixed-pipeline-one-copilot-agent.md) | Deterministic stages run on request with a fixed rule over their outcomes, and one copilot agent with tools; no model chooses the path, and no multi-agent system | high | human | accepted |
 | [ADR-002](ADR-002-deterministic-tokens.md) | Deterministic HMAC tokens per data class and an encrypted vault | high | human | accepted |
 | [ADR-003](ADR-003-llm-gateway-boundary.md) | One LLM gateway checks every prompt, response and embedding input and holds on any doubt; tests swap only the transport behind it | high | human | accepted |
 | [ADR-004](ADR-004-local-ocr-and-embeddings.md) | OCR (Tesseract) and embeddings run locally; vectors of tokenised chunks live in PostgreSQL with pgvector | high | human | accepted |
-| [ADR-006](ADR-006-fraud-rules-not-trained-model.md) | Fraud signals come from explained rules over stored facts, not from a model trained on the public fraud labels | high | ai | proposed |
+| [ADR-006](ADR-006-fraud-rules-not-trained-model.md) | Fraud signals come from explained rules over stored facts, not from a model trained on the public fraud labels | high | human | accepted |
 | [ADR-007](ADR-007-copilot-proposes-only.md) | The copilot and the LLM only propose; payouts go propose, approve, execute | high | human | accepted |
 | [ADR-008](ADR-008-no-claim-rejection.md) | Claims have no rejection value; an approver rejecting a payment request is separate | high | human | accepted |
 | [ADR-009](ADR-009-approval-binding.md) | Approvals are bound to the payment terms, payee and approver, and re-checked at execution | high | human | accepted |
@@ -234,4 +234,8 @@ The table below is generated (`make adr-index`).
 | [ADR-172](ADR-172-demo-flow-recorded-model-replies.md) | The demo seed adds one claim per recommendation and stores the model stages of two of them from the real model's recorded replies (keyed by the tokenised prompt, a published demo pepper, fail closed), disclosed by an audit row per stage and in the demo script | high | human | accepted |
 | [ADR-173](ADR-173-claim-work-guidance.md) | Show the same next task in My work and the claim, with a checklist from the last calculation | low | ai (not yet reviewed) | accepted |
 | [ADR-174](ADR-174-evidence-monitoring.md) | Give masked photos a viewer and order the monitoring report by action | low | ai (not yet reviewed) | accepted |
+| [ADR-175](ADR-175-demo-document-reassessment.md) | How to demonstrate reassessment after a driving licence upload | high | human | accepted |
+| [ADR-176](ADR-176-investigation-demo-evidence.md) | Show the estimate signal after all four checks on CL-60103 | high | human | accepted |
+| [ADR-177](ADR-177-fraud-warning.md) | Show unresolved signals alongside the count of completed checks | low | ai (not yet reviewed) | accepted |
+| [ADR-178](ADR-178-licence-met-needs-the-declared-licence-on-the-page.md) | The licence condition (EX-3) is met only when the cited page shows the licence number declared on the claim form, checked in code by its token; otherwise unclear | high | human | accepted |
 <!-- adr-index:end -->

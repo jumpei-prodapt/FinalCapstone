@@ -293,7 +293,8 @@ def extraction_reply(confident: bool) -> dict[str, Any]:
 
 def coverage_reply(email_id: str, result: str) -> dict[str, Any]:
     """Every condition met (or not met) on the email's page 1; `unclear` leaves the driving
-    licence unclear with no evidence, as in Q1."""
+    licence unclear with no evidence, as in Q1. The licence is met only because that email
+    shows the declared licence number (prepared_claim, ADR-178)."""
     conditions = []
     for code in CONDITIONS:
         outcome = result
@@ -337,7 +338,10 @@ def prepared_claim(
     claim_id = api.submitted_claim_id(form or cl_30418_form())
     if wording:
         api.load_wording()
-    email = api.uploaded("email", "accident.eml", free_text.cl_30418_email(), documents.EML)
+    # The email shows the declared licence: it stands in for a licence copy (ADR-178).
+    email = api.uploaded(
+        "email", "accident.eml", free_text.cl_30418_email(licence=True), documents.EML
+    )
     picture = api.uploaded(
         "photo", "photo_1.jpg", photo(CLAIM, "photo_1.jpg"), documents.JPEG, claim_id
     )

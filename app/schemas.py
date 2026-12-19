@@ -291,6 +291,7 @@ class ClaimOut(BaseModel):
     # to the incident (None when no such schedule is loaded).
     days_to_report: int
     policy_age_days: int | None
+    can_view_fraud_signals: bool = False
 
 
 class ApprovalOut(BaseModel):

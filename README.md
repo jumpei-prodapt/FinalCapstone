@@ -64,7 +64,10 @@ For a first read of about an hour:
 | [docs/risk-register.md](docs/risk-register.md), [docs/exceptions-and-limitations.md](docs/exceptions-and-limitations.md), [docs/release-notes.md](docs/release-notes.md) | Residual risks, what the prototype does not do, what this release holds |
 | [docs/business-case.md](docs/business-case.md), [docs/roadmap.md](docs/roadmap.md) | Cost, capacity and benefit arithmetic; the path to a pilot with exit criteria |
 | [docs/business-rules.md](docs/business-rules.md) | The payout and payee rules, each with its source, code and tests |
-| [docs/demo-script.md](docs/demo-script.md), [docs/presentation/](docs/presentation/) | The demo click path, the talk outline |
+| [docs/demo-script.md](docs/demo-script.md), [docs/demo-guide.ja.html](docs/demo-guide.ja.html), [docs/presentation/](docs/presentation/) | The demo click path, the presenter guide (in Japanese), the talk outline |
+| [docs/dependencies.md](docs/dependencies.md) | Libraries with locked versions and licences, the vulnerability audit, support periods of the main stack |
+| [docs/handover.md](docs/handover.md) | How a team takes this over: day one, running it, changing it safely, open items |
+| [evidence/test-coverage.md](evidence/test-coverage.md) | Test coverage, line and branch, and requirement coverage (E38) |
 | [docs/ai-monitoring-alerts.md](docs/ai-monitoring-alerts.md), [docs/seeded-vulnerability-runbook.md](docs/seeded-vulnerability-runbook.md), [docs/seeded-vulnerability-record.md](docs/seeded-vulnerability-record.md), [docs/ci-self-hosted-runner.md](docs/ci-self-hosted-runner.md) (retired) | Runbooks |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for the coding agents that built this |
 | [PLAN.md](PLAN.md), [PLAN_REVIEW.ja.md](PLAN_REVIEW.ja.md), [DEV_APPROACH.ja.md](DEV_APPROACH.ja.md), [docs/pm-thread-prompt.ja.md](docs/pm-thread-prompt.ja.md), [docs/presentation/qa-prep.ja.md](docs/presentation/qa-prep.ja.md) | **The author's working notes, in Japanese**: the plan, its review, how we built, the project-management prompt, Q&A preparation. They are not the record: where they differ from the English documents and the ADRs, those win |
@@ -145,11 +148,12 @@ Re-running `scripts.demo.seed` deletes the demo database in `data/demo/`.
 | `make gate-ai` | the no-rejection tests, then the eval gate replaying the recorded model replies (no key needed) |
 | `make sim` | the three failure simulations (about 8 minutes, `evidence/failure-sims.md`) |
 
-In a folder unzipped from `git archive` on 2026-12-16 (main at 78c288a), `make check` passed
-(1,703 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop that
-was also running another test job. The PostgreSQL targets took 13 to 15 minutes each
-([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). On main at 8138e9e (2026-12-17) 2,956 tests are collected, and CI run [50014651630](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50014651630) passed
-every job; the zip dry run has not been repeated on that main.
+In a folder unzipped from `git archive` on 2026-12-19 (main at 782feb6), `make check` passed
+(2,915 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop shared
+with other jobs, and `make demo-check` passed 97/97 steps without a model key
+([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). CI run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569)
+on the same commit passed every job: 2,915 tests on SQLite and on PostgreSQL. The PostgreSQL
+targets took 13 to 15 minutes each in the 2026-12-16 dry run; they were not repeated locally.
 
 `make help` lists the rest. Results of each are summarised in
 [docs/release-notes.md](docs/release-notes.md).
@@ -376,8 +380,9 @@ would talk to whatever is on 8000. Start the API with `--port 8010` and the web 
   keys in `data/demo/demo.env` and twelve demo users, one per role, whose tokens go to
   `data/demo/tokens.json` (both mode 0600). It loads the policy wording, schedules, repair rates and
   the ten synthetic claims, and sets up the scenes of `docs/demo-script.md`. It also files the
-  three business-flow claims CL-60101 to CL-60103 (ADR-172) and runs the model stages of two
-  of them with the real model's recorded replies, so the main flow runs end to end with no key;
+  four business-flow claims CL-60101 to CL-60104 (ADR-172, ADR-175) and runs the model stages of all
+  four with the real model's recorded replies (CL-60104 only its checks before the licence upload),
+  so the main flow runs end to end with no key;
   the TOKEN_PEPPER in `demo.env` is a fixed, published test value for that (W370). Re-run it to
   start over (under 30 seconds). It prints log lines, then one `filed CL-…` line per claim, the
   stages completed from recorded replies and the path of the token file; no personal values.

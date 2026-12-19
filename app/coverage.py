@@ -59,7 +59,9 @@ from app.models import (
     User,
 )
 from app.observability import log_event
+from app.privacy.free_text import TOKEN
 from app.privacy.scan import visible_text, without_tokens
+from app.privacy.tokens import CLASS_PREFIX
 from app.schemas import (
     CoverageResultOut,
     CoverageRunOut,
@@ -93,6 +95,9 @@ class Condition:
     # met rests on no page showing the exclusion applying: with pages left out of the
     # prompt, that cannot be known, so a met becomes unclear (ADR-103).
     met_needs_every_page: bool = False
+    # met stands only on a page that shows the licence declared on the claim form, checked
+    # by its token in code, whatever the model answered (ADR-178).
+    met_needs_declared_licence: bool = False
 
 
 @dataclass(frozen=True)
@@ -126,6 +131,7 @@ _LICENCE = Condition(
     "of vehicle: cite the licence page. Else unclear (no licence copy, or its number is not "
     "the declared one).",
     met_needs_every_page=True,
+    met_needs_declared_licence=True,
 )
 _DAMAGE_EVIDENCE = (DocumentKind.PHOTO, DocumentKind.REPAIR_ESTIMATE)
 _ENGINE_WATER = Condition(
@@ -478,7 +484,37 @@ def _judged(
         return CoverageOutcome.UNCLEAR, None
     if result is CoverageOutcome.MET and condition.met_needs_every_page and not every_page:
         return CoverageOutcome.UNCLEAR, None  # a page left out could show the exclusion
+    if (
+        result is CoverageOutcome.MET
+        and condition.met_needs_declared_licence
+        and not _shows_declared_licence(session, claim_id, evidence)
+    ):
+        return CoverageOutcome.UNCLEAR, None  # not a page of the declared licence (ADR-178)
     return result, evidence
+
+
+_LICENCE_START = f"tok_{CLASS_PREFIX['personal.licence']}_"
+
+
+def shows_token(text: str | None, token: str | None) -> bool:
+    """Whether `token`, a licence token, is one of the whole tokens in the page's text. An
+    empty or non-licence value never matches (an empty string is in every text)."""
+    if not token or not token.startswith(_LICENCE_START) or not TOKEN.fullmatch(token):
+        return False
+    return token in TOKEN.findall(text or "")
+
+
+def _shows_declared_licence(session: Session, claim_id: str, evidence: tuple[str, int]) -> bool:
+    """ADR-178, layer 1: the cited page shows the licence number declared on the claim form
+    (the same number gives the same token wherever it is written). It cannot tell a licence
+    copy from a page that only quotes the number (W379)."""
+    declared = session.scalar(select(Claim.claimant_licence).where(Claim.claim_id == claim_id))
+    text = session.scalar(
+        select(DocumentPage.text_tokenised).where(
+            DocumentPage.document_id == evidence[0], DocumentPage.page_no == evidence[1]
+        )
+    )
+    return shows_token(text, declared)
 
 
 def _valid_evidence(

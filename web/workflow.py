@@ -43,6 +43,7 @@ class Check:
     link: str
     destination: str
     state: str
+    key: str
 
     @property
     def label(self) -> str:
@@ -52,7 +53,7 @@ class Check:
 def checklist(rec: Reply | None) -> list[Check]:
     """Do not infer current results from a reserve, a document count or a successful POST."""
     stages = rec.body.get("stages", {}) if rec and rec.ok and isinstance(rec.body, dict) else {}
-    return [Check(name, link, path, stages.get(key, "")) for key, name, link, path in CHECKS]
+    return [Check(name, link, path, stages.get(key, ""), key) for key, name, link, path in CHECKS]
 
 
 def read_work(ui: Ui, request: Request, claim_id: str, claim: Reply) -> dict[str, Any]:

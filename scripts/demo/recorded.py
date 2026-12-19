@@ -161,8 +161,14 @@ def load(path: Path = RECORDING_FILE) -> dict[str, dict[str, str]]:
     if not path.exists():
         return {}
     data = json.loads(path.read_text("utf-8"))
-    if not usable(data.get("meta") or {}):
+    meta = data.get("meta") or {}
+    if not isinstance(meta, dict) or not usable(meta):
         return {}
+    # Keep the original replies when adding a separately recorded claim.
+    for key in ("additional_seed_recording", "investigation_recording"):
+        extra = meta.get(key, meta)
+        if not isinstance(extra, dict) or not usable(extra):
+            return {}
     replies: dict[str, dict[str, str]] = data["replies"]
     return replies
 

@@ -11,7 +11,9 @@
     <form method="post" hx-disabled-elt="find button" action="/claims/{{ claim_id }}/fraud-check" hx-post="/claims/{{ claim_id }}/fraud-check" hx-target="#sec-investigation" hx-swap="outerHTML" class="actions">
       <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
       <button type="submit" class="btn primary">{{ t("Check this claim for links to other claims") }}</button> <span class="running" role="status">{{ t("Working…") }}</span>
+      {% if done_label != "Fraud check" or not action.ok or action.held %}
       <a class="btn text" href="/claims/{{ claim_id }}?tab=assessment#calculate">{{ t("Return to assessment") }} →</a>
+      {% endif %}
     </form>
   </div>
   <h3>{{ t("Investigation cases") }}</h3>

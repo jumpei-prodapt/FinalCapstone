@@ -2,11 +2,15 @@
 {% if action is defined and action is not none %}
 {% if action.ok and not action.held %}
 {% set b = action.body if action.body is mapping else {} %}
-<div class="msg ok" role="status" data-code="done">
+<div class="msg {{ 'error' if done_label == 'Fraud check' and fraud_review else 'ok' }}" role="status" data-code="done">
+  {% if done_label == "Fraud check" and fraud_review %}
+  <strong>{{ t("Fraud signals require review.") }}</strong>
+  {% else %}
   {% if done_label == "Compute" %}
   <strong>{{ t("Calculation saved.") }}</strong>
   {% else %}
   <strong>{{ t(done_label or "Done") }} · {{ t("Done") }}</strong>
+  {% endif %}
   {% endif %}
   {% if b.status is defined and b.status != "completed" %} · {{ t("Status") }} <strong>{{ t(label(b.status)) }}</strong>{% endif %}
   {% if b.amount is defined %} · {{ t("Amount") }} {{ rupees(b.amount) }}{% endif %}
@@ -20,7 +24,16 @@
 {% else %}
 {% with r=action, prefix=done_label %}{% include "partials/reply.html" %}{% endwith %}
 {% endif %}
-{% if done_label in ("Extraction", "Coverage check", "Fraud check") and action.ok and not action.held %}
+{% if done_label == "Fraud check" and action.ok and not action.held %}
+<form method="post" class="actions follow-up" hx-disabled-elt="find button"
+      action="/claims/{{ claim_id }}/recommendation" hx-post="/claims/{{ claim_id }}/recommendation"
+      hx-target="#sec-investigation" hx-swap="outerHTML" data-testid="apply-check">
+  <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+  <button type="submit" class="btn primary">{{ t("Recalculate and view assessment") }} →</button>
+  <span class="running" role="status">{{ t("Working…") }}</span>
+  <a href="/claims/{{ claim_id }}?tab=assessment#calculate">{{ t("Recalculate with saved results") }} →</a>
+</form>
+{% elif done_label in ("Extraction", "Coverage check") and action.ok and not action.held %}
 <div class="actions follow-up">
     {% if done_label == "Extraction" %}<a href="#coverage-check">{{ t("Check policy coverage") }} →</a>
     {% elif done_label == "Coverage check" %}<a href="#sec-photos">{{ t("Assess photo damage") }} →</a>

@@ -16,6 +16,7 @@ from app.fraud.schemas import (
     EstimateIn,
     EstimateOut,
     FraudCheckOut,
+    FraudCheckView,
     RepairRatesIn,
     RepairRatesOut,
 )
@@ -82,10 +83,16 @@ def install(app: FastAPI, current_user: Callable[..., User]) -> None:
         """Run the checks on the claim as it is now and keep the result."""
         return service.run_check(db, tokenizer, claim_id, user)
 
-    @app.get("/claims/{claim_id}/fraud-signals", response_model=FraudCheckOut)
-    def fraud_signals(claim_id: ClaimId, db: DbDep, user: UserDep) -> FraudCheckOut:
+    @app.get(
+        "/claims/{claim_id}/fraud-signals",
+        response_model=FraudCheckView,
+        response_model_exclude_none=True,
+    )
+    def fraud_signals(
+        claim_id: ClaimId, db: DbDep, user: UserDep, tokenizer: TokenizerDep, review: bool = False
+    ) -> FraudCheckView:
         """The latest kept result; 404 fraud_check_not_found before the first check."""
-        return service.latest_check(db, claim_id, user)
+        return service.latest_check(db, claim_id, user, tokenizer if review else None)
 
     @app.post(
         "/claims/{claim_id}/fraud-signals/{signal_id}/dismissal",

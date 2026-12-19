@@ -81,6 +81,7 @@ class ApiClient:
         path: str,
         *,
         json_body: Any = None,
+        document: tuple[str, bytes] | None = None,
         idempotency_key: str | None = None,
     ) -> Reply:
         if not safe_path(path):
@@ -91,7 +92,16 @@ class ApiClient:
         if idempotency_key is not None:
             headers["Idempotency-Key"] = idempotency_key
         try:
-            response = self.http.request(method, path, json=json_body, headers=headers)
+            if document is None:
+                response = self.http.request(method, path, json=json_body, headers=headers)
+            else:
+                claim_id, content = document
+                response = self.http.post(
+                    path,
+                    headers=headers,
+                    data={"kind": "document", "claim_id": claim_id},
+                    files={"file": ("additional.pdf", content, "application/pdf")},
+                )
         except httpx.HTTPError:
             return Reply(0, {"detail": "api_unreachable"})
         try:
