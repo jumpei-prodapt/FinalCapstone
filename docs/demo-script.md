@@ -63,6 +63,14 @@ passed **103 of 103** steps over HTTP, Q1, Q2 and Q4 now answered from the real 
 recorded replies (recording of 2026-12-19, ₹0.81, `evidence/demo-flow-recording.md` §5) and
 marked as recorded. The browser walks were updated to the badge, not re-run.
 
+**Final verification on 2026-12-19 on `5406b9c`** (main after #152 and #153), with no key:
+`make demo-check` passed **103 of 103**; Q1, Q2, Q4, Q5 and Q6, the claims operations screen and
+①'s payout (`self_approval` on the requester's *Approve*, then paid once) were walked in a
+browser on `make demo`; CL-60104's upload was held `llm_unavailable` and stayed `standard_review`
+(②, B); the browser tests passed 5 of 5 after one stale count was fixed. The zip of the final
+main 70f1dda gave the same, and its Docker demo answered Q1's coverage check from the recording
+([zip-dry-run.md](../evidence/zip-dry-run.md), E32).
+
 **Earlier, on 2026-12-19 on `782feb6`** (main after #139), with no key: `make demo-check`
 passed **97 of 97** steps, in slide 10's order and through the three-claim flow (scenes `Flow`,
 `Review`, `Invest`; CL-60104 only before the upload). It does not upload the licence: CL-60104

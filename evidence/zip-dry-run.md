@@ -4,6 +4,77 @@ What a panel member does with the zip, rehearsed by an AI agent: build it with `
 unzip it into a new folder outside the repository and follow the README from scratch, without
 a model key (pattern B). The latest run is first; the earlier runs follow.
 
+## 2026-12-19 final zip run, main at 70f1dda (after #154)
+
+The zip run repeated on the final code: main 70f1dda, after #154 (ADR-100 revised: the CI
+`check` job's limit raised from 15 to 50 minutes and `functional` from 20 to 55 in
+`.github/workflows/ci.yml`, W385; one demo-outcome test changed). The app itself is unchanged
+since 5406b9c, so the phase-1 walk below still describes it. Same set-up: empty `HOME` and
+`TMPDIR`, no `OPENAI_API_KEY`, no `.env`, the unzipped folder's own `data/`; 12 GB free at the start.
+
+| # | Step | Result | Time |
+|---|---|---|---|
+| 1 | `git archive` from 70f1dda, unzip into a new empty folder | **1,118 files**, the same as `git ls-tree -r`; **23.4 MB zipped (23,436,746 bytes)**, 36 MB unpacked. No `.env`, `data/`, `research/`, `.venv` or `.claude/`; no image or PDF added or changed since 4a5167e | about 1 s |
+| 2 | Canary scan (harness LeakScanner, 691 text files outside `tests/` and `eval/`, 56 binary skipped) | the **same 10 files** as 4a5167e and 5406b9c, no new one | - |
+| 3 | `uv sync --frozen`, empty cache | pass | 176 s (72 s at 5406b9c; the downloads were slower this time) |
+| 4 | `make check` | pass: harness self-test 226 passed, then **3,007 passed**, 1 warning (the same Pillow warning) | 6 min 57 s |
+| 5 | `make demo-check` | pass: **103/103 steps as expected**, exit 0 | 12 s |
+| 6 | `make demo OPEN=0` | pass: API on 8000, web UI on 8700, "Model key: not set" | 57 s to both answering, including the first download of the embedding model |
+| 7 | CL-60104 by `curl` (fraud check and recalculation through the web UI's routes, then the upload as in phase 1 below) | before: 4/4, `standard_review`, ₹14,000.00. Upload: HTTP 200, held `llm_unavailable` (HTTP 202), `standard_review`; after: 1/4 (extraction on hold, coverage and fraud "Check again"), the same reasons and audit rows (`document.received`, `extraction.held`, `recommendation.completed`, `reserve.set`) | 0.06 s |
+| 8 | Stop with one SIGINT to the launcher | pass: "stopped", both ports free, no process left | - |
+| 9 | **Docker demo** from the unzipped folder (README "Run with Docker"): `docker compose -f docker-compose.demo.yml up --build -d --wait`, no key in the shell, no `.env` | pass, exit 0: image `claims-copilot-demo:local` 1.1 GB, built with no earlier image of the demo (4 build steps from Docker's cache); the seed exited 0, API and web UI healthy. `/healthz` 200; as `adjuster_a` CL-30418 opens at 3/4 with three "Recorded model reply" badges, and *Run coverage check* is answered from the recording (badge; OD-2.1 met, DF-2 and EX-3 unclear), HTTP 200 | 121 s in all: about 102 s build, about 19 s from the seed's start to both healthy |
+| 10 | `docker compose -f docker-compose.demo.yml down -v` | pass: containers, network and the `demo-state` volume removed; ports 8000 and 8700 free. The image is left in Docker (1.1 GB) | 1 s |
+| 11 | LeakScanner over the outputs of steps 3–10 (19 files) | 0 canary hits | - |
+
+The temporary folders were deleted afterwards. Not run: `make gate-ai`, `make security-core`,
+PostgreSQL and Windows.
+
+## 2026-12-19 final verification, main at 5406b9c (after #153 and #152)
+
+The re-run on the code after #148–#151 (docs and CI records), #153 (claims operations view,
+ADR-180) and #152 (the keyless demo answers Q1, Q2 and Q4 from recorded replies, ADR-179;
+`make demo-check` grew to 103 steps). Same machine and set-up as the 4a5167e run: macOS (Apple
+silicon), no `OPENAI_API_KEY`, no `.env`, nothing read from the owner's demo on port 8001. Run in
+two phases by an AI agent: the app's behaviour in a worktree with its own `data/`, then the zip.
+
+### Phase 1: the app on main 5406b9c (worktree, own `data/`)
+
+| # | Step | Result | Time |
+|---|---|---|---|
+| 1 | `make demo-check` | pass: **103/103 steps as expected**, exit 0 | 17.6 s |
+| 2 | `make demo OPEN=0` | pass: API on 8002, web UI on 8702 (8000 and 8700 were taken by another session's old demo), "Model key: not set" | both answered between 36 s and 64 s after the start (not timed closer), including the first download of the embedding model (31 s) |
+| 3 | Walk in the agent's browser pane, following [demo-script.md](../docs/demo-script.md) | **Q1** CL-30418: checklist 3/4, extraction, coverage and damage each badged "Recorded model reply"; `standard_review`, reserve ₹1,79,000.00 (OD-1, ZD-1, DF-1, OD-4); *Run coverage check* answered from the recording with the badge: `accidental_external_damage` met (OD-2.1 p.2), `within_policy_period` unclear (DF-2), `valid_driving_licence` unclear (EX-3). **Q2**: 14 claims, 5 signals on 5 claims, 5 investigation candidates, CL-60101 the fast-track candidate (₹26,750.00); the batch screen itself shows no badge, the claims' checklists do. **Q4** `injury_handler`: the summary badged, pages 7, 8 and 19 not read. **Q5**: ₹4,20,000 on CL-30418 refused `excess_reason_required`. **Q6** `garage_partner`: the Copilot refused `role`. **Q3** not walked in the pane (`make demo-check` covers it over HTTP). Q3, Q5 and Q6 call no model, so they carry no badge | - |
+| 4 | Claims operations (`/monitoring/claims`, E39) | as `claims_manager`: 14 open claims, recommendations fast_track 1, standard_review 8, refer_to_investigation 5 (fast-track rate 7.1 %). As `adjuster_a`: refused `role` (HTTP 403) | - |
+| 5 | Payout approval on CL-60101 | `adjuster_a` proposes ₹26,750 (OD-2.1): routed to `adjuster`. On its card (`/approvals?p=<id>`) the requester sees *Approve* with the warning "You requested this payout…"; pressing it is refused **`self_approval`**, audit row `payment.approve` denied, reason `self_approval`. `adjuster_b` approves; `settlement_service` executes: `paid`; a second execute answers `paid` again; one `payment.executed` row | - |
+| 6 | CL-60104 before the upload (`adjuster_a`: *Check this claim*, *Recalculate and view assessment*) | 4/4 checks completed, `standard_review`, reason `coverage_unclear`, reserve ₹14,000.00 | - |
+| 7 | **CL-60104 upload** by the same `curl` path as the 4a5167e run (`POST /claims/CL-60104/supplement` as `adjuster_a`, the page's CSRF token, the form's key, `data/demo/CL-60104-licence.pdf`, 862 bytes) | **the same as at 4a5167e**, recorded replies or not: HTTP 200, "Document received"; reassessment held **`llm_unavailable` (HTTP 202)**; recommendation **`standard_review`**. A document added on stage is never answered from the recording | under 1 s |
+| 8 | Read back | checklist 1/4: extraction "On hold", coverage "Check again" (still badged, W386), damage completed (badged), fraud "Check again"; reasons `stage_not_checked` (coverage, extraction, fraud) and `coverage_unclear`; reserve ₹14,000.00; the claim's `recorded_stages` now coverage and damage; audit rows `document.received`, `extraction.held`, `recommendation.completed`, `reserve.set` by `adjuster_a`. The Evidence tab lists 2 documents before and 3 after (the 4a5167e record's "4 documents" was read another way; not compared) | - |
+| 9 | Stop with one SIGINT to the launcher started here | pass: "stopping the API and the web UI", "stopped", exit 0; both ports free, no process of the run left | - |
+| 10 | Docker demo (README "Run with Docker") | not run at this point: Docker Desktop was not running (no socket). Run later on 70f1dda, above | - |
+| 11 | Browser tests (E33): `WEB_EVIDENCE=1 uv run --group browser python -m pytest -p no:cacheprovider web/browser_tests`, browser already in the local cache | first **4 passed, 1 failed**: `test_claim_desk` still expected CL-30418 to open at 0/4; since ADR-179 it opens at 3/4. The test was updated in this change (3/4 with the badge on the three recorded stages, 4/4 after the fraud check), then **5 passed** (73 s) ([web-ui.md](web-ui.md)) | 73 s |
+| 12 | LeakScanner (harness) over the demo and demo-check output, their app logs, the browser-test output, the captured pages and API replies | 0 canary hits (14 files) | - |
+
+### Phase 2: the zip of main 5406b9c
+
+`origin/main` was still 5406b9c when phase 2 started (the test-speed change of another session
+had not merged; the owner said to go on). `HOME` and `TMPDIR` pointed at new empty folders, so uv
+downloaded Python and every package into an empty cache. 12 GB of disk free at the start.
+
+| # | Step | Result | Time |
+|---|---|---|---|
+| 1 | `git archive` from origin/main 5406b9c, unzip into a new empty folder | **1,118 files**, the same as `git ls-tree -r`; **23.4 MB zipped (23,433,941 bytes)**, 36 MB unpacked. No `.env`, `data/`, `research/`, `.venv` or `.claude/`; no image or PDF added or changed since 4a5167e | about 1 s |
+| 2 | Canary scan (harness LeakScanner, 691 text files outside `tests/` and `eval/`, 56 binary skipped) | the **same 10 files** as 4a5167e (the same scan of 4a5167e: 665 text files, those 10), no new one | - |
+| 3 | `uv sync --frozen`, empty cache | pass | 72 s |
+| 4 | `make check` | pass: harness self-test 226 passed, then **3,007 passed**, 1 warning (the same Pillow decompression-bomb warning) | 7 min 4 s |
+| 5 | `make demo-check` | pass: **103/103 steps as expected**, exit 0 | 12 s |
+| 6 | `make demo OPEN=0` | pass: API on 8000, web UI on 8700 (free by then), "Model key: not set" | 45 s to both answering, including the first download of the embedding model |
+| 7 | CL-60104 by `curl` as in phase 1 (the fraud check and recalculation through the web UI's routes first) | before: 4/4, `standard_review`, ₹14,000.00. Upload: HTTP 200, held `llm_unavailable` (HTTP 202), `standard_review`; after: 1/4, the same reasons and audit rows as phase 1 | 0.06 s |
+| 8 | Stop with one SIGINT to the launcher | pass: "stopped", both ports free, no process left | - |
+| 9 | LeakScanner over the outputs of steps 3–8 (15 files) | 0 canary hits | - |
+
+The temporary folders were deleted afterwards. Not run here: Docker Compose (Docker Desktop not
+running then; run on 70f1dda, above), `make gate-ai`, `make security-core`, PostgreSQL and Windows.
+
 ## 2026-12-19 final re-run, main at 4a5167e (after #147)
 
 The short re-run on the final code, after #145 (ADR-178, the licence-page check in
