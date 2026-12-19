@@ -4,6 +4,39 @@ What a panel member does with the zip, rehearsed by an AI agent: build it with `
 unzip it into a new folder outside the repository and follow the README from scratch, without
 a model key (pattern B). The latest run is first; the earlier runs follow.
 
+## 2026-12-19 morning repeat, main at 19c1a48 (after #144)
+
+The short repeat on the commit planned for submission, following "Morning repeat on the final
+commit" below. Since 782feb6, #140 (test coverage), #141 (demo script order), #142 (this record), #143 (red-team
+scripts and tests) and #144 (submission docs) were merged: 28 files changed. Same machine and
+the same set-up as the 782feb6 run: macOS (Apple silicon), `HOME` and `TMPDIR` pointed at new
+empty folders, no `OPENAI_API_KEY`, no `.env`, the unzipped folder's own `data/`. Other
+sessions' jobs and another demo server (port 8001, left alone) were running on the same laptop.
+
+| # | Step | Result | Time |
+|---|---|---|---|
+| 1 | `git archive` from origin/main 19c1a48, unzip into a new empty folder | 1,082 files, the same as `git ls-tree -r`; 23.3 MB zipped (23,339,899 bytes), 35 MB unpacked. No `.env`, `data/`, `research/`, `.venv` or `.claude/` | about 1 s |
+| 2 | Canary scan (harness LeakScanner, 676 text files outside `tests/` and `eval/`) | the same 10 files as at 782feb6, no new one | - |
+| 3 | Images and PDFs added or changed since 782feb6 | none | - |
+| 4 | `uv sync --frozen`, empty cache | pass | 68 s |
+| 5 | `make check` | pass: harness self-test 226 passed, then **2,946 passed**, 1 warning (the same Pillow warning) | 7 min 14 s |
+| 6 | `make demo-check` | pass: **97/97 steps as expected**, exit 0 | 11 s |
+| 7 | `make demo OPEN=0` | pass: re-seeded, API on 8002 and web UI on 8702 (the first free ports), "Model key: not set" | 44 s to both answering, including the first download of the embedding model |
+| 8 | CL-60104 before the upload (web UI as `adjuster_a`: *Investigation* → *Check this claim* → *Recalculate and view assessment*) | 4/4 checks completed, `standard_review`, reason `coverage_unclear` | - |
+| 9 | **CL-60104 upload**: `data/demo/CL-60104-licence.pdf` (862 bytes, written by the seed) sent to the web UI's `POST /claims/CL-60104/supplement` as `adjuster_a`, the way the *Upload and reassess* button sends it (the page's CSRF token in `X-CSRF-Token`, the form's `idempotency_key`, multipart); over HTTP with `curl`, because the agent's browser cannot pick a file without a prompt | **accepted**: HTTP 200, "Document received"; the reassessment answered "Held: the model is not available …" **`llm_unavailable` (HTTP 202)**; the recommendation was recomputed: **`standard_review`** | under 1 s |
+| 10 | The same read back from the API and the screen | the claim has 4 documents (the new one `attached`, OCR `done`); stages: extraction `held`, coverage and fraud `stale` (the new document makes them out of date), damage `completed`; reasons `stage_not_checked` (coverage, extraction, fraud) and `coverage_unclear`; reserve ₹14,000.00 (OD-1, OD-3, DF-1, OD-4); audit rows `document.received`, `extraction.held`, `recommendation.completed`, `reserve.set` by `adjuster_a`. The *Assessment* tab shows 1/4 completed, extraction "On hold", coverage and fraud "Check again", `standard_review` | - |
+| 11 | Stop the demo (the agent's stop signal in place of Ctrl-C) | both servers stopped and no process of the run was left, but the launcher printed a `KeyboardInterrupt` traceback and `make` exit 130 instead of "stopped": a second signal arrived while it was stopping. In the 782feb6 run one signal gave a clean "stopped". See below | - |
+| 12 | LeakScanner over the demo output, the demo-check output and its app log, the `make check` output and the upload's reply page | 0 canary hits | - |
+
+Not run this time: the screen walk of the other scenes (`make demo-check` covered them over HTTP),
+`make gate-ai`, `make security-core`, PostgreSQL, Compose and Windows.
+
+**Found.** The launcher's stop is not protected against a second signal that arrives during the
+stop (`scripts/demo/launch.py`: the `finally` block ignores further signals only after the
+message is printed, so a second Ctrl-C or SIGTERM at that moment raises inside the handler and
+skips `stop(children)`). Here the children had received the signal too and exited, so nothing
+was left running. Not fixed in this docs-only change; reported to the PM.
+
 ## 2026-12-19, main at 782feb6 (after #139)
 
 **What changed since the last run (78c288a, 2026-12-16):** the HTMX web UI is the only UI
@@ -94,6 +127,18 @@ unzip -l ../FinalCapstone.zip | awk '{print $4}' | grep -E '(^|/)\.env$|/data/|/
 env -u OPENAI_API_KEY uv sync --frozen && env -u OPENAI_API_KEY make check
 env -u OPENAI_API_KEY make demo-check
 env -u OPENAI_API_KEY make demo   # walk Q1, CL-60103 and the CL-60104 upload, then Ctrl-C
+```
+
+The CL-60104 upload without a browser, while `make demo` runs (web UI port as printed; run the
+*Investigation* → *Check this claim* → *Recalculate* steps first, in the browser or by hand):
+
+```bash
+B=http://127.0.0.1:8700; J=$(mktemp); csrf() { grep -o 'X-CSRF-Token": "[^"]*' | head -1 | sed 's/.*"//'; }
+T=$(curl -s -c $J -b $J $B/ | csrf); curl -s -o /dev/null -c $J -b $J -H "Origin: $B" --data-urlencode csrf_token=$T -d username=adjuster_a -d next=/ $B/identity
+P=$(curl -s -c $J -b $J "$B/claims/CL-60104?tab=coverage"); T=$(echo "$P" | csrf)
+K=$(echo "$P" | grep -A2 'data-testid="supplement"' | grep -o 'name="idempotency_key" value="[^"]*' | sed 's/.*"//')
+curl -s -c $J -b $J -H "Origin: $B" -H 'HX-Request: true' -H "X-CSRF-Token: $T" -F idempotency_key=$K \
+  -F 'file=@data/demo/CL-60104-licence.pdf;type=application/pdf' $B/claims/CL-60104/supplement | grep -o 'Document received\|llm_unavailable\|standard_review\|fast_track' | sort -u; rm -f $J
 ```
 
 For the canary scan, run the harness scanner over the unzipped folder (`tests/` and `eval/`
