@@ -25,6 +25,7 @@ each test starts from the state `make demo` starts from. No model key; no port.
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -453,15 +454,22 @@ def _scripted_model() -> FakeLLM:
     return model
 
 
+@pytest.fixture(scope="module")
+def scripted_replies(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    """The replies a recording seed with the scripted stand-in records, made once for the
+    module: the tests below only read them (each takes its own copy)."""
+    recorder = recorded.Recorder(_scripted_model(), DocRefs())
+    demo_seed.seed(tmp_path_factory.mktemp("scripted-recording"), transport=recorder)
+    return dict(recorder.replies)
+
+
 def test_a_recording_replays_on_a_second_seed_and_a_tampered_reply_is_still_checked(
-    tmp_path: Path,
+    tmp_path: Path, scripted_replies: dict[str, Any]
 ) -> None:
     """The mechanism apart from the committed file: replies recorded on one seed answer the
     same prompts on another (tokens and document references are stable), and a recorded
     reply that holds a clear value is held by the gateway as a live one would be."""
-    recorder = recorded.Recorder(_scripted_model(), DocRefs())
-    demo_seed.seed(tmp_path / "recorded", transport=recorder)
-    replies = dict(recorder.replies)
+    replies = copy.deepcopy(scripted_replies)
     replayer = recorded.Replayer(replies, DocRefs())
     outcomes: dict[str, dict[str, str]] = {}
     demo_seed.seed(tmp_path / "replayed", transport=replayer, report=outcomes)
@@ -493,12 +501,14 @@ def test_the_committed_recording_holds_no_clear_sensitive_value() -> None:
     assert meta["complete"] is True
 
 
-def test_the_demo_seed_refuses_a_stand_in_or_incomplete_recording(tmp_path: Path) -> None:
-    recorder = recorded.Recorder(_scripted_model(), DocRefs())
-    demo_seed.seed(tmp_path / "recorded", transport=recorder)
+def test_the_demo_seed_refuses_a_stand_in_or_incomplete_recording(
+    tmp_path: Path, scripted_replies: dict[str, Any]
+) -> None:
+    replies = copy.deepcopy(scripted_replies)
+    assert replies, "the recording seed recorded the scripted stand-in's replies"
     for meta in ({"model": "stand-in", "complete": True}, {"model": "m", "complete": False}):
         path = tmp_path / "recording.json"
-        recorded.save(recorder.replies, meta, path)
+        recorded.save(replies, meta, path)
         assert recorded.load(path) == {}, meta
-    recorded.save(recorder.replies, {"model": "m", "complete": True}, path)
-    assert recorded.load(path) == recorder.replies
+    recorded.save(replies, {"model": "m", "complete": True}, path)
+    assert recorded.load(path) == replies
