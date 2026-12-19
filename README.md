@@ -64,7 +64,10 @@ For a first read of about an hour:
 | [docs/risk-register.md](docs/risk-register.md), [docs/exceptions-and-limitations.md](docs/exceptions-and-limitations.md), [docs/release-notes.md](docs/release-notes.md) | Residual risks, what the prototype does not do, what this release holds |
 | [docs/business-case.md](docs/business-case.md), [docs/roadmap.md](docs/roadmap.md) | Cost, capacity and benefit arithmetic; the path to a pilot with exit criteria |
 | [docs/business-rules.md](docs/business-rules.md) | The payout and payee rules, each with its source, code and tests |
-| [docs/demo-script.md](docs/demo-script.md), [docs/presentation/](docs/presentation/) | The demo click path, the talk outline |
+| [docs/demo-script.md](docs/demo-script.md), [docs/demo-guide.ja.html](docs/demo-guide.ja.html), [docs/presentation/](docs/presentation/) | The demo click path, the presenter guide (in Japanese), the talk outline |
+| [docs/dependencies.md](docs/dependencies.md) | Libraries with locked versions and licences, the vulnerability audit, support periods of the main stack |
+| [docs/handover.md](docs/handover.md) | How a team takes this over: day one, running it, changing it safely, open items |
+| [evidence/test-coverage.md](evidence/test-coverage.md) | Test coverage, line and branch, and requirement coverage (E38) |
 | [docs/ai-monitoring-alerts.md](docs/ai-monitoring-alerts.md), [docs/seeded-vulnerability-runbook.md](docs/seeded-vulnerability-runbook.md), [docs/seeded-vulnerability-record.md](docs/seeded-vulnerability-record.md), [docs/ci-self-hosted-runner.md](docs/ci-self-hosted-runner.md) (retired) | Runbooks |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for the coding agents that built this |
 | [PLAN.md](PLAN.md), [PLAN_REVIEW.ja.md](PLAN_REVIEW.ja.md), [DEV_APPROACH.ja.md](DEV_APPROACH.ja.md), [docs/pm-thread-prompt.ja.md](docs/pm-thread-prompt.ja.md), [docs/presentation/qa-prep.ja.md](docs/presentation/qa-prep.ja.md) | **The author's working notes, in Japanese**: the plan, its review, how we built, the project-management prompt, Q&A preparation. They are not the record: where they differ from the English documents and the ADRs, those win |

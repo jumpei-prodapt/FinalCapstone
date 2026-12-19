@@ -1,6 +1,6 @@
 # Exceptions and limitations
 
-**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`; rows on ADR-175 to ADR-177 and the RT-10 to RT-12 red team as of 2026-12-19, main at `cd73983`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 State on 2026-12-17 (main at 8138e9e); AI gate numbers from the owner's recording of 2026-12-15 (main at 1cbea7e); near-real numbers from one real-model run of 2026-12-16 and the offline plan-B build of 2026-12-17; load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148). Every place where the prototype does not meet a
 stated NFR or security requirement, with the reason and the plan. An NFR that was not
@@ -98,6 +98,8 @@ in [evidence/metrics.md](../evidence/metrics.md) §5.
 | Secrets scanning | No full-history scan; pushes to main scan nothing | One full-history scan; a CI job for it | W17 |
 | Branch protection | Main is protected only by local hooks (GitHub Pro needed for a private repository) | Branch protection if the plan changes | W16 |
 | UI code scanned | `web/` is type-checked but not scanned by bandit; `scripts/` is neither | Spec change for the owner | W104 |
+| A supplementary document cannot make a condition met on its own word | Coverage accepts `met` on any page of the claim: with a stand-in model that obeys, 6 of 7 planted PDFs made the licence condition met and CL-60104 fast_track; the real model resisted all 7, once ([evidence/redteam-live.md](../evidence/redteam-live.md), E21). No red line: a payout still needs approval | A deterministic check that the cited page is a licence copy; document classification | W379 |
+| Every refusal audited with its target | A refused upload's audit row names the user and route but not the claim it was aimed at | Read the claim id before writing the refusal | W380 |
 
 ### 2.3 Workflow and UI (owner's UX handoff, 2026-12-16)
 
@@ -111,6 +113,9 @@ evidence of any row below.
 | Copilot opened from the claim, beside the claim's views | Built in the web UI: the Copilot pane sits beside the claim screen, which is the hub (header with what the claim waits for and whose turn it is, tabs; ADR-151 rev. 3). Answers tested with a stand-in model, and the demo's questions answered by the real model through the API on 2026-12-17, 33 of 35; cited answers and proposals not walked in a browser. The pane has no unpinned dialog and does not open a citation | The web UI is the only UI (ADR-169, no fallback UI: W340); link the pane's citations (W341) | W190, W192, W340, W341 |
 | A conversation the copilot remembers | Each question reaches the model alone; the web UI's pane shows only the latest answer | Not planned before the presentation; separate decision | W180 |
 | A citation shows only what was read | Built (ADR-130, PR #67): citations to unread pages are dropped and counted, and an unread page opens as "not readable" (`tests/integration/test_copilot_citations.py`). Left: `dropped_citations` is one count for every reason, so the pane cannot say which citation was dropped or why | — | W181, W191 |
+| Reassessment after a document is added (ADR-175) | Built in the web UI, but the rerun calls the model live: without a key or on a network failure it is held after the PDF was accepted, and a person reruns the stages | Stages as queued jobs that retry (as for the LLM outage, §2.1) | W376 |
+| The investigation demo's evidence (ADR-176) | CL-60103's photo is synthetic and its assessment a recorded reply; it finds the rear-bumper damage but does not verify both repair items on the estimate | Disclosed in the demo script; a surveyor's assessment in production | W377 |
+| The fraud warning (ADR-177) | Only the latest active inflated estimate is compared; earlier ones are not shown side by side | Revisit when investigators need the comparison | W378 |
 
 ## 3. Pending evidence (not done; not claimed)
 
