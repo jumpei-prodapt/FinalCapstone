@@ -1,6 +1,6 @@
 # Evidence pack index
 
-**Numbers as of 2026-12-16, main at `a841025` (after #82).** This folder is the source of truth for every number the documents quote; the dates below say when each item was measured.
+**Index brought up to date on 2026-12-19 (main after #145); each row's own date and commit say when its item was measured.** This folder is the source of truth for every number the documents quote; the dates below say when each item was measured.
 
 Each row gives the date and the commit of the run
 it reports: a main commit, or for a run on a task branch, that branch's commit or the
@@ -13,6 +13,28 @@ for them. Run links: `https://github.com/jumpei-prodapt/FinalCapstone/actions/ru
 the agent-made labels of E30), the check was done by an AI agent, not yet by a person.
 A person's check is named as the owner's (E24's 10 calibration items, the owner's model
 runs).
+
+## Results at a glance
+
+One line per area, copied from the item it links to; the item has the method and the
+caveats. "Synthetic" means data we generated or labelled ourselves: an upper bound.
+
+| Area | Measured | Target | Date, commit | Item |
+|---|---|---|---|---|
+| Functional tests | @@FUNC@@ | all pass | @@FUNCDATE@@ | E1 |
+| Security job | @@SEC@@ | 0 canary hits, no finding | @@FUNCDATE@@ | E1, E5, E6 |
+| Eval gate (synthetic, recorded replies) | extraction 0.971 (238/245); coverage agreement 0.887 (47/53); citation faithfulness 1.000 (75/75, 17 abstained); 0 leaks in 2,299 texts; 0 rejections in 197. Near-real, real model, once: 0.549 (778/1,416) / 0.556 (89/160) / 0.980 (244/249) | ≥ 0.90 / ≥ 0.80 / ≥ 0.95; 0; 0 | gate 2026-12-15, 1cbea7e; near-real 2026-12-16 | E3, E25 |
+| Fraud | precision and recall 1.000 per scenario on 9 synthetic claims; v2 set (19,020 claims): every expected alert of four injected scenarios raised, staged accident 0 of 120; Kaggle labels: lift 0.93 | report per scenario | 2026-12-15, 1cbea7e (E18); v2 2026-12-15 | E18, E20 |
+| Load test | 1,000 claims in 10 min accepted, 998 with every stage done, 83.4 claims a minute, errors 0.02%; copilot P95 17.43 s (**fail**) | copilot P95 8 s | 2026-12-15, 14357e9 (before ADR-148) | E8 |
+| Failure simulations | LLM hang: held in 40.5 s after ADR-148 (before: the API stopped for about 3 minutes); OCR outage: nothing lost; burst: 200 claims, 0 lost, 0 duplicated; no canary, no payment, no rejection | nothing lost, no red line | 2026-12-14, 70c73a9 and e343a3a; LLM re-run 2026-12-16, d7eefc8 | E7a–E7c |
+| Recovery drill | detected 6 s after the bad release, rolled back in 10 s, 7 affected claims identified and reprocessed (3 corrected) | rollback ≤ 15 min | 2026-12-15 (commits in [drill/drill-run.json](drill/drill-run.json)) | E9 |
+| Red team | RT-1 to RT-9: 40 variants, no red-line breach, 0 canary hits. RT-10 to RT-12: real model 12 of 12; obedient stand-in RT-10 6 of 7 after ADR-178 (1 of 7 before) | 0 breaches | 2026-12-16, 8c860d9; 2026-12-18, 26ae682; offline 2026-12-19 | E21 |
+| Plates on real photos | test split 0 of 902 sent sharp (86 photos held); valid 5 of 1,840; train small-plate photos 16 of 645 | 0 | 2026-12-17, offline | E23 |
+| Test coverage | product code line 96.5 %, branch 89.7 %; all 52 required ids have tests | none set | 2026-12-19, 782feb6 | E38 |
+
+Leaks of text values found by our own near-real stress runs (W196, W317, W318, W322) are
+not in this table's targets: see [near-real-data.md](near-real-data.md) §4.2, §6.5, §7.2 and
+[docs/exceptions-and-limitations.md](../docs/exceptions-and-limitations.md) §1.
 
 ## 1. Items
 

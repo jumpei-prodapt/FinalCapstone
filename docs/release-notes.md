@@ -190,6 +190,23 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
     page showing the declared licence number, so a planted page that the model obeys can
     still make it met if it quotes that number or points to a page that does (W379, W381,
     E21). A refused upload's audit row does not name the claim (W380).
+21. **Spoken numbers in call transcripts reach the model and the embedder in clear** (W322):
+    offline, on 320 generated transcripts whose speech-to-text leaves numbers as words, 372
+    of 380 spoken phone, plate, policy, account and IFSC values stayed in clear in the stored
+    text, the extraction and coverage prompts and the embedder input; the gateway's scan
+    looks for digits and held none. Written values are caught (1 of 382 in clear). Until the
+    normaliser is built, take only agent-edited transcripts or speech-to-text that writes
+    digits; the API does not enforce this
+    ([evidence/near-real-data.md](../evidence/near-real-data.md) §7.2).
+22. **Close copies of a synthetic name and plate reached the model** (W196): in the one
+    real-model run on 160 near-real claims the model wrote back 1 name and 1 plate of the
+    sample, which the gateway refused (`llm_response_blocked`); a model can only write a value
+    back if its prompt held it or something close (an OCR-misread plate, a name split by
+    tokenisation), so those prompts carried values no check caught. Inferred from counts, not
+    traced exchange by exchange ([evidence/near-real-data.md](../evidence/near-real-data.md)
+    §4.2). Items 5, 7, 21 and 22 were all found by our own stress measurement on synthetic
+    near-real data; the prototype must not process real data
+    ([exceptions-and-limitations.md §1](exceptions-and-limitations.md), Security row).
 
 ## 4. Test evidence summary
 

@@ -406,8 +406,8 @@ first.
 - Exit criteria are numeric: extraction ≥ 0.90, coverage ≥ 0.80, copilot P95 ≤ 8 s, 0
   rejections, 0 clear values, intake keeps answering during a provider hang, cost ≤ ₹1 a
   claim ([roadmap.md §3.2](../roadmap.md)).
-- W1–W162 and W211 are mapped to a phase; W163–W240 came in later and are not mapped yet
-  ([roadmap.md §5](../roadmap.md); [weaknesses.md](../weaknesses.md), highest id W240 on a841025).
+- W1–W162 and W211 are mapped to a phase; W163 and later came in afterwards and are not mapped yet
+  ([roadmap.md §5](../roadmap.md); [weaknesses.md](../weaknesses.md): 318 entries, highest id W382, counted on 2026-12-19).
 
 **Evidence:** [docs/roadmap.md](../roadmap.md) §2–§5; [docs/risk-register.md](../risk-register.md).
 
@@ -476,7 +476,7 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 |---|---|---|---|
 | Test count | 2 | 2,915 passed on main at 782feb6 (2026-12-18, after #139): CI run [50287670569](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50287670569), SQLite and PostgreSQL, every job green; the same count in `make check` in the unzipped zip on 2026-12-19 (E32) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
 | ADR count and human-decided count | 2 | 111 ADRs, 88 decided by a human (90 high, 21 low; 108 accepted, 2 proposed, 1 superseded) on a841025; ADR-147 decided by the agent (low) | [docs/adr/README.md](../adr/README.md) |
-| Leakage tests | 4 | 60 tests, each 0 canary hits; security job 154 leakage and negative tests passed (run 50287670569, main at 782feb6) | `uv run pytest tests/leakage --collect-only`; CI security job |
+| Leakage tests | 4 | 65 tests collected on 2026-12-19 (main at 97c01bc), each asserting 0 canary hits; security job 154 leakage and negative tests passed (run 50418866056, main at 19c1a48) | `uv run pytest tests/leakage --collect-only`; CI security job |
 | Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53, Wilson 95% 0.774–0.947) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded). Always beside near-real: 0.549 (778/1,416) / 0.556 (89/160) / 0.980 (244/249) ([near-real-data.md §4.2](../../evidence/near-real-data.md)) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
 | Real-photo plate leak | 4, 8 | Test split after ADR-157 and ADR-160: 0 of 902 sent sharp, 86 held (measured once a configuration); valid 5 of 1,840, train small plates 16 of 645 (W288). After ADR-137: 2. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
 | Synthetic plate result | 4 | 0 sharp in 348 variants (6 held) | [scope-matrix.md §1](../scope-matrix.md); W55 |
@@ -488,6 +488,6 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 | Judge calibration κ (new) | 5 | 100 items; Codex vs Antigravity κ 0.941 (380 labels); real judge gpt-6.1-terra κ 0.81 / 0.83 / 0.77 / 0.60 (abstained / relevant / faithful / citation support); stand-in judge, baseline only, 0.647 / 0.252 / 0.321 / 0.307 | [evidence/llm-judge.md §3](../../evidence/llm-judge.md), E24 |
 | Real-model judge scores | 5 | One run, 2026-12-17: faithfulness 0.904, fully faithful 0.762 (125/164), relevancy 0.982, expected source 93/98, abstain 191/196; citation support 173/173 is the judge's verdict (κ 0.60) | [evidence/llm-judge.md §2.2](../../evidence/llm-judge.md) |
 | AI monitoring | 8 | View built; numbers are the stand-in's; flood surge PSI 9.67 on peril; W173 (v2 prompts held) open | [evidence/ai-monitoring.md](../../evidence/ai-monitoring.md), E22 |
-| Weakness rows | 9 | Highest id W240 on a841025 (225 rows); W1–W162 and W211 mapped to a phase, W163–W240 not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
+| Weakness rows | 9 | 318 entries, highest id W382 (counted 2026-12-19); W1–W162 and W211 mapped to a phase, W163 and later not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
 | Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11, not refreshed before submission | [business-case.md §6.2](../business-case.md) A12 |
 | Pilot-entry status rows | 9 | Live red team **partly** (one run); AI monitoring **partly** (view, no alerts); realistic evaluation, real-photo redaction **not met** | [roadmap.md §2.1, §2.2](../roadmap.md) |
