@@ -155,7 +155,7 @@
    "amber": 24,
    "red": 72,
    "status": "green",
-   "source": "own assumption (ADR-179)"
+   "source": "own assumption (ADR-180)"
   },
   {
    "metric": "approval_pending_oldest_hours",
@@ -164,7 +164,7 @@
    "amber": 24,
    "red": 72,
    "status": "green",
-   "source": "own assumption (ADR-179)"
+   "source": "own assumption (ADR-180)"
   },
   {
    "metric": "payee_change_pending_oldest_hours",
@@ -173,7 +173,7 @@
    "amber": 24,
    "red": 72,
    "status": "no_data",
-   "source": "own assumption (ADR-179)"
+   "source": "own assumption (ADR-180)"
   },
   {
    "metric": "investigation_open_oldest_hours",
@@ -182,7 +182,7 @@
    "amber": 360,
    "red": 720,
    "status": "green",
-   "source": "own assumption (ADR-179)"
+   "source": "own assumption (ADR-180)"
   },
   {
    "metric": "intake_to_recommendation_p95_hours",
@@ -191,7 +191,7 @@
    "amber": 24,
    "red": 72,
    "status": "green",
-   "source": "own assumption (ADR-179)"
+   "source": "own assumption (ADR-180)"
   },
   {
    "metric": "intake_to_payout_p95_hours",
@@ -200,7 +200,7 @@
    "amber": 168,
    "red": 360,
    "status": "low_volume",
-   "source": "own assumption (ADR-179), near the IRDAI Master Circular 2024 decision within 7 days of the survey report (business case S3); counted here from intake"
+   "source": "own assumption (ADR-180), near the IRDAI Master Circular 2024 decision within 7 days of the survey report (business case S3); counted here from intake"
   },
   {
    "metric": "approvals_beyond_authority",

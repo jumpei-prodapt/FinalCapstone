@@ -1,4 +1,4 @@
-"""GET /monitoring/claims (ADR-179, W126): who may read it, the numbers it computes on a
+"""GET /monitoring/claims (ADR-180, W126): who may read it, the numbers it computes on a
 fixed seed, an empty window, and that neither the report nor the logs hold a clear value.
 
 The fixed seed writes rows straight into the tables, with fixed times, so each number

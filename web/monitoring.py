@@ -132,7 +132,7 @@ def triage(report: dict[str, Any]) -> dict[str, Any]:
     return {"alerts": alerts, "holds": list(holds.values())}
 
 
-# --- the claims operations report (ADR-179) ---
+# --- the claims operations report (ADR-180) ---
 
 CLAIM_GUIDE = {
     "held_oldest_hours": (

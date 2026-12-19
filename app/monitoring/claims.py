@@ -1,4 +1,4 @@
-"""The claims operations report (ADR-179, W126): queues, holds, cycle times and the
+"""The claims operations report (ADR-180, W126): queues, holds, cycle times and the
 recommendation mix, read from the tables and the audit trail that already exist.
 
 Two kinds of number:
@@ -65,8 +65,8 @@ LADDER = tuple(role for role, _limit in AUTHORITY_LADDER)
 MAX_IDS = 10
 HOUR = 3600.0
 
-OWN = "own assumption (ADR-179)"
-# ADR-179. All are starting points to be tuned on real traffic; only the payout figure
+OWN = "own assumption (ADR-180)"
+# ADR-180. All are starting points to be tuned on real traffic; only the payout figure
 # leans on a published rule, and only loosely (the circular counts from the survey report).
 THRESHOLDS: dict[str, Threshold] = {
     "held_oldest_hours": Threshold(24, 72, min_count=1, source=OWN),
@@ -79,7 +79,7 @@ THRESHOLDS: dict[str, Threshold] = {
         15 * 24,
         min_count=5,
         source=(
-            "own assumption (ADR-179), near the IRDAI Master Circular 2024 decision within "
+            "own assumption (ADR-180), near the IRDAI Master Circular 2024 decision within "
             "7 days of the survey report (business case S3); counted here from intake"
         ),
     ),

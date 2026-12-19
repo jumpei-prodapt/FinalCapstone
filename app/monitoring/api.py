@@ -30,7 +30,7 @@ from app.observability import log_event
 
 # The claims manager decides the business response; ai_ops watches the model (ADR-152).
 MONITORING_VIEW_ROLES = frozenset({Role.CLAIMS_MANAGER, Role.AI_OPS})
-# The claims operations report (ADR-179): the claims manager only. ai_ops watches the model
+# The claims operations report (ADR-180): the claims manager only. ai_ops watches the model
 # and reads no claim id (ADR-152); this report lists the claim ids of what waits longest.
 CLAIMS_MONITORING_VIEW_ROLES = frozenset({Role.CLAIMS_MANAGER})
 MAX_WINDOW_DAYS = 400
@@ -70,7 +70,7 @@ def ai_report(
 def claims_report(
     db: Database, user: User, since: datetime | None, until: datetime | None, hours: int
 ) -> dict[str, Any]:
-    """GET /monitoring/claims (ADR-179). Same window rules as the AI report; the state
+    """GET /monitoring/claims (ADR-180). Same window rules as the AI report; the state
     part (queues, holds, ages) is taken at the time of the read."""
     if Role(user.role) not in CLAIMS_MONITORING_VIEW_ROLES:
         audit.record_denial(db, actor=user.username, action="monitoring.claims_view", reason="role")

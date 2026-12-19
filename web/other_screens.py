@@ -246,7 +246,7 @@ def register(app: FastAPI, ui: Ui) -> None:
             request, "monitoring.html", report=report, windows=WINDOWS, hours=hours, **review
         )
 
-    # --- claims operations (ADR-179) ---
+    # --- claims operations (ADR-180) ---
 
     @app.get("/monitoring/claims", response_class=HTMLResponse)
     def claims_monitoring(request: Request, hours: str = "168") -> HTMLResponse:

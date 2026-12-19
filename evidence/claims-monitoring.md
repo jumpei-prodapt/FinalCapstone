@@ -1,4 +1,4 @@
-# Claims operations report: the demo seed and 2,000 volume claims (E39, ADR-179)
+# Claims operations report: the demo seed and 2,000 volume claims (E39, ADR-180)
 
 Run on 2026-12-19 on the owner's Mac by an agent, branch `task/ops-dashboard`, application
 code as in commit 92192e5. No model key; no model call left the machine. Re-runnable:
@@ -83,5 +83,5 @@ claim filed with the canary form, and that the report holds no token.
 - A live mix: the demo's mix is its scripted scenes; the volume mix is the rules without
   model stages.
 - Who reads it in practice, or whether the thresholds fit real traffic (own assumptions,
-  ADR-179); no check runs on a schedule and nobody is alerted (W169).
+  ADR-180); no check runs on a schedule and nobody is alerted (W169).
 - PostgreSQL: both runs used SQLite.
