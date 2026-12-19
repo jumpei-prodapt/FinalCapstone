@@ -91,6 +91,8 @@ ROUTES: tuple[tuple[str, str], ...] = (
     ("GET", "/claims/{claim_id}/coverage"),
     ("POST", "/claims/{claim_id}/damage"),
     ("POST", "/claims/{claim_id}/search"),
+    # The claims operations report: the claims manager only (ADR-179).
+    ("GET", "/monitoring/claims"),
 )
 
 # Ids in the right shape that exist nowhere.
