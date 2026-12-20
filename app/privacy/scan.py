@@ -9,7 +9,8 @@ recognisers and the same loose self-check shapes over the text, with every issue
 (`tok_<class>_<body>`, a known class prefix) and the system's own record ids (canonical
 UUID v4, ADR-042) blanked out, so a token or a document id is allowed and anything that
 still looks like a value is reported. The result names data classes and shape names,
-never the text, so it is safe to log or raise.
+never the text, so it is safe to log or raise. Identifiers said as words ("nine eight
+four ...") are looked for in a normalised view of the same text (ADR-182).
 
 The text is checked as a reader would see it: Unicode NFKC, with invisible format and
 control characters removed, so a value split by a zero-width space is joined again
@@ -25,6 +26,7 @@ from dataclasses import dataclass
 from app.privacy.free_text import MAX_TEXT_CHARS, TOKEN, residue
 from app.privacy.name_words import NAME_WORDS
 from app.privacy.recognisers import find_spans
+from app.privacy.spoken import spoken_findings
 from app.privacy.tokens import CLASS_PREFIX
 
 _KNOWN_PREFIXES = frozenset(CLASS_PREFIX.values())
@@ -187,6 +189,7 @@ def _findings_in(view: _View, text: str) -> list[str]:
     blanked = view.blanked
     found = {span.data_class for span in find_spans(blanked, view.tokens)}
     found.update(residue(blanked))
+    found.update(spoken_findings(blanked))  # identifiers said as words (ADR-182)
     if mixed_script(text):
         found.add("mixed_script")
     return sorted(found)

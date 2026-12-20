@@ -531,6 +531,71 @@ values and are not counted.
 Text kept: 315 of 320 transcripts are stored with text. 5 keep none (3 raw, 2 Hinglish),
 because the tokeniser could not finish (fail closed, review F06).
 
+#### After ADR-182 (2026-12-20, offline, no key)
+
+The numbers above are main at ea88bd3, before the change; they stay as they were. ADR-182
+adds a normalised view for spoken numbers and codes (`app/privacy/spoken.py`): runs of digit
+words, letters and radio-alphabet words are written in digits and capitals for the existing
+rules, what they find is replaced in the words that were said, and a fail-closed guard holds
+a transcript in which a run that looks like an identifier is left. Same generated calls
+(the manifest rebuilt on 2026-12-20 is equal to the committed one), same check, run on the
+code of the pull request:
+
+```
+uv run python -m scripts.datagen.nearreal --profile plan-b
+uv run python -m scripts.datagen.nearreal.transcripts --manifest <tmp>/m.json
+uv run python -m scripts.datagen.nearreal.transcript_check --out evidence/near-real-data/plan-b/transcripts_after_adr182.json
+uv run python -m scripts.datagen.nearreal.spoken_check
+```
+
+Files: [plan-b/transcripts_after_adr182.json](near-real-data/plan-b/transcripts_after_adr182.json)
+(the same counts as `transcripts.json`), [plan-b/spoken_check.json](near-real-data/plan-b/spoken_check.json)
+(what the new rules add, on listed values or elsewhere).
+
+| Spoken numbers and codes, in clear (stored text, prompts and embedder input give the same count) | Before | After |
+|---|---|---|
+| Phone | 184 / 189 | **0** / 189 |
+| Plate | 94 / 96 | **0** / 96 |
+| Policy number | 58 / 59 | **0** / 59 |
+| Account | 18 / 18 | **0** / 18 |
+| IFSC | 18 / 18 | **0** / 18 |
+| All (misheard ones included) | 372 / 380 | **0** / 380 |
+
+Unchanged: spoken names 0 of 197, written values 1 of 382 (a name), injury text 1 of 22.
+Half or more of a value's words in a row in the stored text: 0 (was 372).
+
+**What it costs.** 12 of 320 transcripts are stored with no text (7 raw, 5 Hinglish; was 5).
+The 7 newly withheld calls hold 17 runs, and each run lies on a value the ground truth lists:
+phones and plates misheard so that no rule places them (for example a plate with two letters
+misheard). Extraction prompts: 308 (was 315); extraction facts in a call whose text reached
+an extraction prompt: 829 of 866 (was 854). The calls wait for a person (F06), as calls with
+written values that cannot be tokenised did before (W395).
+
+**False positives.** On these calls the new rules tokenised 359 spans, all on a listed value,
+and held no run elsewhere (`spoken_check.json`). The system's own claim reference said aloud
+("c l eight zero ...") is left as it is. Agent-edited transcripts: 0 of 128 changed. Every
+eval-gate document and every demo and fixture text gives no spoken run, and every eval
+document tokenises byte for byte as without the rules (`tests/unit/test_spoken_numbers.py`).
+So the offline eval gate prints the same numbers (0.971 / 0.887 / 1.000, 0 leaks in 2,299
+texts, 165 recorded calls replayed) and `make demo-check` passes 103 of 103 steps.
+
+**A hand-written set not made by the generator** (22 cases, the canary values, in
+`tests/unit/test_spoken_numbers.py`): a phone said one by one, in pairs ("ninety eight forty
+five ..."), with its first digits written, as single spaced digits, with a filler inside,
+across a speaker turn, in Hindi digit words, with one word misheard as no digit (declared
+and not); a plate spelled and in the radio alphabet (declared and not); an account
+(declared and not), an IFSC, a policy number and an Aadhaar number said one by one: **18
+caught** (tokenised, no spoken form left). A date said in pairs ("twelve twelve twenty
+twenty five") is **held**, a false positive. An amount in lakh, a short count and a date in
+words are **untouched**. Untokenised, the gateway's scan holds each of the other 19 texts.
+
+**Limits.** The calls are generated and the speech-to-text is modelled (W324), so 0 of 380
+is not a leak rate of real calls. The thresholds were set on these calls and the
+hand-written set was written by the same agent as the rules (W396). Number words other than
+digits, teens and tens ("nine hundred", Hindi tens such as "bees"), other scripts and other
+languages are not read (W398). A value heard wrong gets a token of its own, not the
+declared one (W397).
+
 ### 7.3 Extraction facts
 
 Each call's ground truth lists the extraction facts it states, and how each was said:
