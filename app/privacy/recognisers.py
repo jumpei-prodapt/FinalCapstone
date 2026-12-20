@@ -1177,6 +1177,8 @@ _HOSPITAL_LABELS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"(?<![A-Za-z0-9])(?:[il1|]\.?[ \t]?p\.?[ \t]?d?\.?[ \t]?"
             + _NO
+            # "IP No.:" with the "No." lost to the OCR: "IP:" right before a colon.
+            + r"|[il1|]p(?:d)?(?=[ \t]{0,3}:)"
             + r"|in[ \t\-]?patient[ \t]+"
             + _NO
             + r"|admission[ \t]+"
@@ -1214,7 +1216,9 @@ _SELF_LABELLED: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "medical.ip_number",
         re.compile(
-            r"(?<![A-Za-z0-9])[Il1|]PD?[ \t]?/[ \t]?(?:19|20)\d{2}[ \t]?/[ \t]?\d{3,8}"
+            # IP/2026/12345, also as the OCR damages it: the I read as / or ' or lost, a
+            # slash lost or read as a letter ("P2026/12345", "IP/2026x12345").
+            r"(?<![A-Za-z0-9])[Il1|/'!]?PD?[ \t]?/?[ \t]?(?:19|20)\d{2}[ \t]?[/xX]?[ \t]?\d{3,8}"
             r"(?![A-Za-z0-9])"
         ),
     ),
@@ -1232,6 +1236,9 @@ def _labelled_value(text: str, at: int) -> tuple[int, int] | None:
     letters and digits."""
     gap = _LABEL_GAP.match(text, at)
     start = gap.end() if gap else at
+    # A sign the OCR read in place of the value's first letter ("/P/2026/12345").
+    while start < len(text) and start - at < 40 and text[start] in "/|'!—":
+        start += 1
     value = _HOSPITAL_VALUE.match(text, start)
     if value is None:
         return None
