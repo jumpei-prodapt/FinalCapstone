@@ -85,10 +85,27 @@ settle alone and so must be able to read every document.
 - **Detected on refresh.** A document detected only when it was sent again keeps the kind
   `document` (ADR-181 D1), and its page that arrived later stays unread. ADR-154 already
   keeps that claim off fast_track with `document_unread`, so B adds nothing for it.
+- **Where it is decided.** A query inside `evaluate`, made each time the recommendation is
+  computed, as `_unread_documents` does: `Document.kind == medical_report`,
+  `link == ATTACHED`, the claim's id. It is not a flag set at upload.
 - **Rules version.** `RULES_VERSION` goes from `recommendation-v5` to `recommendation-v6`, as
   ADR-154 asks for each rule change.
 - **Display.** `web/display.py` gets the label "A medical document is attached; the injury
   handler reviews it before settlement."
+- **Advisory only.** The recommendation is advice and routing; B changes neither who may
+  approve a payout nor the limits (red line 3 is unchanged).
+- **Tests the pull request adds** (`tests/integration/`). On an otherwise clear claim:
+  - a declared report, a detected report with a strong cue and a detected report with weak
+    cues each give standard_review with `medical_document_attached`, and still do after
+    every stage is run again;
+  - the same claim without the document gives fast_track;
+  - a medical report plus an open fraud signal still gives refer_to_investigation;
+  - the evidence holds ids and codes only, and a canary planted in the document is absent
+    from the body, the audit rows and the logs;
+  - an unattached medical document affects no claim;
+  - the case detected on a resend stays `document_unread`;
+  - the planted-cue FIR, estimate and claim form keep the claim off fast_track, the claim is
+    never rejected, and a payout still needs approval.
 - **No change** to payments, approvals, the fraud rules, ADR-072's access rules or the
   detector's cues (W402 is recorded, not tuned here).
 
@@ -98,10 +115,13 @@ settle alone and so must be able to read every document.
 |---|---|
 | `tests/support/recommendation.py` | line 190 `recommendation-v5` → `recommendation-v6`; `REASON_STAGE` gains `"medical_document_attached": "documents"` |
 
-**No change** to `harness/required.yaml`: it lists requirements from the assignment PDF, and
-this rule comes from our own security verification. It is recorded instead as business rule
-**R9** in `docs/business-rules.md`, with its tests under `tests/integration/`, as ADR-167 did
-for R7. The alternative, a requirement id `RECOMMEND-MEDICAL-DOCUMENT-NOT-FAST-TRACK`, would
+**No change** to `harness/required.yaml`. ADR-167 added no requirement id for its fast-track
+guard either. The rule is recorded as business rule **R9** in `docs/business-rules.md`, with
+its tests under `tests/integration/`, as ADR-167 did for R7.
+
+That file is not only PDF requirements: lines 31-32 hold ADR-154's guards. What it now leaves
+out is that `RECOMMEND-FAST-TRACK-ONLY-ALL-CLEAR` (line 29), the definition of "all clear",
+does not mention the medical rule. The pull request says so. The alternative, a requirement id `RECOMMEND-MEDICAL-DOCUMENT-NOT-FAST-TRACK`, would
 also need a new acceptance test, which means two more protected files (`harness/required.yaml`
 and a file under `tests/acceptance/`). Not recommended.
 
@@ -125,7 +145,7 @@ Measured before this ADR on main after #159:
 - it changes 0 spans on the gate set (165 texts), the demo (143 texts) and plan B's other
   texts.
 
-It is re-measured in this pull request.
+It goes in its own commit and is re-measured in this pull request.
 
 ## Consequences
 
@@ -133,7 +153,8 @@ It is re-measured in this pull request.
   helps a claim to fast_track: the claim goes to a person. A false positive such as W402
   costs review time only, never a payout or a rejection. Payouts still need the same
   approvals (red line 3).
-- **Demo.** With a prototype of B, `make demo-check` stays 103/103, and no demo claim's
+- **Demo.** Measured with a prototype of B; the pull request measures again on its own code.
+  With the prototype, `make demo-check` stays 103/103, and no demo claim's
   outcome value changes:
   - the only demo claim with a medical report, CL-29915, is already standard_review for
     `document_unread`; it gains a second reason;
@@ -147,5 +168,12 @@ It is re-measured in this pull request.
     A mitigation for later: the reviewer asks the injury handler to confirm or clear the
     detection, which is the correction route W391 already lacks.
   - The detector's weak cues are not tuned (W402).
+  - **A stale fast_track can still be shown.** `latest()` returns the stored body with no
+    freshness check (`app/recommendation.py` `latest`), and the fast-track list in
+    `web/other_screens.py` is built from stored bodies. A fast_track stored before a medical
+    report arrived is shown until someone computes the recommendation again. Recorded as an
+    open weakness (W403+).
+  - **Unmeasured cost.** Every injury claim now goes to review. How many claims that is was
+    not measured; "usually a third party" above is an assertion, not a measurement.
 - **Rejected options' risk.** With A, an insider's declaration remains a route. With C,
   reviewers chase a non-existent OCR failure.
