@@ -12,7 +12,7 @@ penetration test or fuzzing has run (W156). No real model was called to write it
 
 Related: trust boundaries B1–B5 and the zones in [architecture.md](architecture.md) §2 and
 §3 (and `PLAN.md` §2.1, in Japanese); weak spots in [weaknesses.md](weaknesses.md); risks in
-[risk-register.md](risk-register.md); evidence items E1–E38 in
+[risk-register.md](risk-register.md); evidence items E1–E40 in
 [evidence/README.md](../evidence/README.md); what is built in
 [scope-matrix.md](scope-matrix.md).
 
@@ -43,12 +43,12 @@ A person still decides every payout in all five, and nothing here can reject a c
 - **Test** is `path::test_name`; "none" means no automated test, and the W column then
   names the weakness that records the gap. `tests/unit/test_threat_model_links.py` fails if
   any `path::name` or relative link here points at nothing.
-- **E** is the evidence item in [evidence/README.md](../evidence/README.md) (E1 to E39 exist;
+- **E** is the evidence item in [evidence/README.md](../evidence/README.md) (E1 to E40 exist;
   these are the ones cited here): E1 CI test reports, E2 blocked CI runs, E3 AI evaluation,
   E5 leakage tests, E6 access-negative tests, E7a/E7c failure simulations, E8 load test, E9
   recovery drill, E11 review remediation, E12 workbench walk, E13 security audit events, E14
   trace view, E15 recogniser and gateway measurements, E16 plate redaction measurement, E18
-  fraud measure, E21 live red-team run, E23 real photos (plate redaction on real plates),
+  fraud measure, E21 live red-team run, E40 security verification of ADR-181 and ADR-182, E23 real photos (plate redaction on real plates),
   E25 near-real data (recall and holds on realistic text), E27 business rules in any order
   (random walk), E29 shared bank accounts and phones, E31 PII recall before and after the
   fix.
@@ -120,6 +120,9 @@ A person still decides every payout in all five, and nothing here can reject a c
 | TOK-4 | I | A database read, backup or dump yields clear values | `app/privacy/tokens.py::Tokenizer.tokenise` stores each value Fernet-encrypted; key outside the database (`app/config.py::Settings`) | `tests/leakage/test_logs_and_errors.py::test_database_holds_no_clear_value_outside_the_encrypted_vault` | E5 | W9, W100 | Keys are environment variables, and in the demo a 0600 file on the same disk (W100) | — |
 | TOK-5 | I | Someone with the token pepper reverses tokens by guessing small value spaces (phone numbers, PAN) | `app/privacy/tokens.py::Tokenizer.token_for` is an HMAC with a pepper of at least 32 characters kept outside the database | none | — | W9, W100 | Pepper theft makes every phone-number token guessable; Key Vault is production only | — |
 | TOK-6 | T | Text carrying a token look-alike (`tok_xx_...`) passes as an issued token | Intake neutralises look-alikes (`app/privacy/free_text.py::residue`); the gateway trusts known class prefixes only | `tests/unit/test_llm_gateway.py::test_a_token_lookalike_with_an_unknown_class_is_not_trusted` | E1, E21 | W38, W43 | The gateway does not ask the vault whether a well-formed token was issued (W38) | RT-3 |
+| TOK-8 | T, D | Text stuffed with number words ("one two three four five six seven eight", a made-up code said letter by letter) to have the spoken-number guard (ADR-182) withhold a document, hiding a statement in it from the stages and from staff | `app/privacy/free_text.py::tokenise_free_text` holds text that `app/privacy/spoken.py::spoken_findings` still flags after tokenisation; intake stores no text and warns `text_withheld`; the recommendation counts the document unread and gives standard_review (`document_unread`, ADR-167); the audit row holds codes only. A run that a recogniser places in the view (a plate, a phone, an account) is tokenised instead and the text is kept | `tests/integration/test_spoken_guard_abuse.py::test_stuffed_number_words_are_withheld_or_tokenised_never_helping_the_claim`, `tests/integration/test_spoken_guard_abuse.py::test_number_words_in_ordinary_prose_are_not_withheld`, `tests/integration/test_withheld_text_unread.py::test_a_withheld_transcript_keeps_a_clear_claim_off_fast_track` | E40 | W400, W395 | Stuffing never helps a claim to fast track or a payout, and never rejects it; but one stuffed run withholds the whole document, and the app offers no way to read a withheld text (only photos have an entitled original view), so staff must get it out of band (W400) | — |
+| TOK-9 | D | A long adversarial text makes the spoken-number view (ADR-182) or the hospital-identifier rules (ADR-181) run in super-linear time: one run of number words as long as the text, words bridged between runs, fillers, repeats, timestamps | `MAX_TEXT_CHARS` in `app/privacy/free_text.py`; `app/privacy/spoken.py` reads each word once (a list of matches, then one pass); the gateway's scan runs the same view | `tests/unit/test_spoken_regex_time.py::test_the_spoken_view_and_guard_take_linear_time_at_the_size_limit`, `tests/unit/test_spoken_regex_time.py::test_tokenisation_and_the_gateway_scan_take_linear_time_at_the_size_limit` | E40 | W129 | Low: worst measured times are in E40; the tests are wall-clock with a loose bound (W129) | — |
+| TOK-10 | I | Evasion of the spoken-number view: number words it does not read ("nine hundred", Hindi tens, Devanagari digits, other languages) or a value split by two other words or a sentence | none beyond the recognisers and the gateway's scan, which look for digits | `tests/unit/test_spoken_numbers.py` covers the forms that are read; none for the forms that are not | E40 | W398, W396 | Such phrasing in a real call reaches the model in clear (red line 1) | — |
 | TOK-7 | E, I | An unentitled role unmasks bank details | `app/reveals.py::unmask`: claims manager, or an investigator with an open case on the claim; purpose code; audited | `tests/access_negative/test_unmask_unblur.py::test_other_staff_are_refused_and_audited`, `tests/access_negative/test_unmask_unblur.py::test_the_investigator_is_entitled_only_on_a_claim_with_an_open_case` | E6, E13 | W101 | The revealed value stays on screen until the next action (W101) | — |
 
 ### 3.4 LLM gateway (B4)
@@ -413,7 +416,7 @@ the proposer.
 
 ## 8. Threats with no automated test
 
-AUTH-6 (W14), AUTH-7 (W156), AUTH-8 (W154), INT-9 (W73, W78), INT-10 (W211), TOK-5 (W9, W100), VEC-5
+AUTH-6 (W14), AUTH-7 (W156), AUTH-8 (W154), INT-9 (W73, W78), INT-10 (W211), TOK-5 (W9, W100), TOK-10 for the forms the spoken view does not read (W398), VEC-5
 (W153), COP-11 (W156, W168; measured once with the real model, E21), AUD-2 (W12), UI-1 (W100), UI-4 (W101), UI-5 (W100),
 CI-3 (W17; a CI job, not a test), CI-4 (W138, W153; CI jobs), CI-5 (W153), CI-6 (W153), CI-10 (W156),
 CI-7 (W107), PRV-5 (W155). PRV-1 has a fail-closed test only, not a leak test (W141). The
