@@ -86,8 +86,8 @@ every capability is labelled built, partial, stubbed or designed only.
   fairness monitoring ([scope-matrix.md §5](../scope-matrix.md)).
 - Test suite: **2,960 passed** on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036) on SQLite and on PostgreSQL, every job green; 3,007 in `make check` in the unzipped submission zip on 70f1dda later the same day (E32)
   ([evidence/README.md](../../evidence/README.md) E1, E32).
-  **143 ADRs, 116 decided by the owner, 27 by the agent** (118 high, 25 low; 140 accepted, 2 proposed
-  (ADR-131, ADR-132), 1 superseded; counted on main at 4a5167e, 2026-12-19) ([docs/adr/README.md](../adr/README.md)).
+  **145 ADRs, 118 decided by the owner, 27 by the agent** (120 high, 25 low; 142 accepted, 2 proposed
+  (ADR-131, ADR-132), 1 superseded; counted on main at b8b71b4, 2026-12-20) ([docs/adr/README.md](../adr/README.md)).
 
 **Evidence:** [docs/scope-matrix.md](../scope-matrix.md); [evidence/README.md](../../evidence/README.md) E1.
 
@@ -352,8 +352,8 @@ own near-real stress runs are on slide 4 and in the exceptions file.
   stopped for about 3 minutes; nothing paid, nothing leaked. ADR-148 (time limits, circuit
   breaker, 32 call slots) is built: in the re-run the slowest probe answered in 0.08 s; held
   stages still wait for a person (no queue) ([failure-sims.md §1](../../evidence/failure-sims.md); W113).
-- **OCR outage:** nothing lost; recovery is a person resending the file; an unread scan
-  does not block a fast track ([failure-sims.md §2](../../evidence/failure-sims.md); W33, W112).
+- **OCR outage:** nothing lost; recovery is a person resending the file; since ADR-154 an unread
+  scan blocks a fast track (`document_unread`, re-run 2026-12-16; before it, it did not) ([failure-sims.md §2](../../evidence/failure-sims.md); W33, W112).
 - **Bad release drill:** detected in 6 s, rolled back in 10 s (target 15 min), 7 affected
   claims found from stored rows and reprocessed; one laptop, stand-in model
   ([drill.md §1](../../evidence/drill.md); W133).
@@ -483,7 +483,7 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 | Number on the slides | Slide | Today (main at f9c6454 or a841025, 2026-12-16) | Re-read from |
 |---|---|---|---|
 | Test count | 2 | 2,960 passed on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036), SQLite and PostgreSQL, every job green; 3,007 in `make check` in the unzipped zip on 70f1dda (E32) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
-| ADR count and human-decided count | 2 | 143 ADRs, 116 decided by a human, 27 by the agent (118 high, 25 low; 140 accepted, 2 proposed, 1 superseded) on main at 4a5167e, 2026-12-19 | [docs/adr/README.md](../adr/README.md) |
+| ADR count and human-decided count | 2 | 145 ADRs, 118 decided by a human, 27 by the agent (120 high, 25 low; 142 accepted, 2 proposed, 1 superseded) on main at b8b71b4, 2026-12-20 | [docs/adr/README.md](../adr/README.md) |
 | Leakage tests | 4 | 65 tests collected on 2026-12-19 (main at 97c01bc), each asserting 0 canary hits; security job 154 leakage and negative tests passed (run 50418866056, main at 19c1a48) | `uv run pytest tests/leakage --collect-only`; CI security job |
 | Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53, Wilson 95% 0.774–0.947) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded). Always beside near-real: 0.549 (778/1,416) / 0.556 (89/160) / 0.980 (244/249) ([near-real-data.md §4.2](../../evidence/near-real-data.md)) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
 | Real-photo plate leak | 4, 8 | Test split after ADR-157 and ADR-160: 0 of 902 sent sharp, 86 held (measured once a configuration); valid 5 of 1,840, train small plates 16 of 645 (W288). After ADR-137: 2. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |

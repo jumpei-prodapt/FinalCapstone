@@ -48,7 +48,7 @@ team takes this over: [handover.md](handover.md).
 | Web UI | FastAPI, Jinja and HTMX UI in `web/` on the same API, redesigned from the business flow (Material Design 3): claim hub with what the claim waits for and whose turn it is, worklists per role, new-claim and payee-change steps, a party view, English or Japanese. Streamlit stayed the fallback until ADR-169 | ADR-151 rev. 3, #88, #92, #114, #116 |
 | UI | The Streamlit workbench removed (2026-12-17): `make demo` and the Compose demo stack start the API and the web UI only; the workbench's screens are kept as screenshots in `evidence/streamlit-ui/`; the way back is commit c90f00a (W340). The web UI's Copilot pane now shows a payout proposed by a run that was then held, as the workbench did (W335 fixed) | ADR-169 |
 | Roles and running | A read-only `ai_ops` role for the AI monitoring report; a Docker Compose demo for graders | ADR-152, ADR-153, #90, #95 |
-| Evaluation | Fixed stages measured against a supervisor with specialist agents (not adopted); realistic eval data (GST split, 2022 FIR fields, CORD receipts); licence-card canaries; plan B, 1,000 near-real documents with 120 synthetic medical documents | ADR-001 (proposed), ADR-161, ADR-163, ADR-164, #94, #105, #106, #107, #111, #113 |
+| Evaluation | Fixed stages measured against a supervisor with specialist agents (not adopted); realistic eval data (GST split, 2022 FIR fields, CORD receipts); licence-card canaries; plan B, 1,000 near-real documents with 120 synthetic medical documents | ADR-001 (accepted 2026-12-19), ADR-161, ADR-163, ADR-164, #94, #105, #106, #107, #111, #113 |
 | Tests | The payee red-line test looks for the account's digits outside UUIDs, so it no longer fails by chance | ADR-162, #109 |
 
 ## 1. What is in this release

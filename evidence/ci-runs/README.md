@@ -8,7 +8,9 @@ and for each job its conclusion, start and end times, and a few result lines fro
 lines, the failing assertion). Whole logs are not committed. `promote-staging` needs all
 five gate jobs; where a gate failed it shows `skipped`, which is the release being blocked.
 
-Fetched 2026-12-19. All 11 runs still had their logs.
+Fetched 2026-12-19. All 11 runs still had their logs. Two more main runs added on 2026-12-20
+(50426444036, cited in the evidence index, and 50525223177 on the final candidate b8b71b4), both
+with their logs.
 
 | Run | Gate exercised | Result | Red jobs | Promotion | Date (UTC) | Commit |
 |---|---|---|---|---|---|---|
@@ -22,7 +24,9 @@ Fetched 2026-12-19. All 11 runs still had their logs.
 | [49192410457](49192410457.json) | ai-quality break | failure | ai-quality (5 failed / 25 passed), check, functional | skipped | 2026-12-14 | `2d872bf` |
 | [49193070259](49193070259.json) | ai-quality, after revert | failure | ai-quality (W92) only | skipped | 2026-12-14 | `aef5138` |
 | [49448626213](49448626213.json) | promoted green run cited in ci-failures (merge of PR #42) | success | none; eval gate PASS | success | 2026-12-15 | `1cbea7e` |
-| [50426548326](50426548326.json) | latest green main run | success | none; eval gate PASS, 2960 passed | success | 2026-12-19 | `4a5167e` |
+| [50426444036](50426444036.json) | green main run cited in the evidence index (E1) | success | none; eval gate PASS, 2960 passed | success | 2026-12-19 | `ea35826` |
+| [50426548326](50426548326.json) | green main run | success | none; eval gate PASS, 2960 passed | success | 2026-12-19 | `4a5167e` |
+| [50525223177](50525223177.json) | latest green main run, the final candidate (merge of PR #155) | success | none; eval gate PASS, 3007 passed | success | 2026-12-19 | `b8b71b4` |
 
 W92: before 2026-12-15 no recording of the model's replies existed, so the eval-gate step
 failed on every branch (`eval-gate: FAIL: no recording ...`); see `../ci-failures.md` note 3.
@@ -32,7 +36,7 @@ failed on every branch (`eval-gate: FAIL: no recording ...`); see `../ci-failure
 From a checkout of the repository, with `gh` signed in:
 
 ```bash
-for id in 49189920001 49192404020 49192407063 49192410457 49193038027 49193044052 49193070259 49193923952 49193929951 49448626213 50426548326; do
+for id in 49189920001 49192404020 49192407063 49192410457 49193038027 49193044052 49193070259 49193923952 49193929951 49448626213 50426444036 50426548326 50525223177; do
   gh run view "$id" --json databaseId,url,headSha,headBranch,event,createdAt,updatedAt,conclusion,jobs > "$id.meta.json"
   gh run view "$id" --log > "$id.log"
 done

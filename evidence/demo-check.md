@@ -11,8 +11,9 @@ alone took about 10 s on an idle machine on 2026-12-17). The walk seeds its own 
 canary hits in the output and in that log. The folder path in the first line is shortened to
 the folder itself.
 
-The walk follows the presentation's order (slide 10 of docs/presentation/outline.md: Q5, Q3,
-the hold, Q6, Q1), then Q2, Q4, the Copilot panel without the key, AI monitoring and the
+The walk follows the presentation's earlier order (slide 10 of docs/presentation/outline.md
+when the walk was written: Q5, Q3, the hold, Q6, Q1; slide 10 now opens with Part 1's flow,
+which the walk runs last, see docs/demo-script.md), then Q2, Q4, the Copilot panel without the key, AI monitoring and the
 trace, then the three business-flow claims (ADR-172, ADR-176): `Flow` (CL-60101, fast-track
 and one payout executed once), `Review` (CL-60102 late notice, CL-60104 before its licence)
 and `Invest` (CL-60103: the inflated-estimate signal, the hold while the case is open, and the
