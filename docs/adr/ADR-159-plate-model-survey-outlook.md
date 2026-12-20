@@ -19,7 +19,7 @@ sources:
   - https://arxiv.org/pdf/2211.13194 (YOLOv7 on Indian commercial plates, F1 0.95 reported by the authors; checked 2026-12-17)
   - evidence/detectors-single-vs-stack.md, evidence/detectors-leave-one-out.json, evidence/no-lpd-damage-recall.md (measured after this decision, 2026-12-17)
 revisit_when: After the presentation; an Indian plate set with a usable licence is in hand (W175); the masking-versus-damage trade-off is measured in the sandbox (W201, W287); or the YOLOv9-t provenance question (W200) is answered
-reviewed: false
+reviewed: true
 ---
 
 ## Context

@@ -6,7 +6,7 @@ criteria: []
 decided_by: ai
 status: accepted
 date: 2026-12-12
-reviewed: false
+reviewed: true
 sources:
   - PLAN.md section 2.5 (ground-truth labels isolated in an evaluation table)
   - app/models.py (EvalBase, EvalClaimLabel)

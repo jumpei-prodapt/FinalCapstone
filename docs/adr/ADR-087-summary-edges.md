@@ -11,7 +11,7 @@ sources:
   - "app/llm/gateway.py (no size limit of its own; MAX_MESSAGES only)"
   - "command: uv run pytest tests/integration/test_copilot_service.py -k summary -q"
 revisit_when: Long documents are summarised in parts (W78)
-reviewed: false
+reviewed: true
 ---
 
 ## Context

@@ -10,7 +10,7 @@ sources:
   - docs/adr/ADR-079-tracing.md (the tracer's contract)
   - "command: uv run pytest tests/leakage/test_traces.py -k 'tracer or error or nested or raw_path' -q"
 revisit_when: An OTLP exporter or a trace view in the workbench is built (W77, W91)
-reviewed: false
+reviewed: true
 ---
 
 ## Context

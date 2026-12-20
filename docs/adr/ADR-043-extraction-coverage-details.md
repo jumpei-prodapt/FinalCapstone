@@ -11,7 +11,7 @@ sources:
   - docs/adr/ADR-004-local-ocr-and-embeddings.md (chunks with pgvector on PostgreSQL, brute force on SQLite)
   - "command: uv run pytest tests/integration/test_extraction_coverage_service.py tests/integration/test_m1_end_to_end.py"
 revisit_when: Extraction moves to the job queue, people start confirming facts (a review endpoint), or a second incident type gets a catalogue
-reviewed: false
+reviewed: true
 ---
 
 ## Context

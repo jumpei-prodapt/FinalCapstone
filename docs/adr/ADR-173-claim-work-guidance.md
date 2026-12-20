@@ -11,7 +11,7 @@ sources:
   - "command: uv run --frozen pytest tests/integration/test_web_workflow.py tests/integration/test_web_redesign*.py"
   - ADR-151 (third revision, role labels and thin web client)
 revisit_when: The API supplies a work queue, a live stage summary or assignment deadlines.
-reviewed: false
+reviewed: true
 ---
 
 ## Context

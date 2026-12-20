@@ -12,7 +12,7 @@ sources:
   - app/copilot/tools.py (a tool of the six that the role may not use raises ToolForbidden after its route wrote the denial row)
   - "command: uv run pytest tests/integration/test_copilot_injection_audit.py"
 revisit_when: A detector flags instruction-like text on intake (W143), or the copilot gets a tool that is privileged for some roles only
-reviewed: false
+reviewed: true
 ---
 
 ## Context

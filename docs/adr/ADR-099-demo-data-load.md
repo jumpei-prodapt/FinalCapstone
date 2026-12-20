@@ -11,7 +11,7 @@ sources:
   - tests/support/fraud.py and tests/support/copilot.py (how the acceptance tests file the same scenarios)
   - "command: uv run python -m scripts.demo.seed (about 7 s on the presenter's Mac, 2026-12-14)"
 revisit_when: The demo moves to PostgreSQL or another machine, or data generator v2 replaces the fixtures
-reviewed: false
+reviewed: true
 ---
 
 ## Context
