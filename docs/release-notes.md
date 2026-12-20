@@ -18,6 +18,12 @@ Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md
 [risk-register.md](risk-register.md), [evidence/README.md](../evidence/README.md).
 Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roadmap.md).
 
+### Changes on 2026-12-20 (ADR-181)
+
+| Area | Change | Decision, PR |
+|---|---|---|
+| Hospital identifiers and undeclared medical documents | UHID, IP, MLC and the doctor's registration numbers are tokenised as four `medical.*` classes; an undeclared scan or PDF that reads as hospital paperwork (a hospital heading or label, or three weak signals) is stored as a medical report at upload, so ADR-072 applies, audited `document.medical_detected` with a code. Plan B, offline: no identifier in extraction, coverage or copilot prompts, chunks or the embedder in either arm (were UHID 3, MLC 1, registration 13 undeclared); injury summary prompt UHID 4, MLC 1, registration 15 → registration 3, with 3 IP numbers one edit away (plus 2 diagnoses and 1 FIR injury text, now that 118 of 120 documents keep text, was 64); detector 109 of 120, 0 false positives on 880 non-medical documents, the gate set and the demo; eval gate and demo replies unchanged ([near-real-data.md](../evidence/near-real-data.md) §6.5.1). Open: W390 to W394 | ADR-181 |
+
 ### Changes on 2026-12-18 and 2026-12-19 (PRs #137 to #143)
 
 | Area | Change | Decision, PR |
@@ -143,9 +149,11 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
 6. **The face detector's miss rate is unmeasured** (W48). On the test split of 882 real
    photos (not Indian) no plate is sent sharp since ADR-157, but 5 of 1,840 on the valid
    split and 16 of 645 small plates on train are (W199, W288).
-7. **An undeclared medical scan is readable by staff and reaches prompts** (W73, W78, W318);
-   hospital identifiers on synthetic medical documents stay in clear and reach the injury
-   summary prompt (W317).
+7. **Medical documents (partly fixed by ADR-181)**: an undeclared scan that the detector
+   misses (11 of 120 on plan B) is readable by staff and indexed, and no route corrects a
+   detection (W391, W392); 3 of 30 registration numbers, 2 of 30 diagnoses and 1 of 15 FIR
+   injury texts reach the injury summary prompt in clear (W390, W393; were UHID 4, MLC 1,
+   registration 15 before ADR-181, W317, W318).
 8. **Fraud signals are raised at payout execution, not on every new input** (W51); since
    ADR-155 an open signal holds the payout and an investigator can dismiss it with a reason.
 9. **Monitoring without alerting**: the AI monitoring view (ADR-127) and the claims operations view (ADR-180) compute their numbers when read, nobody is alerted (W169), the AI view has been filled only by a stand-in run, the claims view's durations come from runs of seconds, and a claim's status never reaches paid, so paid claims count as open (W126, W383, W384). The trace log has no span per stage; a single copilot question's cost is not recorded on its run (W88, W91).
