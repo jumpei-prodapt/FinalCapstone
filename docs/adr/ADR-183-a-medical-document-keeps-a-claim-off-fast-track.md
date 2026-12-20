@@ -3,8 +3,9 @@ id: ADR-183
 title: A claim with a medical report attached, declared or detected, is not fast-tracked; standard_review with its own reason code medical_document_attached, so planting hospital words in a document gains nothing (recommendation-v6)
 importance: high
 criteria: [red_line_control, spec_change, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the medical-identifiers session on 2026-12-20, after the revised proposal and the independent advisor review relayed by the PM (advice, not approval): "案Bで承認" (option B, with the one protected file tests/support/recommendation.py: rules version v6 and the new reason code)'
 date: 2026-12-20
 sources:
   - "app/recommendation.py evaluate and _unread_documents (main baeabd6): a document blocks fast_track only when its OCR is not done or its text was withheld (ADR-154, ADR-167); MEDICAL_DOCUMENT only makes coverage and fraud stale (STALE_BY)"
@@ -71,7 +72,7 @@ document the adjuster may not read is not "all checks clear" from the adjuster's
     text could not be read" and looks for an OCR failure that is not there. It also leaves
     the declared route open, as in A.
 
-## Decision (proposed)
+## Decision
 
 **B.** A claim with an attached `medical_report`, declared or detected, is standard_review
 with the reason `medical_document_attached` (stage `documents`). It is never
