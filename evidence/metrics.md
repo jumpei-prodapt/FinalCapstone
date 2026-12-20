@@ -186,13 +186,22 @@ agree, misses = Counter(), Counter()
 for claim in data["claims"]:
     done = run.claims.get(claim["ref"])
     for cond, label in claim["conditions"].items():
-        got = "held" if done is None or done.coverage_status != "completed" else (done.results.get(cond) or {}).get("result")
+        got = (
+            "held"
+            if done is None or done.coverage_status != "completed"
+            else (done.results.get(cond) or {}).get("result")
+        )
         agree[(claim["source"], got == label["label"])] += 1
         if got != label["label"]:
             misses[(cond, label["label"], got)] += 1
 print(dict(agree), dict(misses))
 facts = [f for c in run.claims.values() for fl in c.facts.values() for f in fl]
-print(len(facts), sum(bool(f["needs_review"]) for f in facts), min(f["confidence"] for f in facts), max(f["confidence"] for f in facts))
+print(
+    len(facts),
+    sum(bool(f["needs_review"]) for f in facts),
+    min(f["confidence"] for f in facts),
+    max(f["confidence"] for f in facts),
+)
 wrong = flagged = 0
 for case in (c for c in data["cases"] if c["task"] == "extraction"):
     done = run.claims.get(case["claim"])
