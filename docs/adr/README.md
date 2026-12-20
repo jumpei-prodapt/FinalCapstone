@@ -240,4 +240,5 @@ The table below is generated (`make adr-index`).
 | [ADR-178](ADR-178-licence-met-needs-the-declared-licence-on-the-page.md) | The licence condition (EX-3) is met only when the cited page shows the licence number declared on the claim form, checked in code by its token; otherwise unclear | high | human | accepted |
 | [ADR-179](ADR-179-six-queries-from-recorded-replies.md) | Pattern B answers Q1, Q2 and Q4 from the real model's recorded replies, replayed by the seed and by the keyless demo API, each replay audited and badged on screen and in the API | high | human | accepted |
 | [ADR-180](ADR-180-claims-operations-report.md) | A claims operations report (GET /monitoring/claims) for the claims manager only, with own-assumption thresholds | high | human | accepted |
+| [ADR-181](ADR-181-hospital-identifiers-and-undeclared-medical-documents.md) | Hospital identifiers (UHID, IP, MLC, the doctor's registration) are tokenised as medical classes, and a scanned document that reads as medical is stored as a medical report even when not declared | high | ai (not yet reviewed) | proposed |
 <!-- adr-index:end -->
