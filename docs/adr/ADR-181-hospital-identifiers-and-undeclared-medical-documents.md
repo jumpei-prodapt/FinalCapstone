@@ -3,8 +3,9 @@ id: ADR-181
 title: Hospital identifiers (UHID, IP, MLC, the doctor's registration) are tokenised as medical classes, and a scanned document that reads as medical is stored as a medical report even when not declared
 importance: high
 criteria: [red_line_control, presented_claim]
-decided_by: ai
-status: proposed
+decided_by: human
+status: accepted
+approved_in: 'Owner in chat in the medical-identifiers session on 2026-12-20 ("改訂版で承認": the revised proposal, a1 + D1 + b2 with the spec change to test_the_same_bytes_cannot_change_their_declaration). The independent advisor (Fable, via the PM) recommended this combination; advice only'
 date: 2026-12-20
 sources:
   - docs/weaknesses.md W317, W318 (index rows; ADR-164 records both)
@@ -194,11 +195,11 @@ test that the change touches, implementation stops and the owner is asked.
 
 ## Decision
 
-Proposed: **a1** (four classes, registration in, doctor context, after
-`cued_near_values`), **D1** (no flip at refresh) and **b2** (no correction route), with
-the spec change above. The independent advisor reviewed the first version and
-recommended this combination (advice, not approval). Waiting for the owner's decision in
-this session's chat.
+**a1** (four classes, registration in, doctor context, after `cued_near_values`),
+**D1** (no flip at refresh) and **b2** (no correction route), with the spec change above
+(owner, 2026-12-20, "改訂版で承認"). The independent advisor reviewed the first version and
+recommended this combination (advice, not approval). The one reason: it closes both leaks
+deterministically at intake, before anything is stored, without a new privileged action.
 
 ## Consequences
 
