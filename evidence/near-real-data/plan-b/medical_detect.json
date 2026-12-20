@@ -1,0 +1,59 @@
+{
+ "statement": "Plan B (ADR-164), the gate set and the demo fixtures, offline; counts and digests only (ADR-181).",
+ "detector": true,
+ "texts": {
+  "demo:eml": 1,
+  "demo:json": 127,
+  "demo:md": 2,
+  "demo:pdf": 12,
+  "demo:txt": 1,
+  "gate:email": 11,
+  "gate:email_raw": 1,
+  "gate:form": 53,
+  "gate:pdf_text": 98,
+  "gate:transcript": 2,
+  "planb:driving_licence": 100,
+  "planb:medical": 120,
+  "planb:police_report": 160,
+  "planb:policy_schedule": 100,
+  "planb:repair_estimate": 320,
+  "planb:repair_invoice": 200
+ },
+ "recall_on_plan_b_medical": {
+  "all:detected": 109,
+  "all:documents": 120,
+  "level:1:detected": 24,
+  "level:1:documents": 24,
+  "level:2:detected": 22,
+  "level:2:documents": 24,
+  "level:3:detected": 15,
+  "level:3:documents": 24,
+  "level:text_pdf:detected": 48,
+  "level:text_pdf:documents": 48,
+  "subtype:disability_certificate:detected": 5,
+  "subtype:disability_certificate:documents": 6,
+  "subtype:discharge_summary:detected": 28,
+  "subtype:discharge_summary:documents": 28,
+  "subtype:hospital_final_bill:detected": 23,
+  "subtype:hospital_final_bill:documents": 28,
+  "subtype:medical_fitness_certificate:detected": 12,
+  "subtype:medical_fitness_certificate:documents": 14,
+  "subtype:medico_legal_certificate:detected": 30,
+  "subtype:medico_legal_certificate:documents": 30,
+  "subtype:pharmacy_bill:detected": 11,
+  "subtype:pharmacy_bill:documents": 14
+ },
+ "false_positives": {},
+ "medical_spans": {
+  "planb:medical:medical.ip_number": 82,
+  "planb:medical:medical.mlc_number": 21,
+  "planb:medical:medical.registration": 59,
+  "planb:medical:medical.uhid": 59
+ },
+ "span_digests": {
+  "demo:not_medical": "8b22dd6f997515febddc61c903c9f360b48f92f3c27e96179e79a08aa7d6834d",
+  "gate:not_medical": "687fe7524f03b9896ff8e5e7d9614c74e1cae12c3943d7f148562803e26e9640",
+  "planb:medical": "c0c73a67f1da12d70bd70cd7cc502201124b61c476245801f63c387a02c4459e",
+  "planb:not_medical": "97fef40062aabb80f807a1c6c006902c821ceceaa7f4db3853d54e2e384ea2fc"
+ }
+}

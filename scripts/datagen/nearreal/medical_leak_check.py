@@ -24,6 +24,9 @@ investigator and the injury handler, and the injury handler asks for its summary
 is also scanned table by table, so medical pages and FIR chunks are counted apart.
 
 Only counts are written (evidence/near-real-data/plan-b/medical_leak.json): never a value.
+With --near (ADR-181) a value also counts when a text holds it one edit away (one letter or
+digit changed, dropped or added; values of six or more letters and digits), except in the
+whole database file, which is checked exactly.
 """
 
 from __future__ import annotations
@@ -112,6 +115,36 @@ def found(values: dict[str, set[str]], texts: list[str]) -> Counter[str]:
     return Counter(cls for cls, vals in values.items() for v in vals if v in flat)
 
 
+_NEAR_MIN = 6
+_NEAR_MAX_TEXT = 10_000_000  # the whole database file is checked exactly only
+_near_patterns: dict[str, re.Pattern[str]] = {}
+
+
+def _one_edit(value: str) -> re.Pattern[str]:
+    """The value, or the value with one character changed, dropped or added."""
+    alts = {re.escape(value)}
+    for i in range(len(value)):
+        alts.add(re.escape(value[:i]) + "[0-9a-z]" + re.escape(value[i + 1 :]))
+        alts.add(re.escape(value[:i] + value[i + 1 :]))
+    for i in range(len(value) + 1):
+        alts.add(re.escape(value[:i]) + "[0-9a-z]" + re.escape(value[i:]))
+    return re.compile("|".join(sorted(alts)))
+
+
+def found_near(values: dict[str, set[str]], texts: list[str]) -> Counter[str]:
+    """As found, also counting a value one edit away (ADR-181)."""
+    flat = compact("\n".join(texts))
+    out: Counter[str] = Counter()
+    for cls, vals in values.items():
+        for v in vals:
+            if v in flat:
+                out[cls] += 1
+            elif len(flat) < _NEAR_MAX_TEXT and len(v) >= _NEAR_MIN:
+                if _near_patterns.setdefault(v, _one_edit(v)).search(flat):
+                    out[cls] += 1
+    return out
+
+
 def undeclared(claim: dict[str, Any]) -> dict[str, Any]:
     """The claim with its medical documents uploaded as plain documents."""
     out = copy.deepcopy(claim)
@@ -121,7 +154,9 @@ def undeclared(claim: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def check_claim(claim: dict[str, Any], sample: Path, arm: str) -> dict[str, Any]:
+def check_claim(
+    claim: dict[str, Any], sample: Path, arm: str, near: bool = False
+) -> dict[str, Any]:
     from fastapi.testclient import TestClient
     from sqlalchemy import select
 
@@ -244,6 +279,7 @@ def check_claim(claim: dict[str, Any], sample: Path, arm: str) -> dict[str, Any]
         "audit": audit_rows,
         "database_file": [database],
     }
+    match = found_near if near else found
     return {
         "status": [
             f"extraction:{outcome.run.extraction_status}",
@@ -257,12 +293,12 @@ def check_claim(claim: dict[str, Any], sample: Path, arm: str) -> dict[str, Any]
         "garage_lists_medical": garage_listed,
         "search_hits_on_medical": len(search_hits),
         "refusals_audited": refusals,
-        "found": {where: found(values, t) for where, t in texts.items()},
+        "found": {where: match(values, t) for where, t in texts.items()},
         "values": Counter({cls: len(v) for cls, v in values.items()}),
         "calls": len(transport.exchanges),
         "summaries": summaries,
         "kept": kept,
-        "by_table": {name: found(values, t) for name, t in tables.items()},
+        "by_table": {name: match(values, t) for name, t in tables.items()},
     }
 
 
@@ -286,7 +322,9 @@ def _tables(session: Any) -> dict[str, list[str]]:
     return out
 
 
-def run_arm(claims: list[dict[str, Any]], sample: Path, arm: str) -> dict[str, Any]:
+def run_arm(
+    claims: list[dict[str, Any]], sample: Path, arm: str, near: bool = False
+) -> dict[str, Any]:
     status: Counter[str] = Counter()
     access: Counter[str] = Counter()
     values: Counter[str] = Counter()
@@ -296,7 +334,7 @@ def run_arm(claims: list[dict[str, Any]], sample: Path, arm: str) -> dict[str, A
     kept: Counter[str] = Counter()
     uploaded = garage_listed = search_hits = refusals = calls = 0
     for claim in claims:
-        row = check_claim(claim, sample, arm)
+        row = check_claim(claim, sample, arm, near)
         status.update(row["status"])
         access.update(row["access"])
         values.update(row["values"])
@@ -335,6 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sample", type=Path, default=DEFAULT_SAMPLE)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--near", action="store_true", help="also count values one edit away")
     args = parser.parse_args(argv)
     data = json.loads((args.sample / "cases.json").read_text("utf-8"))
     claims = [
@@ -352,7 +391,10 @@ def main(argv: list[str] | None = None) -> int:
             1 for c in claims for d in c["documents"] if d["meta"].get("injury_described")
         ),
         "search_query": SEARCH_QUERY,
-        "arms": {arm: run_arm(claims, args.sample, arm) for arm in ("declared", "undeclared")},
+        "match": "one_edit" if args.near else "exact",
+        "arms": {
+            arm: run_arm(claims, args.sample, arm, args.near) for arm in ("declared", "undeclared")
+        },
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=1) + "\n", "utf-8")

@@ -424,6 +424,110 @@ clear in the stored page text and reach the injury handler's summary prompt (W31
 Undeclared, the same identifiers also reach extraction prompts, chunks, the embedder and
 search, and three more roles can read the text (W318).
 
+#### 6.5.1 After ADR-181 (2026-12-20, offline, no key)
+
+ADR-181 adds four token classes for hospital identifiers (UHID, IP, MLC, the doctor's
+registration) and a detector that stores an undeclared scan that reads as hospital
+paperwork as a medical report. The same 30 claims and 120 documents, the same stand-in
+model and embedder; "before" is origin/main ea88bd3 (its result equals the recorded
+`medical_leak.json` above, field for field), "after" is this branch. The numbers above
+stay as they were measured.
+
+```
+uv run python -m scripts.datagen.nearreal --profile plan-b          # into data/near_real_1000 (git-ignored)
+uv run python -m scripts.datagen.nearreal.medical_leak_check --out evidence/near-real-data/plan-b/medical_leak_after_adr181.json
+uv run python -m scripts.datagen.nearreal.medical_leak_check --near --out evidence/near-real-data/plan-b/medical_leak_near_after_adr181.json
+uv run python -m scripts.datagen.nearreal.medical_detect_check     # evidence/near-real-data/plan-b/medical_detect.json
+```
+
+For "before", the same commands run on a `git archive` of origin/main ea88bd3 with this
+branch's two measurement scripts copied in (`--near` and the detector check are new; the
+check reports `"detector": false` there). Files:
+[medical_leak_after_adr181.json](near-real-data/plan-b/medical_leak_after_adr181.json),
+[medical_leak_near_before_adr181.json](near-real-data/plan-b/medical_leak_near_before_adr181.json),
+[medical_leak_near_after_adr181.json](near-real-data/plan-b/medical_leak_near_after_adr181.json),
+[medical_detect.json](near-real-data/plan-b/medical_detect.json).
+
+Known values found, exact (whole value, letters and digits), before → after:
+
+| Surface | Declared | Undeclared |
+|---|---|---|
+| Extraction, coverage and copilot prompts | 0 → **0** | UHID 3, MLC 1, registration 13 → **0** |
+| Injury handler's summary prompt (ADR-076) | UHID 4, MLC 1, registration 15 → **registration 3**, diagnosis 2, FIR injury text 1 | the same |
+| Embedder input | 0 → **0** | UHID 3, MLC 1, registration 13 → **0** |
+| Search for injury words: hits on medical pages | 0 → 0 | 32 hits (UHID 1, MLC 1, registration 8) → 8 hits, no known value |
+| Garage's list and view | 0 → 0 | 0 → 0 |
+| Logs, audit rows | 0 → 0 | 0 → 0 |
+| Database, `document_pages` | UHID 4, MLC 1, registration 16 → **registration 3**, diagnosis 2, FIR injury text 1 | the same |
+| Database, `document_chunks` | 0 → 0 | UHID 3, MLC 1, registration 13 → **0** |
+
+Near matches (`--near`: the value or one letter or digit changed, dropped or added;
+values of six or more characters; the whole database file exact only), before → after:
+
+| Surface | Declared | Undeclared |
+|---|---|---|
+| Extraction, coverage and copilot prompts | 0 → 0 | UHID 3, IP 3, MLC 1, registration 13 → **IP 1** |
+| Injury handler's summary prompt | UHID 4, IP 5, MLC 2, registration 15 → **IP 3, registration 3** (and diagnosis 2, FIR injury text 1) | the same |
+| Embedder input | 0 → 0 | UHID 3, IP 2, MLC 1, registration 13 → **IP 1** |
+| Search hits on medical pages | 0 → 0 | UHID 1, IP 1, MLC 1, registration 8 → IP 1 |
+| Database, `document_pages` | UHID 4, IP 5, MLC 2, registration 16 → IP 3, registration 3 (and diagnosis 2, FIR injury text 1) | the same |
+| Database, `document_chunks` | 0 → 0 | UHID 3, IP 2, MLC 1, registration 13 → IP 1 |
+| Logs, audit rows, garage | 0 → 0 | 0 → 0 |
+
+The near count shows what the exact count hid: IP numbers misread by the OCR in a way the
+rules do not read (3 in the stored pages and the injury summary prompt). The undeclared
+IP number in prompts, chunks and the embedder comes from one of the 11 documents the
+detector missed (only a document stored as `other` is chunked). W393.
+
+**More text is kept, so more is exposed to the one route that reads it.** Medical
+documents that keep text: 64 → **118** of 120 (discharge summary 13 → 27 of 28, MLC 10 →
+29 of 30, final bill 15 → 28, fitness certificate 6 → 14). Before, a page whose
+identifier failed the tokeniser's self-check kept no text (fail closed, F06); the new
+classes now tokenise those identifiers. On the larger base: patient names and IP numbers
+are still found on no surface; **2 of 30 diagnoses and 1 of 15 FIR injury texts** are now
+in clear in the stored pages and the injury summary prompt (W390: the diagnosis word list
+misses them; before, those pages kept no text). The injury summary now reaches the model
+for 118 documents (64 before); with the stand-in's empty reply each is held, as before.
+
+**Registration numbers left (3).** Of the 65 "Reg. No." labels with a value on the plan-B
+medical pages (the app's reader, every page), 59 become `medical.registration` tokens, 3
+are taken as a plate or a PAN (tokenised, wrong class, all at L3) and 3 stay in clear (all
+at L2: the OCR dropped or misread the doctor's line above the label, W393).
+
+**Undeclared arm: the detector.** 109 of 120 undeclared medical documents are stored as
+medical reports (per subtype: discharge summary 28/28, MLC 30/30, final bill 23/28,
+pharmacy bill 11/14, fitness certificate 12/14, disability certificate 5/6; per level: L1
+24/24, L2 22/24, L3 15/24, digital PDF 48/48). Adjuster, claims manager and investigator
+now get 403 on 109 (before: 200 on all 120), refusals audited 0 → 436; the 11 missed stay
+readable by them (W391) and are the 8 search hits, with no known identifier in them.
+Extraction completed on 26 claims and held on 4 (before: 24 and 6), the same as the
+declared arm. Model calls: declared 230 → 284, undeclared 284 → 295 (the summaries).
+
+**False positives and "nothing else changed"** ([medical_detect.json](near-real-data/plan-b/medical_detect.json)):
+
+| Set | Texts | Read as medical | `medical.*` spans | Spans equal to before |
+|---|---|---|---|---|
+| Plan B, not medical (estimates 320, invoices 200, FIRs 160, licences 100, schedules 100) | 880 | **0** | 0 | yes (same digest) |
+| Gate set (eval/cases.json: documents and forms) | 165 | 0 | 0 | yes (same digest) |
+| Demo seed fixtures and flow | 143 | 0 | 0 | yes (same digest) |
+| Plan B, medical | 120 | 109 | 221 (IP 82, UHID 59, registration 59, MLC 21) | changed, as intended |
+
+Plan B's FIRs never quote an MLC number, so the false positive ADR-181 accepts (an FIR
+with an injury block and an MLC number) is not measured here (W394). On the medical pages
+the new rules took 64 values the reference shape used to tokenise as policy numbers (IP
+and MLC numbers), 6 address spans and 1 account; all were tokens before and are tokens
+of the right class now.
+
+The rest of the app, unchanged: offline eval gate (`.venv/bin/python -m harness.eval_gate`,
+replay of the committed recording) 0.971 (238/245), 0.887 (47/53), 1.000 (75/75), leaks 0
+in 2,299 texts, 0 held runs, every one of the 165 recorded calls replayed (a changed
+prompt would have had no reply); `make demo-check` PASS, 103/103 steps as expected (its replies are keyed by the tokenised prompt); `make check` 3,067 passed.
+
+Re-run on 2026-12-20 after merging ADR-182 (spoken numbers, main db71903) into this branch:
+`medical_leak_check` (exact and `--near`), `medical_detect_check`, `transcript_check` and
+`spoken_check` give files equal to the committed ones, field for field (sample path aside); the eval gate
+and `make demo-check` give the same results; `make check` 3,239 passed (ADR-182's tests included).
+
 ### 6.6 Invoice against estimate
 
 200 claims carry both an estimate and an invoice, and on all 200 the totals differ. The

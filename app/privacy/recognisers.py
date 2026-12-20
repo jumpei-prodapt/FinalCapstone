@@ -1158,15 +1158,165 @@ def long_numbers(text: str) -> Iterator[Span]:
     )
 
 
+# --- hospital identifiers (ADR-181) ---
+
+# Labels as hospitals print them, also through the OCR's usual look-alikes (0 for O, 1, l
+# or | for I). A label never matches inside a longer word.
+_NO = r"(?:n[o0]\b\.?|number\b|#)"
+_HOSPITAL_LABELS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "medical.uhid",
+        re.compile(
+            r"(?<![A-Za-z0-9])(?:u\.?[ \t]?h\.?[ \t]?[il1|]\.?[ \t]?d\b\.?(?:[ \t]?" + _NO + r")?"
+            r"|mrn\b|m\.?r\.?d?\.?[ \t]?" + _NO + r"|(?:hospital|patient)[ \t]+id\b\.?)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "medical.ip_number",
+        re.compile(
+            r"(?<![A-Za-z0-9])(?:[il1|]\.?[ \t]?p\.?[ \t]?d?\.?[ \t]?"
+            + _NO
+            # "IP No.:" with the "No." lost to the OCR: "IP:" right before a colon.
+            + r"|[il1|]p(?:d)?(?=[ \t]{0,3}:)"
+            + r"|in[ \t\-]?patient[ \t]+"
+            + _NO
+            + r"|admission[ \t]+"
+            + _NO
+            + r")",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "medical.mlc_number",
+        re.compile(
+            r"(?<![A-Za-z0-9])(?:m\.?[ \t]?[l1|]\.?[ \t]?c\.?[ \t]?"
+            + _NO
+            + r"|medico[ \t\-]?legal[ \t]+(?:case[ \t]+)?"
+            + _NO
+            + r")",
+            re.IGNORECASE,
+        ),
+    ),
+)
+# Between a label and its value: a colon or hash, the wide gaps of a printed form, at most
+# one line break (a value printed under its label).
+_LABEL_GAP = re.compile(r"[ \t]{0,16}(?:[:#\-,][ \t]{0,16})?(?:\r?\n[ \t]{0,6})?")
+# One run of letters, digits, / and -, then up to two more groups after one space when a
+# group holds a digit ("1234 5678"), so the next word stays.
+_HOSPITAL_VALUE = re.compile(
+    r"[A-Za-z0-9][A-Za-z0-9/\-]{2,24}(?:[ ](?=[A-Za-z]{0,3}\d)[A-Za-z0-9/\-]{1,12}){0,2}"
+)
+# The shapes that carry their own label: UHID1234567, IP/2026/12345, MLC/123/26.
+_SELF_LABELLED: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "medical.uhid",
+        re.compile(r"(?<![A-Za-z0-9])U[ \t]?H[ \t]?[Il1|][ \t]?D[ \t]?[\-:]?[ \t]?\d{6,14}(?!\d)"),
+    ),
+    (
+        "medical.ip_number",
+        re.compile(
+            # IP/2026/12345, also as the OCR damages it: the I read as / or ' or lost, a
+            # slash lost or read as a letter ("P2026/12345", "IP/2026x12345").
+            r"(?<![A-Za-z0-9])[Il1|/'!]?PD?[ \t]?/?[ \t]?(?:19|20)\d{2}[ \t]?[/xX]?[ \t]?\d{3,8}"
+            r"(?![A-Za-z0-9])"
+        ),
+    ),
+    (
+        "medical.mlc_number",
+        re.compile(
+            r"(?<![A-Za-z0-9])M[L1|]C[ \t]?/[ \t]?\d{1,6}[ \t]?/[ \t]?\d{2,4}(?![A-Za-z0-9])"
+        ),
+    ),
+)
+
+
+def _labelled_value(text: str, at: int) -> tuple[int, int] | None:
+    """The value right after a label ending at `at`, if it holds a digit and four or more
+    letters and digits."""
+    gap = _LABEL_GAP.match(text, at)
+    start = gap.end() if gap else at
+    # A sign the OCR read in place of the value's first letter ("/P/2026/12345").
+    while start < len(text) and start - at < 40 and text[start] in "/|'!—":
+        start += 1
+    value = _HOSPITAL_VALUE.match(text, start)
+    if value is None:
+        return None
+    alnum = sum(c.isalnum() for c in value.group())
+    if alnum < 4 or not any(c.isdigit() for c in value.group()):
+        return None
+    return value.start(), value.end()
+
+
+def medical_identifiers(text: str) -> Iterator[Span]:
+    """UHID, IP (in-patient) and MLC (medico-legal case) numbers: after their label, or in
+    the shapes that carry the label themselves (ADR-181). Before the shape rules, so a UHID
+    that looks like a phone number or a long number is still a UHID."""
+    for data_class, label in _HOSPITAL_LABELS:
+        for match in label.finditer(text):
+            value = _labelled_value(text, match.end())
+            if value is not None:
+                yield Span(value[0], value[1], data_class)
+    for data_class, shape in _SELF_LABELLED:
+        yield from _spans(shape, text, data_class)
+
+
+_REGISTRATION_LABEL = re.compile(
+    r"(?<![A-Za-z0-9])(?:regn?d?\.?[ \t]?" + _NO + r"|registration[ \t]+" + _NO + r")",
+    re.IGNORECASE,
+)
+# A council-style value: council letters and a number ("ZQMC/12345", "KMC 54321", with a
+# year "MMC/2012/1234"), or a number alone; the number may hold OCR look-alikes, so it
+# needs three digits in all. Two-digit numbers are left: a plate's RTO code.
+_REGISTRATION_VALUE = re.compile(
+    r"(?:[A-Za-z0-9]{2,6}[ \t]?[/\-]?[ \t]?)?[A-Za-z0-9]{3,7}(?:[ \t]?/[ \t]?[A-Za-z0-9]{2,6}){0,2}"
+    r"(?![A-Za-z0-9])"
+)
+_MIN_REGISTRATION_DIGITS = 3
+# A doctor near the label: on its line or the two lines before it.
+_DOCTOR_CONTEXT = re.compile(
+    r"(?<![A-Za-z])(?:dr\b\.?|mbbs|dnb|frcs|doctor|surgeon|physician|consultant"
+    r"|medical[ \t]+council|nmc|mci|smc)(?![A-Za-z])",
+    re.IGNORECASE,
+)
+_CONTEXT_CHARS = 240
+
+
+def _doctor_nearby(text: str, at: int) -> bool:
+    """A doctor on the label's line or on the two lines before it, blank lines skipped (an
+    OCR page often puts empty lines, or the date, between a signature and the number)."""
+    window = text[max(0, at - _CONTEXT_CHARS) : at]
+    *before, current = window.split("\n")
+    previous = [line for line in before if line.strip()][-2:]
+    return bool(_DOCTOR_CONTEXT.search("\n".join([*previous, current])))
+
+
+def doctor_registrations(text: str) -> Iterator[Span]:
+    """A doctor's registration number with the medical council (ADR-181): a registration
+    label, a council-style value and a doctor on the same line or the two before. After
+    the plate rules, so a vehicle registration (even OCR-damaged) is taken as a plate first."""
+    for match in _REGISTRATION_LABEL.finditer(text):
+        if not _doctor_nearby(text, match.start()):
+            continue
+        gap = _LABEL_GAP.match(text, match.end())
+        value = _REGISTRATION_VALUE.match(text, gap.end() if gap else match.end())
+        if value is not None and sum(c.isdigit() for c in value.group()) >= (
+            _MIN_REGISTRATION_DIGITS
+        ):
+            yield Span(value.start(), value.end(), "medical.registration")
+
+
 # Order matters: an earlier rule wins the characters it takes.
 RULES: tuple[Rule, ...] = (
     emails,  # before handles: a dot after the @ makes it an e-mail, not a UPI id
     upi_handles,  # any other x@y
     cued_values,  # a word naming the class beats a shape ("account <ten digits>")
+    medical_identifiers,  # a hospital label beats a shape too (ADR-181)
     shaped_values,  # licence before plate and phone: a licence starts like a plate
     split_values,  # the same shapes written in pieces
     misread_values,  # the same shapes misread by OCR (ADR-138)
     cued_near_values,  # a damaged value right after its class word (ADR-156)
+    doctor_registrations,  # after every plate rule: "Reg. No." also names a plate
     addresses,  # before names: "17 Gandhi Road" is an address, not a name
     diagnoses,  # before names: "Canary-grade" style capitals inside a diagnosis
     names,

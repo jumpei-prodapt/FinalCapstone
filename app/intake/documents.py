@@ -34,7 +34,7 @@ from app.domain import (
     SourceFormat,
 )
 from app.errors import Conflict, Forbidden, NotFound
-from app.intake import free_text, linking, photos, readers
+from app.intake import free_text, linking, medical, photos, readers
 from app.models import (
     Claim,
     Document,
@@ -73,10 +73,17 @@ class NewDocument:
     claim_id: str | None
     known: dict[str, str] | None = None
     declared_kind: DocumentKind | None = None
+    # Why an undeclared scan reads as hospital paperwork (ADR-181): a reason code or None.
+    detected: str | None = None
 
     @property
     def document_kind(self) -> DocumentKind:
-        return self.declared_kind or INTAKE_KIND_DOCUMENT_KIND[self.kind]
+        """Declared, else detected as a medical report, else the intake kind's."""
+        if self.declared_kind is not None:
+            return self.declared_kind
+        if self.detected is not None:
+            return DocumentKind.MEDICAL_REPORT
+        return INTAKE_KIND_DOCUMENT_KIND[self.kind]
 
 
 def fingerprint(tokenizer: Tokenizer, content: bytes) -> str:
@@ -115,7 +122,13 @@ def upload(
     # Read outside the write transaction: OCR can take seconds.
     reading = readers.read(item.kind, item.content, item.content_type)
     new = NewDocument(
-        item.kind, item.content, reading, filename, item.claim_id, declared_kind=item.declared_kind
+        item.kind,
+        item.content,
+        reading,
+        filename,
+        item.claim_id,
+        declared_kind=item.declared_kind,
+        detected=_detected(item, reading),
     )
     # A second attempt settles a race with an upload of the same file under another key
     # (review F04): the unique fingerprint per claim refuses the later insert, and the
@@ -139,6 +152,14 @@ def upload(
     raise AssertionError("unreachable")
 
 
+def _detected(item: Upload, reading: readers.Reading) -> str | None:
+    """An undeclared scan or PDF that reads as hospital paperwork (ADR-181), on all its
+    readable pages together, before anything is tokenised or stored."""
+    if item.kind is not IntakeKind.DOCUMENT or item.declared_kind is not None:
+        return None
+    return medical.looks_medical(page.text for page in reading.pages)
+
+
 def store(
     session: Session, tokenizer: Tokenizer, cipher: Fernet, new: NewDocument, user: User
 ) -> tuple[str, bool]:
@@ -149,6 +170,9 @@ def store(
     content_mac = fingerprint(tokenizer, new.original)
     if new.claim_id is not None:
         # Before anything is tokenised, so a refused upload leaves no vault row (R18).
+        stored = _read_as_medical_on_resend(session, new.claim_id, content_mac, new, user)
+        if stored is not None:
+            return stored, False
         _refuse_other_kind(session, new.claim_id, content_mac, new)
     known = new.known
     if known is None and new.claim_id is not None:
@@ -260,6 +284,8 @@ def store(
         target_id=document_id,
         reason=link.value,
     )
+    if new.detected is not None:
+        _audit_detected(session, user, claim_id, document_id, new.detected)
     if withheld_text.is_withheld(session, document_id):
         _audit_withheld(session, user, claim_id, document_id)
     if reused_on:
@@ -273,6 +299,49 @@ def store(
         )
     _log_received(user.username, new.kind, link, new.reading.ocr_status, claim_id)
     return document_id, True
+
+
+def _read_as_medical_on_resend(
+    session: Session, claim_id: str, content_mac: str, new: NewDocument, user: User
+) -> str | None:
+    """The same scan, stored as a plain document while a page was still unread, now reads
+    as hospital paperwork (ADR-181): the text that arrived is not filled in, the stored
+    document is left as it is, and the detection is audited. Its id, or None."""
+    if new.detected is None or new.declared_kind is not None:
+        return None
+    stored = session.scalars(
+        select(Document).where(
+            Document.claim_id == claim_id,
+            Document.content_fingerprint == content_mac,
+            Document.source_format == INTAKE_KIND_FORMAT[new.kind],
+            Document.kind == INTAKE_KIND_DOCUMENT_KIND[new.kind],
+        )
+    ).first()
+    if stored is None:
+        return None
+    _audit_detected(session, user, claim_id, stored.document_id, medical.DETECTED_ON_REFRESH)
+    return stored.document_id
+
+
+def _audit_detected(
+    session: Session, user: User, claim_id: str | None, document_id: str, reason: str
+) -> None:
+    """Codes only: never the text or the words that matched (ADR-181)."""
+    audit.record(
+        session,
+        actor=user.username,
+        action="document.medical_detected",
+        claim_id=claim_id,
+        target_id=document_id,
+        reason=reason,
+    )
+    log_event(
+        "document.medical_detected",
+        claim_id=claim_id or "",
+        actor=user.username,
+        stage="intake.document",
+        reason=reason,
+    )
 
 
 def _refuse_other_kind(session: Session, claim_id: str, content_mac: str, new: NewDocument) -> None:

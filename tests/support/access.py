@@ -206,6 +206,20 @@ def medical_pdf() -> bytes:
     )
 
 
+def medical_note_pdf() -> bytes:
+    """A short medical note that does not read as hospital paperwork (no hospital heading or
+    label, two weak signals: patient and diagnosis), so the upload does not detect it as a
+    medical report (ADR-181) and only a declaration makes it one."""
+    return documents.pdf_with_text(
+        [
+            "Note for the file",
+            f"Patient: {canary('personal.name')}",
+            f"Diagnosis: {canary('health.diagnosis')}",
+            f"{MEDICAL_MARKER}.",
+        ]
+    )
+
+
 def upload_document(
     api: Api,
     claim_id: str,
