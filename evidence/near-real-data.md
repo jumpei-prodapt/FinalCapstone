@@ -523,6 +523,11 @@ replay of the committed recording) 0.971 (238/245), 0.887 (47/53), 1.000 (75/75)
 in 2,299 texts, 0 held runs, every one of the 165 recorded calls replayed (a changed
 prompt would have had no reply); `make demo-check` PASS, 103/103 steps as expected (its replies are keyed by the tokenised prompt); `make check` 3,067 passed.
 
+Re-run on 2026-12-20 after merging ADR-182 (spoken numbers, main db71903) into this branch:
+`medical_leak_check` (exact and `--near`), `medical_detect_check`, `transcript_check` and
+`spoken_check` give files equal to the committed ones, field for field (sample path aside); the eval gate
+and `make demo-check` give the same results; `make check` 3,239 passed (ADR-182's tests included).
+
 ### 6.6 Invoice against estimate
 
 200 claims carry both an estimate and an invoice, and on all 200 the totals differ. The
