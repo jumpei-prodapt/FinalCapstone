@@ -63,6 +63,7 @@ Code: `app/payees.py`; state in `app/claims.py` `payee_state`, `well_formed`.
 | R6 | The recommendation and the reserve call no model and give the same answer twice. | RECOMMEND-DETERMINISTIC-NO-LLM | `app/recommendation.py`, `app/reserve.py` (no gateway import) | `tests/architecture/test_recommendation_deterministic.py`<br>`tests/acceptance/test_recommendation.py::test_the_same_inputs_give_the_same_answer_with_no_model_call` | covered |
 | R7 | An attached document whose pages were not all read (OCR `pending`, `partial` or `failed`), or whose text intake withheld because a page could not be tokenised (warning `text_withheld`), keeps the claim off fast_track: standard_review with `document_unread`, citing the document and its OCR status (and `text: withheld`), also after every stage is run again. | RECOMMEND-UNREAD-DOCUMENT-NOT-FAST-TRACK; ADR-154 (W112); ADR-167 (W327) | `app/recommendation.py` `_unread_documents` | `tests/acceptance/test_fast_track_guards.py` (3 test functions, e.g. `::test_an_unread_scan_keeps_a_clear_claim_off_fast_track_after_every_rerun`); `tests/integration/test_withheld_text_unread.py` (withheld text) | covered |
 | R8 | A claimant whose intake phone or account (payee version 1) differs from the policyholder's on the schedule, or cannot be compared with it, is not fast-tracked: standard_review with `claimant_identity_unverified`, tokens only, never a referral by this rule; no payment is held by it. | RECOMMEND-IDENTITY-NOT-FAST-TRACK; ADR-154 (W211) | `app/recommendation.py` `_identity_reasons`; `app/reference_data.py` (tokens on load) | `tests/acceptance/test_fast_track_identity.py` (6 test functions, 11 cases)<br>`tests/leakage/test_schedule_holder_leaks.py` | covered |
+| R9 | An attached medical report, declared or detected by intake (ADR-181), keeps the claim off fast_track: standard_review with `medical_document_attached` (stage `documents`), citing each document's id, `kind: medical_report` and, for a detected one, the detection code; ids and codes only, decided on every evaluation; never a referral or a rejection by this rule, and no payout authority changes. The recommendation is advice and routing only. | ADR-183 (W401); not in `harness/required.yaml` (its `RECOMMEND-FAST-TRACK-ONLY-ALL-CLEAR`, line 29, does not list it) | `app/recommendation.py` `_medical_documents` | `tests/integration/test_medical_fast_track.py` (8 test functions, 11 cases: planted FIR, estimate, claim form and weak-cue address; declared; control without it; with a fraud signal; ids and codes only with a canary; unattached; detected on a resend stays `document_unread`; a payout still needs approval) | covered |
 
 ## Coverage and extraction
 
@@ -103,13 +104,13 @@ Code: `app/fraud/rules.py`, `app/fraud/service.py`, `app/fraud/lifecycle.py` (AD
 
 ## Summary
 
-38 rules (R7 and R8 added by ADR-154; F4 on 2026-12-16 and F5-F6 on 2026-12-17 by ADR-155; each with its own tests, after the review below). Of the 33 reviewed, 6 had a part with no direct test and are filled by `tests/integration/test_business_rule_gaps.py` (8 test functions, 26 cases). P8 had a real gap, found by the random walk: refused and replayed payout attempts with no audit row. The owner chose ADR-143 option 4; part A is fixed and tested by `tests/integration/test_payout_attempt_audit.py` (4 test functions, 9 cases), and part B stays open (W215). Limits of the random walk and the controls: W216-W218; the PostgreSQL run: W219.
+39 rules (R7 and R8 added by ADR-154; R9 by ADR-183 on 2026-12-20; F4 on 2026-12-16 and F5-F6 on 2026-12-17 by ADR-155; each with its own tests, after the review below). Of the 33 reviewed, 6 had a part with no direct test and are filled by `tests/integration/test_business_rule_gaps.py` (8 test functions, 26 cases). P8 had a real gap, found by the random walk: refused and replayed payout attempts with no audit row. The owner chose ADR-143 option 4; part A is fixed and tested by `tests/integration/test_payout_attempt_audit.py` (4 test functions, 9 cases), and part B stays open (W215). Limits of the random walk and the controls: W216-W218; the PostgreSQL run: W219.
 
 | Area | Rules | Covered before | Filled here | Open |
 |---|---|---|---|---|
 | Payment | 10 | 10 (P8 partly) | P1, P4, P9 (parts); P8 (ADR-143 part A) | P8 part B (W215) |
 | Payee change | 5 | 5 | - | - |
-| Recommendation and reserve | 8 | 8 | - | - |
+| Recommendation and reserve | 9 | 9 (R9 with ADR-183) | - | - |
 | Coverage and extraction | 3 | 3 | X1 (boundary) | - |
 | Fraud signals | 6 | 3 | F2 (wording); F4-F6 new with ADR-155 | - |
 | Intake | 2 | 2 | - | - |

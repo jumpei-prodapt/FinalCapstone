@@ -18,6 +18,13 @@ Read with: [architecture.md](architecture.md), [scope-matrix.md](scope-matrix.md
 [risk-register.md](risk-register.md), [evidence/README.md](../evidence/README.md).
 Phases to a pilot and production, with entry and exit criteria: [roadmap.md](roadmap.md).
 
+### Changes on 2026-12-20 (ADR-183)
+
+| Area | Change | Decision, PR |
+|---|---|---|
+| Fast track and medical documents | A claim with an attached medical report, declared or detected, is standard_review with the new reason `medical_document_attached` (stage `documents`; ids and codes only); rules version `recommendation-v6`. A planted "Discharge summary" or "UHID:" line in an FIR, estimate or claim form no longer helps a claim to fast_track. Advice and routing only: payout approvals are unchanged. `make demo-check` 103/103; in the demo only CL-29915 (already standard_review) gains the reason | ADR-183 (W401 to W404) |
+| Doctor's registration with no doctor nearby | "Reg. No." followed by council letters, "/" and 4-7 digits is tokenised as a registration even when the OCR dropped the doctor's line: on plan B registration numbers in clear 3 → 0, other spans unchanged ([near-real-data.md](../evidence/near-real-data.md) §6.5.2) | ADR-181 scope (W317, W393) |
+
 ### Changes on 2026-12-20 (ADR-181)
 
 | Area | Change | Decision, PR |
@@ -151,9 +158,11 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
    split and 16 of 645 small plates on train are (W199, W288).
 7. **Medical documents (partly fixed by ADR-181)**: an undeclared scan that the detector
    misses (11 of 120 on plan B) is readable by staff and indexed, and no route corrects a
-   detection (W391, W392); 3 of 30 registration numbers, 2 of 30 diagnoses and 1 of 15 FIR
-   injury texts reach the injury summary prompt in clear (W390, W393; were UHID 4, MLC 1,
-   registration 15 before ADR-181, W317, W318).
+   detection (W391, W392); 2 of 30 diagnoses and 1 of 15 FIR injury texts reach the injury
+   summary prompt in clear (W390; were UHID 4, MLC 1, registration 15 before ADR-181, and
+   registration 3 until ADR-183's registration change, W317, W318, W393). A planted hospital
+   line makes a document medical and hides it from the adjuster and the investigator; since
+   ADR-183 any attached medical report keeps the claim off fast_track (W401 to W404).
 8. **Fraud signals are raised at payout execution, not on every new input** (W51); since
    ADR-155 an open signal holds the payout and an investigator can dismiss it with a reason.
 9. **Monitoring without alerting**: the AI monitoring view (ADR-127) and the claims operations view (ADR-180) compute their numbers when read, nobody is alerted (W169), the AI view has been filled only by a stand-in run, the claims view's durations come from runs of seconds, and a claim's status never reaches paid, so paid claims count as open (W126, W383, W384). The trace log has no span per stage; a single copilot question's cost is not recorded on its run (W88, W91).

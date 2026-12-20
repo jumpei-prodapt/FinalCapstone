@@ -144,7 +144,7 @@ def test_the_seed_starts_each_scene_from_the_state_the_script_describes(demo: De
     assert rec.status_code == 200, "the seed computes CL-30418's reserve (Q5 before Q1)"
     assert rec.json()["recommendation"] == "standard_review"
     assert rec.json()["reserve"]["amount"] == walk.Q1_RESERVE
-    assert rec.json()["rules_version"] == "recommendation-v5"
+    assert rec.json()["rules_version"] == "recommendation-v6"
 
     [seeded] = _payments(demo, "CL-30877")
     assert (seeded["amount"], seeded["status"], seeded["required_approver_role"]) == (

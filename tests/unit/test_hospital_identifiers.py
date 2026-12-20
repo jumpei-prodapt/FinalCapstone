@@ -77,6 +77,20 @@ def test_a_registration_without_a_doctor_is_not_a_doctor_registration(text: str)
     assert all(cls != "medical.registration" for _value, cls in found(text))
 
 
+def test_a_council_shaped_registration_needs_no_doctor_nearby() -> None:
+    """OCR can drop the doctor's line from a scan; the council shape alone is enough."""
+    text = f"OPD\n\nCasualty\n\nReg. No. {REG}\n[ H"
+    assert (REG, "medical.registration") in found(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Reg. No. MH/12", "Reg. No. MH12AB1234", "Reg. No. 12345/2020", "Regn No KA 05 MN 4471"],
+)
+def test_without_a_doctor_only_the_council_shape_is_a_registration(text: str) -> None:
+    assert all(cls != "medical.registration" for _value, cls in found(text))
+
+
 @pytest.mark.parametrize(
     "text",
     [

@@ -17,7 +17,9 @@ claim uses now (a schedule record loaded or changed since, ADR-104).
 An attached document whose pages were not all read keeps the claim off fast_track too
 (ADR-154): the stages run over the pages that have text, so their state alone cannot show
 it. So does a claimant whose intake phone or account differs from the policyholder's on the
-policy schedule, or who cannot be compared with it (ADR-154; tokens only).
+policy schedule, or who cannot be compared with it (ADR-154; tokens only). So does an
+attached medical report, declared or detected (ADR-183): the adjuster may not read it
+(ADR-072), so the claim is not clear for the person who would settle it alone.
 
 Nothing here imports a stage runner, the gateway, search or a model SDK
 (RECOMMEND-DETERMINISTIC-NO-LLM); it reads stored results and audit rows.
@@ -79,8 +81,9 @@ from app.withheld import withheld
 # v2: an unread document keeps a claim off fast_track; v3: so does a claimant whose
 # intake phone or account is not the policyholder's on the schedule (ADR-154); v4: a signal
 # an investigator dismissed no longer refers to investigation (ADR-155); v5: a document
-# whose text intake withheld (review F06) counts as unread (ADR-167).
-RULES_VERSION = "recommendation-v5"
+# whose text intake withheld (review F06) counts as unread (ADR-167); v6: an attached
+# medical report, declared or detected, keeps a claim off fast_track (ADR-183).
+RULES_VERSION = "recommendation-v6"
 # CN-1: notice more than this many days after the loss goes to a person.
 NOTICE_DAYS = 7
 NOTICE_CLAUSE = "CN-1"
@@ -429,6 +432,44 @@ def _reserve_reasons(
     return reasons
 
 
+def _medical_documents(session: Session, claim_id: str) -> list[dict[str, Any]]:
+    """Every attached medical report, declared or detected by intake (ADR-181): the
+    adjuster may not read it (ADR-072), so it keeps the claim off fast_track (ADR-183,
+    W401). Decided here on every evaluation, never by a flag set at upload. The evidence
+    is ids and codes only: a detected report adds the detection code of its latest
+    `document.medical_detected` audit row, so the reviewer sees that the machine made the
+    call (W402)."""
+    document_ids = session.scalars(
+        select(Document.document_id)
+        .where(
+            Document.claim_id == claim_id,
+            Document.link == DocumentLink.ATTACHED,
+            Document.kind == DocumentKind.MEDICAL_REPORT,
+        )
+        .order_by(Document.received_at, Document.document_id)
+    ).all()
+    if not document_ids:
+        return []
+    detected: dict[str, str] = {}
+    for target_id, code in session.execute(
+        select(AuditEvent.target_id, AuditEvent.reason)
+        .where(
+            AuditEvent.action == "document.medical_detected",
+            AuditEvent.target_id.in_(document_ids),
+        )
+        .order_by(AuditEvent.id)
+    ):
+        if target_id and code:
+            detected[target_id] = code
+    items = []
+    for document_id in document_ids:
+        item = {"type": "document", "id": document_id, "kind": DocumentKind.MEDICAL_REPORT.value}
+        if document_id in detected:
+            item["detected"] = detected[document_id]
+        items.append(item)
+    return [_reason("medical_document_attached", "documents", items)]
+
+
 def evaluate(
     session: Session, tokenizer: Tokenizer, claim: Claim, recommendation_id: str
 ) -> tuple[dict[str, Any], reserve.Reserve | None]:
@@ -447,6 +488,7 @@ def evaluate(
     ]
     review += _coverage_reasons(session, assessment_id)
     review += _unread_documents(session, claim.claim_id)
+    review += _medical_documents(session, claim.claim_id)
     review += _pending_facts(session, claim.claim_id)
     review += _identity_reasons(session, claim)
     if (claim.reported_date - claim.incident_date).days > NOTICE_DAYS:

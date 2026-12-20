@@ -528,6 +528,44 @@ Re-run on 2026-12-20 after merging ADR-182 (spoken numbers, main db71903) into t
 `spoken_check` give files equal to the committed ones, field for field (sample path aside); the eval gate
 and `make demo-check` give the same results; `make check` 3,239 passed (ADR-182's tests included).
 
+#### 6.5.2 After ADR-183 (2026-12-20, offline, no key)
+
+The numbers in §6.5.1 stay as they were. Two changes since:
+
+- **Registration recogniser (ADR-181's scope).** "Reg. No." followed by 2-6 letters, "/" and
+  4-7 digits is a doctor's registration even with no doctor nearby. On plan B's L2 scans
+  the OCR drops the doctor's line entirely, and widening the window to 3, 4 or 6 lines
+  caught nothing.
+- **Fast-track rule (ADR-183).** It does not change what reaches a prompt.
+
+Same plan-B sample, same commands as §6.5.1. Files:
+[medical_leak_after_adr183.json](near-real-data/plan-b/medical_leak_after_adr183.json),
+[medical_leak_near_after_adr183.json](near-real-data/plan-b/medical_leak_near_after_adr183.json),
+[medical_detect_after_adr183.json](near-real-data/plan-b/medical_detect_after_adr183.json).
+
+| Measure | After ADR-181 (§6.5.1) | After ADR-183 |
+|---|---|---|
+| Registration numbers in the injury summary prompt, exact and one edit away, both arms | 3 | **0** |
+| Registration numbers in `document_pages` and the database file, both arms | 3 | **0** |
+| Every other count in both leak files | as §6.5.1 | the same, field for field (IP 3 one edit away in pages and the summary prompt, 1 in the undeclared arm's prompts, chunks and embedder; diagnosis 2; FIR injury text 1) |
+| `medical.registration` spans on plan B's medical pages | 59 | 62 |
+| Detector recall, false positives (880 + gate + demo) | 109/120, 0 | 109/120, 0 |
+| Span digests of the gate set, the demo and plan B's non-medical documents | equal to origin/main | equal (unchanged) |
+
+The fast-track rule (ADR-183) was checked on its own code, with these results:
+
+- **Tests.** `tests/integration/test_medical_fast_track.py`, 11 cases, all pass. A planted
+  "Discharge summary" in an FIR or a claim form, a planted "UHID:" in an estimate, and a
+  weak-cue garage address each keep a clear claim on standard_review with
+  `medical_document_attached`, also after every stage is run again.
+- **Eval gate.** 0.971 (238/245), 0.887 (47/53), 1.000 (75/75); leaks 0 of 2,299; no
+  rejection in 197 statuses and texts; PASS. The eval set has no medical document.
+- **`make demo-check`.** PASS, 103/103.
+  - In its database the only claim with `medical_document_attached` is CL-29915, which was
+    standard_review already (for `document_unread`).
+  - CL-60101 stays fast_track; every claim keeps its recommendation value.
+- **`make check`.** Green, 3,272 passed.
+
 ### 6.6 Invoice against estimate
 
 200 claims carry both an estimate and an invoice, and on all 200 the totals differ. The

@@ -48,6 +48,7 @@ REASON_STAGE = {
     "late_notice": "notice",
     "document_unread": "documents",  # ADR-154 (W112)
     "claimant_identity_unverified": "identity",  # ADR-154 (W211)
+    "medical_document_attached": "documents",  # ADR-183 (W401)
     "reserve_not_computed": "reserve",
     "reserve_provisional": "reserve",
     "reserve_above_fast_track_limit": "reserve",
@@ -187,7 +188,7 @@ def well_formed(body: dict[str, Any], claim_id: str) -> None:
     assert body["claim_id"] == claim_id
     assert isinstance(body["recommendation_id"], str) and body["recommendation_id"]
     assert body["recommendation"] in RECOMMENDATIONS, body["recommendation"]
-    assert body["rules_version"] == "recommendation-v5"  # ADR-154, ADR-155, ADR-167
+    assert body["rules_version"] == "recommendation-v6"  # ADR-154, ADR-155, ADR-167, ADR-183
     assert set(body["stages"]) == STAGES, body["stages"]
     assert set(body["stages"].values()) <= STAGE_STATES, body["stages"]
     assert body["reasons"], "every recommendation carries its reasons"
