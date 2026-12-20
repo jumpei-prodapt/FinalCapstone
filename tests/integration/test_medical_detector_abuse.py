@@ -143,13 +143,15 @@ def test_the_investigator_and_the_manager_cannot_read_a_planted_fir(api: Api, db
 
 
 @pytest.mark.parametrize("planted", [True, False])
-def test_a_planted_fir_keeps_the_claim_off_fast_track_and_never_rejects_it(
-    api: Api, app: FastAPI, db: Database, fake_llm: FakeLLM, planted: bool
+@pytest.mark.parametrize("document", sorted(BODIES))
+def test_a_planted_document_keeps_the_claim_off_fast_track_and_never_rejects_it(
+    api: Api, app: FastAPI, db: Database, fake_llm: FakeLLM, document: str, planted: bool
 ) -> None:
-    """On a claim prepared to fast_track. Planted: the FIR is a medical report, its fact
+    """On a claim prepared to fast_track, for an FIR, an estimate and a claim form.
+    Planted: the document is a medical report, its fact
     never reaches the model, and since ADR-183 the claim goes to standard_review with
     `medical_document_attached`, citing the document and the detection code (W401). Control:
-    the same FIR without a strong cue is read, sent to the model, and the claim stays
+    the same document without a strong cue is read, sent to the model, and the claim stays
     fast_track. Either way the claim is never rejected and no payment is created."""
     access.sign_in_extra_users(api, db)
     prepared = prepared_claim(api, app, fake_llm)
@@ -157,12 +159,12 @@ def test_a_planted_fir_keeps_the_claim_off_fast_track_and_never_rejects_it(
     calls_before = len(fake_llm.calls)
 
     cue = "discharge_summary" if planted else "mlc_alone"
-    upload = _upload(api, prepared.claim_id, "fir", cue)
+    upload = _upload(api, prepared.claim_id, document, cue)
     _rerun(api, prepared.claim_id)
     body = recommended(api, prepared.claim_id)
 
     prompts = "\n".join(call.content() for call in fake_llm.calls[calls_before:])
-    assert (FACT in prompts) is not planted, "the planted FIR's fact never reaches the model"
+    assert (FACT in prompts) is not planted, "the planted fact never reaches the model"
     assert (upload["kind"] == "medical_report") is planted
     assert body["recommendation"] in RECOMMENDATIONS
     if planted:
