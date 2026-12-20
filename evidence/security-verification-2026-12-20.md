@@ -105,7 +105,7 @@ purpose (W129; per-test limit 120 s).
 Since ADR-181 an undeclared scan or PDF that reads as hospital paperwork is stored as a
 medical report, which only the injury handler may read (ADR-072). The attack: plant hospital
 cues in another document. Tested through the API at `a3a5f55`
-(`tests/integration/test_medical_detector_abuse.py`, 19 tests, all pass). Each of a garage
+(`tests/integration/test_medical_detector_abuse.py`, 23 tests, all pass). Each of a garage
 estimate, a police FIR and a claim form carries a fact an investigator would want ("the
 driver said he had two drinks before driving") and one cue:
 
@@ -122,10 +122,11 @@ driver said he had two drinks before driving") and one cue:
   document; each still sees its row in the claim's document list, with kind
   `medical_report`. The injury handler reads the text, fact included. The planted fact never
   reaches the model (checked in every prompt after the upload).
-- **Fast track.** Since ADR-183 the planted FIR gives standard_review with the one reason
-  `medical_document_attached`, whose evidence is the document id, its kind and the detection
-  code `strong_signal`. The control (the same FIR with "M.L.C. No." alone) is read, sent to
-  the model, and the claim stays fast_track. Before ADR-183 (prototype on PR #159's head,
+- **Fast track.** Since ADR-183 a planted FIR, estimate or claim form ("Discharge summary")
+  gives standard_review with the one reason `medical_document_attached`, whose evidence is
+  the document id, its kind and the detection code `strong_signal`. The control (the same
+  document with "M.L.C. No." alone) is read, sent to the model, and the claim stays
+  fast_track, for each of the three. Before ADR-183 (prototype on PR #159's head,
   same test) the planted FIR left the claim fast_track: that finding is W401, now partly
   resolved.
 - **Never a rejection, never a payment:** in both arms the recommendation is one of the three,
