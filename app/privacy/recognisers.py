@@ -1280,6 +1280,10 @@ _DOCTOR_CONTEXT = re.compile(
     re.IGNORECASE,
 )
 _CONTEXT_CHARS = 240
+# With no doctor nearby, only the council shape itself: letters, a slash and four to seven
+# digits ("ZQMC/12345"). OCR can drop the doctor's line from a scan entirely; a plate never
+# has this shape, and on the gate set, the demo and plan B's other texts it changes no span.
+_COUNCIL_SHAPE = re.compile(r"[A-Za-z]{2,6}[ \t]?/[ \t]?\d{4,7}(?![A-Za-z0-9])")
 
 
 def _doctor_nearby(text: str, at: int) -> bool:
@@ -1293,13 +1297,18 @@ def _doctor_nearby(text: str, at: int) -> bool:
 
 def doctor_registrations(text: str) -> Iterator[Span]:
     """A doctor's registration number with the medical council (ADR-181): a registration
-    label, a council-style value and a doctor on the same line or the two before. After
-    the plate rules, so a vehicle registration (even OCR-damaged) is taken as a plate first."""
+    label, a council-style value and a doctor on the same line or the two before, or with
+    no doctor the council shape alone. After the plate rules, so a vehicle registration
+    (even OCR-damaged) is taken as a plate first."""
     for match in _REGISTRATION_LABEL.finditer(text):
-        if not _doctor_nearby(text, match.start()):
-            continue
         gap = _LABEL_GAP.match(text, match.end())
-        value = _REGISTRATION_VALUE.match(text, gap.end() if gap else match.end())
+        start = gap.end() if gap else match.end()
+        if not _doctor_nearby(text, match.start()):
+            shaped = _COUNCIL_SHAPE.match(text, start)
+            if shaped is not None:
+                yield Span(shaped.start(), shaped.end(), "medical.registration")
+            continue
+        value = _REGISTRATION_VALUE.match(text, start)
         if value is not None and sum(c.isdigit() for c in value.group()) >= (
             _MIN_REGISTRATION_DIGITS
         ):

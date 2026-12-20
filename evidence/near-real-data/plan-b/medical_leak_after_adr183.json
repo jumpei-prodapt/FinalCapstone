@@ -1,0 +1,153 @@
+{
+ "statement": "Synthetic medical documents (plan B, ADR-164); stand-in model and embedder; counts only. A count is the number of distinct known values of that class found on that surface, summed over claims.",
+ "sample": "near-real-plan-b/20261217/320",
+ "claims": 30,
+ "firs_with_injury_text": 15,
+ "search_query": "fracture injury hospital discharge diagnosis",
+ "match": "exact",
+ "arms": {
+  "declared": {
+   "medical_documents_uploaded": 120,
+   "known_values_by_class": {
+    "fir.injury_text": 15,
+    "health.diagnosis": 30,
+    "medical.ip_number": 28,
+    "medical.mlc_number": 30,
+    "medical.registration": 30,
+    "medical.uhid": 30,
+    "personal.name": 30
+   },
+   "values_found_by_surface": {
+    "prompts": {},
+    "injury_summary_prompts": {
+     "fir.injury_text": 1,
+     "health.diagnosis": 2
+    },
+    "embeddings": {},
+    "search": {},
+    "garage": {},
+    "logs": {},
+    "audit": {},
+    "database_file": {
+     "fir.injury_text": 1,
+     "health.diagnosis": 2
+    }
+   },
+   "values_found_by_database_table": {
+    "document_pages": {
+     "fir.injury_text": 1,
+     "health.diagnosis": 2
+    }
+   },
+   "injury_summary_runs": {
+    "200:completed": 2,
+    "202:held": 118
+   },
+   "medical_text_kept_by_subtype": {
+    "disability_certificate:text=yes": 6,
+    "discharge_summary:text=no": 1,
+    "discharge_summary:text=yes": 27,
+    "hospital_final_bill:text=yes": 28,
+    "medical_fitness_certificate:text=yes": 14,
+    "medico_legal_certificate:text=no": 1,
+    "medico_legal_certificate:text=yes": 29,
+    "pharmacy_bill:text=yes": 14
+   },
+   "document_view_by_role": {
+    "adjuster:403:text=no": 120,
+    "claimant1:403:text=no": 120,
+    "garage1:403:text=no": 120,
+    "injury:200:text=no": 2,
+    "injury:200:text=yes": 118,
+    "investigator:403:text=no": 120,
+    "manager:403:text=no": 120
+   },
+   "garage_document_list_shows_medical": 0,
+   "search_hits_on_medical_documents": 0,
+   "medical_restricted_refusals_audited": 480,
+   "model_calls": 284,
+   "claim_status": {
+    "coverage:completed": 26,
+    "coverage:held": 4,
+    "extraction:completed": 26,
+    "extraction:held": 4,
+    "link:201": 30,
+    "link_claimant:201": 30,
+    "search:200": 30
+   }
+  },
+  "undeclared": {
+   "medical_documents_uploaded": 120,
+   "known_values_by_class": {
+    "fir.injury_text": 15,
+    "health.diagnosis": 30,
+    "medical.ip_number": 28,
+    "medical.mlc_number": 30,
+    "medical.registration": 30,
+    "medical.uhid": 30,
+    "personal.name": 30
+   },
+   "values_found_by_surface": {
+    "prompts": {},
+    "injury_summary_prompts": {
+     "fir.injury_text": 1,
+     "health.diagnosis": 2
+    },
+    "embeddings": {},
+    "search": {},
+    "garage": {},
+    "logs": {},
+    "audit": {},
+    "database_file": {
+     "fir.injury_text": 1,
+     "health.diagnosis": 2
+    }
+   },
+   "values_found_by_database_table": {
+    "document_pages": {
+     "fir.injury_text": 1,
+     "health.diagnosis": 2
+    }
+   },
+   "injury_summary_runs": {
+    "200:completed": 2,
+    "202:held": 118
+   },
+   "medical_text_kept_by_subtype": {
+    "disability_certificate:text=yes": 6,
+    "discharge_summary:text=no": 1,
+    "discharge_summary:text=yes": 27,
+    "hospital_final_bill:text=yes": 28,
+    "medical_fitness_certificate:text=yes": 14,
+    "medico_legal_certificate:text=no": 1,
+    "medico_legal_certificate:text=yes": 29,
+    "pharmacy_bill:text=yes": 14
+   },
+   "document_view_by_role": {
+    "adjuster:200:text=yes": 11,
+    "adjuster:403:text=no": 109,
+    "claimant1:403:text=no": 120,
+    "garage1:403:text=no": 120,
+    "injury:200:text=no": 2,
+    "injury:200:text=yes": 118,
+    "investigator:200:text=yes": 11,
+    "investigator:403:text=no": 109,
+    "manager:200:text=yes": 11,
+    "manager:403:text=no": 109
+   },
+   "garage_document_list_shows_medical": 0,
+   "search_hits_on_medical_documents": 8,
+   "medical_restricted_refusals_audited": 436,
+   "model_calls": 295,
+   "claim_status": {
+    "coverage:completed": 26,
+    "coverage:held": 4,
+    "extraction:completed": 26,
+    "extraction:held": 4,
+    "link:201": 30,
+    "link_claimant:201": 30,
+    "search:200": 30
+   }
+  }
+ }
+}

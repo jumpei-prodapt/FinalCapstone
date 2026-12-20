@@ -204,6 +204,9 @@ REASON_LABELS = {
     "coverage_not_met": "Check the policy conditions marked unmet.",
     "coverage_unclear": "Check the missing evidence for unclear coverage.",
     "document_unread": "Some document text could not be read.",
+    "medical_document_attached": (
+        "A medical document is attached; the injury handler reviews it before settlement."
+    ),
     "claimant_identity_unverified": "Confirm the claimant's identity.",
     "facts_pending_review": "Extracted facts need review.",
     "reserve_not_computed": "Check the inputs needed to calculate the reserve.",
