@@ -6,7 +6,7 @@ criteria: []
 decided_by: ai
 status: accepted
 date: 2026-12-12
-reviewed: false
+reviewed: true
 sources:
   - app/models.py (CoverageResult, ExtractedFact)
   - "command: uv run --frozen pytest tests/integration/test_m1_schema.py"

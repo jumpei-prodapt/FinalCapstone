@@ -11,7 +11,7 @@ sources:
   - docs/adr/ADR-015-audit-hash-chain.md (audit rows are numbered 1, 2, 3 ... with no gaps)
   - "command: uv run pytest tests/acceptance/test_recommendation.py -k stale -q"
 revisit_when: Stages get a run table of their own
-reviewed: false
+reviewed: true
 ---
 
 ## Context

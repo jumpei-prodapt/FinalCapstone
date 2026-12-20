@@ -10,7 +10,7 @@ sources:
   - docs/adr/ADR-078-investigation-notes.md (the notes contract)
   - "command: uv run pytest tests/access_negative/test_fraud_notes.py tests/integration/test_copilot_service.py -k 'notes or case' -q"
 revisit_when: Notes get edits, deletions or attachments
-reviewed: false
+reviewed: true
 ---
 
 ## Context

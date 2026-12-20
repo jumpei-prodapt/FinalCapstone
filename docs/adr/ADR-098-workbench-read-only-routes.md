@@ -11,7 +11,7 @@ sources:
   - app/recommendation.py INPUT_ACTIONS (stage inputs; the new audit actions are not among them)
   - "command: uv run pytest tests/integration/test_workbench_routes.py -q"
 revisit_when: An auditor or compliance role is added, or audit rows start to carry anything but ids, codes and actor names
-reviewed: false
+reviewed: true
 ---
 
 ## Context

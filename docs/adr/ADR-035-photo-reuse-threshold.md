@@ -11,7 +11,7 @@ sources:
   - docs/adr/ADR-027-intake-formats-and-linking.md (a perceptual match, not bytes; a re-saved copy counts)
   - https://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html (dHash; checked 2026-12-12)
 revisit_when: Reuse with crops, mirrors or heavy edits must be caught, or false matches appear on real claims
-reviewed: false
+reviewed: true
 ---
 
 ## Context

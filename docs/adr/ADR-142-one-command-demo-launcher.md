@@ -14,7 +14,7 @@ sources:
   - "command: uv run --help | grep env-file   (uv run --env-file loads a dotenv file into the child only)"
   - "command: grep -n 'streamlit\\|httpx\\|honcho\\|supervisor' pyproject.toml   (no process manager is a dependency)"
 revisit_when: The demo needs more than two processes, a Windows presenter, or a deployment beyond one local machine
-reviewed: false
+reviewed: true
 ---
 
 ## Context
