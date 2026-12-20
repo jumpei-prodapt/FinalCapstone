@@ -40,6 +40,10 @@ def found(text: str) -> list[tuple[str, str]]:
         # The OCR's look-alikes in the label.
         (f"UH1D: {UHID}", UHID, "medical.uhid"),
         (f"MLC N0: {MLC}", MLC, "medical.mlc_number"),
+        # An IP number as the OCR damages it: "No." lost, the I read as /, a slash lost.
+        ("IP: 2026/4417", "2026/4417", "medical.ip_number"),
+        ("IP No.: /P/2026/12345", "P/2026/12345", "medical.ip_number"),
+        ("seen under P2026/12345", "P2026/12345", "medical.ip_number"),
         # Shapes that carry their own label.
         (f"seen as {UHID} today", UHID, "medical.uhid"),
         (f"admitted under {IP}", IP, "medical.ip_number"),
