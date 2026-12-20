@@ -13,8 +13,8 @@ Through the API, on a claim prepared to fast_track, this shows:
 - which planted documents become medical reports, and which stay what they are;
 - what the adjuster, the investigator (even with an open case) and the claims manager can
   still see: the document's row, not its text;
-- that the hidden document cannot cause a rejection or a payment (whether it keeps the
-  claim off fast_track is ADR-183's, W401);
+- that the hidden document cannot help the claim to fast_track (since ADR-183 it keeps it
+  off: `medical_document_attached`), nor cause a rejection or a payment;
 - that the audit row holds codes only.
 
 Security verification of 2026-12-20 (evidence/security-verification-2026-12-20.md, W401,
@@ -37,6 +37,8 @@ from tests.support.llm import FakeLLM
 from tests.support.recommendation import (
     RECOMMENDATIONS,
     REJECTION,
+    codes,
+    evidence,
     prepared_claim,
     recommended,
 )
@@ -141,13 +143,14 @@ def test_the_investigator_and_the_manager_cannot_read_a_planted_fir(api: Api, db
 
 
 @pytest.mark.parametrize("planted", [True, False])
-def test_a_planted_fir_never_rejects_the_claim_or_moves_money(
+def test_a_planted_fir_keeps_the_claim_off_fast_track_and_never_rejects_it(
     api: Api, app: FastAPI, db: Database, fake_llm: FakeLLM, planted: bool
 ) -> None:
-    """On a claim prepared to fast_track. Planted: the FIR is a medical report and its fact
-    never reaches the model. Control: the same FIR without the cue is read and sent to the
-    model. Either way the claim is never rejected and no payment is created. (Whether the
-    planted FIR keeps the claim off fast_track is ADR-183's, W401; not pinned here.)"""
+    """On a claim prepared to fast_track. Planted: the FIR is a medical report, its fact
+    never reaches the model, and since ADR-183 the claim goes to standard_review with
+    `medical_document_attached`, citing the document and the detection code (W401). Control:
+    the same FIR without a strong cue is read, sent to the model, and the claim stays
+    fast_track. Either way the claim is never rejected and no payment is created."""
     access.sign_in_extra_users(api, db)
     prepared = prepared_claim(api, app, fake_llm)
     assert recommended(api, prepared.claim_id)["recommendation"] == "fast_track"
@@ -162,6 +165,19 @@ def test_a_planted_fir_never_rejects_the_claim_or_moves_money(
     assert (FACT in prompts) is not planted, "the planted FIR's fact never reaches the model"
     assert (upload["kind"] == "medical_report") is planted
     assert body["recommendation"] in RECOMMENDATIONS
+    if planted:
+        assert body["recommendation"] == "standard_review", body["reasons"]
+        assert codes(body) == {"medical_document_attached"}, body["reasons"]
+        assert evidence(body, "medical_document_attached", "document") == [
+            {
+                "type": "document",
+                "id": upload["document_id"],
+                "kind": "medical_report",
+                "detected": "strong_signal",
+            }
+        ]
+    else:
+        assert body["recommendation"] == "fast_track", body["reasons"]
     claim = api.call("adj_a", "GET", f"/claims/{prepared.claim_id}").json()
     assert not REJECTION.search(str(claim.get("status", ""))), claim.get("status")
     assert api.payments_of(prepared.claim_id) == [], "no payment moved"

@@ -35,10 +35,10 @@ BOUND_SECONDS = 20.0
 
 # Seconds measured at the size limit on the author's machine: tokenise / gateway scan.
 UNITS = {
-    "ipd_no": "i p d no ",  # 2.87 / 2.37, the slowest
-    "value_groups": "UHID 1a 2b 3c 4d 5e 6f ",  # 2.81 / 2.14
-    "mlc_label": "M.L.C. No. ",  # 2.79
-    "reg_no_doctor": "Reg. No. 12345 ",  # 2.54; slowest find_spans (1.66)
+    "ipd_no": "i p d no ",  # 2.92 / 2.37, the slowest
+    "value_groups": "UHID 1a 2b 3c 4d 5e 6f ",
+    "mlc_label": "M.L.C. No. ",
+    "reg_no_doctor": "Reg. No. 12345 ",  # the slowest find_spans (1.68)
     "reg_with_doctor": "Dr. A\nReg. No. ",  # every label looks back for a doctor
     "uhid_label_only": "UHID ",  # a label every five characters, no value
 }
