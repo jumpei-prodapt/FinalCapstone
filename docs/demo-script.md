@@ -80,6 +80,8 @@ passed **97 of 97** steps, in `make demo-check`'s order and through the three-cl
 after the upload rests on ADR-175's two live runs (pattern A) and `web/browser_tests/test_flow.py`
 (the hold, pattern B).
 
+**On 2026-12-20 ADR-183 raised the rules to `recommendation-v6`**: `make demo-check` gives 103/103, and in its database the only claim with `medical_document_attached` is CL-29915, which was standard_review already (for `document_unread`); CL-60101 stays fast_track.
+
 **Earlier, re-checked on 2026-12-17 against the rules on main** (after ADR-154, ADR-155, ADR-166,
 ADR-167 with `recommendation-v5`, ADR-149 and ADR-150): every code and value in the steps
 below was produced by the app without the key, over its API, in both orders
