@@ -66,11 +66,14 @@ change that only fires on hospital wording should leave their prompts byte-ident
     `MLC/<digits>/<digits>`;
   - labels read through the OCR's usual look-alikes (`UH1D`, `MLC N0`), as `cued_near_values`
     does (ADR-156).
-- Rule `doctor_registrations` (own function), placed **after `shaped_values`**, so a
-  vehicle registration that the plate rule already took stays a plate (linking and the
-  fraud checks match plate tokens): `Reg. No`, `Regn. No`, `Registration No` followed by
-  a council-style value (`<2-6 letters>/<digits>`, `<letters> <digits>`, or digits only)
-  that is not a plate shape.
+- Rule `doctor_registrations` (own function), placed **after `cued_near_values`**
+  (ADR-156 already reads `reg`, `regn` and `registration` as a plate cue, so a plate,
+  even OCR-damaged, is taken as a plate first: linking and the fraud checks match plate
+  tokens), and only **with doctor context**: `Reg. No`, `Regn. No`, `Registration No`
+  followed by a council-style value (`<2-6 letters>/<digits>`, `<letters> <digits>`, or
+  digits only) that is not a plate shape, where the same or the previous line holds
+  `Dr`, a medical degree (MBBS, MS, MD, DNB) or a council name (Medical Council, NMC,
+  MCI, SMC). A bare "Reg. No. 12345" on a garage invoice stays as it is today.
 
 The registration number is **in**. It is a public professional id (the medical
 council's register is searchable), but on a claim it ties one named patient to one
@@ -96,76 +99,106 @@ declared or detected reports (no help on the undeclared ones the detector misses
 it also masks dates and amounts the injury summary needs (final bill total, discharge
 date). Rejected as the main fix; it stays an option if a1's recall is poor.
 
+
 ### (b) W318: a fail-closed medical detector at intake
 
-**When it runs.** The text is known only after OCR. OCR runs in `upload()` before the
-write transaction, so the detector runs there, on the clear page text in memory, before
-anything is tokenised or stored: the document is stored as `medical_report` from the
-start and its pages never become chunks. Where a page's OCR is pending (text unknown),
-the document is stored as today and the detector runs again in `_refresh_if_unread` when
-the text arrives on a resend; a positive then changes the kind to `medical_report` and
-drops the document's chunks and facts. Only `kind=document` (scans and PDFs, the only
-kind ADR-072 lets one declare); photos and e-mails are out of scope (a new weakness).
+**Detector options:**
+- **D1. Deterministic signals at intake (recommended).** Explainable, no model, runs
+  before anything is stored, measurable offline.
+- D2. Ask the LLM to classify. Needs the text tokenised first and a model call at
+  intake; the classification would then decide an access rule (LLM output triggering a
+  control), and no model run is allowed for plan B.
+- D3. Treat every scanned `other` document as medical until a person classifies it.
+  Fully fail-closed; makes every estimate and FIR unreadable to the adjuster: the demo,
+  the gate set and the recommendation all break.
 
-**What it looks for** (deterministic, no model, codes only; letters folded for the OCR's
-look-alikes):
+**When D1 runs.** The text is known only after OCR. OCR runs in `upload()` before the
+write transaction, so the detector runs there, once per document on all its readable
+pages together (cues are counted per document, not per page), on the clear text in
+memory, before anything is tokenised or stored. A positive stores the document as
+`medical_report` from the start, so its pages never become chunks, facts or prompts.
+Only `kind=document` (scans and PDFs, the only kind ADR-072 lets one declare).
+
+A page whose OCR is pending has no text yet. The detector then sees only the readable
+pages; if they already fire, the document is medical. If not, it is stored as `other`
+as today, and when a resend fills the pending page (`_refresh_if_unread`) the detector
+runs again on the whole document: if it fires then, the new text is **not filled in**
+(the page stays withheld) and an audit row `document.medical_detected` with reason
+`detected_on_refresh` is written. No change of kind, no deletion of chunks or facts: the
+pages read at the first upload stay as they were (a weakness, below). The refresh path
+runs after the kind checks, so a flip there could not be made safe in the time we have.
+
+**What it looks for** (deterministic, no model, letters folded for the OCR's look-alikes):
 - one strong signal is enough: a heading or label only hospital paperwork carries —
-  discharge summary, medico-legal certificate / MLC No, UHID / MRN, IP No / IPD No,
-  in-patient bill, disability certificate (medical board), medical fitness certificate;
+  discharge summary, medico-legal certificate, UHID / MRN, IP No / IPD No, in-patient
+  bill, disability certificate (medical board), medical fitness certificate;
 - otherwise three different weak signals: hospital, patient, diagnosis, admitted or
-  discharged, ward or OPD, a doctor with a registration number, pharmacy or prescription.
-  A police FIR that says the injured person was taken to hospital and admitted holds two,
-  and stays a police report (W319 stays open for its health text).
+  discharged, ward or OPD, a doctor with a registration number, pharmacy or
+  prescription, **MLC No** (weak, because FIRs often quote it; a1 tokenises the number
+  either way). A police FIR saying the injured was taken to hospital, admitted, MLC No
+  quoted, holds three and becomes medical: a false positive we accept and count.
 
 **Access and audit.** A detected document is `DocumentKind.MEDICAL_REPORT`, so every
 ADR-072 rule applies unchanged: only the injury handler reads the text; the adjuster,
 claims manager and investigator get 403 `medical_restricted`, audited; parties get the
 same `restricted_document` body; no extraction, coverage citation, chunk, embedding or
-search hit; the copilot does not read it. The detection itself is recorded: a nullable
-column `documents.kind_source` (`declared` | `detected`, null for every other kind) and an
-audit row `document.medical_detected` with a reason code (`strong_signal` |
-`weak_signals`), plus `log_event` with the same codes. Never the text or the matched word.
-ADR-072's "never downgraded" rule is kept for declared reports, and the duplicate check
-(`document_exists_with_other_kind`) compares the effective kind, so the same bytes
-uploaded again undeclared are detected again and match.
+search hit; the copilot does not read it. The detection is recorded as an audit row
+`document.medical_detected` with a reason code (`strong_signal` | `weak_signals` |
+`detected_on_refresh`) and a `log_event` with the same codes, never the text or the
+matched word. No new column: the audit row is the record.
+
+**Duplicate check.** `_refuse_other_kind` and `_ensure_same_kind` compare the effective
+kind (declared, else detected). The same bytes uploaded again undeclared are detected
+again, so a resend matches the stored medical report (200, same document) instead of 409;
+bytes the detector does not read as medical keep ADR-072's 409 both ways. A medical
+report is still never stored or returned as `other`.
 
 **False positives** (a motor document that mentions a hospital). Fail closed means we
-accept them: the cost is that an adjuster cannot read that document and extraction skips
-it until it is corrected. A motor estimate, invoice, licence or policy schedule carries no
-strong signal; an FIR carries at most two weak ones. A real FIR that quotes the MLC
-number would be classified medical: accepted and recorded. Measured before merging on the
-gate set, the demo data and plan B's 880 non-medical documents (plan below).
+accept them: an adjuster cannot read that document and extraction skips it. Expected
+sources: FIRs with an injury block (above). Claim forms (`kind=form`) never pass the
+detector. Counted by kind before merging (measurement plan).
 
 **How a wrong call is corrected.**
-- **b1. The injury handler clears a detected mark (recommended).** Only the injury handler
-  can read the text, so only they can judge it. New route `POST /documents/{id}/kind`
-  `{"kind": "other", "reason": "not_medical"}`: injury handler only (others 403 `role`,
-  audited); only on `kind_source = detected` (a declared report: 409
-  `declared_medical_report`, ADR-072 unchanged); idempotent; audited
-  `document.medical_cleared`. Afterwards the document is `other`: staff read it and the
-  existing extraction re-run picks it up. Its medical tokens stay tokens (over-masking is
-  safe). The reverse, marking an undeclared `other` document medical by hand, is the
-  same route with `medical_report` (injury handler or claims manager), so a miss is
-  corrected too.
-- b2. No correction route. A false positive stays restricted for good; the adjuster
-  asks the injury desk. Cheapest; a hidden FIR could hold a claim back.
+- **b2. No correction route in this change (recommended).** A false positive stays
+  restricted; the adjuster asks the injury desk, who can read it. The audit row says it
+  was detected, not declared. Cheapest and safest: no new privileged action, no second
+  spec change, no new column (an existing demo database would need re-seeding, since
+  `create_all` does not add columns).
+- b1. An injury-handler route to clear a detected mark (and to mark a missed document by
+  hand). Needs a column to tell detected from declared, a second spec change (the route
+  joins the protected route list of `tests/access_negative/test_ai_ops_role.py`), and its
+  "clear" sends health-looking text to extraction and the embedder in one click. Left as
+  a weakness for later.
 - b3. A claims manager clears it. They cannot read the text (ADR-072), so they would
   decide blind.
 
-**Detector options themselves:**
-- **D1. Deterministic signals at intake, as above (recommended).** Explainable, no model,
-  runs before anything is stored, measurable offline.
-- D2. Ask the LLM to classify. Needs the text tokenised first and a model call at intake;
-  the classification would then decide an access rule (LLM output triggering a control),
-  and no model run is allowed for plan B.
-- D3. Treat every scanned `other` document as medical until a person classifies it.
-  Fully fail-closed; makes every estimate and FIR unreadable to the adjuster: the demo,
-  the gate set and the recommendation all break.
+### Spec change this needs (protected test, owner's explicit approval)
+
+D1 changes one protected test. `tests/support/access.py` `medical_pdf()` begins
+"Discharge summary, … Hospital", and
+`tests/access_negative/test_garage_medical.py::test_the_same_bytes_cannot_change_their_declaration`
+uploads it undeclared and asserts it is stored as `document` and that declaring it
+afterwards is 409 (and the reverse). With D1 the undeclared upload is detected and stored
+as `medical_report`, and the second upload matches it.
+
+Proposed change (commit with `Spec-Change: ADR-181 …`):
+- the discharge summary: in both directions the two uploads end as **one** document of
+  kind `medical_report` (second upload 200, same id); never stored as `document`;
+- a second fixture the detector does not read as medical (a note with a patient line,
+  the canary diagnosis and the marker, no hospital heading: two weak signals) keeps
+  ADR-072's original assertions: 409 `document_exists_with_other_kind` both ways, stored
+  kind unchanged.
+
+Every other assertion of ADR-072's tests stays. If `make check` shows another protected
+test that the change touches, implementation stops and the owner is asked.
 
 ## Decision
 
-Proposed: **a1** (four classes, registration in) and **b with D1 and b1**. Waiting for
-the owner's decision in this session's chat.
+Proposed: **a1** (four classes, registration in, doctor context, after
+`cued_near_values`), **D1** (no flip at refresh) and **b2** (no correction route), with
+the spec change above. The independent advisor reviewed the first version and
+recommended this combination (advice, not approval). Waiting for the owner's decision in
+this session's chat.
 
 ## Consequences
 
@@ -173,10 +206,15 @@ the owner's decision in this session's chat.
   undeclared medical scans under ADR-072. The injury handler sees tokens instead of the
   UHID, IP, MLC and registration numbers; there is no unmask route for medical classes
   (the original scan is the source).
-- `documents` gains one nullable column (created by `create_all`; the repo has no
-  migration tool, the same as earlier columns).
+- The gateway self-check (`scan.py`) runs the new rules on every prompt, so a prompt that
+  still holds a labelled clear identifier is held. Held-prompt counts on the eval and
+  demo runs are compared before and after.
 - The recognisers are written against our generator's layout and real public formats; on
   real hospital paperwork recall is unmeasured (W320 stays).
+- New weaknesses (from W390): no correction route and no manual marking of a missed
+  document; pages read before a refresh detection stay readable and chunked; photos,
+  e-mails and claim forms bypass the detector; identifiers split across pages or laid out
+  in columns away from their label; FIRs with an injury block can become medical.
 
 ### Measurement plan (offline, no key, before and after, reported with numbers)
 
@@ -184,12 +222,16 @@ the owner's decision in this session's chat.
    scripts.datagen.nearreal --profile plan-b`), then run
    `scripts.datagen.nearreal.medical_leak_check` on origin/main and on this branch, both
    arms, writing the after result to a new file (the original `medical_leak.json` stays).
-   Report per kind the known values left in `document_pages.text_tokenised`, prompts, the
-   injury summary prompt, chunks and embedder input.
-2. Detector recall: medical documents classified medical, per subtype and scan level, in
+   Report, per kind and per surface (the section 6.5 table, before and after), the known
+   values left in `document_pages.text_tokenised`, prompts, the injury summary prompt,
+   chunks and embedder input; also a near-match count (a value one edit away), not only
+   exact values.
+2. Text kept: medical documents that keep text, before (64 of 120) and after; if more
+   text is kept, names and diagnoses are re-counted on the larger base.
+3. Detector recall: medical documents classified medical, per subtype and scan level, in
    the undeclared arm.
-3. False positives: on plan B's 880 non-medical documents, the gate set's documents and the
-   demo data, the number classified medical and the number of new `medical.*` tokens.
+4. False positives by kind: plan B's 880 non-medical documents, the gate set's documents
+   and the demo data: documents classified medical and new `medical.*` tokens.
 
 ### How we check nothing else changed
 
@@ -198,4 +240,5 @@ the owner's decision in this session's chat.
   `.venv/bin/python -m harness.eval_gate` with the same numbers as main (0.971 / 0.887 /
   1.000, 0 leaks). Any change is reported with the reason.
 - The tokenised text of every gate-set and demo document, before and after, compared
-  byte for byte (expected: identical).
+  byte for byte (expected: identical), and the held-prompt counts of the eval and demo
+  runs (expected: unchanged).
