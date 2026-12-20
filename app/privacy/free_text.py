@@ -13,7 +13,8 @@ returned or sent anywhere (red line 1, ADR-028, ADR-031).
    recognisers find in the rest, all as positions in the original text.
 4. Build the result in one pass, recording where each issued token sits.
 5. Self-check the result outside those positions with loose shapes written apart from the
-   recognisers; a match means the rules have a gap, and nothing is returned.
+   recognisers, and for identifiers said as words (ADR-182); a match means the rules have a
+   gap, and nothing is returned.
 6. Only then write the new values to the vault, so a failure leaves no vault rows behind.
 
 Any failure raises RecognitionFailed: the caller stores and returns none of the text (fail
@@ -33,6 +34,7 @@ from sqlalchemy.orm import Session
 from app.errors import DomainError
 from app.observability import log_event
 from app.privacy.recognisers import Span, find_spans, name_part_left
+from app.privacy.spoken import find_spoken, spoken_findings
 from app.privacy.text import find_known, find_near_known
 from app.privacy.tokens import Tokenizer, class_of_token
 
@@ -160,6 +162,7 @@ class _Found:
     end: int
     data_class: str
     token: str | None  # the declared value's token, or None for a value found in the text
+    value: str | None = None  # a value said as words, as written in digits (ADR-182)
 
 
 def _find(text: str, known: dict[str, str]) -> list[_Found]:
@@ -189,6 +192,10 @@ def _find(text: str, known: dict[str, str]) -> list[_Found]:
     recognised = sorted(recognised + near)
     found = [_Found(k.start, k.end, class_of_token(k.token), k.token) for k in declared]
     found += [_Found(s.start, s.end, s.data_class, None) for s in recognised]
+    # Values said as words ("nine eight four ...", ADR-182): found in a view of the text with
+    # the spoken runs in digits, replaced in the words that were said.
+    spoken = find_spoken(text, known, [(f.start, f.end) for f in found])
+    found += [_Found(s.start, s.end, s.data_class, s.token, s.value) for s in spoken]
     return sorted(found, key=lambda f: (f.start, f.end))
 
 
@@ -211,7 +218,7 @@ def _plan(tokenizer: Tokenizer, text: str, known: dict[str, str], max_length: in
     for item in _find(text, known):
         token = item.token
         if token is None:
-            value = text[item.start : item.end]
+            value = item.value if item.value is not None else text[item.start : item.end]
             token = tokenizer.token_for(item.data_class, value)
             new_values.setdefault(token, (item.data_class, value))
         replacements.append((item.start, item.end, token, item.data_class))
@@ -232,7 +239,7 @@ def _plan(tokenizer: Tokenizer, text: str, known: dict[str, str], max_length: in
     pieces.append(text[cursor:])
     result = "".join(pieces)
 
-    if residue(result, issued):
+    if residue(result, issued) or spoken_findings(_blank(result, issued)):
         raise RecognitionFailed("residue")
     if max_length is not None and len(result) > max_length:
         raise RecognitionFailed("too_long_after_tokens")
