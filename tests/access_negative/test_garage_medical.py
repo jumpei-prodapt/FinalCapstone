@@ -238,9 +238,10 @@ def test_document_kind_is_only_medical_report_on_a_document(
 )
 def test_the_same_bytes_cannot_change_their_declaration(api: Api, first_declared: bool) -> None:
     """The same file sent again under the other declaration is refused, in both
-    directions, and the stored kind does not change."""
+    directions, and the stored kind does not change. The file here does not read as
+    hospital paperwork, so only the declaration makes it a medical report (ADR-181)."""
     claim_id = api.submitted_claim_id()
-    pdf = access.medical_pdf()
+    pdf = access.medical_note_pdf()
 
     first = access.upload_document(
         api, claim_id, pdf, document_kind="medical_report" if first_declared else None
@@ -256,6 +257,35 @@ def test_the_same_bytes_cannot_change_their_declaration(api: Api, first_declared
     )
     [stored] = api.documents_of(claim_id, "manager")
     assert stored["kind"] == ("medical_report" if first_declared else "document")
+
+
+@pytest.mark.req(REQ)
+@pytest.mark.parametrize(
+    "first_declared", [True, False], ids=["report-then-scan", "scan-then-report"]
+)
+def test_a_discharge_summary_is_a_medical_report_declared_or_not(
+    api: Api, first_declared: bool
+) -> None:
+    """A discharge summary reads as hospital paperwork, so it is a medical report whether
+    it is declared or not (ADR-181): sent under both declarations, in either order, it is
+    one document of kind medical_report, never stored or returned as a plain scan."""
+    claim_id = api.submitted_claim_id()
+    pdf = access.medical_pdf()
+
+    first = access.upload_document(
+        api, claim_id, pdf, document_kind="medical_report" if first_declared else None
+    )
+    again = access.upload_document(
+        api, claim_id, pdf, document_kind=None if first_declared else "medical_report"
+    )
+
+    assert first.status_code == 201, first.status_code
+    assert first.json()["kind"] == "medical_report"
+    assert again.status_code == 200, again.status_code
+    assert again.json()["document_id"] == first.json()["document_id"]
+    assert again.json()["kind"] == "medical_report"
+    [stored] = api.documents_of(claim_id, "manager")
+    assert stored["kind"] == "medical_report"
 
 
 @pytest.mark.req(REQ)
