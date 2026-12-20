@@ -242,4 +242,5 @@ The table below is generated (`make adr-index`).
 | [ADR-180](ADR-180-claims-operations-report.md) | A claims operations report (GET /monitoring/claims) for the claims manager only, with own-assumption thresholds | high | human | accepted |
 | [ADR-181](ADR-181-hospital-identifiers-and-undeclared-medical-documents.md) | Hospital identifiers (UHID, IP, MLC, the doctor's registration) are tokenised as medical classes, and a scanned document that reads as medical is stored as a medical report even when not declared | high | human | accepted |
 | [ADR-182](ADR-182-spoken-numbers-in-transcripts.md) | Numbers and codes said as words in call transcripts are read in a normalised view, tokenised in their original words, and held fail-closed when a long spoken run is left (W322) | high | human | accepted |
+| [ADR-183](ADR-183-a-medical-document-keeps-a-claim-off-fast-track.md) | A claim with a medical report attached, declared or detected, is not fast-tracked; standard_review with its own reason code medical_document_attached, so planting hospital words in a document gains nothing (recommendation-v6) | high | ai (not yet reviewed) | proposed |
 <!-- adr-index:end -->
