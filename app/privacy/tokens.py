@@ -35,6 +35,11 @@ CLASS_PREFIX = {
     "financial.ifsc": "ifsc",
     "financial.upi": "upi",
     "health.diagnosis": "health",
+    # Hospital identifiers (ADR-181): letters only, so a token keeps its three parts.
+    "medical.uhid": "uhid",
+    "medical.ip_number": "ipno",
+    "medical.mlc_number": "mlc",
+    "medical.registration": "mreg",
 }
 _TOKEN_CHARS = 20
 _CLASS_OF_PREFIX = {prefix: data_class for data_class, prefix in CLASS_PREFIX.items()}
@@ -63,6 +68,10 @@ def normalise(data_class: str, value: str) -> str:
         "personal.licence",
         "personal.pan",
         "policy.number",
+        "medical.uhid",
+        "medical.ip_number",
+        "medical.mlc_number",
+        "medical.registration",
     }:
         return re.sub(r"[^0-9A-Za-z]", "", text).upper()
     if data_class in {"personal.email", "financial.upi"}:
