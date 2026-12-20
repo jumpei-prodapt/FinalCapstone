@@ -1,0 +1,19 @@
+{
+ "statement": "Synthetic call transcripts (ADR-165) through the spoken-number rules of ADR-182, offline, no model; counts only. 'on_a_value' overlaps a value the ground truth lists in the form it was said; 'elsewhere' does not (a false positive, or a value the ground truth does not list, such as the claim reference).",
+ "transcripts": 320,
+ "counts": {
+  "asr|held_runs_on_a_value": 9,
+  "asr|newly_withheld": 4,
+  "asr|spans_tokenised_on_a_value": 243,
+  "asr|transcripts": 128,
+  "asr|transcripts_with_a_spoken_run": 128,
+  "edited|changed_without_a_spoken_run": 0,
+  "edited|transcripts": 128,
+  "edited|transcripts_with_a_spoken_run": 0,
+  "hinglish|held_runs_on_a_value": 8,
+  "hinglish|newly_withheld": 3,
+  "hinglish|spans_tokenised_on_a_value": 116,
+  "hinglish|transcripts": 64,
+  "hinglish|transcripts_with_a_spoken_run": 64
+ }
+}

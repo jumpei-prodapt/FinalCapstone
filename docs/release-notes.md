@@ -191,13 +191,15 @@ The full list is [weaknesses.md](weaknesses.md); the risk view is
     page showing the declared licence number, so a planted page that the model obeys can
     still make it met if it quotes that number or points to a page that does (W379, W381,
     E21). A refused upload's audit row does not name the claim (W380).
-21. **Spoken numbers in call transcripts reach the model and the embedder in clear** (W322):
-    offline, on 320 generated transcripts whose speech-to-text leaves numbers as words, 372
-    of 380 spoken phone, plate, policy, account and IFSC values stayed in clear in the stored
-    text, the extraction and coverage prompts and the embedder input; the gateway's scan
-    looks for digits and held none. Written values are caught (1 of 382 in clear). Until the
-    normaliser is built, take only agent-edited transcripts or speech-to-text that writes
-    digits; the API does not enforce this
+21. **Spoken numbers in call transcripts: fixed on generated calls only** (W322, ADR-182,
+    2026-12-20): offline, on 320 generated transcripts whose speech-to-text leaves numbers as
+    words, 372 of 380 spoken phone, plate, policy, account and IFSC values stayed in clear in
+    the stored text, the prompts and the embedder input; since ADR-182 0 of 380. Spoken
+    numbers are read in a normalised view and tokenised in the words that were said, and a
+    fail-closed guard holds what still looks like an identifier: 12 of 320 calls are now
+    stored with no text for a person (was 5, W395). The calls are generated, so this is not a
+    real-call rate (W396); number words beyond digits, teens and tens and other languages
+    pass (W398). Eval gate and demo-check unchanged
     ([evidence/near-real-data.md](../evidence/near-real-data.md) §7.2).
 22. **Close copies of a synthetic name and plate reached the model** (W196): in the one
     real-model run on 160 near-real claims the model wrote back 1 name and 1 plate of the
