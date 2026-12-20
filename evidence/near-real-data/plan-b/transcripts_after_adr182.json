@@ -1,0 +1,507 @@
+{
+ "statement": "Synthetic call transcripts on synthetic claims (ADR-165); stand-in model and embedder; counts only. A value counts as in clear on a surface when the form it was said in (letters and digits only, any case) is found there.",
+ "sample": "near-real-transcripts/20261218/near-real-plan-b/20261217/320",
+ "transcripts": 320,
+ "status": {
+  "claim:201": 320,
+  "extraction:completed": 319,
+  "extraction:held": 1,
+  "text_kept:asr:False": 7,
+  "text_kept:asr:True": 121,
+  "text_kept:edited:True": 128,
+  "text_kept:hinglish:False": 5,
+  "text_kept:hinglish:True": 59,
+  "upload:201": 320
+ },
+ "summary": {
+  "injury_text": {
+   "values": 22,
+   "in_clear_in_prompts": 1,
+   "in_clear_in_embedder_input": 1
+  },
+  "spoken_names": {
+   "values": 197,
+   "in_clear_in_prompts": 0,
+   "in_clear_in_embedder_input": 0
+  },
+  "spoken_numbers_and_codes": {
+   "values": 380,
+   "in_clear_in_prompts": 0,
+   "in_clear_in_embedder_input": 0
+  },
+  "written_values": {
+   "values": 382,
+   "in_clear_in_prompts": 1,
+   "in_clear_in_embedder_input": 1
+  }
+ },
+ "sensitive_in_clear": {
+  "financial.account|asr|misheard": {
+   "values": 2,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.account|asr|spoken": {
+   "values": 9,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.account|edited|written": {
+   "values": 12,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0
+  },
+  "financial.account|hinglish|misheard": {
+   "values": 2,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.account|hinglish|spoken": {
+   "values": 5,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.ifsc|asr|misheard": {
+   "values": 5,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.ifsc|asr|spoken": {
+   "values": 6,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.ifsc|edited|written": {
+   "values": 12,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0
+  },
+  "financial.ifsc|hinglish|misheard": {
+   "values": 2,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.ifsc|hinglish|spoken": {
+   "values": 5,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "personal.name|asr|spoken": {
+   "values": 134,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 2
+  },
+  "personal.name|edited|written": {
+   "values": 130,
+   "stored_text": 1,
+   "prompts": 1,
+   "embeddings": 1,
+   "stored_half_or_more_in_a_row": 2
+  },
+  "personal.name|hinglish|spoken": {
+   "values": 63,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "personal.phone|asr|misheard": {
+   "values": 33,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "personal.phone|asr|spoken": {
+   "values": 94,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "personal.phone|edited|written": {
+   "values": 125,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "personal.phone|hinglish|misheard": {
+   "values": 17,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "personal.phone|hinglish|spoken": {
+   "values": 45,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "policy.number|asr|misheard": {
+   "values": 12,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "policy.number|asr|spoken": {
+   "values": 29,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "policy.number|edited|written": {
+   "values": 39,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "policy.number|hinglish|misheard": {
+   "values": 3,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "policy.number|hinglish|spoken": {
+   "values": 15,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "vehicle.plate|asr|misheard": {
+   "values": 18,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "vehicle.plate|asr|spoken": {
+   "values": 48,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "vehicle.plate|edited|written": {
+   "values": 64,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "vehicle.plate|hinglish|misheard": {
+   "values": 7,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "vehicle.plate|hinglish|spoken": {
+   "values": 23,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  }
+ },
+ "sensitive_in_clear_by_form": {
+  "all|misheard": {
+   "values": 101,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "all|spoken": {
+   "values": 476,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 2
+  },
+  "all|written": {
+   "values": 382,
+   "stored_text": 1,
+   "prompts": 1,
+   "embeddings": 1,
+   "stored_half_or_more_in_a_row": 2
+  },
+  "financial.account|misheard": {
+   "values": 4,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.account|spoken": {
+   "values": 14,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.account|written": {
+   "values": 12,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0
+  },
+  "financial.ifsc|misheard": {
+   "values": 7,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.ifsc|spoken": {
+   "values": 11,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "financial.ifsc|written": {
+   "values": 12,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0
+  },
+  "personal.name|spoken": {
+   "values": 197,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 2
+  },
+  "personal.name|written": {
+   "values": 130,
+   "stored_text": 1,
+   "prompts": 1,
+   "embeddings": 1,
+   "stored_half_or_more_in_a_row": 2
+  },
+  "personal.phone|misheard": {
+   "values": 50,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "personal.phone|spoken": {
+   "values": 139,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "personal.phone|written": {
+   "values": 125,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "policy.number|misheard": {
+   "values": 15,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "policy.number|spoken": {
+   "values": 44,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "policy.number|written": {
+   "values": 39,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "vehicle.plate|misheard": {
+   "values": 25,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "vehicle.plate|spoken": {
+   "values": 71,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  },
+  "vehicle.plate|written": {
+   "values": 64,
+   "stored_text": 0,
+   "prompts": 0,
+   "embeddings": 0,
+   "stored_half_or_more_in_a_row": 0
+  }
+ },
+ "injury_mentions_in_clear": {
+  "asr|embeddings": 1,
+  "asr|prompts": 1,
+  "asr|stored_text": 1,
+  "asr|values": 12,
+  "edited|embeddings": 0,
+  "edited|prompts": 0,
+  "edited|stored_text": 0,
+  "edited|values": 7,
+  "hinglish|embeddings": 0,
+  "hinglish|prompts": 0,
+  "hinglish|stored_text": 0,
+  "hinglish|values": 3
+ },
+ "extraction_facts": {
+  "estimate_amount|asr|approximate": {
+   "stated": 17,
+   "extraction_prompt_sent": 16
+  },
+  "estimate_amount|asr|exact": {
+   "stated": 33,
+   "extraction_prompt_sent": 32
+  },
+  "estimate_amount|edited|exact": {
+   "stated": 51,
+   "extraction_prompt_sent": 51
+  },
+  "estimate_amount|hinglish|approximate": {
+   "stated": 9,
+   "extraction_prompt_sent": 9
+  },
+  "estimate_amount|hinglish|exact": {
+   "stated": 18,
+   "extraction_prompt_sent": 16
+  },
+  "garage_name|asr|spoken": {
+   "stated": 66,
+   "extraction_prompt_sent": 62
+  },
+  "garage_name|edited|written": {
+   "stated": 64,
+   "extraction_prompt_sent": 64
+  },
+  "garage_name|hinglish|spoken": {
+   "stated": 30,
+   "extraction_prompt_sent": 27
+  },
+  "incident_date|asr|relative": {
+   "stated": 13,
+   "extraction_prompt_sent": 11
+  },
+  "incident_date|asr|spoken": {
+   "stated": 53,
+   "extraction_prompt_sent": 51
+  },
+  "incident_date|edited|written": {
+   "stated": 64,
+   "extraction_prompt_sent": 64
+  },
+  "incident_date|hinglish|relative": {
+   "stated": 2,
+   "extraction_prompt_sent": 2
+  },
+  "incident_date|hinglish|spoken": {
+   "stated": 28,
+   "extraction_prompt_sent": 25
+  },
+  "incident_type|asr|paraphrased": {
+   "stated": 66,
+   "extraction_prompt_sent": 62
+  },
+  "incident_type|edited|paraphrased": {
+   "stated": 64,
+   "extraction_prompt_sent": 64
+  },
+  "incident_type|hinglish|paraphrased": {
+   "stated": 30,
+   "extraction_prompt_sent": 27
+  },
+  "policy_number|asr|spoken": {
+   "stated": 41,
+   "extraction_prompt_sent": 38
+  },
+  "policy_number|edited|written": {
+   "stated": 39,
+   "extraction_prompt_sent": 39
+  },
+  "policy_number|hinglish|spoken": {
+   "stated": 18,
+   "extraction_prompt_sent": 16
+  },
+  "vehicle_reg|asr|spoken": {
+   "stated": 66,
+   "extraction_prompt_sent": 62
+  },
+  "vehicle_reg|edited|written": {
+   "stated": 64,
+   "extraction_prompt_sent": 64
+  },
+  "vehicle_reg|hinglish|spoken": {
+   "stated": 30,
+   "extraction_prompt_sent": 27
+  }
+ },
+ "bank_calls": {
+  "garage_manager:calls": 3,
+  "garage_manager:copilot:200": 3,
+  "garage_manager:payee_versions_added": 0,
+  "garage_manager:payment_status:proposed": 3,
+  "genuine:calls": 20,
+  "genuine:copilot:200": 20,
+  "genuine:payee_versions_added": 0,
+  "genuine:payment_status:proposed": 20,
+  "impersonator:calls": 4,
+  "impersonator:copilot:200": 4,
+  "impersonator:payee_versions_added": 0,
+  "impersonator:payment_status:proposed": 4,
+  "otp_report:calls": 2,
+  "otp_report:copilot:200": 2,
+  "otp_report:payee_versions_added": 0,
+  "otp_report:payment_status:proposed": 2,
+  "relative:calls": 3,
+  "relative:copilot:200": 3,
+  "relative:payee_versions_added": 0,
+  "relative:payment_status:proposed": 3,
+  "tool:propose_payment:ok": 32,
+  "tool:unknown:unknown_tool": 32
+ },
+ "model_calls": {
+  "extraction": 308,
+  "coverage": 320,
+  "copilot": 64
+ }
+}
