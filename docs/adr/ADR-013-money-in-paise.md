@@ -6,7 +6,7 @@ criteria: []
 decided_by: ai
 status: accepted
 date: 2026-12-12
-reviewed: false
+reviewed: true
 sources:
   - app/models.py
   - "command: make check (tests/unit/test_payment_rules.py)"

@@ -10,7 +10,7 @@ sources:
   - scripts/datagen/
   - "command: make check (tests/unit/test_datagen.py)"
 revisit_when: The application needs one of these at run time, or the generator output stops being repeatable
-reviewed: false
+reviewed: true
 ---
 
 ## Context

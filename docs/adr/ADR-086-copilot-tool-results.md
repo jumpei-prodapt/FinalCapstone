@@ -11,7 +11,7 @@ sources:
   - docs/adr/ADR-078-investigation-notes.md (notes are never a tool result)
   - "command: uv run python -c \"from app.privacy.scan import holds_clear_value as h; print(h('2026-12-13T17:06:39Z'), h('2026-12-13'))\"   (True False: a full timestamp reads as a number to the gateway)"
 revisit_when: The gateway's check learns to tell timestamps from phone and account numbers
-reviewed: false
+reviewed: true
 ---
 
 ## Context

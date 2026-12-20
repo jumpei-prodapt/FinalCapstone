@@ -12,7 +12,7 @@ sources:
   - tests/support/api.py (callers authenticate with Authorization Bearer, as the workbench does)
   - "command: uv run pytest tests/integration/test_workbench_ui.py -q"
 revisit_when: Real sign-in (SSO/OIDC) is in scope, or the workbench is served to anyone beyond the presenter's machine
-reviewed: false
+reviewed: true
 ---
 
 ## Context

@@ -12,7 +12,7 @@ sources:
   - docs/adr/ADR-073-unmask-unblur-entitlement.md (the unmask log event carries reason=purpose:<code>)
   - "command: uv run pytest tests/access_negative/test_unmask_unblur.py tests/leakage -q"
 revisit_when: Logging moves to a structured logging library with its own record layout
-reviewed: false
+reviewed: true
 ---
 
 ## Context

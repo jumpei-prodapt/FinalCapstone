@@ -13,7 +13,7 @@ sources:
   - "command: git diff --stat origin/main...HEAD -- app/ harness/ eval/ tests/acceptance/ AGENTS.md Makefile   (empty: no application, API or protected-path change)"
   - "command: uv run pytest -q tests/integration/test_copilot_panel_ui.py -k chosen_claim_tab"
 revisit_when: The claim-screen header (what the claim waits for, whose turn; W190) is built, or the presentation is over and the mixed-language screen titles are revisited
-reviewed: false
+reviewed: true
 ---
 
 ## Context

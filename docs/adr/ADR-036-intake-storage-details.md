@@ -12,7 +12,7 @@ sources:
   - app/models.py (Document, DocumentOriginal, DocumentWarning), app/domain.py (IntakeKind)
   - "command: uv run pytest tests/integration/test_m1_schema.py tests/integration/test_intake_storage.py"
 revisit_when: Extraction classifies documents (estimate, invoice, police report), or migrations replace create_all
-reviewed: false
+reviewed: true
 ---
 
 ## Context

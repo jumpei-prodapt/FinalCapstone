@@ -12,7 +12,7 @@ sources:
   - "command: uv run --frozen pytest tests/integration/test_fraud_warning.py"
   - "command: uv run --frozen --group browser pytest web/browser_tests/test_flow.py"
 revisit_when: Investigators need to compare multiple unresolved estimates side by side.
-reviewed: false
+reviewed: true
 ---
 
 ## Context

@@ -13,7 +13,7 @@ sources:
   - "command: uv run --frozen pytest tests/integration/test_web_evidence_ops.py tests/integration/test_web_replaces_workbench.py"
   - "command: uv run --frozen --group browser pytest web/browser_tests/test_evidence_ops.py"
 revisit_when: The API offers a read of a prior damage run or the monitoring runbook changes.
-reviewed: false
+reviewed: true
 ---
 
 ## Context
