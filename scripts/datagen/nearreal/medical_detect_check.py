@@ -10,8 +10,9 @@ runs the recognisers and, where the code has one, the medical detector, and writ
 - detector recall on plan B's medical documents, per subtype and per scan level;
 - documents that are not medical but read as medical (false positives), per set and kind;
 - `medical.*` spans found, per set and kind;
-- one digest per set of every text's spans: run on two checkouts, equal digests mean the
-  recognisers find the same spans there (the "nothing else changed" check).
+- one digest of every text's spans per set, medical documents apart: run on two
+  checkouts, equal digests mean the recognisers find the same spans there (the "nothing
+  else changed" check).
 
 Only counts and digests are written (evidence/near-real-data/plan-b/medical_detect.json):
 never a value.
@@ -100,9 +101,10 @@ def check(sample: Path) -> dict[str, Any]:
         spans = [
             [(s.start, s.end, s.data_class) for s in find_spans(p)] if p else [] for p in pages
         ]
-        digests.setdefault(group, hashlib.sha256())
-        digests[group].update(json.dumps([key, spans]).encode())
         medical = labels["kind"] == "medical_report"
+        part = f"{group}:{'medical' if medical else 'not_medical'}"
+        digests.setdefault(part, hashlib.sha256())
+        digests[part].update(json.dumps([key, spans]).encode())
         counted[f"{group}:{'medical' if medical else labels['kind']}"] += 1
         for page in spans:
             for _start, _end, data_class in page:
