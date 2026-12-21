@@ -1,6 +1,6 @@
 # Residual risk register
 
-**Numbers as of 2026-12-17, main at `8138e9e`; R27 to R29 as of 2026-12-19, main at `cd73983`; R30 and the W196 part of R1 added on 2026-12-19 from [near-real-data.md](../evidence/near-real-data.md); R11 updated on 2026-12-20 for ADR-181 (§6.5.1) and ADR-183 (§6.5.2).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`; R27 to R29 as of 2026-12-19, main at `cd73983`; R30 and the W196 part of R1 added on 2026-12-19 from [near-real-data.md](../evidence/near-real-data.md); R11 updated on 2026-12-20 for ADR-181 (§6.5.1) and ADR-183 (§6.5.2), and R30 for ADR-182 (§7.2), by PRs #158 to #162; R11 and R30 are true at main `094f0bb` (2026-12-21).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 State on 2026-12-17 (main at 8138e9e); load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148). Open risks that remain if this design went to a pilot, drawn from
 [weaknesses.md](weaknesses.md). Likelihood and impact are our judgement (High / Medium /

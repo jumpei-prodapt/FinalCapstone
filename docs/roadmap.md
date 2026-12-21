@@ -18,7 +18,7 @@ Sources used for thresholds: the assignment's non-functional requirements ("**PD
 the eval gate's thresholds in [eval/thresholds.yaml](../eval/thresholds.yaml) ("**eval
 gate**"), [business-case.md](business-case.md) ("**BC §n**"),
 [architecture.md](architecture.md) ("**Arch §n**"), and the W and R rows in
-[weaknesses.md](weaknesses.md) and [risk-register.md](risk-register.md). Evidence ids (E1–E33)
+[weaknesses.md](weaknesses.md) and [risk-register.md](risk-register.md). Evidence ids (E1–E40)
 are those of [evidence/README.md](../evidence/README.md).
 
 ## 1. Phase 1: proof of concept (this week)
@@ -69,8 +69,10 @@ are those of [evidence/README.md](../evidence/README.md).
   agreement with the calibration labels is below ADR-133's 0.8 line for faithful (κ 0.77) and
   citation support (κ 0.60), so those two scores are estimates (ADR-168, accepted: reported as estimates for the
   presentation, then the cause is diagnosed; W330, W331).
-- **Plan B's synthetic medical documents show health identifiers left in clear** (W317–W319),
-  measured offline only; no plan-B document went to a real model.
+- **Plan B's synthetic medical documents showed health identifiers left in clear** (W317–W319),
+  measured offline only; no plan-B document went to a real model. ADR-181 and ADR-183
+  (2026-12-20) tokenise them; 3 IP numbers one edit away, 2 of 30 diagnoses and 1 of 15 FIR
+  injury texts remain in the injury summary prompt (W390, W393).
 - **The seeded vulnerability has not been received**, so E10 is pending.
 - **Q1 and Q4 were never walked in the browser with the real model** (W102). The demo's copilot
   questions were answered by the real model through the API on 2026-12-17: 33 of 35, 2 held,
@@ -105,7 +107,7 @@ shadow pilot handles real personal data, so these also gate entry.
 
 | Criterion | Threshold (source) | Current status | What closes it | Planned date |
 |---|---|---|---|---|
-| Masking recall on realistic text (R1) | A leak rate per class measured on documents not written by us; 0 clear values in prompts and vectors in that sample (red line 1) | **Not met**: on synthetic values made realistic, after ADR-156, undeclared names left in clear and passed by the gateway 10 of 300 as written and 25 of 300 with one OCR-style misread on a held-out set by the rules' own author, so not independent ([pii-recall.md](../evidence/pii-recall.md) §7.2; W284); a dropped character in a strict shape still leaks (W205–W207); hospital identifiers on synthetic medical documents stay in clear (W317); nothing measured on documents not written by us | NER recogniser or cue-less shapes, then a measured leak rate | Not scheduled |
+| Masking recall on realistic text (R1) | A leak rate per class measured on documents not written by us; 0 clear values in prompts and vectors in that sample (red line 1) | **Not met**: on synthetic values made realistic, after ADR-156, undeclared names left in clear and passed by the gateway 10 of 300 as written and 25 of 300 with one OCR-style misread on a held-out set by the rules' own author, so not independent ([pii-recall.md](../evidence/pii-recall.md) §7.2; W284); a dropped character in a strict shape still leaks (W205–W207); hospital identifiers on synthetic medical documents are tokenised since ADR-181 and ADR-183, with 3 IP numbers one edit away and 2 of 30 diagnoses left in the injury summary prompt (W317, W390, W393); nothing measured on documents not written by us | NER recogniser or cue-less shapes, then a measured leak rate | Not scheduled |
 | Redaction on real photos (R2, R3) | Plate and face miss rates measured on labelled real photos; 0 sharp plates or faces sent in that sample (red line 1) | **Not met**: on the test split of 882 real photos (not Indian) 0 of 902 plates sent sharp since ADR-157, but 5 of 1,840 on the valid split and 16 of 645 small plates on train are (E23; W199, W288); 0 sharp in 348 synthetic variants (E16); faces tested only with a scripted detector (W48, W55) | Small plates (W199), Indian plates (W175) and a face miss rate on labelled real photos | Not scheduled |
 | Identity (R12) | SSO (OIDC) with short-lived tokens; staff limited to assigned claims; the demo picker absent (Arch §4) | **Not met** (W5, W11, W100) | OIDC sign-in and assignment-based access | Not scheduled |
 | DPDP duties (R18) | Retention period per record type set by the client's compliance team; erasure built; a legal reading on sending tokenised health text to an external model (BC §2.5) | **Not met** (W127) | Compliance decision and the erasure job | Not scheduled |
@@ -184,7 +186,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 ## 5. Every weakness mapped to a phase
 
-The table covers W1–W162 and W211. W163 and later came in on main after it was written and are not mapped here: read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id W328 on main at 8138e9e, 2026-12-17). **Gate** = closes before the pilot starts (section 2);
+The table covers W1–W162 and W211. W163 and later came in on main after it was written and are not mapped here: read [weaknesses.md](weaknesses.md), whose Plan / status column gives each one's close condition (highest id W404 on main at 094f0bb, 2026-12-21). **Gate** = closes before the pilot starts (section 2);
 **P2** = closes during the pilot; **P3** = closes before production; **accepted** = kept
 as is, with the reason; **closed** = resolved on main.
 

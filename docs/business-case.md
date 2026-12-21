@@ -141,7 +141,7 @@ in the official material** (this does not mean "cannot"); ? = not researched.
 | Photo damage assessment | ◎ | – | – | △ image input exists (S6) | △ an LLM baseline, unscored (W95) |
 | Fraud correlation | △ image fraud (Inspektlabs, S15) | ◎ scores, document tampering, networks (S18, S19) | – (connects to partners, S19) | – | △ four rules (ADR-049, ADR-145: photo reuse, inflated estimate, payee change before settlement, accounts or phones shared across claims), measured on 9 synthetic claims, the v2 set and the Kaggle labels ([metrics](../evidence/metrics.md) §2, [shared-accounts](../evidence/shared-accounts.md)) |
 | **Approved payouts, payee-change control** | – | – (returns a score; something else stops the payment) | △ has workflow; payee-change control not described | – | △ built: authority limits, no self-approval, hold on investigation, payee change voids approval (APPROVAL-T01…T06, PAYEE-CHANGE-OOB-TWO-APPROVERS). Not built: a check that the claimant is the policyholder; the account given at intake is paid as filed (W211) |
-| Pseudonymisation and image blur by design | ? | ? | ? | ? build it yourself | △ built and tested on canaries (65 leakage tests, 0 hits, [metrics](../evidence/metrics.md) §3); our own near-real stress runs found leaks it does not stop yet: undeclared and misread names (W284), small plates on real photos (W288), hospital identifiers (W317), spoken numbers in call transcripts (W322) ([exceptions-and-limitations](exceptions-and-limitations.md) §1, Security row) |
+| Pseudonymisation and image blur by design | ? | ? | ? | ? build it yourself | △ built and tested on canaries (65 leakage tests, 0 hits, [metrics](../evidence/metrics.md) §3); our own near-real stress runs found leaks it does not stop yet: undeclared and misread names (W284), small plates on real photos (W288), hospital identifiers (W317) and spoken numbers in call transcripts (W322), both partly fixed on 2026-12-20 by ADR-181 and ADR-182 (residuals: 3 IP numbers one edit away, 2 diagnoses, 1 FIR injury text; W393, W395) ([exceptions-and-limitations](exceptions-and-limitations.md) §1, Security row) |
 
 The "–" and "?" cells mean **the vendor's feature pages did not describe it.** We did not
 try the products. A product may have the feature under contract.
@@ -250,7 +250,7 @@ market study done].
 | Claim | Evidence |
 |---|---|
 | Key-field extraction 0.971 (238/245) on text documents | [evidence/metrics.md §1.1](../evidence/metrics.md) (scans and photos not scored, W95) |
-| Coverage agreement 0.887 (47/53), above the 0.80 target on the gate's synthetic labels; the six misses on that recording are all `unclear` (first measurement 0.774 on 31 cases, before the fix). On 160 near-real claims, real model, once: 0.556 | [evidence/metrics.md §1.2](../evidence/metrics.md), [near-real-data.md](../evidence/near-real-data.md) §4, W108 |
+| Coverage agreement 0.887 (47/53) per claim, above the 0.80 target on the gate's synthetic labels; per condition 0.736 (103/140), every miss `unclear` against `met` (W387); the six claim-level misses on that recording are all `unclear` (first measurement 0.774 on 31 cases, before the fix). On 160 near-real claims, real model, once: 0.556 | [evidence/metrics.md §1.2](../evidence/metrics.md), [near-real-data.md](../evidence/near-real-data.md) §4, W108 |
 | Citation faithfulness 1.000 (75/75; 17 abstained) | [evidence/metrics.md §1.3](../evidence/metrics.md) |
 | Fraud rules: each scenario found, no normal claim flagged, on 9 synthetic claims (upper bound) | [evidence/metrics.md §2](../evidence/metrics.md), `tests/integration/test_fraud_measure.py` |
 | No seeded canary value in prompts, replies, responses, logs, vectors, traces (0 hits); recall on values the recognisers have not seen is not proven (W21, W39, W132) | [evidence/metrics.md §3](../evidence/metrics.md), `tests/leakage` |
@@ -339,8 +339,9 @@ required RPM = peak claims per minute × model calls per claim
   Launch 10,000 RPM and 10,000,000 TPM; Grow 30,000 RPM and 180,000,000 TPM.
 - At 100 claims a minute, TPM binds on Luna when a claim uses more than **20,000 tokens
   (Build), 100,000 (Launch) or 1,800,000 (Grow)** [calculated: TPM ÷ 100].
-- Measured: **13,491 tokens and 9.49 calls a claim** in the load test (section 4.2; that
-  figure was measured on the fixture photos; with the damage tokens measured on public
+- Estimated from the load test's measured per-stage tokens: **13,491 tokens and 9.49 calls a
+  claim**, assuming 2 copilot questions and 5% of a summary a claim (section 4.2; the per-stage
+  tokens were measured on the fixture photos; with the damage tokens measured on public
   photos (prompt damage-v3) a claim uses about 14,235 tokens and costs ₹0.2130,
   [evidence/damage-public.md](../evidence/damage-public.md)), so at 100 claims a
   minute and ε_retry = 0: **949 requests and 1,349,107 tokens a minute** [calculated].
@@ -544,7 +545,8 @@ The full list, with impact and the production fix for each item, is
 [evidence index](../evidence/README.md). The ones that matter most for this case:
 
 - **Coverage agreement meets the target only on the gate's synthetic labels** (0.887
-  against 0.80, Wilson 95% interval 0.774 to 0.947; W108, W94). On that recording the six
+  against 0.80, Wilson 95% interval 0.774 to 0.947; W108, W94), per claim; per condition it is
+  0.736 (103/140), every miss `unclear` against `met` (W387). On that recording the six
   misses are `unclear`; on the 160 near-real claims agreement is 0.556 and 5 claims labelled
   not met came back met, and one of three later real-model runs fast-tracked a claim
   labelled not met ([multi-agent-comparison.md](../evidence/multi-agent-comparison.md)). A

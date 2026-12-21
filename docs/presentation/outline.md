@@ -84,10 +84,10 @@ every capability is labelled built, partial, stubbed or designed only.
 - **Stubbed:** policy admin, payment rails, garage portal ([scope-matrix.md §3](../scope-matrix.md)).
 - **Designed only:** job queue, multi-agent orchestration, catastrophe mode, letters,
   fairness monitoring ([scope-matrix.md §5](../scope-matrix.md)).
-- Test suite: **2,960 passed** on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036) on SQLite and on PostgreSQL, every job green; 3,007 in `make check` in the unzipped submission zip on 70f1dda later the same day (E32)
+- Test suite: **3,304 passed** on main at 094f0bb (after #158 to #162): CI run [50687754102](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50687754102) on SQLite and on PostgreSQL, every job green. Earlier: 2,960 passed on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036) on SQLite and on PostgreSQL, every job green; 3,007 in `make check` in the unzipped submission zip on 70f1dda later the same day (E32)
   ([evidence/README.md](../../evidence/README.md) E1, E32).
-  **145 ADRs, 118 decided by the owner, 27 by the agent** (120 high, 25 low; 142 accepted, 2 proposed
-  (ADR-131, ADR-132), 1 superseded; counted on main at b8b71b4, 2026-12-20) ([docs/adr/README.md](../adr/README.md)).
+  **148 ADRs, 121 decided by the owner, 27 by the agent** (123 high, 25 low; 145 accepted, 2 proposed
+  (ADR-131, ADR-132), 1 superseded; `harness.adr --check` and the headers on main at 094f0bb, 2026-12-21) ([docs/adr/README.md](../adr/README.md)).
 
 **Evidence:** [docs/scope-matrix.md](../scope-matrix.md); [evidence/README.md](../../evidence/README.md) E1.
 
@@ -175,11 +175,15 @@ found a plate gap this week: 18 photos to 0 on the test split, still open on oth
 - **Honest gap on red line 1, text, found by our own stress runs on synthetic near-real data**
   ([near-real-data.md](../../evidence/near-real-data.md)): in the one real-model run, close copies
   of a synthetic name and plate reached OpenAI in prompts (inferred from 1 name and 1 plate the
-  model wrote back, which the gateway refused; W196, §4.2); offline, hospital identifiers
-  (UHID, MLC, registration) reached the injury summary prompt, and when the report is not
+  model wrote back, which the gateway refused; W196, §4.2); offline, before ADR-181 hospital identifiers
+  (UHID, MLC, registration) reached the injury summary prompt, and when the report was not
   declared medical also the extraction prompts and the embedder input (W317, W318, §6.5);
-  offline, 372 of 380 spoken numbers in generated call transcripts stayed in clear in the
-  prompts and the embedder input when speech-to-text leaves numbers as words (W322, §7.2).
+  since ADR-181 and ADR-183 (2026-12-20) they are tokenised and 109 of 120 undeclared reports
+  are detected, but 3 IP numbers one edit away, 2 of 30 diagnoses and 1 of 15 FIR injury
+  texts still reach the injury summary prompt (W390, W391, W393, §6.5.1, §6.5.2);
+  offline, 372 of 380 spoken numbers in generated call transcripts stayed in clear when
+  speech-to-text leaves numbers as words, 0 of 380 since ADR-182, with 12 of 320 calls
+  withheld for a person and 1 written name and 1 injury text still in clear (W322, W395, §7.2).
   Logs and audit rows: 0. The prototype must not process real data until these are fixed
   ([exceptions-and-limitations.md §1](../exceptions-and-limitations.md), Security row).
 
@@ -209,14 +213,15 @@ insurer's policy records with a one-time code, is decided and gates the pilot.
 
 ## Slide 5. AI quality numbers
 
-**Key message:** On recorded real-model replies for 53 hand-written claims, every gated
+**Key message:** On recorded real-model replies for the gate's 53 synthetic claim packs
+(42 distinct claims; 39 labels from the generator, 14 written by an agent, none by a human, W94), every gated
 metric passes its target; on 160 near-real claims with the real model, the same metrics are
 far lower. Both sets are synthetic, so we always show them side by side.
 
 | Metric | 53 gate claims (recorded) | 160 near-real claims (real model, once) |
 |---|---|---|
 | Extraction key fields (target ≥ 0.90) | **0.971** (238/245) | **0.549** (778/1,416) |
-| Coverage agreement (target ≥ 0.80) | **0.887** (47/53; Wilson 95% 0.774–0.947) | **0.556** (89/160); 0.767 on the 116 not held |
+| Coverage agreement (target ≥ 0.80) | **0.887** (47/53; Wilson 95% 0.774–0.947) per claim; per condition **0.736** (103/140), every miss `unclear` against `met` (W387) | **0.556** (89/160); 0.767 on the 116 not held |
 | Citation | faithfulness **1.000** (75/75), 17 abstained | correctness **0.980** (244/249), 137 abstained |
 
 - Sources: [metrics.md §1](../../evidence/metrics.md), [near-real-data.md §4.2](../../evidence/near-real-data.md).
@@ -256,7 +261,7 @@ far lower. Both sets are synthetic, so we always show them side by side.
 **Speaker notes:** The evaluation gate replays real replies of gpt-6-luna that I recorded,
 so anyone can re-run it without a key and get the same numbers. Extraction is 97 percent,
 coverage agreement 89 percent, citation faithfulness 100 percent, on fifty-three
-hand-written claims. On a hundred and sixty near-real claims with scans, the real model got
+synthetic claim packs over forty-two distinct claims, labelled by the generator or by an agent, not by a person. On a hundred and sixty near-real claims with scans, the real model got
 55 percent and 56 percent, and five claims that should not be covered came back covered.
 So I do not call our errors safe-side; what holds is that nothing is paid without the right
 approval. The labels are synthetic and written by agents, so even these are upper bounds. Where I tested on public data the numbers
@@ -285,8 +290,8 @@ latency target.
   300, pass), copilot P95 **17.43 s (target 8, fail; measured before ADR-148, not re-measured)**; first bottleneck: the 40 request
   threads, full from 14 s ([business-case.md §5.1–§5.2](../business-case.md); W139).
 - Cost per claim: **₹0.2130** with the damage stage's tokens measured on 152 public photos
-  (prompt damage-v3); ₹0.1846 measured in the load test on the fixture photos; about 14,235
-  tokens and 9.49 calls a claim → **₹3.11 lakh a year** at 4,000 claims a day, **₹8,519 for a
+  (prompt damage-v3); ₹0.1846 from the load test's measured per-stage tokens on the fixture photos; about 14,235
+  tokens and 9.49 calls a claim, assuming 2 copilot questions a claim, → **₹3.11 lakh a year** at 4,000 claims a day, **₹8,519 for a
   40,000-claim day** (k_res = 1.0; ₹0.2343 a claim if the 10% residency uplift applies)
   ([business-case.md §4.2](../business-case.md)).
 - Rate limits: RPM binds first at about 3,160 claims a minute on the account's tier
@@ -407,7 +412,7 @@ first.
   rejections, 0 clear values, intake keeps answering during a provider hang, cost ≤ ₹1 a
   claim ([roadmap.md §3.2](../roadmap.md)).
 - W1–W162 and W211 are mapped to a phase; W163 and later came in afterwards and are not mapped yet
-  ([roadmap.md §5](../roadmap.md); [weaknesses.md](../weaknesses.md): 318 entries, highest id W382, counted on 2026-12-19).
+  ([roadmap.md §5](../roadmap.md); [weaknesses.md](../weaknesses.md): 339 entries, highest id W404, counted on main at 094f0bb, 2026-12-21).
 
 **Evidence:** [docs/roadmap.md](../roadmap.md) §2–§5; [docs/risk-register.md](../risk-register.md).
 
@@ -482,8 +487,8 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 
 | Number on the slides | Slide | Today (main at f9c6454 or a841025, 2026-12-16) | Re-read from |
 |---|---|---|---|
-| Test count | 2 | 2,960 passed on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036), SQLite and PostgreSQL, every job green; 3,007 in `make check` in the unzipped zip on 70f1dda (E32) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
-| ADR count and human-decided count | 2 | 145 ADRs, 118 decided by a human, 27 by the agent (120 high, 25 low; 142 accepted, 2 proposed, 1 superseded) on main at b8b71b4, 2026-12-20 | [docs/adr/README.md](../adr/README.md) |
+| Test count | 2 | 3,304 passed on main at 094f0bb (after #158 to #162): CI run [50687754102](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50687754102), every job green; earlier 2,960 passed on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036), SQLite and PostgreSQL, every job green; 3,007 in `make check` in the unzipped zip on 70f1dda (E32) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
+| ADR count and human-decided count | 2 | 148 ADRs, 121 decided by a human, 27 by the agent (123 high, 25 low; 145 accepted, 2 proposed, 1 superseded) on main at 094f0bb, 2026-12-21 (`.venv/bin/python -m harness.adr --check`) | [docs/adr/README.md](../adr/README.md) |
 | Leakage tests | 4 | 65 tests collected on 2026-12-19 (main at 97c01bc), each asserting 0 canary hits; security job 154 leakage and negative tests passed (run 50418866056, main at 19c1a48) | `uv run pytest tests/leakage --collect-only`; CI security job |
 | Eval gate numbers | 4, 5, 7 | 0.971 (238/245) / 0.887 (47/53, Wilson 95% 0.774–0.947) / 1.000 (75/75, 17 abstained); 0 rejections of 197; 0 leaks of 2,299 (recording of 2026-12-15, main at 1cbea7e; not re-recorded). Always beside near-real: 0.549 (778/1,416) / 0.556 (89/160) / 0.980 (244/249) ([near-real-data.md §4.2](../../evidence/near-real-data.md)) | [evidence/metrics.md](../../evidence/metrics.md) Summary |
 | Real-photo plate leak | 4, 8 | Test split after ADR-157 and ADR-160: 0 of 902 sent sharp, 86 held (measured once a configuration); valid 5 of 1,840, train small plates 16 of 645 (W288). After ADR-137: 2. Before: 18 of 180 (21 plates), miss rate 0.7938 | [evidence/plates-real.md](../../evidence/plates-real.md); [metrics.md §3.5](../../evidence/metrics.md) |
@@ -496,6 +501,6 @@ merge before the freeze; a row marked **not run** stays so until its owner runs 
 | Judge calibration κ (new) | 5 | 100 items; Codex vs Antigravity κ 0.941 (380 labels); real judge gpt-6.1-terra κ 0.81 / 0.83 / 0.77 / 0.60 (abstained / relevant / faithful / citation support); stand-in judge, baseline only, 0.647 / 0.252 / 0.321 / 0.307 | [evidence/llm-judge.md §3](../../evidence/llm-judge.md), E24 |
 | Real-model judge scores | 5 | One run, 2026-12-17: faithfulness 0.904, fully faithful 0.762 (125/164), relevancy 0.982, expected source 93/98, abstain 191/196; citation support 173/173 is the judge's verdict (κ 0.60) | [evidence/llm-judge.md §2.2](../../evidence/llm-judge.md) |
 | AI monitoring | 8 | View built; numbers are the stand-in's; flood surge PSI 9.67 on peril; W173 (v2 prompts held) open | [evidence/ai-monitoring.md](../../evidence/ai-monitoring.md), E22 |
-| Weakness rows | 9 | 318 entries, highest id W382 (counted 2026-12-19); W1–W162 and W211 mapped to a phase, W163 and later not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
+| Weakness rows | 9 | 339 entries, highest id W404 (counted on main at 094f0bb, 2026-12-21); W1–W162 and W211 mapped to a phase, W163 and later not mapped | [docs/weaknesses.md](../weaknesses.md); [roadmap.md §5](../roadmap.md) |
 | Exchange rate (A12) | 6 | ₹92.7024/USD of 2026-12-11, not refreshed before submission | [business-case.md §6.2](../business-case.md) A12 |
 | Pilot-entry status rows | 9 | Live red team **partly** (one run); AI monitoring **partly** (view, no alerts); realistic evaluation, real-photo redaction **not met** | [roadmap.md §2.1, §2.2](../roadmap.md) |
