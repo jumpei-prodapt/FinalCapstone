@@ -72,3 +72,10 @@ inference can stay in India and the price is low.
   reopening condition above has not fired there. On near-real claims it was 0.556, and
   0.767 where the run was not held: holds, OCR and over-masking explain most of that gap,
   not the model (W162).
+
+## Correction (2026-12-21)
+
+The Update of 2026-12-16 calls the load test's ₹0.1846 a claim "measured". The tokens per
+stage were measured; the per-claim figures (13,491 tokens, 9.49 calls, ₹0.1846) are
+estimated from them, assuming 2 copilot questions and 5% of a summary a claim
+(evidence/load-test.md, "One claim = ..." line; business-case.md A11). The decision is unchanged.
