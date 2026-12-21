@@ -148,7 +148,7 @@ flowchart LR
 | Embeddings | Local BAAI/bge-small-en-v1.5 (384 dimensions) on our own compute; vectors in pgvector next to the claim | ADR-004, ADR-039 |
 | OCR | Self-hosted in zone A. Tesseract in the prototype; Azure Document Intelligence in India is a production candidate, availability and price to confirm | ADR-004, ADR-019 |
 | Image redaction | OpenCV shape plate detector plus two trained plate models (LPD-YuNet through OpenCV, YOLOv9-t through ONNX Runtime; files committed with checksums); a photo is released only when a model vouches for a plate; small rows of text a text detector (PP-OCRv3) finds are blurred too; an unsure plate-model box larger than 0.059 of the photo does not count; Haar face cascades | ADR-055, ADR-056, ADR-137, ADR-157, ADR-160 |
-| Images to the model | Only the redactor's output type, only for the damage stage | ADR-046 |
+| Images to the model | Only the redactor's output type, only for the damage stage. **Dependency, not confirmed:** under OpenAI's India data residency, image input needs extra approval from OpenAI ([business-case.md §2.5](business-case.md), S8). Image input was confirmed only on the standard API the prototype calls (ADR-010 Update of 2026-12-16); whether the residency project gets image input is not confirmed. Until it is, the in-India path for photos is a dependency of this design, not a fact (W155: the prototype does not use the residency path at all) | ADR-046; W155 |
 | Identity | SSO (OIDC) with short-lived tokens; real sign-in and verified linking for garages and claimants. Claimant identity: the policyholder's registered contact read from the insurer's policy admin system, an OTP to it at first notice, and the out-of-band payee check to that contact (ADR-140, accepted, not built) | W5, W72, W100, W211 |
 | Work queue | PostgreSQL job table (`SKIP LOCKED`) with a lease, retry count with backoff and a dead-letter list; the intake transaction enqueues the jobs, so nothing is lost between them; a worker that dies loses its lease and the job is taken again; external side effects (payout execution) stay idempotent | Project plan (not built); W33, W42, W113 |
 | Audit | Append-only hash chain in the database plus periodic signed checkpoints of the chain head to WORM storage | ADR-015, W12 |
@@ -184,14 +184,19 @@ are arithmetic on stated assumptions.
   40.5 s as measured; 32 calls in flight). Several API processes behind a load balancer; PostgreSQL, not
   SQLite.
 - **Concurrent OCR slots needed** = peak claims per second × OCR pages per claim × seconds
-  per page ÷ target utilisation. Example, every input but one assumed: 40,000 claims a day
-  with a peak factor of 3 (assumed) is 1.39 claims/s; 10 OCR pages per claim (assumed);
-  0.35 s per page (the 0.7 s 2-page synthetic scan above, an elapsed upload time on one
-  laptop, not CPU time); 70% utilisation (assumed) → 1.39 × 10 × 0.35 ÷ 0.7 ≈ 7 concurrent
-  OCR slots at peak. The load test measured 2.00 pages a claim and 0.29 s a page alone
-  (1.00 s at P50 under load on a saturated machine): 5 OCR workers at 1.67 claims a
-  second, 2 at 0.463 [measured inputs, calculated]. Real scans and
-  phone photos of documents will be slower than the synthetic page (untested).
+  per page ÷ target utilisation (the formula of BC §5.1). Two cases, on different inputs:
+  - **Design figure (taken): 5 OCR workers** at the load-test level of 1.67 claims a second
+    (2 at the 40,000-a-day average of 0.463), on the load test's **measured** inputs: 2.00
+    pages a claim and 1.00 s a page (P50 under load on a saturated machine; 0.29 s alone),
+    70% utilisation assumed → 1.67 × 2.00 × 1.00 ÷ 0.7 ≈ 4.8, so 5 [measured inputs,
+    calculated; BC §5.1]. An upper estimate for dedicated workers, and only for 2-page claims.
+  - **What-if, every input but one assumed: 7 OCR slots** if claims averaged 10 pages: 40,000
+    claims a day with a peak factor of 3 (assumed) is 1.39 claims/s; 10 OCR pages per claim
+    (assumed); 0.35 s per page (the 0.7 s 2-page synthetic scan above, an elapsed upload time
+    on one laptop, not CPU time); 70% utilisation (assumed) → 1.39 × 10 × 0.35 ÷ 0.7 ≈ 7.
+    Not the design figure; it shows how the count moves with pages per claim.
+  Real scans and phone photos of documents will be slower than the synthetic page
+  (untested), so either count is re-measured on real documents before sizing.
 - **Documents of up to 100 pages:** the prototype refuses a PDF over 50 pages
   (`too_many_pages`, `app/intake/readers.py`) and an upload over 20 MB, and gives OCR 180 s
   per document, so a single 100-page PDF is not accepted today. Production: raise the page

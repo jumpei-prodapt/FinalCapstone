@@ -152,10 +152,10 @@ In a folder unzipped from `git archive` on 2026-12-19 (main at 70f1dda), `make c
 (3,007 tests, one expected Pillow warning) in about 7 minutes on an Apple silicon laptop shared
 with other jobs, and `make demo-check` passed 103/103 steps without a model key
 ([evidence/zip-dry-run.md](evidence/zip-dry-run.md)). The latest CI run recorded in
-[evidence/ci-runs/](evidence/ci-runs/README.md), run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036)
-on ea35826, passed every job: 2,960 tests on SQLite and on PostgreSQL (both 2026-12-19). The
-latest, run [50687754102](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50687754102) on main at 094f0bb (2026-12-20 UTC, after PRs #158 to #162), passed every job:
-3,304 tests on SQLite and on PostgreSQL, security job 156, eval gate PASS. The PostgreSQL
+[evidence/ci-runs/](evidence/ci-runs/README.md), run [50687754102](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50687754102) on main at 094f0bb (2026-12-20 UTC, after PRs #158 to #162), passed every job:
+3,304 tests on SQLite and on PostgreSQL, security job 156, eval gate PASS. Earlier runs: [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036)
+on ea35826 (2026-12-19) passed every job with 2,960 tests on SQLite and on PostgreSQL, and
+[50525223177](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50525223177) on b8b71b4 (2026-12-19) with 3,007. The PostgreSQL
 targets took 13 to 15 minutes each in the 2026-12-16 dry run; they were not repeated locally.
 
 `make help` lists the rest. Results of each are summarised in

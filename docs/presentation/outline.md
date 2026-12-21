@@ -1,6 +1,6 @@
 # Presentation outline: 10-minute design talk and live demo
 
-**Numbers as of 2026-12-16, main at `a841025` (after #82); test, ADR, leakage-test and weakness counts, plates and the demo order re-read on 2026-12-19 (main at ea35826 and 4a5167e).** Every number comes from `evidence/` ([index](../../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers first read on 2026-12-16 (main at `a841025`, after #82); test, ADR, leakage-test and weakness counts, plates and the demo order re-read on 2026-12-19 (main at ea35826 and 4a5167e); the test and ADR counts re-read again on 2026-12-21 (main at 094f0bb, CI run 50687754102). Each value names its own date and commit.** Every number comes from `evidence/` ([index](../../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 For the panel presentation (Teams, recorded). The owner builds the slides; this
 page is the content. Talk in English. Each slide: key message, bullets, evidence, speaker
@@ -99,8 +99,8 @@ changes go through approval. What is stubbed is what the brief allowed to stub: 
 admin, payment rails, the garage portal. Fraud has four rules now, the newest linking
 claims that share a bank account or a phone. What I did not build is listed just as
 clearly: there is no job queue, and of the Requirement 2 items the judge, the AI monitoring
-view and the investigation hold are partly built, the rest designed only. Two thousand nine
-hundred and sixty tests pass in CI on SQLite and PostgreSQL. The scope matrix has one
+view and the investigation hold are partly built, the rest designed only. Three thousand three
+hundred and four tests pass in CI on SQLite and PostgreSQL. The scope matrix has one
 row per capability the assignment names, with the test id that proves it.
 
 ---
@@ -480,12 +480,12 @@ replayed, which I say on screen.
 
 ## Thursday refresh checklist
 
-"Today" is the value on `main` at `f9c6454` (2026-12-16, after #73–#81), re-read from
-the source on the right on 2026-12-16; test and ADR counts and the weakness range are on
-`a841025` (after #82). On Thursday re-read the same source after the last
+"Today" is the value on `main` at the commit and date each cell names: most rows were read on
+2026-12-16 (`f9c6454`, after #73–#81, or `a841025`, after #82) or 2026-12-19; the test and ADR
+counts were re-read on 2026-12-21 (`094f0bb`, CI run 50687754102). On Thursday re-read the same source after the last
 merge before the freeze; a row marked **not run** stays so until its owner runs it.
 
-| Number on the slides | Slide | Today (main at f9c6454 or a841025, 2026-12-16) | Re-read from |
+| Number on the slides | Slide | Today (each cell names its own commit and date; test and ADR counts re-read 2026-12-21 on 094f0bb, others 2026-12-16 to 2026-12-19) | Re-read from |
 |---|---|---|---|
 | Test count | 2 | 3,304 passed on main at 094f0bb (after #158 to #162): CI run [50687754102](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50687754102), every job green; earlier 2,960 passed on main at ea35826 (2026-12-19, after #145): CI run [50426444036](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50426444036), SQLite and PostgreSQL, every job green; 3,007 in `make check` in the unzipped zip on 70f1dda (E32) | `gh run list --branch main`; `make check` output; [evidence/README.md](../../evidence/README.md) E1 |
 | ADR count and human-decided count | 2 | 148 ADRs, 121 decided by a human, 27 by the agent (123 high, 25 low; 145 accepted, 2 proposed, 1 superseded) on main at 094f0bb, 2026-12-21 (`.venv/bin/python -m harness.adr --check`) | [docs/adr/README.md](../adr/README.md) |

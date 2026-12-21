@@ -683,3 +683,19 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
   変えていない（W389）。
 - **English:** "Both are by design, but they read different sources: coverage cites only the pages on the claim, the reserve reads the insurer's own schedule record." / "So the system holds the answer and the coverage check does not use it; it goes to a person, not to a wrong decision." / "The fix is to check the period in code from the record; we did not change code for the submission (W389)."
 - **根拠:** `app/coverage.py`（`_PERIOD`）、`app/reserve.py`（`schedule_for`）、[metrics.md §1.2](../../evidence/metrics.md)、[demo-script.md Q1](../demo-script.md)、W387、W389
+
+## 11. 2026-12-21 に追加した問答（17f08cc の模擬採点の指摘から）
+
+### Q43. デモの Q4（CL-29915）の負傷要約は、請求の事故内容と食い違っていないか？
+
+- **回答:** **食い違っている。開示しているが、直していない（W405）。** 記録済みの要約は医療書類の
+  3 ページ目を忠実に要約しており、「1 December にアディヤールの信号で後ろから追突された」「新しい口座へ
+  支払ってほしい」と書く。一方、CL-29915 の請求フォームは 2026-11-12、ギンディーの交差点での側面衝突。
+  要約はこの食い違いを指摘せず、要約と請求を突き合わせる処理もプロトタイプにはない。書類は合成の
+  埋め草で、30 ページのうち 26 ページは定型の文、3 ページは空白、3 ページ目はリークテスト用に書いた手紙。
+  閲覧権限、ページ引用、読めないページを見せるために作ったもので、内容は検証対象ではない。
+  **要約は評価されていない**（評価ゲートに要約のケースはなく、ジャッジはコパイロットの回答だけを採点）。
+  要約は負傷担当者への証拠であって判断ではなく、受取人の変更は別の承認を通る。直し方は、要約の日付・場所・
+  受取人の記述を請求フォームと比べて食い違いを示すこと（未実装）。
+- **English:** "Yes, and we disclose it as W405: the summary faithfully reflects page 3, which conflicts with the claim form, and it does not flag the conflict." / "The bundle is synthetic filler built to test access and citations, and summaries are not judged; comparing summary points with the form is the fix, not built."
+- **根拠:** `scripts/demo/recordings/flow_replies.json`（purpose `summary`）、`scripts/demo/seed.py`（`file_injury_claim`）、`tests/support/copilot.py`（`injury_page`）、[demo-script.md Q4](../demo-script.md)、W81、W405

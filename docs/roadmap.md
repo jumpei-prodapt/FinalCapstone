@@ -27,9 +27,9 @@ are those of [evidence/README.md](../evidence/README.md).
 
 | Shown | Evidence |
 |---|---|
-| CI with functional, security and AI-quality gates, green on main (latest run [50525223177](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50525223177), main at b8b71b4, 2026-12-19: 3,007 tests passed on SQLite and on PostgreSQL; record in [ci-runs/](../evidence/ci-runs/README.md)) | E1 |
+| CI with functional, security and AI-quality gates, green on main (latest run [50687754102](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50687754102), main at 094f0bb, 2026-12-20 UTC: 3,304 tests passed on SQLite and on PostgreSQL; earlier [50525223177](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/50525223177), main at b8b71b4, 2026-12-19: 3,007; record in [ci-runs/](../evidence/ci-runs/README.md)) | E1 |
 | One intentionally failed run per gate; a red gate stops promotion | E2 |
-| Extraction 0.971 (238/245), coverage agreement 0.887 (47/53), citation faithfulness 1.000 (75/75, 17 abstained), 0 automated rejections of 197, 0 leaks in 2,299 texts, on the recorded real-model replies | E3, E4 |
+| Extraction 0.971 (238/245), coverage agreement 0.887 (47/53), citation faithfulness 1.000 (75/75, 17 abstained), 0 automated rejections of 197, 0 leaks in 2,299 texts, on the recorded real-model replies (synthetic set, an upper bound). Beside them: coverage 0.736 (103/140) per condition, every miss `unclear` against `met` (W387, [metrics.md](../evidence/metrics.md) §1.2); near-real, real model, one run (2026-12-16): extraction 0.549 (778/1,416), coverage 0.556 (89/160) ([near-real-data.md](../evidence/near-real-data.md) §4.2) | E3, E4, E25 |
 | No canary at any sink (prompts, replies, embeddings, vectors, logs, traces, errors, images) | E5 |
 | Access-control negative tests refused and audited, including a copilot request for a tool it does not have | E6 |
 | LLM outage, OCR outage and intake burst simulated: nothing paid, nothing rejected, nothing leaked, 0 of 200 claims lost | E7a, E7b, E7c |
@@ -49,7 +49,7 @@ are those of [evidence/README.md](../evidence/README.md).
 | Business rules in any order: 40 random orders keep the invariants; 5 rules switched off each fail; one gap fixed (ADR-143 part A) | E27 |
 | Shared bank account or phone signal (ADR-145): 30 of 30 injected shared accounts and 118 of 120 staged-ring phones on the v2 set (generator's own injection) | E29 |
 | Damage compared with the estimate line by line, real model on 8 claims: 31 of 32 lines agree with agent labels | E30 |
-| Business case with measured token cost (₹0.1846 a claim in the load test; ₹0.2130 with the damage-v3 tokens from public photos, BC §4.2) and a break-even table instead of an ROI claim | E17 |
+| Business case with token cost from measured tokens per stage (per claim estimated, assuming 2 copilot questions and 5% of a summary a claim: ₹0.1846 in the load test; ₹0.2130 with the damage-v3 tokens from public photos, BC §4.2) and a break-even table instead of an ROI claim | E17 |
 | Fraud rules: precision and recall 1.000 per scenario on 9 synthetic claims (an upper bound, W118) | E18 |
 
 ### 1.2 What is not shown
@@ -157,7 +157,7 @@ the owner's plan (**assumption**: long enough for 4 weekly re-evaluations and a 
 | Fairness | Fast-track and referral rates per region, vehicle type and age band each ≥ 0.8 × the highest group's rate, or the gap explained | **assumption** (the four-fifths convention; no insurance source) |
 | Live re-evaluation | Weekly, 4 runs at least, each within the thresholds above | **assumption** on cadence; R19 |
 | Pen test | 0 open critical or high findings | **assumption** |
-| Cost per claim | Measured from provider usage; ≤ ₹1 a claim (measured: ₹0.1846 in the load test; ₹0.2130 in BC §4.2 with the damage-v3 tokens) | Measured value: BC §4. Limit: **assumption** |
+| Cost per claim | Measured from provider usage; ≤ ₹1 a claim (today: tokens per stage measured, per claim estimated from them assuming 2 copilot questions and 5% of a summary a claim: ₹0.1846 in the load test; ₹0.2130 in BC §4.2 with the damage-v3 tokens) | Estimated value: BC §4 A11. Limit: **assumption** |
 | Time saved | Minutes saved per claim measured on 20 claims, and above the break-even minutes m* of BC §6.3 for the insurer's actual cost K and ρ | BC §6.3, §7; W117 |
 | Surveyor assigned within 24 h; decision within 7 days of the survey report | Measured on the pilot claims and not worse than without the copilot | IRDAI Master Circular 2024 as cited in BC §2.5 (S3) |
 | Investigations from signals | Count opened and confirmed by investigators, reported | BC §7 |
@@ -169,7 +169,7 @@ Targets from the PDF NFRs and the design-only items; the design is
 
 | Area | Target | Source | Design |
 |---|---|---|---|
-| Throughput | 4,000 claims a day; 40,000 a day after a catastrophe (0.463 claims a second on average) | PDF NFR; BC §5.1 [calculated] | Job queue and worker pools per stage; OCR workers sized by the BC §5.1 formula (5 at 1.67 claims a second on the load test's inputs, an upper estimate) |
+| Throughput | 4,000 claims a day; 40,000 a day after a catastrophe (0.463 claims a second on average) | PDF NFR; BC §5.1 [calculated] | Job queue and worker pools per stage; OCR workers sized by the BC §5.1 formula: the design takes 5 at 1.67 claims a second on the load test's measured inputs (2 pages a claim, 1.00 s a page; an upper estimate for 2-page claims); Arch §4.1's what-if of 7 slots assumes 10 pages a claim at 0.35 s a page and a peak factor of 3 |
 | Document size | Up to 100 pages per claim (today: a PDF over 50 pages is refused) | PDF NFR; Arch §4.1 | Per-page OCR jobs |
 | Latency | Intake and extraction ≤ 3 min; coverage ≤ 5 min; copilot P95 ≤ 8 s | PDF NFR | Arch §4.2 |
 | Scale | 6 million policies; 100+ alert and rule types; 1,500 concurrent adjusters and partners | PDF NFR | Arch §4.2 |

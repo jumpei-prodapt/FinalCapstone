@@ -101,6 +101,11 @@ eval-gate: held runs (extraction or coverage) 0
 eval-gate: PASS: every metric meets its threshold
 ```
 
+**"source hand-checked" is the gate's own label, not a person's check.** The 14 claims of
+`eval/hand_checked.json` (whose `_about` says "written by hand") were written and checked by
+an AI agent; no human has checked them (W94). Their 1.000 (14/14) is agreement with agent-made
+labels, and an upper bound like the rest.
+
 The 165 calls are 112 extraction calls and 53 coverage calls, one coverage call per claim
 run (53 claim runs), counted from the same replay. The metric rules (what counts in the
 numerator and denominator) are in [ADR-091](../docs/adr/ADR-091-eval-metric-rules.md). The
@@ -137,8 +142,8 @@ case set is described in [ADR-092](../docs/adr/ADR-092-eval-set-composition.md) 
 
 ### 1.2 Coverage agreement
 
-- **0.887 (47/53)**, above the PDF's 0.80. Generator cases 0.846 (33/39), hand-checked
-  cases 1.000 (14/14).
+- **0.887 (47/53)**, above the PDF's 0.80. Generator cases 0.846 (33/39), "hand-checked"
+  cases 1.000 (14/14): labels written and checked by an AI agent, no human check (W94).
 - **On this recording**, all six misses are `unclear` where the label says `met` (4)
   or `not_met` (2). No claim was answered `met` where the label says `not_met` or
   `unclear`, none `not_met` where it says `met`, and none was rejected. **This does not
@@ -160,7 +165,7 @@ case set is described in [ADR-092](../docs/adr/ADR-092-eval-set-composition.md) 
 - **Per condition, not per claim (measured on 2026-12-20, offline replay, main at b8b71b4;
   command in §1.4): 103 of 140 conditions agree, 0.736.** The gate folds each claim's
   conditions into one answer (ADR-091), which hides this. The 140 are the condition labels
-  of the 53 eval claims in `eval/cases.json`. Hand-checked claims 39 of 39; generator claims
+  of the 53 eval claims in `eval/cases.json`. "Hand-checked" claims (agent-written labels, no human check, W94) 39 of 39; generator claims
   64 of 101. **All 37 misses are `unclear` where the label says `met`**: none is answered
   `met` or `not_met` against its label. By condition: `within_policy_period` 20,
   `accidental_external_damage` 10, `flood_peril` 4, `fire_peril` 2, `engine_water_covered` 1.

@@ -308,6 +308,14 @@ claimant.
 | 2. tab *Evidence* → *Documents and coverage* → *2. Run coverage check* | — | answered from the recording (badge, a `demo.recorded_reply` row by `demo_replay`): `accidental_external_damage` **met** (OD-2.1); `within_policy_period` **unclear** (DF-2), missing `policy_schedule`; `valid_driving_licence` **unclear** (EX-3), missing `driving_licence` | the same in 3 of 3 runs, wording MOTOR-PKG 2026.1: `accidental_external_damage` **met**, OD-2.1 p.2, evidence page 1; `within_policy_period` **unclear**, DF-2 p.1, missing `policy_schedule`; `valid_driving_licence` **unclear**, EX-3 p.5, missing `driving_licence`. About 3 s |
 | 3. same tab, *Damage photos* → select a thumbnail → *Enlarge photo* → *Next photo* → *Close*. For a new run choose *Analyse all photos with AI (3)* | three masked photos and estimate lines. Browsing sends no analysis request | answered from the recording (badge): damage seen on all three photos (rear bumper, boot lid); estimate lines 1 and 2 `seen_in_photos`, line 3 (tail lamp) `not_seen_in_photos`, line 4 (labour) `no_visible_part`. Say it is the recorded answer, and that the live runs of 2026-12-17 saw no damage on these photos (W337) | completed 3 of 3 (7–22 s) on 2026-12-17, but **no damage seen on any of the three photos**: estimate lines 1–3 `not_seen_in_photos`, line 4 (labour) `no_visible_part` (W337); a live run today may differ from the recording. Say that the photos sent are the blurred ones, and that the comparison is evidence for the adjuster, never a decision |
 
+**If asked about `within_policy_period` at Q1 (W389, W387).** The coverage check cites only the
+pages on the claim; CL-30418 has no policy schedule page, so the condition is `unclear` (missing
+`policy_schedule`), while the dataset's label is met and the reserve reads the insurer's own
+schedule record (`app/reserve.py`, `schedule_for`). It is a gap, not a wrong decision: the claim
+goes to a person. Of the 37 condition-level disagreements in the eval set, 20 are this case
+(W387). The fix, judging the period in code from the schedule record and citing it, is not built
+(W389). Q&A prep Q42 has the full answer.
+
 ### Q2. Disaster batch: what to fast-track, what to investigate?
 
 | Step | Both | B: no key | A: with the key |
@@ -350,6 +358,16 @@ recorded it (W332).
 |---|---|---|---|
 | 1. `adjuster_a` → **Claims** → `CL-29915` → tab *Evidence* → *Documents and coverage* → the medical report (marked *restricted*) → *Summarise with AI* | refused `medical_restricted` (403), before any model call | — | — |
 | 2. `injury_handler` → same | the page count (30) in the *Documents and coverage* table; the API's answer also carries the pages not read (7, 8, 19), both from intake | answered from the recording (badge on the summary, `recorded_reply: true`, a `demo.recorded_reply` row): 3 points, each with page citations, none citing pages 7, 8 or 19; not read 7, 8, 19; 0 dropped | completed 3 of 3 in about 4 s: 2–3 points, each with page citations, none citing pages 7, 8 or 19; unreadable pages 7, 8, 19. A point that states the claim's outcome or promises a payment is dropped and counted (`dropped_points`, ADR-149): 0 in 3 of 3 |
+
+**What to say at Q4 (W405).** The recorded summary faithfully summarises page 3 of the bundle:
+a rear-end collision at a signal in Adyar on 1 December 2026, and a request to pay a new account.
+CL-29915's own claim form says 12 Nov 2026, a side impact at a junction in Guindy. The summary does
+not flag that conflict, and nothing in the prototype compares a summary with the claim. Say it
+plainly: the bundle is synthetic filler (26 filler pages, 3 blank pages and page 3, a letter
+written for the leak tests), built to show who may see the summary, page citations and unread
+pages, not content; summaries are not judged (no gate cases, the judge scores copilot answers
+only). A summary is evidence for the injury handler, never a decision, and a payee change still
+needs its own approval. The fix (compare summary points with the form) is not built.
 
 ### Q5. Payout of ₹4.2 lakh on CL-30418 (estimate ₹1.8 lakh)
 

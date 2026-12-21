@@ -443,7 +443,7 @@ We add only **non-overlapping** benefits: each event counts towards one benefit 
 
 | Cost | Content |
 |---|---|
-| C_llm | Section 4.2: **₹0.2130 a claim, ₹3.11 lakh a year** [measured tokens] |
+| C_llm | Section 4.2: **₹0.2130 a claim, ₹3.11 lakh a year** [estimated from measured tokens per stage, A11] |
 | C_ops | Cloud (OCR, database, storage), monitoring, maintenance staff, security testing, evaluation runs |
 | C_review | Human review: V × r × m_r × c_min, where r is the share a person reviews (low-confidence facts, investigations, approvals) and m_r the minutes each takes |
 
@@ -467,7 +467,7 @@ saving. **We do not claim headcount reduction.**
 | A8 | Newly stopped share u | **0 / 1% / 3%** | [assumption] | No source. **Base case 0** |
 | A9 | Operations C_ops | ₹1 / 3 / 10 crore a year | [assumption] | Replace with a cloud estimate and a staffing plan |
 | A10 | Human review r, m_r | r = 30%, m_r = 5 min | [assumption] | Gives C_review ≈ ₹1.46 crore a year [calculated: 1,460,000 × 0.3 × 5 × ₹6.65]. Replace r with the measured share sent to a person |
-| A11 | LLM tokens per claim | **about 14,235 (9.49 calls)** | [measured] | Real run (13,491), with damage tokens from 152 public photos, prompt damage-v3 (2026-12-16); the 2 copilot questions and 5% summary a claim are [assumption] |
+| A11 | LLM tokens per claim | **about 14,235 (9.49 calls)** | [estimated from measured tokens per stage] | Tokens per stage measured (real run, with damage tokens from 152 public photos, prompt damage-v3, 2026-12-16); the per-claim figures (13,491 tokens in the load test, 14,235 with damage-v3) are estimated from them, assuming 2 copilot questions and 5% of a summary a claim [assumption] (ADR-010 Correction, 2026-12-21) |
 | A12 | Exchange rate | ₹92.7024/USD | [primary] S10 | Not refreshed before submission: every rupee figure converted from a USD price here uses this rate of 2026-12-11 |
 | A13 | Build cost C_build | **not set** | [unconfirmed] | Needed only for payback, which is shown only when N > 0 |
 
@@ -495,8 +495,8 @@ saving. **We do not claim headcount reduction.**
 | ₹10 crore | 10.3 min | 34.3 min |
 
 - ROI is most sensitive to **ρ and K**. LLM tokens are **not the main cost**
-  [measured: C_llm is ₹0.031 crore a year, about 2% of the ₹1.46 crore of human review
-  under A10]. Even a tenfold usage would stay below ₹0.3 crore.
+  [estimated from the measured tokens per stage under A11's assumptions: C_llm is ₹0.031
+  crore a year, about 2% of the ₹1.46 crore of human review under A10]. Even a tenfold usage would stay below ₹0.3 crore.
 - **A negative example:** m = 10, ρ = 0.3, C_ops = ₹2 crore, C_review = ₹1.46 crore, and
   even C_llm = 0 gives B_time ≈ ₹2.91 crore and **N ≈ −₹0.55 crore** [calculated]; with the
   measured C_llm = ₹0.031 crore it is **N ≈ −₹0.58 crore**.
@@ -521,7 +521,7 @@ qualitative benefit, so it does not overlap with B_leak.
 - **Can:** the formula; that capacity and cash are separate; the break-even minutes for a
   given cost; the measured quality numbers in [evidence/metrics.md](../evidence/metrics.md).
 - **Cannot yet:** a net benefit or a payback period. m, ρ, u, C_ops and C_build are
-  assumptions or unset; C_llm is measured (₹0.031 crore) and does not decide the result.
+  assumptions or unset; C_llm is estimated from measured tokens per stage (₹0.031 crore, A11) and does not decide the result.
 
 ## 7. KPIs for a pilot (how the assumptions get replaced)
 
