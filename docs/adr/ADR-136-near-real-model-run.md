@@ -65,3 +65,10 @@ times the tokens); the cap of 1,000 calls bounds it at about Rs 70 even then.
 - One owner run per sample; a changed sample or prompt needs a new run.
 - Measured in the owner's run of 2026-12-16 (E25, evidence/near-real-data.md section 4.2):
   607 calls, 608,728 input and 215,673 output tokens, Rs 15.64, none refused by the cap.
+
+## Correction (2026-12-21)
+
+The Context above calls the eval gate's set "53 hand-written claims". It is 53 claim packs
+over 42 distinct claims: 39 labels come from the data generator and 14 were written by an
+AI agent; no human labelled any (W94). Counted from `eval/cases.json` (built by
+`harness/eval_cases.py`) at main 094f0bb. The decision is unchanged.

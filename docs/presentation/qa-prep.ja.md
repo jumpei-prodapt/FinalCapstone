@@ -97,7 +97,7 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 ### Q9. 4,000 件/日、災害時 40,000 件/日に耐えられるか？
 
 - **回答:** 1 日分の負荷は**流していない。** 計測したのは要件の負荷試験で、10 分で 1,000 件、
-  調査員 50 人、ノート PC 1 台。**600 秒の窓の中で**受付できたのは 891 件、全ステージを終えたのは
+  損害査定担当者（adjuster）50 人、ノート PC 1 台。**600 秒の窓の中で**受付できたのは 891 件、全ステージを終えたのは
   801 件。残りは窓の終了後 119.8 秒で片づき、最終的に 1,000 件すべて受付・処理（2 件は抽出が
   ゲートウェイで保留され人へ）。全体で 83.4 件/分（災害時平均 27.8 件/分の約 3 倍）、エラー 0.02%。
   待ち行列は負荷生成器の中のメモリ上のキュー（deque）で、アプリのジョブキューではない。
@@ -656,13 +656,16 @@ ADR 数だけ。木曜に出典ファイルを読み直す。
 - **回答:** **ある。** 自分たちの合成ニアリアルデータでのストレス計測で見つけた。
   (1) 実モデルでの 1 回の実行で、合成の氏名とナンバープレートに近い写しがプロンプトで OpenAI に
   届いた（モデルが書き返した氏名 1 件とプレート 1 件をゲートウェイが拒否したことからの推定、W196）。
-  (2) オフラインで、病院の識別子（UHID、MLC、登録番号）が負傷要約のプロンプトに、医療と申告され
-  ない報告では抽出プロンプトと埋め込み入力にも届いた（W317、W318）。(3) オフラインで、音声認識が
+  (2) オフラインで、ADR-181 の前は病院の識別子（UHID、MLC、登録番号）が負傷要約のプロンプトに、医療と申告され
+  ない報告では抽出プロンプトと埋め込み入力にも届いた（W317、W318）。ADR-181 と ADR-183（2026-12-20）以降は
+  トークン化され、申告されない医療文書 120 件中 109 件を検出するが、1 文字違いの IP 番号 3 件、診断 30 件中 2 件、
+  FIR の負傷記述 15 件中 1 件が負傷要約のプロンプトに残る（W390、W391、W393）。(3) オフラインで、音声認識が
   数字を単語のまま残す前提の通話記録では、話された番号 380 件中 372 件がプロンプトと埋め込み入力に
-  平文で残った（W322）。ログと監査行は 0。カナリアのテストは既知の値が捕まることの証明で、
+  平文で残った（W322）。ADR-182 以降は 380 件中 0 件で、320 通話中 12 件は人の確認へ保留、書かれた氏名 1 件と
+  負傷記述 1 件は平文のまま（W395）。ログと監査行は 0。カナリアのテストは既知の値が捕まることの証明で、
   見逃し率の証明ではない。**このプロトタイプで実データを扱ってはいけない。** 修正計画は
   exceptions-and-limitations の Security 行にある。
-- **English:** "Yes. Our own stress tests on synthetic near-real data found it, and we publish it." / "A close copy of a synthetic name and plate reached the model once; hospital identifiers and spoken numbers reached prompts and embeddings offline; logs stayed clean." / "That is why this prototype must not touch real data until those fixes land."
+- **English:** "Yes. Our own stress tests on synthetic near-real data found it, and we publish it." / "A close copy of a synthetic name and plate reached the model once; hospital identifiers and spoken numbers reached prompts and embeddings offline, and since our fixes of 2026-12-20 a few near-matches, two diagnoses and one injury text remain; logs stayed clean." / "That is why this prototype must not touch real data until those fixes land."
 - **根拠:** [near-real-data.md](../../evidence/near-real-data.md) §4.2、§6.5、§7.2、[exceptions-and-limitations.md §1](../exceptions-and-limitations.md)、W196、W317、W318、W322
 
 ## 10. 2026-12-20 に追加した問答（2 回目の模擬採点の指摘から）
