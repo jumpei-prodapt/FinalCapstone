@@ -46,7 +46,7 @@ not copied. No call was retried in the run (0.00%), consistent with limits far f
 binding. The first bottleneck was the API's request threads, not the provider
 ([load-test.md](load-test.md), W139).
 
-Headroom at the measured 9.49 calls and 13,491 tokens a claim [calculated]: RPM binds at
+Headroom at 9.49 calls and 13,491 tokens a claim (estimated from the measured per-stage tokens, assuming 2 copilot questions and 5% of a summary a claim) [calculated]: RPM binds at
 about 3,160 claims a minute and TPM at about 13,300, against the test's 100 a minute and
 the 40,000-a-day average of 27.8. The limits are shared with every other user of the key
 and, unconfirmed, possibly across models.

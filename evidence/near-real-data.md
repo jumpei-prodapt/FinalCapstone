@@ -228,7 +228,8 @@ at business-case prices (estimated beforehand: about Rs 15).
 
 Scored with the eval gate's functions. A claim stage the app held counts as wrong for every
 field and condition of that claim (the gate's rule, ADR-091), so the hold rates below are
-inside these numbers. For comparison, the gate's 53 hand-written claims give 0.971, 0.887
+inside these numbers. For comparison, the gate's 53 synthetic claim packs (42 distinct claims; labels from the
+generator for 39 and written by an agent for 14, none by a human, W94) give 0.971, 0.887
 and 1.000 (metrics.md).
 
 | Metric | Near-real sample | Notes |
