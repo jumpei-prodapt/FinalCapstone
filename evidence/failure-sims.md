@@ -218,7 +218,7 @@ built, ADR-154).
 **Injected.** 200 claims by 20 parallel clients as fast as they go, over HTTP to uvicorn
 (one process, 127.0.0.1, SQLite): each claim a JSON form (`POST /claims`); every second
 claim then the generator's scanned claim pack for CL-30418 (image-only PDF, 2 pages, 363
-KB, read by the real Tesseract inside the upload request; about 0.7 s alone); every tenth
+KB, read by the real Tesseract inside the upload request; its time alone was not saved); every tenth
 claim form sent twice at the same moment with the same Idempotency-Key. Client timeout
 120 s, up to 2 retries with the same key on errors (none were needed).
 
@@ -235,9 +235,8 @@ claim form sent twice at the same moment with the same Idempotency-Key. Client t
   100 × `done`; audit rows `claim.received` 200, `document.received` 100. Nothing lost,
   nothing duplicated: each racing duplicate was answered as a replay of the first.
 - Leak scan over 622 log records: 0 canary hits.
-- Draft runs (same code before the final commit, not kept as evidence) at 50 parallel
-  clients: claims p50 547 ms, scans p50 5,652 ms, p95 8,358 ms, max 9,101 ms, still 200/200
-  stored and no duplicates. One of three draft runs at 20 clients logged 101
+- Draft runs (same code before the final commit) were not kept as evidence, so their
+  latencies are not reported (correction 2026-12-21). One of three draft runs at 20 clients logged 101
   `document.received` events for 100 stored scans and 100 audit rows: reading
   `app/intake/documents.py`, the event is logged inside the write transaction, so a first
   attempt rolled back by a constraint race (then retried, F04) leaves a log line without a
@@ -247,7 +246,7 @@ claim form sent twice at the same moment with the same Idempotency-Key. Client t
 **What it proves.** At this size the synchronous intake loses and duplicates nothing,
 idempotency holds under racing duplicates, and a scan's OCR cost lands on the upload
 request: OCR concurrency is limited only by the worker threads, so scan latency grows
-with load (p50 2.7 s at 20 clients, 5.7 s at 50 in a draft run) while JSON forms stay
+with load (p50 2.7 s at 20 clients; no saved run at more clients) while JSON forms stay
 fast.
 
 **What it does not prove.** This is **not the 1,000-claim load test** of the PDF (`make

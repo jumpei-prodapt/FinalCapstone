@@ -53,7 +53,7 @@ are in [threat-model.md](threat-model.md).
 | The unmask / unblur response | One clear value or one original photo | Audited per reveal, purpose code (ADR-073) | Claims manager; investigator with an open case on that claim |
 | Web UI screen after a reveal | The revealed value until the section or the page is drawn again ("not kept by the web UI") | None in the app (a screenshot while it is shown would capture it, as W101 recorded for the removed workbench) | The entitled user |
 | Service memory, briefly (zone B code) | The claim's own declared values, decrypted to mask them in new free text (payment reason, search query, copilot question: `app/claims.py` `known_values`); the last four account digits at payee verification (`app/payees.py`); the original photo decrypted for redaction (`app/damage.py`) | Never returned or logged; dropped after use | The process |
-| Values the recognisers miss | A name, engine number or diagnosis written in a form the rule-based recognisers do not find is stored and can be sent in clear (after ADR-156, on a held-out sentence set written by the rules' own author: 10 of 300 undeclared names as written and 25 of 300 with one misread were left in clear and passed by the gateway, [pii-recall.md](../evidence/pii-recall.md) §7.2, W284; on the 160 near-real claims with the stand-in model, 4 prompts are held only by the measuring tripwire after ADR-156 (10 before ADR-138), none with a person's name, [pii-recall.md](../evidence/pii-recall.md) §7.4; the one real-model run on them, before those fixes, let close copies of one synthetic name and one plate reach the model and was not repeated, [near-real-data.md](../evidence/near-real-data.md), W196; hospital identifiers on synthetic medical documents stay in clear and reach the injury summary prompt, W317) | Gateway name word list as a second check (ADR-040) | Anyone who can read the text (W21, W24, W27, W98, W196, W317) |
+| Values the recognisers miss | A name, engine number or diagnosis written in a form the rule-based recognisers do not find is stored and can be sent in clear (after ADR-156, on a held-out sentence set written by the rules' own author: 10 of 300 undeclared names as written and 25 of 300 with one misread were left in clear and passed by the gateway, [pii-recall.md](../evidence/pii-recall.md) §7.2, W284; on the 160 near-real claims with the stand-in model, 4 prompts are held only by the measuring tripwire after ADR-156 (10 before ADR-138), none with a person's name, [pii-recall.md](../evidence/pii-recall.md) §7.4; the one real-model run on them, before those fixes, let close copies of one synthetic name and one plate reach the model and was not repeated, [near-real-data.md](../evidence/near-real-data.md), W196; on plan B's synthetic medical documents, since ADR-181 and ADR-183 (2026-12-20) hospital identifiers are tokenised, but 3 IP numbers one edit away, 2 of 30 diagnoses and 1 of 15 FIR injury texts still reach the injury summary prompt in clear, [near-real-data.md](../evidence/near-real-data.md) §6.5.1, §6.5.2, W317, W390, W393; spoken numbers in generated call transcripts: 0 of 380 in clear since ADR-182, while 1 written name and 1 injury text stay in clear and 12 of 320 calls are withheld for a person, §7.2, W322, W395) | Gateway name word list as a second check (ADR-040) | Anyone who can read the text (W21, W24, W27, W98, W196, W317, W390, W393, W395) |
 | Demo identity and keys (prototype only) | Bearer tokens, pepper, vault key, document key | Files with mode 0600, git-ignored (`data/demo/`) | Whoever has the presenter's machine (W100) |
 
 Apart from these, the design keeps tokens only in claims, facts, coverage results, chunks
@@ -63,9 +63,15 @@ seed the canaries of `eval/canaries.json` and assert none appears at any of thos
 (see [evidence/README.md](../evidence/README.md)). Health data: a medical report is declared
 at upload and its text is readable only by the injury handler; it is never indexed, and
 investigation notes never reach a model at all (ADR-072, ADR-076, ADR-078). On synthetic
-medical documents (plan B, ADR-164) hospital identifiers stay in clear in the page text and
-reach the injury summary prompt (W317), and a medical report not declared as one is an
-ordinary document whose text reaches prompts, chunks and search (W318).
+medical documents (plan B, ADR-164), since ADR-181 and ADR-183 (2026-12-20) UHID, IP, MLC and
+registration numbers are tokenised as `medical.*` classes, and an undeclared scan that reads
+as hospital paperwork is stored as a medical report (109 of 120 detected, 0 false positives on
+880 non-medical documents). What remains: 3 IP numbers one edit away, 2 of 30 diagnoses and
+1 of 15 FIR injury texts in clear in the injury summary prompt, and 1 IP number one edit away
+in prompts, chunks and the embedder from one of the 11 undeclared documents the detector
+missed ([near-real-data.md](../evidence/near-real-data.md) §6.5.1, §6.5.2; W317, W318, W390,
+W391, W393). Any attached medical report, declared or detected, keeps a claim off fast_track
+(ADR-183, `recommendation-v6`).
 
 ## 4. Target production architecture (designed only)
 
@@ -163,9 +169,8 @@ are arithmetic on stated assumptions.
   last (6% of the run). The copilot's P95 was 17.43 s against 8 s although one model call
   took P95 4.04 s. Seen earlier, in the partial runs: OCR inside the upload
   request and model calls inside the stage request. In the 200-claim burst (partial, not
-  the load test) a 2-page scan upload took p50 2.7 s / p95 3.3 s at 20 parallel clients,
-  against about 0.7 s alone (stated in the evidence text, not in the saved raw output); a
-  draft run at 50 clients, not kept as evidence, gave p50 5.7 s. JSON forms stayed at p50
+  the load test) a 2-page scan upload took p50 2.7 s / p95 3.3 s at 20 parallel clients
+  (no single-upload baseline and no run at more clients was saved). JSON forms stayed at p50
   93 ms ([failure-sims.md](../evidence/failure-sims.md) section 3, W33). A hanging model
   provider held a worker thread for 181 s; 45 such requests at once stopped the whole API
   for about 3 minutes (section 1, W113). Since ADR-148 a hung call is held after 40.5 s, at
@@ -206,12 +211,13 @@ are arithmetic on stated assumptions.
   was measured, so they are kept as the decision's inputs, not as the current estimate
   (ADR-010 is a record and is not edited). gpt-6-luna accepted the blurred photos in the real
   load test (1,003 damage calls). Token
-  use is logged per call (ADR-108); cost is not computed by the prototype (W88). The load
-  test measured 13,491 tokens and 9.49 calls a claim (₹0.1846, on the fixture photos; with the
+  use is logged per call (ADR-108); cost is not computed by the prototype (W88). From the
+  load test's measured tokens per stage, a claim is estimated at 13,491 tokens and 9.49 calls,
+  assuming 2 copilot questions and 5% of a summary a claim (₹0.1846, on the fixture photos; with the
   damage tokens measured on public photos with prompt damage-v3 the cost is ₹0.2130 a claim,
   [evidence/damage-public.md](../evidence/damage-public.md)), under a third of ADR-010's
   assumed 45,600 tokens, and 949 requests and about 1.35 million tokens a minute at 100
-  claims a minute [measured, calculated]. The account's limits, read on 2026-12-15, are
+  claims a minute [per-stage tokens measured; per-claim figures calculated on that assumption]. The account's limits, read on 2026-12-15, are
   30,000 requests and 180 million tokens a minute (shared with other users of the key,
   W141); the test's busiest minute used under 3% of either
   ([evidence/load-test-provider.md](../evidence/load-test-provider.md)). Cost, capacity and ROI are in
@@ -438,7 +444,7 @@ flow above stays as it is (ADR-132 lists them).
 
 | Decision | Chosen | Main alternative | Trade-off accepted |
 |---|---|---|---|
-| ADR-010 | gpt-6-luna for every stage, official OpenAI API | Stronger and smaller model per stage | In-country inference and low price over coverage-reasoning strength; a stage that misses its threshold stays `unclear` and goes to a person. Coverage agreement 0.887 (47/53) on the 2026-12-15 recording, after the fix (W108; 0.774 before); 46 to 47 of 53 in three later real-model runs, one of which fast-tracked a claim labelled not met ([multi-agent-comparison.md](../evidence/multi-agent-comparison.md)); 0.556 on the 160 near-real claims (0.767 without holds), with 5 claims labelled not met answered met ([near-real-data.md](../evidence/near-real-data.md)). Errors are not all on the safe side; the payout still needs approval |
+| ADR-010 | gpt-6-luna for every stage, official OpenAI API | Stronger and smaller model per stage | In-country inference and low price over coverage-reasoning strength; a stage that misses its threshold stays `unclear` and goes to a person. Coverage agreement 0.887 (47/53) per claim on the 2026-12-15 recording, after the fix (W108; 0.774 before), and 0.736 (103/140) per condition, every miss `unclear` against `met` ([metrics.md](../evidence/metrics.md) §1.2, W387); 46 to 47 of 53 in three later real-model runs, one of which fast-tracked a claim labelled not met ([multi-agent-comparison.md](../evidence/multi-agent-comparison.md)); 0.556 on the 160 near-real claims (0.767 without holds), with 5 claims labelled not met answered met ([near-real-data.md](../evidence/near-real-data.md)). Errors are not all on the safe side; the payout still needs approval |
 | ADR-019 | Azure India + OpenAI India residency | AWS Bedrock India profiles | Two vendors to contract with; residency terms "as announced" (secondary source) |
 | ADR-003 | One gateway, fail closed, transport swapped in tests | Mock at HTTP level, settings flag | False-positive holds send work to people (W37, W87) |
 | ADR-004 | Local Tesseract and local embeddings, pgvector | Cloud OCR and embedding APIs | Weaker OCR on noisy scans; one database to protect |

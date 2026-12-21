@@ -53,7 +53,8 @@ gateway held 21% of extractions and 28% of coverage checks before any model call
 coverage agreement **0.556** (89/160; 0.767 on the 116 not held), citation correctness
 **0.980** (244/249), 0 rejections; 5 claims labelled not met came back met; the measuring
 tripwire saw 1 name and 1 plate in model replies that the gateway refused. Holds count as
-misses. The gate's numbers above are on the 53 hand-written claims and do not include
+misses. The gate's numbers above are on the 53 synthetic claim packs (42 distinct claims; 39
+labels from the generator, 14 written by an agent, none by a human, W94) and do not include
 these.
 
 The eval gate **passes** on this recording (every metric meets its threshold). We have not

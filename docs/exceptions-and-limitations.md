@@ -1,6 +1,6 @@
 # Exceptions and limitations
 
-**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`; rows on ADR-175 to ADR-177 and the RT-10 to RT-12 red team as of 2026-12-19, main at `cd73983`.** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
+**Numbers as of 2026-12-17, main at `8138e9e`; copilot judge and demo-question lines at `55dee53`; rows on ADR-175 to ADR-177 and the RT-10 to RT-12 red team as of 2026-12-19, main at `cd73983`; the Security row (hospital identifiers, spoken numbers), the Health data minimum-necessary row and the Call-centre transcripts row updated by PRs #158 to #162 (ADR-181, ADR-182, ADR-183, E40) and true at main `094f0bb` (2026-12-21).** Every number comes from `evidence/` ([index](../evidence/README.md)); where this page and `evidence/` differ, `evidence/` is right.
 
 State on 2026-12-17 (main at 8138e9e); AI gate numbers from the owner's recording of 2026-12-15 (main at 1cbea7e); near-real numbers from one real-model run of 2026-12-16 and the offline plan-B build of 2026-12-17; load-test figures from the real run of 2026-12-15 (main at 14357e9, before ADR-148). Every place where the prototype does not meet a
 stated NFR or security requirement, with the reason and the plan. An NFR that was not
@@ -128,6 +128,8 @@ real API, one run; copilot P95 failed), the bad-release drill
 ([evidence/drill.md](../evidence/drill.md), stand-in model), the final AI numbers after the
 coverage fix and re-recording ([evidence/metrics.md](../evidence/metrics.md) §1) and a green,
 promoted CI run on main (run [49448626213](https://github.com/jumpei-prodapt/FinalCapstone/actions/runs/49448626213), [evidence/ci-failures.md](../evidence/ci-failures.md)).
+`make load` is a placeholder that prints "not implemented yet" and exits 1; the load test
+is run with `uv run python -m loadtest.run --real` ([evidence/load-test.md](../evidence/load-test.md)).
 
 ## 4. Dataset volume against the assignment
 
